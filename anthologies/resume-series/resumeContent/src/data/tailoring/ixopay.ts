@@ -21,7 +21,7 @@ const ixopay: Tailoring = {
   role: 'Engineering Manager',
   profile: {
     professionalSummary:
-      'Software engineering manager who hires and leads engineering teams and stays close enough to the architecture to own what they ship in production. Has led that work in payments, lending, and healthcare, mostly on Azure and .NET, including a stretch as interim director of engineering at a fintech lender.',
+      'Engineering manager at Progyny, leading the team that runs a benefits platform for 7 million covered lives. Came to management through architecture: years of designing payment, lending, and healthcare systems on Azure and .NET, then carrying them in production. Served as interim director of engineering at a fintech lender.',
     competencies: {
       'Technology Leadership':
         'Hires and leads engineering teams, runs one-on-ones and career development, and drives delivery from planning through production.',
