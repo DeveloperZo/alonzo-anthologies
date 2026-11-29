@@ -165,8 +165,8 @@ definition, reader clarity) ran on every printed bullet. Zo's answers:
   analysis and initial solution for the team's tickets) folded into the
   planning bullet.
 - Inspire11: the component library was the primary factor in the $2M
-  extension and is still in use. Velocity 40% is read at the role's
-  scope, across the five teams.
+  extension and is still in use. The 40% is throughput, not story
+  points (Zo), read at the role's scope across the five teams.
 - Productive Edge: the stack inventory is out again; the bullet says
   "in whatever stack the client ran".
 - Lendr: lines of code are not the dimension. It was 350k, and the
