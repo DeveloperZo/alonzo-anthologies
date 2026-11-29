@@ -8,11 +8,12 @@
 // managing more than one team are preferred.
 //
 // Zo, 2026-11-28: manager-first (an IC framing was tried and reverted the same day). The summary
-// states who he is in two sentences and leaves the evidence to the bullets. People leadership and
+// states who Zo is in two sentences and leaves the evidence to the bullets. People leadership and
 // delivery ownership lead each entry, then production ownership on the Lendr payment portal, the
 // FreedomPay payment-processor certification, and work under HIPAA.
-// It does not claim PCI DSS or tokenization (Zo, 2026-11-28: neither was in scope), or managing two
-// teams or managing through leads. targetRole stays unset (see the resume-tailor skill).
+// Zo, 2026-11-29: at Inspire11 Zo managed five teams through their leads, which answers the
+// posting's multi-team preference. It does not claim PCI DSS or tokenization (Zo, 2026-11-28:
+// neither was in scope). targetRole stays unset (see the resume-tailor skill).
 import type { Tailoring } from './types';
 
 const ixopay: Tailoring = {
@@ -21,7 +22,7 @@ const ixopay: Tailoring = {
   role: 'Engineering Manager',
   profile: {
     professionalSummary:
-      'Engineering manager at Progyny, leading the team that runs a benefits platform for 7 million covered lives. Came to management through architecture: years of designing payment, lending, and healthcare systems on Azure and .NET, then carrying them in production. Served as interim director of engineering at a fintech lender.',
+      'Engineering manager at Progyny, leading the team that runs a benefits platform for 7 million covered lives. Came to management through architecture: years of designing payment, lending, and healthcare systems on Azure and .NET, then carrying them in production. Before Progyny, managed five teams through their leads at Inspire11, and served as interim director of engineering at a fintech lender.',
     competencies: {
       'Technology Leadership':
         'Hires and leads engineering teams, runs one-on-ones and career development, and drives delivery from planning through production.',
@@ -34,7 +35,15 @@ const ixopay: Tailoring = {
       order: ['team', 'planning', 'design', 'ai-sdlc', 'architects'],
     },
     2: {
+      description:
+        'Managed five engineering teams through their leads on a single product, and set the software architecture they built on.',
       order: ['mentoring', 'velocity', 'ui-architecture', 'requirements', 'component-library'],
+      accomplishments: {
+        mentoring: {
+          description:
+            'Mentored the leads and senior developers across the five teams, and guided developers at every level on the architecture.',
+        },
+      },
     },
     3: {
       order: ['people', 'engagements', 'payments', 'claims', 'saas-rebuild', 'scaffolding', 'stack'],
