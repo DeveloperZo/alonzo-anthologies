@@ -23,7 +23,7 @@ const ixopay: Tailoring = {
   role: 'Engineering Manager',
   profile: {
     professionalSummary:
-      'Architect and Engineering leader with over a decade in software development. Leverages technical expertise in SDLC and AI to ensure we complete business goals and grow the team as we achieve them.',
+      'Architect and Engineering leader with over a decade in software development. Leverages technical expertise in SDLC and AI to deliver on business goals and grow the team along the way.',
     competencies: {
       'Technology Leadership':
         'Hires and leads engineering teams, runs one-on-ones and career development, and drives delivery from planning through production.',
