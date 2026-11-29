@@ -8,7 +8,8 @@
 // managing more than one team are preferred.
 //
 // Zo, 2026-11-28: manager-first (an IC framing was tried and reverted the same day). The summary
-// states who Zo is in two sentences and leaves the evidence to the bullets. People leadership and
+// states who Zo is in two sentences and leaves the evidence to the bullets (Zo, 2026-11-29: no
+// numbers, employers or details in the summary). People leadership and
 // delivery ownership lead each entry, then production ownership on the Lendr payment portal, the
 // FreedomPay payment-processor certification, and work under HIPAA.
 // Zo, 2026-11-29: at Inspire11 Zo managed five teams through their leads, which answers the
@@ -22,7 +23,7 @@ const ixopay: Tailoring = {
   role: 'Engineering Manager',
   profile: {
     professionalSummary:
-      'Engineering manager at Progyny, leading the team that runs a benefits platform for 7 million covered lives. Came to management through architecture: years of designing payment, lending, and healthcare systems on Azure and .NET, then carrying them in production. Before Progyny, managed five teams through their leads at Inspire11, and served as interim director of engineering at a fintech lender.',
+      'Engineering manager who came to the role through architecture. Leads teams that build and run regulated systems on Azure and .NET, from payments and lending to healthcare.',
     competencies: {
       'Technology Leadership':
         'Hires and leads engineering teams, runs one-on-ones and career development, and drives delivery from planning through production.',
