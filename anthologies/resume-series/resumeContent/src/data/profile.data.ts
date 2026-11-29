@@ -49,7 +49,7 @@ export const leadership = [
     role: "Vice-Chairperson, National Conference Planning Committee",
     organization: "National Society of Black Engineers (NSBE)",
     period: "May 2014 – Mar 2015",
-    detail: "Managed a group of 25 and owned logistics and content for a $3.5 million conference with over 10,000 attendees.",
+    detail: "Managed a group of 25 and owned logistics and content for a $3.5M conference with over 10,000 attendees.",
   },
   {
     role: "Mentor",
