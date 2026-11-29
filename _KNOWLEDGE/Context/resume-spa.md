@@ -167,6 +167,9 @@ definition, reader clarity) ran on every printed bullet. Zo's answers:
 - Inspire11: the component library was the primary factor in the $2M
   extension and is still in use. The 40% is throughput, not story
   points (Zo), read at the role's scope across the five teams.
+  Zo managed the five teams through their leads (Zo, 2026-11-29). The
+  base says so in the role description and the mentoring bullet; the
+  architecture still leads.
 - Productive Edge: the stack inventory is out again; the bullet says
   "in whatever stack the client ran".
 - Lendr: lines of code are not the dimension. It was 350k, and the

@@ -105,7 +105,7 @@ export const baseQuests: Quest[] = [
   company: 'Inspire11',
   workTitle: 'Senior Consultant',
   description:
-    'Led software architecture for five engineering teams building a single product.',
+    'Led software architecture for five engineering teams building a single product, managing the teams through their leads.',
   summary:
     'A year as the architect several teams leaned on at once. Most days went to keeping five teams building one product the same way.',
   type: 'career',
@@ -156,7 +156,7 @@ export const baseQuests: Quest[] = [
     {
       key: 'mentoring',
       description:
-        'Mentored the senior developers across the five teams, and guided developers at every level on the architecture.',
+        'Managed the five teams through their leads, mentored their senior developers, and guided developers at every level on the architecture.',
       role: 'Senior Consultant',
       learnings: [
         'Learned that deliberate mentorship strengthens engineering capability across teams',
