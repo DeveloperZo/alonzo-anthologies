@@ -429,3 +429,4 @@ Architect: the function was architect, and the agency ranked everyone
 "consultant". Lendr's negative sprint velocity is literal (Zo confirmed).
 SWC folded into one bullet; "selective", "at all hours", "end to end"
 repeats and the loose "SQL" skill removed.
+The biotech consulting entry prints as Principal Technologist (Part-time), Mar 2024 to May 2025, capped at the end of Inspire11 (Zo, 2026-11-29). The game project stays: it is personal time.
