@@ -554,12 +554,12 @@ export const baseQuests: Quest[] = [
     sleek: "Principal Technologist for a Biotech Patent Intelligence Startup"
   },
   company: "Independent Consulting, Principal Technologist",
-  workTitle: "Principal Technologist",
+  workTitle: "Principal Technologist (Part-time)",
   description: "Built the product full stack and advised founders on technical direction.",
   summary: "The founders brought me in for direction. I stayed and built the application.",
   type: "independent",
   startDate: new Date("2024-03-01"),
-  endDate: new Date(2038, 2, 10), // Ongoing
+  endDate: new Date("2025-05-17"), // Capped at the end of Inspire11, part-time alongside it (Zo, 2026-11-29)
   roles: ["Principal Technologist"],
   tags: ["Patent Intelligence", "Biotech", "Azure Functions", "Azure DevOps", "React", "TypeScript", "C#", "Technical Leadership", "Software Development"],
   accomplishments: [
