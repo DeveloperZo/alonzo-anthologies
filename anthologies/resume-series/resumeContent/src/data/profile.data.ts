@@ -33,7 +33,7 @@ const baseCompetencies = [
 // The resume's one Skills section: each competency theme with the named tools behind it, for ATS keyword matching.
 // List only what the experience entries or their overlays back up. The prose competencies above feed the site's timeline.
 export const skills = [
-  { group: "Architecture", items: ["Microservices", "Multi-tenant", "SOA", "CQRS (command query responsibility segregation)"] },
+  { group: "Architecture", items: ["Microservices", "Multi-tenant", "SOA", "CQRS", "Distributed systems", "Cloud-native"] },
   { group: "Languages & Frameworks", items: ["C#", "TypeScript", "JavaScript", "SQL", ".NET", "Python", "Entity Framework", "SignalR", "React"] },
   { group: "Cloud, Data & DevOps", items: ["Azure Cloud","AWS Cloud", "Docker", "CI/CD", "SQL Server", "PostgreSQL", "Observability (Application Insights, CloudWatch, Datadog)"] },
   { group: "Quality & Compliance", items: ["Automated testing", "HIPAA & PHI compliance", "Agile delivery", "Incident management & response", "Root cause analysis"] },
