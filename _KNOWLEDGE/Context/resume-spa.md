@@ -414,3 +414,12 @@ It cannot add bullets. A new fact goes into the shared data first, so every view
 - `#/resume?print=1` renders the print layout alone, for the package command's text PDF.
 
 Both use the `.resume-print` rules.
+
+**Tone, wording, placement pass, 2026-11-29.** Skills regrouped so each
+term sits under the right heading: Cloud & Data (Azure, AWS, not "Azure
+Cloud"), Operations (incident management, RCA, observability), Quality &
+Compliance (testing, HIPAA), Delivery (Agile, Jira, Confluence, Slack,
+Azure DevOps). Cloud-native is not an architecture term (Zo). Summaries
+are written in the register of Zo's own prior summary ("Strategic
+technology leader with over a decade...") rather than clipped,
+AI-sounding prose; no numbers or employers in the summary.

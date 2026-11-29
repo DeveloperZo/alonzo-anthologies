@@ -335,7 +335,7 @@ export const baseQuests: Quest[] = [
   company: 'SWC Technology Partners',
   workTitle: 'Senior Consultant',
   description:
-    "Delivered WinForms, API, and MVC work for multiple consulting clients, holding estimates inside 10 percent.",
+    "Delivered WinForms, API, and MVC work for multiple consulting clients, delivering within 10% of estimates.",
   summary:
     "A year of consulting for several clients across desktop, API, and MVC work. It was the first role where I owned the estimate as well as the build.",
   type: 'career',
