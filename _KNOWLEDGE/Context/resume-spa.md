@@ -423,3 +423,9 @@ Azure DevOps). Cloud-native is not an architecture term (Zo). Summaries
 are written in the register of Zo's own prior summary ("Strategic
 technology leader with over a decade...") rather than clipped,
 AI-sounding prose; no numbers or employers in the summary.
+
+**Titles and fixes, 2026-11-29 (Zo).** Inspire11 prints as Senior
+Architect: the function was architect, and the agency ranked everyone
+"consultant". Lendr's negative sprint velocity is literal (Zo confirmed).
+SWC folded into one bullet; "selective", "at all hours", "end to end"
+repeats and the loose "SQL" skill removed.
