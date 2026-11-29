@@ -146,7 +146,7 @@ export const baseQuests: Quest[] = [
     {
       key: 'velocity',
       description:
-        'Raised velocity 40% across the five teams and sustained it through architecture changes and simpler development workflows.',
+        'Raised delivery throughput 40% across the five teams and sustained it through architecture changes and simpler development workflows.',
       role: 'Senior Consultant',
       learnings: [
         'Learned that maximizing team velocity requires teams to understand strategic direction and implementation goals',
