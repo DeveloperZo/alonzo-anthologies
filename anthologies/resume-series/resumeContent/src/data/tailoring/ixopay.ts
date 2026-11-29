@@ -9,8 +9,7 @@
 //
 // Zo, 2026-11-28: manager-first (an IC framing was tried and reverted the same day). The summary
 // states who Zo is in two sentences and leaves the evidence to the bullets (Zo, 2026-11-29: no
-// numbers, employers or details; written in the register of Zo's own prior summary, which Zo
-// preferred over an AI-sounding draft). People leadership and
+// numbers, employers or details; the summary is Zo's own wording, 2026-11-29). People leadership and
 // delivery ownership lead each entry, then production ownership on the Lendr payment portal, the
 // FreedomPay payment-processor certification, and work under HIPAA.
 // Zo, 2026-11-29: at Inspire11 Zo managed five teams through their leads, which answers the
@@ -24,7 +23,7 @@ const ixopay: Tailoring = {
   role: 'Engineering Manager',
   profile: {
     professionalSummary:
-      'Engineering manager with over a decade in software development, leading teams that build and run payment, lending, and healthcare systems on .NET, Azure, and AWS. Proven at managing multiple teams, modernizing legacy systems, and owning production reliability. Aligns technical strategy with business objectives and grows the engineers who deliver it.',
+      'Architect and Engineering leader with over a decade in software development. Leverages technical expertise in SDLC and AI to ensure we complete business goals and grow the team as we achieve them.',
     competencies: {
       'Technology Leadership':
         'Hires and leads engineering teams, runs one-on-ones and career development, and drives delivery from planning through production.',
