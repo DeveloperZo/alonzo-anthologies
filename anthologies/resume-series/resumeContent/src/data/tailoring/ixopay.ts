@@ -9,7 +9,8 @@
 //
 // Zo, 2026-11-28: manager-first (an IC framing was tried and reverted the same day). The summary
 // states who Zo is in two sentences and leaves the evidence to the bullets (Zo, 2026-11-29: no
-// numbers, employers or details in the summary). People leadership and
+// numbers, employers or details; written in the register of Zo's own prior summary, which Zo
+// preferred over an AI-sounding draft). People leadership and
 // delivery ownership lead each entry, then production ownership on the Lendr payment portal, the
 // FreedomPay payment-processor certification, and work under HIPAA.
 // Zo, 2026-11-29: at Inspire11 Zo managed five teams through their leads, which answers the
@@ -23,7 +24,7 @@ const ixopay: Tailoring = {
   role: 'Engineering Manager',
   profile: {
     professionalSummary:
-      'Engineering manager who came to the role through architecture. Leads teams that build and run regulated systems on Azure and .NET, from payments and lending to healthcare.',
+      'Engineering manager with over a decade in software development, leading teams that build and run payment, lending, and healthcare systems on .NET, Azure, and AWS. Proven at managing multiple teams, modernizing legacy systems, and owning production reliability. Aligns technical strategy with business objectives and grows the engineers who deliver it.',
     competencies: {
       'Technology Leadership':
         'Hires and leads engineering teams, runs one-on-ones and career development, and drives delivery from planning through production.',
@@ -33,48 +34,71 @@ const ixopay: Tailoring = {
   },
   quests: {
     1: {
-      order: ['team', 'planning', 'design', 'ai-sdlc', 'architects'],
+      order: ['team', 'planning', 'ai-sdlc', 'architects', 'design'],
+      accomplishments: {
+        team: {
+          description:
+            'Hired, led, and ran performance reviews for a team of five engineers owning authentication, content, Salesforce integrations, enrollment, and eligibility.',
+        },
+        design: {
+          description:
+            "Led system design for 30% of the platform's stories, and did the up-front analysis and initial solution for the team's tickets.",
+        },
+      },
     },
     2: {
       description:
         'Managed five engineering teams through their leads on a single product, and set the software architecture they built on.',
-      order: ['mentoring', 'velocity', 'ui-architecture', 'requirements', 'component-library'],
+      order: ['velocity', 'mentoring', 'component-library', 'ui-architecture', 'requirements'],
       accomplishments: {
         mentoring: {
+          description: 'Mentored the leads and senior developers across the five teams, including on the architecture.',
+        },
+        velocity: {
           description:
-            'Mentored the leads and senior developers across the five teams, and guided developers at every level on the architecture.',
+            'Raised delivery throughput 40% across the five teams through architecture changes and simpler development workflows, and sustained the gain.',
+        },
+        'component-library': {
+          description:
+            'Created a shared component library from Figma designs that sped up delivery across teams and drove a $2M project extension. It is still in use.',
         },
       },
     },
     3: {
-      order: ['people', 'engagements', 'payments', 'claims', 'saas-rebuild', 'scaffolding', 'stack'],
+      order: ['engagements', 'payments', 'people', 'claims', 'saas-rebuild', 'scaffolding', 'stack'],
       accomplishments: {
         payments: {
           description:
-            "Certified a client's commerce system with FreedomPay for payment processing to meet payment security requirements.",
+            "Took a client's commerce system through FreedomPay certification for payment processing, meeting its payment security requirements.",
         },
         people: {
-          description:
-            "Ran one-on-ones and career development for the development team, and contributed to the firm's AI strategy.",
+          description: 'Ran one-on-ones and career development for the development team.',
         },
       },
     },
     4: {
       description:
         'Led engineering on a fintech lending platform on Azure, rising from senior developer to team lead to interim director of engineering.',
-      order: ['kpis', 'ceo-investors', 'operations', 'refactor', 'microservices', 'dotnet-core'],
+      order: ['kpis', 'operations', 'ceo-investors', 'refactor', 'microservices', 'dotnet-core'],
       accomplishments: {
+        kpis: {
+          description:
+            'Met KPI targets as interim director while managing the developers and an offshore QA team, then onboarded the incoming CTO.',
+        },
+        'ceo-investors': {
+          description: 'Presented technical strategy to the CEO and investors.',
+        },
         refactor: {
           description:
             'Refactored the whole lending application onto a service-repository pattern in three months, turning negative sprint velocity positive.',
         },
         'dotnet-core': {
           description:
-            "Began moving the apps from .NET Framework to .NET Core on day one, improving performance and setting technical direction.",
+            'Started the move from .NET Framework to .NET Core, improving performance and setting technical direction.',
         },
         operations: {
           description:
-            'Owned high availability and operational reliability for a customer payment portal, handling every deployment, production incident and escalation day and night with Application Insights, and ran root cause analysis and corrective actions after each outage.',
+            'Owned availability and reliability for a customer payment portal, handling deployments, production incidents, and escalations with Application Insights, and ran root cause analysis and corrective actions after each outage.',
         },
       },
     },
