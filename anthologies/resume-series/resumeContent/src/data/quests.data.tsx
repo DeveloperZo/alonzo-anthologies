@@ -100,10 +100,10 @@ export const baseQuests: Quest[] = [
   id: 2,
   titles: {
     retro: 'Rise of the Architect',
-    sleek: 'Senior Consultant at Inspire11',
+    sleek: 'Senior Architect at Inspire11',
   },
   company: 'Inspire11',
-  workTitle: 'Senior Consultant',
+  workTitle: 'Senior Architect',
   description:
     'Led software architecture for five engineering teams building a single product, managing the teams through their leads.',
   summary:
@@ -111,14 +111,14 @@ export const baseQuests: Quest[] = [
   type: 'career',
   startDate: new Date('2024-05-01'),
   endDate: new Date('2025-05-17'),
-  roles: ['Senior Consultant'],
+  roles: ['Senior Architect'],
   tags: ['Architecture', 'Leadership', 'UI Design', 'Cross-Team Collaboration', 'Azure', 'Software Development'],
   accomplishments: [
     {
       key: 'ui-architecture',
       description:
         'Set the UI architecture and standards for all five teams, and served as hands-on full-stack architect for one of them on Azure, including production support through Application Insights.',
-      role: 'Senior Consultant',
+      role: 'Senior Architect',
       learnings: [
         'Learned architectural effectiveness requires balancing team autonomy with system-wide consistency',
         'Found that specialized depth and broad oversight can be balanced through effective delegation',
@@ -128,7 +128,7 @@ export const baseQuests: Quest[] = [
       key: 'component-library',
       description:
         'Created a shared component library from Figma designs that sped up delivery across teams, was the primary factor in a $2M project extension, and is still in use today.',
-      role: 'Senior Consultant',
+      role: 'Senior Architect',
       learnings: [
         'Learned that component libraries still deliver value even when implemented late in a project',
         'Discovered that reusable design systems can unlock measurable commercial outcomes',
@@ -138,7 +138,7 @@ export const baseQuests: Quest[] = [
       key: 'requirements',
       description:
         'Turned business requirements into the designs, specs, and stories all five teams built from.',
-      role: 'Senior Consultant',
+      role: 'Senior Architect',
       learnings: [
         'Learned that translating requirements into architecture and stories closes the gap between business intent and delivery',
       ],
@@ -147,7 +147,7 @@ export const baseQuests: Quest[] = [
       key: 'velocity',
       description:
         'Raised delivery throughput 40% across the five teams and sustained it through architecture changes and simpler development workflows.',
-      role: 'Senior Consultant',
+      role: 'Senior Architect',
       learnings: [
         'Learned that maximizing team velocity requires teams to understand strategic direction and implementation goals',
         'Discovered that architectural clarity compounds into sustained delivery gains',
@@ -157,7 +157,7 @@ export const baseQuests: Quest[] = [
       key: 'mentoring',
       description:
         'Managed the five teams through their leads, mentored their senior developers, and guided developers at every level on the architecture.',
-      role: 'Senior Consultant',
+      role: 'Senior Architect',
       learnings: [
         'Learned that deliberate mentorship strengthens engineering capability across teams',
       ],
@@ -185,7 +185,7 @@ export const baseQuests: Quest[] = [
     {
       key: 'stack',
       description:
-        'Owned the cloud architecture on every engagement, on Azure and AWS, in whatever stack the client ran.',
+        "Owned the cloud architecture on every engagement, on Azure and AWS, across each client's existing stack.",
       role: 'Senior Consultant',
       learnings: [
         'Learned to be proficient in architecting for a language I was not well-versed in',
@@ -204,7 +204,7 @@ export const baseQuests: Quest[] = [
     {
       key: 'claims',
       description:
-        'Cut maintenance costs 30% by modernizing a claims application end to end, keeping it HIPAA compliant throughout.',
+        'Cut maintenance costs 30% by modernizing a claims application while keeping it HIPAA compliant.',
       role: 'Senior Consultant',
       learnings: [
         'Learned that healthcare data practices impact technical decisions and constraints',
@@ -347,27 +347,12 @@ export const baseQuests: Quest[] = [
 {
       key: 'winforms',
       description:
-        "Extended a WinForms desktop application built with DevExpress.",
+        "Extended a DevExpress WinForms desktop application, implemented data syncing for a C# API service, and built several small C# MVC applications across multiple clients.",
       role: 'Senior Consultant',
       learnings: [
         "I learned how to balance modern UI expectations with legacy application constraints",
-      ],
-    },
-{
-      key: 'api-sync',
-      description:
-        "Implemented data syncing for a C# API service.",
-      role: 'Senior Consultant',
-      learnings: [
         "Learned that raising a problem early costs credibility and raising it late costs the schedule",
       ],
-    },
-{
-      key: 'mvc-apps',
-      description:
-        "Built several small C# MVC applications, managing tasks and timelines across multiple clients.",
-      role: 'Senior Consultant',
-      learnings: [],
     },
 ],
 },
@@ -392,7 +377,7 @@ export const baseQuests: Quest[] = [
     {
       key: 'features',
       description:
-        "Built C# features on SQL Server and Entity Framework for a car loan application, and owned its deployments and outages at all hours.",
+        "Built C# features on SQL Server and Entity Framework for a car loan application, and owned its deployments and outage response.",
       role: 'Developer',
       learnings: [],
     },
@@ -423,7 +408,7 @@ export const baseQuests: Quest[] = [
   company: 'The Boeing Company',
   workTitle: 'ITCFP Participant / Developer',
   description:
-    "Rotated through four IT groups in Bellevue, Charleston, and Chicago on the selective IT Career Foundation Program (ITCFP), and was promoted to technical lead of a small team.",
+    "Rotated through four IT groups in Bellevue, Charleston, and Chicago on the IT Career Foundation Program (ITCFP), and was promoted to technical lead of a small team.",
   summary:
     "Four years on the IT Career Foundation Program, a selective rotation through several IT functions before I settled into development work on financial operations systems.",
   type: 'career',
