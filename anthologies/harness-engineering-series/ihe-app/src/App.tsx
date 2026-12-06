@@ -1,7 +1,50 @@
+import TopBar from './components/TopBar'
+import LeftSidebar from './components/LeftSidebar'
+import ChatArea from './components/ChatArea'
+import RightSidebar from './components/RightSidebar'
+import BottomBar from './components/BottomBar'
+import { useState } from 'react'
+
 export default function App() {
+  const [rightOpen, setRightOpen] = useState(true)
+  const [bottomOpen, setBottomOpen] = useState(true)
+
   return (
-    <div className="h-screen flex flex-col bg-[#0d1117] text-[#c9d1d9]">
-      <p className="p-4 text-sm font-mono">IHE scaffold ready</p>
+    <div className="h-screen flex flex-col bg-[#0d1117] text-[#c9d1d9] overflow-hidden">
+      <TopBar />
+
+      <div className="flex flex-1 overflow-hidden">
+        <LeftSidebar />
+
+        <div className="flex flex-col flex-1 overflow-hidden">
+          <div className="flex flex-1 overflow-hidden">
+            <ChatArea />
+            {rightOpen && <RightSidebar onClose={() => setRightOpen(false)} />}
+          </div>
+
+          {bottomOpen && <BottomBar onClose={() => setBottomOpen(false)} />}
+        </div>
+      </div>
+
+      {!rightOpen && (
+        <button
+          onClick={() => setRightOpen(true)}
+          className="fixed right-0 top-1/2 -translate-y-1/2 bg-[#161b22] border border-[#30363d] text-[#8b949e] text-xs px-1 py-3 rounded-l hover:text-[#c9d1d9] hover:bg-[#1f2937]"
+          title="Open task tracker"
+        >
+          Tasks
+        </button>
+      )}
+
+      {!bottomOpen && (
+        <button
+          onClick={() => setBottomOpen(true)}
+          className="fixed bottom-0 left-1/2 -translate-x-1/2 bg-[#161b22] border border-[#30363d] text-[#8b949e] text-xs px-3 py-1 rounded-t hover:text-[#c9d1d9] hover:bg-[#1f2937]"
+          title="Open verification panel"
+        >
+          Verification
+        </button>
+      )}
     </div>
   )
 }
