@@ -18,8 +18,8 @@ linked. They are listed from notes and marked **(notes)**.
 
 | Item | Was | Now | Component |
 | --- | --- | --- | --- |
-| Runner, Aider worker, judge, README | `anthologies/software-factory/` (branch `feat/software-factory`, 13 commits, never merged) | `factory/` | Harness, checks |
-| Factory design v0, gap analysis, blind replay report | Project shared files only | `factory/docs/` | All |
+| Runner, Aider worker, judge, README | `anthologies/software-factory/` (branch `feat/software-factory`, 13 commits, never merged) | `../software-factory-series/runner/` (moved again 2026-12-06, see below) | Harness, checks |
+| Factory design v0, gap analysis, blind replay report | Project shared files only | `../software-factory-series/docs/` | All |
 | Gatekeeper's Protocol plans | `anthologies/gatekeeper-series/` | `gatekeeper/` | Checks, context |
 
 ## Stays where it is (pointer only)
@@ -36,6 +36,14 @@ linked. They are listed from notes and marked **(notes)**.
 | Gatekeeper Bastion skills (design, development, verification) | Game repo | Context, checks | Same. `gkb-verification` is a model for section 5's "what may close a gate" |
 | Repo `CLAUDE.md`, `_KNOWLEDGE/Context/` | This repo | Context | Canonical store (section 3) |
 | Six-critic grilling method | `GRILLING-2026-11-23-Bathtub.md`, this series' `GRILLING.md` | Roles | A method, used here |
+
+## Missed in the first pass (found 2026-12-06, after Zo moved the factory)
+
+| Item | Where | Component |
+| --- | --- | --- |
+| ForgeAgent design (Claude Doc, 2026-11-26), copied as `forge-agent.md` | [Claude Doc](https://claude.ai/artifact/4jUAVHpc3CVWXRAWNy1Awb); Zo's copy in `software-factory-series/` on limesalt, not yet pushed | Factory |
+| HUB-1 card runs (the "7 of 18" and "10 of 18" figures) | `F:\Factory` on lemonpepper, not opened | Factory |
+| IHE landscape review, IHE app scaffold, local-crew plan | `harness-engineering-series/` on limesalt, branch `feat/ihe-app-scaffold`, not yet pushed | Harness |
 
 ## Seen and not used
 

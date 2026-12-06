@@ -9,7 +9,7 @@ Update trigger: when a component is added or dropped, an item moves in or out, o
 Last updated: 2026-12-06
 -->
 
-Status: planning, with working code from the software factory. Created
+Status: planning. The factory code it measures lives in `../software-factory-series/`. Created
 2026-12-06.
 
 ## What this series is for
@@ -39,7 +39,6 @@ that can break it is in [planning/PLAN.md](planning/PLAN.md), section 4.
 | Folder | What it holds | From |
 | --- | --- | --- |
 | [planning/](planning/) | [PLAN.md](planning/PLAN.md), [GRILLING.md](planning/GRILLING.md), [INVENTORY.md](planning/INVENTORY.md) | New |
-| [factory/](factory/) | Runner, Aider worker, judge, README; design, gap analysis and replay report in `docs/` | `anthologies/software-factory/` on branch `feat/software-factory`, and the project's shared files |
 | [gatekeeper/](gatekeeper/) | Gatekeeper's Protocol plans: validation, knowledge, workbench | `anthologies/gatekeeper-series/` |
 
 Gatekeeper is a chapter, not a separate series. Its validation project
@@ -58,5 +57,7 @@ What stays elsewhere, and why, is in
   data stay in the private `williams-home-library` repository.
 
 ## Changelog
+
+- 2026-12-06: Factory code and docs moved out to `../software-factory-series/` (`runner/`, `docs/`), following Zo's split. The plan's replay slices still run on that code.
 
 - 2026-12-06: Series created. Software factory and Gatekeeper's Protocol moved in. Plan drafted and grilled by six critics.

@@ -51,7 +51,7 @@ any model swap count as a harness win, so the claim could not fail.
 
 | | |
 | --- | --- |
-| **Have** | `factory/runner.py` is the **orchestrator**: queue, worktree, baseline, attempts, scope check, gate, hidden tests, judge. It never calls a model. The **worker loop** is one Aider shot per attempt (`worker_aider.py`, no auto-test, no auto-lint, no repo map), retried up to 2 times with 3500 chars of gate feedback. Frontier work runs in Claude Code, including headless `claude -p` plays |
+| **Have** | `../software-factory-series/runner/runner.py` is the **orchestrator**: queue, worktree, baseline, attempts, scope check, gate, hidden tests, judge. It never calls a model. The **worker loop** is one Aider shot per attempt (`worker_aider.py`, no auto-test, no auto-lint, no repo map), retried up to 2 times with 3500 chars of gate feedback. Frontier work runs in Claude Code, including headless `claude -p` plays |
 | **Evidence** | M-UI-050 went from 1 of 4 cards to 4 of 4 across three runs with the same model. The changes were plumbing fixes plus one card wording fix, and the cards were cut knowing the real fix. That shows a broken harness scores near zero. It does not show harness design beats model choice. The blind replay landed 1 of 4 items |
 | **Gaps** | No harness version in `result.json`. A run cannot resume (the worktree is force-recreated). Attempts carry no progress notes, only the feedback tail |
 | **First slice** | H0: write runner, worker and judge SHAs and the Ollama and LiteLLM versions into every `result.json`, and add a progress file per card that each attempt reads. H1: Aider against a tool-calling worker (opencode on LiteLLM, tools as in section 2) on 6 frozen cards (3 new-file, 3 small edits that fit the budget), 3 runs per arm, 30 tool-call cap. Model, cards, read lists, retries and gate held fixed |
@@ -81,7 +81,7 @@ These are three things, and only one reaches the local worker.
 | --- | --- |
 | **Evidence** | The replay failures were three kinds, not one: the window (ProfilePage.tsx about 20k tokens, model capacity at this setting), founder intent (planner's "not doing" list contradicted the ticket, 9 of 10 behaviour failures **(notes)**), and a retry bug (fixed in 8cbdcce). Run 2 added a frontier carve-out step and landed wired code on all 4 items **(notes)** |
 | **Open question** | Can a cheap read-only context bundle do what the frontier carve-out commit did, for less frontier money? |
-| **First slice** | C1: run 2's cards and `intent.md` frozen. One change: replace carve-out commits with read-only carved regions plus the signatures they depend on, under 9k tokens. Baseline is run 2 (items landed, A/B verdicts, frontier USD). K2 alongside: copy the run 2 report from `F:\Factory\reports\2026-11-24.md` into `factory/docs/` |
+| **First slice** | C1: run 2's cards and `intent.md` frozen. One change: replace carve-out commits with read-only carved regions plus the signatures they depend on, under 9k tokens. Baseline is run 2 (items landed, A/B verdicts, frontier USD). K2 alongside: copy the run 2 report from `F:\Factory\reports\2026-11-24.md` into `../software-factory-series/docs/` |
 | **Kill criterion** | If the bundle lands fewer wired items than run 2, or saves less than 25 percent of run 2's frontier spend (about 28 USD **(notes)**), keep the carve-out step and drop the bundle builder |
 
 ## Section 4: model
