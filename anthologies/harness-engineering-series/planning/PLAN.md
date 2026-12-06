@@ -155,8 +155,8 @@ and one night's run was invalid because unpinned files were installed.
 
 ## Open decisions (Zo)
 
-1. Gatekeeper's Protocol is folded in as a chapter (`gatekeeper/`). Done
-   on the branch, reversible.
+1. Settled 2026-12-06 (Zo: "fold gatekeeper in"): Gatekeeper's
+   Protocol is a chapter of this series, at `gatekeeper/`.
 2. Restarting factory runs, manual only, for B1, S0 and G1a.
 3. A seventh component (measurement). Zo named six.
 4. The factory code and Serennovas item names are in a public repository.
