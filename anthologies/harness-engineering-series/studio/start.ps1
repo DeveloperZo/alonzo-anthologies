@@ -1,7 +1,7 @@
 # Starts Studio with its two services: the Cognee memory service (memory\start.ps1, 127.0.0.1:4477) and the
 # OpenCode engine (scripts\opencode-serve.ps1, 127.0.0.1:4400). A service already listening is left as it is.
 # Logs: studio\data\logs\. Studio itself runs in this window; Ctrl+C stops Studio only.
-param([int]$Port = 4321, [int]$OpenCodePort = 4400)
+param([int]$Port = 4321, [int]$OpenCodePort = 4400, [switch]$NoBrowser)
 $env:Path = "E:\Program Files\nodejs;" + $env:Path
 Set-Location $PSScriptRoot
 $logs = Join-Path $PSScriptRoot 'data\logs'; New-Item -ItemType Directory -Force $logs | Out-Null
@@ -13,5 +13,9 @@ else { Write-Host "Memory (Cognee): $mem not found; Studio will use its local me
 if (& $listening $OpenCodePort) { Write-Host "OpenCode: already running on $OpenCodePort" }
 else { Start-Process -WindowStyle Hidden powershell -ArgumentList '-NoProfile', '-File', (Join-Path $PSScriptRoot 'scripts\opencode-serve.ps1'), '-Port', $OpenCodePort -RedirectStandardOutput "$logs\opencode.out" -RedirectStandardError "$logs\opencode.err"; Write-Host "OpenCode: starting on $OpenCodePort" }
 $env:STUDIO_PORT = $Port
-Write-Host "Studio: http://127.0.0.1:$Port"
+# Studio writes a new login link at every start to %USERPROFILE%\.studio\secrets\studio-login-<port>.url (outside the
+# repo; the key is never printed). Unless -NoBrowser, open it in the default browser once Studio is up.
+$login = Join-Path $env:USERPROFILE ".studio\secrets\studio-login-$Port.url"
+Write-Host "Studio: http://127.0.0.1:$Port  (login link: $login)"
+if (-not $NoBrowser) { Start-Job -ArgumentList $login, (Get-Date) { param($f, $t0) for ($i = 0; $i -lt 60; $i++) { Start-Sleep 1; if ((Test-Path $f) -and (Get-Item $f).LastWriteTime -gt $t0) { Start-Process (Get-Content -Raw $f).Trim(); break } } } | Out-Null }
 node server.js

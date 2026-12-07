@@ -19,9 +19,15 @@ const key = envVal(path.join(MEM, '.env'), 'MEMORY_API_KEY') || process.env.MEMO
 const memUrl = (s.memoryUrl || 'http://127.0.0.1:4477').replace(/\/$/, '');
 const memBot = (b) => String(b).toLowerCase().replace(/[^a-z0-9_-]/g, '-').slice(0, 48);
 const bots = fs.readdirSync(botsDir).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5));
+// Studio's MCP token: only this config holds it (OpenCode's own process); scrubbed from agent shells by the plugin
+const SECRETS = path.resolve(process.env.STUDIO_SECRETS_DIR || path.join(require('os').homedir(), '.studio', 'secrets'));
+fs.mkdirSync(SECRETS, { recursive: true });
+const tokFile = path.join(SECRETS, 'studio-mcp-token');
+let mcpToken = ''; try { mcpToken = fs.readFileSync(tokFile, 'utf8').trim(); } catch {}
+if (!mcpToken) { mcpToken = require('crypto').randomBytes(32).toString('hex'); fs.writeFileSync(tokFile, mcpToken); }
 const mcp = {};
 for (const b of bots) {
-  mcp['studio_' + b] = { type: 'remote', url: `http://127.0.0.1:${port}/mcp/${b}`, enabled: true };
+  mcp['studio_' + b] = { type: 'remote', url: `http://127.0.0.1:${port}/mcp/${b}`, headers: { Authorization: 'Bearer ' + mcpToken }, enabled: true };
   mcp['cognee_' + b] = { type: 'local', command: [path.join(MEM, '.venv', 'Scripts', 'python.exe'), path.join(MEM, 'mcp_server.py')],
     environment: { MEMORY_URL: memUrl, MEMORY_API_KEY: key, MEMORY_BOT: memBot(b) }, enabled: true };
 }
@@ -30,6 +36,7 @@ const cfg = {
   provider: { ollama: { npm: '@ai-sdk/openai-compatible', name: 'Ollama (Studio)', options: { baseURL: baseUrl + '/v1' },
     models: { [model]: { name: model, tool_call: true, limit: { context: ctx, output: 4096 } }, habaneropowder: { name: 'habaneropowder', tool_call: true, limit: { context: 32768, output: 4096 } } } } },
   permission: { edit: 'ask', bash: 'ask' },
+  plugin: ['file:///' + path.join(STUDIO, 'scripts', 'opencode-scrub-plugin.mjs').replace(/\\/g, '/')],
   mcp,
 };
 process.stdout.write(JSON.stringify(cfg));

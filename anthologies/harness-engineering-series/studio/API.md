@@ -8,6 +8,13 @@ The backend in `server.js`. The web UI in `public\` uses only this API, and any 
 - On a write (anything but GET/HEAD), a browser `Origin` must equal `http://<Host>`, or it gets 403. Requests with no `Origin` (curl, scripts) pass.
 - LAN mode: when `host` is not loopback, `lanPassword` is required, sent as HTTP Basic auth with any username.
 - Errors are `{ "error": "..." }` with a 4xx or 5xx status.
+- **Studio key.** Every write to `/api/*` (anything but GET, HEAD or OPTIONS) needs the per-boot Studio key, sent as the `studio_k` cookie or the `x-studio-key` header. Without it the server answers 401.
+  - The key is new each time Studio starts.
+  - It is stored in `%USERPROFILE%\.studio\secrets\studio-key-<port>`, outside the repo.
+  - The browser gets the cookie from `GET /login?k=<key>`, the link in `secrets\studio-login-<port>.url`. That route answers 302 to `/`, or 403 for a wrong key.
+  - Without the cookie, `GET /` answers 401 with a page that points to the login link.
+- **MCP token.** `/mcp/<bot>` needs `Authorization: Bearer <token>` from `secrets\studio-mcp-token`. Only OpenCode's MCP config holds that token.
+- **OpenCode credential.** Studio calls OpenCode with Basic auth: user `opencode`, password from `secrets\opencode-server-password`.
 
 ## Health, settings, models
 

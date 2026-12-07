@@ -10,7 +10,7 @@ exports.make = (host) => ({
     const s = host.settings(); const B = (s.opencodeUrl || 'http://127.0.0.1:4400').replace(/\/$/, '');
     if (!thread.ocSession) throw new Error('OpenCode session not started yet');
     const q = '?directory=' + encodeURIComponent(thread.ocDir || host.botRoot(bot));
-    const r = await fetch(`${B}/session/${thread.ocSession}/prompt_async${q}`, { method: 'POST', headers: { 'content-type': 'application/json' },
+    const r = await fetch(`${B}/session/${thread.ocSession}/prompt_async${q}`, { method: 'POST', headers: host.ocHeaders({ 'content-type': 'application/json' }),
       body: JSON.stringify({ model: { providerID: 'ollama', modelID: thread.model || bot.model || s.model }, parts: [{ type: 'text', text: message }] }) });
     if (!r.ok) throw new Error('opencode steer -> ' + r.status);
   },
@@ -18,15 +18,15 @@ exports.make = (host) => ({
     const s = host.settings(); const B = (s.opencodeUrl || 'http://127.0.0.1:4400').replace(/\/$/, '');
     const dir = host.botRoot(bot); const q = '?directory=' + encodeURIComponent(dir);
     const now = () => new Date().toISOString();
-    const jf = async (p, method = 'GET', body) => { const r = await fetch(B + p + q, { method, headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined, signal }); if (!r.ok) throw new Error(`opencode ${method} ${p} -> ${r.status} ${(await r.text()).slice(0, 200)}`); return r.status === 204 ? null : r.json(); };
+    const jf = async (p, method = 'GET', body) => { const r = await fetch(B + p + q, { method, headers: host.ocHeaders({ 'content-type': 'application/json' }), body: body ? JSON.stringify(body) : undefined, signal }); if (!r.ok) throw new Error(`opencode ${method} ${p} -> ${r.status} ${(await r.text()).slice(0, 200)}`); return r.status === 204 ? null : r.json(); };
     let ocVersion = '';
-    try { ocVersion = (await (await fetch(B + '/global/health', { signal: AbortSignal.timeout(3000) })).json()).version; }
+    try { ocVersion = (await (await fetch(B + '/global/health', { headers: host.ocHeaders(), signal: AbortSignal.timeout(3000) })).json()).version; }
     catch { send('error', { message: `OpenCode is down at ${B}, so this run did not start (Studio has no silent fallback). Start it with start.ps1 or scripts\\opencode-serve.ps1.` }); return; }
     const user = thread.messages[thread.messages.length - 1].content;
     try {
       if (!thread.ocSession || thread.ocDir !== dir) { thread.ocSession = (await jf('/session', 'POST', { title: thread.title })).id; thread.ocDir = dir; host.saveThread(thread); }
       const sid = thread.ocSession;
-      const ev = await fetch(B + '/event' + q, { signal }); const rd = ev.body.getReader(); const dec = new TextDecoder();
+      const ev = await fetch(B + '/event' + q, { headers: host.ocHeaders(), signal }); const rd = ev.body.getReader(); const dec = new TextDecoder();
       const model = thread.model || bot.model || s.model;
       // context window as OpenCode itself sees it (its provider config), not Ollama's
       let ctx = 0; try { const pv = await jf('/config/providers'); const pr = (pv.providers || []).find(x => x.id === 'ollama'); ctx = pr && pr.models && pr.models[model] && pr.models[model].limit ? pr.models[model].limit.context : 0; } catch {}
@@ -88,11 +88,11 @@ exports.make = (host) => ({
               break;
             case 'permission.asked': case 'permission.updated': {
               const rid = p.id; if (!rid || asked.has(rid)) break; asked.add(rid);
-              if (!interactive) { await fetch(`${B}/permission/${rid}/reply${q}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ reply: 'reject' }) }); break; }
+              if (!interactive) { await fetch(`${B}/permission/${rid}/reply${q}`, { method: 'POST', headers: host.ocHeaders({ 'content-type': 'application/json' }), body: JSON.stringify({ reply: 'reject' }) }); break; }
               // OpenCode's own permission request goes through Studio's approvals registry (GET /api/approvals)
               const decision = await host.ask({ id: rid, thread: thread.id, bot: bot.id, tool: p.permission || p.type || 'tool', args: p.metadata || { patterns: p.patterns || p.pattern },
                 send, signal, notifyText: `${bot.name} (OpenCode) wants permission: ${p.permission || p.type}` });
-              await fetch(`${B}/permission/${rid}/reply${q}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ reply: decision }) });
+              await fetch(`${B}/permission/${rid}/reply${q}`, { method: 'POST', headers: host.ocHeaders({ 'content-type': 'application/json' }), body: JSON.stringify({ reply: decision }) });
               break;
             }
             case 'todo.updated': // OpenCode's todo list (todowrite tool) is the run's plan
@@ -108,7 +108,7 @@ exports.make = (host) => ({
       host.saveThread(thread);
       rd.cancel().catch(() => {});
     } catch (e) {
-      if (signal.aborted) { try { await fetch(`${B}/session/${thread.ocSession}/abort${q}`, { method: 'POST' }); } catch {} } else send('error', { message: String(e.message) });
+      if (signal.aborted) { try { await fetch(`${B}/session/${thread.ocSession}/abort${q}`, { method: 'POST', headers: host.ocHeaders() }); } catch {} } else send('error', { message: String(e.message) });
     }
   },
 });

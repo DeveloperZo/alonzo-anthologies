@@ -9,12 +9,14 @@ const { chromium } = require('playwright');
 const STUDIO = path.join(__dirname, '..'), DATA = path.join(STUDIO, 'data');
 const BASE = process.env.STUDIO_URL || 'http://127.0.0.1:4321';
 const TS = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-const EV = path.join(STUDIO, 'evidence', 'wiring-' + TS); for (const d of ['http', 'screenshots', 'logs']) fs.mkdirSync(path.join(EV, d), { recursive: true });
+const EV = path.join(STUDIO, 'evidence', 'wiring-' + TS + '-' + process.pid); /* pid: two runs in the same second must not share a folder */ for (const d of ['http', 'screenshots', 'logs']) fs.mkdirSync(path.join(EV, d), { recursive: true });
 const TOKEN = 'Zephyr' + crypto.randomBytes(2).toString('hex').toUpperCase();
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const checks = [];
 const check = (id, name, pass, detail, evidence) => { checks.push({ id, name, pass: !!pass, detail, evidence }); console.log((pass ? 'PASS ' : 'FAIL ') + id + ' :: ' + detail); };
-const api = async (p, method = 'GET', body) => { const r = await fetch(BASE + p, { method, headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined }); return r.json(); };
+const studioKey = (port) => { try { return require('fs').readFileSync(require('path').join(process.env.STUDIO_SECRETS_DIR || require('path').join(require('os').homedir(), '.studio', 'secrets'), 'studio-key-' + port), 'utf8').trim(); } catch { return ''; } };
+const KEY = studioKey(new URL(BASE).port || 80);
+const api = async (p, method = 'GET', body) => { const r = await fetch(BASE + p, { method, headers: { 'x-studio-key': KEY, ...(body ? { 'content-type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined }); return r.json(); };
 const lines = (f) => fs.existsSync(f) ? fs.readFileSync(f, 'utf8').split('\n').filter(Boolean) : [];
 const jl = (f) => lines(f).map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
 const mark = { mem: lines(path.join(DATA, 'memory-log.jsonl')).length, oc: lines(path.join(DATA, 'opencode-events.jsonl')).length, mcp: lines(path.join(DATA, 'mcp-log.jsonl')).length };
@@ -52,6 +54,7 @@ const mcpSince = () => jl(path.join(DATA, 'mcp-log.jsonl')).slice(mark.mcp);
     return { thread: thread && await api('/api/threads/' + thread.id), approvals, errs: [...errs] };
   };
 
+  await page.goto(BASE + '/login?k=' + KEY); // the browser gets the Studio key cookie the way the user does
   // 0. labels
   await page.goto(BASE + '/#runs'); await page.waitForSelector('#st-engine', { timeout: 15000 }).catch(() => {});
   const lab = async () => ({ engine: await page.locator('#st-engine').innerText().catch(() => ''), memory: await page.locator('#st-memory').innerText().catch(() => ''), engineOk: await page.locator('#st-engine').getAttribute('data-ok').catch(() => null), memOk: await page.locator('#st-memory').getAttribute('data-ok').catch(() => null) });
@@ -88,14 +91,14 @@ const mcpSince = () => jl(path.join(DATA, 'mcp-log.jsonl')).slice(mark.mcp);
   const pC = ocSince().filter(e => e.session === (C.thread && C.thread.ocSession) && e.type === 'studio.prompt').pop();
   check('isolation', "Builder's search goes to bot 'builder' and does not contain the fact; Builder's prompt has scribe's memory tools turned off", sC && sC.status === 200 && !JSON.stringify(sC.response).includes(TOKEN) && pC && !pC.system.includes(TOKEN) && pC.tools_off.includes('studio_scribe_remember') && pC.tools_off.includes('cognee_scribe_memory_search'), `builder search -> ${JSON.stringify(sC && sC.response && sC.response.results).slice(0, 100)}; tools off=${pC && pC.tools_off.length}`, 'logs/memory-log.jsonl, logs/opencode-events.jsonl');
   // 5. a tool call needs approval in Studio (clicked in the UI) and runs in OpenCode
-  const rel = `anthologies/harness-engineering-series/studio/.scratch/wiring-${TS}/approved.txt`;
+  const rel = `wiring-approved-${TS}.txt`; // short path in the bot root (the repo); removed after it is copied into the evidence
   const D = await uiRun('builder', `Use your write tool to create the file ${rel} containing exactly: approved in studio`, '05-approval');
   const sidD = D.thread && D.thread.ocSession; const ocD = ocSince().filter(e => e.session === sidD);
   // the file is wherever OpenCode's write tool says it wrote it (the small model may mistype the path)
   const wrD = (D.thread ? D.thread.messages : []).filter(m => m.role === 'tool' && m.tool_name === 'write').map(m => JSON.parse(m.content)).find(r => r.ok && r.path);
   const abs = wrD ? wrD.path : path.join(STUDIO, '..', '..', '..', rel);
   check('approval-in-studio', 'OpenCode asked permission; the approval card was clicked in the Studio UI; OpenCode ran the write tool and the file exists', D.approvals >= 1 && ocD.some(e => /^permission\./.test(e.type)) && ocD.some(e => e.part && e.part.tool === 'write' && e.part.status === 'completed') && fs.existsSync(abs), `approvals clicked=${D.approvals} permission events=${ocD.filter(e => /^permission\./.test(e.type)).length} file=${fs.existsSync(abs)}`, 'screenshots/05-approval-approval.png, logs/opencode-events.jsonl');
-  if (fs.existsSync(abs)) fs.copyFileSync(abs, path.join(EV, 'approved.txt'));
+  if (fs.existsSync(abs)) { fs.copyFileSync(abs, path.join(EV, 'approved.txt')); fs.unlinkSync(abs); }
 
   // 6. services down: clear message, no silent fallback, chat keeps going on memory down
   const s0 = await api('/api/settings');
@@ -116,6 +119,9 @@ const mcpSince = () => jl(path.join(DATA, 'mcp-log.jsonl')).slice(mark.mcp);
   check('no-page-errors', 'No JS page errors during the run', errs.length === 0, errs.slice(0, 2).join(' | ') || 'none', '');
   await browser.close();
 
+  // forget this run's test fact, so later runs' nearest-passage search is not crowded by old test facts
+  const addId = (addA.find(e => e.response && e.response.id) || {}).response;
+  if (addId) await api('/api/memory/scribe?id=' + encodeURIComponent(addId.id), 'DELETE').catch(() => {});
   // copy the services' own logs for what this run did
   const sids = [A, B, C, D, E].map(x => x.thread && x.thread.ocSession).filter(Boolean);
   fs.writeFileSync(path.join(EV, 'logs', 'memory-log.jsonl'), memSince().map(x => JSON.stringify(x)).join('\n') + '\n');

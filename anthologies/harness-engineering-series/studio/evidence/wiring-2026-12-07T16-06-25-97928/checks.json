@@ -1,0 +1,98 @@
+{
+  "ts": "2026-12-07T16-06-25",
+  "token": "Zephyr2C9E",
+  "sessions": [
+    "ses_daebe30e2ffe9osS31pUtRm9qw",
+    "ses_daebda755ffeR5eV62eJNqdjWB",
+    "ses_daebd8494ffe40oIi6MhQOh7br",
+    "ses_daebd4268ffeFrLdPFAR1K25RP",
+    "ses_daebd0effffeFsBTCnO2IX7lZ4"
+  ],
+  "note": "Written by scripts/wiring.js. verify.ps1 re-derives its own rows from the logs.",
+  "checks": [
+    {
+      "id": "labels-up",
+      "name": "The page shows the engine (OpenCode) and memory (Cognee) labels from /api/health",
+      "pass": true,
+      "detail": "engine=\"Engine: OpenCode 1.19.6\" memory=\"Memory: Cognee\"",
+      "evidence": "screenshots/01-labels-up.png, health.json"
+    },
+    {
+      "id": "only-engine",
+      "name": "OpenCode is the only selectable engine; every bot is on it",
+      "pass": true,
+      "detail": "engines=[\"opencode\"] bots=builder:opencode,opencode-builder:opencode,qa-smoke-mlaa3:-,scribe:opencode",
+      "evidence": "http/"
+    },
+    {
+      "id": "run-on-opencode",
+      "name": "A new run from the UI ran on OpenCode: thread has OpenCode session id, OpenCode events for it were seen",
+      "pass": true,
+      "detail": "session=ses_daebe30e2ffe9osS31pUtRm9qw events=38",
+      "evidence": "logs/opencode-events.jsonl"
+    },
+    {
+      "id": "remember-to-cognee",
+      "name": "OpenCode called Studio's MCP remember for scribe, and Studio sent Cognee /v1/add (200, id back)",
+      "pass": true,
+      "detail": "mcp calls=1 add=[{\"status\":200,\"id\":\"dc9efaaf-e663-4fca-954b-56abc5fe573e\",\"ms\":121}]",
+      "evidence": "logs/mcp-log.jsonl, logs/memory-log.jsonl"
+    },
+    {
+      "id": "cognify-background",
+      "name": "Cognee /v1/cognify ran for scribe in the background and finished after the reply was already done",
+      "pass": true,
+      "detail": "cognify 15123 ms, graph={\"nodes\":11,\"edges\":10,\"entities\":3}; reply done 2026-12-07T16:07:00.695Z, cognify done 2026-12-07T16:07:01.343Z",
+      "evidence": "logs/memory-log.jsonl"
+    },
+    {
+      "id": "recall-new-chat",
+      "name": "New scribe chat: Studio searched Cognee before the turn (GRAPH_COMPLETION and CHUNKS, both 200), the stored fact came back, and it was put in the OpenCode system prompt",
+      "pass": true,
+      "detail": "graph 9129 ms -> [{\"answer\":\"My boat is named Zephyr2C9E.\"}]; chunks -> [\"the user's boat is named Zephyr2C9E\",\"the user's cat is named Pickle\"]; in system prompt=true",
+      "evidence": "logs/memory-log.jsonl, logs/opencode-events.jsonl"
+    },
+    {
+      "id": "isolation",
+      "name": "Builder's search goes to bot 'builder' and does not contain the fact; Builder's prompt has scribe's memory tools turned off",
+      "pass": true,
+      "detail": "builder search -> []; tools off=19",
+      "evidence": "logs/memory-log.jsonl, logs/opencode-events.jsonl"
+    },
+    {
+      "id": "approval-in-studio",
+      "name": "OpenCode asked permission; the approval card was clicked in the Studio UI; OpenCode ran the write tool and the file exists",
+      "pass": true,
+      "detail": "approvals clicked=1 permission events=2 file=true",
+      "evidence": "screenshots/05-approval-approval.png, logs/opencode-events.jsonl"
+    },
+    {
+      "id": "memory-down",
+      "name": "Memory down: the label says so and a chat still runs (on OpenCode, local memory list)",
+      "pass": true,
+      "detail": "label=\"Memory: Cognee down (local list)\" state=finished store=flat",
+      "evidence": "screenshots/06-memory-down-label.png"
+    },
+    {
+      "id": "opencode-down",
+      "name": "OpenCode down: the label says so, the run shows an error, and no other engine answers",
+      "pass": true,
+      "detail": "label=\"Engine: OpenCode down\" error=\"OpenCode is down at http://127.0.0.1:4409, so this run did not start (Studio has no silent\" assistant messages=0",
+      "evidence": "screenshots/08-opencode-down.png"
+    },
+    {
+      "id": "restored",
+      "name": "Settings restored: both labels up again",
+      "pass": true,
+      "detail": "engine=\"Engine: OpenCode 1.19.6\" memory=\"Memory: Cognee\"",
+      "evidence": "screenshots/09-labels-restored.png"
+    },
+    {
+      "id": "no-page-errors",
+      "name": "No JS page errors during the run",
+      "pass": true,
+      "detail": "none",
+      "evidence": ""
+    }
+  ]
+}

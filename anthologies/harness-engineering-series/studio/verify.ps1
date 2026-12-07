@@ -42,8 +42,10 @@ if ($Wiring) {
   Check 'w-cognee-add' ($add.Count -ge 1) "Cognee /v1/add 200 for scribe with the fact; id=$($add[0].response.id)"
   $cog = @($mem | Where-Object { $_.path -eq '/v1/cognify' -and $_.request.bot -eq 'scribe' -and $_.status -eq 200 -and $_.response.ok })
   $runA = @($tl | Where-Object { $_.bot -eq 'scribe' -and @($_.messages | Where-Object { $_.role -eq 'user' -and "$($_.content)".Contains($tok) }).Count })
-  $bg = $cog.Count -ge 1 -and $runA.Count -ge 1 -and ([datetime]$cog[0].ts -gt [datetime]$runA[0].updated)
-  Check 'w-cognify-background' $bg "cognify $($cog[0].ms) ms ended $($cog[0].ts); the remember run had already ended $($runA[0].updated)"
+  # non-blocking: the remember tool's result was back in the run before cognify finished
+  $remRes = @($runA | ForEach-Object { $_.messages } | Where-Object { $_.role -eq 'tool' -and $_.tool_name -match 'remember$' })
+  $bg = $cog.Count -ge 1 -and $remRes.Count -ge 1 -and ([datetime]$cog[0].ts -gt [datetime]$remRes[0].ts) -and $cog[0].ms -gt 1000
+  Check 'w-cognify-background' $bg "cognify took $($cog[0].ms) ms and ended $($cog[0].ts); the remember tool result was already back at $($remRes[0].ts)"
   $graph = @($mem | Where-Object { $_.path -eq '/v1/search' -and $_.request.bot -eq 'scribe' -and $_.request.type -eq 'GRAPH_COMPLETION' -and $_.status -eq 200 })
   $srch = @($mem | Where-Object { $_.path -eq '/v1/search' -and $_.request.bot -eq 'scribe' -and $_.request.type -eq 'CHUNKS' -and $_.status -eq 200 -and ($_.response | ConvertTo-Json -Depth 6 -Compress).Contains($tok) })
   $promptHas = @($oc | Where-Object { $_.type -eq 'studio.prompt' -and "$($_.system)".Contains($tok) })

@@ -11,6 +11,8 @@ const STUDIO = path.join(__dirname, '..');
 const TS = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
 const EV = path.join(STUDIO, 'evidence', TS);
 const PORT = 4399, TAP = 11500, OC = 4401, BASE = `http://127.0.0.1:${PORT}`;
+const ocAuth = () => { try { return { authorization: 'Basic ' + Buffer.from('opencode:' + fs.readFileSync(path.join(process.env.STUDIO_SECRETS_DIR || path.join(require('os').homedir(), '.studio', 'secrets'), 'opencode-server-password'), 'utf8').trim()).toString('base64') }; } catch { return {}; } };
+const studioKey = (port) => { try { return require('fs').readFileSync(require('path').join(process.env.STUDIO_SECRETS_DIR || require('path').join(require('os').homedir(), '.studio', 'secrets'), 'studio-key-' + port), 'utf8').trim(); } catch { return ''; } };
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const mk = (...p) => { const d = path.join(EV, ...p); fs.mkdirSync(d, { recursive: true }); return d; };
 ['http', 'screenshots', 'data', 'bots'].forEach(d => mk(d));
@@ -29,13 +31,13 @@ const readJ = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 let nHttp = 0;
 const save = (method, p, body, status, text) => fs.writeFileSync(path.join(EV, 'http', `${String(++nHttp).padStart(3, '0')}-${method}-${p.split('?')[0].replace(/\W+/g, '_')}.json`), JSON.stringify({ request: { method, path: p, body }, response: { status, body: text } }, null, 2));
 const api = async (p, method = 'GET', body) => {
-  const r = await fetch(BASE + p, { method, headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+  const r = await fetch(BASE + p, { method, headers: { 'x-studio-key': studioKey(PORT), ...(body ? { 'content-type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
   const t = await r.text(); save(method, p, body, r.status, t); try { return JSON.parse(t); } catch { return t; }
 };
 // one chat turn over SSE; answers approval prompts with `mode` (once|always|reject); raw stream saved
 const chat = async (thread, message, mode = 'once', timeoutMs = 400000, onApproval) => {
   const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), timeoutMs);
-  const r = await fetch(`${BASE}/api/threads/${thread}/chat`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message }), signal: ac.signal });
+  const r = await fetch(`${BASE}/api/threads/${thread}/chat`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-studio-key': studioKey(PORT) }, body: JSON.stringify({ message }), signal: ac.signal });
   const dec = new TextDecoder(); let buf = '', raw = '', text = ''; const events = [];
   try {
     for await (const ch of r.body) {
@@ -70,9 +72,9 @@ const rawReq = (opts, body) => new Promise((res) => { const r = http.request({ h
   start(process.execPath, ['server.js'], { STUDIO_PORT: PORT, STUDIO_DATA: path.join(EV, 'data'), STUDIO_ROOT: SCR, STUDIO_BOTS: path.join(EV, 'bots'), STUDIO_SETTINGS: path.join(EV, 'settings.json') }, 'server.log');
   for (let i = 0; i < 60; i++) { try { await fetch(BASE + '/api/health'); break; } catch { await sleep(250); } }
   let ocVersion = 'not reachable';
-  for (let i = 0; i < 60; i++) { try { ocVersion = (await (await fetch(`http://127.0.0.1:${OC}/global/health`)).json()).version; break; } catch { await sleep(500); } }
+  for (let i = 0; i < 60; i++) { try { ocVersion = (await (await fetch(`http://127.0.0.1:${OC}/global/health`, { headers: ocAuth() })).json()).version; break; } catch { await sleep(500); } }
   fs.writeFileSync(path.join(EV, 'opencode-version.txt'), ocVersion + '\n');
-  try { fs.writeFileSync(path.join(EV, 'opencode-openapi-paths.txt'), Object.keys((await (await fetch(`http://127.0.0.1:${OC}/doc`)).json()).paths).join('\n') + '\n'); } catch {}
+  try { fs.writeFileSync(path.join(EV, 'opencode-openapi-paths.txt'), Object.keys((await (await fetch(`http://127.0.0.1:${OC}/doc`, { headers: ocAuth() })).json()).paths).join('\n') + '\n'); } catch {}
 
   // 0. live instance on 4321: no project picked -> work root is the repo Studio lives in
   const live = await fetch('http://127.0.0.1:4321/api/health').then(r => r.json()).catch(() => null);

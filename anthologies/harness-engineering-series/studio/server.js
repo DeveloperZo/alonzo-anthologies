@@ -54,6 +54,25 @@ const getBot = (id) => listBots().find(b => b.id === id);
 const memFile = (bot) => path.join(DATA, 'memory', slug(bot) + '.json');
 const getMemory = (bot) => readJson(memFile(bot), []); // flat list: fallback only, used when the Cognee service is down
 
+// ---------- OpenCode server credential ----------
+// scripts\opencode-serve.ps1 creates a random password in studio\.tools\opencode-home\server-password (gitignored)
+// and starts `opencode serve` with OPENCODE_SERVER_PASSWORD; OpenCode then answers 401 to any request without
+// HTTP Basic auth as user "opencode". Studio reads the same file. The secret is never logged or returned.
+// Secret files live OUTSIDE the repo: %USERPROFILE%\.studio\secrets\ (STUDIO_SECRETS_DIR overrides).
+const SECRETS = path.resolve(process.env.STUDIO_SECRETS_DIR || path.join(require('os').homedir(), '.studio', 'secrets'));
+fs.mkdirSync(SECRETS, { recursive: true });
+const secretFile = (name) => path.join(SECRETS, name);
+// read a long-lived secret, creating it once (random 32 bytes) if missing
+const secret = (name) => { const f = secretFile(name); try { const v = fs.readFileSync(f, 'utf8').trim(); if (v) return v; } catch {} const v = crypto.randomBytes(32).toString('hex'); fs.writeFileSync(f, v); return v; };
+const OC_SECRET_FILE = secretFile('opencode-server-password');
+const safeEq = (a, b) => { a = Buffer.from(String(a || '')); b = Buffer.from(String(b || '')); return a.length === b.length && a.length > 0 && crypto.timingSafeEqual(a, b); };
+const STUDIO_KEY = crypto.randomBytes(24).toString('hex'); // per boot
+const MCP_TOKEN = secret('studio-mcp-token');            // long-lived; scripts\opencode-config.js puts it in OpenCode's MCP config
+const ocHeaders = (extra = {}) => {
+  let pw = ''; try { pw = fs.readFileSync(OC_SECRET_FILE, 'utf8').trim(); } catch {}
+  return { ...(pw ? { authorization: 'Basic ' + Buffer.from('opencode:' + pw).toString('base64') } : {}), ...extra };
+};
+
 // ---------- Cognee memory service (memory\API.md). The flat list above is the fallback. ----------
 // The key is read from memory\.env (MEMORY_API_KEY), else the MEMORY_API_KEY env var, else memory\.env.example.
 // It is never logged or returned by any route.
@@ -263,7 +282,7 @@ async function execTool(name, args, bot, threadId, o = {}) {
 // ---------- engines (pluggable) ----------
 const ENGINES = {};
 const host = {
-  settings: loadSettings, systemPrompt: (bot) => systemPrompt(bot, loadSettings()), toolSpecs, execTool, saveThread, getBot, listBots, notify, artifactApi, rid, DATA, HERE, botRoot, ask,
+  settings: loadSettings, systemPrompt: (bot) => systemPrompt(bot, loadSettings()), toolSpecs, execTool, saveThread, getBot, listBots, notify, ocHeaders, artifactApi, rid, DATA, HERE, botRoot, ask,
   async ctxMax(model) { // context window of the loaded model (from /api/ps), else settings.numCtx
     try {
       const s = loadSettings(); const j = await (await fetch(s.baseUrl.replace(/\/$/, '') + '/api/ps')).json();
@@ -424,9 +443,25 @@ async function handler(req, res) {
   const url = new URL(req.url, 'http://x');
   const p = decodeURIComponent(url.pathname);
   // DNS-rebinding and cross-site request guard: Host must be this server, and a browser Origin on a write must be this server too.
-  const hostOk = (h) => { const port = req.socket.localPort; const okHosts = [`127.0.0.1:${port}`, `localhost:${port}`]; if (s.host && !['127.0.0.1', 'localhost', '::1'].includes(s.host)) okHosts.push(`:${port}`); return okHosts.includes(String(h || '').toLowerCase()); };
+  const hostOk = (h) => { const port = req.socket.localPort; const okHosts = [`127.0.0.1:${port}`, `localhost:${port}`]; if (s.host && !['127.0.0.1', 'localhost', '::1'].includes(s.host)) okHosts.push(`${s.host}:${port}`); return okHosts.includes(String(h || '').toLowerCase()); };
   if (!hostOk(req.headers.host)) return J(res, 403, { error: 'bad Host header' });
   if (req.method !== 'GET' && req.method !== 'HEAD' && req.headers.origin !== undefined && req.headers.origin !== 'http://' + req.headers.host) return J(res, 403, { error: 'cross-origin request refused' });
+  // Studio key (new every boot): every write to /api/* needs it, as the HttpOnly cookie studio_k (set by
+  // GET /login?k=<key>) or the header x-studio-key. It lives in this process and in the secrets folder outside
+  // the repo, never in OpenCode's environment, so an agent's shell cannot approve its own requests.
+  // /mcp/<bot> takes a separate token that only OpenCode's MCP config holds.
+  const cookieKey = (String(req.headers.cookie || '').match(/(?:^|;\s*)studio_k=([0-9a-f]+)/) || [])[1];
+  const hasKey = safeEq(req.headers['x-studio-key'], STUDIO_KEY) || safeEq(cookieKey, STUDIO_KEY);
+  if (p === '/login') {
+    if (!safeEq(url.searchParams.get('k'), STUDIO_KEY)) return J(res, 403, { error: 'bad or missing key: use the login link start.ps1 printed' });
+    res.writeHead(302, { 'set-cookie': `studio_k=${STUDIO_KEY}; HttpOnly; SameSite=Strict; Path=/`, location: '/' }); return res.end();
+  }
+  if (p.startsWith('/mcp/')) { if (!safeEq((String(req.headers.authorization || '').match(/^Bearer (\S+)$/) || [])[1], MCP_TOKEN)) return J(res, 401, { error: 'MCP token required' }); }
+  else if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && p.startsWith('/api/') && !hasKey) return J(res, 401, { error: 'Studio key required: open the login link start.ps1 printed' });
+  if (req.method === 'GET' && (p === '/' || p === '/index.html') && !hasKey) {
+    res.writeHead(401, { 'content-type': 'text/html; charset=utf-8' });
+    return res.end(`<!doctype html><meta charset=utf-8><title>Studio</title><body style="font-family:system-ui;max-width:40em;margin:3em auto"><h1>Studio needs its login link</h1><p>Open the link that <code>start.ps1</code> printed. It is also in <code>%USERPROFILE%\\.studio\\secrets\\studio-login.url</code>. The key changes every time Studio starts.</p>`);
+  }
   if (!['127.0.0.1', 'localhost', '::1'].includes(s.host) && s.lanPassword) {
     const a = (req.headers.authorization || '').split(' ')[1] || '';
     const pw = Buffer.from(a, 'base64').toString().split(':').slice(1).join(':');
@@ -447,7 +482,7 @@ async function handler(req, res) {
       // engine and memory status, so the UI can show what each run uses (and say clearly when a service is down)
       const ocUrl = (s.opencodeUrl || 'http://127.0.0.1:4400').replace(/\/$/, '');
       const [engine, mem] = await Promise.all([
-        fetch(ocUrl + '/global/health', { signal: AbortSignal.timeout(3000) }).then(r => r.json()).then(j => ({ name: 'opencode', ok: !!j.healthy, version: j.version, url: ocUrl }))
+        fetch(ocUrl + '/global/health', { headers: ocHeaders(), signal: AbortSignal.timeout(3000) }).then(r => { if (r.status === 401) throw new Error('OpenCode refused Studio\'s credential (401)'); return r.json(); }).then(j => ({ name: 'opencode', ok: !!j.healthy, version: j.version, url: ocUrl }))
           .catch(e => ({ name: 'opencode', ok: false, url: ocUrl, error: `OpenCode is down at ${ocUrl}: start it with start.ps1 (${e.message})` })),
         memory.health(),
       ]);
@@ -632,6 +667,11 @@ if (require.main === module) {
   const host = process.env.STUDIO_HOST || s.host, port = Number(process.env.STUDIO_PORT || s.port);
   if (!['127.0.0.1', 'localhost', '::1'].includes(host) && !s.lanPassword) { console.error('Refusing to listen on ' + host + ' without lanPassword in settings.json'); process.exit(2); }
   setInterval(schedTick, 15000);
-  http.createServer(handler).listen(port, host, () => console.log(`Studio listening on http://${host}:${port}  model=${s.model} ollama=${s.baseUrl} root=${rootDir()}`));
+  http.createServer(handler).listen(port, host, () => {
+    // the per-boot key goes only to the secrets folder (outside the repo), never to stdout or logs
+    fs.writeFileSync(secretFile(`studio-key-${port}`), STUDIO_KEY);
+    fs.writeFileSync(secretFile(`studio-login-${port}.url`), `http://127.0.0.1:${port}/login?k=${STUDIO_KEY}\n`);
+    console.log(`Studio listening on http://${host}:${port}  model=${s.model} ollama=${s.baseUrl} root=${rootDir()}  login link: ${secretFile(`studio-login-${port}.url`)}`);
+  });
 }
 module.exports = { handler };
