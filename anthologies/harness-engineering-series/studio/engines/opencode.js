@@ -22,6 +22,8 @@ exports.make = (host) => ({
     let ocVersion = '';
     try { ocVersion = (await (await fetch(B + '/global/health', { headers: host.ocHeaders(), signal: AbortSignal.timeout(3000) })).json()).version; }
     catch { send('error', { message: `OpenCode is down at ${B}, so this run did not start (Studio has no silent fallback). Start it with start.ps1 or scripts\\opencode-serve.ps1.` }); return; }
+    const floorMiss = await host.liveFloor();
+    if (floorMiss.length) { send('error', { message: 'OpenCode is running without the security floor, so this run did not start: ' + floorMiss.join('; ') + '. Restart it with start.ps1.' }); return; }
     const user = thread.messages[thread.messages.length - 1].content;
     try {
       if (!thread.ocSession || thread.ocDir !== dir) { thread.ocSession = (await jf('/session', 'POST', { title: thread.title })).id; thread.ocDir = dir; host.saveThread(thread); }
@@ -56,7 +58,7 @@ exports.make = (host) => ({
           const l = c.split('\n').find(x => x.startsWith('data:')); if (!l) continue;
           let j; try { j = JSON.parse(l.slice(5)); } catch { continue; }
           const p = j.properties || {}; if (p.sessionID && p.sessionID !== sid) continue;
-          if (j.type !== 'message.part.delta' && p.sessionID) log({ type: j.type, id: j.id, part: p.part ? { type: p.part.type, tool: p.part.tool, status: p.part.state && p.part.state.status } : undefined });
+          if (j.type !== 'message.part.delta' && p.sessionID) log({ type: j.type, id: j.id, part: p.part ? { type: p.part.type, tool: p.part.tool, status: p.part.state && p.part.state.status, error: p.part.state && p.part.state.error ? String(p.part.state.error).slice(0, 300) : undefined } : undefined });
           switch (j.type) {
             case 'message.updated': if (p.info) roles[p.info.id] = p.info.role; break;
             case 'message.part.updated': {

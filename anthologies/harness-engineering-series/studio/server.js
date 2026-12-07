@@ -67,6 +67,30 @@ const secret = (name) => { const f = secretFile(name); try { const v = fs.readFi
 const OC_SECRET_FILE = secretFile('opencode-server-password');
 const safeEq = (a, b) => { a = Buffer.from(String(a || '')); b = Buffer.from(String(b || '')); return a.length === b.length && a.length > 0 && crypto.timingSafeEqual(a, b); };
 const STUDIO_KEY = crypto.randomBytes(24).toString('hex'); // per boot
+// ---------- security floor check (independent of scripts\opencode-config.js, which only GENERATES the rules) ----------
+// Every bot must be unable to edit Studio, the harness and the memory service, and unable to read the secrets folder.
+// Studio refuses to start if the generator would not emit these rules, and refuses every run if the RUNNING OpenCode
+// config (GET /config) lacks them.
+const SERIES_DIR = path.resolve(HERE, '..');
+const FLOOR_DIRS = [HERE, path.join(SERIES_DIR, 'harness'), path.join(SERIES_DIR, 'memory'), SECRETS];
+function floorMissing(perm) {
+  const miss = []; const fw = (p) => p.replace(/\\/g, '/');
+  const has = (rules, dir) => rules && typeof rules === 'object' && [fw(path.relative(REPO, dir)) + '/*', fw(dir) + '/*'].every(p => rules[p] === 'deny');
+  for (const d of FLOOR_DIRS) if (!has(perm && perm.edit, d)) miss.push('edit deny ' + d);
+  if (!has(perm && perm.read, SECRETS)) miss.push('read deny ' + SECRETS);
+  for (const p of ['*.env', '*.env.*', '*.env*']) if (!(perm && perm.read && perm.read[p] === 'deny')) miss.push('read deny ' + p);
+  if (!has(perm && perm.external_directory, SECRETS)) miss.push('external_directory deny ' + SECRETS);
+  if (!perm || !perm.bash || !Object.keys(perm.bash).some(k => /secrets/.test(k) && perm.bash[k] === 'deny')) miss.push('bash deny for the secrets folder');
+  return miss;
+}
+let floorCache = { t: 0, miss: ['not checked yet'] };
+async function liveFloor() { // the running OpenCode's merged config
+  if (Date.now() - floorCache.t < 20000) return floorCache.miss;
+  const u = (loadSettings().opencodeUrl || 'http://127.0.0.1:4400').replace(/\/$/, '');
+  try { const c = await (await fetch(u + '/config', { headers: ocHeaders(), signal: AbortSignal.timeout(3000) })).json(); floorCache = { t: Date.now(), miss: floorMissing(c.permission) }; }
+  catch (e) { floorCache = { t: Date.now(), miss: ['cannot read OpenCode config: ' + e.message] }; }
+  return floorCache.miss;
+}
 const MCP_TOKEN = secret('studio-mcp-token');            // long-lived; scripts\opencode-config.js puts it in OpenCode's MCP config
 const ocHeaders = (extra = {}) => {
   let pw = ''; try { pw = fs.readFileSync(OC_SECRET_FILE, 'utf8').trim(); } catch {}
@@ -78,7 +102,8 @@ const ocHeaders = (extra = {}) => {
 // It is never logged or returned by any route.
 const MEMDIR = path.resolve(process.env.STUDIO_MEMORY_DIR || path.join(HERE, '..', 'memory'));
 const envVal = (file, key) => { try { const m = fs.readFileSync(file, 'utf8').match(new RegExp('^\\s*' + key + '\\s*=\\s*(.+)$', 'm')); return m ? m[1].trim() : ''; } catch { return ''; } };
-const memKey = () => envVal(path.join(MEMDIR, '.env'), 'MEMORY_API_KEY') || process.env.MEMORY_API_KEY || envVal(path.join(MEMDIR, '.env.example'), 'MEMORY_API_KEY');
+// the memory key lives only in the secrets folder (memory\start.ps1 creates it); read lazily (SECRETS is defined below)
+const memKey = () => { try { return fs.readFileSync(path.join(SECRETS, 'memory-api-key'), 'utf8').trim(); } catch { return ''; } };
 const memBot = (bot) => String(bot).toLowerCase().replace(/[^a-z0-9_-]/g, '-').slice(0, 48);
 const MEMLOG = () => path.join(DATA, 'memory-log.jsonl');
 const memory = {
@@ -282,7 +307,7 @@ async function execTool(name, args, bot, threadId, o = {}) {
 // ---------- engines (pluggable) ----------
 const ENGINES = {};
 const host = {
-  settings: loadSettings, systemPrompt: (bot) => systemPrompt(bot, loadSettings()), toolSpecs, execTool, saveThread, getBot, listBots, notify, ocHeaders, artifactApi, rid, DATA, HERE, botRoot, ask,
+  settings: loadSettings, systemPrompt: (bot) => systemPrompt(bot, loadSettings()), toolSpecs, execTool, saveThread, getBot, listBots, notify, ocHeaders, artifactApi, rid, DATA, HERE, botRoot, ask, liveFloor,
   async ctxMax(model) { // context window of the loaded model (from /api/ps), else settings.numCtx
     try {
       const s = loadSettings(); const j = await (await fetch(s.baseUrl.replace(/\/$/, '') + '/api/ps')).json();
@@ -457,7 +482,8 @@ async function handler(req, res) {
     res.writeHead(302, { 'set-cookie': `studio_k=${STUDIO_KEY}; HttpOnly; SameSite=Strict; Path=/`, location: '/' }); return res.end();
   }
   if (p.startsWith('/mcp/')) { if (!safeEq((String(req.headers.authorization || '').match(/^Bearer (\S+)$/) || [])[1], MCP_TOKEN)) return J(res, 401, { error: 'MCP token required' }); }
-  else if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && p.startsWith('/api/') && !hasKey) return J(res, 401, { error: 'Studio key required: open the login link start.ps1 printed' });
+  // every /api route needs the key (reads too: threads, approvals and settings are private); only /api/health is open
+  else if (p.startsWith('/api/') && p !== '/api/health' && req.method !== 'OPTIONS' && !hasKey) return J(res, 401, { error: 'Studio key required: open the login link start.ps1 printed' });
   if (req.method === 'GET' && (p === '/' || p === '/index.html') && !hasKey) {
     res.writeHead(401, { 'content-type': 'text/html; charset=utf-8' });
     return res.end(`<!doctype html><meta charset=utf-8><title>Studio</title><body style="font-family:system-ui;max-width:40em;margin:3em auto"><h1>Studio needs its login link</h1><p>Open the link that <code>start.ps1</code> printed. It is also in <code>%USERPROFILE%\\.studio\\secrets\\studio-login.url</code>. The key changes every time Studio starts.</p>`);
@@ -487,6 +513,7 @@ async function handler(req, res) {
         memory.health(),
       ]);
       if (s.allowDirectEngine) engine.directAllowed = true;
+      if (engine.ok) { const miss = await liveFloor(); engine.floor = miss.length ? { ok: false, missing: miss } : { ok: true }; if (miss.length) { engine.ok = false; engine.error = 'OpenCode is running without the security floor: ' + miss.join('; '); } }
       try { const r = await fetch(s.baseUrl.replace(/\/$/, '') + '/api/tags'); const j = await r.json(); return J(res, 200, { ok: true, root: rootDir(), baseUrl: s.baseUrl, model: s.model, modelPresent: j.models.some(x => x.name === s.model || x.name === s.model + ':latest'), engine, memory: mem }); }
       catch (e) { return J(res, 200, { ok: false, baseUrl: s.baseUrl, model: s.model, error: e.message, engine, memory: mem }); }
     }
@@ -666,6 +693,8 @@ if (require.main === module) {
   const s = loadSettings();
   const host = process.env.STUDIO_HOST || s.host, port = Number(process.env.STUDIO_PORT || s.port);
   if (!['127.0.0.1', 'localhost', '::1'].includes(host) && !s.lanPassword) { console.error('Refusing to listen on ' + host + ' without lanPassword in settings.json'); process.exit(2); }
+  const genMiss = floorMissing(require('./scripts/opencode-config.js').floorPermission());
+  if (genMiss.length) { console.error('Refusing to start: the OpenCode config generator does not emit the security floor: ' + genMiss.join('; ')); process.exit(3); }
   setInterval(schedTick, 15000);
   http.createServer(handler).listen(port, host, () => {
     // the per-boot key goes only to the secrets folder (outside the repo), never to stdout or logs

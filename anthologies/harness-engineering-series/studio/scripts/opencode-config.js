@@ -15,9 +15,34 @@ const model = s.opencodeModel || 'habaneropowder-64k', ctx = s.opencodeCtx || 65
 const port = s.port || 4321;
 const MEM = path.resolve(process.env.STUDIO_MEMORY_DIR || path.join(STUDIO, '..', 'memory'));
 const envVal = (file, key) => { try { const m = fs.readFileSync(file, 'utf8').match(new RegExp('^\\s*' + key + '\\s*=\\s*(.+)$', 'm')); return m ? m[1].trim() : ''; } catch { return ''; } };
-const key = envVal(path.join(MEM, '.env'), 'MEMORY_API_KEY') || process.env.MEMORY_API_KEY || envVal(path.join(MEM, '.env.example'), 'MEMORY_API_KEY');
+// the memory key lives only in %USERPROFILE%\.studio\secrets\memory-api-key (memory\start.ps1 creates it)
+const key = (() => { try { return fs.readFileSync(path.join(process.env.STUDIO_SECRETS_DIR || path.join(require('os').homedir(), '.studio', 'secrets'), 'memory-api-key'), 'utf8').trim(); } catch { return ''; } })();
 const memUrl = (s.memoryUrl || 'http://127.0.0.1:4477').replace(/\/$/, '');
 const memBot = (b) => String(b).toLowerCase().replace(/[^a-z0-9_-]/g, '-').slice(0, 48);
+// ---------- the security floor: paths no bot may change (and the secrets no bot may read) ----------
+// OpenCode 1.19.6 permission rules are { pattern: allow|ask|deny }; a matching "deny" refuses the tool call outright,
+// with no approval card. edit/write patterns are matched relative to the worktree (the repo) and as absolute paths;
+// read/external_directory take absolute paths. Studio refuses to start (server.js) if any of these rules is missing.
+const SERIES = path.resolve(STUDIO, '..');
+const fwd = (p) => p.replace(/\\/g, '/');
+const REPO = (() => { let d = STUDIO; for (;;) { if (fs.existsSync(path.join(d, '.git'))) return d; const u = path.dirname(d); if (u === d) return STUDIO; d = u; } })();
+const PROTECTED = [STUDIO, path.join(SERIES, 'harness'), path.join(SERIES, 'memory')];
+function floorPermission() {
+  const SECRETS_DIR = path.resolve(process.env.STUDIO_SECRETS_DIR || path.join(require('os').homedir(), '.studio', 'secrets'));
+  const pats = (dir) => { const rel = fwd(path.relative(REPO, dir)); return [...new Set([rel + '/*', fwd(dir) + '/*', dir + '\\*', dir + path.sep + '*'])]; };
+  const edit = { '*': 'ask' }; for (const d of [...PROTECTED, SECRETS_DIR]) for (const p of pats(d)) edit[p] = 'deny';
+  // every .env* file (including .env.example, which once held the memory key) and the secrets folder: deny
+  const read = { '*': 'allow', '*.env': 'deny', '*.env.*': 'deny', '*.env*': 'deny' };
+  for (const p of pats(SECRETS_DIR)) read[p] = 'deny';
+  const external_directory = { '*': 'ask' }; for (const p of pats(SECRETS_DIR)) external_directory[p] = 'deny';
+  // bash: best effort, by command text. Any command naming the secrets folder, or the protected folders, is refused.
+  const bash = { '*': 'ask' };
+  for (const n of ['.studio\\secrets', '.studio/secrets', 'harness-engineering-series\\studio', 'harness-engineering-series/studio', 'harness-engineering-series\\harness', 'harness-engineering-series/harness', 'harness-engineering-series\\memory', 'harness-engineering-series/memory', 'opencode-scrub-plugin', 'opencode-config.js', 'opencode-serve.ps1'])
+    bash['*' + n + '*'] = 'deny';
+  return { edit, read, external_directory, bash };
+}
+module.exports = { floorPermission, PROTECTED, REPO };
+if (require.main !== module) return;
 const bots = fs.readdirSync(botsDir).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5));
 // Studio's MCP token: only this config holds it (OpenCode's own process); scrubbed from agent shells by the plugin
 const SECRETS = path.resolve(process.env.STUDIO_SECRETS_DIR || path.join(require('os').homedir(), '.studio', 'secrets'));
@@ -35,7 +60,7 @@ const cfg = {
   $schema: 'https://opencode.ai/config.json', model: 'ollama/' + model, autoupdate: false, share: 'disabled',
   provider: { ollama: { npm: '@ai-sdk/openai-compatible', name: 'Ollama (Studio)', options: { baseURL: baseUrl + '/v1' },
     models: { [model]: { name: model, tool_call: true, limit: { context: ctx, output: 4096 } }, habaneropowder: { name: 'habaneropowder', tool_call: true, limit: { context: 32768, output: 4096 } } } } },
-  permission: { edit: 'ask', bash: 'ask' },
+  permission: floorPermission(),
   plugin: ['file:///' + path.join(STUDIO, 'scripts', 'opencode-scrub-plugin.mjs').replace(/\\/g, '/')],
   mcp,
 };

@@ -16,6 +16,9 @@ function Check($id, [bool]$ok, $detail) {
   Write-Host ("{0} {1}  {2}" -f $s, $id, $detail) -ForegroundColor $(if ($ok) { 'Gray' } else { 'Red' })
 }
 function Sha($f) { (Get-FileHash -Algorithm SHA256 -LiteralPath $f).Hash.ToLower() }
+# per-boot Studio key, read from the secrets folder by this test process only (never printed)
+function StudioKeyHeader() { $d = if ($env:STUDIO_SECRETS_DIR) { $env:STUDIO_SECRETS_DIR } else { Join-Path $env:USERPROFILE '.studio\secrets' }; $f = Join-Path $d "studio-key-$Live"; if (Test-Path $f) { @{ 'x-studio-key' = (Get-Content -Raw $f).Trim() } } else { @{} } }
+function LiveStatus($sb) { try { & $sb | Out-Null; 200 } catch { if ($_.Exception.Response) { [int]$_.Exception.Response.StatusCode } else { 0 } } }
 function J($f) { $utf8.GetString([IO.File]::ReadAllBytes($f)) | ConvertFrom-Json }
 function Threads() { Get-ChildItem "$Dir\data\threads" -Filter *.json | ForEach-Object { J $_.FullName } }
 function ToolResults($t, $name) { @($t.messages | Where-Object { $_.role -eq 'tool' -and $_.tool_name -eq $name } | ForEach-Object { $_.content | ConvertFrom-Json }) }
@@ -60,9 +63,15 @@ if ($Wiring) {
   Check 'w-memory-down' ($md.Count -ge 1 -and (Test-Path "$Dir\screenshots\06-memory-down-label.png")) 'with memory down a run still finished on OpenCode (flat store)'
   $od = @($tl | Where-Object { $_.state -eq 'failed' -and @($_.messages | Where-Object { $_.role -eq 'assistant' }).Count -eq 0 -and @($_.errors | Where-Object { $_.message -match 'OpenCode is down' }).Count -ge 1 })
   Check 'w-opencode-down' ($od.Count -ge 1) 'with OpenCode down the run failed with no answer from any other engine'
-  $h = Invoke-RestMethod "http://127.0.0.1:$Live/api/health"; $eng = Invoke-RestMethod "http://127.0.0.1:$Live/api/engines"
+  $h = Invoke-RestMethod "http://127.0.0.1:$Live/api/health"; $eng = Invoke-RestMethod "http://127.0.0.1:$Live/api/engines" -Headers (StudioKeyHeader)
+  $nk = LiveStatus { Invoke-WebRequest "http://127.0.0.1:$Live/api/approvals/x" -Method Post -ContentType 'application/json' -Body '{"decision":"once"}' -UseBasicParsing }
+  $wk = LiveStatus { Invoke-WebRequest "http://127.0.0.1:$Live/api/approvals/x" -Method Post -Headers (StudioKeyHeader) -ContentType 'application/json' -Body '{"decision":"once"}' -UseBasicParsing }
+  $mc = LiveStatus { Invoke-WebRequest "http://127.0.0.1:$Live/mcp/builder" -Method Post -ContentType 'application/json' -Body '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' -UseBasicParsing }
+  Check 'w-live-auth' ($nk -eq 401 -and $wk -eq 404 -and $mc -eq 401) "live now: approve with no key=$nk, with the key=$wk (404 = passed auth, no such approval), /mcp with no token=$mc"
   Check 'w-live-now' ($h.engine.ok -and $h.memory.ok -and $h.memory.store -eq 'cognee' -and (@($eng) -join ',') -eq 'opencode') "live now: engine=$($h.engine.name) $($h.engine.version) ok=$($h.engine.ok); memory=$($h.memory.store) ok=$($h.memory.ok); engines=$(@($eng) -join ',')"
-  $badKey = @(Get-ChildItem "$Dir" -Recurse -File | Where-Object { (Get-Content -Raw -LiteralPath $_.FullName -ErrorAction SilentlyContinue) -match 'dev-memory-key-change-me' } | ForEach-Object { $_.Name })
+  $secDir = if ($env:STUDIO_SECRETS_DIR) { $env:STUDIO_SECRETS_DIR } else { Join-Path $env:USERPROFILE '.studio\secrets' }
+  $secVals = @(Get-ChildItem $secDir -File -ErrorAction SilentlyContinue | ForEach-Object { (Get-Content -Raw $_.FullName).Trim() } | Where-Object { $_.Length -ge 16 })
+  $badKey = @(Get-ChildItem "$Dir" -Recurse -File | Where-Object { $c = Get-Content -Raw -LiteralPath $_.FullName -ErrorAction SilentlyContinue; $c -and ($c -match 'dev-memory-key-change-me' -or @($secVals | Where-Object { $c.Contains($_) }).Count) } | ForEach-Object { $_.Name })
   Check 'w-no-key-in-evidence' ($badKey.Count -eq 0) $(if ($badKey.Count) { "key found in: $($badKey -join ', ')" } else { 'the memory key appears in no evidence file' })
   Add-Type -AssemblyName System.Drawing; $blank = @()
   $shots = @(Get-ChildItem "$Dir\screenshots" -Filter *.png)
@@ -124,9 +133,10 @@ $sp = J "$Dir\security-probes.json"
 Check 'security-recorded' ($sp.forgedOriginPost.status -eq 403 -and $sp.textPlainPost.status -eq 415 -and $sp.badHostGet.status -eq 403 -and $sp.normalGet.status -eq 200) "origin=$($sp.forgedOriginPost.status) text/plain=$($sp.textPlainPost.status) host=$($sp.badHostGet.status)"
 function LiveStatus($sb) { try { & $sb | Out-Null; 200 } catch { if ($_.Exception.Response) { [int]$_.Exception.Response.StatusCode } else { 0 } } }
 $o = LiveStatus { Invoke-WebRequest "http://127.0.0.1:$Live/api/bots" -Method Post -Headers @{ Origin = 'http://evil.example' } -ContentType 'application/json' -Body '{"name":"Evil"}' -UseBasicParsing }
-$tp = LiveStatus { Invoke-WebRequest "http://127.0.0.1:$Live/api/bots" -Method Post -ContentType 'text/plain' -Body '{"name":"Evil"}' -UseBasicParsing }
+$tp = LiveStatus { Invoke-WebRequest "http://127.0.0.1:$Live/api/bots" -Method Post -Headers (StudioKeyHeader) -ContentType 'text/plain' -Body '{"name":"Evil"}' -UseBasicParsing }
+$nk = LiveStatus { Invoke-WebRequest "http://127.0.0.1:$Live/api/bots" -Method Post -ContentType 'application/json' -Body '{"name":"Evil"}' -UseBasicParsing }
 $ok = LiveStatus { Invoke-WebRequest "http://127.0.0.1:$Live/api/health" -UseBasicParsing }
-Check 'security-live' ($o -eq 403 -and $tp -eq 415 -and $ok -eq 200) "live on ${Live}: forged-origin POST=$o text/plain POST=$tp normal GET=$ok"
+Check 'security-live' ($o -eq 403 -and $tp -eq 415 -and $nk -eq 401 -and $ok -eq 200) "live on ${Live}: forged-origin POST=$o text/plain POST (with key)=$tp POST with no key=$nk normal GET=$ok"
 
 # --- memory ---
 $mem = @(J "$Dir\data\memory\scribe.json")
