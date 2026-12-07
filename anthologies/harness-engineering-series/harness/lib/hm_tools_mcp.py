@@ -13,6 +13,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import checks  # noqa: E402
+import tasks  # noqa: E402
 import mcp_lite  # noqa: E402
 import hmcommon as oc  # noqa: E402
 from hmcommon import confine, count_tokens  # noqa: E402
@@ -69,7 +70,21 @@ def run_checks(only="", tail_lines=40):
     return text
 
 
+def list_tasks():
+    return tasks.list_text(os.getcwd())
+
+
+def run_tasks(batch="default", only=""):
+    res, probs = tasks.run_batch(os.getcwd(), batch, only)
+    return tasks.report(batch, res, probs)
+
+
 TOOLS = {
+    "list_tasks": ("List the task spec files in .harness/tasks (written by a frontier tool, see SCAFFOLD.md) and whether each is valid.",
+                   mcp_lite.schema({}), list_tasks),
+    "run_tasks": ("Run a batch of task specs on the home model, up to 4 in parallel. Each job runs its own check and retries by the "
+                  "failure ladder. Returns a PASS/FAIL table. Failed jobs are written to .harness/blocked.md. Jobs that already passed are skipped.",
+                  mcp_lite.schema({"batch": {"type": "string", "default": "default"}, "only": {"type": "string", "default": ""}}), run_tasks),
     "budget_check": ("Estimate the token cost of files before you read them, and get a reading plan.",
                      mcp_lite.schema({"paths": {"type": "array", "items": {"type": "string"}}}, ["paths"]), budget_check),
     "split_file": ("Split one big file into line ranges that each fit a token budget. Returns ranges, not text.",

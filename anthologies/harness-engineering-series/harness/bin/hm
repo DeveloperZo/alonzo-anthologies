@@ -6,6 +6,7 @@
 #   hm sizes              pass rate by change size (tunes the small-task caps)
 #   hm delegate <cmd>     frontier delegation: status | on | off | limit | auto | tail | show
 #   hm verify             run the project's lint and tests (same as /verify)
+#   hm tasks list|run B   pick up task specs from .harness/tasks (see SCAFFOLD.md) and run them with their checks
 #   hm init-checks KIND   write .harness/checks.json from a template: unity | react | dotnet
 # Any other arguments go to opencode.
 set -euo pipefail
@@ -22,6 +23,7 @@ case "${1:-}" in
   usage)       shift; exec "$PY" "$LIB/usage_report.py" "$@" ;;
   sizes)       shift; exec "$PY" "$LIB/sizes.py" "$@" ;;
   verify)      shift; exec "$PY" "$LIB/checks.py" "$@" ;;
+  tasks)       shift; exec "$PY" "$LIB/tasks.py" "$@" ;;
   init-checks) shift; exec "$PY" "$LIB/checks.py" --init "${1:?kind: unity | react | dotnet}" ;;
 esac
 

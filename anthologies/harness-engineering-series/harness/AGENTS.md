@@ -27,6 +27,9 @@ A failed job is not a reason to take the work back. Never replace a failed local
 4. Still failing: write the task id and the reason to `.harness/blocked.md`, leave the tree clean, and go on with the other tasks. Report blocked tasks to the user at the end. Do not stop the whole plan for one blocked task.
 Never edit a test only to make it pass. Never claim success without a passing check.
 
+## Scaffolded jobs
+A frontier tool may have left task specs in `.harness/tasks/<batch>/` (format in SCAFFOLD.md). When the user says to run them, call `hm_list_tasks`, then `hm_run_tasks` with the batch name. It runs up to 4 jobs in parallel, each with its own check and the ladder above, and returns a PASS/FAIL table. Do not redo a job by hand that the tool ran. Failed jobs land in `.harness/blocked.md`.
+
 ## Keep context small
 - Before reading a file, call `hm_budget_check`. If it says TOO BIG, call `hm_split_file` and read one range.
 - Search first (grep, glob). Read ranges, not whole files. Never print a whole large file or a whole log.
