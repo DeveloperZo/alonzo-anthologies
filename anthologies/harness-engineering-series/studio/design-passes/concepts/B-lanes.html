@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=c.css><title>Concept B: Lanes</title>
+<style>
+body{display:grid;grid-template-rows:44px 168px 1fr 28px;height:100vh}
+.top{display:flex;align-items:center;gap:14px;padding:0 14px;background:var(--s1);border-bottom:1px solid var(--bd)}.top span.t{color:var(--tx2)}.top .on{color:var(--ac);font-weight:600}
+.lanes{display:flex;gap:12px;padding:12px 14px;border-bottom:1px solid var(--bd);background:var(--s1);overflow:hidden}
+.tile{flex:0 0 262px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}.tile.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.tile .bar{margin-top:auto}.tile.add{display:grid;place-items:center;color:var(--tx2);border-style:dashed;background:none;flex:0 0 140px}
+.work{display:grid;grid-template-columns:1.15fr 1fr 300px;min-height:0}
+.col{border-right:1px solid var(--bd);min-width:0;display:flex;flex-direction:column}.col>header{padding:10px 16px;border-bottom:1px solid var(--bd)}
+.body{padding:14px 16px;overflow:hidden;display:flex;flex-direction:column;gap:10px;flex:1}
+.dock{background:var(--s1)}.q{padding:10px 12px;border-color:#f2b84b66}
+</style>
+<div class=top><b>Studio</b><span class=on>Runs</span><span class=t>Bots</span><span class=t>Schedule</span><span class=t>Artifacts</span><span class=t>Settings</span><span class=sp></span><span class=pill>habaneropowder · local</span></div>
+<div class=lanes>
+<div class="card tile on"><div class=row><span class="dot run"></span><b>Add OpenCode adapter</b></div><span class=dim>builder · harness-eng</span><span class=dim>Step 7 of 9 · edit_file</span><div class=bar><i style=width:74%></i></div></div>
+<div class="card tile"><div class=row><span class="dot ask"></span><b>Fix flaky denylist test</b></div><span class=dim>builder · studio</span><span class=pill style="align-self:flex-start;color:var(--warn)">Waiting for you</span><div class=bar><i style=width:40%></i></div></div>
+<div class="card tile"><div class=row><span class="dot ok"></span><b>Summarise changelog</b></div><span class=dim>scribe · notes</span><span class=dim>Done · 3 files changed</span><div class=bar><i style=width:100%></i></div></div>
+<div class="card tile"><div class=row><span class="dot bad"></span><b>Migrate settings.json</b></div><span class=dim>builder · studio</span><span class=dim>Failed at step 4</span><div class=bar><i style=width:44%;background:var(--bad)></i></div></div>
+<div class="card tile add">+ New run</div></div>
+<div class=work>
+<section class=col><header><h6>Steps</h6></header><div class=body>
+<div class=card><div class=step><span class=dot></span><span class=mono>read_file engines/index.js</span></div><div class=step><span class=dot></span><span class=mono>edit_file engines/opencode.js</span><span class=sp></span><span class=pill>+42 −3</span></div><div class=step><span class="dot run"></span><span class=mono>edit_file server.js</span><span class=sp></span><span class="pill run">running</span></div></div>
+<div class=dim>The agent is wiring the engine switch. Next: run the tests.</div>
+<div class=sp></div><div class=card style=padding:10px><span class=dim>Steer or stop…</span><div class=row style=margin-top:8px><span class=sp></span><button class=btn>Stop</button><button class="btn p">Steer</button></div></div></div></section>
+<section class=col><header><h6>Diff · engines/opencode.js</h6></header><div class=body><pre class=diff><div class=d>-const run = direct;</div><div class=a>+const run = pick(settings.engine);</div><div class=a>+function pick(name){</div><div class=a>+  return engines[name] ?? direct;</div><div class=a>+}</div><div>module.exports = { run };</div></pre><div class=row><button class="btn p">Accept</button><button class=btn>Revert</button></div></div></section>
+<aside class="col dock"><header><h6>Needs you · 1</h6></header><div class=body><div class="card q"><span class="pill ask">Approval</span><div class=mono style=margin:6px 0>run_command npm test</div><div class=row><button class="btn w">Approve</button><button class=btn>Reject</button></div></div><h6>Memory</h6><span class=dim>14 facts for builder</span><h6>Artifacts</h6><span class=dim>Hello Card v2</span></div></aside></div>
+<div class=status><span>Model <b>habaneropowder</b></span><span>Context <b>9.1k / 32k</b></span><span><b>41</b> tok/s</span><span>Local <b>100%</b></span></div>

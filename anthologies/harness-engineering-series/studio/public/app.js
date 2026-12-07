@@ -20,9 +20,10 @@ async function checkHealth() {
 }
 
 // ---------- navigation ----------
+const BOOT_VIEW = location.hash.slice(1); // read before boot rewrites the hash
 const VIEWS = ['sessions', 'bots', 'schedule', 'artifacts', 'projects', 'settings', 'discover', 'library', 'taskrunner'];
 async function setView(v) {
-  S.view = v;
+  S.view = v; if (location.hash.slice(1) !== v) history.replaceState(null, '', '#' + v); // live-reload lands on this view
   document.querySelectorAll('.nav').forEach(n => n.classList.toggle('on', n.dataset.view === v));
   document.querySelectorAll('#activity button').forEach(n => n.classList.toggle('on', n.dataset.view === v));
   await refreshCounts();
@@ -48,7 +49,7 @@ function renderChips() {
     d.onclick = () => selectBot(b.id);
     $('#chips').append(d);
   }
-  $('#rootlabel').textContent = S.bot ? '📁 ' + (S.bot.root || S.health.root || 'default workspace') : '';
+  $('#rootlabel').textContent = S.bot ? '📁 ' + (S.bot.root || S.health.root || 'repo') : '';
   $('#rootlabel').title = 'Working root for this bot\'s file and command tools';
 }
 function itemRow(html, onclick, sel, onx, xtitle) {
@@ -350,4 +351,5 @@ document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { $('#si
 (async () => {
   S.settings = await api('/api/settings'); S.tools = await api('/api/tools'); S.engines = await api('/api/engines'); applyTheme(); await checkHealth();
   await loadBots(); if (S.bots[0]) await selectBot(S.bots[0].id); else setView('bots');
+  if (VIEWS.includes(BOOT_VIEW) && BOOT_VIEW !== S.view) setView(BOOT_VIEW);
 })();

@@ -1,0 +1,34 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href=c.css><title>Concept A: Cockpit</title>
+<style>
+body{display:grid;grid-template-rows:44px 1fr 28px;height:100vh}
+.top{display:flex;align-items:center;gap:12px;padding:0 14px;background:var(--s1);border-bottom:1px solid var(--bd)}
+.main{display:grid;grid-template-columns:56px 300px 1fr 400px;min-height:0}
+.rail{background:var(--s1);border-right:1px solid var(--bd);display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0}.rail i{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;color:var(--tx2);font-style:normal;font-size:12px}.rail i.on{background:var(--s3);color:var(--ac)}
+.list{background:var(--s1);border-right:1px solid var(--bd);padding:10px 8px;overflow:hidden}.list h6{padding:8px 8px 4px}
+.run{display:flex;gap:10px;padding:8px;border-radius:8px}.run.on{background:var(--s3)}.run small{display:block;color:var(--tx2)}
+.center{display:flex;flex-direction:column;min-width:0}.tl{flex:1;overflow:hidden;padding:18px 28px;display:flex;flex-direction:column;gap:12px}
+.you{border-left:3px solid var(--ac);padding:2px 12px;color:var(--tx)}
+.insp{background:var(--s1);border-left:1px solid var(--bd);display:flex;flex-direction:column}.tabs{display:flex;gap:2px;padding:6px 8px;border-bottom:1px solid var(--bd)}.tabs span{padding:4px 10px;border-radius:6px;color:var(--tx2)}.tabs .on{background:var(--s3);color:var(--tx)}
+.comp{padding:12px 28px 16px;border-top:1px solid var(--bd)}.comp .card{padding:10px 12px}
+</style>
+<div class=top><b>Studio</b><span class=dim>/</span><span>harness-engineering-series</span><span class="pill run">Run 4 · running</span><span class=sp></span><span class=pill>2 runs need you</span><span class=pill>dark</span></div>
+<div class=main>
+<nav class=rail><i class=on>Run</i><i>Bot</i><i>Sch</i><i>Art</i><i>Set</i></nav>
+<aside class=list><h6>Runs · 3 repos</h6>
+<div class="run on"><span class="dot run" style=margin-top:7px></span><div><b>Add OpenCode adapter</b><small>builder · harness-eng · step 7</small></div></div>
+<div class=run><span class="dot ask" style=margin-top:7px></span><div><b>Fix flaky denylist test</b><small>builder · studio · needs approval</small></div></div>
+<div class=run><span class="dot ok" style=margin-top:7px></span><div><b>Summarise changelog</b><small>scribe · notes · done 4m ago</small></div></div>
+<div class=run><span class="dot bad" style=margin-top:7px></span><div><b>Migrate settings.json</b><small>builder · studio · failed</small></div></div>
+<h6 style=margin-top:14px>Bots</h6><div class=run><span class=dot></span>builder</div><div class=run><span class=dot></span>scribe</div></aside>
+<section class=center><div class=tl>
+<div class=you>Add an OpenCode engine adapter behind the engine switch and keep the direct engine working.</div>
+<div class=card style="padding:8px 12px"><h6>Plan · 5 steps</h6><div class=dim style=margin-top:4px>1 Read engines/ · 2 Draft adapter · <b style=color:var(--ac)>3 Wire switch</b> · 4 Run tests · 5 Summarise</div></div>
+<div class=card><div class=step><span class=dot style=margin-top:7px></span><span class=mono>read_file engines/index.js</span><span class=sp></span><span class="pill">ok</span></div>
+<div class=step><span class=dot style=margin-top:7px></span><span class=mono>edit_file engines/opencode.js</span><span class=sp></span><span class="pill">+42 −3</span></div></div>
+<div class=card style="border-color:var(--warn);padding:10px 12px"><div class=row><span class="pill ask">Needs approval</span><span class=mono>run_command npm test</span></div><div class=row style=margin-top:8px><button class="btn w">Approve once</button><button class=btn>Always allow</button><button class=btn>Reject</button></div></div>
+<div class=dim>Up next: run tests, then summarise the diff.</div></div>
+<div class=comp><div class=card><span class=dim>Steer this run, or stop it…</span><div class=row style=margin-top:10px><span class=pill>builder</span><span class=sp></span><button class=btn>Stop</button><button class="btn p">Steer</button></div></div></div></section>
+<aside class=insp><div class=tabs><span class=on>Changes 3</span><span>Approvals 1</span><span>Artifacts</span><span>Memory</span></div>
+<div style=padding:10px;overflow:hidden><h6>engines/opencode.js · +42 −3</h6><pre class=diff style=margin-top:8px><div class=d>-const run = direct;</div><div class=a>+const run = pick(settings.engine);</div><div class=a>+function pick(name){</div><div class=a>+  return engines[name] ?? direct;</div><div class=a>+}</div><div> module.exports = { run };</div></pre>
+<div class=row style=margin-top:8px><button class="btn p">Accept hunk</button><button class=btn>Revert</button></div></div></aside></div>
+<div class=status><span>Model <b>habaneropowder</b></span><span>Context <b>9.1k / 32k</b></span><span style=width:90px><div class=bar><i style=width:28%></i></div></span><span><b>41</b> tok/s</span><span>Local <b>100%</b> · Paid <b>0%</b></span><span class=sp></span><span>Cognee memory <b>14 facts</b></span></div>
