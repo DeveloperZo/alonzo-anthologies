@@ -1,6 +1,6 @@
 # Studio DESIGN
 
-Status: **plan only** (ruling of 2026-12-06: grill before build). Sections 1 to 5 are the plan under review. Tokens, type scale and component specs (section 6) are written after the reviewer's verdict, from the chosen concept. `studio/public/` has not been rebuilt; the only change there is the dev live-reload.
+Status: **building**. The grill verdict (`notes/GRILL-IHE-design.md`) is folded in: jobs re-ranked (J4 second, J11 stack health, J12 told when away), the "up next" line and the left-column bots list cut, plan card shown only when an engine sends a plan, run data comes from `public/runmodel.js`. Passes live in `design-passes/pass-N/`. Backend asks: `UI-NEEDS.md`.
 
 ## 1. IHE: Integrated Harness Environment
 
@@ -104,7 +104,65 @@ Not checkable: `kiro://file/<path>:<line>` opening at a line (needs a click test
 
 ## 6. Tokens, type, spacing, motion, components
 
-Written after the reviewer's verdict. The concepts share `design-passes/concepts/c.css` (dark only) as a starting point, not a spec.
+Source of truth is the top of `public/style.css`; this table states the intent. Contrast of every text/surface pair is computed by `node design-passes/contrast.js` (pass 1: 50 pairs, 0 fail).
+
+### Colour (each surface paired with its text)
+
+| Token | Dark | Light | Job | Text on it |
+|---|---|---|---|---|
+| `--bg` | #0e1316 | #f5f7f8 | run stream, page | `--tx`, `--tx2`, `--tx3` |
+| `--s1` | #12191d | #eceff1 | rail, list, inspector, strip, code | `--tx`, `--tx2` |
+| `--s2` | #172126 | #ffffff | cards, composer, inputs | `--tx`, `--tx2` |
+| `--s3` | #1f2c32 | #e1e8ea | selected row, chips, hover | `--tx` |
+| `--bd` / `--bd2` | #28383f / #5b727a | #d3dcdf / #8797a0 | dividers / control borders (3:1) | — |
+| `--ac` | #3dd6c6 | #086a61 | the one lit thing: current item, primary action, links, focus | `--acfg` on fill |
+| `--ok` `--warn` `--bad` | #6fd98a #f2b84b #ff8a8a | #17733f #8a5600 #b42318 | finished, needs you, failed; always with a word | `--*sub` tints behind |
+| `--addbg/--addtx`, `--delbg/--deltx` | diff lines | diff lines | read-only change preview | paired |
+
+Teal, not blue or purple: Kiro Crew and Kiro IDE use blue and purple, and Studio is a separate tool used beside them.
+
+### Type
+
+Two families from system stacks: `--sans` (Segoe UI Variable Text, system-ui…) for everything people read, `--mono` (Cascadia Code, Consolas…) only for code, paths, commands and tool names. Scale: 12 / 13 / 14 (body) / 16 (run title) / 20 (page title). Weights 400, 500, 600. Figures use `tabular-nums`. Prose measure `76ch`.
+
+### Space, radius, elevation
+
+Spacing 4 / 8 / 12 / 16 / 24 / 32. Radius 4 (code chips), 6 (buttons, rows), 10 (cards, steps), 12 (composer), full (pills). Elevation by surface step (`--bg` < `--s1` < `--s2`), shadow only on overlays (inbox, drawers).
+
+### Motion
+
+120 ms for hover/colour, 180 ms for a new turn rising 4 px and drawers sliding. Live signals: three pulsing dots while thinking, a caret while text streams, a teal ring on a running step. Nothing moves unless a run is live or the user acted. `prefers-reduced-motion: reduce` turns every animation and transition off; the dots hold still.
+
+### Layout
+
+| Width | Grid |
+|---|---|
+| over 1180 | rail 64 · list 272 · run (fluid, column max 860) · inspector 340; strip 30 |
+| 761 to 1180 | rail · list · run; inspector is a drawer (panel button in the run header) |
+| 760 and under | run only; rail becomes a bottom tab bar (58); list is a drawer (menu button); strip one line |
+
+The run stream is top-anchored. The space between the last item and the composer is the run's growth space; it is the only allowed empty band, and it shrinks as the run grows.
+
+### Components
+
+| Component | Spec | Job |
+|---|---|---|
+| Rail item | 52 wide, 20 px icon over an 11 px label, `aria-label`; current = accent tint + 3 px bar; badge top right (count, warn colour for Inbox) | navigation |
+| Run header | bot avatar, title (one line, ellipsis), state pill with a word, bot, repo link (opens IDE), model, elapsed, tokens or "not available yet" | J1 |
+| Turn | 28 px avatar (initials, colour from bot id; "Y" for you), name 600, time 12 px; prose max 76ch | J1 |
+| Step | one line: icon in a 24 px tile, sentence ("Created `hello.txt`"), outcome (17 B, 12 passed, exit 1), Open in IDE, chevron; disclosure holds tool, args, result, diff in mono; consecutive reads fold into "Read N files" | J1, J6 |
+| Approval card | warn border and tint, shield icon, the command in mono, Approve once (warn fill) / Always allow / Reject (danger); focus lands on Approve | J2 |
+| Run summary | after a finished run: state pill, steps, files changed, commands, failures, elapsed; changed files with Open in IDE | J6 |
+| Composer | 12 radius box, auto-growing textarea, bot chip, model select, key hint, Send (Start run when new); while running: Stop (danger) and Send disabled with the reason | J3, J4 |
+| Code block | header with language and Copy; mono 12.5 | J1 |
+| Inspector tabs | Changes, Approvals, Memory, Artifacts; `role=tab`, arrows move | J6, J2, J9, J8 |
+| Model strip | server dot + word, model, local/remote, context meter (only with data), tok/s (only with data), engine | J7, J11 |
+| Empty state | says what fills the region and how, never blank | all |
+| Not available yet | dashed pill "not available yet" with a tooltip naming UI-NEEDS | honesty |
+
+### Accessibility
+
+Every control is a `<button>`, `<a>`, `<select>` or `<input>`; icon buttons carry `aria-label`; focus ring 2 px accent on `:focus-visible`; skip link to the run; live stream is `aria-live=polite`; approvals use `role=alert`; inspector tabs follow the tab pattern. Keyboard: N new run, Ctrl+K search, Enter send, Shift+Enter new line, Esc stops a live run or closes the inbox or drawers.
 
 ## Dev: live reload
 
