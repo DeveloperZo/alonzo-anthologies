@@ -14,7 +14,7 @@ const DEFAULTS = {
   baseUrl: 'http://127.0.0.1:11434', // the one setting to change when moving to habanero
   model: 'habaneropowder',
   think: false,
-  root: 'workspace', // tool sandbox root, relative to studio\ unless absolute
+  root: '', // default work root for tools; '' = the git repo Studio lives in. A bot's picked project (bot.root) wins.
   theme: 'dark', accent: '#2b7fff', baseFolders: ['F:\\Programming'], font: 'system-ui, Segoe UI, sans-serif', fontSize: 15,
   host: '127.0.0.1', port: 7800, lanPassword: '',
   maxToolRounds: 8, engine: 'direct', numCtx: 32768, suggestions: true, approvals: {}, alwaysAllow: [],
@@ -24,11 +24,15 @@ const loadSettings = () => {
   try { s = JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8')); } catch {}
   return { ...DEFAULTS, ...s };
 };
-const saveSettings = (s) => fs.writeFileSync(SETTINGS_FILE, JSON.stringify({ ...loadSettings(), ...s }, null, 2));
+// write only the keys the file already had plus the changed ones, so code defaults are not frozen into the file
+const saveSettings = (s) => { let cur = {}; try { cur = JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8')); } catch {} fs.writeFileSync(SETTINGS_FILE, JSON.stringify({ ...cur, ...s }, null, 2) + '\n'); };
+// the git repo Studio lives in (walk up to the folder holding .git); the default work root for bots
+const REPO = (() => { let d = HERE; for (;;) { if (fs.existsSync(path.join(d, '.git'))) return d; const up = path.dirname(d); if (up === d) return HERE; d = up; } })();
 const rootDir = () => {
   const r = process.env.STUDIO_ROOT || loadSettings().root;
+  if (!r) return REPO;
   const p = path.resolve(HERE, r);
-  fs.mkdirSync(p, { recursive: true });
+  if (!fs.existsSync(p)) return REPO; // a stale setting never creates folders; fall back to the repo
   return p;
 };
 
@@ -166,7 +170,7 @@ async function execTool(name, args, bot, threadId, o = {}) {
   const t = TOOLS[name];
   if (!t) return { ok: false, error: `unknown tool ${name}` };
   if (bot && !(bot.tools || []).includes(name)) return { ok: false, error: `tool ${name} is not enabled for bot ${bot.id}` };
-  if (t.check) { const d = t.check(String((args || {}).command || '')); if (d) return { ok: false, denied: true, error: 'blocked by deny list: ' + d }; }
+  if (t.check) { const d = t.check(String((args || {}).command || ''), botRoot(bot)); if (d) return { ok: false, denied: true, error: 'blocked by deny list: ' + d }; }
   const s = loadSettings();
   const policy = (s.approvals || {})[name] || t.approval || 'auto';
   const key = `${bot && bot.id}:${name}`;
@@ -203,7 +207,7 @@ const host = {
     return loadSettings().numCtx;
   },
   async recordUsage(thread, round, kind, final, send) {
-    const u = { kind, model: final.model, prompt_eval_count: final.prompt_eval_count, eval_count: final.eval_count, total_duration: final.total_duration,
+    const u = { kind, engine: final._engine || 'direct', model: final.model, prompt_eval_count: final.prompt_eval_count, eval_count: final.eval_count, total_duration: final.total_duration,
       load_duration: final.load_duration, prompt_eval_duration: final.prompt_eval_duration, eval_duration: final.eval_duration, done_reason: final.done_reason };
     fs.appendFileSync(path.join(DATA, 'ollama-log.jsonl'), JSON.stringify({ ts: new Date().toISOString(), thread: thread.id, round, ...u }) + '\n');
     u.ctx_max = await host.ctxMax(u.model);
@@ -279,13 +283,17 @@ const schedTick = async () => {
 
 // ---------- http ----------
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png' };
-const body = (req) => new Promise((res, rej) => { let b = ''; req.on('data', c => { b += c; if (b.length > 5e6) rej(new Error('too big')); }); req.on('end', () => { try { res(b ? JSON.parse(b) : {}); } catch (e) { rej(e); } }); });
+const body = (req) => new Promise((res, rej) => { const ct = String(req.headers['content-type'] || ''); if (Number(req.headers['content-length'] || 0) > 0 && !/^application\/json\b/i.test(ct)) { const e = new Error('content-type must be application/json'); e.status = 415; return rej(e); } let b = ''; req.on('data', c => { b += c; if (b.length > 5e6) rej(new Error('too big')); }); req.on('end', () => { try { res(b ? JSON.parse(b) : {}); } catch (e) { rej(e); } }); });
 const J = (res, code, o) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(o)); };
 
 async function handler(req, res) {
   const s = loadSettings();
   const url = new URL(req.url, 'http://x');
   const p = decodeURIComponent(url.pathname);
+  // DNS-rebinding and cross-site request guard: Host must be this server, and a browser Origin on a write must be this server too.
+  const hostOk = (h) => { const port = req.socket.localPort; const okHosts = [`127.0.0.1:${port}`, `localhost:${port}`]; if (s.host && !['127.0.0.1', 'localhost', '::1'].includes(s.host)) okHosts.push(`:${port}`); return okHosts.includes(String(h || '').toLowerCase()); };
+  if (!hostOk(req.headers.host)) return J(res, 403, { error: 'bad Host header' });
+  if (req.method !== 'GET' && req.method !== 'HEAD' && req.headers.origin !== undefined && req.headers.origin !== 'http://' + req.headers.host) return J(res, 403, { error: 'cross-origin request refused' });
   if (!['127.0.0.1', 'localhost', '::1'].includes(s.host) && s.lanPassword) {
     const a = (req.headers.authorization || '').split(' ')[1] || '';
     const pw = Buffer.from(a, 'base64').toString().split(':').slice(1).join(':');
@@ -427,7 +435,7 @@ async function handler(req, res) {
     if (!f.startsWith(PUBLIC) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('not found'); }
     res.writeHead(200, { 'content-type': (MIME[path.extname(f)] || 'application/octet-stream') + '; charset=utf-8' });
     fs.createReadStream(f).pipe(res);
-  } catch (e) { if (!res.headersSent) J(res, 500, { error: String(e.message) }); else res.end(); }
+  } catch (e) { if (!res.headersSent) J(res, e.status || 500, { error: String(e.message) }); else res.end(); }
 }
 
 if (require.main === module) {

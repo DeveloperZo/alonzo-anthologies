@@ -49,7 +49,7 @@ exports.make = (host) => ({
                   host.saveThread(thread);
                 }
               } else if (part.type === 'step-finish' && part.tokens) {
-                await host.recordUsage(thread, round++, 'chat', { model, prompt_eval_count: part.tokens.input, eval_count: part.tokens.output, total_duration: (Date.now() - t0) * 1e6, done_reason: part.reason }, send);
+                await host.recordUsage(thread, round++, 'chat', { model, prompt_eval_count: part.tokens.input, eval_count: part.tokens.output, total_duration: (Date.now() - t0) * 1e6, done_reason: part.reason, _engine: 'opencode' }, send);
               }
               break;
             }
