@@ -34,6 +34,7 @@ const ICON = {
   ext: '<path d="M14 4.5h5.5V10M19.5 4.5 11 13M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/>',
   copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/>',
   shield: '<path d="M12 3.5 19 6v6c0 4.5-3 7.5-7 8.5-4-1-7-4-7-8.5V6z"/>', cpu: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9.5 2.5v3.5M14.5 2.5v3.5M9.5 18v3.5M14.5 18v3.5M2.5 9.5H6M2.5 14.5H6M18 9.5h3.5M18 14.5h3.5"/>',
+  you: '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1-3.5 3.8-5.5 7-5.5s6 2 7 5.5"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>', panel: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M14.5 4.5v15"/>',
   branch: '<circle cx="6" cy="5.5" r="2"/><circle cx="6" cy="18.5" r="2"/><circle cx="18" cy="8.5" r="2"/><path d="M6 7.5v9M18 10.5c0 4-6 3-11.5 6"/>',
 };
@@ -168,7 +169,7 @@ function renderRun() {
   $('#runhead').innerHTML = `
     <button class="btn ghost iconbtn mobonly" id="btn-list" aria-label="Show runs">${ic('menu')}</button>
     ${av(b)}
-    <div class="ttl"><h1>${esc(r ? (r.title === 'New thread' ? 'Untitled run' : r.title) : 'New run')}</h1>
+    <div class="ttl"><h1 title="${esc(fullTitle(r))}">${esc(fullTitle(r))}</h1>
       <div class="meta"><span class="pill ${pill}" data-job="J1">${esc(label)}</span>
         <span>${esc(b ? b.name : 'no bot')}</span>
         <span class="wide" title="${esc(rootOf(b))}">${ic('folder')}<a href="${esc(ideLink(rootOf(b), 0, ide()))}" title="Open the repo in ${ideName()}">${esc(base(rootOf(b)) || 'workspace')}</a></span>
@@ -194,6 +195,13 @@ function renderRun() {
   st.scrollTop = st.scrollHeight;
   renderInsp(M);
   setComposer();
+}
+// The server cuts titles at 48 characters, often mid-word; the header shows the whole first instruction (CSS ellipsis).
+function fullTitle(r) {
+  if (!r) return 'New run';
+  const first = (r.messages.find((m) => m.role === 'user') || {}).content || '';
+  if (r.title === 'New thread') return first ? first.split('\n')[0] : 'Untitled run';
+  return first.startsWith(r.title) ? first.split('\n')[0] : r.title;
 }
 // End-of-run summary, derived from the steps (RunModel). Counts are real; nothing is estimated.
 function summaryHTML(M, state, started, ended) {
@@ -222,7 +230,7 @@ function turnHTML(t, b) {
   const you = t.who === 'you';
   const head = `<div class="who"><b>${you ? 'You' : esc(b ? b.name : 'Bot')}</b>${!you && t.model ? `<span class="pill">${esc(t.model)}</span>` : ''}<time datetime="${esc(t.ts || '')}">${clock(t.ts)}</time></div>`;
   const body = t.blocks.map((k) => k.type === 'text' ? `<div class="prose">${you ? esc(k.text) : renderMarkdown(k.text)}</div>` : stepsHTML(k.items || k.steps)).join('');
-  return `<article class="turn ${you ? 'you' : 'bot'}">${you ? '<span class="av you" aria-hidden="true">YOU</span>'.replace('YOU', 'Y') : av(b)}<div>${head}${body}</div></article>`;
+  return `<article class="turn ${you ? 'you' : 'bot'}">${you ? `<span class="av you" aria-hidden="true">${ic('you')}</span>` : av(b)}<div>${head}${body}</div></article>`;
 }
 function stepsHTML(items) { return `<div class="steps" data-job="J1">${items.map(stepHTML).join('')}</div>`; }
 function stepHTML(s) {
@@ -430,7 +438,9 @@ async function checkHealth() { try { S.health = await api('/api/health'); } catc
 function badgeInbox(unread) {
   if (unread != null) S.unread = unread;
   // an approval waiting in this tab is also an unread server notification: count it once
-  const dup = (S.notes || []).filter((n) => !n.read && n.kind === 'approval' && S.approvals.some((a) => a.run === n.thread)).length;
+  // Approval notifications are not counted: the server cannot say whether they were answered (UI-NEEDS #2),
+  // and the ones waiting in this tab are already in S.approvals.
+  const dup = (S.notes || []).filter((n) => !n.read && n.kind === 'approval').length;
   $('#n-inbox').textContent = (S.approvals.length + Math.max(0, (S.unread || 0) - dup)) || ''; document.title = S.approvals.length ? `(${S.approvals.length}) Studio` : 'Studio'; }
 async function loadInbox() { try { S.notes = await api('/api/notifications'); badgeInbox(S.notes.filter((x) => !x.read).length); } catch {} }
 function openInbox() {
@@ -559,6 +569,7 @@ document.addEventListener('keydown', (e) => {
   if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'n') { e.preventDefault(); newRun(); }
 });
 $$('#rail .rl[data-view]').forEach((b) => b.onclick = () => setView(b.dataset.view));
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (VIEWS.includes(h) && h !== S.view) setView(h); }); // back button, typed #view
 
 // ---------- boot ----------
 (async () => {
