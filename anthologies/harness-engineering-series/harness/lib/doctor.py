@@ -39,7 +39,8 @@ def main():
         say("FAIL", "GET %s/models -> HTTP %s %s" % (BASE, st, err))
         return
     ids = [m.get("id") for m in data.get("data", [])]
-    say("OK" if MODEL in ids else "WARN", "model %r %s (server lists: %s)" % (MODEL, "present" if MODEL in ids else "not listed", ", ".join(map(str, ids))))
+    listed = MODEL in ids or MODEL + ":latest" in ids  # Ollama lists a bare name with its :latest tag
+    say("OK" if listed else "WARN", "model %r %s (server lists: %s)" % (MODEL, "present" if listed else "not listed", ", ".join(map(str, ids))))
 
     st, props, _ = oc.http_json(BASE[:-3] + "/props" if BASE.endswith("/v1") else BASE + "/props", headers=HDR, timeout=15)
     n_ctx = ((props or {}).get("default_generation_settings") or {}).get("n_ctx") if st == 200 else None
@@ -49,7 +50,7 @@ def main():
         say("OK" if n_ctx == WANT_CTX else "WARN", "context per request is %s tokens (opencode.json assumes %d)" % (n_ctx, WANT_CTX))
 
     probe = {"model": MODEL, "max_tokens": 400, "temperature": 0, "stream": False,
-             "chat_template_kwargs": {"enable_thinking": False},
+             "chat_template_kwargs": {"enable_thinking": False}, "reasoning_effort": "none",
              "messages": [{"role": "user", "content": "Call the add tool with a=2 and b=3. Do not answer in text."}],
              "tools": [{"type": "function", "function": {
                  "name": "add", "description": "Add two integers.",
@@ -70,7 +71,7 @@ def main():
             "no valid tool call. Reply was: %r. Is llama-server running with --jinja?" % (msg.get("content") or "")[:120]))
 
     st, resp, err = oc.chat_raw(BASE, KEY, {"model": MODEL, "max_tokens": 20, "temperature": 0,
-                                             "chat_template_kwargs": {"enable_thinking": False},
+                                             "chat_template_kwargs": {"enable_thinking": False}, "reasoning_effort": "none",
                                              "messages": [{"role": "user", "content": "Reply with the single word: ready"}]}, 120)
     text = (resp["choices"][0]["message"].get("content") or "").strip() if st == 200 else ""
     say("OK" if st == 200 and text else "FAIL", "plain reply: %r" % (text or err))

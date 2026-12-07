@@ -267,7 +267,8 @@ def _run_command(check, output, project):
 def _ask(user, max_tokens, think, preset):
     body = {"model": oc.local_model(), "stream": False, "max_tokens": max_tokens,
             "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}],
-            "chat_template_kwargs": {"enable_thinking": bool(think)}}
+            "chat_template_kwargs": {"enable_thinking": bool(think)},
+            "reasoning_effort": "high" if think else "none"}  # llama-server reads the first, Ollama the second
     body.update(PRESETS[preset])
     st, data, err = oc.chat_raw(oc.local_url(), oc.local_key(), body, int(os.environ.get("HM_TIMEOUT", "1800")))
     if st != 200 or not data:

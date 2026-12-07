@@ -6,7 +6,7 @@ Python 3.9+ standard library only.
 Settings (environment wins):
   HOME_LLM_BASE_URL   default http://127.0.0.1:8080/v1
   HOME_LLM_API_KEY    or the file ~/.arbitrage/api_key (HOME_LLM_API_KEY_FILE overrides the path)
-  HOME_LLM_MODEL      default qwen3.6-35b-a3b
+  HOME_LLM_MODEL      default habaneropowder (the home model alias on habanero)
   HOME_LLM_SLOT_CTX   override the per-request token size (default: asked from the server, else 65536)
   HM_ROOTS            folders the file tools may read (os.pathsep separated); default is the working folder
   HM_OFFLOAD_LOG      optional JSONL log of an offload gateway; usage_report reads it only if it exists
@@ -35,7 +35,7 @@ def server_root():
 
 
 def local_model():
-    return os.environ.get("HOME_LLM_MODEL", "qwen3.6-35b-a3b")
+    return os.environ.get("HOME_LLM_MODEL", "habaneropowder")
 
 
 def local_key():
