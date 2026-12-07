@@ -17,7 +17,7 @@ const DEFAULTS = {
   root: 'workspace', // tool sandbox root, relative to studio\ unless absolute
   theme: 'dark', accent: '#2b7fff', baseFolders: ['F:\\Programming'], font: 'system-ui, Segoe UI, sans-serif', fontSize: 15,
   host: '127.0.0.1', port: 7800, lanPassword: '',
-  maxToolRounds: 8,
+  maxToolRounds: 8, engine: 'direct', numCtx: 32768, suggestions: true, approvals: {}, alwaysAllow: [],
 };
 const loadSettings = () => {
   let s = {};
@@ -63,7 +63,7 @@ const loadTools = () => {
 loadTools();
 const toolCtx = (bot, threadId) => ({
   root: botRoot(bot), data: DATA, bot: bot && bot.id, threadId, sha, rid, slug, readJson, writeJson,
-  artifacts: artifactApi, memory: { get: getMemory, file: memFile },
+  artifacts: artifactApi, memory: { get: getMemory, file: memFile }, diff: (a, b, n) => lineDiff(a, b, n),
 });
 async function runTool(name, args, bot, threadId) {
   const t = TOOLS[name];
@@ -140,71 +140,106 @@ const toolSpecs = (bot) => (bot.tools || []).filter(n => TOOLS[n]).map(n => ({
   type: 'function', function: { name: n, description: TOOLS[n].description, parameters: TOOLS[n].parameters || { type: 'object', properties: {} } },
 }));
 
-async function chat(thread, bot, userText, send, signal) {
+// ---------- notifications ----------
+const notifFile = () => path.join(DATA, 'notifications.json');
+const notify = (kind, text, extra) => { const n = readJson(notifFile(), []); n.unshift({ id: rid(3), ts: new Date().toISOString(), kind, text, read: false, ...extra }); writeJson(notifFile(), n.slice(0, 100)); };
+
+// ---------- line diff for file edits (LCS, files up to ~2000 lines) ----------
+function lineDiff(oldT, newT, name) {
+  const a = oldT == null ? [] : oldT.split('\n'), b = newT.split('\n');
+  if (a.length > 2000 || b.length > 2000) return `(file too large for an inline diff: ${a.length} -> ${b.length} lines)`;
+  const L = Array.from({ length: a.length + 1 }, () => new Uint16Array(b.length + 1));
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out = []; let i = 0, j = 0;
+  while (i < a.length && j < b.length) { if (a[i] === b[j]) { out.push(' ' + a[i]); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) out.push('-' + a[i++]); else out.push('+' + b[j++]); }
+  while (i < a.length) out.push('-' + a[i++]);
+  while (j < b.length) out.push('+' + b[j++]);
+  const keep = out.map((l, k) => l[0] !== ' ' || out.slice(Math.max(0, k - 2), k + 3).some(x => x[0] !== ' '));
+  const res = []; let skipped = false;
+  out.forEach((l, k) => { if (keep[k]) { res.push(l); skipped = false; } else if (!skipped) { res.push('@@ ...'); skipped = true; } });
+  return `--- ${oldT == null ? '/dev/null' : 'a/' + name}\n+++ b/${name}\n` + res.join('\n');
+}
+
+// ---------- approvals ----------
+const PENDING = new Map();
+async function execTool(name, args, bot, threadId, o = {}) {
+  const t = TOOLS[name];
+  if (!t) return { ok: false, error: `unknown tool ${name}` };
+  if (bot && !(bot.tools || []).includes(name)) return { ok: false, error: `tool ${name} is not enabled for bot ${bot.id}` };
+  if (t.check) { const d = t.check(String((args || {}).command || '')); if (d) return { ok: false, denied: true, error: 'blocked by deny list: ' + d }; }
   const s = loadSettings();
+  const policy = (s.approvals || {})[name] || t.approval || 'auto';
+  const key = `${bot && bot.id}:${name}`;
+  let decision = 'auto';
+  if (policy === 'ask' && !(s.alwaysAllow || []).includes(key)) {
+    if (!o.interactive) return { ok: false, rejected: true, error: 'approval required but this run has no one to ask (use Always allow in a chat first)' };
+    const id = rid(4);
+    decision = await new Promise(resolve => {
+      PENDING.set(id, resolve);
+      o.send('approval_request', { id, name, arguments: args });
+      notify('approval', `${bot.name} wants to run ${name}`, { thread: threadId });
+      if (o.signal) o.signal.addEventListener('abort', () => resolve('reject'), { once: true });
+      setTimeout(() => resolve('reject'), 600000);
+    });
+    PENDING.delete(id);
+    if (decision === 'always') saveSettings({ alwaysAllow: [...(s.alwaysAllow || []), key] });
+    if (decision === 'reject') return { ok: false, rejected: true, error: 'the user rejected this tool call' };
+  }
+  const r = await runTool(name, args, bot, threadId);
+  if (decision !== 'auto') r.approval = decision;
+  return r;
+}
+
+// ---------- engines (pluggable) ----------
+const ENGINES = {};
+const host = {
+  settings: loadSettings, systemPrompt: (bot) => systemPrompt(bot, loadSettings()), toolSpecs, execTool, saveThread, getBot, notify, artifactApi, rid, DATA, HERE, botRoot, PENDING,
+  async ctxMax(model) { // context window of the loaded model (from /api/ps), else settings.numCtx
+    try {
+      const s = loadSettings(); const j = await (await fetch(s.baseUrl.replace(/\/$/, '') + '/api/ps')).json();
+      const m = (j.models || []).find(x => x.name === model || x.name === model + ':latest' || x.model === model);
+      if (m && m.context_length) return m.context_length;
+    } catch {}
+    return loadSettings().numCtx;
+  },
+  async recordUsage(thread, round, kind, final, send) {
+    const u = { kind, model: final.model, prompt_eval_count: final.prompt_eval_count, eval_count: final.eval_count, total_duration: final.total_duration,
+      load_duration: final.load_duration, prompt_eval_duration: final.prompt_eval_duration, eval_duration: final.eval_duration, done_reason: final.done_reason };
+    fs.appendFileSync(path.join(DATA, 'ollama-log.jsonl'), JSON.stringify({ ts: new Date().toISOString(), thread: thread.id, round, ...u }) + '\n');
+    u.ctx_max = await host.ctxMax(u.model);
+    send('usage', u);
+  },
+};
+for (const f of fs.readdirSync(path.join(HERE, 'engines')).filter(f => f.endsWith('.js'))) { const e = require(path.join(HERE, 'engines', f)).make(host); ENGINES[e.name] = e; }
+
+async function suggest(thread, bot, send, signal) {
+  const s = loadSettings(); if (!s.suggestions || signal.aborted) return;
+  const last = thread.messages.filter(m => m.role === 'assistant' && m.content).pop(); if (!last) return;
+  const user = thread.messages.filter(m => m.role === 'user').pop();
+  try {
+    const r = await fetch(s.baseUrl.replace(/\/$/, '') + '/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, signal, body: JSON.stringify({
+      model: thread.model || bot.model || s.model, stream: false, think: false, options: { temperature: 0.7, num_predict: 80 },
+      messages: [{ role: 'system', content: 'You write short suggested replies for a chat user. Output ONLY a JSON array of 3 strings, each under 8 words, written as the USER speaking to the assistant.' },
+        { role: 'user', content: `User said: ${String(user.content).slice(0, 300)}\nAssistant answered: ${String(last.content).slice(0, 600)}\nJSON array of 3 suggested user replies:` }] }) });
+    const j = await r.json(); let arr = [];
+    const txt = (j.message && j.message.content || '');
+    try { arr = JSON.parse(txt.match(/\[[\s\S]*\]/)[0]); } catch { arr = txt.split('\n').map(x => x.replace(/^[-*\d.\s"]+|["',]+$/g, '').trim()).filter(Boolean); }
+    await host.recordUsage(thread, 99, 'suggest', j, send);
+    arr = arr.filter(x => typeof x === 'string' && x.length > 1).slice(0, 3);
+    if (arr.length) send('suggestions', { items: arr });
+  } catch {}
+}
+
+async function chat(thread, bot, userText, send, signal, interactive = true) {
   const now = () => new Date().toISOString();
   thread.messages.push({ role: 'user', content: userText, ts: now() });
   if (thread.title === 'New thread') thread.title = userText.slice(0, 48);
   saveThread(thread);
-  const model = bot.model || s.model;
-  const logf = path.join(DATA, 'ollama-log.jsonl');
-  let totals = { prompt: 0, completion: 0, ms: 0 };
-  for (let round = 0; round < s.maxToolRounds; round++) {
-    const msgs = [{ role: 'system', content: systemPrompt(bot, s) }].concat(thread.messages.map(m => {
-      const o = { role: m.role, content: m.content || '' };
-      if (m.tool_calls) o.tool_calls = m.tool_calls;
-      if (m.tool_name) o.tool_name = m.tool_name;
-      return o;
-    }));
-    const body = { model, messages: msgs, stream: true, think: !!s.think, options: bot.options || {} };
-    const tools = toolSpecs(bot); if (tools.length) body.tools = tools;
-    let content = '', calls = [], final = null;
-    let r;
-    try {
-      r = await fetch(s.baseUrl.replace(/\/$/, '') + '/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal });
-    } catch (e) { if (signal.aborted) break; send('error', { message: 'cannot reach model at ' + s.baseUrl + ': ' + e.message }); break; }
-    if (!r.ok) { send('error', { message: `model server ${r.status}: ${(await r.text()).slice(0, 300)}` }); break; }
-    try {
-      const dec = new TextDecoder(); let buf = '';
-      for await (const chunk of r.body) {
-        buf += dec.decode(chunk, { stream: true });
-        let i;
-        while ((i = buf.indexOf('\n')) >= 0) {
-          const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
-          if (!line) continue;
-          const j = JSON.parse(line);
-          if (j.error) { send('error', { message: j.error }); throw new Error(j.error); }
-          const m = j.message || {};
-          if (m.content) { content += m.content; send('delta', { text: m.content }); }
-          if (m.tool_calls) calls.push(...m.tool_calls);
-          if (j.done) final = j;
-        }
-      }
-    } catch (e) { if (!signal.aborted && !/./.test('')) send('error', { message: String(e.message) }); if (signal.aborted) break; }
-    if (final) {
-      const u = { model: final.model, prompt_eval_count: final.prompt_eval_count, eval_count: final.eval_count, total_duration: final.total_duration,
-        load_duration: final.load_duration, prompt_eval_duration: final.prompt_eval_duration, eval_duration: final.eval_duration, done_reason: final.done_reason };
-      fs.appendFileSync(logf, JSON.stringify({ ts: now(), thread: thread.id, round, ...u }) + '\n');
-      totals.prompt += u.prompt_eval_count || 0; totals.completion += u.eval_count || 0; totals.ms += (u.total_duration || 0) / 1e6;
-      send('usage', u);
-    }
-    const am = { role: 'assistant', content, ts: now(), model: final && final.model };
-    if (calls.length) am.tool_calls = calls.map(c => ({ function: { name: c.function.name, arguments: c.function.arguments } }));
-    if (content || calls.length) thread.messages.push(am);
-    thread.updated = now(); saveThread(thread);
-    if (!calls.length || signal.aborted) break;
-    for (const c of am.tool_calls) {
-      const { name, arguments: args } = c.function;
-      send('tool_call', { name, arguments: args });
-      const res = await runTool(name, args, bot, thread.id);
-      send('tool_result', { name, result: res });
-      thread.messages.push({ role: 'tool', tool_name: name, content: JSON.stringify(res), ts: now() });
-      if (name === 'save_artifact' && res.ok) send('artifact', { id: res.id, version: res.version });
-    }
-    saveThread(thread);
-  }
+  const engine = ENGINES[bot.engine || loadSettings().engine] || ENGINES.direct;
+  await engine.turn({ thread, bot, send, signal, interactive });
+  await suggest(thread, bot, send, signal);
   thread.updated = now(); saveThread(thread);
-  send('done', { totals, aborted: signal.aborted });
+  send('done', { aborted: signal.aborted, engine: engine.name });
 }
 
 // ---------- projects (favourites + git repos found under baseFolders) ----------
@@ -230,7 +265,11 @@ async function runScheduled(item) {
   saveThread(t);
   const all = getSched(); const it = all.find(x => x.id === item.id);
   if (it) { it.lastRun = new Date().toISOString(); it.lastThread = t.id; it.nextRun = new Date(Date.now() + it.everyMinutes * 60000).toISOString(); writeJson(schedFile(), all); }
-  await chat(t, bot, item.prompt, () => {}, new AbortController().signal).catch(() => {});
+  await chat(t, bot, item.prompt, () => {}, new AbortController().signal, false).catch(() => {});
+  const fin = getSched().find(x => x.id === item.id);
+  if (fin && fin.once) { const all2 = getSched(); all2.find(x => x.id === item.id).enabled = false; writeJson(schedFile(), all2); }
+  const reply = (getThread(t.id).messages.filter(m => m.role === 'assistant' && m.content).pop() || {}).content || '(no reply)';
+  notify('schedule', `Scheduled run finished (${bot.name}): ${reply.slice(0, 80)}`, { thread: t.id, bot: bot.id });
 }
 let schedBusy = false;
 const schedTick = async () => {
@@ -267,6 +306,36 @@ async function handler(req, res) {
       try { const r = await fetch(s.baseUrl.replace(/\/$/, '') + '/api/tags'); const j = await r.json(); return J(res, 200, { ok: true, root: rootDir(), baseUrl: s.baseUrl, model: s.model, modelPresent: j.models.some(x => x.name === s.model || x.name === s.model + ':latest') }); }
       catch (e) { return J(res, 200, { ok: false, baseUrl: s.baseUrl, model: s.model, error: e.message }); }
     }
+    if ((m = p.match(/^\/api\/approvals\/([^/]+)$/)) && req.method === 'POST') {
+      const b = await body(req); const r = PENDING.get(m[1]); if (!r) return J(res, 404, { error: 'no pending approval' });
+      if (!['once', 'always', 'reject'].includes(b.decision)) return J(res, 400, { error: 'decision must be once, always or reject' });
+      r(b.decision); return J(res, 200, { ok: true });
+    }
+    if (p === '/api/notifications') {
+      if (req.method === 'POST') writeJson(notifFile(), readJson(notifFile(), []).map(n => ({ ...n, read: true })));
+      return J(res, 200, readJson(notifFile(), []));
+    }
+    if (p === '/api/engines') return J(res, 200, Object.keys(ENGINES));
+    if (p === '/api/search') {
+      const q = (url.searchParams.get('q') || '').toLowerCase(); if (q.length < 2) return J(res, 200, []);
+      const hits = [];
+      for (const f of fs.readdirSync(path.join(DATA, 'threads'))) {
+        const t = readJson(path.join(DATA, 'threads', f)); if (!t) continue;
+        for (const msg of t.messages) {
+          const c = String(msg.content || ''); const k = c.toLowerCase().indexOf(q);
+          if (k >= 0 && msg.role !== 'tool') { hits.push({ thread: t.id, bot: t.bot, title: t.title, role: msg.role, snippet: c.slice(Math.max(0, k - 40), k + 80), ts: msg.ts }); break; }
+        }
+      }
+      return J(res, 200, hits.slice(0, 50));
+    }
+    if (p === '/api/file') {
+      const bot = getBot(url.searchParams.get('bot')); const f = path.resolve(botRoot(bot), url.searchParams.get('path') || '');
+      const rel = path.relative(botRoot(bot), f);
+      if (rel.startsWith('..') || path.isAbsolute(rel)) return J(res, 403, { error: 'outside the bot work root' });
+      if (!fs.existsSync(f) || !fs.statSync(f).isFile()) return J(res, 404, { error: 'no such file' });
+      const buf = fs.readFileSync(f); if (buf.length > 400000) return J(res, 200, { path: rel, size: buf.length, content: buf.slice(0, 400000).toString('utf8'), truncated: true });
+      return J(res, 200, { path: rel, size: buf.length, sha256: sha(buf), content: buf.toString('utf8') });
+    }
     if (p === '/api/projects') {
       if (req.method === 'POST') { const b = await body(req); if (!b.path || !fs.existsSync(b.path)) return J(res, 400, { error: 'folder does not exist' });
         const f = readJson(favFile(), []); if (!f.some(x => x.path === b.path)) f.push({ name: b.name || path.basename(b.path), path: b.path }); writeJson(favFile(), f); }
@@ -276,7 +345,7 @@ async function handler(req, res) {
     if (p === '/api/schedule') {
       if (req.method === 'POST') { const b = await body(req); if (!getBot(b.bot) || !b.prompt) return J(res, 400, { error: 'bot and prompt required' });
         const all = getSched(); const mins = Math.max(1, Number(b.everyMinutes) || 60);
-        all.push({ id: rid(3), bot: b.bot, prompt: b.prompt, everyMinutes: mins, enabled: true, nextRun: new Date(Date.now() + mins * 60000).toISOString(), lastRun: null, lastThread: null }); writeJson(schedFile(), all); }
+        all.push({ id: rid(3), bot: b.bot, prompt: b.prompt, everyMinutes: mins, once: !!b.once, enabled: true, nextRun: new Date(Date.now() + mins * 60000).toISOString(), lastRun: null, lastThread: null }); writeJson(schedFile(), all); }
       return J(res, 200, getSched());
     }
     if ((m = p.match(/^\/api\/schedule\/([^/]+)(\/run)?$/))) {
@@ -313,6 +382,7 @@ async function handler(req, res) {
     if ((m = p.match(/^\/api\/threads\/([^/]+)$/))) {
       const t = getThread(m[1]); if (!t) return J(res, 404, { error: 'no thread' });
       if (req.method === 'DELETE') { fs.unlinkSync(tfile(m[1])); return J(res, 200, { ok: true }); }
+      if (req.method === 'PUT') { const b = await body(req); if (b.model !== undefined) t.model = b.model || undefined; saveThread(t); return J(res, 200, t); }
       return J(res, 200, t);
     }
     if ((m = p.match(/^\/api\/threads\/([^/]+)\/chat$/)) && req.method === 'POST') {

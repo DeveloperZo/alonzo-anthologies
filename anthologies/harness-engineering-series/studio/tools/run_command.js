@@ -4,7 +4,7 @@ const DENY = [/\bgit\s+push\b/i, /\brm\s+(-[a-z]*r|-[a-z]*f|--recursive|--force)
   /\bgit\s+(reset\s+--hard|clean\s+-[a-z]*f)/i, /\b(format|shutdown|restart-computer|diskpart)\b/i, /\b(curl|wget|iwr|invoke-webrequest)\b.*\|\s*(sh|bash|iex|invoke-expression)/i,
   /\bnpm\s+publish\b/i, /\bsudo\b/i, /\breg\s+(add|delete)\b/i];
 const check = (cmd) => DENY.find(r => r.test(cmd));
-module.exports = { name: 'run_command', description: 'Run a shell command (PowerShell on Windows) with the work root as cwd. Dangerous commands (git push, rm -rf, etc.) are blocked. 30s timeout.',
+module.exports = { name: 'run_command', approval: 'ask', description: 'Run a shell command (PowerShell on Windows) with the work root as cwd. Dangerous commands (git push, rm -rf, etc.) are blocked. 30s timeout.',
   parameters: { type: 'object', properties: { command: { type: 'string' } }, required: ['command'] }, check,
   run: ({ command }, c) => new Promise(res => {
     const d = check(String(command)); if (d) return res({ ok: false, denied: true, error: 'blocked by deny list: ' + d });

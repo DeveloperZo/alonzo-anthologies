@@ -5,7 +5,7 @@ const api = async (url, method = 'GET', body) => {
   const j = await r.json(); if (!r.ok) throw new Error(j.error || r.status); return j;
 };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const S = { settings: {}, bots: [], bot: null, threads: [], allThreads: [], thread: null, art: null, ver: null, abort: null, tools: [], view: 'sessions', health: {}, nArt: 0, sched: [] };
+const S = { settings: {}, bots: [], bot: null, threads: [], allThreads: [], thread: null, art: null, ver: null, abort: null, tools: [], engines: ['direct'], view: 'sessions', health: {}, nArt: 0, sched: [] };
 const PRESETS = { Blue: '#2b7fff', Purple: '#7c4dcc', Green: '#2fa36b', Orange: '#e0802b' };
 
 function applyTheme() {
@@ -59,7 +59,8 @@ function itemRow(html, onclick, sel, onx, xtitle) {
 async function renderSide() {
   const sb = $('#sidebody'); sb.innerHTML = ''; const v = S.view;
   if (v === 'sessions') {
-    sb.insertAdjacentHTML('beforeend', '<div class="side-sec">All threads</div>');
+    sb.insertAdjacentHTML('beforeend', '<input id="searchbox" placeholder="Search all sessions…"><div class="side-sec">All threads</div><div id="hits"></div>');
+    $('#searchbox').oninput = searchSessions;
     for (const t of S.allThreads) {
       const b = S.bots.find(x => x.id === t.bot) || {};
       sb.append(itemRow(`<span>${esc(b.emoji || '🤖')}</span><span class="t">${esc(t.title)}</span>`, () => openThread(t.id, t.bot), S.thread && S.thread.id === t.id,
@@ -88,6 +89,14 @@ async function renderSide() {
     $('#btn-savefav').onclick = async () => { const cur = S.bot && S.bot.root || S.health.root; try { await api('/api/projects', 'POST', { path: cur }); renderSide(); } catch (e) { alert(e.message); } };
   }
 }
+let _st; function searchSessions(e) {
+  clearTimeout(_st); const q = e.target.value.trim(); _st = setTimeout(async () => {
+    const h = $('#hits'); if (q.length < 2) { h.innerHTML = ''; return; }
+    const r = await api('/api/search?q=' + encodeURIComponent(q)); h.innerHTML = '';
+    for (const x of r) h.append(itemRow('<span class="t">' + esc(x.title) + '<div class="muted">' + esc(x.role) + ': ' + esc(x.snippet) + '</div></span>', () => openThread(x.thread, x.bot)));
+    if (!r.length) h.innerHTML = '<div class="muted" style="padding:6px 10px">No matches.</div>';
+  }, 250);
+}
 async function setRoot(path) {
   if (!S.bot) return;
   const { id, ...rest } = S.bot; const b = await api('/api/bots/' + id, 'PUT', { ...rest, root: path });
@@ -105,7 +114,7 @@ async function openThread(id, bot) { if (bot && (!S.bot || S.bot.id !== bot)) S.
 
 // ---------- chat ----------
 function showChat() {
-  $('#page').hidden = true; $('#chat').hidden = false; renderChips();
+  loadModelPick(); $('#page').hidden = true; $('#chat').hidden = false; renderChips();
   const m = $('#msgs'); m.innerHTML = '';
   if (!S.thread) { m.innerHTML = '<div class="muted" style="padding:20px">Pick a bot above to start a thread.</div>'; return; }
   const pending = {};
@@ -118,20 +127,45 @@ function showChat() {
   }
   m.scrollTop = m.scrollHeight;
 }
+// clickable file paths: inline code that looks like a path opens the file viewer
+function linkPaths(el) {
+  el.querySelectorAll('code').forEach(c => {
+    if (c.closest('pre') || c.classList.contains('fl')) return;
+    const t = c.textContent.trim();
+    if (/^[\w.\-\/\\ ]*[\w\-]\.\w{1,8}$/.test(t) && !/\s{2}/.test(t) && !/^https?:/.test(t)) { c.classList.add('fl'); c.title = 'Open file'; c.onclick = () => openFile(t); }
+  });
+  el.querySelectorAll('iframe.widget').forEach(f => { if (!f.dataset.src) return; f.srcdoc = f.dataset.src; f.removeAttribute('data-src'); });
+}
+async function openFile(p) {
+  const v = $('#viewer'); v.hidden = false; v.innerHTML = `<div class="vh"><b>${esc(p)}</b><span class="spacer"></span><span class="muted" id="vmeta"></span><button id="vclose">✕</button></div><pre></pre>`;
+  $('#vclose').onclick = () => { v.hidden = true; };
+  try {
+    const f = await api(`/api/file?bot=${S.bot ? S.bot.id : ''}&path=${encodeURIComponent(p)}`);
+    $('#vmeta').textContent = `${f.size} bytes${f.sha256 ? ' · sha256 ' + f.sha256.slice(0, 12) : ''}${f.truncated ? ' · truncated' : ''}`;
+    v.querySelector('pre').innerHTML = f.content.split('\n').map(l => `<span>${esc(l) || ' '}</span>`).join('');
+  } catch (e) { v.querySelector('pre').textContent = 'Cannot open: ' + e.message; }
+}
 function addMsg(role, text) {
   const w = document.createElement('div'); w.className = 'msg ' + role;
   w.innerHTML = `<div class="who">${role === 'user' ? 'You' : esc(S.bot ? S.bot.name : 'Bot')}</div><div class="body"></div>`;
   const b = w.querySelector('.body');
-  if (role === 'user') b.textContent = text; else b.innerHTML = renderMarkdown(text || '');
+  if (role === 'user') b.textContent = text; else { b.innerHTML = renderMarkdown(text || ''); linkPaths(b); }
   $('#msgs').append(w); return b;
 }
 function addTool(parent, name, args) {
-  const d = document.createElement('details'); d.className = 'tool'; d.open = true;
+  const d = document.createElement('details'); d.className = 'tool'; d.open = true; if (args && typeof args.path === 'string') d.dataset.path = args.path;
   d.innerHTML = `<summary>🔧 ${esc(name)}(${esc(JSON.stringify(args).slice(0, 140))}) <span class="st">…running</span></summary><pre class="args">${esc(JSON.stringify(args, null, 2))}</pre><pre class="res"></pre>`;
   parent.append(d); return d;
 }
 function fillTool(d, res) {
-  d.querySelector('.res').textContent = JSON.stringify(res, null, 2);
+  const { diff, ...rest } = res;
+  d.querySelector('.res').textContent = JSON.stringify(rest, null, 2);
+  if (diff) {
+    const dd = document.createElement('pre'); dd.className = 'diff';
+    dd.innerHTML = diff.split('\n').map(l => `<span class="${l[0] === '+' && !l.startsWith('+++') ? 'a' : l[0] === '-' && !l.startsWith('---') ? 'd' : 'h'}">${esc(l)}</span>`).join('');
+    d.append(dd);
+  }
+  const pth = d.dataset.path; if (pth && res.ok) { const s = d.querySelector('summary'); if (!s.querySelector('.fl')) { const a = document.createElement('a'); a.className = 'fl'; a.textContent = ' 📄 ' + pth; a.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openFile(pth); }; s.append(a); } }
   d.querySelector('.st').textContent = res.ok ? '✓' : (res.denied ? '⛔ denied' : '✗ ' + (res.error || ''));
   if (!res.ok) d.classList.add('bad');
   if (res.ok && res.id && res.version) {
@@ -155,11 +189,15 @@ async function send(text) {
       let i; while ((i = buf.indexOf('\n\n')) >= 0) {
         const chunk = buf.slice(0, i); buf = buf.slice(i + 2);
         const ev = (chunk.match(/^event: (.*)$/m) || [])[1], d = JSON.parse((chunk.match(/^data: (.*)$/m) || [, '{}'])[1]);
-        if (ev === 'delta') { raw += d.text; body.innerHTML = renderMarkdown(raw); }
+        if (ev === 'delta') { raw += d.text; body.innerHTML = renderMarkdown(raw); if (!/```[a-z]*$/.test(raw) && (raw.match(/```/g) || []).length % 2 === 0) linkPaths(body); }
+        else if (ev === 'approval_request') addApproval(d);
+        else if (ev === 'suggestions') addSuggestions(d.items);
         else if (ev === 'tool_call') tools.push(addTool(m, d.name, d.arguments));
         else if (ev === 'tool_result') { const t = tools.find(x => x.querySelector('.st').textContent === '…running'); if (t) fillTool(t, d.result); body = addMsg('assistant', ''); raw = ''; }
         else if (ev === 'artifact') openArtifact(d.id, d.version);
-        else if (ev === 'usage') { const u = document.createElement('div'); u.className = 'usage'; u.textContent = `${d.model} · prompt ${d.prompt_eval_count} tok · out ${d.eval_count} tok · ${(d.total_duration / 1e9).toFixed(1)}s`; m.append(u); }
+        else if (ev === 'usage') {
+          if (d.kind !== 'suggest') { const u = document.createElement('div'); u.className = 'usage'; u.textContent = `${d.model} · prompt ${d.prompt_eval_count} tok · out ${d.eval_count} tok · ${(d.total_duration / 1e9).toFixed(1)}s`; m.append(u); setMeter(d.prompt_eval_count + d.eval_count, d.ctx_max); }
+        }
         else if (ev === 'error') { const e = document.createElement('div'); e.className = 'err'; e.textContent = 'Error: ' + d.message; m.append(e); }
         m.scrollTop = m.scrollHeight;
       }
@@ -169,6 +207,37 @@ async function send(text) {
   S.abort = null; $('#send').hidden = false; $('#stop').hidden = true;
   S.thread = await api('/api/threads/' + S.thread.id); await refreshCounts(); renderSide();
 }
+
+function setMeter(used, max) {
+  const pct = Math.min(100, Math.round(100 * used / max)); const mt = $('#ctxmeter');
+  mt.querySelector('i').style.width = pct + '%'; mt.querySelector('b').textContent = `${used}/${max} (${pct}%)`; mt.dataset.used = used; mt.dataset.max = max;
+}
+function addApproval(d) {
+  const a = document.createElement('div'); a.className = 'approval'; a.dataset.id = d.id;
+  a.innerHTML = `<b>🔐 Approve tool call?</b> <code>${esc(d.name)}</code><pre style="margin:6px 0;white-space:pre-wrap">${esc(JSON.stringify(d.arguments, null, 2))}</pre>
+    <button class="ok" data-d="once">Approve once</button><button data-d="always">Always allow ${esc(d.name)}</button><button class="no" data-d="reject">Reject</button>`;
+  a.querySelectorAll('button').forEach(b => b.onclick = async () => { await api('/api/approvals/' + d.id, 'POST', { decision: b.dataset.d }); a.innerHTML = `<b>${b.dataset.d === 'reject' ? '⛔ Rejected' : '✅ Approved (' + b.dataset.d + ')'}</b> <code>${esc(d.name)}</code>`; });
+  $('#msgs').append(a); $('#msgs').scrollTop = $('#msgs').scrollHeight;
+}
+function addSuggestions(items) {
+  document.querySelectorAll('.sugg').forEach(x => x.remove());
+  const s = document.createElement('div'); s.className = 'sugg';
+  items.forEach(t => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { s.remove(); send(t); }; s.append(b); });
+  $('#msgs').append(s); $('#msgs').scrollTop = $('#msgs').scrollHeight;
+}
+async function loadBell() {
+  const n = await api('/api/notifications'); const u = n.filter(x => !x.read).length; $('#n-bell').textContent = u || '';
+  const box = $('#notif'); box.innerHTML = n.length ? n.map(x => `<div class="n ${x.read ? '' : 'unread'}" data-t="${x.thread || ''}" data-b="${x.bot || ''}"><b>${esc(x.kind)}</b> ${esc(x.text)}<div class="muted">${x.ts}</div></div>`).join('') : '<div class="muted">No notifications.</div>';
+  box.querySelectorAll('.n').forEach(e => e.onclick = async () => { if (e.dataset.t) { box.hidden = true; await setView('sessions'); openThread(e.dataset.t, e.dataset.b); } });
+}
+$('#btn-bell').onclick = async () => { const box = $('#notif'); await loadBell(); box.hidden = !box.hidden; if (!box.hidden) { await api('/api/notifications', 'POST'); $('#n-bell').textContent = ''; } };
+setInterval(() => { if ($('#notif').hidden) loadBell().catch(() => {}); }, 8000);
+async function loadModelPick() {
+  const models = await api('/api/models'); const cur = (S.thread && S.thread.model) || (S.bot && S.bot.model) || S.settings.model;
+  const all = [...new Set([cur, S.settings.model, ...models])];
+  $('#model-pick').innerHTML = all.map(m => `<option ${m === cur ? 'selected' : ''}>${esc(m)}</option>`).join('');
+}
+$('#model-pick').onchange = async (e) => { if (S.thread) { S.thread = await api('/api/threads/' + S.thread.id, 'PUT', { model: e.target.value }); } };
 
 // ---------- artifacts panel ----------
 async function openArtifact(id, ver) {
@@ -214,13 +283,13 @@ async function showSchedule() {
   S.sched = await api('/api/schedule');
   const p = page(`<h2>🗓️ Schedule</h2><p class="muted">A real timer: the server checks every 15 s and runs the prompt on the bot in a new thread.</p>
     <label>Bot</label><select id="sc-bot">${S.bots.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('')}</select>
-    <label>Prompt</label><input id="sc-prompt" placeholder="Summarise what is in the work folder"><label>Every N minutes</label><input id="sc-min" type="number" value="60" style="width:100px">
+    <label>Prompt</label><input id="sc-prompt" placeholder="Summarise what is in the work folder"><label>Every N minutes</label><input id="sc-min" type="number" value="60" style="width:100px"><label><input id="sc-once" type="checkbox" style="width:auto"> one-shot (run once, then pause)</label>
     <p><button class="primary" id="sc-add">Add</button></p><h3>Scheduled (${S.sched.length})</h3>
     ${S.sched.map(i => `<div class="card" style="cursor:default;margin-bottom:8px"><b>${esc(i.prompt)}</b> <span class="muted">bot ${esc(i.bot)} · every ${i.everyMinutes} min · ${i.enabled ? 'active' : 'paused'}</span>
       <div class="muted">next ${i.nextRun} · last ${i.lastRun || 'never'}</div>
       <button data-run="${i.id}">Run now</button> <button data-tog="${i.id}">${i.enabled ? 'Pause' : 'Resume'}</button> <button data-del="${i.id}">Delete</button>
       ${i.lastThread ? `<button data-open="${i.lastThread}" data-bot="${i.bot}">Open last thread</button>` : ''}</div>`).join('') || '<p class="muted">Nothing scheduled.</p>'}`);
-  $('#sc-add').onclick = async () => { await api('/api/schedule', 'POST', { bot: $('#sc-bot').value, prompt: $('#sc-prompt').value, everyMinutes: Number($('#sc-min').value) }); await refreshCounts(); renderSide(); showSchedule(); };
+  $('#sc-add').onclick = async () => { await api('/api/schedule', 'POST', { bot: $('#sc-bot').value, prompt: $('#sc-prompt').value, everyMinutes: Number($('#sc-min').value), once: $('#sc-once').checked }); await refreshCounts(); renderSide(); showSchedule(); };
   p.querySelectorAll('[data-run]').forEach(b => b.onclick = async () => { b.textContent = 'Running…'; await api(`/api/schedule/${b.dataset.run}/run`, 'POST'); await refreshCounts(); showSchedule(); });
   p.querySelectorAll('[data-tog]').forEach(b => b.onclick = async () => { const it = S.sched.find(x => x.id === b.dataset.tog); await api('/api/schedule/' + it.id, 'PUT', { enabled: !it.enabled }); showSchedule(); });
   p.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { await api('/api/schedule/' + b.dataset.del, 'DELETE'); await refreshCounts(); renderSide(); showSchedule(); });
@@ -253,7 +322,7 @@ function editBot(id) {
   const b = id ? S.bots.find(x => x.id === id) : { name: '', emoji: '🤖', model: S.settings.model, tools: ['remember'], instructions: '' };
   const p = page(`<h2>${id ? 'Edit bot' : 'New bot'}</h2><label>Name</label><input id="b-name" value="${esc(b.name)}" ${id ? 'disabled' : ''}>
     <label>Emoji</label><input id="b-emoji" value="${esc(b.emoji || '')}" style="width:80px">
-    <label>Model</label><input id="b-model" value="${esc(b.model || '')}">
+    <label>Model</label><input id="b-model" value="${esc(b.model || '')}"><label>Engine (direct = Studio tool loop, opencode = OpenCode harness)</label><select id="b-engine">${S.engines.map(e => `<option ${((b.engine || S.settings.engine) === e) ? 'selected' : ''}>${e}</option>`).join('')}</select>
     <label>Instructions (system prompt)</label><textarea id="b-ins">${esc(b.instructions || '')}</textarea>
     <label>Tools</label><div id="b-tools">${S.tools.map(t => `<label style="display:inline-block;margin-right:14px"><input type="checkbox" style="width:auto" value="${t.name}" ${(b.tools || []).includes(t.name) ? 'checked' : ''}> ${t.name}</label>`).join('')}</div>
     <h4>Memory <span class="muted">(saved by the remember tool, injected into the prompt)</span></h4><div id="b-mem" class="muted"></div>
@@ -261,7 +330,7 @@ function editBot(id) {
   const loadMem = async () => { if (!id) return; const m = await api('/api/memory/' + id); $('#b-mem').innerHTML = m.map(x => `• ${esc(x.fact)} <button data-id="${x.id}">forget</button>`).join('<br>') || 'nothing yet'; $('#b-mem').querySelectorAll('button').forEach(k => k.onclick = async () => { await api(`/api/memory/${id}?id=${k.dataset.id}`, 'DELETE'); loadMem(); }); };
   loadMem();
   $('#b-save').onclick = async () => {
-    const o = { name: $('#b-name').value.trim(), emoji: $('#b-emoji').value, model: $('#b-model').value.trim(), instructions: $('#b-ins').value,
+    const o = { name: $('#b-name').value.trim(), emoji: $('#b-emoji').value, model: $('#b-model').value.trim(), engine: $('#b-engine').value, instructions: $('#b-ins').value,
       tools: [...$('#b-tools').querySelectorAll('input:checked')].map(i => i.value), options: b.options || {}, ...(b.root ? { root: b.root } : {}) };
     try { const r = id ? await api('/api/bots/' + id, 'PUT', o) : await api('/api/bots', 'POST', o); await loadBots(); await refreshCounts(); S.bot = S.bots.find(x => x.id === r.id); renderChips(); renderSide(); editBot(r.id); } catch (e) { alert(e.message); }
   };
@@ -279,6 +348,6 @@ $('#btn-theme').onclick = async () => { await saveSettings({ theme: S.settings.t
 document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { $('#side').classList.remove('collapsed'); $('#btn-expand').hidden = true; setView(b.dataset.view); });
 
 (async () => {
-  S.settings = await api('/api/settings'); S.tools = await api('/api/tools'); applyTheme(); await checkHealth();
+  S.settings = await api('/api/settings'); S.tools = await api('/api/tools'); S.engines = await api('/api/engines'); applyTheme(); await checkHealth();
   await loadBots(); if (S.bots[0]) await selectBot(S.bots[0].id); else setView('bots');
 })();

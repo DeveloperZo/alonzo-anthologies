@@ -1,0 +1,158 @@
+{
+  "ts": "2026-12-07T03-51-05",
+  "model": "habaneropowder",
+  "tokens": {
+    "prompt": 14134,
+    "output": 572,
+    "calls": 16
+  },
+  "checks": [
+    {
+      "id": "chat",
+      "name": "Streaming chat gets a reply and token counts shown in UI",
+      "pass": true,
+      "detail": "reply=\"Deep blue ocean waves crash\" usage=\"habaneropowder · prompt 842 tok · out 6 tok · 0.3s\"",
+      "evidence": "threads/df8d4ea0e0.json"
+    },
+    {
+      "id": "bot-create",
+      "name": "Bot created in the UI editor is stored as a file",
+      "pass": true,
+      "detail": "bots/poet.json model=habaneropowder tools=remember",
+      "evidence": "bots/poet.json"
+    },
+    {
+      "id": "write-file",
+      "name": "Model calls write_file and a real file appears",
+      "pass": true,
+      "detail": "before=absent after=d8f85212f6d9e88d70e141c584b9ea21f8acda458e1daf2e769a987fcbcc3009 attempts=1",
+      "evidence": "workspace/notes/plan.txt, threads/f8eefba3a5.json"
+    },
+    {
+      "id": "tool-inline",
+      "name": "Tool call and result are shown inline in the chat",
+      "pass": true,
+      "detail": "1 tool box(es) in DOM",
+      "evidence": "screenshots/03-chat-tool-call.png"
+    },
+    {
+      "id": "artifact-save",
+      "name": "Bot saves an artifact; it shows in the side panel",
+      "pass": true,
+      "detail": "id=hello-card-af97 versions=1",
+      "evidence": "data/artifacts"
+    },
+    {
+      "id": "artifact-update",
+      "name": "Bot updates the artifact: a new version is created",
+      "pass": true,
+      "detail": "versions=2 v1=c0134c4d7ff4 v2=94ea384f916d",
+      "evidence": "data/artifacts/hello-card-af97"
+    },
+    {
+      "id": "artifact-revert",
+      "name": "Revert to v1 in the panel makes a new version identical to v1",
+      "pass": true,
+      "detail": "versions=3 last=c0134c4d7ff4 v1=c0134c4d7ff4",
+      "evidence": "data/artifacts/hello-card-af97"
+    },
+    {
+      "id": "memory-save",
+      "name": "Bot saves a fact with the remember tool",
+      "pass": true,
+      "detail": "[\"the user favourite colour is teal.\"]",
+      "evidence": "data/memory/scribe.json"
+    },
+    {
+      "id": "memory-use",
+      "name": "A NEW thread answers from memory (no tool call needed)",
+      "pass": true,
+      "detail": "new thread 91b29d4d42 answered: \"Your favourite colour is teal.\"",
+      "evidence": "threads/91b29d4d42.json"
+    },
+    {
+      "id": "denied-model",
+      "name": "Model-issued \"git push\" is blocked by the deny list",
+      "pass": true,
+      "detail": "[{\"ok\":false,\"denied\":true,\"error\":\"blocked by deny list: /\\\\bgit\\\\s+push\\\\b/i\"}]",
+      "evidence": "threads/ff05661f08.json"
+    },
+    {
+      "id": "denied-direct",
+      "name": "Deny list blocks push/rm -rf/Remove-Item -Recurse; harmless echo still runs; notes\\plan.txt intact",
+      "pass": true,
+      "detail": "see deny-direct.json",
+      "evidence": "deny-direct.json"
+    },
+    {
+      "id": "nav-badges",
+      "name": "Left nav badges show real counts (Sessions, Bots, Artifacts); bot chips at top",
+      "pass": true,
+      "detail": "ui={\"sessions\":\"10\",\"bots\":\"3\",\"artifacts\":\"1\"} api={\"sessions\":10,\"bots\":3,\"artifacts\":1}",
+      "evidence": "screenshots/14-ref1-nav-badges-bot-chips.png"
+    },
+    {
+      "id": "schedule",
+      "name": "Schedule: item added in the UI, Run now really runs the bot and stores a thread",
+      "pass": true,
+      "detail": "thread 89d8f18d2b reply=\"scheduled\"",
+      "evidence": "data/schedule.json, threads/89d8f18d2b.json"
+    },
+    {
+      "id": "not-built-labels",
+      "name": "Discover is labelled \"not built yet\" (no fake page)",
+      "pass": true,
+      "detail": "label shown",
+      "evidence": ""
+    },
+    {
+      "id": "projects-git",
+      "name": "Projects panel lists git repos found under F:\\Programming",
+      "pass": true,
+      "detail": "13 repos found: alonzo-anthologies, DiscordFamilyHelper, Gatekeeper Bastion, gatekeepers-protocol...",
+      "evidence": "screenshots/16-ref2-projects-panel.png"
+    },
+    {
+      "id": "projects-root",
+      "name": "Favourite project becomes the bot working root: write_file lands inside it",
+      "pass": true,
+      "detail": "bot root=F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\studio\\evidence\\2026-12-07T03-51-05\\proj-a; label=\"📁 F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\studio\\evidence\\2026-12-07T03-51-05\\proj-a\"; marker.txt exists=true",
+      "evidence": "proj-a/marker.txt, bots/builder.json"
+    },
+    {
+      "id": "root-escape",
+      "name": "Path outside the working root is refused",
+      "pass": true,
+      "detail": "{\"ok\":false,\"error\":\"path escapes work root: ../escape.txt\"}",
+      "evidence": "http/"
+    },
+    {
+      "id": "themes",
+      "name": "Theme toggle switches light and dark and persists to settings file",
+      "pass": true,
+      "detail": "light=light dark=dark; settings page shows baseUrl=http://127.0.0.1:11434 model=habaneropowder",
+      "evidence": "screenshots/11-light-theme.png, 12-dark-theme.png"
+    },
+    {
+      "id": "sidebar",
+      "name": "Sidebar collapses",
+      "pass": true,
+      "detail": "class collapsed set",
+      "evidence": "screenshots/13-sidebar-collapsed.png"
+    },
+    {
+      "id": "model-name",
+      "name": "Every model call reports model habaneropowder, with Ollama token counts and timings",
+      "pass": true,
+      "detail": "16 calls, prompt tokens 14134, output tokens 572",
+      "evidence": "data/ollama-log.jsonl"
+    },
+    {
+      "id": "screenshots",
+      "name": "Screenshots of the real UI saved",
+      "pass": true,
+      "detail": "01b-bots-panel.png, 02-bot-editor.png, 03-chat-tool-call.png, 04-artifact-panel.png, 05-artifact-history.png, 06-artifact-after-revert.png, 07-artifacts-library.png, 08-memory-new-thread.png, 09-denied-command.png, 10-settings.png, 11-light-theme.png, 12-dark-theme.png, 13-sidebar-collapsed.png, 14-ref1-nav-badges-bot-chips.png, 15-schedule.png, 16-ref2-projects-panel.png",
+      "evidence": "screenshots/"
+    }
+  ]
+}

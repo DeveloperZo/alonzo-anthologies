@@ -2,7 +2,7 @@
 function renderMarkdown(src) {
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const blocks = [];
-  src = String(src).replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => { blocks.push(`<pre><code class="lang-${esc(lang)}">${esc(code)}</code></pre>`); return `\u0000${blocks.length - 1}\u0000`; });
+  src = String(src).replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => { blocks.push(lang === 'widget' ? `<iframe class="widget" sandbox="allow-scripts" data-src="${esc(code).replace(/"/g, '&quot;')}"></iframe>` : `<pre><code class="lang-${esc(lang)}">${esc(code)}</code></pre>`); return `\u0000${blocks.length - 1}\u0000`; });
   const inline = (t) => esc(t)
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
