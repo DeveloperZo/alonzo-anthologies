@@ -206,6 +206,10 @@ Per day: **frontier tokens first**, then local tokens, share %, frontier dollars
 
 Do not compare the digits closely. llama.cpp counts prompt tokens it processed, vendors count tokens they billed, and a long agent session re-sends its history each turn.
 
+## Web interface and scaffold flow
+
+The interface is OpenCode's own web UI, served from habanero and opened in a browser on lemonpepper. Start it with `web/install-web.sh`; the choice, the login, what is cleartext and the untested list are in [web/README.md](web/README.md). A frontier tool only scaffolds: it writes task specs to `.harness/tasks/`, and `/tasks <batch>` (or `hm tasks run <batch>`) runs them on the home model, each with its own check. Format and rules snippets: [SCAFFOLD.md](SCAFFOLD.md), `rules/`. The live pane for the model server is in the williams-home-library repo (`mac-studio/ui/README.md`).
+
 ## How this relates to the offload layer
 
 The offload layer lives in the `williams-home-library` repo (`mac-studio/OFFLOAD.md`). It is for the other direction: it lets a frontier harness such as Claude Code push bulk work to your Mac, and its gateway can sit in front of llama-server. This harness has no code dependency on it. The few helpers it needs are in `lib/hmcommon.py`: token estimate and exact `count_tokens` (server `/tokenize`), the 64k slot size (read from the running server), path confinement (refuses `~/.arbitrage`, keys, `.netrc`, `.git/config` and more; allowed folders come from `HM_ROOTS`, default the project folder), and the HTTP helper. The deny list is a copy; keep it in step by hand.
@@ -224,14 +228,14 @@ harness/
   commands/                    plan, split, implement, verify, review-diff, summarize-context
   delegate.example.json        policy and budget, delegation OFF
   lib/                         mcp_lite, hm_tools_mcp, delegate_core, delegate_mcp, delegatectl,
-                               checks, usage_report, doctor, hmcommon
+                               checks, usage_report, doctor, hmcommon, tasks
   templates/                   checks.unity.json, checks.react.json, checks.dotnet.json
-  tests/test_harness.py        27 tests, run anywhere: python3 -m unittest discover -s tests (from this folder)
+  tests/test_harness.py        31 tests, run anywhere: python3 -m unittest discover -s tests (from this folder)
 ```
 
 ## Not tested
 
-Tested on Windows: the 27 tests (mock vendor servers, mock llama-server, MCP message handling, check runner including .NET and Unity result files, secret deny list, budget and kill switch, usage report with Claude logs, size log), `opencode.json` against the official schema, Python syntax of every helper.
+Tested on Windows: the 31 tests (mock vendor servers, mock llama-server, MCP message handling, check runner including .NET and Unity result files, secret deny list, budget and kill switch, usage report with Claude logs, size log), `opencode.json` against the official schema, Python syntax of every helper.
 
 **Not tested, and may fail on first run:**
 - Everything on a Mac. The three shell scripts (`install.sh`, `uninstall.sh`, `bin/hm`) were not even run through `bash -n` here (no working bash).
