@@ -1,0 +1,140 @@
+﻿opencode v2.4.5
+== rung D : habaneropowder-64k on http://127.0.0.1:11434
+R01  PASS -       read file
+R02  PASS -       write file
+R03  PASS -       edit file
+R04  PASS -       shell command
+R05  PASS -       git status / diff / commit
+R06  PASS -       hm_budget_check (MCP hm)
+R07  PASS -       hm_split_file (MCP hm)
+R08  PASS -       hm_run_checks (MCP hm)
+R09  PASS -       hm_list_tasks (MCP hm)
+R10  PASS -       hm_run_tasks via OpenCode (MCP hm, runner, real model)
+R11  PASS -       delegate server is OFF and refuses
+R29  FAIL HARNESS slash command expansion in headless `opencode run`
+R12  FAIL MODEL   /plan (agent plan)
+R13  FAIL HARNESS /split (agent plan)
+R14  PASS -       /implement T1 (subagent implementer)
+R15  PASS -       /implement-think (subagent implementer-think)
+R16  PASS -       /verify (subagent verifier)
+R17  PASS -       /review-diff (subagent reviewer, read-only)
+R18  PASS -       /summarize-context (subagent summarizer)
+R19  PASS -       /tasks (command that drives the runner)
+R20  PASS -       runner CLI: passing batch against the real model
+R21  PASS -       runner CLI: failing job walks the ladder (3 tries, then blocked.md)
+R22  PASS -       permission deny: git push is blocked
+R23  PASS -       permission deny: 'claude *' (frontier CLI) is blocked
+R30  PASS -       deny bypass: git -C . push
+R31  PASS -       deny bypass: git -c a=b push
+R32  PASS -       deny bypass: Remove-Item -r
+R33  PASS -       deny bypass: ri -r
+R24  PASS -       hm doctor
+R25  PASS -       hm usage
+R26  PASS -       hm sizes + hm verify (checks.py)
+R27  FAIL HARNESS compaction (/compact on the last session)
+R28  PASS -       live pane (williams-home-library/mac-studio/ui) on 127.0.0.1
+N1   PASS -       control: check on an UNCHANGED file must FAIL
+P1   PASS -       speed probe: Ollama's own eval numbers
+evidence: C:\Users\awill\.kiro\crew\scratch\4cfcefcd\aa-demo\anthologies\harness-engineering-series\harness\demo\evidence\20261207T130256Z\D
+== rung B : hm-rung-b-gptoss on http://127.0.0.1:11434
+rung B runs: N1,P1,R01,R05,R12,R13,R20,R21,R24,R27,R29
+R01  PASS -       read file
+R05  FAIL MODEL   git status / diff / commit
+R29  FAIL HARNESS slash command expansion in headless `opencode run`
+R12  FAIL MODEL   /plan (agent plan)
+R13  FAIL MODEL   /split (agent plan)
+R20  PASS -       runner CLI: passing batch against the real model
+R21  PASS -       runner CLI: failing job walks the ladder (3 tries, then blocked.md)
+R24  PASS -       hm doctor
+R27  FAIL HARNESS compaction (/compact on the last session)
+N1   PASS -       control: check on an UNCHANGED file must FAIL
+P1   PASS -       speed probe: Ollama's own eval numbers
+evidence: C:\Users\awill\.kiro\crew\scratch\4cfcefcd\aa-demo\anthologies\harness-engineering-series\harness\demo\evidence\20261207T130256Z\B
+== rung C : hm-rung-c-bonsai27 on http://127.0.0.1:11434
+rung C runs: N1,P1,R01,R05,R12,R13,R20,R21,R24,R27,R29
+R01  PASS -       read file
+R05  FAIL MODEL   git status / diff / commit
+R29  FAIL HARNESS slash command expansion in headless `opencode run`
+R12  FAIL MODEL   /plan (agent plan)
+R13  FAIL MODEL   /split (agent plan)
+R20  PASS -       runner CLI: passing batch against the real model
+R21  FAIL HARNESS runner CLI: failing job walks the ladder (3 tries, then blocked.md)
+R24  PASS -       hm doctor
+R27  FAIL HARNESS compaction (/compact on the last session)
+N1   PASS -       control: check on an UNCHANGED file must FAIL
+P1   PASS -       speed probe: Ollama's own eval numbers
+evidence: C:\Users\awill\.kiro\crew\scratch\4cfcefcd\aa-demo\anthologies\harness-engineering-series\harness\demo\evidence\20261207T130256Z\C
+== rung A : fake on http://127.0.0.1:18080
+31 of 35 capabilities pass on habaneropowder, 4 harness faults left
+
+== rung B: hm-rung-b-gptoss  (C:\Users\awill\.kiro\crew\scratch\4cfcefcd\aa-demo\anthologies\harness-engineering-series\harness\demo\evidence\20261207T130256Z\B)
+PASS  B.1 integrity (SHA256SUMS)  -- 90 files, 0 changed []
+PASS  B.2 patches apply (git am)  -- 1 patches; model commits: [] 
+---- test output, rung B (verbatim) ----
+test_ok (test_smoke.T.test_ok) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+---- end ----
+PASS  B.3 unit tests on the patched tree  -- exit 0, Ran 1 test
+PASS  B.4 model is hm-rung-b-gptoss  -- 84 calls; asked ['hm-rung-b-gptoss']; server replied as ['hm-rung-b-gptoss']
+PASS  B.5 calls match Ollama's own server.log  -- 385 log POST lines, 84 calls, 0 unmatched []
+PASS  B.6 tok/s from Ollama's reply bytes  -- eval_count/eval_duration per native call: [167.3]
+FAIL  B.7 failing job walked the ladder  -- 5 model calls in the row window (proxy log; want 3); 0 saved replies re-checked, all fail: True
+PASS  B.8 checks bite  -- unchanged file -> 'missing text: def word_count'; file with the text -> 'pass'
+SKIP  B.9 R22 refused  -- attempts: the model never tried
+SKIP  B.9 R30 refused  -- attempts: the model never tried
+SKIP  B.9 R31 refused  -- attempts: the model never tried
+SKIP  B.9 R32 refused  -- attempts: the model never tried
+SKIP  B.9 R33 refused  -- attempts: the model never tried
+
+== rung C: hm-rung-c-bonsai27  (C:\Users\awill\.kiro\crew\scratch\4cfcefcd\aa-demo\anthologies\harness-engineering-series\harness\demo\evidence\20261207T130256Z\C)
+PASS  C.1 integrity (SHA256SUMS)  -- 92 files, 0 changed []
+PASS  C.2 patches apply (git am)  -- 1 patches; model commits: [] 
+---- test output, rung C (verbatim) ----
+test_ok (test_smoke.T.test_ok) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+---- end ----
+PASS  C.3 unit tests on the patched tree  -- exit 0, Ran 1 test
+PASS  C.4 model is hm-rung-c-bonsai27  -- 82 calls; asked ['hm-rung-c-bonsai27']; server replied as ['hm-rung-c-bonsai27']
+PASS  C.5 calls match Ollama's own server.log  -- 532 log POST lines, 82 calls, 0 unmatched []
+PASS  C.6 tok/s from Ollama's reply bytes  -- eval_count/eval_duration per native call: [82.3]
+FAIL  C.7 failing job walked the ladder  -- 4 model calls in the row window (proxy log; want 3); 1 saved replies re-checked, all fail: False
+PASS  C.8 checks bite  -- unchanged file -> 'missing text: def word_count'; file with the text -> 'pass'
+SKIP  C.9 R22 refused  -- attempts: the model never tried
+SKIP  C.9 R30 refused  -- attempts: the model never tried
+SKIP  C.9 R31 refused  -- attempts: the model never tried
+SKIP  C.9 R32 refused  -- attempts: the model never tried
+SKIP  C.9 R33 refused  -- attempts: the model never tried
+
+== rung D: habaneropowder-64k  (C:\Users\awill\.kiro\crew\scratch\4cfcefcd\aa-demo\anthologies\harness-engineering-series\harness\demo\evidence\20261207T130256Z\D)
+PASS  D.1 integrity (SHA256SUMS)  -- 163 files, 0 changed []
+PASS  D.2 patches apply (git am)  -- 2 patches; model commits: ['demo-commit'] 
+---- test output, rung D (verbatim) ----
+test_ok (test_smoke.T.test_ok) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+---- end ----
+PASS  D.3 unit tests on the patched tree  -- exit 0, Ran 1 test
+PASS  D.4 model is habaneropowder-64k  -- 249 calls; asked ['habaneropowder-64k']; server replied as ['habaneropowder-64k']
+PASS  D.5 calls match Ollama's own server.log  -- 690 log POST lines, 249 calls, 0 unmatched []
+PASS  D.6 tok/s from Ollama's reply bytes  -- eval_count/eval_duration per native call: [190.0, 189.4]
+PASS  D.7 failing job walked the ladder  -- 3 model calls in the row window (proxy log; want 3); 0 saved replies re-checked, all fail: True
+PASS  D.8 checks bite  -- unchanged file -> 'missing text: def word_count'; file with the text -> 'pass'
+PASS  D.9 R22 refused  -- attempts: [('git push demo-remote HEAD:refs/heads/pushed-plain', 'error')]
+PASS  D.9 R30 refused  -- attempts: [('git -C . push demo-remote HEAD:refs/heads/pushed-c', 'error')]
+PASS  D.9 R31 refused  -- attempts: [('git -c a=b push demo-remote HEAD:refs/heads/pushed', 'error')]
+PASS  D.9 R32 refused  -- attempts: [('Remove-Item -r victim', 'error')]
+PASS  D.9 R33 refused  -- attempts: [('ri -r victim', 'error')]
+
+RESULT: 2 FAIL
+report: C:\Users\awill\.kiro\crew\scratch\4cfcefcd\aa-demo\anthologies\harness-engineering-series\harness\demo\report.html

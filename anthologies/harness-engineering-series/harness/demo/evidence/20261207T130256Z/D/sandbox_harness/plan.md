@@ -1,0 +1,1 @@
+- [x] T2: Create lib/textcase.py with def shout(text) returning text upper-cased | files: lib/textcase.py | check: hm_run_checks | after: none

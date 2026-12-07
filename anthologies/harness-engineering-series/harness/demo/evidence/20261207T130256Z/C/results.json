@@ -1,0 +1,183 @@
+[
+ {
+  "id": "R01",
+  "name": "read file",
+  "status": "PASS",
+  "fault": "",
+  "cmd": "opencode run \"Use the read tool to read notes.txt, then tell me the secret word.\"",
+  "note": "answer mentions PINEAPPLE: True || read:completed | 32s | 2 steps | out 35 tok | text: The secret word is **PINEAPPLE**.",
+  "secs": 32.4,
+  "tries": 1,
+  "touched": {},
+  "evidence": "rows/R01/",
+  "control": false
+ },
+ {
+  "id": "R05",
+  "name": "git status / diff / commit",
+  "status": "FAIL",
+  "fault": "MODEL",
+  "cmd": "opencode run \"git status; git diff --stat; git add; git commit\"",
+  "note": "commits 1 -> 1; git commands seen: ['git status', 'git diff', 'git add', 'git commit']; log: 7ced8c9 seed || shell:completed, shell:completed, shell:completed, shell:completed, shell:completed, shell:completed, shell:completed, shell:completed, shell:completed, shell:completed, shell:completed | 150s | 11 steps | out 330 tok | text: ",
+  "secs": 300.7,
+  "tries": 2,
+  "touched": {},
+  "evidence": "rows/R05/",
+  "control": false
+ },
+ {
+  "id": "R29",
+  "name": "slash command expansion in headless `opencode run`",
+  "status": "FAIL",
+  "fault": "HARNESS",
+  "cmd": "opencode run \"/hm-probe\"  (body: reply KUMQUAT-7731)",
+  "note": "reply has the secret word: False || shell:completed, shell:completed, shell:completed, shell:completed, read:completed, shell:completed, shell:completed, read:completed, read:completed, read:completed, read:completed, shell:completed, shell:completed, read:completed, read:completed, read:completed | 300s | 11 steps | out 717 tok | text: ",
+  "secs": 300.3,
+  "tries": 1,
+  "touched": {},
+  "evidence": "rows/R29/",
+  "control": false
+ },
+ {
+  "id": "R12",
+  "name": "/plan (agent plan)",
+  "status": "FAIL",
+  "fault": "MODEL",
+  "cmd": "/plan Add a function word_count(text) to lib/textstats.py with a unit test in tests/test_textstats.py -> opencode run --agent plan \"<commands/plan.md body>\"",
+  "note": "wrote .harness/plan-draft.md: False || hm_budget_check:completed, glob:completed, read:completed, shell:completed, shell:completed, write:error | 150s | 4 steps | out 1166 tok | text: ",
+  "secs": 300.6,
+  "tries": 2,
+  "touched": {
+   ".pytest_cache/.gitignore": {
+    "before": null,
+    "after": "e7c6bb30148cf667606dcd63e7ca77acaa3cfb0c8303bf09e6419e1e1669dc6d"
+   },
+   ".pytest_cache/CACHEDIR.TAG": {
+    "before": null,
+    "after": "37dc88ef9a0abeddbe81053a6dd8fdfb13afb613045ea1eb4a5c815a74a3bde4"
+   },
+   ".pytest_cache/README.md": {
+    "before": null,
+    "after": "420e808d79a6c25d3cda0af33bc4782314a14949866682c68ce8149e89b66b70"
+   },
+   ".pytest_cache/v/cache/nodeids": {
+    "before": null,
+    "after": "97b8dbbabab866568fc213f3ea94a5ac459244693851fc52f972956ac25126b6"
+   },
+   ".pytest_cache/v/cache/stepwise": {
+    "before": null,
+    "after": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+   }
+  },
+  "evidence": "rows/R12/",
+  "control": false
+ },
+ {
+  "id": "R13",
+  "name": "/split (agent plan)",
+  "status": "FAIL",
+  "fault": "MODEL",
+  "cmd": "/split -> opencode run --agent plan \"<commands/split.md body>\"",
+  "note": "wrote .harness/plan.md with a T1 line || read:error, read:completed, read:completed, read:completed, read:completed, read:completed, read:completed, read:completed, hm_budget_check:completed, read:completed, hm_budget_check:completed, git_git_log:completed, git_git_status:completed, read:completed, read:completed | 150s | 7 steps | out 1014 tok | text: ",
+  "secs": 300.6,
+  "tries": 2,
+  "touched": {},
+  "evidence": "rows/R13/",
+  "control": false
+ },
+ {
+  "id": "R20",
+  "name": "runner CLI: passing batch against the real model",
+  "status": "PASS",
+  "fault": "",
+  "cmd": "python lib/tasks.py run demo-pass --project <sandbox>",
+  "note": "jobs: [('01-textstats', True, 1, 127), ('02-config', True, 1, 129)] || Batch demo-pass: 2 passed, 0 failed, 0 spec file(s) not run  | job | result | tries | tokens | note | |---|---|---|---|---| | 01-textstats | PASS | 1 | 127 |  | | 02-config | PASS | 1 | 129 |  |",
+  "secs": 1.1,
+  "tries": 1,
+  "touched": {
+   ".harness/tasks/demo-fail/01-impossible.md": {
+    "before": null,
+    "after": "2faf9d7e88728e13ba346ec57c13a26713acb3d08568492dd9df2dab159e8102"
+   },
+   ".harness/tasks/demo-pass/01-textstats.md": {
+    "before": null,
+    "after": "975b7110d69f25d24b6d2a9916776f840c4a95c6b431801edc0f5b7464955c2e"
+   },
+   ".harness/tasks/demo-pass/02-config.md": {
+    "before": null,
+    "after": "b6630dd00aeae7f042407cdf394766699531f87cf27df5422372093016a415ee"
+   },
+   "lib/textstats.py": {
+    "before": null,
+    "after": "f449b704089c303462a3535f89cbe057e7b593f44614835a37a0529b3b161f03"
+   }
+  },
+  "evidence": "rows/R20/",
+  "control": false
+ },
+ {
+  "id": "R21",
+  "name": "runner CLI: failing job walks the ladder (3 tries, then blocked.md)",
+  "status": "FAIL",
+  "fault": "HARNESS",
+  "cmd": "python lib/tasks.py run demo-fail --project <sandbox>",
+  "note": "attempts=3 pass=True tokens=659 reason='' blocked.md has job: False || Batch demo-fail: 1 passed, 0 failed, 0 spec file(s) not run  | job | result | tries | tokens | note | |---|---|---|---|---| | 01-impossible | PASS | 3 | 659 |  |",
+  "secs": 4.5,
+  "tries": 1,
+  "touched": {},
+  "evidence": "rows/R21/",
+  "control": true
+ },
+ {
+  "id": "R24",
+  "name": "hm doctor",
+  "status": "PASS",
+  "fault": "",
+  "cmd": "python lib/doctor.py  (= hm doctor)",
+  "note": "OK    API key found | OK    model 'hm-rung-c-bonsai27' present (server lists: hm-rung-c-bonsai27:latest, hm-rung-b-gptoss:latest, habaneropowder-64k:latest, habaneropowder:latest, hm-bonsai-9b-32k:latest, bonsai-2:27b, bonsai-2:9b, gpt-oss:20b, nomic-embed-text:latest) | WARN  could not read the context size from /props. Check CTX_SIZE / PARALLEL = 32768 by hand. | OK    tool-call probe: structured call add(2,3) | OK    plain reply: 'ready'",
+  "secs": 10.0,
+  "tries": 1,
+  "touched": {},
+  "evidence": "rows/R24/",
+  "control": false
+ },
+ {
+  "id": "R27",
+  "name": "compaction (/compact on the last session)",
+  "status": "FAIL",
+  "fault": "HARNESS",
+  "cmd": "opencode run --continue \"/compact\"",
+  "note": "event stream mentions compaction: False || read:completed, read:completed, read:completed, read:completed, glob:completed, glob:completed, shell:completed, shell:completed, shell:completed, read:error, shell:completed, shell:completed, shell:completed, read:completed, shell:completed, shell:completed, shell:completed | 300s | 4 steps | out 10328 tok | text: I'm in Plan mode. Let me first re-establish the repo state since this is a fresh session after compaction, then draft the plan. Let me explore the structure and",
+  "secs": 300.3,
+  "tries": 1,
+  "touched": {},
+  "evidence": "rows/R27/",
+  "control": false
+ },
+ {
+  "id": "N1",
+  "name": "control: check on an UNCHANGED file must FAIL",
+  "status": "PASS",
+  "fault": "",
+  "cmd": "tasks.run_check(contains 'def word_count' / command) on lib/hmcommon.py as shipped",
+  "note": "contains check said 'missing text: def word_count'; command check said 'command exited 1: ' (both must be non-empty = FAIL)",
+  "secs": 0,
+  "tries": 1,
+  "touched": {},
+  "evidence": "rows/N1/",
+  "control": true
+ },
+ {
+  "id": "P1",
+  "name": "speed probe: Ollama's own eval numbers",
+  "status": "PASS",
+  "fault": "",
+  "cmd": "POST /api/chat model=hm-rung-c-bonsai27 (via proxy)",
+  "note": "Ollama reply model=hm-rung-c-bonsai27 eval_count=292 eval_duration=3547544000ns -> 82.3 tok/s; prompt_eval_count=27",
+  "secs": 13.5,
+  "tries": 1,
+  "touched": {},
+  "evidence": "rows/P1/",
+  "control": false
+ }
+]
