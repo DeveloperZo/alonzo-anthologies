@@ -1,0 +1,46 @@
+#!/bin/bash
+# hm: start the home-model agent harness, or run a harness helper.
+#   hm                    start OpenCode against the home model (in the current folder)
+#   hm doctor             check the server, the 64k context and tool calling
+#   hm usage [--days N]   frontier tokens per day, and local versus frontier share
+#   hm sizes              pass rate by change size (tunes the small-task caps)
+#   hm delegate <cmd>     frontier delegation: status | on | off | limit | auto | tail | show
+#   hm verify             run the project's lint and tests (same as /verify)
+#   hm init-checks KIND   write .harness/checks.json from a template: unity | react | dotnet
+# Any other arguments go to opencode.
+set -euo pipefail
+
+ARB="${ARBITRAGE_HOME:-$HOME/.arbitrage}"
+HD="$ARB/harness"
+LIB="$HD/lib"
+# install.sh records the Python (Homebrew, 3.10 or newer) and the OpenCode binary it checked.
+PY="python3";  [ -s "$HD/python" ]       && PY="$(cat "$HD/python")"
+OC="opencode"; [ -s "$HD/opencode_bin" ] && OC="$(cat "$HD/opencode_bin")"
+
+case "${1:-}" in
+  delegate)    shift; exec "$PY" "$LIB/delegatectl.py" "$@" ;;
+  usage)       shift; exec "$PY" "$LIB/usage_report.py" "$@" ;;
+  sizes)       shift; exec "$PY" "$LIB/sizes.py" "$@" ;;
+  verify)      shift; exec "$PY" "$LIB/checks.py" "$@" ;;
+  init-checks) shift; exec "$PY" "$LIB/checks.py" --init "${1:?kind: unity | react | dotnet}" ;;
+esac
+
+# The key is read from the file the server uses. It is put in the environment of this process only.
+if [ -z "${HOME_LLM_API_KEY:-}" ]; then
+  [ -s "$ARB/api_key" ] || { echo "hm: no API key at $ARB/api_key. Run the Mac Studio install.sh first." >&2; exit 1; }
+  HOME_LLM_API_KEY="$(tr -d '\r\n' < "$ARB/api_key")"
+fi
+export HOME_LLM_API_KEY
+
+if [ -z "${HOME_LLM_BASE_URL:-}" ]; then
+  PORT="$(sed -n 's/^PORT=\([0-9]*\).*/\1/p' "$ARB/arbitrage.conf" 2>/dev/null | head -1)"
+  HOME_LLM_BASE_URL="http://127.0.0.1:${PORT:-8080}/v1"
+fi
+export HOME_LLM_BASE_URL
+
+case "${1:-}" in
+  doctor) shift; exec "$PY" "$LIB/doctor.py" "$@" ;;
+esac
+
+command -v "$OC" >/dev/null || [ -x "$OC" ] || { echo "hm: opencode not found ($OC). Run harness/install.sh." >&2; exit 1; }
+exec "$OC" "$@"
