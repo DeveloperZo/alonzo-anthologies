@@ -13,11 +13,11 @@ The backend in `server.js`. The web UI in `public\` uses only this API, and any 
 
 | Method | Route | Returns |
 |---|---|---|
-| GET | `/api/health` | `{ ok, root, baseUrl, model, modelPresent }`. `root` is the default work root: the git repo Studio lives in, unless `root` is set |
+| GET | `/api/health` | `{ ok, root, baseUrl, model, modelPresent, engine:{name:'opencode', ok, version, url, error?}, memory:{ok, store:'cognee'|'flat', url, cognee?, error?} }`. `root` is the default work root: the git repo Studio lives in, unless `root` is set |
 | GET | `/api/settings` | All settings, with code defaults filled in |
 | PUT | `/api/settings` | Merge the given keys into `settings.json` and return the full settings. Only changed keys are written |
 | GET | `/api/models` | Model names from `<baseUrl>/api/tags` (Ollama). `[]` if the server cannot be reached |
-| GET | `/api/engines` | `["direct","opencode"]` |
+| GET | `/api/engines` | `["opencode"]`. `["opencode","direct"]` only with `allowDirectEngine: true` |
 | GET | `/api/tools` | `[{ name, description, parameters }]`, loaded from `tools\*.js` |
 
 Settings keys: `baseUrl` (model server, the one setting to change for habanero), `model` (default `habaneropowder`), `think`, `root` (`''` means the repo), `engine` (default engine), `opencodeUrl` (default `http://127.0.0.1:4400`), `numCtx`, `suggestions`, `approvals` (`{tool: 'ask'|'auto'}` overrides), `alwaysAllow` (`["bot:tool"]`), `baseFolders`, `theme`, `accent`, `font`, `fontSize`, `host`, `port`, `lanPassword`, `maxToolRounds`.
@@ -30,7 +30,7 @@ Settings keys: `baseUrl` (model server, the one setting to change for habanero),
 | POST | `/api/bots` | `{ name, ... }` creates `bots\<slug(name)>.json`, returns 201 with the bot. 409 if it exists. Defaults: `model` = settings model, `tools` = `["remember"]` |
 | GET / PUT / DELETE | `/api/bots/<id>` | Read, replace (the whole object) or delete |
 
-`engine`: `direct` (Studio's own tool loop on Ollama `/api/chat`, frozen: fallback and test engine) or `opencode` (the turn runs on `opencode serve`). `root`: an absolute folder that becomes this bot's work root (set from Projects).
+`engine`: every run goes to OpenCode (`opencode serve` on `opencodeUrl`, started by `start.ps1`). The bot's instructions plus recalled memory go in OpenCode's `system` prompt, and other bots' MCP tools are switched off for that prompt. `direct` (Studio's own loop on Ollama `/api/chat`) runs only when `allowDirectEngine: true` AND the bot says `"engine": "direct"`: it is a test fallback, never used when OpenCode is down. If OpenCode is down the run fails with an `error` event ("OpenCode is down at ...") and no answer. `root`: an absolute folder that becomes this bot's work root (set from Projects).
 
 ## Threads and runs
 
@@ -118,10 +118,28 @@ Tools are confined to the bot's work root. `run_command` has a deny list, which 
 
 | Method | Route | Returns |
 |---|---|---|
-| GET | `/api/memory/<bot>` | `[{ id, fact, ts }]` (flat list in `data\memory\<bot>.json`) |
-| DELETE | `/api/memory/<bot>?id=<id>` | Forget one fact and return the list |
+| GET | `/api/memory/<bot>` | `[{ id, fact, ts, source, store }]`: the bot's Cognee items (`/v1/list`), or the local flat list (`store:'flat'`) when the service is down |
+| DELETE | `/api/memory/<bot>?id=<id>` | Forget one fact (Cognee `/v1/forget`, or the flat list) and return the list |
 
-Facts are saved by the `remember` tool and injected into the bot's system prompt. A Cognee service will replace this store once `memory\API.md` exists, and this list stays as the fallback.
+Memory is the Cognee service in `memory\` (`memoryUrl`, default `http://127.0.0.1:4477`, started by `start.ps1`). Its key is read from `memory\.env` (`MEMORY_API_KEY`), then the `MEMORY_API_KEY` env var, then `memory\.env.example`. The key is never logged or returned.
+
+- **remember:** the `remember` tool (and `studio_<bot>_remember` on OpenCode) calls `/v1/add` with the Studio bot id. It then queues `/v1/cognify` for that bot, `memoryCognifyDelayMs` (5 s) after the last add, in the background. The reply never waits for it, and a `memory` notification says when indexing ends.
+- **recall:** before each run, Studio calls `/v1/search` twice: `GRAPH_COMPLETION` (the LLM answer, 14-20 s) and `CHUNKS` (top 3 stored passages). It puts both in the system prompt and records them in `thread.recalled = { store, query, answer }`. The stream carries a `memory` event `{ store, ok, recalled | error }`.
+- **service down:** the run keeps going with the flat list (`store:'flat'`), and `/api/health` reports `memory.ok: false`.
+- **Log:** every request and response (no key) goes to `data\memory-log.jsonl`.
+
+## MCP for OpenCode
+
+| Method | Route | Use |
+|---|---|---|
+| POST | `/mcp/<bot>` | Studio's tools for OpenCode as a JSON-RPC MCP server (`initialize`, `tools/list`, `tools/call`): `remember`, `save_artifact`. Calls are logged to `data\mcp-log.jsonl` |
+
+`scripts\opencode-config.js` registers two MCP servers per bot with OpenCode:
+
+- `studio_<bot>`: remote, this route.
+- `cognee_<bot>`: local, `memory\mcp_server.py` with `MEMORY_BOT=<bot>`, from `memory\API.md`. It gives `memory_search`, `memory_list` and `memory_forget`.
+
+`cognee_<bot>_memory_remember` is switched off because it runs cognify inline (30-90 s). Remembering goes through `studio_<bot>_remember` instead. A bot created after OpenCode started gets its MCP servers on the next OpenCode restart. Until then, Studio's own recall still covers it.
 
 ## Schedule, notifications, search, projects
 

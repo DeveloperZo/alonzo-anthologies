@@ -2,10 +2,11 @@
 # Independent sources: ollama-tap.jsonl (written by a separate proxy process, not by Studio), the files on disk,
 # live probes against the running Studio on 4321, and the deny-list probes re-run now.
 # Usage: .\verify.ps1 [-Dir evidence\<timestamp>] [-Live 4321]   Exit 0 = all counted rows pass, 1 = any fail.
-param([string]$Dir, [int]$Live = 4321)
+#        .\verify.ps1 -Wiring [-Dir evidence\wiring-<timestamp>]  re-checks the OpenCode + Cognee wiring run instead.
+param([string]$Dir, [int]$Live = 4321, [switch]$Wiring)
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
-if (-not $Dir) { $Dir = (Get-ChildItem "$root\evidence" -Directory | Sort-Object Name | Select-Object -Last 1).FullName }
+if (-not $Dir) { $Dir = (Get-ChildItem "$root\evidence" -Directory | Where-Object { if ($Wiring) { $_.Name -like 'wiring-*' } else { $_.Name -match '^\d' } } | Sort-Object Name | Select-Object -Last 1).FullName }
 elseif (-not [IO.Path]::IsPathRooted($Dir)) { $Dir = Join-Path $root $Dir }
 $utf8 = New-Object System.Text.UTF8Encoding($false, $true)
 $script:pass = 0; $script:fail = 0; $script:rows = @()
@@ -19,6 +20,57 @@ function J($f) { $utf8.GetString([IO.File]::ReadAllBytes($f)) | ConvertFrom-Json
 function Threads() { Get-ChildItem "$Dir\data\threads" -Filter *.json | ForEach-Object { J $_.FullName } }
 function ToolResults($t, $name) { @($t.messages | Where-Object { $_.role -eq 'tool' -and $_.tool_name -eq $name } | ForEach-Object { $_.content | ConvertFrom-Json }) }
 Write-Host "Verifying $Dir"
+
+if ($Wiring) {
+  # Sources: the services' own logs copied by scripts\wiring.js (Studio's memory-log = every Cognee request and
+  # response; opencode-events = OpenCode's event stream; mcp-log = OpenCode calling Studio's MCP; opencode-server.log =
+  # OpenCode's own server log), the thread files, the file the approved tool wrote, screenshots, and live probes now.
+  $ck = J "$Dir\checks.json"; $tok = $ck.token; $sids = @($ck.sessions)
+  $mem = @(Get-Content -Encoding UTF8 "$Dir\logs\memory-log.jsonl" | Where-Object { $_ } | ForEach-Object { $_ | ConvertFrom-Json })
+  $oc = @(Get-Content -Encoding UTF8 "$Dir\logs\opencode-events.jsonl" | Where-Object { $_ } | ForEach-Object { $_ | ConvertFrom-Json })
+  $mcp = @(Get-Content -Encoding UTF8 "$Dir\logs\mcp-log.jsonl" | Where-Object { $_ } | ForEach-Object { $_ | ConvertFrom-Json })
+  $srv = Get-Content -Raw -Encoding UTF8 "$Dir\logs\opencode-server.log"
+  $th = J "$Dir\threads.json"; $tl = @($th.PSObject.Properties | ForEach-Object { $_.Value })
+  $ocThreads = @($tl | Where-Object { $_.ocSession -match '^ses_' })
+  Check 'w-sessions' ($sids.Count -ge 5 -and $ocThreads.Count -ge 5) "OpenCode session ids on threads: $($ocThreads.Count) ($($sids[0]) ...)"
+  $inServer = @($sids | Where-Object { $srv -and $srv.Contains($_) })
+  Check 'w-opencode-own-log' ($inServer.Count -ge 1) "session ids found in OpenCode's own server log: $($inServer.Count) of $($sids.Count)"
+  Check 'w-opencode-events' (@($oc | Where-Object { $_.type -eq 'studio.prompt' }).Count -ge 5 -and @($oc | Where-Object { $_.type -eq 'session.status' -or $_.type -eq 'session.idle' }).Count -ge 1) "studio.prompt=$(@($oc | Where-Object { $_.type -eq 'studio.prompt' }).Count), OpenCode events=$($oc.Count)"
+  $mcpCall = @($mcp | Where-Object { $_.bot -eq 'scribe' -and $_.method -eq 'tools/call' -and $_.params.name -eq 'remember' })
+  Check 'w-mcp-remember' ($mcpCall.Count -ge 1) "OpenCode -> Studio MCP tools/call remember (scribe): $($mcpCall.Count)"
+  $add = @($mem | Where-Object { $_.path -eq '/v1/add' -and $_.request.bot -eq 'scribe' -and "$($_.request.text)".Contains($tok) -and $_.status -eq 200 -and $_.response.id })
+  Check 'w-cognee-add' ($add.Count -ge 1) "Cognee /v1/add 200 for scribe with the fact; id=$($add[0].response.id)"
+  $cog = @($mem | Where-Object { $_.path -eq '/v1/cognify' -and $_.request.bot -eq 'scribe' -and $_.status -eq 200 -and $_.response.ok })
+  $runA = @($tl | Where-Object { $_.bot -eq 'scribe' -and @($_.messages | Where-Object { $_.role -eq 'user' -and "$($_.content)".Contains($tok) }).Count })
+  $bg = $cog.Count -ge 1 -and $runA.Count -ge 1 -and ([datetime]$cog[0].ts -gt [datetime]$runA[0].updated)
+  Check 'w-cognify-background' $bg "cognify $($cog[0].ms) ms ended $($cog[0].ts); the remember run had already ended $($runA[0].updated)"
+  $graph = @($mem | Where-Object { $_.path -eq '/v1/search' -and $_.request.bot -eq 'scribe' -and $_.request.type -eq 'GRAPH_COMPLETION' -and $_.status -eq 200 })
+  $srch = @($mem | Where-Object { $_.path -eq '/v1/search' -and $_.request.bot -eq 'scribe' -and $_.request.type -eq 'CHUNKS' -and $_.status -eq 200 -and ($_.response | ConvertTo-Json -Depth 6 -Compress).Contains($tok) })
+  $promptHas = @($oc | Where-Object { $_.type -eq 'studio.prompt' -and "$($_.system)".Contains($tok) })
+  Check 'w-recall' ($graph.Count -ge 1 -and $srch.Count -ge 1 -and $promptHas.Count -ge 1) "scribe GRAPH_COMPLETION searches 200: $($graph.Count); CHUNKS searches returning the fact: $($srch.Count); OpenCode prompts carrying it: $($promptHas.Count)"
+  $bs = @($mem | Where-Object { $_.path -eq '/v1/search' -and $_.request.bot -eq 'builder' -and $_.status -eq 200 })
+  $leak = @($mem | Where-Object { $_.request.bot -ne 'scribe' -and ($_ | ConvertTo-Json -Depth 6 -Compress).Contains($tok) })
+  $bp = @($oc | Where-Object { $_.type -eq 'studio.prompt' -and @($_.tools_off) -contains 'studio_scribe_remember' })
+  Check 'w-isolation' ($bs.Count -ge 1 -and $leak.Count -eq 0 -and $bp.Count -ge 1 -and @($bp | Where-Object { "$($_.system)".Contains($tok) }).Count -eq 0) "builder searches=$($bs.Count); entries for other bots containing the fact=$($leak.Count); builder prompts with scribe tools off=$($bp.Count)"
+  $perm = @($oc | Where-Object { $_.type -like 'permission.*' }); $wr = @($oc | Where-Object { $_.part.tool -eq 'write' -and $_.part.status -eq 'completed' })
+  Check 'w-approval' ($perm.Count -ge 1 -and $wr.Count -ge 1 -and (Test-Path "$Dir\approved.txt") -and (Test-Path "$Dir\screenshots\05-approval-approval.png")) "OpenCode permission events=$($perm.Count), write completed=$($wr.Count), approved.txt + approval screenshot present"
+  $md = @($tl | Where-Object { $_.recalled.store -eq 'flat' -and $_.state -eq 'finished' -and $_.ocSession -match '^ses_' })
+  Check 'w-memory-down' ($md.Count -ge 1 -and (Test-Path "$Dir\screenshots\06-memory-down-label.png")) 'with memory down a run still finished on OpenCode (flat store)'
+  $od = @($tl | Where-Object { $_.state -eq 'failed' -and @($_.messages | Where-Object { $_.role -eq 'assistant' }).Count -eq 0 -and @($_.errors | Where-Object { $_.message -match 'OpenCode is down' }).Count -ge 1 })
+  Check 'w-opencode-down' ($od.Count -ge 1) 'with OpenCode down the run failed with no answer from any other engine'
+  $h = Invoke-RestMethod "http://127.0.0.1:$Live/api/health"; $eng = Invoke-RestMethod "http://127.0.0.1:$Live/api/engines"
+  Check 'w-live-now' ($h.engine.ok -and $h.memory.ok -and $h.memory.store -eq 'cognee' -and (@($eng) -join ',') -eq 'opencode') "live now: engine=$($h.engine.name) $($h.engine.version) ok=$($h.engine.ok); memory=$($h.memory.store) ok=$($h.memory.ok); engines=$(@($eng) -join ',')"
+  $badKey = @(Get-ChildItem "$Dir" -Recurse -File | Where-Object { (Get-Content -Raw -LiteralPath $_.FullName -ErrorAction SilentlyContinue) -match 'dev-memory-key-change-me' } | ForEach-Object { $_.Name })
+  Check 'w-no-key-in-evidence' ($badKey.Count -eq 0) $(if ($badKey.Count) { "key found in: $($badKey -join ', ')" } else { 'the memory key appears in no evidence file' })
+  Add-Type -AssemblyName System.Drawing; $blank = @()
+  $shots = @(Get-ChildItem "$Dir\screenshots" -Filter *.png)
+  foreach ($s in $shots) { $bmp = [System.Drawing.Bitmap]::FromFile($s.FullName); $cols = @{}; for ($x = 0; $x -lt $bmp.Width; $x += 30) { for ($y = 0; $y -lt $bmp.Height; $y += 20) { $cols[$bmp.GetPixel($x, $y).ToArgb()] = 1 } }; $bmp.Dispose(); if ($cols.Count -lt 12) { $blank += $s.Name } }
+  Check 'w-screenshots' ($shots.Count -ge 8 -and $blank.Count -eq 0) "$($shots.Count) screenshots, blank: $($blank -join ',')"
+  Write-Host "`nwiring.js rows (info only): $(@($ck.checks | Where-Object { $_.pass }).Count) of $($ck.checks.Count) pass"
+  Write-Host "`n$script:pass of $($script:pass + $script:fail) checks pass"
+  $script:rows | ConvertTo-Json | Set-Content -Encoding UTF8 "$Dir\verify-result.json"
+  if ($script:fail -gt 0) { exit 1 } else { exit 0 }
+}
 $threads = @(Threads)
 
 # --- code the evidence was produced by ---

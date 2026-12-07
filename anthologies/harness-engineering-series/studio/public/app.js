@@ -492,7 +492,13 @@ function renderStrip() {
     <span class="wide">${local ? 'Local' : 'Remote'}</span>
     <span class="${fill == null ? 'wide' : ''}">Context ${fill == null ? '<span class="dim">after first reply</span>' : `<span class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${fill}" aria-label="Context used"><i style="width:${fill}%"></i></span> <b>${fmtK(u.ctx)} / ${fmtK(u.max)}</b>`}</span>
     <span class="wide">Speed ${u && u.tps ? `<b>${u.tps.toFixed(0)}</b> tok/s` : '<span class="dim">after first reply</span>'}</span>
-    <span class="grow"></span><span class="wide dim">${esc(S.settings.engine || 'direct')} engine</span>`;
+    <span class="grow"></span>${statusLabel('engine', h.engine, (e) => `Engine: OpenCode ${e.version || ''}`, (e) => 'Engine: OpenCode down')}${statusLabel('memory', h.memory, () => 'Memory: Cognee', () => 'Memory: Cognee down (local list)')}`;
+}
+// wiring labels (backend job): what engine and memory store runs use, and a clear "down" when a service is not reachable
+function statusLabel(kind, x, up, down) {
+  if (!x) return '';
+  const ok = !!x.ok; const tip = ok ? `${x.url || ''}` : (x.error || 'not reachable');
+  return `<span id="st-${kind}" data-ok="${ok}" title="${esc(tip)}"${ok ? '' : ' role="alert"'}><span class="sdot ${ok ? '' : 'off'}"></span>${esc(ok ? up(x) : down(x))}</span>`;
 }
 async function checkHealth() { try { S.health = await api('/api/health'); } catch { S.health = { ok: false }; } renderStrip(); }
 

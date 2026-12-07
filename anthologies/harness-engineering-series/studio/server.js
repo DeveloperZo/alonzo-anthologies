@@ -17,7 +17,7 @@ const DEFAULTS = {
   root: '', // default work root for tools; '' = the git repo Studio lives in. A bot's picked project (bot.root) wins.
   theme: 'dark', accent: '#2b7fff', baseFolders: ['F:\\Programming'], font: 'system-ui, Segoe UI, sans-serif', fontSize: 15,
   host: '127.0.0.1', port: 7800, lanPassword: '',
-  maxToolRounds: 8, engine: 'direct', numCtx: 32768, suggestions: true, approvals: {}, alwaysAllow: [],
+  maxToolRounds: 8, engine: 'opencode', allowDirectEngine: false, memoryUrl: 'http://127.0.0.1:4477', memoryCognifyDelayMs: 5000, numCtx: 32768, suggestions: true, approvals: {}, alwaysAllow: [],
 };
 const loadSettings = () => {
   let s = {};
@@ -52,7 +52,62 @@ const getBot = (id) => listBots().find(b => b.id === id);
 
 // ---------- memory ----------
 const memFile = (bot) => path.join(DATA, 'memory', slug(bot) + '.json');
-const getMemory = (bot) => readJson(memFile(bot), []);
+const getMemory = (bot) => readJson(memFile(bot), []); // flat list: fallback only, used when the Cognee service is down
+
+// ---------- Cognee memory service (memory\API.md). The flat list above is the fallback. ----------
+// The key is read from memory\.env (MEMORY_API_KEY), else the MEMORY_API_KEY env var, else memory\.env.example.
+// It is never logged or returned by any route.
+const MEMDIR = path.resolve(process.env.STUDIO_MEMORY_DIR || path.join(HERE, '..', 'memory'));
+const envVal = (file, key) => { try { const m = fs.readFileSync(file, 'utf8').match(new RegExp('^\\s*' + key + '\\s*=\\s*(.+)$', 'm')); return m ? m[1].trim() : ''; } catch { return ''; } };
+const memKey = () => envVal(path.join(MEMDIR, '.env'), 'MEMORY_API_KEY') || process.env.MEMORY_API_KEY || envVal(path.join(MEMDIR, '.env.example'), 'MEMORY_API_KEY');
+const memBot = (bot) => String(bot).toLowerCase().replace(/[^a-z0-9_-]/g, '-').slice(0, 48);
+const MEMLOG = () => path.join(DATA, 'memory-log.jsonl');
+const memory = {
+  last: { ok: false, checked: 0 },
+  url: () => (loadSettings().memoryUrl || 'http://127.0.0.1:4477').replace(/\/$/, ''),
+  async call(method, p, body, timeoutMs = 30000) {
+    const t0 = Date.now(); let status = 0, out = null;
+    try {
+      const r = await fetch(memory.url() + p, { method, headers: { 'content-type': 'application/json', 'x-api-key': memKey() }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(timeoutMs) });
+      status = r.status; out = await r.json().catch(() => null);
+      memory.last = { ok: true, checked: Date.now() };
+      if (!r.ok) throw new Error(`memory ${p} -> ${r.status} ${JSON.stringify(out).slice(0, 200)}`);
+      return out;
+    } catch (e) {
+      if (!status) memory.last = { ok: false, checked: Date.now(), error: String(e.message) };
+      throw e;
+    } finally { fs.appendFileSync(MEMLOG(), JSON.stringify({ ts: new Date().toISOString(), method, path: p, request: body, status, response: out, ms: Date.now() - t0 }) + '\n'); }
+  },
+  async health() { try { const r = await fetch(memory.url() + '/health', { signal: AbortSignal.timeout(3000) }); const j = await r.json(); memory.last = { ok: !!j.ok, checked: Date.now() }; return { ok: !!j.ok, store: 'cognee', url: memory.url(), cognee: j.cognee_version }; } catch (e) { memory.last = { ok: false, checked: Date.now(), error: e.message }; return { ok: false, store: 'flat', url: memory.url(), error: 'memory service down: ' + e.message }; } },
+  // remember: add now, cognify later in the background (debounced per bot), never blocking a reply
+  timers: {}, cognifying: {},
+  async add(bot, text, source) {
+    const r = await memory.call('POST', '/v1/add', { bot: memBot(bot), text, source: source || 'studio-remember' });
+    memory.queueCognify(bot); return r;
+  },
+  queueCognify(bot) {
+    const b = memBot(bot); clearTimeout(memory.timers[b]);
+    memory.timers[b] = setTimeout(async () => {
+      memory.cognifying[b] = true;
+      try { const r = await memory.call('POST', '/v1/cognify', { bot: b }, 600000); notify('memory', `Memory indexed for ${bot}: ${r.graph ? r.graph.nodes + ' nodes' : 'ok'} in ${Math.round((r.ms || 0) / 1000)}s`, { bot }); }
+      catch (e) { notify('memory', `Memory indexing failed for ${bot}: ${e.message}`, { bot }); }
+      finally { memory.cognifying[b] = false; }
+    }, Number(loadSettings().memoryCognifyDelayMs));
+  },
+  // before each turn: GRAPH_COMPLETION over the bot's graph; "Not mentioned." means nothing to inject
+  // plus the nearest stored passages (CHUNKS, no LLM, ~0.2 s), so a weak graph answer does not hide a stored fact.
+  // shortcut: CHUNKS always returns the nearest top_k even when none is relevant; fine for a short fact list per bot.
+  async recall(bot, query) {
+    const [g, c] = await Promise.all([
+      memory.call('POST', '/v1/search', { bot: memBot(bot), query, type: 'GRAPH_COMPLETION' }, 120000),
+      memory.call('POST', '/v1/search', { bot: memBot(bot), query, type: 'CHUNKS', top_k: 3 }, 30000).catch(() => ({ results: [] })),
+    ]);
+    let ans = (g.results || []).map(x => x.answer || x.text || '').filter(Boolean).join('\n').trim();
+    if (/^not mentioned\.?$/i.test(ans)) ans = '';
+    const notes = (c.results || []).map(x => x.text).filter(Boolean);
+    return [ans && 'Answer from memory: ' + ans, notes.length && 'Stored notes:\n' + notes.map(t => '- ' + t).join('\n')].filter(Boolean).join('\n');
+  },
+};
 
 // ---------- tools (plugins-light: every tools\*.js) ----------
 let TOOLS = {};
@@ -67,7 +122,7 @@ const loadTools = () => {
 loadTools();
 const toolCtx = (bot, threadId) => ({
   root: botRoot(bot), data: DATA, bot: bot && bot.id, threadId, sha, rid, slug, readJson, writeJson,
-  artifacts: artifactApi, memory: { get: getMemory, file: memFile }, diff: (a, b, n) => lineDiff(a, b, n),
+  artifacts: artifactApi, memory: { get: getMemory, file: memFile }, cognee: memory, diff: (a, b, n) => lineDiff(a, b, n),
 });
 async function runTool(name, args, bot, threadId) {
   const t = TOOLS[name];
@@ -138,7 +193,9 @@ function systemPrompt(bot, s) {
   const mem = getMemory(bot.id);
   let p = bot.instructions || 'You are a helpful assistant.';
   p += `\n\nYour name is ${bot.name}. Work root for file and command tools: ${botRoot(bot)}. Paths are relative to it. Use tools when they help; do not claim you did something unless a tool result shows it.`;
-  if (mem.length) p += '\n\nThings you remember (saved earlier with the remember tool):\n' + mem.map(m => `- ${m.fact}`).join('\n');
+  p += `\nTo save a fact for later threads, call your remember tool (named studio_${bot.id}_remember when you run on OpenCode). To look something up in your memory, use cognee_${bot.id}_memory_search.`;
+  if (bot._memStore === 'cognee') { if (bot._recall) p += '\n\nFrom your long-term memory (Cognee search for this message):\n' + bot._recall; }
+  else if (mem.length) p += '\n\nThings you remember (saved earlier with the remember tool; memory service is down, local list):\n' + mem.map(m => `- ${m.fact}`).join('\n');
   return p;
 }
 const toolSpecs = (bot) => (bot.tools || []).filter(n => TOOLS[n]).map(n => ({
@@ -206,7 +263,7 @@ async function execTool(name, args, bot, threadId, o = {}) {
 // ---------- engines (pluggable) ----------
 const ENGINES = {};
 const host = {
-  settings: loadSettings, systemPrompt: (bot) => systemPrompt(bot, loadSettings()), toolSpecs, execTool, saveThread, getBot, notify, artifactApi, rid, DATA, HERE, botRoot, ask,
+  settings: loadSettings, systemPrompt: (bot) => systemPrompt(bot, loadSettings()), toolSpecs, execTool, saveThread, getBot, listBots, notify, artifactApi, rid, DATA, HERE, botRoot, ask,
   async ctxMax(model) { // context window of the loaded model (from /api/ps), else settings.numCtx
     try {
       const s = loadSettings(); const j = await (await fetch(s.baseUrl.replace(/\/$/, '') + '/api/ps')).json();
@@ -237,6 +294,7 @@ async function suggest(thread, bot, send, signal) {
     const j = await r.json(); let arr = [];
     const txt = (j.message && j.message.content || '');
     try { arr = JSON.parse(txt.match(/\[[\s\S]*\]/)[0]); } catch { arr = txt.split('\n').map(x => x.replace(/^[-*\d.\s"'[\]]+|["',[\]\s]+$/g, '').trim()).filter(Boolean); }
+    j._engine = 'studio-suggest'; // a side call for the reply chips, not the run's engine
     await host.recordUsage(thread, 99, 'suggest', j, send);
     arr = [].concat(arr).flat(3).filter(x => typeof x === 'string' && x.length > 1).slice(0, 3); // small models nest the array
     if (arr.length) send('suggestions', { items: arr });
@@ -273,22 +331,38 @@ function runEvents(thread, run, send) {
     } else if (ev === 'approval_request') state('waiting');
     else if (ev === 'approval.resolved') state('running');
     else if (ev === 'usage') (thread.usage = thread.usage || []).push({ run, ts: new Date().toISOString(), kind: d.kind, engine: d.engine, model: d.model, prompt: d.prompt_eval_count || 0, output: d.eval_count || 0, ms: Math.round((d.total_duration || 0) / 1e6), ctx_max: d.ctx_max });
-    else if (ev === 'error') failed = true;
+    else if (ev === 'error') { failed = true; (thread.errors = thread.errors || []).push({ run, ts: new Date().toISOString(), message: d.message }); }
   };
   return { send: out, state, failed: () => failed, flush: () => { if (Object.prototype.hasOwnProperty.call(thread.messages, 'push')) delete thread.messages.push; flush(); } };
 }
+
+// OpenCode is the engine for every bot. 'direct' (Studio's own loop) runs only when settings.allowDirectEngine is
+// true AND the bot asks for it: a test fallback, never a silent fallback when OpenCode is down.
+const pickEngine = (bot) => (loadSettings().allowDirectEngine && bot.engine === 'direct') ? ENGINES.direct : ENGINES.opencode;
 
 async function chat(thread, bot, userText, send, signal, interactive = true) {
   const now = () => new Date().toISOString();
   thread.runs = (thread.runs || 0) + 1; const run = thread.runs;
   thread.messages.push({ role: 'user', content: userText, ts: now(), run });
   if (thread.title === 'New thread') thread.title = userText.slice(0, 48);
-  thread.recalled = getMemory(bot.id).map(m => m.id); // facts injected into this run's prompt
   saveThread(thread);
-  const engine = ENGINES[bot.engine || loadSettings().engine] || ENGINES.direct;
+  const engine = pickEngine(bot);
   const re = runEvents(thread, run, send);
   re.state('running');
-  try { await engine.turn({ thread, bot, send: re.send, signal, interactive }); }
+  // memory: search Cognee for this message before the turn; fall back to the flat list only when the service is down
+  const runBot = { ...bot };
+  const mh = await memory.health();
+  if (mh.ok) {
+    runBot._memStore = 'cognee';
+    try { runBot._recall = await memory.recall(bot.id, userText); thread.recalled = { store: 'cognee', query: userText, answer: runBot._recall }; }
+    catch (e) { thread.recalled = { store: 'cognee', error: e.message }; re.send('memory', { store: 'cognee', ok: false, error: e.message }); }
+  } else {
+    runBot._memStore = 'flat'; thread.recalled = { store: 'flat', ids: getMemory(bot.id).map(m => m.id) };
+    re.send('memory', { store: 'flat', ok: false, error: mh.error });
+  }
+  if (mh.ok) re.send('memory', { store: 'cognee', ok: true, recalled: runBot._recall || '' });
+  saveThread(thread);
+  try { await engine.turn({ thread, bot: runBot, send: re.send, signal, interactive }); }
   catch (e) { re.send('error', { message: String(e.message || e) }); }
   re.flush();
   await suggest(thread, bot, re.send, signal);
@@ -370,8 +444,16 @@ async function handler(req, res) {
       catch (e) { return J(res, 200, []); }
     }
     if (p === '/api/health') {
-      try { const r = await fetch(s.baseUrl.replace(/\/$/, '') + '/api/tags'); const j = await r.json(); return J(res, 200, { ok: true, root: rootDir(), baseUrl: s.baseUrl, model: s.model, modelPresent: j.models.some(x => x.name === s.model || x.name === s.model + ':latest') }); }
-      catch (e) { return J(res, 200, { ok: false, baseUrl: s.baseUrl, model: s.model, error: e.message }); }
+      // engine and memory status, so the UI can show what each run uses (and say clearly when a service is down)
+      const ocUrl = (s.opencodeUrl || 'http://127.0.0.1:4400').replace(/\/$/, '');
+      const [engine, mem] = await Promise.all([
+        fetch(ocUrl + '/global/health', { signal: AbortSignal.timeout(3000) }).then(r => r.json()).then(j => ({ name: 'opencode', ok: !!j.healthy, version: j.version, url: ocUrl }))
+          .catch(e => ({ name: 'opencode', ok: false, url: ocUrl, error: `OpenCode is down at ${ocUrl}: start it with start.ps1 (${e.message})` })),
+        memory.health(),
+      ]);
+      if (s.allowDirectEngine) engine.directAllowed = true;
+      try { const r = await fetch(s.baseUrl.replace(/\/$/, '') + '/api/tags'); const j = await r.json(); return J(res, 200, { ok: true, root: rootDir(), baseUrl: s.baseUrl, model: s.model, modelPresent: j.models.some(x => x.name === s.model || x.name === s.model + ':latest'), engine, memory: mem }); }
+      catch (e) { return J(res, 200, { ok: false, baseUrl: s.baseUrl, model: s.model, error: e.message, engine, memory: mem }); }
     }
     if ((m = p.match(/^\/api\/approvals\/([^/]+)$/)) && req.method === 'POST') {
       const b = await body(req); const a = APPROVALS.get(m[1]); if (!a) return J(res, 404, { error: 'no pending approval' });
@@ -382,13 +464,33 @@ async function handler(req, res) {
       const b = await body(req); const live = RUNS.get(m[1]);
       if (!b.message || typeof b.message !== 'string') return J(res, 400, { error: 'message required' });
       if (!live) return J(res, 409, { error: 'no run is active on this thread; send a normal chat message instead' });
-      const bot = getBot(live.thread.bot); const engine = ENGINES[(bot && bot.engine) || loadSettings().engine] || ENGINES.direct;
+      const bot = getBot(live.thread.bot); const engine = pickEngine(bot || {});
       // direct engine re-reads thread.messages every model round, so the message lands at the next round;
       // opencode queues it on its session. shortcut: a direct run already in its last round ends without answering it.
       live.steer({ role: 'user', content: b.message, ts: new Date().toISOString(), run: live.run, steer: true });
       if (engine.steer) { try { await engine.steer({ thread: live.thread, bot, message: b.message }); } catch (e) { return J(res, 502, { error: String(e.message) }); } }
       live.send('steer', { thread: m[1], run: live.run, message: b.message });
       return J(res, 202, { ok: true, run: live.run, engine: engine.name, appliesAt: engine.steer ? 'queued on the OpenCode session' : 'next model round' });
+    }
+    // Studio's own tools for OpenCode, as an MCP server over plain JSON-RPC HTTP (one URL per bot: /mcp/<bot>).
+    // shortcut: answers with plain JSON (no SSE stream, no sessions); enough for tools/list and tools/call.
+    if ((m = p.match(/^\/mcp\/([^/]+)$/))) {
+      if (req.method !== 'POST') { res.writeHead(405, { allow: 'POST' }); return res.end(); }
+      const bot = getBot(m[1]); const rpc = await body(req);
+      fs.appendFileSync(path.join(DATA, 'mcp-log.jsonl'), JSON.stringify({ ts: new Date().toISOString(), bot: m[1], method: rpc.method, params: rpc.params }) + '\n');
+      const reply = (result) => J(res, 200, { jsonrpc: '2.0', id: rpc.id, result });
+      if (!bot) return J(res, 200, { jsonrpc: '2.0', id: rpc.id, error: { code: -32602, message: 'no such bot ' + m[1] } });
+      if (rpc.method === 'initialize') return reply({ protocolVersion: (rpc.params && rpc.params.protocolVersion) || '2025-03-26', capabilities: { tools: {} }, serverInfo: { name: 'studio-' + bot.id, version: '0.1.0' } });
+      if (rpc.id === undefined) { res.writeHead(202); return res.end(); } // notifications
+      if (rpc.method === 'ping') return reply({});
+      const MCP_TOOLS = ['remember', 'save_artifact'];
+      if (rpc.method === 'tools/list') return reply({ tools: MCP_TOOLS.map(n => ({ name: n, description: TOOLS[n].description, inputSchema: TOOLS[n].parameters })) });
+      if (rpc.method === 'tools/call') {
+        const n = rpc.params && rpc.params.name; if (!MCP_TOOLS.includes(n)) return reply({ isError: true, content: [{ type: 'text', text: 'unknown tool ' + n }] });
+        const r = await runTool(n, (rpc.params && rpc.params.arguments) || {}, { ...bot, tools: MCP_TOOLS }, 'mcp');
+        return reply({ isError: !r.ok, content: [{ type: 'text', text: JSON.stringify(r) }] });
+      }
+      return J(res, 200, { jsonrpc: '2.0', id: rpc.id, error: { code: -32601, message: 'method not found: ' + rpc.method } });
     }
     if (p === '/api/approvals' && req.method === 'GET') return J(res, 200, [...APPROVALS.values()].map(({ resolve, ...a }) => a));
     if ((m = p.match(/^\/api\/threads\/([^/]+)\/usage$/))) {
@@ -401,7 +503,7 @@ async function handler(req, res) {
       if (req.method === 'POST') writeJson(notifFile(), readJson(notifFile(), []).map(n => ({ ...n, read: true })));
       return J(res, 200, readJson(notifFile(), []));
     }
-    if (p === '/api/engines') return J(res, 200, Object.keys(ENGINES));
+    if (p === '/api/engines') return J(res, 200, s.allowDirectEngine ? ['opencode', 'direct'] : ['opencode']);
     if (p === '/api/search') {
       const q = (url.searchParams.get('q') || '').toLowerCase(); if (q.length < 2) return J(res, 200, []);
       const hits = [];
@@ -446,7 +548,7 @@ async function handler(req, res) {
       const b = await body(req); if (!b.name) return J(res, 400, { error: 'name required' });
       const id = slug(b.id || b.name); if (fs.existsSync(botFile(id))) return J(res, 409, { error: 'bot exists' });
       const { id: _i, ...rest } = b;
-      writeJson(botFile(id), { emoji: '🤖', instructions: '', model: s.model, tools: ['remember'], ...rest });
+      writeJson(botFile(id), { emoji: '🤖', instructions: '', model: s.model, engine: 'opencode', tools: ['remember'], ...rest });
       return J(res, 201, getBot(id));
     }
     if ((m = p.match(/^\/api\/bots\/([^/]+)$/))) {
@@ -456,8 +558,17 @@ async function handler(req, res) {
       if (req.method === 'DELETE') { if (!getBot(id)) return J(res, 404, { error: 'no bot' }); fs.unlinkSync(botFile(id)); return J(res, 200, { ok: true }); }
     }
     if ((m = p.match(/^\/api\/memory\/([^/]+)$/))) {
-      if (req.method === 'DELETE') { const q = url.searchParams.get('id'); writeJson(memFile(m[1]), getMemory(m[1]).filter(x => x.id !== q)); }
-      return J(res, 200, getMemory(m[1]));
+      // Cognee when up (items mapped to {id, fact, ts, store}); the local flat list when the service is down
+      const q = url.searchParams.get('id');
+      if ((await memory.health()).ok) {
+        try {
+          if (req.method === 'DELETE') await memory.call('POST', '/v1/forget', { bot: memBot(m[1]), id: q });
+          const l = await memory.call('GET', '/v1/list?bot=' + encodeURIComponent(memBot(m[1])));
+          return J(res, 200, (l.items || []).map(x => ({ id: x.id, fact: x.text, ts: x.created, source: x.source, store: 'cognee' })));
+        } catch (e) { return J(res, 502, { error: e.message, store: 'cognee' }); }
+      }
+      if (req.method === 'DELETE') writeJson(memFile(m[1]), getMemory(m[1]).filter(x => x.id !== q));
+      return J(res, 200, getMemory(m[1]).map(x => ({ ...x, store: 'flat' })));
     }
     if (p === '/api/threads' && req.method === 'GET') return J(res, 200, listThreads(url.searchParams.get('bot')));
     if (p === '/api/threads' && req.method === 'POST') {

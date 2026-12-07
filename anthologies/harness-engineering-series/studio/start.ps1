@@ -1,6 +1,17 @@
-param([int]$Port = 4321)
+# Starts Studio with its two services: the Cognee memory service (memory\start.ps1, 127.0.0.1:4477) and the
+# OpenCode engine (scripts\opencode-serve.ps1, 127.0.0.1:4400). A service already listening is left as it is.
+# Logs: studio\data\logs\. Studio itself runs in this window; Ctrl+C stops Studio only.
+param([int]$Port = 4321, [int]$OpenCodePort = 4400)
 $env:Path = "E:\Program Files\nodejs;" + $env:Path
 Set-Location $PSScriptRoot
+$logs = Join-Path $PSScriptRoot 'data\logs'; New-Item -ItemType Directory -Force $logs | Out-Null
+$listening = { param($p) [bool](Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue) }
+$mem = Join-Path (Split-Path $PSScriptRoot -Parent) 'memory\start.ps1'
+if (& $listening 4477) { Write-Host 'Memory (Cognee): already running on 4477' }
+elseif (Test-Path $mem) { Start-Process -WindowStyle Hidden powershell -ArgumentList '-NoProfile', '-File', $mem -RedirectStandardOutput "$logs\memory.out" -RedirectStandardError "$logs\memory.err"; Write-Host 'Memory (Cognee): starting on 4477' }
+else { Write-Host "Memory (Cognee): $mem not found; Studio will use its local memory list" -ForegroundColor Yellow }
+if (& $listening $OpenCodePort) { Write-Host "OpenCode: already running on $OpenCodePort" }
+else { Start-Process -WindowStyle Hidden powershell -ArgumentList '-NoProfile', '-File', (Join-Path $PSScriptRoot 'scripts\opencode-serve.ps1'), '-Port', $OpenCodePort -RedirectStandardOutput "$logs\opencode.out" -RedirectStandardError "$logs\opencode.err"; Write-Host "OpenCode: starting on $OpenCodePort" }
 $env:STUDIO_PORT = $Port
 Write-Host "Studio: http://127.0.0.1:$Port"
 node server.js

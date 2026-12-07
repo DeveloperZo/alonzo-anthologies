@@ -19,7 +19,9 @@ exports.make = (host) => ({
     const dir = host.botRoot(bot); const q = '?directory=' + encodeURIComponent(dir);
     const now = () => new Date().toISOString();
     const jf = async (p, method = 'GET', body) => { const r = await fetch(B + p + q, { method, headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined, signal }); if (!r.ok) throw new Error(`opencode ${method} ${p} -> ${r.status} ${(await r.text()).slice(0, 200)}`); return r.status === 204 ? null : r.json(); };
-    try { await fetch(B + '/global/health', { signal: AbortSignal.timeout(3000) }); } catch { send('error', { message: `OpenCode server not reachable at ${B}. Start it with scripts\\opencode-serve.ps1` }); return; }
+    let ocVersion = '';
+    try { ocVersion = (await (await fetch(B + '/global/health', { signal: AbortSignal.timeout(3000) })).json()).version; }
+    catch { send('error', { message: `OpenCode is down at ${B}, so this run did not start (Studio has no silent fallback). Start it with start.ps1 or scripts\\opencode-serve.ps1.` }); return; }
     const user = thread.messages[thread.messages.length - 1].content;
     try {
       if (!thread.ocSession || thread.ocDir !== dir) { thread.ocSession = (await jf('/session', 'POST', { title: thread.title })).id; thread.ocDir = dir; host.saveThread(thread); }
@@ -29,7 +31,21 @@ exports.make = (host) => ({
       // context window as OpenCode itself sees it (its provider config), not Ollama's
       let ctx = 0; try { const pv = await jf('/config/providers'); const pr = (pv.providers || []).find(x => x.id === 'ollama'); ctx = pr && pr.models && pr.models[model] && pr.models[model].limit ? pr.models[model].limit.context : 0; } catch {}
       const t0 = Date.now();
-      await jf(`/session/${sid}/prompt_async`, 'POST', { model: { providerID: 'ollama', modelID: model }, parts: [{ type: 'text', text: user }] });
+      // each bot reaches only its own Studio and Cognee MCP tools: turn the other bots' ones off for this prompt
+      // OpenCode names MCP tools <server>_<tool> (scripts\opencode-config.js registers studio_<bot> and cognee_<bot>).
+      // cognee_<bot>_memory_remember also runs cognify inline (30-90 s), so remembering goes through the
+      // non-blocking studio_<bot>_remember instead; the bot keeps its own cognee search, list and forget.
+      const tools0 = {};
+      for (const b of host.listBots().map(x => x.id)) {
+        const own = b === bot.id;
+        for (const t of ['remember', 'save_artifact']) if (!own) tools0[`studio_${b}_${t}`] = false;
+        for (const t of ['memory_remember', 'memory_search', 'memory_list', 'memory_forget']) if (!own || t === 'memory_remember') tools0[`cognee_${b}_${t}`] = false;
+      }
+      const evlog = require('path').join(host.DATA, 'opencode-events.jsonl');
+      const log = (o) => require('fs').appendFileSync(evlog, JSON.stringify({ ts: now(), thread: thread.id, session: sid, ...o }) + '\n');
+      send('engine', { name: 'opencode', version: ocVersion, session: sid, url: B });
+      log({ type: 'studio.prompt', model, system: host.systemPrompt(bot), tools_off: Object.keys(tools0) });
+      await jf(`/session/${sid}/prompt_async`, 'POST', { model: { providerID: 'ollama', modelID: model }, system: host.systemPrompt(bot), tools: tools0, parts: [{ type: 'text', text: user }] });
       const roles = {}, ptype = {}, texts = {}, tools = {}, asked = new Set(); let buf = '', idle = false, round = 0, lastText = '';
       const flushText = () => { for (const [pid, t] of Object.entries(texts)) if (t.trim() && !t.done) { thread.messages.push({ role: 'assistant', content: t, ts: now(), model, engine: 'opencode' }); texts[pid] = ''; } };
       while (!idle) {
@@ -40,6 +56,7 @@ exports.make = (host) => ({
           const l = c.split('\n').find(x => x.startsWith('data:')); if (!l) continue;
           let j; try { j = JSON.parse(l.slice(5)); } catch { continue; }
           const p = j.properties || {}; if (p.sessionID && p.sessionID !== sid) continue;
+          if (j.type !== 'message.part.delta' && p.sessionID) log({ type: j.type, id: j.id, part: p.part ? { type: p.part.type, tool: p.part.tool, status: p.part.state && p.part.state.status } : undefined });
           switch (j.type) {
             case 'message.updated': if (p.info) roles[p.info.id] = p.info.role; break;
             case 'message.part.updated': {
