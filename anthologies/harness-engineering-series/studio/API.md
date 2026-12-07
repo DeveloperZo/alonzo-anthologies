@@ -1,0 +1,144 @@
+# Studio HTTP API
+
+The backend in `server.js`. The web UI in `public\` uses only this API, and any other client can too.
+
+- Base URL: `http://127.0.0.1:4321` by default. The port is `port` in `settings.json`.
+- Bodies are JSON. A write with a body must send `content-type: application/json`, or it gets 415.
+- The `Host` header must be `127.0.0.1:<port>` or `localhost:<port>` (plus `<host>:<port>` when `host` is set for LAN). Any other host gets 403. This blocks DNS rebinding.
+- On a write (anything but GET/HEAD), a browser `Origin` must equal `http://<Host>`, or it gets 403. Requests with no `Origin` (curl, scripts) pass.
+- LAN mode: when `host` is not loopback, `lanPassword` is required, sent as HTTP Basic auth with any username.
+- Errors are `{ "error": "..." }` with a 4xx or 5xx status.
+
+## Health, settings, models
+
+| Method | Route | Returns |
+|---|---|---|
+| GET | `/api/health` | `{ ok, root, baseUrl, model, modelPresent }`. `root` is the default work root: the git repo Studio lives in, unless `root` is set |
+| GET | `/api/settings` | All settings, with code defaults filled in |
+| PUT | `/api/settings` | Merge the given keys into `settings.json` and return the full settings. Only changed keys are written |
+| GET | `/api/models` | Model names from `<baseUrl>/api/tags` (Ollama). `[]` if the server cannot be reached |
+| GET | `/api/engines` | `["direct","opencode"]` |
+| GET | `/api/tools` | `[{ name, description, parameters }]`, loaded from `tools\*.js` |
+
+Settings keys: `baseUrl` (model server, the one setting to change for habanero), `model` (default `habaneropowder`), `think`, `root` (`''` means the repo), `engine` (default engine), `opencodeUrl` (default `http://127.0.0.1:4400`), `numCtx`, `suggestions`, `approvals` (`{tool: 'ask'|'auto'}` overrides), `alwaysAllow` (`["bot:tool"]`), `baseFolders`, `theme`, `accent`, `font`, `fontSize`, `host`, `port`, `lanPassword`, `maxToolRounds`.
+
+## Bots (files: `bots\<id>.json`)
+
+| Method | Route | Body / returns |
+|---|---|---|
+| GET | `/api/bots` | `[{ id, name, emoji, model, engine, tools, instructions, options, root }]` |
+| POST | `/api/bots` | `{ name, ... }` creates `bots\<slug(name)>.json`, returns 201 with the bot. 409 if it exists. Defaults: `model` = settings model, `tools` = `["remember"]` |
+| GET / PUT / DELETE | `/api/bots/<id>` | Read, replace (the whole object) or delete |
+
+`engine`: `direct` (Studio's own tool loop on Ollama `/api/chat`, frozen: fallback and test engine) or `opencode` (the turn runs on `opencode serve`). `root`: an absolute folder that becomes this bot's work root (set from Projects).
+
+## Threads and runs
+
+A thread is one conversation with one bot. Each user message starts one **run** (`thread.runs` counts them).
+
+| Method | Route | Body / returns |
+|---|---|---|
+| GET | `/api/threads[?bot=<id>]` | `[{ id, bot, title, created, updated, n, state, runs }]`, newest first. `state`: `running`, `waiting` (an approval is open), `finished`, `failed`, `stopped` or `idle` |
+| POST | `/api/threads` | `{ bot }` returns 201 with a new thread |
+| GET | `/api/threads/<id>` | The thread: `messages`, `model`, `state`, `runs`, `usage`, `recalled`, `ocSession` |
+| PUT | `/api/threads/<id>` | `{ model }` sets this thread's model (`''` clears it) |
+| DELETE | `/api/threads/<id>` | Delete |
+| GET | `/api/threads/<id>/usage` | `{ calls, prompt, output, ms, runs:[{run,calls,prompt,output,ms}], rows }`: tokens stored on the thread |
+| POST | `/api/threads/<id>/chat` | `{ message }` runs one turn and streams Server-Sent Events (below). Closing the connection stops the run |
+| POST | `/api/threads/<id>/steer` | `{ message }` adds a user message to the RUNNING run: 202 `{ ok, run, engine, appliesAt }`, or 409 when no run is live. Direct engine: the message reaches the next model request (if a tool step is open, it waits for that result). OpenCode: queued on its session. A `steer` event goes on the run's stream. A direct run already in its last round ends without answering it |
+
+Message shapes in `thread.messages`: `{role:'user', content, run}`, `{role:'assistant', content, tool_calls?:[{function:{name, arguments}}], model, engine}`, `{role:'tool', tool_name, content:<JSON result>}`. `thread.recalled` holds the memory fact ids injected into the latest run's prompt.
+
+### Chat stream events
+
+Every engine sends the same events. Each line pair is `event: <name>` and `data: <JSON>`.
+
+Normalised events (the run model reads these):
+
+| Event | Data |
+|---|---|
+| `run.state` | `{ thread, run, state }`: `running` at start, `waiting` while an approval is open, `running` again, then `finished`, `failed` or `stopped` |
+| `step.start` | `{ id, tool, args, ts }`. `id` is `<run>.<n>` |
+| `step.end` | `{ id, tool, result, ms }` |
+| `file.change` | `{ step, path, added, removed, created }`, sent when a tool wrote a file (from its diff) |
+| `plan.update` | `{ items:[{ text, state }] }`, OpenCode engine only (from its todo list, `todo.updated`). Also stored as `thread.plan`. Untested: no evidence run has had the model write a todo list yet |
+| `steer` | `{ thread, run, message }` after a steer was accepted |
+| `approval.resolved` | `{ id, decision, by }`. `by`: `user`, `stop` or `timeout` (10 min, which rejects) |
+| `usage` | `{ kind:'chat'|'suggest', engine, model, prompt_eval_count, eval_count, total_duration (ns), ctx_max, done_reason }` |
+
+Raw events (kept for simple clients):
+
+| Event | Data |
+|---|---|
+| `delta` | `{ text }` streamed assistant text |
+| `tool_call` / `tool_result` | `{ name, arguments }` / `{ name, result }` |
+| `approval_request` | `{ id, name, arguments }`. Answer with `POST /api/approvals/<id>` |
+| `artifact` | `{ id, version }` after `save_artifact` |
+| `suggestions` | `{ items: [3 short replies] }` |
+| `error` | `{ message }` |
+| `done` | `{ aborted, engine, state }`, always last |
+
+Not sent yet: `test.result` (no engine produces it), and `plan.update` from the direct engine (it has no plan tool).
+
+## Approvals
+
+| Method | Route | Body / returns |
+|---|---|---|
+| GET | `/api/approvals` | Every open approval from any run or tab: `[{ id, run, bot, tool, args, created }]`. `run` is the thread id |
+| POST | `/api/approvals/<id>` | `{ decision: 'once'|'always'|'reject' }`. `always` adds `bot:tool` to `alwaysAllow`. 404 if it is not open |
+
+Direct engine: tools with `approval: 'ask'` (`write_file`, `run_command`) ask unless `alwaysAllow` has `bot:tool`. OpenCode engine: OpenCode's own `permission.asked` events become approvals (`edit` and `bash` are set to `ask` in the generated OpenCode config). Scheduled runs have no one to ask, so they reject.
+
+## Tools
+
+| Method | Route | Body / returns |
+|---|---|---|
+| POST | `/api/tools/<name>/run` | `{ bot?, arguments }` runs one tool directly with no approval. Used by tests. The deny list and root confinement still apply |
+
+Tools are confined to the bot's work root. `run_command` has a deny list, which is **best effort**: `git ... push`, recursive deletes, `.NET` deletes, `iex`, `-enc`, `..` paths, and absolute or home paths outside the root. The approval prompt is the real gate. Probes: `node tests\denylist.test.js`.
+
+## Files
+
+| Method | Route | Returns |
+|---|---|---|
+| GET | `/api/file?bot=<id>&path=<rel>` | `{ path, size, sha256, content, truncated? }` for a file in the bot's work root (400 KB cap). 403 outside it |
+
+## Artifacts (files: `data\artifacts\<id>\v<n>.<ext>` + `meta.json`)
+
+| Method | Route | Returns |
+|---|---|---|
+| GET | `/api/artifacts` | `[meta]` newest first. `meta`: `{ id, title, type, created, updated, current, versions:[{n, file, sha256, created, note, by}] }` |
+| GET / DELETE | `/api/artifacts/<id>` | meta / delete |
+| GET | `/api/artifacts/<id>/v/<n>` | `{ ...version, content }` |
+| GET | `/api/artifacts/<id>/v/<n>/raw` | text/plain content |
+| GET | `/api/artifacts/<id>/v/<n>/render` | A page for an iframe, served with `content-security-policy: sandbox allow-scripts`. Types: html, svg, markdown, mermaid |
+| POST | `/api/artifacts/<id>/revert` | `{ version }` saves that version's content as a new version |
+
+## Memory
+
+| Method | Route | Returns |
+|---|---|---|
+| GET | `/api/memory/<bot>` | `[{ id, fact, ts }]` (flat list in `data\memory\<bot>.json`) |
+| DELETE | `/api/memory/<bot>?id=<id>` | Forget one fact and return the list |
+
+Facts are saved by the `remember` tool and injected into the bot's system prompt. A Cognee service will replace this store once `memory\API.md` exists, and this list stays as the fallback.
+
+## Schedule, notifications, search, projects
+
+| Method | Route | Body / returns |
+|---|---|---|
+| GET / POST | `/api/schedule` | list / `{ bot, prompt, everyMinutes, once? }` adds an item and returns the list. A 15 s server timer runs due items in a new thread. A `once` item pauses after it runs |
+| POST | `/api/schedule/<id>/run` | Run now and wait for the run to end. Returns the item with `lastRun` and `lastThread` (with `deleted: true` if it was deleted meanwhile). 409 `{ error }` if its bot no longer exists; the item is then paused with `lastError` |
+| PUT / DELETE | `/api/schedule/<id>` | `{ enabled }` / delete |
+| GET / POST | `/api/notifications` | list (approvals, finished scheduled runs) / mark all read |
+| GET | `/api/search?q=<text>` | `[{ thread, bot, title, role, snippet, ts }]`, the first match per thread across all bots (50 cap, needs 2+ characters) |
+| GET / POST / DELETE | `/api/projects` | `{ favourites, baseFolders, git:[{name, path}] }` (git repos two levels under `baseFolders`) / `{ path, name? }` / `?path=` |
+
+## Not built (asked in UI-NEEDS.md)
+
+| # | Need | Status |
+|---|---|---|
+| 5 | Run undo (checkpoint and `POST /api/threads/<id>/undo`) | not built |
+| 1 | `test.result`, and `plan.update` on the direct engine | not built: nothing produces them |
+
+Landed from UI-NEEDS.md: #1 (run.state, step.start/end, file.change, plan.update on OpenCode), #2 (`GET /api/approvals`), #3 (`/api/threads/<id>/usage`), #4 (`/steer`), #6 (`thread.recalled`), #7 (`state` in the thread list).

@@ -5,6 +5,15 @@
 'use strict';
 exports.make = (host) => ({
   name: 'opencode',
+  // POST /api/threads/<id>/steer: OpenCode queues a prompt sent to a busy session
+  async steer({ thread, bot, message }) {
+    const s = host.settings(); const B = (s.opencodeUrl || 'http://127.0.0.1:4400').replace(/\/$/, '');
+    if (!thread.ocSession) throw new Error('OpenCode session not started yet');
+    const q = '?directory=' + encodeURIComponent(thread.ocDir || host.botRoot(bot));
+    const r = await fetch(`${B}/session/${thread.ocSession}/prompt_async${q}`, { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ model: { providerID: 'ollama', modelID: thread.model || bot.model || s.model }, parts: [{ type: 'text', text: message }] }) });
+    if (!r.ok) throw new Error('opencode steer -> ' + r.status);
+  },
   async turn({ thread, bot, send, signal, interactive }) {
     const s = host.settings(); const B = (s.opencodeUrl || 'http://127.0.0.1:4400').replace(/\/$/, '');
     const dir = host.botRoot(bot); const q = '?directory=' + encodeURIComponent(dir);
@@ -17,9 +26,11 @@ exports.make = (host) => ({
       const sid = thread.ocSession;
       const ev = await fetch(B + '/event' + q, { signal }); const rd = ev.body.getReader(); const dec = new TextDecoder();
       const model = thread.model || bot.model || s.model;
+      // context window as OpenCode itself sees it (its provider config), not Ollama's
+      let ctx = 0; try { const pv = await jf('/config/providers'); const pr = (pv.providers || []).find(x => x.id === 'ollama'); ctx = pr && pr.models && pr.models[model] && pr.models[model].limit ? pr.models[model].limit.context : 0; } catch {}
       const t0 = Date.now();
       await jf(`/session/${sid}/prompt_async`, 'POST', { model: { providerID: 'ollama', modelID: model }, parts: [{ type: 'text', text: user }] });
-      const roles = {}, ptype = {}, texts = {}, tools = {}; let buf = '', idle = false, round = 0, lastText = '';
+      const roles = {}, ptype = {}, texts = {}, tools = {}, asked = new Set(); let buf = '', idle = false, round = 0, lastText = '';
       const flushText = () => { for (const [pid, t] of Object.entries(texts)) if (t.trim() && !t.done) { thread.messages.push({ role: 'assistant', content: t, ts: now(), model, engine: 'opencode' }); texts[pid] = ''; } };
       while (!idle) {
         const { value, done } = await rd.read(); if (done) break;
@@ -43,13 +54,13 @@ exports.make = (host) => ({
                 if (!t.finished && (st.status === 'completed' || st.status === 'error')) {
                   t.finished = true;
                   const md = st.metadata || {};
-                  const res = st.status === 'completed' ? { ok: true, output: String(st.output || '').slice(0, 4000), ...(md.diff ? { diff: md.diff } : {}), ...(md.filepath ? { path: md.filepath } : {}) } : { ok: false, error: String(st.error || 'tool failed') };
+                  const res = st.status === 'completed' ? { ok: true, output: String(st.output || '').slice(0, 4000), ...(md.diff ? { diff: md.diff } : {}), ...(md.filepath ? { path: md.filepath } : {}), ...(st.input && typeof st.input.content === 'string' ? { bytes: Buffer.byteLength(st.input.content) } : {}), ...(md.exists === false ? { created: true } : {}) } : { ok: false, error: String(st.error || 'tool failed') };
                   send('tool_result', { name: part.tool, result: res });
                   thread.messages.push({ role: 'tool', tool_name: part.tool, content: JSON.stringify(res), ts: now() });
                   host.saveThread(thread);
                 }
               } else if (part.type === 'step-finish' && part.tokens) {
-                await host.recordUsage(thread, round++, 'chat', { model, prompt_eval_count: part.tokens.input, eval_count: part.tokens.output, total_duration: (Date.now() - t0) * 1e6, done_reason: part.reason, _engine: 'opencode' }, send);
+                await host.recordUsage(thread, round++, 'chat', { model, prompt_eval_count: part.tokens.input, eval_count: part.tokens.output, total_duration: (Date.now() - t0) * 1e6, done_reason: part.reason, _engine: 'opencode', _ctx: ctx }, send);
               }
               break;
             }
@@ -59,18 +70,17 @@ exports.make = (host) => ({
               }
               break;
             case 'permission.asked': case 'permission.updated': {
-              const rid = p.id; if (!rid) break;
+              const rid = p.id; if (!rid || asked.has(rid)) break; asked.add(rid);
               if (!interactive) { await fetch(`${B}/permission/${rid}/reply${q}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ reply: 'reject' }) }); break; }
-              const decision = await new Promise(resolve => {
-                host.PENDING.set(rid, resolve);
-                send('approval_request', { id: rid, name: p.permission || p.type || 'tool', arguments: p.metadata || { patterns: p.patterns || p.pattern } });
-                host.notify('approval', `${bot.name} (OpenCode) wants permission: ${p.permission || p.type}`, { thread: thread.id });
-                signal.addEventListener('abort', () => resolve('reject'), { once: true });
-              });
-              host.PENDING.delete(rid);
+              // OpenCode's own permission request goes through Studio's approvals registry (GET /api/approvals)
+              const decision = await host.ask({ id: rid, thread: thread.id, bot: bot.id, tool: p.permission || p.type || 'tool', args: p.metadata || { patterns: p.patterns || p.pattern },
+                send, signal, notifyText: `${bot.name} (OpenCode) wants permission: ${p.permission || p.type}` });
               await fetch(`${B}/permission/${rid}/reply${q}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ reply: decision }) });
               break;
             }
+            case 'todo.updated': // OpenCode's todo list (todowrite tool) is the run's plan
+              if (Array.isArray(p.todos)) { thread.plan = p.todos.map(t => ({ text: t.content, state: t.status })); send('plan.update', { items: thread.plan }); }
+              break;
             case 'session.error': send('error', { message: 'OpenCode: ' + JSON.stringify(p.error || p).slice(0, 300) }); idle = true; break;
             case 'session.idle': idle = true; break;
             case 'session.status': if (p.status && p.status.type === 'idle') idle = true; break;

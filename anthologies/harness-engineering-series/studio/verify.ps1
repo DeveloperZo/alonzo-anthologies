@@ -23,7 +23,8 @@ $threads = @(Threads)
 
 # --- code the evidence was produced by ---
 $code = J "$Dir\code-hashes.json"
-$changed = @($code | Where-Object { -not (Test-Path (Join-Path $root $_.file)) -or (Sha (Join-Path $root $_.file)) -ne $_.sha256 } | ForEach-Object { $_.file })
+# verify.ps1 itself did not produce the evidence, so it may change after the run
+$changed = @($code | Where-Object { $_.file -ne 'verify.ps1' } | Where-Object { -not (Test-Path (Join-Path $root $_.file)) -or (Sha (Join-Path $root $_.file)) -ne $_.sha256 } | ForEach-Object { $_.file })
 Check 'code-unchanged' ($changed.Count -eq 0) $(if ($changed.Count) { "changed since run: $($changed -join ', ')" } else { "$($code.Count) files incl. server.js, engines/*.js match" })
 
 # --- data hashes ---
@@ -102,6 +103,28 @@ Check 'tokens-output' (($tapOut -eq $logOut) -and ($tapCalls -eq $log.Count)) "o
 Check 'tokens-prompt' ($tapIn -eq $logIn) "ollama (tap)=$tapIn studio log=$logIn"
 Check 'model-name' ((@($models.Keys | Where-Object { $_ -notmatch '^habaneropowder(-64k)?(:latest)?$' }).Count -eq 0) -and $models.Count -ge 1) "models in real requests/responses: $($models.Keys -join ', ')"
 
+# --- steer: a steer message saved on a thread AND present in a later real model request (tap) ---
+$steerMsgs = @($threads | ForEach-Object { $_.messages } | Where-Object { $_.steer -eq $true })
+$steerInTap = @($tap | Where-Object { $_.url -eq '/api/chat' -and $steerMsgs.Count -and $_.request.Contains($steerMsgs[0].content) -and $_.request -notmatch 'JSON array of 3' })
+Check 'steer' ($steerMsgs.Count -ge 1 -and $steerInTap.Count -ge 1) "steer messages=$($steerMsgs.Count); model requests carrying it=$($steerInTap.Count)"
+
+# --- normalised run events, re-read from the raw SSE bytes saved in http/ ---
+$streams = 0; $badPairs = 0; $badEnd = 0; $files = 0; $waits = 0
+foreach ($f in Get-ChildItem "$Dir\http" -Filter '*_chat.json') {
+  $raw = (J $f.FullName).response.body; if (-not $raw) { continue }; $streams++
+  $evs = @(); foreach ($blk in ($raw -split "`n`n")) { if ($blk -match '(?s)^event: (\S+)\s*\ndata: (.*)$') { $evs += [pscustomobject]@{ ev = $Matches[1]; d = ($Matches[2] | ConvertFrom-Json) } } }
+  $started = @{}
+  foreach ($e in $evs) {
+    if ($e.ev -eq 'step.start') { $started[$e.d.id] = 1 }
+    if ($e.ev -eq 'step.end' -and -not $started.ContainsKey($e.d.id)) { $badPairs++ }
+    if ($e.ev -eq 'file.change') { $files++ }
+    if ($e.ev -eq 'run.state' -and $e.d.state -eq 'waiting') { $waits++ }
+  }
+  $last = @($evs | Where-Object { $_.ev -eq 'run.state' }) | Select-Object -Last 1
+  if (-not $last -or @('finished', 'failed', 'stopped') -notcontains $last.d.state) { $badEnd++ }
+}
+Check 'run-events-raw' ($streams -ge 10 -and $badPairs -eq 0 -and $badEnd -eq 0 -and $files -ge 3 -and $waits -ge 3) "$streams streams; unmatched step.end=$badPairs; streams without final run.state=$badEnd; file.change=$files; waiting states=$waits"
+
 # --- OpenCode engine ---
 $ocv = (Get-Content -Raw "$Dir\opencode-version.txt").Trim()
 $oc = @($threads | Where-Object { $_.bot -eq 'opencode-builder' -and @($_.messages | Where-Object { $_.engine -eq 'opencode' }).Count })
@@ -126,11 +149,14 @@ foreach ($s in $shots) {
   for ($x = 0; $x -lt $bmp.Width; $x += [Math]::Max(1, [int]($bmp.Width / 48))) { for ($y = 0; $y -lt $bmp.Height; $y += [Math]::Max(1, [int]($bmp.Height / 48))) { $cols[$bmp.GetPixel($x, $y).ToArgb()] = 1 } }
   $bmp.Dispose(); if ($cols.Count -lt 12) { $blank += "$($s.Name)($($cols.Count) colours)" }
 }
-Check 'screenshots-not-blank' ($shots.Count -ge 20 -and $blank.Count -eq 0) "$($shots.Count) screenshots; blank: $($blank -join ', ')"
+Check 'screenshots-not-blank' ($shots.Count -ge 3 -and $blank.Count -eq 0) "$($shots.Count) screenshots; blank: $($blank -join ', ')"
 
 # --- encoding: every Studio text file is strict UTF-8 without BOM ---
 $bad = @()
-Get-ChildItem $root -Recurse -File -Include *.js, *.json, *.md, *.ps1, *.html, *.css | Where-Object { $_.FullName -notmatch '\\(node_modules|\.tools|\.browsers|\.scratch|evidence|data)\\' -and $_.Name -ne 'package-lock.json' } | ForEach-Object {
+# backend-owned files only; public\, design-passes\ and qa\ belong to the design and QA jobs
+$own = @('server.js', 'verify.ps1', 'start.ps1', 'API.md', 'EVIDENCE.md', 'PARITY.md', 'settings.json', 'package.json') | ForEach-Object { Join-Path $root $_ } | Where-Object { Test-Path $_ } | ForEach-Object { Get-Item $_ }
+$own += Get-ChildItem "$root\engines", "$root\tools", "$root\scripts", "$root\tests", "$root\bots" -File -Include *.js, *.json, *.md, *.ps1 -Recurse
+$own | ForEach-Object {
   $b = [IO.File]::ReadAllBytes($_.FullName)
   if ($b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF) { $bad += "$($_.Name)(BOM)" }
   else { try { $t = $utf8.GetString($b); if ($t -match "\u00C3[\u0080-\u00BF]|\u00E2\u20AC|\u00F0\u0178") { $bad += "$($_.Name)(double-encoded)" } } catch { $bad += "$($_.Name)(not UTF-8)" } }

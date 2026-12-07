@@ -129,7 +129,8 @@ const tfile = (id) => path.join(DATA, 'threads', slug(id) + '.json');
 const getThread = (id) => readJson(tfile(id));
 const saveThread = (t) => writeJson(tfile(t.id), t);
 const listThreads = (bot) => fs.readdirSync(path.join(DATA, 'threads')).map(f => readJson(path.join(DATA, 'threads', f)))
-  .filter(t => t && (!bot || t.bot === bot)).map(t => ({ id: t.id, bot: t.bot, title: t.title, created: t.created, updated: t.updated, n: t.messages.length }))
+  .filter(t => t && (!bot || t.bot === bot)).map(t => ({ id: t.id, bot: t.bot, title: t.title, created: t.created, updated: t.updated, n: t.messages.length,
+    state: RUNS.has(t.id) ? RUNS.get(t.id).state : (t.state || 'idle'), runs: t.runs || 0 }))
   .sort((a, b) => b.updated.localeCompare(a.updated));
 
 // ---------- chat engine ----------
@@ -164,8 +165,24 @@ function lineDiff(oldT, newT, name) {
   return `--- ${oldT == null ? '/dev/null' : 'a/' + name}\n+++ b/${name}\n` + res.join('\n');
 }
 
-// ---------- approvals ----------
-const PENDING = new Map();
+// ---------- approvals registry (GET /api/approvals lists every open one, from any run or tab) ----------
+// shortcut: held in memory, so a server restart drops open approvals (their runs end with the restart too).
+const APPROVALS = new Map();
+function ask({ id, thread, bot, tool, args, send, signal, timeoutMs = 600000, notifyText }) {
+  id = id || rid(4);
+  return new Promise(resolve => {
+    let done = false;
+    const finish = (decision, by) => {
+      if (done) return; done = true; APPROVALS.delete(id);
+      send('approval.resolved', { id, decision, by }); resolve(decision);
+    };
+    APPROVALS.set(id, { id, run: thread, bot, tool, args, created: new Date().toISOString(), resolve: (d) => finish(d, 'user') });
+    send('approval_request', { id, name: tool, arguments: args });
+    notify('approval', notifyText || `${bot} wants to run ${tool}`, { thread, approval: id });
+    if (signal) signal.addEventListener('abort', () => finish('reject', 'stop'), { once: true });
+    setTimeout(() => finish('reject', 'timeout'), timeoutMs);
+  });
+}
 async function execTool(name, args, bot, threadId, o = {}) {
   const t = TOOLS[name];
   if (!t) return { ok: false, error: `unknown tool ${name}` };
@@ -177,15 +194,7 @@ async function execTool(name, args, bot, threadId, o = {}) {
   let decision = 'auto';
   if (policy === 'ask' && !(s.alwaysAllow || []).includes(key)) {
     if (!o.interactive) return { ok: false, rejected: true, error: 'approval required but this run has no one to ask (use Always allow in a chat first)' };
-    const id = rid(4);
-    decision = await new Promise(resolve => {
-      PENDING.set(id, resolve);
-      o.send('approval_request', { id, name, arguments: args });
-      notify('approval', `${bot.name} wants to run ${name}`, { thread: threadId });
-      if (o.signal) o.signal.addEventListener('abort', () => resolve('reject'), { once: true });
-      setTimeout(() => resolve('reject'), 600000);
-    });
-    PENDING.delete(id);
+    decision = await ask({ thread: threadId, bot: bot.id, tool: name, args, send: o.send, signal: o.signal, notifyText: `${bot.name} wants to run ${name}` });
     if (decision === 'always') saveSettings({ alwaysAllow: [...(s.alwaysAllow || []), key] });
     if (decision === 'reject') return { ok: false, rejected: true, error: 'the user rejected this tool call' };
   }
@@ -197,7 +206,7 @@ async function execTool(name, args, bot, threadId, o = {}) {
 // ---------- engines (pluggable) ----------
 const ENGINES = {};
 const host = {
-  settings: loadSettings, systemPrompt: (bot) => systemPrompt(bot, loadSettings()), toolSpecs, execTool, saveThread, getBot, notify, artifactApi, rid, DATA, HERE, botRoot, PENDING,
+  settings: loadSettings, systemPrompt: (bot) => systemPrompt(bot, loadSettings()), toolSpecs, execTool, saveThread, getBot, notify, artifactApi, rid, DATA, HERE, botRoot, ask,
   async ctxMax(model) { // context window of the loaded model (from /api/ps), else settings.numCtx
     try {
       const s = loadSettings(); const j = await (await fetch(s.baseUrl.replace(/\/$/, '') + '/api/ps')).json();
@@ -210,7 +219,7 @@ const host = {
     const u = { kind, engine: final._engine || 'direct', model: final.model, prompt_eval_count: final.prompt_eval_count, eval_count: final.eval_count, total_duration: final.total_duration,
       load_duration: final.load_duration, prompt_eval_duration: final.prompt_eval_duration, eval_duration: final.eval_duration, done_reason: final.done_reason };
     fs.appendFileSync(path.join(DATA, 'ollama-log.jsonl'), JSON.stringify({ ts: new Date().toISOString(), thread: thread.id, round, ...u }) + '\n');
-    u.ctx_max = await host.ctxMax(u.model);
+    u.ctx_max = final._ctx || await host.ctxMax(u.model);
     send('usage', u);
   },
 };
@@ -227,23 +236,66 @@ async function suggest(thread, bot, send, signal) {
         { role: 'user', content: `User said: ${String(user.content).slice(0, 300)}\nAssistant answered: ${String(last.content).slice(0, 600)}\nJSON array of 3 suggested user replies:` }] }) });
     const j = await r.json(); let arr = [];
     const txt = (j.message && j.message.content || '');
-    try { arr = JSON.parse(txt.match(/\[[\s\S]*\]/)[0]); } catch { arr = txt.split('\n').map(x => x.replace(/^[-*\d.\s"]+|["',]+$/g, '').trim()).filter(Boolean); }
+    try { arr = JSON.parse(txt.match(/\[[\s\S]*\]/)[0]); } catch { arr = txt.split('\n').map(x => x.replace(/^[-*\d.\s"'[\]]+|["',[\]\s]+$/g, '').trim()).filter(Boolean); }
     await host.recordUsage(thread, 99, 'suggest', j, send);
-    arr = arr.filter(x => typeof x === 'string' && x.length > 1).slice(0, 3);
+    arr = [].concat(arr).flat(3).filter(x => typeof x === 'string' && x.length > 1).slice(0, 3); // small models nest the array
     if (arr.length) send('suggestions', { items: arr });
   } catch {}
 }
 
+// ---------- normalised run events (same for every engine; the UI's RunModel reads these) ----------
+// Engines keep sending their raw events (delta, tool_call, tool_result, approval_request, usage, error); this wrapper
+// adds run.state, step.start, step.end, file.change and stores usage on the thread. Raw events stay for old clients.
+const RUNS = new Map(); // thread id -> { run, state, started }
+const diffCount = (d) => { let added = 0, removed = 0; for (const l of String(d || '').split('\n')) { if (l[0] === '+' && !l.startsWith('+++')) added++; else if (l[0] === '-' && !l.startsWith('---')) removed++; } return { added, removed }; };
+function runEvents(thread, run, send) {
+  let n = 0, failed = false; const open = [], queue = [];
+  // steer messages that arrive while a tool step is open wait until its result is in the thread, so the model
+  // never sees a user message between a tool call and its result
+  const flush = () => { if (!queue.length) return; thread.messages.push(...queue.splice(0)); saveThread(thread); };
+  const state = (st) => { const prev = RUNS.get(thread.id) || {}; RUNS.set(thread.id, { ...prev, run, thread, send: (e, d) => out(e, d), state: st, started: prev.started || Date.now(),
+    steer: (msg) => { if (open.length) queue.push(msg); else { thread.messages.push(msg); saveThread(thread); } } }); send('run.state', { thread: thread.id, run, state: st }); };
+  const out = (ev, d) => {
+    send(ev, d);
+    if (ev === 'tool_call') {
+      const id = `${run}.${++n}`; open.push({ id, tool: d.name, t0: Date.now() });
+      send('step.start', { id, tool: d.name, args: d.arguments, ts: new Date().toISOString() });
+    } else if (ev === 'tool_result') {
+      const k = open.findIndex(s => s.tool === d.name); const s = k >= 0 ? open.splice(k, 1)[0] : { id: `${run}.${++n}`, tool: d.name, t0: Date.now() };
+      send('step.end', { id: s.id, tool: d.name, result: d.result, ms: Date.now() - s.t0 });
+      const r = d.result || {};
+      if (r.ok && r.path && (r.diff || r.bytes != null)) send('file.change', { step: s.id, path: r.path, ...diffCount(r.diff), created: !!r.created });
+      // engines push the tool message right after sending tool_result: hook that one push, then add the queued steer
+      // messages so they reach the very next model request. shortcut: relies on that push order (true for both engines).
+      if (!open.length && queue.length && !Object.prototype.hasOwnProperty.call(thread.messages, 'push')) {
+        thread.messages.push = function (...a) { delete thread.messages.push; const r = Array.prototype.push.apply(this, a); flush(); return r; };
+      }
+    } else if (ev === 'approval_request') state('waiting');
+    else if (ev === 'approval.resolved') state('running');
+    else if (ev === 'usage') (thread.usage = thread.usage || []).push({ run, ts: new Date().toISOString(), kind: d.kind, engine: d.engine, model: d.model, prompt: d.prompt_eval_count || 0, output: d.eval_count || 0, ms: Math.round((d.total_duration || 0) / 1e6), ctx_max: d.ctx_max });
+    else if (ev === 'error') failed = true;
+  };
+  return { send: out, state, failed: () => failed, flush: () => { if (Object.prototype.hasOwnProperty.call(thread.messages, 'push')) delete thread.messages.push; flush(); } };
+}
+
 async function chat(thread, bot, userText, send, signal, interactive = true) {
   const now = () => new Date().toISOString();
-  thread.messages.push({ role: 'user', content: userText, ts: now() });
+  thread.runs = (thread.runs || 0) + 1; const run = thread.runs;
+  thread.messages.push({ role: 'user', content: userText, ts: now(), run });
   if (thread.title === 'New thread') thread.title = userText.slice(0, 48);
+  thread.recalled = getMemory(bot.id).map(m => m.id); // facts injected into this run's prompt
   saveThread(thread);
   const engine = ENGINES[bot.engine || loadSettings().engine] || ENGINES.direct;
-  await engine.turn({ thread, bot, send, signal, interactive });
-  await suggest(thread, bot, send, signal);
-  thread.updated = now(); saveThread(thread);
-  send('done', { aborted: signal.aborted, engine: engine.name });
+  const re = runEvents(thread, run, send);
+  re.state('running');
+  try { await engine.turn({ thread, bot, send: re.send, signal, interactive }); }
+  catch (e) { re.send('error', { message: String(e.message || e) }); }
+  re.flush();
+  await suggest(thread, bot, re.send, signal);
+  const final = signal.aborted ? 'stopped' : re.failed() ? 'failed' : 'finished';
+  thread.state = final; thread.updated = now(); saveThread(thread);
+  re.state(final); RUNS.delete(thread.id);
+  send('done', { aborted: signal.aborted, engine: engine.name, state: final });
 }
 
 // ---------- projects (favourites + git repos found under baseFolders) ----------
@@ -263,8 +315,13 @@ function scanGit(bases) {
 // ---------- schedule (real timer: runs a prompt on a bot every N minutes) ----------
 const schedFile = () => path.join(DATA, 'schedule.json');
 const getSched = () => readJson(schedFile(), []);
+// returns the stored item after the run (with lastRun / lastThread), or { error }
 async function runScheduled(item) {
-  const bot = getBot(item.bot); if (!bot) return;
+  const bot = getBot(item.bot);
+  if (!bot) { // bot deleted: pause the item so the timer stops retrying it every tick
+    const all = getSched(); const it = all.find(x => x.id === item.id); if (it) { it.enabled = false; it.lastError = 'bot not found: ' + item.bot; writeJson(schedFile(), all); }
+    return { error: 'bot not found: ' + item.bot };
+  }
   const t = { id: rid(5), bot: bot.id, title: '⏰ ' + item.prompt.slice(0, 40), created: new Date().toISOString(), updated: new Date().toISOString(), messages: [], scheduled: item.id };
   saveThread(t);
   const all = getSched(); const it = all.find(x => x.id === item.id);
@@ -274,6 +331,8 @@ async function runScheduled(item) {
   if (fin && fin.once) { const all2 = getSched(); all2.find(x => x.id === item.id).enabled = false; writeJson(schedFile(), all2); }
   const reply = (getThread(t.id).messages.filter(m => m.role === 'assistant' && m.content).pop() || {}).content || '(no reply)';
   notify('schedule', `Scheduled run finished (${bot.name}): ${reply.slice(0, 80)}`, { thread: t.id, bot: bot.id });
+  // the item can be deleted while it runs; still report what this run did
+  return getSched().find(x => x.id === item.id) || { ...item, lastRun: it ? it.lastRun : new Date().toISOString(), lastThread: t.id, deleted: true };
 }
 let schedBusy = false;
 const schedTick = async () => {
@@ -315,9 +374,28 @@ async function handler(req, res) {
       catch (e) { return J(res, 200, { ok: false, baseUrl: s.baseUrl, model: s.model, error: e.message }); }
     }
     if ((m = p.match(/^\/api\/approvals\/([^/]+)$/)) && req.method === 'POST') {
-      const b = await body(req); const r = PENDING.get(m[1]); if (!r) return J(res, 404, { error: 'no pending approval' });
+      const b = await body(req); const a = APPROVALS.get(m[1]); if (!a) return J(res, 404, { error: 'no pending approval' });
       if (!['once', 'always', 'reject'].includes(b.decision)) return J(res, 400, { error: 'decision must be once, always or reject' });
-      r(b.decision); return J(res, 200, { ok: true });
+      a.resolve(b.decision); return J(res, 200, { ok: true });
+    }
+    if ((m = p.match(/^\/api\/threads\/([^/]+)\/steer$/)) && req.method === 'POST') {
+      const b = await body(req); const live = RUNS.get(m[1]);
+      if (!b.message || typeof b.message !== 'string') return J(res, 400, { error: 'message required' });
+      if (!live) return J(res, 409, { error: 'no run is active on this thread; send a normal chat message instead' });
+      const bot = getBot(live.thread.bot); const engine = ENGINES[(bot && bot.engine) || loadSettings().engine] || ENGINES.direct;
+      // direct engine re-reads thread.messages every model round, so the message lands at the next round;
+      // opencode queues it on its session. shortcut: a direct run already in its last round ends without answering it.
+      live.steer({ role: 'user', content: b.message, ts: new Date().toISOString(), run: live.run, steer: true });
+      if (engine.steer) { try { await engine.steer({ thread: live.thread, bot, message: b.message }); } catch (e) { return J(res, 502, { error: String(e.message) }); } }
+      live.send('steer', { thread: m[1], run: live.run, message: b.message });
+      return J(res, 202, { ok: true, run: live.run, engine: engine.name, appliesAt: engine.steer ? 'queued on the OpenCode session' : 'next model round' });
+    }
+    if (p === '/api/approvals' && req.method === 'GET') return J(res, 200, [...APPROVALS.values()].map(({ resolve, ...a }) => a));
+    if ((m = p.match(/^\/api\/threads\/([^/]+)\/usage$/))) {
+      const t = getThread(m[1]); if (!t) return J(res, 404, { error: 'no thread' });
+      const u = t.usage || []; const sum = (k, rows) => rows.reduce((s, x) => s + (x[k] || 0), 0);
+      const runs = [...new Set(u.map(x => x.run))].map(run => { const rows = u.filter(x => x.run === run); return { run, calls: rows.length, prompt: sum('prompt', rows), output: sum('output', rows), ms: sum('ms', rows) }; });
+      return J(res, 200, { thread: t.id, calls: u.length, prompt: sum('prompt', u), output: sum('output', u), ms: sum('ms', u), runs, rows: u });
     }
     if (p === '/api/notifications') {
       if (req.method === 'POST') writeJson(notifFile(), readJson(notifFile(), []).map(n => ({ ...n, read: true })));
@@ -358,7 +436,7 @@ async function handler(req, res) {
     }
     if ((m = p.match(/^\/api\/schedule\/([^/]+)(\/run)?$/))) {
       const it = getSched().find(x => x.id === m[1]); if (!it) return J(res, 404, { error: 'no such item' });
-      if (m[2] && req.method === 'POST') { await runScheduled(it); return J(res, 200, getSched().find(x => x.id === m[1])); }
+      if (m[2] && req.method === 'POST') { const r = await runScheduled(it); return r.error ? J(res, 409, r) : J(res, 200, r); }
       if (req.method === 'DELETE') writeJson(schedFile(), getSched().filter(x => x.id !== m[1]));
       if (req.method === 'PUT') { const b = await body(req); const all = getSched(); Object.assign(all.find(x => x.id === m[1]), { enabled: !!b.enabled }); writeJson(schedFile(), all); }
       return J(res, 200, getSched());
