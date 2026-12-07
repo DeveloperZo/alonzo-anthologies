@@ -47,7 +47,14 @@ const S = { settings: {}, health: {}, bots: [], tools: [], engines: [], threads:
 const BOOT = new URLSearchParams(location.search);
 const BOOT_HASH = location.hash.slice(1);
 const VIEWS = ['runs', 'bots', 'schedule', 'artifacts', 'repos', 'settings'];
+// Run states from the server (API.md: thread.state, run.state event) plus derived fallbacks; always shown as a word.
+const STATE_WORD = { running: 'Running', waiting: 'Waiting for you', finished: 'Finished', failed: 'Failed', stopped: 'Stopped', interrupted: 'Stopped', idle: 'Idle', new: 'New run' };
+const STATE_PILL = { running: 'run', waiting: 'ask', finished: 'ok', failed: 'bad' };
+const STATE_DOT = { running: 'run', waiting: 'ask', finished: 'ok', failed: 'bad' };
+const FILTERS = [['all', 'All'], ['waiting', 'Needs you'], ['running', 'Running'], ['failed', 'Failed']];
 
+// Titles are free text from the server (a scheduled run starts with an alarm-clock emoji): strip pictographs, name blanks.
+const cleanTitle = (s) => { s = String(s || '').replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '').trim(); return !s || s === 'New thread' ? 'Untitled run' : s; };
 const initials = (name) => { const w = String(name || '?').replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/); return ((w[0] || '?')[0] + (w[1] ? w[1][0] : (w[0] || '')[1] || '')).toUpperCase(); };
 const hue = (id) => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return 'h' + (h % 4); };
 const av = (b, cls = '') => `<span class="av ${cls} ${hue(b && b.id)}" aria-hidden="true">${esc(initials(b && b.name))}</span>`;
@@ -99,6 +106,8 @@ function renderList() {
       `<label class="lsearch" data-job="J8">${ic('search')}<span class="sr">Search runs</span><input id="q" type="search" placeholder="Search runs…" autocomplete="off" aria-keyshortcuts="Control+K"><kbd>Ctrl K</kbd></label>`);
     $('#btn-new').onclick = () => newRun();
     $('#q').oninput = onSearch;
+    $('#lbody').insertAdjacentHTML('beforebegin', `<div class="filters" role="group" aria-label="Show runs" data-job="J5">${FILTERS.map(([k, w]) => `<button class="fchip" data-f="${k}" aria-pressed="${(S.filter || 'all') === k}">${w}<b data-fc="${k}"></b></button>`).join('')}</div>`);
+    $$('.filters [data-f]').forEach((e) => e.onclick = () => { S.filter = e.dataset.f; $$('.filters [data-f]').forEach((x) => x.setAttribute('aria-pressed', x === e)); drawRuns(); });
     drawRuns();
   } else if (v === 'bots') {
     L.innerHTML = listShell('Bots', `<button class="btn sm" id="btn-newbot">${ic('plus')}New bot</button>`);
@@ -126,16 +135,21 @@ function renderList() {
 function drawRuns(hits) {
   const B = $('#lbody'); if (!B) return;
   if (hits) {
-    B.innerHTML = hits.length ? hits.map((h) => `<button class="li" data-run="${esc(h.thread)}" data-bot="${esc(h.bot)}">${av(botOf(h.bot), 'sm')}<span><span class="t">${esc(h.title)}</span><span class="s">${esc(h.role === 'user' ? 'You' : botOf(h.bot).name)}: ${esc(h.snippet)}</span></span></button>`).join('') : '<div class="lempty">No runs match.</div>';
+    B.innerHTML = hits.length ? hits.map((h) => `<button class="li" data-run="${esc(h.thread)}" data-bot="${esc(h.bot)}">${av(botOf(h.bot), 'sm')}<span><span class="t">${esc(cleanTitle(h.title))}</span><span class="s">${esc(h.role === 'user' ? 'You' : botOf(h.bot).name)}: ${esc(h.snippet)}</span></span></button>`).join('') : '<div class="lempty">No runs match.</div>';
   } else {
+    const st = (t) => (S.live && S.live.id === t.id ? (S.live.state || 'running') : S.approvals.some((a) => a.run === t.id) ? 'waiting' : t.state || 'idle');
+    const f = S.filter || 'all'; const counts = {};
+    for (const t of S.threads) { const s = st(t); counts[s] = (counts[s] || 0) + 1; }
+    $$('[data-fc]').forEach((e) => { const k = e.dataset.fc; e.textContent = k === 'all' ? '' : counts[k] || ''; });
+    const shown = S.threads.filter((t) => f === 'all' || st(t) === f);
     const groups = new Map();
-    for (const t of S.threads) { const r = base(rootOf(botOf(t.bot))) || 'workspace'; if (!groups.has(r)) groups.set(r, []); groups.get(r).push(t); }
-    B.innerHTML = S.threads.length ? [...groups].map(([repo, ts]) => `<div class="lgroup">${ic('folder')}${esc(repo)}</div>` + ts.map((t) => {
-      const live = S.live && S.live.id === t.id, wait = S.approvals.some((a) => a.run === t.id);
+    for (const t of shown) { const r = base(rootOf(botOf(t.bot))) || 'workspace'; if (!groups.has(r)) groups.set(r, []); groups.get(r).push(t); }
+    B.innerHTML = shown.length ? [...groups].map(([repo, ts]) => `<div class="lgroup">${ic('folder')}${esc(repo)}</div>` + ts.map((t) => {
+      const s = st(t);
       return `<button class="li" data-run="${esc(t.id)}" data-bot="${esc(t.bot)}" ${S.run && S.run.id === t.id ? 'aria-current="true"' : ''}>
-        <span class="dot ${wait ? 'ask' : live ? 'run' : ''}" aria-hidden="true"></span><span><span class="t">${esc(t.title === 'New thread' ? 'Untitled run' : t.title)}</span>
-        <span class="s">${esc(botOf(t.bot).name)} · ${wait ? 'needs you' : live ? 'running' : ago(t.updated)} · ${t.n} msg</span></span></button>`;
-    }).join('')).join('') : '<div class="lempty">No runs yet. Press <b>New run</b> or <kbd>N</kbd>.</div>';
+        <span class="dot ${STATE_DOT[s] || ''}" aria-hidden="true"></span><span><span class="t">${esc(cleanTitle(t.title))}</span>
+        <span class="s"><span class="sw-${STATE_DOT[s] || 'n'}">${esc(STATE_WORD[s] || s)}</span> · ${esc(botOf(t.bot).name)} · ${ago(t.updated)}</span></span></button>`;
+    }).join('')).join('') : S.threads.length ? `<div class="lempty">${{ waiting: 'No run needs you right now.', running: 'No run is running right now.', failed: 'No run has failed.' }[f]}</div>` : '<div class="lempty">No runs yet. Press <b>New run</b> or <kbd>N</kbd>.</div>';
   }
   $$('#lbody [data-run]').forEach((e) => e.onclick = () => openRun(e.dataset.run));
 }
@@ -145,8 +159,12 @@ let _q; function onSearch(e) {
 }
 
 // ---------- runs ----------
+async function loadRun(id) {
+  const [r, u] = await Promise.all([api('/api/threads/' + id), api(`/api/threads/${id}/usage`).catch(() => null)]);
+  r.usageSum = u; return r;
+}
 async function openRun(id) {
-  S.run = await api('/api/threads/' + id); S.bot = botOf(S.run.bot);
+  S.run = await loadRun(id); S.bot = botOf(S.run.bot);
   history.replaceState(null, '', location.pathname + location.search + '#runs');
   sessionStorage.setItem('studio.run', id);
   if (S.view !== 'runs') await setView('runs'); else { drawRuns(); renderRun(); }
@@ -161,9 +179,11 @@ function renderRun() {
   const r = S.run, b = S.bot || S.bots[0], live = S.live && r && S.live.id === r.id;
   const model = (r && r.model) || (b && b.model) || S.settings.model;
   const M = r ? RunModel.deriveRun(r.messages) : null;
-  const state = live ? 'running' : S.approvals.some((a) => r && a.run === r.id) ? 'waiting' : M ? M.state : 'new';
-  const pill = { running: 'run', waiting: 'ask', failed: 'bad', finished: 'ok', interrupted: '' }[state] || '';
-  const label = { running: 'Running', waiting: 'Waiting for you', failed: 'Failed', finished: 'Finished', interrupted: 'Stopped', new: 'New run' }[state];
+  // state: the server's (thread.state, API.md) wins; the derived one is only a fallback for an old thread
+  const srv = r && r.state && r.state !== 'idle' ? r.state : null;
+  const state = live ? (S.live.state || 'running') : S.approvals.some((a) => r && a.run === r.id) ? 'waiting' : srv || (M ? M.state : 'new');
+  const pill = STATE_PILL[state] || '';
+  const label = STATE_WORD[state] || 'Idle';
   const started = r && r.messages[0] && r.messages[0].ts, ended = r && r.updated;
   const tok = S.usage && r && S.usage.run === r.id ? S.usage : null;
   $('#runhead').innerHTML = `
@@ -175,7 +195,7 @@ function renderRun() {
         <span class="wide" title="${esc(rootOf(b))}">${ic('folder')}<a href="${esc(ideLink(rootOf(b), 0, ide()))}" title="Open the repo in ${ideName()}">${esc(base(rootOf(b)) || 'workspace')}</a></span>
         <span class="wide">${ic('cpu')}${esc(model)}</span>
         ${started ? `<span title="${live ? 'Time this turn has been running' : 'Elapsed from first instruction to last update'}">${ic('clock')}<span id="elapsed">${live ? dur(Date.now() - S.live.t0) : dur(new Date(ended) - new Date(started))}</span></span>` : ''}
-        ${r ? `<span class="wide" title="Tokens: only counted for turns run in this tab (UI-NEEDS.md #3)">${tok ? fmtK(tok.total) + ' tokens' : 'tokens: not available yet'}</span>` : ''}
+        ${r ? `<span class="wide" title="Prompt + output tokens stored for this run's thread (GET /api/threads/<id>/usage)">${tok ? fmtK(tok.total) + ' tokens' : r.usageSum && r.usageSum.calls ? fmtK(r.usageSum.prompt + r.usageSum.output) + ' tokens' : r.usageSum ? 'no tokens recorded' : ''}</span>` : ''}
       </div></div>
     ${M && M.steps.length ? `<button class="btn ghost sm" id="btn-detail" aria-pressed="${!!S.expand}" title="Show every step's tool, arguments and result">${S.expand ? 'Hide details' : 'Show details'}</button>` : ''}
     <button class="btn ghost iconbtn mid" id="btn-insp" aria-label="Show inspector" style="display:none">${ic('panel')}</button>`;
@@ -185,23 +205,51 @@ function renderRun() {
   // composer chrome
   $('#cbot').innerHTML = b ? `${av(b)}${esc(b.name)}` : 'no bot';
   $('#cbot').title = 'Bot for this run. Change it from New run.';
-  const st = $('#stream');
-  if (!r) { st.innerHTML = startState(); wireStart(); }
+  const st = $('#stream'), fl = $('#flow');
+  if (!r) { fl.innerHTML = startState(); wireStart(); }
   else {
-    st.innerHTML = `<div class="col">${M.turns.map((t) => turnHTML(t, b)).join('')}${!live && M.steps.length ? summaryHTML(M, state, started, ended) : ''}</div>`;
+    // approvals waiting on this run from another tab or a reload: shown inline where the run stopped (GET /api/approvals)
+    const waitHere = live ? [] : S.approvals.filter((a) => a.run === r.id);
+    fl.innerHTML = `<div class="col">${M.turns.map((t) => turnHTML(t, b)).join('')}${waitHere.map((a) => `<div class="approval" role="alert">${apprBody(b, a)}${apprButtons(a.id)}</div>`).join('')}${!live && !waitHere.length && M.steps.length ? summaryHTML(M, state, started, ended) : ''}</div>`;
+    wireAppr(fl);
     wireStream(st);
     if (live) st.querySelector('.col').append(S.live.el);
   }
+  renderAround();
   st.scrollTop = st.scrollHeight;
   renderInsp(M);
   setComposer();
+}
+// Fills the space under a short run with runs that need a decision: waiting ones first (J2), then running (J5),
+// then this bot's recent runs to resume (J4, J8). Shown only while the run fits on screen; a long run keeps the
+// composer pinned and shows nothing here. Every card is a real thread from GET /api/threads.
+function renderAround() {
+  const A = $('#around'), st = $('#stream'); A.innerHTML = '';
+  if (S.view !== 'runs' || !S.run) return;
+  if (st.scrollHeight > st.clientHeight + 4) return;
+  const cur = S.run.id, waitIds = new Set(S.approvals.map((a) => a.run));
+  const stOf = (t) => (waitIds.has(t.id) ? 'waiting' : t.state || 'idle');
+  const others = S.threads.filter((t) => t.id !== cur);
+  const urgent = others.filter((t) => ['waiting', 'running'].includes(stOf(t))).sort((a, b) => (stOf(a) === 'waiting' ? -1 : 1) - (stOf(b) === 'waiting' ? -1 : 1));
+  const rest = others.filter((t) => !urgent.includes(t));
+  const recent = [...rest.filter((t) => t.bot === S.run.bot), ...rest.filter((t) => t.bot !== S.run.bot)].slice(0, 6); // this bot first
+  const card = (t) => { const s = stOf(t); return `<button class="card" data-around="${esc(t.id)}">${av(botOf(t.bot), 'sm')}<span><span class="t">${esc(cleanTitle(t.title))}</span><span class="s"><span class="sw-${STATE_DOT[s] || 'n'}">${esc(STATE_WORD[s] || s)}</span> · ${esc(botOf(t.bot).name)} · ${ago(t.updated)}</span></span></button>`; };
+  A.innerHTML = (urgent.length ? `<div data-job="J2"><p class="section-t">Other runs ${urgent.some((t) => stOf(t) === 'waiting') ? 'that need you or are' : 'that are'} running · ${urgent.length}</p><div class="grid2">${urgent.slice(0, 6).map(card).join('')}</div></div>` : '')
+    + (recent.length ? `<div data-job="J4"><p class="section-t">Resume a recent run</p><div class="grid2">${recent.map(card).join('')}</div></div>` : '');
+  $$('[data-around]', A).forEach((e) => e.onclick = () => openRun(e.dataset.around));
+  // never push the run off screen to show these: drop recent cards from the end until it fits
+  let cards = $$('[data-job=J4] [data-around]', A);
+  while (st.scrollHeight > st.clientHeight + 4 && cards.length) { cards.pop().remove(); }
+  $$('[data-job=J4]', A).forEach((g) => { if (!g.querySelector('[data-around]')) g.remove(); });
+  if (st.scrollHeight > st.clientHeight + 4) A.innerHTML = '';
 }
 // The server cuts titles at 48 characters, often mid-word; the header shows the whole first instruction (CSS ellipsis).
 function fullTitle(r) {
   if (!r) return 'New run';
   const first = (r.messages.find((m) => m.role === 'user') || {}).content || '';
   if (r.title === 'New thread') return first ? first.split('\n')[0] : 'Untitled run';
-  return first.startsWith(r.title) ? first.split('\n')[0] : r.title;
+  const t = cleanTitle(r.title);
+  return first.startsWith(t) ? first.split('\n')[0] : t;
 }
 // End-of-run summary, derived from the steps (RunModel). Counts are real; nothing is estimated.
 function summaryHTML(M, state, started, ended) {
@@ -219,7 +267,7 @@ function startState() {
   return `<div class="start" data-job="J4">
     <div><h2>Start a run</h2><p>Pick a bot, then tell it what to do below. It works in the repo shown with its name.</p></div>
     <div><p class="section-t">Bot</p><div class="grid2" role="radiogroup" aria-label="Bot">${S.bots.map((x) => `<button class="card" role="radio" aria-checked="${S.bot && S.bot.id === x.id}" data-pick="${esc(x.id)}" style="${S.bot && S.bot.id === x.id ? 'border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)' : ''}">${av(x)}<span><span class="t">${esc(x.name)}</span><span class="s">${esc(base(rootOf(x)) || 'workspace')} · ${esc(x.engine || S.settings.engine || 'direct')} · ${(x.tools || []).length} tools</span></span></button>`).join('')}</div></div>
-    ${recent.length ? `<div><p class="section-t">Resume a recent run</p><div class="grid2">${recent.map((t) => `<button class="card" data-resume="${esc(t.id)}">${av(botOf(t.bot), 'sm')}<span><span class="t">${esc(t.title === 'New thread' ? 'Untitled run' : t.title)}</span><span class="s">${esc(botOf(t.bot).name)} · ${ago(t.updated)}</span></span></button>`).join('')}</div></div>` : ''}
+    ${recent.length ? `<div><p class="section-t">Resume a recent run</p><div class="grid2">${recent.map((t) => `<button class="card" data-resume="${esc(t.id)}">${av(botOf(t.bot), 'sm')}<span><span class="t">${esc(cleanTitle(t.title))}</span><span class="s">${esc(botOf(t.bot).name)} · ${ago(t.updated)}</span></span></button>`).join('')}</div></div>` : ''}
   </div>`;
 }
 function wireStart() {
@@ -274,19 +322,27 @@ function renderInsp(M) {
       <div class="ihead">COMMANDS AND TESTS</div>
       ${M.commands.map((c) => `<div class="irow">${ic('cmd')}<span class="n">${esc(c.cmd)}<small class="${c.bad ? 'del' : ''}">${esc(c.out || '')}</small></span></div>`).join('') || '<p class="note">No commands ran.</p>'}
       <div class="ihead">REPO</div><div class="irow">${ic('folder')}<span class="n">${esc(base(rootOf(b)))}<small>${esc(rootOf(b))}</small></span><a class="btn sm" href="${esc(ideLink(rootOf(b), 0, ide()))}">${ic('ext')}Open</a></div>
+      ${r ? `<div class="ihead" data-job="J7">RUN FACTS</div><dl class="kv">
+        <dt>Engine</dt><dd>${esc(b && b.engine || S.settings.engine || 'direct')}</dd>
+        <dt>Model</dt><dd>${esc(r.model || (b && b.model) || S.settings.model)}</dd>
+        <dt>Instructions sent</dt><dd>${r.runs || M.turns.filter((t) => t.who === 'you').length}</dd>
+        <dt>Model calls</dt><dd>${r.usageSum ? r.usageSum.calls : '—'}</dd>
+        <dt>Tokens in / out</dt><dd>${r.usageSum && r.usageSum.calls ? `${fmtK(r.usageSum.prompt)} / ${fmtK(r.usageSum.output)}` : 'none recorded'}</dd>
+        <dt>Model time</dt><dd>${r.usageSum && r.usageSum.ms ? dur(r.usageSum.ms) : '—'}</dd>
+        <dt>Memory used</dt><dd>${(r.recalled || []).length} facts</dd></dl>` : ''}
       <p class="note">Undo for a whole run: ${NA}</p>`;
   } else if (S.tab === 'approvals') {
-    B.innerHTML = `<div class="ihead">WAITING NOW · THIS TAB</div>
-      ${S.approvals.map((a) => `<div class="approval">${apprBody(botOf(a.bot), a)}${apprButtons(a.id)}</div>`).join('') || '<p class="note">Nothing is waiting for you.</p>'}
-      <p class="note">Approvals from runs in other tabs or started by Schedule: ${NA}</p>`;
-    wireAppr(B);
+    const runName = (id) => { const t = S.threads.find((x) => x.id === id); return t ? (cleanTitle(t.title)) : 'a run'; };
+    B.innerHTML = `<div class="ihead" data-job="J2">WAITING FOR YOU · ALL RUNS · ${S.approvals.length}</div>
+      ${S.approvals.map((a) => `<div class="approval">${apprBody(botOf(a.bot), a)}<p class="note" style="margin:0 0 8px">In <button class="btn ghost sm" data-goto="${esc(a.run)}">${esc(runName(a.run))}</button>${a.created ? ' · ' + ago(a.created) : ''}</p>${apprButtons(a.id)}</div>`).join('') || '<p class="note">Nothing is waiting for you in any run.</p>'}`;
+    wireAppr(B); $$('[data-goto]', B).forEach((e) => e.onclick = () => openRun(e.dataset.goto));
   } else if (S.tab === 'memory') {
     if (!b) { B.innerHTML = '<p class="note">Pick a bot to see what it remembers.</p>'; return; }
     B.innerHTML = `<div class="ihead">${esc(b.name.toUpperCase())} REMEMBERS</div><div class="note">Loading…</div>`;
     api('/api/memory/' + b.id).then((m) => {
       B.innerHTML = `<div class="ihead">${esc(b.name.toUpperCase())} REMEMBERS · ${m.length}</div>
-        <div class="facts">${m.map((x) => `<div>${ic('mem')}<span>${esc(x.fact)}</span><button class="btn ghost sm" data-forget="${esc(x.id)}" aria-label="Forget: ${esc(x.fact)}">Forget</button></div>`).join('') || '<p class="note">Nothing yet. A bot with the <code>remember</code> tool saves facts here.</p>'}</div>
-        <p class="note">What was recalled for this run: ${NA}</p>`;
+        <div class="facts">${m.map((x) => { const used = r && (r.recalled || []).includes(x.id); return `<div>${ic('mem')}<span>${esc(x.fact)}${used ? ' <span class="pill run" title="Injected into this run\'s latest prompt (thread.recalled)">used here</span>' : ''}</span><button class="btn ghost sm" data-forget="${esc(x.id)}" aria-label="Forget: ${esc(x.fact)}">Forget</button></div>`; }).join('') || '<p class="note">Nothing yet. A bot with the <code>remember</code> tool saves facts here.</p>'}</div>
+        <p class="note">${r ? `${(r.recalled || []).length} of these went into this run's latest prompt.` : ''}</p>`;
       $$('[data-forget]', B).forEach((e) => e.onclick = async () => { await api(`/api/memory/${b.id}?id=${e.dataset.forget}`, 'DELETE'); renderInsp(M); });
     }).catch((e) => { B.innerHTML = `<p class="note">Could not read memory: ${esc(e.message)}</p>`; });
   } else if (S.tab === 'artifacts') {
@@ -307,7 +363,8 @@ function apprButtons(id) { return `<div class="acts" data-appr="${esc(id)}"><but
 function wireAppr(root) {
   $$('[data-appr]', root).forEach((g) => $$('button', g).forEach((btn) => btn.onclick = async () => {
     const id = g.dataset.appr; $$('button', g).forEach((x) => x.disabled = true);
-    try { await api('/api/approvals/' + id, 'POST', { decision: btn.dataset.d }); } catch (e) { toast('Approval failed: ' + e.message); $$('button', g).forEach((x) => x.disabled = false); return; }
+    try { await api('/api/approvals/' + id, 'POST', { decision: btn.dataset.d }); }
+    catch (e) { if (/not open|404/i.test(e.message)) { toast('Already answered'); } else { toast('Approval failed: ' + e.message); $$('button', g).forEach((x) => x.disabled = false); return; } }
     S.approvals = S.approvals.filter((a) => a.id !== id); badgeInbox();
     $$(`[data-appr="${id}"]`).forEach((x) => { x.outerHTML = `<div class="dim">${btn.dataset.d === 'reject' ? 'Rejected' : btn.dataset.d === 'always' ? 'Approved, and always allowed for this bot' : 'Approved once'}</div>`; });
     if (S.tab === 'approvals') renderInsp(S.run ? RunModel.deriveRun(S.run.messages) : null);
@@ -351,8 +408,8 @@ async function send(text) {
   if (S.run.title === 'New thread') S.run.title = text.slice(0, 48); // the server names it the same way
   const el = document.createElement('div'); el.className = 'livebox';
   const ac = new AbortController(); S.live = { id, el, ac, t0: Date.now() };
-  renderRun(); drawRuns();
-  const st = $('#stream'); $('#stream').setAttribute('aria-busy', 'true');
+  renderRun(); drawRuns(); $('#around').innerHTML = ''; // the live run owns the space
+  const st = $('#stream'); $('#flow').setAttribute('aria-busy', 'true');
   const tick = setInterval(() => { const e = $('#elapsed'); if (e && S.live) e.textContent = dur(Date.now() - S.live.t0); }, 1000);
   // live turn: steps and text arrive as events
   const turn = document.createElement('article'); turn.className = 'turn bot';
@@ -386,11 +443,16 @@ async function send(text) {
             S.run.messages.push({ role: 'tool', tool_name: o.s.name, content: JSON.stringify(o.s.res), ts: new Date().toISOString() }); renderInsp(RunModel.deriveRun(S.run.messages)); }
         }
         else if (ev === 'approval_request') {
-          clearThinking(); const a = { id: d.id, name: d.name, arguments: d.arguments, run: id, bot: b.id }; S.approvals.push(a); badgeInbox(); drawRuns();
+          clearThinking(); const a = { id: d.id, name: d.name, arguments: d.arguments, run: id, bot: b.id }; if (!S.approvals.some((x) => x.id === d.id)) S.approvals.push(a); badgeInbox(); drawRuns();
           const box = document.createElement('div'); box.className = 'approval'; box.setAttribute('role', 'alert');
           box.innerHTML = apprBody(b, d) + apprButtons(d.id);
           flow.append(box); wireAppr(box); $('.btn.warn', box).focus({ preventScroll: true });
           if (document.hidden && S.settings.desktopNotify && 'Notification' in window && Notification.permission === 'granted') new Notification('Studio: approval needed', { body: `${b.name} wants to run ${d.name}` });
+        }
+        else if (ev === 'run.state') { S.live.state = d.state; const pl = $('#runhead .pill'); if (pl) { pl.className = 'pill ' + (STATE_PILL[d.state] || ''); pl.textContent = STATE_WORD[d.state] || d.state; } drawRuns(); }
+        else if (ev === 'approval.resolved') { // answered here, from the queue, another tab, or timed out
+          S.approvals = S.approvals.filter((x) => x.id !== d.id); badgeInbox();
+          $$(`[data-appr="${d.id}"]`).forEach((x) => { x.outerHTML = `<div class="dim">${d.decision === 'reject' ? 'Rejected' : 'Approved'}${d.by && d.by !== 'user' ? ' (' + esc(d.by) + ')' : ''}</div>`; });
         }
         else if (ev === 'suggestions') {
           const s = document.createElement('div'); s.className = 'sugg';
@@ -413,8 +475,8 @@ async function send(text) {
   clearThinking(); if (prose) prose.classList.remove('caret');
   const sugg = $('.sugg', el);
   S.approvals = S.approvals.filter((a) => a.run !== id); badgeInbox();
-  S.live = null; clearInterval(tick); $('#stream').setAttribute('aria-busy', 'false');
-  try { const fresh = await api('/api/threads/' + id); if (S.run && S.run.id === id) S.run = fresh; await refresh(); } catch {}
+  S.live = null; clearInterval(tick); $('#flow').setAttribute('aria-busy', 'false');
+  try { const fresh = await loadRun(id); if (S.run && S.run.id === id) S.run = fresh; await refresh(); } catch {}
   if (S.run && S.run.id === id && S.view === 'runs') { renderRun(); if (sugg) $('#stream .col').append(sugg); } else setComposer();
   drawRuns(); document.title = 'Studio';
   if (document.hidden && S.settings.desktopNotify && 'Notification' in window && Notification.permission === 'granted') new Notification('Studio: run finished', { body: b.name + ': ' + text.slice(0, 60) });
@@ -438,15 +500,24 @@ async function checkHealth() { try { S.health = await api('/api/health'); } catc
 function badgeInbox(unread) {
   if (unread != null) S.unread = unread;
   // an approval waiting in this tab is also an unread server notification: count it once
-  // Approval notifications are not counted: the server cannot say whether they were answered (UI-NEEDS #2),
-  // and the ones waiting in this tab are already in S.approvals.
+  // Approval notifications are not counted: open ones are already in S.approvals (GET /api/approvals),
+  // and answered ones need no action.
   const dup = (S.notes || []).filter((n) => !n.read && n.kind === 'approval').length;
   $('#n-inbox').textContent = (S.approvals.length + Math.max(0, (S.unread || 0) - dup)) || ''; document.title = S.approvals.length ? `(${S.approvals.length}) Studio` : 'Studio'; }
+// Cross-run approvals (GET /api/approvals): every open ask from any run, tab or engine.
+async function loadApprovals() {
+  let list; try { list = await api('/api/approvals'); } catch { return; }
+  const next = list.map((a) => ({ id: a.id, name: a.tool, arguments: a.args, run: a.run, bot: a.bot, created: a.created }));
+  const sig = (x) => x.map((a) => a.id).sort().join();
+  const changed = sig(next) !== sig(S.approvals); S.approvals = next;
+  if (!changed) return;
+  badgeInbox(); if (S.view === 'runs') { drawRuns(); if (!S.live) renderRun(); else renderInsp(RunModel.deriveRun(S.run.messages)); }
+}
 async function loadInbox() { try { S.notes = await api('/api/notifications'); badgeInbox(S.notes.filter((x) => !x.read).length); } catch {} }
 function openInbox() {
   const box = $('#inbox');
   box.innerHTML = `<div class="ihead" style="padding:6px 10px">INBOX<span class="grow"></span><button class="btn ghost sm" id="inbox-x" aria-label="Close inbox">${ic('x')}</button></div>
-    ${S.approvals.map((a) => `<button class="n unread" data-t="${esc(a.run)}">${ic('shield')} <b>Waiting:</b> ${esc(botOf(a.bot).name)} wants to run <code>${esc(a.name)}</code></button>`).join('')}
+    ${S.approvals.map((a) => `<button class="n unread" data-t="${esc(a.run)}">${ic('shield')} <b>Waiting:</b> ${esc(botOf(a.bot).name)} wants to run <code>${esc(a.name)}</code><div class="dim">${esc((S.threads.find((t) => t.id === a.run) || {}).title || '')}</div></button>`).join('')}
     ${S.notes.slice().reverse().map((x) => `<button class="n ${x.read ? '' : 'unread'}" data-t="${esc(x.thread || '')}"><b>${esc(x.kind)}</b> ${esc(x.text)}<div class="dim">${ago(x.ts)}</div></button>`).join('') || (S.approvals.length ? '' : '<p class="note" style="padding:8px 10px">Nothing new.</p>')}`;
   box.hidden = false; $('#scrim').hidden = false;
   $('#inbox-x').onclick = closeInbox; $('#inbox-x').focus();
@@ -475,7 +546,7 @@ const PAGES = {
       </form>
       <div class="card"><p class="section-t">Memory</p><div class="facts" id="b-mem">${id ? 'Loading…' : '<p class="note">Saved after the bot is created.</p>'}</div>
         <p class="section-t" style="margin-top:16px">Works in</p><div class="irow">${ic('folder')}<span class="n">${esc(base(rootOf(b)) || 'workspace')}<small>${esc(rootOf(b))}</small></span><button class="btn sm" type="button" id="b-repo">Change</button></div>
-        ${id ? `<p class="section-t" style="margin-top:16px">Recent runs · ${S.threads.filter((t) => t.bot === id).length}</p><div class="facts">${S.threads.filter((t) => t.bot === id).slice(0, 8).map((t) => `<button class="irow" style="width:100%;text-align:left;color:inherit" data-orun="${esc(t.id)}">${ic('runs')}<span class="n" style="font-family:var(--sans)">${esc(t.title === 'New thread' ? 'Untitled run' : t.title)}<small>${ago(t.updated)} · ${t.n} messages</small></span></button>`).join('') || '<p class="note">No runs yet.</p>'}</div>` : ''}</div></div>`);
+        ${id ? `<p class="section-t" style="margin-top:16px">Recent runs · ${S.threads.filter((t) => t.bot === id).length}</p><div class="facts">${S.threads.filter((t) => t.bot === id).slice(0, 8).map((t) => `<button class="irow" style="width:100%;text-align:left;color:inherit" data-orun="${esc(t.id)}">${ic('runs')}<span class="n" style="font-family:var(--sans)">${esc(cleanTitle(t.title))}<small>${ago(t.updated)} · ${t.n} messages</small></span></button>`).join('') || '<p class="note">No runs yet.</p>'}</div>` : ''}</div></div>`);
     $$('[data-orun]', p).forEach((e) => e.onclick = () => openRun(e.dataset.orun));
     const mem = async () => { if (!id) return; const m = await api('/api/memory/' + id); $('#b-mem').innerHTML = m.map((x) => `<div>${ic('mem')}<span>${esc(x.fact)}</span><button class="btn ghost sm" data-f="${esc(x.id)}" aria-label="Forget: ${esc(x.fact)}">Forget</button></div>`).join('') || '<p class="note">Nothing remembered yet.</p>'; $$('[data-f]').forEach((k) => k.onclick = async () => { await api(`/api/memory/${id}?id=${k.dataset.f}`, 'DELETE'); mem(); }); };
     mem().catch(() => {});
@@ -577,11 +648,15 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
   try {
     [S.settings, S.tools, S.engines, S.bots] = await Promise.all([api('/api/settings'), api('/api/tools'), api('/api/engines'), api('/api/bots')]);
   } catch (e) { $('#runhead').innerHTML = `<div class="err">Studio server not reachable: ${esc(e.message)}</div>`; return; }
-  applyTheme(); await Promise.all([refresh(), checkHealth(), loadModels(), loadInbox()]);
+  applyTheme(); await Promise.all([refresh(), checkHealth(), loadModels(), loadInbox(), loadApprovals()]);
   const last = sessionStorage.getItem('studio.run');
   const t = S.threads.find((x) => x.id === last) || S.threads[0];
-  if (t) { S.run = await api('/api/threads/' + t.id); S.bot = botOf(t.bot); } else S.bot = S.bots[0] || null;
+  if (t) { S.run = await loadRun(t.id); S.bot = botOf(t.bot); } else S.bot = S.bots[0] || null;
   await setView(VIEWS.includes(BOOT_HASH) ? BOOT_HASH : 'runs');
   await loadModels();
   setInterval(() => { if (!S.live) { loadInbox(); checkHealth(); } }, 10000);
+  setInterval(loadApprovals, 3000);
+  // run states change in other tabs and in Schedule: refresh the list every 5 s, redraw only on change
+  setInterval(async () => { if (document.hidden) return; const before = S.threads.map((t) => t.id + t.state + t.updated).join(); await refresh().catch(() => {}); if (S.view === 'runs' && S.threads.map((t) => t.id + t.state + t.updated).join() !== before) { drawRuns(); if (!S.live) renderAround(); } }, 5000);
+  window.addEventListener('resize', () => { if (!S.live) renderAround(); });
 })();

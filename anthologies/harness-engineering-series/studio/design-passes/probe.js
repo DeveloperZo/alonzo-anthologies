@@ -35,6 +35,9 @@ const RUN = process.env.PROBE_RUN || 'c3dfc4c728'; // the baseline run: "Write a
           composerVisible: !!cmp && cmp.bottom <= innerHeight && cmp.top >= 0, composerTop: cmp && Math.round(cmp.top),
           sendVisible: vis(document.querySelector('#send')), stopHiddenIdle: !vis(document.querySelector('#stop')),
           composerShowsBot: (document.querySelector('#cbot') || {}).textContent || '', modelPick: vis(document.querySelector('#model-pick')),
+          // empty space at the bottom of the run column: stream bottom minus the lowest thing drawn in it
+          emptyBottom: st ? Math.round(st.bottom - Math.max(...['#dock', '#around'].map((s) => { const e = document.querySelector(s); return e && e.children.length && vis(e) ? e.getBoundingClientRect().bottom : 0; }))) : null,
+          aroundCards: document.querySelectorAll('#around [data-around]').length,
           gapAboveContent: col ? Math.round(colTop - st.top) : null, gapBelowContent: cmp && col ? Math.round(cmp.top - contentBottom) : null,
           runheadText: (document.querySelector('#runhead') || {}).innerText || '',
           speakers: [...document.querySelectorAll('#stream .turn')].map((t) => ({ av: !!t.querySelector('.av'), name: (t.querySelector('.who b') || {}).textContent, time: !!t.querySelector('.who time') })),

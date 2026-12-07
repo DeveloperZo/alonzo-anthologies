@@ -24,7 +24,11 @@
   <main id="center">
     <section id="run" aria-label="Run">
       <header id="runhead"></header>
-      <div id="stream" tabindex="-1" aria-live="polite" aria-busy="false"></div>
+      <!-- The composer lives inside the stream and is sticky: under a short run it sits right below the last item,
+           under a long run it pins to the bottom (DESIGN.md 6, Layout). -->
+      <div id="stream" tabindex="-1">
+      <div id="flow" aria-live="polite" aria-busy="false"></div>
+      <div id="dock">
       <form id="composer" aria-label="Instruct the bot">
         <label class="sr" for="input">Instruction</label>
         <textarea id="input" rows="1" placeholder="Tell the bot what to do…" autocomplete="off"></textarea>
@@ -37,6 +41,10 @@
           <button type="submit" id="send" class="btn primary"><i data-icon="send"></i><span>Send</span></button>
         </div>
       </form>
+      </div>
+      <!-- Below a short run: other runs that need you or are running (J2, J5), then this bot's recent runs (J4, J8). -->
+      <section id="around" aria-label="Other runs"></section>
+      </div>
     </section>
     <section id="page" hidden></section>
   </main>
