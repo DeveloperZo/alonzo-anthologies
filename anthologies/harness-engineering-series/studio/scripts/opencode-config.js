@@ -50,6 +50,7 @@ fs.mkdirSync(SECRETS, { recursive: true });
 const tokFile = path.join(SECRETS, 'studio-mcp-token');
 let mcpToken = ''; try { mcpToken = fs.readFileSync(tokFile, 'utf8').trim(); } catch {}
 if (!mcpToken) { mcpToken = require('crypto').randomBytes(32).toString('hex'); fs.writeFileSync(tokFile, mcpToken); }
+const secretVal = (name) => { try { return fs.readFileSync(path.join(SECRETS, name), 'utf8').trim(); } catch { return ''; } };
 const mcp = {};
 for (const b of bots) {
   mcp['studio_' + b] = { type: 'remote', url: `http://127.0.0.1:${port}/mcp/${b}`, headers: { Authorization: 'Bearer ' + mcpToken }, enabled: true };
@@ -57,9 +58,14 @@ for (const b of bots) {
     environment: { MEMORY_URL: memUrl, MEMORY_API_KEY: key, MEMORY_BOT: memBot(b) }, enabled: true };
 }
 const cfg = {
-  $schema: 'https://opencode.ai/config.json', model: 'ollama/' + model, autoupdate: false, share: 'disabled',
+  $schema: 'https://opencode.ai/config.json', model: (s.habaneroUrl && s.opencodeProvider === 'habanero') ? 'habanero/habaneropowder' : 'ollama/' + model, autoupdate: false, share: 'disabled',
   provider: { ollama: { npm: '@ai-sdk/openai-compatible', name: 'Ollama (Studio)', options: { baseURL: baseUrl + '/v1' },
-    models: { [model]: { name: model, tool_call: true, limit: { context: ctx, output: 4096 } }, habaneropowder: { name: 'habaneropowder', tool_call: true, limit: { context: 32768, output: 4096 } } } } },
+    models: { [model]: { name: model, tool_call: true, limit: { context: ctx, output: 4096 } }, habaneropowder: { name: 'habaneropowder', tool_call: true, limit: { context: 32768, output: 4096 } } } },
+    // habanero: llama-server on the Mac Studio over Tailscale (settings.habaneroUrl, ends in /v1). One model is loaded,
+    // so both names reach it; each of its 4 slots holds 65536 tokens. The key lives only in
+    // %USERPROFILE%\.studio\secrets\habanero-api-key (the security floor denies agents that folder).
+    ...(s.habaneroUrl ? { habanero: { npm: '@ai-sdk/openai-compatible', name: 'habanero (Mac Studio)', options: { baseURL: s.habaneroUrl.replace(/\/$/, ''), apiKey: secretVal('habanero-api-key') },
+      models: Object.fromEntries(['habaneropowder', 'habaneropowder-64k'].map(m => [m, { name: m, tool_call: true, limit: { context: 65536, output: 4096 } }])) } } : {}) },
   permission: floorPermission(),
   plugin: ['file:///' + path.join(STUDIO, 'scripts', 'opencode-scrub-plugin.mjs').replace(/\\/g, '/')],
   mcp,

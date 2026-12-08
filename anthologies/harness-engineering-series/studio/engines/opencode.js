@@ -11,7 +11,7 @@ exports.make = (host) => ({
     if (!thread.ocSession) throw new Error('OpenCode session not started yet');
     const q = '?directory=' + encodeURIComponent(thread.ocDir || host.botRoot(bot));
     const r = await fetch(`${B}/session/${thread.ocSession}/prompt_async${q}`, { method: 'POST', headers: host.ocHeaders({ 'content-type': 'application/json' }),
-      body: JSON.stringify({ model: { providerID: 'ollama', modelID: thread.model || bot.model || s.model }, parts: [{ type: 'text', text: message }] }) });
+      body: JSON.stringify({ model: { providerID: s.opencodeProvider || 'ollama', modelID: thread.model || bot.model || s.model }, parts: [{ type: 'text', text: message }] }) });
     if (!r.ok) throw new Error('opencode steer -> ' + r.status);
   },
   async turn({ thread, bot, send, signal, interactive }) {
@@ -30,8 +30,10 @@ exports.make = (host) => ({
       const sid = thread.ocSession;
       const ev = await fetch(B + '/event' + q, { headers: host.ocHeaders(), signal }); const rd = ev.body.getReader(); const dec = new TextDecoder();
       const model = thread.model || bot.model || s.model;
+      // settings.opencodeProvider: 'habanero' (llama-server on the Mac Studio) or 'ollama' (lemonpepper, the fallback)
+      const provider = s.opencodeProvider || 'ollama';
       // context window as OpenCode itself sees it (its provider config), not Ollama's
-      let ctx = 0; try { const pv = await jf('/config/providers'); const pr = (pv.providers || []).find(x => x.id === 'ollama'); ctx = pr && pr.models && pr.models[model] && pr.models[model].limit ? pr.models[model].limit.context : 0; } catch {}
+      let ctx = 0; try { const pv = await jf('/config/providers'); const pr = (pv.providers || []).find(x => x.id === provider); ctx = pr && pr.models && pr.models[model] && pr.models[model].limit ? pr.models[model].limit.context : 0; } catch {}
       const t0 = Date.now();
       // each bot reaches only its own Studio and Cognee MCP tools: turn the other bots' ones off for this prompt
       // OpenCode names MCP tools <server>_<tool> (scripts\opencode-config.js registers studio_<bot> and cognee_<bot>).
@@ -47,7 +49,7 @@ exports.make = (host) => ({
       const log = (o) => require('fs').appendFileSync(evlog, JSON.stringify({ ts: now(), thread: thread.id, session: sid, ...o }) + '\n');
       send('engine', { name: 'opencode', version: ocVersion, session: sid, url: B });
       log({ type: 'studio.prompt', model, system: host.systemPrompt(bot), tools_off: Object.keys(tools0) });
-      await jf(`/session/${sid}/prompt_async`, 'POST', { model: { providerID: 'ollama', modelID: model }, system: host.systemPrompt(bot), tools: tools0, parts: [{ type: 'text', text: user }] });
+      await jf(`/session/${sid}/prompt_async`, 'POST', { model: { providerID: provider, modelID: model }, system: host.systemPrompt(bot), tools: tools0, parts: [{ type: 'text', text: user }] });
       const roles = {}, ptype = {}, texts = {}, tools = {}, asked = new Set(); let buf = '', idle = false, round = 0, lastText = '';
       const flushText = () => { for (const [pid, t] of Object.entries(texts)) if (t.trim() && !t.done) { thread.messages.push({ role: 'assistant', content: t, ts: now(), model, engine: 'opencode' }); texts[pid] = ''; } };
       while (!idle) {
