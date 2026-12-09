@@ -13,7 +13,7 @@ All on live http://127.0.0.1:4321, proven with real prompts, screenshots in `evi
 
 Also done from the owner's steering note: the run summary box overflow is gone (the box was replaced by the status line), and failed or stopped threads have a marker inside Idle.
 
-Tests after the change: bots-server-test 60/0, bots-api-test 173/0, runmodel 11/0. Earlier scripts (reload, undo) were not re-run after the Main change; the reload one was run before it.
+Tests after the change: bots-server-test 60/0, bots-api-test 173/0, runmodel 11/0. The reload script (``qa/core-chat-reload.js``) was re-run after the Main change and passes; the Keep/Undo script was not re-run.
 
 ## Restart note
 Before this test, two Studio server stacks existed: an old `node --watch` started at 08:25 and the task's. A first "restart" through the task did not free the port, so it proved nothing and I discarded it. I stopped the stray processes, started StudioServer once through its task, and ran the real test above. `qa/studio-restart.ps1` restarts it: stop the task, end leftover `server.js` node processes (not KiroCrew's), start the task.
@@ -24,3 +24,4 @@ Before this test, two Studio server stacks existed: an old `node --watch` starte
 - Steps of a resumed run show as one folded row built from OpenCode's record. Text streamed while Studio was down is not replayed live; it appears when the run ends.
 - A routed run that ends with failed or stopped shows a status word in Main, not a marker in the thread list's Main row.
 - Earlier gaps stay: Scribe memory lookup often exceeds 8 s; word-overlap memory floor; Undo is text files up to 1 MB; the replay buffer is in memory.
+
