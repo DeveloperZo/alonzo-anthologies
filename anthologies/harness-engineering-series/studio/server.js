@@ -493,9 +493,12 @@ async function handler(req, res) {
   try { url = new URL(req.url, 'http://x'); p = decodeURIComponent(url.pathname); } // a malformed %-escape is a 400 before any route or auth logic, never a crash
   catch { return J(res, 400, { error: 'bad URL' }); }
   // DNS-rebinding and cross-site request guard: Host must be this server, and a browser Origin on a write must be this server too.
-  const hostOk = (h) => { const port = req.socket.localPort; const okHosts = [`127.0.0.1:${port}`, `localhost:${port}`]; if (s.host && !['127.0.0.1', 'localhost', '::1'].includes(s.host)) okHosts.push(`${s.host}:${port}`); return okHosts.includes(String(h || '').toLowerCase()); };
+  // Behind `tailscale serve` the Host is the tailnet name (STUDIO_TAILNET_HOST, set only then) and the browser Origin is https://<that name>.
+  const TAILNET = String(process.env.STUDIO_TAILNET_HOST || '').trim().toLowerCase();
+  const selfOrigin = (h) => (TAILNET && String(h || '').toLowerCase() === TAILNET ? 'https://' : 'http://') + h;
+  const hostOk = (h) => { const port = req.socket.localPort; const okHosts = [`127.0.0.1:${port}`, `localhost:${port}`]; if (TAILNET) okHosts.push(TAILNET); if (s.host && !['127.0.0.1', 'localhost', '::1'].includes(s.host)) okHosts.push(`${s.host}:${port}`); return okHosts.includes(String(h || '').toLowerCase()); };
   if (!hostOk(req.headers.host)) return J(res, 403, { error: 'bad Host header' });
-  if (req.method !== 'GET' && req.method !== 'HEAD' && req.headers.origin !== undefined && req.headers.origin !== 'http://' + req.headers.host) return J(res, 403, { error: 'cross-origin request refused' });
+  if (req.method !== 'GET' && req.method !== 'HEAD' && req.headers.origin !== undefined && req.headers.origin !== selfOrigin(req.headers.host)) return J(res, 403, { error: 'cross-origin request refused' });
   // Studio key (kept in secrets\studio-key-<port> so restarts do not log the user out): every write to /api/* needs it, as the HttpOnly cookie studio_k (set by
   // GET /login?k=<key>) or the header x-studio-key. It lives in this process and in the secrets folder outside
   // the repo, never in OpenCode's environment, so an agent's shell cannot approve its own requests.
@@ -504,7 +507,7 @@ async function handler(req, res) {
   const hasKey = safeEq(req.headers['x-studio-key'], STUDIO_KEY) || safeEq(cookieKey, STUDIO_KEY);
   if (p === '/login') {
     if (!safeEq(url.searchParams.get('k'), STUDIO_KEY)) return J(res, 403, { error: 'bad or missing key: use the login link start.ps1 printed' });
-    res.writeHead(302, { 'set-cookie': `studio_k=${STUDIO_KEY}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000`, location: '/' }); return res.end();
+    res.writeHead(302, { 'set-cookie': `studio_k=${STUDIO_KEY}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000${TAILNET && String(req.headers.host || '').toLowerCase() === TAILNET ? '; Secure' : ''}`, location: '/' }); return res.end();
   }
   if (p.startsWith('/mcp/')) { if (!safeEq((String(req.headers.authorization || '').match(/^Bearer (\S+)$/) || [])[1], MCP_TOKEN)) return J(res, 401, { error: 'MCP token required' }); }
   // every /api route needs the key (reads too: threads, approvals and settings are private); only /api/health is open
@@ -530,6 +533,7 @@ async function handler(req, res) {
       catch (e) { return J(res, 200, []); }
     }
     if (p === '/api/health') {
+      if (!hasKey) return J(res, 200, { status: 'ok' });   // public probe for monitors: no root path, model or service URLs
       // engine and memory status, so the UI can show what each run uses (and say clearly when a service is down)
       const ocUrl = (s.opencodeUrl || 'http://127.0.0.1:4400').replace(/\/$/, '');
       const [engine, mem] = await Promise.all([
@@ -701,7 +705,7 @@ async function handler(req, res) {
       const log = (o) => { try { fs.appendFileSync(path.join(DATA, 'factory-control.jsonl'), JSON.stringify({ at: new Date().toISOString(), which, ...o }) + '\n'); } catch {} };
       // A cross-site page can send a "simple" request (text/plain, chunked, no content type). So: same-origin only, and JSON only, whatever the length.
       const sfs = req.headers['sec-fetch-site']; const org = req.headers.origin;
-      if ((sfs !== undefined && sfs !== 'same-origin') || (org !== undefined && org !== 'http://' + req.headers.host)) { log({ result: 'refused', why: 'not same-origin' }); return J(res, 403, { error: 'Factory controls accept same-origin requests only' }); }
+      if ((sfs !== undefined && sfs !== 'same-origin') || (org !== undefined && org !== selfOrigin(req.headers.host))) { log({ result: 'refused', why: 'not same-origin' }); return J(res, 403, { error: 'Factory controls accept same-origin requests only' }); }
       if (String(req.headers['content-type'] || '').trim().toLowerCase() !== 'application/json') { log({ result: 'refused', why: 'content-type' }); return J(res, 415, { error: 'content-type must be application/json' }); }
       let b; try { b = await body(req); } catch (e) { log({ result: 'refused', why: 'body is not JSON' }); return J(res, 400, { error: `send {"confirm":"${which}"} as JSON to ${which} Factory` }); }
       if (!b || typeof b !== 'object' || b.confirm !== which) { log({ result: 'refused', why: 'no confirm' }); return J(res, 400, { error: `send {"confirm":"${which}"} to ${which} Factory` }); }

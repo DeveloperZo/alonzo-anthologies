@@ -104,6 +104,26 @@ let junctionOk = true;
       await t('GET /api/bots/' + id + ' is 400', async () => { const r = await call('GET', '/api/bots/' + id); assert.strictEqual(r.status, 400, 'status ' + r.status); });
     }
     await t('GET /api/bots/work-bot is 200', async () => { const r = await call('GET', '/api/bots/work-bot'); assert.strictEqual(r.status, 200); });
+    // /api/health without the key is a bare probe; behind `tailscale serve` the tailnet name is allowed only when STUDIO_TAILNET_HOST names it
+    await t('/api/health with no key answers only {"status":"ok"} (no root path)', async () => { const r = await raw('GET', '/api/health', {}); assert.strictEqual(r.status, 200); assert.deepStrictEqual(JSON.parse(r.text), { status: 'ok' }); });
+    await t('/api/health with the key still returns the full status', async () => { const r = await raw('GET', '/api/health', K); assert.strictEqual(r.status, 200); const j = JSON.parse(r.text); assert('root' in j || 'error' in j, 'no detail: ' + r.text.slice(0, 120)); assert(!('status' in j && Object.keys(j).length === 1)); });
+    const TN = 'lemonpepper.tailtest.ts.net';
+    await t('tailnet Host is refused while STUDIO_TAILNET_HOST is unset', async () => { delete process.env.STUDIO_TAILNET_HOST; const r = await raw('GET', '/api/health', { host: TN }); assert.strictEqual(r.status, 403); });
+    process.env.STUDIO_TAILNET_HOST = TN;
+    try {
+      await t('tailnet Host is accepted once STUDIO_TAILNET_HOST names it', async () => { const r = await raw('GET', '/api/health', { host: TN }); assert.strictEqual(r.status, 200); });
+      await t('another .ts.net Host is still refused', async () => { const r = await raw('GET', '/api/health', { host: 'evil.tailtest.ts.net' }); assert.strictEqual(r.status, 403); });
+      const post = (origin) => raw('POST', '/api/approvals/x', { ...K, host: TN, 'content-type': 'application/json', origin }, JSON.stringify({ decision: 'once' }));
+      await t('write from https://<tailnet> passes the origin guard (404 no such approval)', async () => { const r = await post('https://' + TN); assert.strictEqual(r.status, 404, 'status ' + r.status); });
+      await t('write from another origin through the tailnet name is 403', async () => { const r = await post('https://evil.example'); assert.strictEqual(r.status, 403); });
+      await t('write from http://<tailnet> (downgrade) is 403', async () => { const r = await post('http://' + TN); assert.strictEqual(r.status, 403); });
+      await t('the login cookie is Secure on the tailnet name and not on loopback', async () => {
+        const a = await fetch(base + '/login?k=' + KEY, { redirect: 'manual' }); assert(!/;\s*Secure/i.test(a.headers.get('set-cookie') || ''), 'loopback cookie is Secure');
+        const b = await new Promise((resolve, reject) => { const u = new URL(base); const rq = http.request({ host: u.hostname, port: u.port, path: '/login?k=' + KEY, headers: { host: TN } }, (r) => { r.resume(); resolve(r.headers['set-cookie'] || []); }); rq.on('error', reject); rq.end(); });
+        assert(/;\s*Secure/i.test(b.join(';')), 'tailnet cookie is not Secure: ' + b.join(';'));
+      });
+      await t('Factory stop from https://<tailnet> with Sec-Fetch-Site same-origin runs the LAB script', async () => { const r = await raw('POST', '/api/factory/stop', { ...K, host: TN, 'content-type': 'application/json', origin: 'https://' + TN, 'sec-fetch-site': 'same-origin' }, JSON.stringify({ confirm: 'stop' })); assert.strictEqual(r.status, 200, 'status ' + r.status + ' ' + r.text.slice(0, 100)); });
+    } finally { delete process.env.STUDIO_TAILNET_HOST; }
   } finally {
     srv.close();
     try { fs.rmdirSync(WORK); } catch {}
