@@ -1,0 +1,51 @@
+// Unit test for the Bots API's security checks, on a private copy (a temp folder; no live server, no live data).
+// Covers: tool allowlist refuses JS built-in names; work folder checked after following junctions and symlinks; scratch bots not reachable by id.
+// Usage: node qa/bots-api-test.js   (exit code 1 on any failure)
+const fs = require('fs'), os = require('os'), path = require('path'), assert = require('assert');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bots-api-test-'));
+const B = path.join(tmp, 'base'), F = path.join(tmp, 'floor-studio'), O = path.join(tmp, 'outside'), SEC = path.join(tmp, 'secrets');
+for (const d of [B, F, O, SEC, path.join(B, 'ok'), path.join(tmp, 'data'), path.join(tmp, 'bots')]) fs.mkdirSync(d, { recursive: true });
+fs.mkdirSync(path.join(F, 'inner'), { recursive: true });
+const TOOLS = { read_file: { name: 'read_file' }, list_dir: { name: 'list_dir' }, write_file: { name: 'write_file', approval: 'ask' }, run_command: { name: 'run_command', approval: 'ask' }, remember: { name: 'remember' }, save_artifact: { name: 'save_artifact' } };
+const slug = (x) => String(x).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'item';
+const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
+const writeJson = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(o)); };
+const api = require(process.env.BOTS_API_FILE || '../bots-api')({ DATA: path.join(tmp, 'data'), BOTS_DIR: path.join(tmp, 'bots'), HERE: tmp, SECRETS: SEC, FLOOR_DIRS: [F, SEC], TOOLS, loadTools: () => {}, loadSettings: () => ({ baseFolders: [B], model: 'habaneropowder', approvals: {} }), listBots: () => [], getBot: () => undefined, botFile: (id) => path.join(tmp, 'bots', slug(id) + '.json'), slug, readJson, writeJson, RUNS: new Map(), artifactApi: { list: () => [] } });
+let pass = 0, fail = 0;
+const t = (name, fn) => { try { fn(); pass++; console.log('ok   ', name); } catch (e) { fail++; console.log('FAIL ', name, '-', e.message); } };
+const mk = (o) => api.clean({ name: 'T', ...o }, null);
+
+// 1. tool allowlist
+for (const bad of ['__proto__', 'constructor', 'toString', 'hasOwnProperty', 'valueOf', 'isPrototypeOf', 'propertyIsEnumerable', 'toLocaleString', '__defineGetter__']) t('tool ' + bad + ' is refused', () => { const r = mk({ tools: [bad] }); assert(r.error && /unknown tool/.test(r.error), JSON.stringify(r)); });
+t('mixed list with one bad name is refused as a whole', () => assert(mk({ tools: ['read_file', '__proto__'] }).error));
+t('a non-string tool is refused', () => assert(mk({ tools: [{ toString: 1 }] }).error));
+t('known tools are accepted', () => { const r = mk({ tools: ['read_file', 'list_dir'] }); assert(!r.error && r.bot.tools.length === 2, JSON.stringify(r)); });
+t('unknown plain name is refused', () => assert(mk({ tools: ['bash'] }).error));
+
+// 2. work folder, after following links
+t('plain folder inside the base is accepted', () => { const r = mk({ root: path.join(B, 'ok') }); assert(!r.error, JSON.stringify(r)); });
+t('folder outside the base is refused', () => assert(mk({ root: O }).error));
+t('.. escape is refused', () => assert(mk({ root: path.join(B, 'ok', '..', '..', 'outside') }).error));
+t('a floor folder is refused', () => assert(mk({ root: F }).error));
+let junction = true;
+try { fs.symlinkSync(O, path.join(B, 'link-out'), 'junction'); fs.symlinkSync(F, path.join(B, 'link-floor'), 'junction'); fs.symlinkSync(path.join(F, 'inner'), path.join(B, 'link-floor-inner'), 'junction'); } catch (e) { junction = false; console.log('skip junction tests:', e.message); }
+if (junction) {
+  t('junction inside the base pointing outside it is refused', () => { const r = mk({ root: path.join(B, 'link-out') }); assert(r.error, 'accepted: ' + JSON.stringify(r)); });
+  t('junction pointing at a floor folder is refused', () => { const r = mk({ root: path.join(B, 'link-floor') }); assert(r.error, 'accepted: ' + JSON.stringify(r)); });
+  t('junction pointing inside a floor folder is refused', () => { const r = mk({ root: path.join(B, 'link-floor-inner') }); assert(r.error, 'accepted: ' + JSON.stringify(r)); });
+  t('a folder below a junction that points outside is refused', () => { fs.mkdirSync(path.join(O, 'deep'), { recursive: true }); const r = mk({ root: path.join(B, 'link-out', 'deep') }); assert(r.error, 'accepted: ' + JSON.stringify(r)); });
+  t('the saved root is the real path, not the link', () => { const r = mk({ root: path.join(B, 'ok') }); assert(r.bot && r.bot.root === fs.realpathSync.native(path.join(B, 'ok')), JSON.stringify(r)); });
+}
+t('fixture must be a boolean', () => assert(mk({ fixture: 'yes' }).error));
+t('fixture true is kept, false is dropped', () => { assert(mk({ fixture: true }).bot.fixture === true); assert(!('fixture' in mk({ fixture: false }).bot)); });
+
+// 3. scratch copies cannot be fetched by id
+const call = async (method, p) => { let out = null; const req = { method }; const J = (res, code, o) => { out = { code, o }; }; const handled = await api.handle(p, req, new URL('http://x' + p), {}, J, async () => ({})); return { handled, out }; };
+(async () => {
+  for (const [m, p] of [['GET', '/api/bots/zz-try-abc'], ['GET', '/api/bots/zz-try-abc/detail'], ['GET', '/api/bots/zz-try-abc/history'], ['PUT', '/api/bots/zz-try-abc'], ['DELETE', '/api/bots/zz-try-abc']]) {
+    try { const r = await call(m, p); assert(r.handled && r.out && r.out.code === 404, m + ' ' + p + ' -> ' + JSON.stringify(r.out)); pass++; console.log('ok   ', m, p, 'is 404'); } catch (e) { fail++; console.log('FAIL ', m, p, '-', e.message); }
+  }
+  try { const r = await call('DELETE', '/api/bots/zz-try-abc/try'); assert(r.handled && r.out && r.out.code === 200, JSON.stringify(r.out)); pass++; console.log('ok    its own /try route still works'); } catch (e) { fail++; console.log('FAIL its own /try route -', e.message); }
+  fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 3 });
+  console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
+})();

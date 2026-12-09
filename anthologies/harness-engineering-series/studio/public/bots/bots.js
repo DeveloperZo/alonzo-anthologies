@@ -49,7 +49,7 @@ const BotsView = (() => {
 
   // ---------- gallery ----------
   const sorters = { attention: (x, y) => { const s = (b) => (b.status !== 'idle' ? 3 : 0) + (b.last && b.last.state === 'failed' ? 2 : 0) + (((b.week7 || {}).failed || 0) ? 1 : 0); return s(y) - s(x) || String((y.last || {}).at || '').localeCompare(String((x.last || {}).at || '')); }, recent: (x, y) => String((y.last || {}).at || '').localeCompare(String((x.last || {}).at || '')), tokens: (x, y) => { const any = st.data.some((b) => b.today.tokens); const v = (b) => any ? b.today.tokens : b.week.reduce((s, w) => s + w.tokens, 0); return v(y) - v(x); }, week: (x, y) => y.week.reduce((s, w) => s + w.tokens, 0) - x.week.reduce((s, w) => s + w.tokens, 0), name: (x, y) => x.name.localeCompare(y.name) };
-  const isTest = (b) => /^(qa-|zz-|test)/i.test(b.id);
+  const isTest = (b) => !!b.fixture || /^(qa-|zz-|test)/i.test(b.id);
   const shown = () => st.data.slice().sort(sorters[st.sort] || sorters.recent).filter((b) => !isTest(b) || st.tests || st.q).filter((b) => (st.filter === 'all' || (st.filter === 'running' ? b.status !== 'idle' : st.filter === 'failed' ? (b.last && b.last.state === 'failed') : b.route === st.filter))
     && (!st.q || (b.name + ' ' + b.purpose + ' ' + b.model).toLowerCase().includes(st.q.toLowerCase())));
   // ---- visual parts: lamp, routing flow, capability glyphs, usage bar, run strip. Words go in tooltips. ----
@@ -234,6 +234,7 @@ const BotsView = (() => {
     const f = (S.health.engine || {}).floor;
     return f ? (f.ok ? '<b class="ok">Active right now.</b>' : `<b class="bad">Not active on the running OpenCode:</b> ${esc(f.missing.join('; '))}.`) : 'Checked each time a run starts.';
   }
+  addEventListener('pagehide', () => { const id = st.tryId; if (id) { try { fetch('/api/bots/' + encodeURIComponent(id) + '/try', { method: 'DELETE', keepalive: true }); } catch {} } });
   const cleanupTry = () => { const id = st.tryId; st.tryId = null; if (id) fetch('/api/bots/' + encodeURIComponent(id) + '/try', { method: 'DELETE' }).catch(() => {}); };
   const uniqueName = (n) => { const have = new Set(S.bots.map((x) => String(x.name).toLowerCase())); let k = n, i = 2; while (have.has(k.toLowerCase())) k = n + ' ' + i++; return k; };
   const tplCard = (t) => `<button class="bv-tpl" data-tpl="${esc(t.id)}"><span class="bv-tplh">${medal({ ...t, route: 'home' })}<span class="bv-nm"><b>${esc(t.name)}</b></span></span><span class="bv-tplp">${esc(t.purpose)}</span><span class="bv-abil">${abilChips(t.tools)}</span><span class="bv-tplgo">Use this ${ic('send')}</span></button>`;

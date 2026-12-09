@@ -10,12 +10,15 @@ const fs = require('fs'), path = require('path');
 module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, loadTools, loadSettings, listBots, getBot, botFile, slug, readJson, writeJson, RUNS, artifactApi }) {
   const HOME_MODEL = /^habaneropowder/i;
   const KINDS = { read_file: 'reads files', list_dir: 'reads folders', write_file: 'writes files', run_command: 'runs commands', remember: 'keeps memories', save_artifact: 'saves pages and docs' };
-  const FIELDS = ['name', 'emoji', 'purpose', 'model', 'engine', 'provider', 'tools', 'options', 'instructions', 'root', 'examples'];
+  const FIELDS = ['fixture', 'name', 'emoji', 'purpose', 'model', 'engine', 'provider', 'tools', 'options', 'instructions', 'root', 'examples'];
   const TRY = 'zz-try-'; // scratch copies the editor talks to so the preview can use unsaved edits; never listed, removed on close and at start
   const HIST = path.join(DATA, 'bot-history'), histFile = (id) => path.join(HIST, slug(id) + '.json');
   const snap = (b) => ({ name: b.name, purpose: b.purpose, instructions: b.instructions, tools: b.tools, model: b.model, options: b.options, examples: b.examples });
+  const TRY_IDLE_MS = 5 * 60 * 1000;
   const dropTryThreads = (only) => { const td = path.join(DATA, 'threads'); for (const x of fs.existsSync(td) ? fs.readdirSync(td) : []) { const t = readJson(path.join(td, x)); if (t && String(t.bot).startsWith(TRY) && (!only || t.bot === only)) try { fs.unlinkSync(path.join(td, x)); } catch {} } };
-  try { for (const x of fs.readdirSync(BOTS_DIR)) { const p = path.join(BOTS_DIR, x); if (x.startsWith(TRY) && Date.now() - fs.statSync(p).mtimeMs > 3600000) { fs.unlinkSync(p); dropTryThreads(x.slice(0, -5)); } } } catch {}
+  try { for (const x of fs.readdirSync(BOTS_DIR)) { const p = path.join(BOTS_DIR, x); if (x.startsWith(TRY) && Date.now() - fs.statSync(p).mtimeMs > TRY_IDLE_MS) { fs.unlinkSync(p); dropTryThreads(x.slice(0, -5)); } } } catch {}
+  const sweepTry = () => { try { for (const x of fs.readdirSync(BOTS_DIR)) { const p = path.join(BOTS_DIR, x); if (x.startsWith(TRY) && Date.now() - fs.statSync(p).mtimeMs > TRY_IDLE_MS) { fs.unlinkSync(p); dropTryThreads(x.slice(0, -5)); } } } catch {} };
+  const sweepTimer = setInterval(sweepTry, 60 * 1000); if (sweepTimer.unref) sweepTimer.unref();
   // starter bots: one click makes a working bot. Plain words only; tools are checked by clean() like any other save.
   const TEMPLATES = [
     { id: 'repo', name: 'Repo summariser', emoji: '\u{1F5C2}\uFE0F', purpose: 'Reads a code folder and tells you what it is, in plain words.', tools: ['read_file', 'list_dir', 'save_artifact'],
@@ -42,7 +45,7 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
     const txt = (((await r.json()).choices || [{}])[0].message || {}).content || '';
     const m = txt.replace(/<think>[\s\S]*?<\/think>/g, '').match(/\{[\s\S]*\}/); if (!m) throw new Error('the model did not return a draft');
     let j; try { j = JSON.parse(m[0]); } catch { throw new Error('the model returned a draft that could not be read'); }
-    const tools = (Array.isArray(j.tools) ? j.tools : []).filter((t) => typeof t === 'string' && TOOLS[t]);
+    const KN = new Set(Object.keys(TOOLS)); const tools = (Array.isArray(j.tools) ? j.tools : []).filter((t) => typeof t === 'string' && KN.has(t));
     return { name: String(j.name || '').slice(0, 40), emoji: String(j.emoji || '').slice(0, 4), purpose: String(j.purpose || '').slice(0, 160), instructions: String(j.instructions || '').slice(0, 8000), tools, examples: (Array.isArray(j.examples) ? j.examples : []).filter((x) => typeof x === 'string').map((x) => x.slice(0, 200)).slice(0, 6) };
   }
   const dayKey = (ts) => { const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -51,7 +54,8 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
   const purposeOf = (b) => b.purpose || String(b.instructions || '').replace(/^You are [^.]*?[,.]\s*(an? )?/i, '').split(/(?<=[.!?])\s/)[0].slice(0, 120) || 'No purpose written yet.';
 
   const TESTF = path.join(DATA, 'test-threads.json'), testIds = () => (readJson(TESTF, { ids: {} }).ids) || {};
-  const isTestThread = (t, ids) => !!ids[t.id] || /^(qa-|zz-|test-)/i.test(String(t.bot));
+  let FX = { t: 0, s: new Set() }; const fixtures = () => { if (Date.now() - FX.t > 2000) FX = { t: Date.now(), s: new Set(listBots().filter((b) => b.fixture).map((b) => b.id)) }; return FX.s; };
+  const isTestThread = (t, ids) => !!ids[t.id] || /^(qa-|zz-|test-)/i.test(String(t.bot)) || fixtures().has(t.bot);
   const threads = () => { const d = path.join(DATA, 'threads'); return fs.existsSync(d) ? fs.readdirSync(d).map((f) => readJson(path.join(d, f))).filter((t) => t && t.id && t.bot) : []; };
   const live = (t) => RUNS.get(t.id);
 
@@ -79,7 +83,7 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
       return { id: b.id, name: b.name, emoji: b.emoji, purpose: purposeOf(b), model: b.model || loadSettings().model, route, provider: b.provider || null, engine: b.engine || 'opencode',
         tools: b.tools || [], status: running ? live(running).state : 'idle', activeThread: running ? running.id : null,
         last: last ? { thread: last.id, title: last.title, at: last.updated, state: last.state || 'idle' } : null,
-        lastSaid: said, lastAsked: asked, testRuns7, lastGood: (() => { for (const t of mine) { if (t.state !== 'finished') continue; const m = [...(t.messages || [])].reverse().find((x) => x.role === 'assistant' && String(x.content || '').trim().length >= 12); if (m) return { thread: t.id, at: t.updated, said: tidy(m.content), asked: tidy(((t.messages || []).find((x) => x.role === 'user') || {}).content || '') }; } return null; })(), examples: (b.examples || []).slice(0, 3),
+        lastSaid: said, lastAsked: asked, testRuns7, fixture: !!b.fixture, lastGood: (() => { for (const t of mine) { if (t.state !== 'finished') continue; const m = [...(t.messages || [])].reverse().find((x) => x.role === 'assistant' && String(x.content || '').trim().length >= 12); if (m) return { thread: t.id, at: t.updated, said: tidy(m.content), asked: tidy(((t.messages || []).find((x) => x.role === 'user') || {}).content || '') }; } return null; })(), examples: (b.examples || []).slice(0, 3),
         recent: mine.filter((t) => ['finished', 'failed', 'stopped', 'interrupted'].includes(t.state)).slice(0, 12).reverse().map((t) => t.state === 'interrupted' ? 'stopped' : t.state),
         lastFailure: (() => { const t = mine.find((x) => x.state === 'failed'); if (!t) return null; const e = (t.errors || [])[(t.errors || []).length - 1]; let why = e ? String(e.message || '') : ''; try { const j = JSON.parse(why.replace(/^OpenCode:\s*/, '')); why = (j.data && j.data.message) || j.message || why; } catch { const m = why.match(/"message"\s*:\s*"([^"]+)"/); if (m) why = m[1]; } why = why.replace(/^OpenCode:\s*/, '').replace(/\s+/g, ' ').trim().slice(0, 160); return { thread: t.id, title: t.title, at: t.updated, reason: why || 'No error was recorded; the run ended without an answer.' }; })(), week7: (() => { const since = Date.now() - 7 * 86400000, w = mine.filter((t) => Date.parse(t.updated) >= since); return { finished: w.filter((t) => t.state === 'finished').length, failed: w.filter((t) => t.state === 'failed').length, stopped: w.filter((t) => ['stopped', 'interrupted'].includes(t.state)).length }; })(), root: b.root || null, threads: mine.length, runs: mine.reduce((s, t) => s + (t.runs || 0), 0),
         today: { calls: u[6].calls, prompt: u[6].prompt, output: u[6].output, tokens: tk, cost: costOf(route, tk) },
@@ -113,6 +117,7 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
   function clean(input, prev) {
     const s = loadSettings(); const o = {};
     for (const k of FIELDS) if (input[k] !== undefined) o[k] = input[k];
+    if (o.fixture !== undefined && typeof o.fixture !== 'boolean') return { error: 'fixture must be true or false' }; if (!o.fixture) delete o.fixture;
     const name = String(o.name ?? (prev && prev.name) ?? '').trim();
     if (!name || name.length > 40) return { error: 'name is required (up to 40 characters)' };
     o.name = name;
@@ -126,19 +131,22 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
     if (!HOME_MODEL.test(o.model)) return { error: 'the home route runs habaneropowder; pick a habaneropowder model' };
     o.provider = prev ? prev.provider : 'habanero'; if (!o.provider) delete o.provider; // new bots are pinned to the home provider (no Ollama, no memory service); saved ones keep theirs
     o.engine = s.allowDirectEngine && o.engine === 'direct' ? 'direct' : 'opencode';
-    const known = Object.keys(TOOLS); loadTools();
+    loadTools(); const KNOWN = new Set(Object.keys(TOOLS));
     if (o.tools === undefined) o.tools = (prev && prev.tools) || ['read_file', 'list_dir'];
     if (!Array.isArray(o.tools) || o.tools.some((t) => typeof t !== 'string')) return { error: 'tools must be a list of tool names' };
-    const bad = o.tools.filter((t) => !TOOLS[t]); if (bad.length) return { error: 'unknown tool: ' + bad.join(', ') + ' (known: ' + Object.keys(TOOLS).join(', ') + ')' };
+    const bad = o.tools.filter((t) => !KNOWN.has(t)); if (bad.length) return { error: 'unknown tool: ' + bad.join(', ') + ' (known: ' + [...KNOWN].join(', ') + ')' };
     o.tools = [...new Set(o.tools)];
     if (o.examples !== undefined) { if (!Array.isArray(o.examples) || o.examples.length > 6 || o.examples.some((x) => typeof x !== 'string' || x.length > 200)) return { error: 'examples: up to 6 prompts, 200 characters each' }; o.examples = o.examples.map((x) => x.trim()).filter(Boolean); }
     if (o.options !== undefined) { const t = o.options && o.options.temperature; if (typeof o.options !== 'object' || (t !== undefined && !(typeof t === 'number' && t >= 0 && t <= 2))) return { error: 'temperature must be a number from 0 to 2' }; o.options = t === undefined ? {} : { temperature: t }; }
     if (o.root) {
       const r = path.resolve(o.root); const inside = (a, b) => { const x = path.relative(b, a); return x === '' || (!x.startsWith('..') && !path.isAbsolute(x)); };
+      const real = (x) => { try { return fs.realpathSync.native(x); } catch { return path.resolve(x); } }; // follows junctions and symlinks
       if (!fs.existsSync(r) || !fs.statSync(r).isDirectory()) return { error: 'work folder does not exist' };
-      if (!(s.baseFolders || []).some((f) => inside(r, path.resolve(f)))) return { error: 'work folder must be inside one of the base folders in Settings' };
-      if (FLOOR_DIRS.some((f) => inside(r, f) || inside(f, r))) return { error: 'work folder may not be, contain or sit inside Studio, the harness, memory or the secrets folder' };
-      o.root = r;
+      const R = real(r);
+      if (!(s.baseFolders || []).some((f) => inside(R, real(f)))) return { error: 'work folder must be inside one of the base folders in Settings (checked after following links)' };
+      const floors = FLOOR_DIRS.flatMap((f) => [path.resolve(f), real(f)]);
+      if (floors.some((f) => inside(R, f) || inside(f, R) || inside(r, f) || inside(f, r))) return { error: 'work folder may not be, contain or sit inside Studio, the harness, memory or the secrets folder (checked after following links)' };
+      o.root = R;
     } else delete o.root;
     return { bot: { emoji: '🤖', purpose: '', instructions: '', options: {}, examples: [], ...o } };
   }
@@ -147,6 +155,8 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
   const backup = (id, why) => { if (/^(test-|zz-)/.test(id)) return null; const src = botFile(id); if (!fs.existsSync(src)) return null; const dir = path.join(DATA, 'backup', new Date().toISOString().replace(/[:.]/g, '-')); fs.mkdirSync(dir, { recursive: true }); const to = path.join(dir, slug(id) + '.json'); fs.copyFileSync(src, to); fs.appendFileSync(path.join(DATA, 'backup', 'log.jsonl'), JSON.stringify({ ts: new Date().toISOString(), id, why, file: path.relative(DATA, to) }) + '\n'); return to; };
   async function handle(p, req, url, res, J, body) {
     let m;
+    // a scratch copy exists only for the preview: it cannot be read, listed, saved or deleted by id (only through its /try route)
+    if (/^\/api\/bots\/zz-try-[^/]+(\/(?!try$).*)?$/.test(p)) return J(res, 404, { error: 'no bot' }), true;
     if (p === '/api/bots/overview' && req.method === 'GET') return J(res, 200, overview(url.searchParams.get('tests') === '1')), true;
     if (p === '/api/bots/test-threads' && req.method === 'POST') { // test scripts tag the threads they made; this only adds tags, it never deletes a thread
       const b = await body(req); const list = Array.isArray(b.threads) ? b.threads.filter((x) => typeof x === 'string' && /^[a-z0-9]{4,32}$/i.test(x)).slice(0, 200) : []; if (!list.length) return J(res, 400, { error: 'threads: a list of thread ids' }), true;

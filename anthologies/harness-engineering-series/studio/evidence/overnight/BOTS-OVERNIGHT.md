@@ -12,7 +12,7 @@ Status: built, used on the live server, checked by my own scripts and by indepen
 | Checks | `qa/bots-check.js --talk`, `qa/bots-tasks.js` (3 timed tasks), `qa/bots-mobile-keys.js`, `qa/tag-test-threads.js`, `qa/bots-clean.js` |
 | Evidence | `evidence/overnight/bots/` (screenshots per round, `*-result.json`), `RESEARCH.md` |
 
-Security floor: not widened. The server accepts only known tools, a work folder inside the Settings base folders and outside Studio, harness, memory and the secrets folder, and the home route only. The rules block says so on every card, the bot page and the Rules tab.
+Security floor: not widened. The server accepts only tool ids in an explicit set of the known tools (the names `__proto__`, `constructor`, `toString`, `hasOwnProperty` and the other Object.prototype names are refused), a work folder whose real path (after following junctions and symlinks) is inside the Settings base folders and outside Studio, harness, memory and the secrets folder, and the home route only. The rules block says so on every card, the bot page and the Rules tab. Limit: the check runs when a bot is saved; a link created inside a work folder afterwards is not re-checked at run time (OpenCode's own permission rules still apply there).
 
 ## Scores
 Method 1 (free-form blind critics, 0 to 10 overall, round 1 to 3): 5, 7.5 (7.0 to 8.1 across critics who had or had not seen earlier scores). That method plateaued at 7 to 7.5, because every critic found new small nits.
@@ -38,21 +38,33 @@ Honest read: 8 on every axis, held across about ten critics. Single critics gave
 ## Timed tasks (script on live 4321, last runs)
 | Task | Result |
 |---|---|
-| Create a repo-summariser bot from a template and talk to it | 3 clicks, 30 to 40 s including a real answer on habaneropowder |
-| Find which bot used the most tokens | 0 clicks (the status band shows it on arrival; falls back to 7 days when today is empty, and says so) |
-| Change what a bot may do | 1 click on its ability button, saved |
+| Create a repo-summariser bot from a template and talk to it | 3 clicks, about 26 to 44 s (most runs 29 to 38 s) including a real answer on habaneropowder |
+| Find which bot used the most tokens | 0 clicks: the status band shows the top bot on arrival. It shows the 7-day figure when nobody ran today, and says so on screen |
+| Change what a bot may do | 1 click on its ability button, saved. The committee saw "remember" off for the home-pinned bot (habanero), which uses no memory service. I did not test what happens if it is turned on there, and the timed task changes a throw-away bot's ability, not habanero's |
 
 ## Claims and evidence
 | Claim | Evidence |
 |---|---|
 | Creating a bot makes one that answers | `qa/bots-check.js --talk` (last green: `m2-result.json`): describe a bot, the home model drafts it (about 2 s), refine it ("make it half as long": 302 to ~190 characters), test in the preview on the unsaved draft, create, ability change from the header (write_file false to true), edit history kept, delete. 0 console errors, 0 failed requests, no test bot or scratch copy left |
 | Preview talks to unsaved edits | the draft reply in `*-7-draft-preview-reply.png` was made before the bot was saved; scratch copies never appear in `/api/bots` (checked every run) |
-| Real runs counted separately from test runs | `qa/tag-test-threads.js`: 101 of 111 threads tagged as test (bot is a test bot, or the first message is a prompt written in a test script); nothing deleted; the status band shows "N test runs hidden · show" |
-| Phone width and keyboard | `qa/bots-mobile-keys.js` (last green: `m2m-result.json`): no sideways scroll at 390 px; `/` focuses search, `c` opens create, Enter opens a focused card, Escape closes the Talk drawer |
+| Real runs counted separately from test runs | `qa/tag-test-threads.js` tags a thread as test when its bot is a test bot (id starts `qa-`, `zz-`, `test-`, or the bot is flagged `fixture`) or its first message is a prompt written in a test script. At first tagging 101 of 111 threads were tagged; as of the last run 126 of 139 are tagged and 13 are not (Builder 8, Scribe 4, OC Builder 1: real use, plus Builder's three "// probe" runs). Nothing was deleted. The status band shows "N test runs hidden · show". The qa scripts tag their own threads before deleting their test bot |
+| Phone width and keyboard | `qa/bots-mobile-keys.js` (last green: `n4m-result.json`): at 390 px no sideways scroll and no element sticking out on the gallery, the bot page and each of its tabs (Usage, Threads, Runs, Outputs, Rules, Edit); at 320 px the gallery and the Talk drawer fit. Before the committee fix the Runs tab did scroll sideways at 390 px (a table); it is now stacked rows. `/` focuses search, `c` opens create, Enter opens a focused card, Escape closes the Talk drawer |
 | Numbers match the sources | token counts are sums of each thread's own `usage` rows; Builder's 8 threads, 3 failed in 7 days and 61k tokens match `data/threads` |
 
 ## Incident (01:57, fixed)
-A cleanup command of mine (PowerShell `Where-Object` over `Invoke-RestMethod` output) matched every bot and deleted all five bot files. I restored the four real ones from git, rewrote `qa-smoke-mlaa3` from its known content, and re-applied the purpose lines and example prompts through the API; the same command also wrongly tagged 14 threads as test, which I untagged by exact reason. No threads, memory or run history were lost (a bot delete removes only its file). Lost for good: the instruction-history snapshots made earlier tonight for those five bots. Guardrails since: `qa/bots-clean.js` is a dry run unless `--yes` and only matches `test-` / `zz-` ids plus ids I name (max 3); the Bots API copies a real bot's file to `data/backup/<time>/` and logs it before any save or delete; the five bot files are committed (`3a6a3b8`); a lesson was saved.
+A cleanup command of mine (PowerShell `Where-Object` over `Invoke-RestMethod` output) matched every bot and deleted all five bot files. I restored the four real ones from git, rewrote `qa-smoke-mlaa3` from its known content, and re-applied the purpose lines and example prompts through the API; the same command also wrongly tagged 14 threads as test, which I untagged by exact reason. No thread of a real bot is missing (a bot delete removes only its file); only the `zz-try` preview scratch threads were deleted by design. Lost for good: the instruction-history snapshots made earlier tonight for those five bots. Guardrails since: `qa/bots-clean.js` is a dry run unless `--yes`, matches only `test-` / `zz-` ids plus ids I name, and refuses when more than 3 ids match in total (test and named ids together); the Bots API copies a real bot's file to `data/backup/<time>/` and logs it before any save or delete; the five bot files are committed (`3a6a3b8`, later changes in their own commits); a lesson was saved.
+
+## The bot files (B8)
+`studio/bots` holds 5 files: 4 real bots (builder, habanero, opencode-builder, scribe) and 1 QA fixture (`qa-smoke-mlaa3`, flagged `"fixture": true`). The fixture is hidden in the Bots tab by default and shows with the test toggle ("N test runs hidden · show"). Purpose lines and example prompts were added tonight to the real bots through the Bots API; their files in git match the live ones.
+
+## Fixes after the committee's first round (this build)
+| Finding | Fix | Evidence |
+|---|---|---|
+| B6 tools allowlist accepted `__proto__` etc. | tools are checked against an explicit `Set` of known ids (also in the draft path) | `qa/bots-api-test.js`: 9 built-in names refused, mixed list refused, known tools accepted. Negative control: the same test fails 18 of 30 checks on the previous `bots-api.js` |
+| B6 work folder was text-only | `fs.realpathSync.native` on the folder, the base folders and the floor folders before every check; the saved root is the real path | same test, on a private temp copy with junctions: a junction to outside, to a floor folder, into a floor folder, and a folder below such a junction are all refused |
+| B2 scratch bots fetchable by id | any `/api/bots/zz-try-*` path other than its own `/try` route is 404 (GET, PUT, DELETE, detail, history); idle copies are swept after 5 minutes; the page deletes its copy on leaving (pagehide, keepalive) | `qa/bots-api-test.js` (5 routes are 404, `/try` works); live check: create, GET, detail and history are 404, not in `/api/bots` or overview; an aged copy was removed by the sweep within 16 s |
+| B4 Runs tab scrolled sideways at 390 px | the runs table becomes stacked rows under 760 px; cards use `minmax(min(310px,100%),1fr)` | `qa/bots-mobile-keys.js` now checks every tab and also 320 px (gallery, drawer): all false; screenshot `n4m-3b-runs.png` |
+| B3, B8, B9, B10 wording | corrected above in this file | |
 
 ## Known gaps
 1. No repeatable 9 on any axis (above). Open critic asks that I did not do: a tab content area above the fold on the bot page (the Usage tab opens below a tall header and summary), a trend chart with failure markers, and a more compact top of the gallery.

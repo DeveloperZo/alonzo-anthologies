@@ -622,3 +622,24 @@
 /* round M: story card uses the full width now that Rules has its own tab */
 .bv-story2 { grid-template-columns:minmax(0,1fr); }
 .bv-runson .bv-link { margin-left:6px; font-size:12.5px; }
+
+/* committee fix B4: no sideways scroll at phone width (Runs table becomes stacked rows; nothing may exceed the screen) */
+.bv, .bv-grid, .bv-story2, .bv-sum, .bv-ask { min-width:0; max-width:100%; }
+@media (max-width:760px) {
+  .bv-table:not(.bv-ltable) { display:block; border:0; background:none; }
+  .bv-table:not(.bv-ltable) thead { display:none; }
+  .bv-table:not(.bv-ltable) tbody { display:flex; flex-direction:column; gap:8px; }
+  .bv-table:not(.bv-ltable) tr { display:grid; grid-template-columns:1fr auto; gap:4px 10px; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .bv-table:not(.bv-ltable) td { display:block; border:0; padding:0; min-width:0; overflow-wrap:anywhere; }
+  .bv-table:not(.bv-ltable) td:nth-child(1) { grid-column:2; grid-row:1; color:var(--mut); font-size:12px; text-align:right; }
+  .bv-table:not(.bv-ltable) td:nth-child(2) { grid-column:1; grid-row:1; }
+  .bv-table:not(.bv-ltable) td:nth-child(3) { grid-column:1 / 3; font-size:12.5px; color:#cdbd9f; }
+  .bv-table:not(.bv-ltable) td:nth-child(4) { grid-column:1; font-size:12.5px; }
+  .bv-table:not(.bv-ltable) td:nth-child(5) { grid-column:2; justify-self:end; }
+  .bv-wrap2 { max-width:100%; }
+  .bv-ltable { display:block; overflow-x:auto; } 
+  .bv-strip { max-width:100%; }
+}
+@media (max-width:360px) { .bv { padding-left:10px; padding-right:10px; } .bv-drawer { width:100vw; } .bv-search input { width:100%; min-width:0; } .bv-filters { max-width:100%; } }
+.bv-grid { grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr)); }
+.bv-tpls { grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr)); }
