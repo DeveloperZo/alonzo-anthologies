@@ -38,12 +38,13 @@ const BotsView = (() => {
   // ---- visual parts: lamp, routing flow, capability glyphs, usage bar, run strip. Words go in tooltips. ----
   const GLYPH = { read_file: ['read', 'safe'], list_dir: ['list', 'safe'], write_file: ['write', 'asks'], run_command: ['cmd', 'asks'], remember: ['mem', 'safe'], save_artifact: ['art', 'safe'] };
   const lamp = (s) => `<span class="bv-lamp ${s}" role="img" aria-label="${WORD[s] || s}" title="${WORD[s] || s}"></span>`;
-  const glyphs = (tools) => tools.length ? `<span class="bv-glyphs">${tools.map((t) => { const g = GLYPH[t] || ['tool', 'safe']; return `<span class="bv-gl ${g[1]}" title="${esc(capW(t))}${g[1] === 'asks' ? ' (asks you first)' : ''}">${ic(g[0])}</span>`; }).join('')}</span>` : '<span class="bv-gl none" title="Talk only: no tools">' + ic('bot') + '</span>';
+  const SLOTS = ['read_file', 'list_dir', 'save_artifact', 'remember', 'write_file', 'run_command'];
+  const glyphs = (tools) => `<span class="bv-glyphs" role="img" aria-label="Capabilities: ${esc(tools.map(capW).join(', ') || 'talk only')}">${SLOTS.map((t) => { const on = tools.includes(t), g = GLYPH[t]; return `<span class="bv-gl ${on ? 'on' : 'off'} ${g[1]}" title="${esc(capW(t))}: ${on ? (g[1] === 'asks' ? 'on, asks you first' : 'on') : 'off'}">${ic(g[0])}</span>`; }).join('')}</span>`;
   // you -> bot -> model, one small picture; a dot travels while a run is live. Home = amber, frontier = jade.
-  const flow = (b, big) => `<svg class="bv-flow ${b.route} ${b.status} ${big ? 'big' : ''}" viewBox="0 ${big ? 0 : 3} 150 ${big ? 36 : 20}" role="img" aria-label="Route: you to ${esc(b.name)} to ${esc(b.model)} (${b.route})"><title>You to ${esc(b.name)} to ${esc(b.model)} on the ${b.route === 'home' ? 'home server (habanero)' : 'frontier'}</title>
+  const flow = (b, big) => `<svg class="bv-flow ${b.route} ${b.status} ${big ? 'big' : ''}" viewBox="0 0 150 36" role="img" aria-label="Route: you to ${esc(b.name)} to ${esc(b.model)} (${b.route})"><title>You to ${esc(b.name)} to ${esc(b.model)} on the ${b.route === 'home' ? 'home server (habanero)' : 'frontier'}</title>
     <path class="ln" d="M14 13H75M75 13H136"/><circle class="pk" r="2.2" cy="13"><animate attributeName="cx" values="14;75;136" dur="1.6s" repeatCount="indefinite"/></circle>
     <circle class="nd you" cx="12" cy="13" r="5"/><rect class="nd bot" x="64" y="6" width="22" height="14" rx="4"/><rect class="nd mdl" x="126" y="5" width="20" height="16" rx="3"/>
-    ${big ? `<text x="12" y="33" class="lb" text-anchor="middle">you</text><text x="75" y="33" class="lb" text-anchor="middle">bot</text><text x="136" y="33" class="lb" text-anchor="middle">${b.route === 'home' ? 'home' : 'cloud'}</text>` : ''}</svg>`;
+    <text x="12" y="33" class="lb" text-anchor="middle">you</text><text x="75" y="33" class="lb" text-anchor="middle">bot</text><text x="136" y="33" class="lb" text-anchor="middle">${b.route === 'home' ? 'home' : 'cloud'}</text></svg>`;
   const useBar = (b, fleetMax) => { const pct = fleetMax ? Math.round(100 * b.today.tokens / fleetMax) : 0; return `<span class="bv-use" title="${fmt(b.today.tokens)} tokens today (${b.today.calls} call${b.today.calls === 1 ? '' : 's'}). Bar is relative to the busiest bot today."><i style="width:${Math.max(b.today.tokens ? 4 : 0, pct)}%"></i></span>`; };
   function card(b, fleetMax) {
     const fm = fleetMax == null ? Math.max(1, ...st.data.map((x) => x.today.tokens)) : fleetMax;
@@ -54,7 +55,7 @@ const BotsView = (() => {
       <div class="bv-viz"><div class="bv-vl"><span class="bv-k">Today</span><b title="${esc(b.today.cost.note)}">${b.today.tokens ? fmt(b.today.tokens) : '0'}<small> tok</small></b>${useBar(b, fm)}</div>
         <div class="bv-vl"><span class="bv-k">7 days</span>${spark(b.week)}</div>
         <div class="bv-vl"><span class="bv-k">Cost</span><b class="bv-cost" title="${esc(b.today.cost.note)}">${costTxt(b.today.cost)}</b></div></div>
-      <footer><button class="bv-btn primary" data-talk="${esc(b.id)}">${ic('send')}Talk</button><button class="bv-btn" data-open="${esc(b.id)}">Open</button><span class="bv-tc" title="${esc(b.last ? 'Last run ' + new Date(b.last.at).toLocaleString() + ', ' + (RUNWORD[b.last.state] || b.last.state) : 'Never run')}"><i class="bv-ldot ${b.last ? b.last.state : ''}"></i>${esc(lastTxt(b.last))}</span></footer>
+      <footer><button class="bv-btn primary" data-talk="${esc(b.id)}">${ic('send')}Talk</button><span class="bv-tc" title="${esc(b.last ? 'Last run ' + new Date(b.last.at).toLocaleString() + ', ' + (RUNWORD[b.last.state] || b.last.state) : 'Never run')}"><i class="bv-ldot ${b.last ? b.last.state : ''}"></i>${esc(lastTxt(b.last))}</span></footer>
     </article>`;
   }
   function drawCards() {
@@ -98,9 +99,9 @@ const BotsView = (() => {
     await load(); drawDetail(); poll();
   }
   function bars(u) {
-    const mx = Math.max(1, ...u.map((d) => d.prompt + d.output)), W = 560, H = 140, bw = W / u.length;
-    return `<svg class="bv-chart" viewBox="0 0 ${W} ${H + 22}" role="img" aria-label="Tokens per day, last 14 days">${[0, .5, 1].map((f) => `<line x1="0" x2="${W}" y1="${H - f * (H - 6)}" y2="${H - f * (H - 6)}" class="gl"/>`).join('')}<text x="2" y="10" class="ax">${fmt(mx)}</text>
-      ${u.map((d, i) => { const hp = (H - 6) * d.prompt / mx, ho = (H - 6) * d.output / mx, x = i * bw + bw * .18, w = bw * .64;
+    const sq = Math.sqrt, mx = Math.max(1, ...u.map((d) => sq(d.prompt + d.output))), W = 560, H = 140, bw = W / u.length;
+    return `<svg class="bv-chart" viewBox="0 0 ${W} ${H + 22}" role="img" aria-label="Tokens per day, last 14 days">${[0, .5, 1].map((f) => `<line x1="0" x2="${W}" y1="${H - f * (H - 6)}" y2="${H - f * (H - 6)}" class="gl"/>`).join('')}<text x="2" y="10" class="ax">${fmt(Math.round(mx * mx))}</text>
+      ${u.map((d, i) => { const tot = d.prompt + d.output, hT = tot ? (H - 6) * sq(tot) / mx : 0, hp = tot ? hT * d.prompt / tot : 0, ho = hT - hp, x = i * bw + bw * .18, w = bw * .64;
         return `<g><title>${d.day}: ${fmt(d.prompt)} in, ${fmt(d.output)} out, ${d.calls} call${d.calls === 1 ? '' : 's'}</title><rect x="${x}" y="${H - hp}" width="${w}" height="${Math.max(hp, d.calls ? 1 : 0)}" class="in"/><rect x="${x}" y="${H - hp - ho}" width="${w}" height="${ho}" class="out"/>${d.calls ? '' : `<rect x="${x}" y="${H - 1}" width="${w}" height="1" class="none"/>`}<text x="${x + w / 2}" y="${H + 14}" class="ax" text-anchor="middle">${d.day.slice(8)}</text></g>`; }).join('')}</svg>`;
   }
   const row = (cells) => `<tr>${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`;
@@ -110,7 +111,7 @@ const BotsView = (() => {
       const tot = d.usage.reduce((a, x) => ({ p: a.p + x.prompt, o: a.o + x.output, c: a.c + x.calls, ms: a.ms + x.ms }), { p: 0, o: 0, c: 0, ms: 0 });
       const strip = d.runList.length ? `<div class="bv-strip" role="img" aria-label="Recent runs">${d.runList.slice(0, 40).reverse().map((r) => `<i class="${r.state}" title="${esc(cleanTitle(r.title))} - ${ago(r.at)} - ${fmt(r.tokens)} tokens - ${esc(RUNWORD[r.state] || r.state)}"></i>`).join('')}<span>last ${Math.min(40, d.runList.length)} runs, oldest left</span></div>` : '';
       return `${strip}<div class="bv-kpis"><div><dt>Tokens today</dt><dd>${fmt(d.today.tokens)}</dd></div><div><dt>Cost today</dt><dd title="${esc(d.today.cost.note)}">${costTxt(d.today.cost)}</dd><small>${esc(d.today.cost.note)}</small></div><div><dt>14 days</dt><dd>${fmt(tot.p + tot.o)}</dd><small>${fmt(tot.p)} in · ${fmt(tot.o)} out · ${tot.c} calls</small></div><div><dt>Avg answer time</dt><dd>${tot.c ? (tot.ms / tot.c / 1000).toFixed(1) + 's' : 'no data'}</dd></div></div>
-        ${tot.c ? bars(d.usage) : '<p class="bv-none">No data yet: this bot has made no model calls in the last 14 days.</p>'}<p class="bv-legend"><i class="in"></i>prompt tokens <i class="out"></i>output tokens · day of month along the bottom</p>`;
+        ${tot.c ? bars(d.usage) : '<p class="bv-none">No data yet: this bot has made no model calls in the last 14 days.</p>'}<p class="bv-legend"><i class="in"></i>prompt tokens <i class="out"></i>output tokens · day of month along the bottom · square-root scale so small days stay visible</p>`;
     }
     if (t === 'threads') return d.threadList.length ? `<ul class="bv-list">${d.threadList.map((x) => `<li><button data-thread="${esc(x.id)}"><span class="bv-dot ${x.state}"></span><span class="t">${esc(cleanTitle(x.title))}</span><span class="s">${esc(RUNWORD[x.state] || x.state)} · ${x.n} messages · ${ago(x.updated)}</span></button></li>`).join('')}</ul>` : '<p class="bv-none">No threads yet. Press Talk to start one.</p>';
     if (t === 'runs') return d.runList.length ? `<table class="bv-table"><thead><tr><th>When</th><th>Thread</th><th>Tokens</th><th>Time</th><th>State</th></tr></thead><tbody>${d.runList.map((r) => row([ago(r.at), `<button class="bv-link" data-thread="${esc(r.thread)}">${esc(cleanTitle(r.title))}</button>`, `${fmt(r.tokens)} <small>${fmt(r.prompt)} in · ${fmt(r.output)} out</small>`, (r.ms / 1000).toFixed(1) + 's', `<span class="bv-pill ${r.state}">${esc(RUNWORD[r.state] || r.state)}</span>`])).join('')}</tbody></table>` : '<p class="bv-none">No runs recorded yet.</p>';
@@ -122,7 +123,7 @@ const BotsView = (() => {
     const d = st.detail; if (!d) { root().innerHTML = `<div class="bv"><button class="bv-link" id="bv-back">All bots</button><div class="bv-empty" role="alert"><b>Could not load this bot.</b><p>${esc(st.err || 'It may have been deleted.')}</p></div></div>`; $('#bv-back').onclick = gallery; return; }
     if (soft && $('#bv-pane') && $('.bv-hstat') && st.tab !== 'edit') { $('#bv-pane').innerHTML = pane(d); $('.bv-hstat').innerHTML = status(d.status); wirePane(d); return; }
     root().innerHTML = `<div class="bv"><button class="bv-link" id="bv-back">${ic('back')} All bots</button>
-      <header class="bv-dhead">${medal(d, true)}<div class="bv-nm"><h1>${esc(d.name)}</h1><p class="bv-purpose">${esc(d.purpose)}</p>${flow(d, true)}<div class="bv-chips">${route(d.route)}<span class="bv-chip">${esc(d.model)}</span>${d.tools.map((t) => `<span class="bv-chip tool ${(CAP[t] || {}).risk || ''}">${esc(capW(t))}</span>`).join('') || '<span class="bv-chip tool">Talk only</span>'}</div></div>
+      <header class="bv-dhead">${medal(d, true)}<div class="bv-nm"><h1>${esc(d.name)}</h1><p class="bv-purpose">${esc(d.purpose)}</p>${flow(d, true)}<div class="bv-chips">${route(d.route)}<span class="bv-chip">${esc(d.model)}</span>${glyphs(d.tools)}</div></div>
       <div class="bv-hact"><span class="bv-hstat">${status(d.status)}</span><button class="bv-btn primary" id="bv-talk">${ic('send')}Talk</button></div></header>
       <div class="bv-tabs" role="tablist">${[['usage', 'Usage'], ['threads', 'Threads · ' + d.threads], ['runs', 'Runs · ' + d.runs], ['outputs', 'Outputs'], ['edit', 'Edit']].map(([k, w]) => `<button role="tab" data-t="${k}" aria-selected="${st.tab === k}">${w}</button>`).join('')}</div>
       <div id="bv-pane" role="tabpanel"></div></div>`;
