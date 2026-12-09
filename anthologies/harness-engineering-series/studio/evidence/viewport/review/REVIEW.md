@@ -65,3 +65,43 @@ simulateitnow other pages (paths, wave, cutin) were not opened. Rendering on a r
 
 VERDICT: BEATS OLD BOARD
 VERDICT: ACCEPT
+
+## Follow-up review (build 7cc3d41)
+
+Measured 2026-12-09 about 00:54Z (18:54 CST), fresh browser, 1440x900, GET only. Raw: `C:\Users\awill\.kiro\crew\scratch\16b27743\review\outF.json`. Script: `C:\Users\awill\.kiro\crew\scratch\16b27743\review\f.js`. Screenshots in `C:\Users\awill\.kiro\crew\scratch\16b27743\review\shots`: F-dark-top.png, F-dark-full.png, F-light-full.png (the shots are viewport-sized, the text dump is full page).
+
+| Item | Result | Evidence |
+|---|---|---|
+| 11a. Services up/down | PASS | The Viewport shows "13 of 50 checks up" with Relay down, Ollama up, Langfuse down, Open WebUI down and Jellyfin down. `board/status.json` (generated 00:54:18Z) has the same five services (relay false, ollama true, langfuse false, openwebui false, jellyfin false). The relay went down at 00:50:14Z during my review, and the Viewport followed the file. |
+| 11b. Alerts | PASS, with a gap | Alerts are listed with level and age: "bad 36 h Langfuse is down...", "bad 4 min Relay is down...". They match the `alerts.active` entries (since 2026-12-07T12:58Z is about 36 h, relay since 00:50:14Z is about 4 min). The list is cut after 8 and says "and 10 more". The old board said "+15 more" as well. The user cannot see the rest of the alerts without opening status.json. |
+| 11c. Factory stories | PASS | "M-MONO-016-s1 verify, fail, 11 d" and "entitlements-relational execute logic-10, pass, 6 d". Both match the `factory` array (since 2026-11-27 and 2026-12-03). |
+| 11d. Factory queue | PASS | "1,049 in the Factory queue, 14 failed", with job names. The count matched the files in `queue\pending` (1,049). |
+| 11e. Machines | PARTIAL | It shows only "Machines online: lemonpepper, Zo's Mac Studio". status.json also lists limesalt, chat, media, private, langfuse, board and williams-home as offline, and those are not shown. An offline machine does not appear as down. |
+| 11f. Still missing from the old board | minor | GPU and loaded-model card of lemonpepper (old board: "GPU 7%, 3.5 of 16 GB"), Anthropic/Claude Code spend card (the Viewport has a "Paid today" line instead), the Ask box, and the "Just happened" pipeline log. None of these is needed for token flow. The Factory step/judge history is only in the Landed note. |
+| W1 (glass nearly empty) | FIXED | The glasses now share one scale: the top label reads 8k and the legend says "top label = scale". At 4 to 7% real fill the glasses show a clear blue and green level and differ by slot (F-dark-top.png: slot 0 is about 3,513 + 822 tokens and is visibly higher than slot 2 at 2,685 + 274). The scale label was 8k in both screenshots. A true 64k scale would no longer show the 64k reference the brief asked for. The scale is stated, but it changes (8k/16k/32k/64k) so one slot can look "full" at 8k on one frame and half full on another when the scale steps. |
+| W2a ("0 tok/s" while writing) | FIXED | Speed states seen over 9 s: `idle:n/a`, `generating:N tok/s`, `generating:starting`. No "0 tok/s" while generating. |
+| W2b ("Studio bot (likely)") | NOT FIXED | Running slots still say "Studio bot (likely)" with a tooltip. All three busy slots showed it while Factory was "quiet" and 1,049 jobs sat in its queue. It is labelled, and it matched the landed rows ("Studio bot, reply to studio (meter)") that the meter attributes. It is still a guess shown as a name. |
+| Hash bug | FIXED | `login` and then `goto('/#viewport')` in the same tab ends on `#viewport` with the stream connected (snap present, 61 fps). No zombie DOM. |
+| Regression: frames | PASS | 5 s: p50 16.7, p95 16.8, max 16.8 ms. |
+| Regression: reduced motion | PASS | 0 particles with `prefers-reduced-motion: reduce`. |
+| Regression: security | PASS | Habanero key not in any response or in the page source (checked in code). |
+| Light and dark | PASS | Both readable (F-dark-top.png, F-light-full.png). The "(14 shown)" label still touches one capsule in light mode. |
+
+### Does it replace the old board?
+
+Yes for what matters at home: service health, alerts, Factory stories, queue and the whole token flow are on one page, and all of it matches status.json. Not yet for machines that are down, and the alert list is cut at 8.
+
+### Against the old board and simulateitnow
+
+It beats the old board. The old board showed "no model loaded" and "0 calls" while habanero was busy. The Viewport shows real slots, per-slot fill, a queue and landed requests, and also carries the old board's health content. For style, it has a one-line caption, soft shadows, glass vessels and a unit legend. It still has no real depth or 3D scene, no scenario controls and no big clock like simulateitnow. It is a polished card layout with a flow canvas, not an immersive simulation. The health block sits below the fold under the landed table, so a down relay (which happened during this review) is not visible without scrolling.
+
+### Remaining weaknesses
+
+1. "Studio bot (likely)" is still a guess shown as a name.
+2. A down service or alert is below the fold. Offline machines and the alerts beyond 8 are not shown.
+3. The look is flat next to simulateitnow. The glass scale steps between 8k and 64k, which can mislead when it changes.
+
+Not checked: the per-frame accuracy of the scale step when a slot crosses 8k, and Firefox or Safari.
+
+VERDICT: BEATS OLD BOARD
+VERDICT: ACCEPT

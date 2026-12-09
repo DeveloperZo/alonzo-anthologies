@@ -12,6 +12,9 @@ window.Viewport = (() => {
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const DOT_GEN = 6, DOT_PROMPT = 150;
   const PHASE = { idle: 'Idle', prompt: 'Reading prompt', generating: 'Writing' };
+  // write HTML only when it changed, so a focused button is not replaced twice a second
+  const setIf = (sel, html) => { const e = $(sel); if (e && e.dataset.h !== html) { e.innerHTML = html; e.dataset.h = html; } };
+  let showAll = false;
   let root, es, snap = null, raf = 0, poll = 0, lastFrame = 0, particles = [], anchors = null, cv, cx, cv2, cx2, W = 0, H = 0, dpr = 1, lastEnd = '', packets = [], fps = { n: 0, t: 0, v: 0 }, ro, carry = {};
   const kindOf = (name) => /factory/i.test(name || '') ? 'factory' : /studio/i.test(name || '') ? 'studio' : 'other';
 
@@ -49,6 +52,8 @@ window.Viewport = (() => {
   function mount(el) {
     unmount(); el.innerHTML = TEMPLATE; root = el; cv = $('#vp-fx', el); cx = cv.getContext('2d'); cv2 = $('#vp-fx2', el); cx2 = cv2.getContext('2d');
     ro = new ResizeObserver(() => { layout(); }); ro.observe($('#vp-stage', el));
+    el.addEventListener('click', (e) => { if (e.target.closest('#vp-gohealth')) $('#vp-svc').scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: 'center' });
+      if (e.target.id === 'vp-almore') { showAll = !showAll; render(); $('#vp-almore') && $('#vp-almore').focus(); } });
     connect(); raf = requestAnimationFrame(frame);
     document.addEventListener('visibilitychange', vis);
   }
@@ -75,7 +80,9 @@ window.Viewport = (() => {
       tile('Context in use', `${(peak * 100).toFixed(0)}<small> %</small>`, `fullest slot, of ${ctxk(s.ctx)} tokens`) +
       tile('Waiting', n0((q.deferred || 0) + pq), `${n0(q.deferred || 0)} at the model, ${n0(pq)} in the Factory queue`) +
       tile('Local share today', share ? `${share.pct}<small> %</small>` : 'n/a', share ? `${kfmt(share.local)} local, ${kfmt(share.paid)} paid (Claude Code here)` : 'no tokens counted yet');
-    $('#vp-src').innerHTML = Object.entries(s.sources).map(([k, v]) => `<span class="chip ${v.ok ? 'ok' : 'bad'}" title="${esc(v.ok ? 'reading ok' : v.error)}">${esc(k)}${v.ok ? '' : ' down'}</span>`).join('');
+    const fac0 = q.factory || {}, downSvc = (fac0.services || []).filter((x) => !x.up), nBad = (fac0.alerts || []).filter((a) => a.level === 'bad').length;
+    setIf('#vp-src', (downSvc.length || nBad ? `<button type="button" class="chip bad" id="vp-gohealth" title="${esc(downSvc.map((x) => x.label + ': ' + x.down_means).join('\n'))}">${downSvc.length ? esc(downSvc.map((x) => x.label).join(', ')) + ' down' : ''}${downSvc.length && nBad ? ' &middot; ' : ''}${nBad ? nBad + ' bad alerts' : ''}</button>` : '') +
+      Object.entries(s.sources).map(([k, v]) => `<span class="chip ${v.ok ? 'ok' : 'bad'}" title="${esc(v.ok ? 'reading ok' : v.error)}">${esc(k)}${v.ok ? '' : ' down'}</span>`).join(''));
     $('#vp-habh').innerHTML = `habanero <small>${esc(s.model || '')} &middot; ${s.nSlots} slots &middot; ${ctxk(s.ctx)} context each</small>`;
     $('#vp-live').textContent = s.up ? `${busy} of ${s.nSlots} slots busy, ${s.tps.toFixed(0)} tokens per second written.` : 'habanero is not answering.';
 
@@ -126,9 +133,10 @@ window.Viewport = (() => {
       const stale = fac.ageS > 30 ? `<p class="vp-warn">The board collector last wrote ${ago(fac.at)} ago, so these may be old.</p>` : '';
       $('#vp-svc').innerHTML = `${stale}<p><b>${fac.inventory.up}</b> of ${fac.inventory.total} checks up</p><ul class="vp-list">${fac.services.map((x) => `<li class="${x.up ? 'up' : 'down'}" title="${esc(x.up ? '' : x.down_means)}"><span class="dot"></span>${esc(x.label)} <span class="kind">${x.up ? 'up' : 'down'}</span></li>`).join('')}</ul>`;
       const al = fac.alerts || [];
-      $('#vp-alerts').innerHTML = al.length ? `<ul class="vp-list vp-al">${al.slice(0, 8).map((a) => `<li class="${esc(a.level)}"><span class="kind">${esc(a.level)} &middot; ${ago(a.since)}</span> ${esc(a.text)}</li>`).join('')}</ul>${al.length > 8 ? `<p class="vp-note">and ${al.length - 8} more</p>` : ''}` : '<p class="vp-note">No alerts.</p>';
+      setIf('#vp-alerts', al.length ? `<ul class="vp-list vp-al">${al.slice(0, showAll ? al.length : 8).map((a) => `<li class="${esc(a.level)}"><span class="kind">${esc(a.level)} &middot; ${ago(a.since)}</span> ${esc(a.text)}</li>`).join('')}</ul>${al.length > 8 ? `<button type="button" class="btn sm" id="vp-almore">${showAll ? 'Show fewer' : `Show all ${al.length}`}</button>` : ''}` : '<p class="vp-note">No alerts.</p>');
       $('#vp-fac').innerHTML = `<ul class="vp-list">${(fac.stories || []).map((x) => `<li class="${x.result === 'fail' ? 'down' : 'up'}"><span class="dot"></span>${esc(x.id)} <span class="kind">${esc(x.step)}${x.item ? ' ' + esc(x.item) : ''} &middot; ${esc(x.result || '')} &middot; ${ago(x.since)}</span></li>`).join('') || '<li>No stories.</li>'}</ul>
-        <p class="vp-note">Machines online: ${(fac.machines || []).filter((m) => m.online).map((m) => esc(m.name)).join(', ') || 'none'}</p>`;
+        <p class="vp-note">Machines online: ${(fac.machines || []).filter((m) => m.online).map((m) => esc(m.name)).join(', ') || 'none'}</p>
+        <p class="vp-note">Offline: ${(fac.machines || []).filter((m) => !m.online).map((m) => esc(m.name) + (m.last_seen ? ' (seen ' + ago(m.last_seen) + ' ago)' : '')).join(', ') || 'none'}</p>`;
     }
     timeline(); layout(false);
     if (rec[0] && rec[0].end !== lastEnd) { if (lastEnd) packets.push({ slot: rec[0].slot, kind: kindOf(rec[0].caller), u: 0 }); lastEnd = rec[0].end; }
