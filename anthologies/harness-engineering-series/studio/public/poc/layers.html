@@ -56,7 +56,7 @@
   .prov .s{grid-column:1/3;font:500 11px "Segoe UI",sans-serif;color:var(--dim);font-variant-numeric:tabular-nums}
   .slots{display:flex;gap:8px;align-items:flex-end;height:64px;margin:4px 0 8px}
   .slot{flex:1;height:100%;border-radius:4px;background:#00000033;border:1px solid var(--line);position:relative;overflow:hidden}
-  .slot div{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(180deg,#f0c070,#b97a2a);transition:height .5s;box-shadow:0 0 16px #e0a84e66}
+  .slot em{position:absolute;inset:auto 0 3px 0;text-align:center;font:500 10px "Segoe UI",sans-serif;color:var(--dim);font-style:normal;pointer-events:none} .slot div{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(180deg,#f0c070,#b97a2a);transition:height .5s;box-shadow:0 0 16px #e0a84e66}
   .kv{display:flex;justify-content:space-between;font:500 12px "Segoe UI",sans-serif;color:var(--mut);margin:3px 0;font-variant-numeric:tabular-nums}
   .kv b{color:var(--ink);font-weight:600}
   .queue{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px;min-height:8px}
@@ -196,7 +196,7 @@ el('devs').innerHTML=DEVS.map(d=>`<div class="card dev" id="dev-${d.id}"><h2><sp
  <div class="lane p"><span class="lt">FRONTIER</span>${chips(d,PREM,0)}</div>
  <div class="lane h"><span class="lt">HOME</span>${chips(d,HOME,2)}</div></div>`).join('');
 el('provs').innerHTML=PREM.map(p=>`<div class="prov" id="p-${p.id}"><b>${p.name}</b><span class="n" id="pt-${p.id}">0</span><span class="s" id="ps-${p.id}">idle</span></div>`).join('');
-el('slots').innerHTML=[0,1,2,3].map(i=>`<div class="slot"><div id="s${i}" style="height:0"></div></div>`).join('');
+el('slots').innerHTML=[0,1,2,3].map(i=>`<div class="slot" title="slot ${i+1}: lights up while the home model writes"><div id="s${i}" style="height:0"></div><em>slot ${i+1}</em></div>`).join('');
 el('ctl').innerHTML=Object.entries(SC).map(([k,v])=>`<button data-sc="${k}">${v.label}</button>`).join('')+'<span class="sep"></span>'+[1,4,16].map(x=>`<button data-sp="${x}">${x}x</button>`).join('');
 el('modeLive').onclick=()=>setMode('live'); el('modeSim').onclick=()=>setMode('sim');
 el('ctl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.sc)S.sc=b.dataset.sc;if(b.dataset.sp)S.speed=+b.dataset.sp;mark();};
@@ -352,7 +352,7 @@ function liveUi(){
       else c.title='';}}
   for(const p of PREM){const v=fr[p.id],row=el('p-'+p.id);row.classList.toggle('nodata',!v||v.tokens==null&&v.credits==null);
     if(!v){el('pt-'+p.id).textContent='\u2014';el('ps-'+p.id).textContent='no data yet';row.title=(j.frontier_reasons||{})[p.id]||'';}
-    else if(v.tokens==null){el('pt-'+p.id).textContent=v.credits!=null?v.credits+' cr':'\u2014';const on=v.turns_per_min>0;row.classList.toggle('live',on);
+    else if(v.tokens==null){el('pt-'+p.id).textContent=v.credits!=null?Math.round(v.credits).toLocaleString('en-US')+' cr today':'\u2014';const on=v.turns_per_min>0;row.classList.toggle('live',on);
       el('ps-'+p.id).textContent=(on?`${v.turns_per_min} turns/min \u00b7 ${v.credits_per_min} credits/min \u00b7 `:'')+(v.requests||0)+' turns today \u00b7 tokens not logged';row.title=(v.reason||'')+(v.source?' \u00b7 '+v.source:'');}
     else{el('ps-'+p.id).textContent=(v.tok_s>=1?Math.round(v.tok_s)+' tok/s \u00b7 ':'')+v.requests+' requests today';row.title=v.source||'';}}
   el('homeRate').textContent=h.tok_s==null?'not answering':Math.round(h.tok_s)+' tok/s \u00b7 '+h.slots_busy+' of 4 busy';
@@ -368,6 +368,7 @@ function liveUi(){
   if(fr.kiro&&fr.kiro.credits!=null){const p=fr.kiro.credits_parts||{},k=pi.credits.kiro;
     lines.push(`<div class="cl" title="${esc(`chats ${p.chats} \u00b7 workers ${p.workers} \u00b7 subagents ${p.subagents} \u00b7 background ${p.background} credits\n`+ph(k,k?` ($${k.per_credit} per credit)`:''))}"><span>Kiro</span><b>${Math.round(fr.kiro.credits).toLocaleString('en-US')} credits / ${usd(fr.kiro.usd)}</b></div>`);}
   lines.push('<div class="cl nodata"><span>Cursor, OpenAI</span><b>no data</b></div>');
+  if(res.cost&&res.cost.frontier_usd>0)lines.push(`<div class="cl" style="border-top:1px solid var(--line);padding-top:5px" title="Claude at list price plus Kiro credits at the plan rate. Rates: data/prices.json (hover each line for source and date)."><span>Total on the tab</span><b>${usd(res.cost.frontier_usd)}</b></div>`);
   el('bPrem').innerHTML=lines.join('');
   el('tTot').textContent=res.total==null?'\u2014':fmt(res.total);
   el('ratioP').textContent=el('ratioP').textContent+' \u00b7 tokens only, Kiro credits not included';
