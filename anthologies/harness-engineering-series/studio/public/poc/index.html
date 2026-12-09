@@ -25,30 +25,31 @@
   <h1>Viewport  -  pick a direction</h1>
   <span class="sim">SIMULATED</span>
   <div class="seg" role="tablist" aria-label="Proof of concept">
-    <button role="tab" data-poc="C1">C1 Map<small>calm topology</small></button>
-    <button role="tab" data-poc="C2">C2 Floor plan<small>machines first</small></button>
-    <button role="tab" data-poc="C3">C3 River<small>flow first</small></button>
+    <button role="tab" data-poc="barely">Barely active<small>1 caller</small></button>
+    <button role="tab" data-poc="moderate">Moderate<small>2-3 callers</small></button>
+    <button role="tab" data-poc="firing">All firing<small>everything</small></button>
   </div>
   <span class="grow"></span>
   <a class="studio" href="/studio">Studio</a>
 </header>
 <iframe id="f" title="Selected proof of concept"></iframe>
 <script>
-  const FILES = { C1: '/poc/C1-map.html', C2: '/poc/C2-floor.html', C3: '/poc/C3-river.html' };
+  const FILES = { barely: '/poc/C3-river.html?s=barely', moderate: '/poc/C3-river.html?s=moderate', firing: '/poc/C3-river.html?s=firing' };
   const f = document.getElementById('f');
   function choose(k, push) {
-    if (!FILES[k]) k = 'C3';
+    if (!FILES[k]) k = 'firing';
     document.querySelectorAll('[data-poc]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.poc === k)));
     if (f.dataset.k !== k) { f.src = FILES[k]; f.dataset.k = k; }
-    try { localStorage.setItem('viewport-poc', k); } catch (e) {}
+    try { localStorage.setItem('viewport-poc-state', k); } catch (e) {}
     const h = '#poc=' + k; if (location.hash !== h) history[push ? 'pushState' : 'replaceState'](null, '', h);
     setTimeout(() => f.focus(), 50);
   }
   document.querySelector('.seg').addEventListener('click', e => { const b = e.target.closest('[data-poc]'); if (b) choose(b.dataset.poc, true); });
-  addEventListener('hashchange', () => choose((location.hash.match(/poc=(C[123])/) || [])[1]));
-  let start = (location.hash.match(/poc=(C[123])/) || [])[1];
-  if (!start) { try { start = localStorage.getItem('viewport-poc'); } catch (e2) {} if (!/^C[123]$/.test(start || '')) start = null; try { } catch (e) {} }
-  choose(start || 'C3');
+  const RX = /poc=(barely|moderate|firing)/;
+  addEventListener('hashchange', () => choose((location.hash.match(RX) || [])[1]));
+  let start = (location.hash.match(RX) || [])[1];
+  if (!start) { try { start = localStorage.getItem('viewport-poc-state'); } catch (e) {} if (!FILES[start]) start = null; }
+  choose(start || 'firing');
 </script>
 </body>
 </html>

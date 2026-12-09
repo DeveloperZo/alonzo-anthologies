@@ -19,9 +19,12 @@ const Sim = (() => {
     quiet:     { label: 'Quiet',           lime: false, cinn: false, rates: { 'studio@lemonpepper': .008 } },
     premium:   { label: 'Premium burst',   lime: false, cinn: false, rates: { 'factory@lemonpepper': .12, 'claude@lemonpepper': .16, 'kiro@lemonpepper': .05 } },
     laptop:    { label: 'Laptop online',   lime: true,  cinn: false, rates: { 'factory@lemonpepper': .2, 'studio@lemonpepper': .02, 'studio@limesalt': .06, 'claude@limesalt': .07 } },
-    cinnamon:  { label: 'cinnamonsugar added', lime: true, cinn: true, rates: { 'factory@lemonpepper': .17, 'factory@cinnamonsugar': .17, 'studio@limesalt': .03, 'claude@limesalt': .04 } }
+    cinnamon:  { label: 'cinnamonsugar added', lime: true, cinn: true, rates: { 'factory@lemonpepper': .17, 'factory@cinnamonsugar': .17, 'studio@limesalt': .03, 'claude@limesalt': .04 } },
+    barely:    { label: 'Barely active',   lime: false, cinn: false, rates: { 'factory@lemonpepper': .04 } },
+    moderate:  { label: 'Moderate',        lime: false, cinn: false, burst: true, rates: { 'factory@lemonpepper': .1, 'studio@lemonpepper': .025, 'kiro@lemonpepper': .03 } },
+    firing:    { label: 'All firing',      lime: true,  cinn: true,  burst: true, rates: { 'factory@lemonpepper': .22, 'studio@lemonpepper': .04, 'claude@lemonpepper': .1, 'kiro@lemonpepper': .06, 'studio@limesalt': .05, 'claude@limesalt': .06, 'factory@cinnamonsugar': .12 } }
   };
-  function create() {
+  function create(initial) {
     const s = {
       t: 0, speed: 1, paused: false, scenario: 'busy', nextId: 1, reqs: [], events: [], hist: [], histT: 0,
       machines: [{ id: 'lemonpepper', on: true, exists: true }, { id: 'limesalt', on: false, exists: true }, { id: 'cinnamonsugar', on: false, exists: false }],
@@ -31,11 +34,12 @@ const Sim = (() => {
         ['claude@lemonpepper', 'Claude Code', 'lemonpepper', 'frontier', 'claude-opus-5-5'], ['kiro@lemonpepper', 'Kiro', 'lemonpepper', 'frontier', 'claude-sonnet-5-5'],
         ['studio@limesalt', 'Studio', 'limesalt', 'home'], ['claude@limesalt', 'Claude Code', 'limesalt', 'frontier', 'claude-opus-5-5'],
         ['factory@cinnamonsugar', 'Factory', 'cinnamonsugar', 'home']
-      ].map(([id, name, origin, route, model]) => ({ id, name, origin, route, model, rate: 0, acc: 0, lastActive: -99, inflight: 0, home: 0, prem: 0, items: 0 })),
+      ].map(([id, name, origin, route, model]) => ({ id, name, origin, route, model, rate: 0, acc: 0, lastActive: -99, inflight: 0, home: 0, prem: 0, items: 0, h: [] })),
       tot: { homeGen: 0, homePrompt: 0, premGen: 0, premPrompt: 0, items: 0 }, kinds: {}, failed: 0,
       models: {}, spent: {}, cur: { id: 'busy' },
       queueLen: 0, slotsBusy: 0, SCENARIOS, KINDS
     };
+    s.log = []; s.slotStat = [0, 1, 2, 3].map(() => ({ n: 0, tok: 0 }));
     KINDS.forEach(k => s.kinds[k] = 0); s.kinds.run = 0;
     s.caller = id => s.callers.find(c => c.id === id);
     s.machine = id => s.machines.find(m => m.id === id);
@@ -45,7 +49,7 @@ const Sim = (() => {
       const sc = SCENARIOS[name]; if (!sc) return; s.scenario = name;
       s.machine('limesalt').on = sc.lime; s.machine('cinnamonsugar').on = sc.cinn; s.machine('cinnamonsugar').exists = sc.cinn;
       s.callers.forEach(c => c.rate = sc.rates[c.id] || 0);
-      if (name === 'premium') s.callers.forEach(c => { if (c.route === 'frontier' && c.rate > 0) spawn(c); });
+      if (name === 'premium' || sc.burst) s.callers.forEach(c => { if (c.route === 'frontier' && c.rate > 0) spawn(c); });
       event('Scenario: ' + sc.label, 'info');
       if (name === 'laptop') event('limesalt came online', 'info');
       if (name === 'cinnamon') event('cinnamonsugar joined the tailnet', 'info');
@@ -64,6 +68,7 @@ const Sim = (() => {
     function sample() {
       s.hist.push({ t: s.t, hg: s.tot.homeGen, hp: s.tot.homePrompt, pg: s.tot.premGen, pp: s.tot.premPrompt, it: s.tot.items });
       if (s.hist.length > 900) s.hist.shift();
+      for (const c of s.callers) { c.h.push(c.home + c.prem); if (c.h.length > 400) c.h.shift(); }
     }
     s.val = (key, i) => { const h = s.hist; const k = key; const x = h[Math.max(0, Math.min(h.length - 1, i))]; return k === 'home' ? x.hg + x.hp : k === 'prem' ? x.pg + x.pp : k === 'homeGen' ? x.hg : k === 'premGen' ? x.pg : x.it; };
     s.rate = (key, win) => { const h = s.hist; if (h.length < 2) return 0; const last = h[h.length - 1]; let i = h.length - 1; while (i > 0 && last.t - h[i].t < win) i--; const a = s.val(key, i), b = s.val(key, h.length - 1); const dt = last.t - h[i].t; return dt > 0 ? (b - a) / dt : 0; };
@@ -89,14 +94,15 @@ const Sim = (() => {
           r.serveT += dt; c.lastActive = s.t; const rate = r.route === 'home' ? s.slotTps[r.slot] : r.tps; const p = Math.min(r.gen - r.done, rate * dt);
           r.done += p; addTok(r, 'Gen', p);
           if (r.route === 'frontier') { const m = s.models[r.model]; m.tok += p; m.last = s.t; const key = c.name + '|' + r.spent; s.spent[key] = (s.spent[key] || 0) + p + r.prompt * (p / r.gen); }
-          if (r.done >= r.gen - 1e-6) { if (r.slot >= 0) { s.slots[r.slot] = null; } r.phase = 'back'; r.t = 0; r.dur = .9; }
+          if (r.done >= r.gen - 1e-6) { if (r.slot >= 0) { s.slotStat[r.slot].n++; s.slotStat[r.slot].tok += r.prompt + r.gen; s.slots[r.slot] = null; } r.phase = 'back'; r.t = 0; r.dur = .9; }
         } else if (r.phase === 'back') {
           r.t += dt; if (r.t >= r.dur) {
             r.phase = 'gone'; c.inflight--; c.lastActive = s.t;
+            s.log.unshift({ t: s.t, id: r.id, callerId: c.id, caller: c.name, origin: c.origin, route: r.route, model: r.model, kind: r.route === 'home' ? r.kind : r.spent, pass: r.pass, prompt: Math.round(r.prompt), gen: Math.round(r.gen) }); if (s.log.length > 400) s.log.pop();
             if (r.route === 'home') {
               if (r.pass) { s.tot.items++; s.kinds[r.kind]++; c.items++; event(c.name + ' ' + r.kind + ' passed', 'item', c); }
               else { s.failed++; event(c.name + ' ' + r.kind + ' failed check', 'fail', c); }
-            } else event(c.name + ' spent ' + Math.round(r.gen + r.prompt).toLocaleString() + ' on ' + r.spent, 'premium', c);
+            } else s.tot.premItems = (s.tot.premItems || 0) + 1, event(c.name + ' spent ' + Math.round(r.gen + r.prompt).toLocaleString() + ' on ' + r.spent, 'premium', c);
           }
         }
       }
@@ -104,7 +110,7 @@ const Sim = (() => {
       s.slotsBusy = s.slots.filter(Boolean).length; s.queueLen = s.reqs.filter(r => r.phase === 'wait').length;
       s.histT += dt; if (s.histT >= 1) { s.histT -= 1; sample(); }
     }
-    s.set('busy'); sample();
+    s.set(initial && SCENARIOS[initial] ? initial : 'busy'); sample();
     for (let i = 0; i < 1500; i++) one(.1);  // warm-up: 150 s of busy traffic so the first frame is alive
     return s;
   }
@@ -119,7 +125,7 @@ const UI = (() => {
   function controls(s, theme) {
     const bar = document.createElement('div'); bar.id = 'ctl';
     bar.innerHTML = '<span id="sim">SIMULATED</span>' +
-      Object.entries(s.SCENARIOS).map(([k, v], i) => `<button data-sc="${k}" title="key ${i + 1}">${v.label}</button>`).join('') +
+      Object.entries(s.SCENARIOS).filter(([k]) => !s.visible || s.visible.includes(k)).map(([k, v], i) => `<button data-sc="${k}" title="key ${i + 1}">${v.label}</button>`).join('') +
       '<span class="sep"></span><span class="lbl">speed</span>' + [.5, 1, 2, 4, 8].map(x => `<button data-sp="${x}">${x}x</button>`).join('') +
       '<button id="pz" title="space">pause</button>';
     document.body.appendChild(bar);
@@ -153,7 +159,7 @@ const UI = (() => {
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
-    window.__poc = { sim: s, frames: () => frames };
+    window.__poc = { sim: s, frames: () => frames, pt: (cx, cy) => [(cx - ox) / k, (cy - oy) / k] };
   }
   const T = (c, str, x, y, size, col, al, wt, font) => { c.font = `${wt || 400} ${size}px ${font || '"Segoe UI",system-ui,Arial,sans-serif'}`; c.fillStyle = col; c.textAlign = al || 'left'; c.textBaseline = 'alphabetic'; c.fillText(str, x, y); };
   const RR = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };

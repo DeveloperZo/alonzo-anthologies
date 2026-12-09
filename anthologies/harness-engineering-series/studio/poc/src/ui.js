@@ -6,7 +6,7 @@ const UI = (() => {
   function controls(s, theme) {
     const bar = document.createElement('div'); bar.id = 'ctl';
     bar.innerHTML = '<span id="sim">SIMULATED</span>' +
-      Object.entries(s.SCENARIOS).map(([k, v], i) => `<button data-sc="${k}" title="key ${i + 1}">${v.label}</button>`).join('') +
+      Object.entries(s.SCENARIOS).filter(([k]) => !s.visible || s.visible.includes(k)).map(([k, v], i) => `<button data-sc="${k}" title="key ${i + 1}">${v.label}</button>`).join('') +
       '<span class="sep"></span><span class="lbl">speed</span>' + [.5, 1, 2, 4, 8].map(x => `<button data-sp="${x}">${x}x</button>`).join('') +
       '<button id="pz" title="space">pause</button>';
     document.body.appendChild(bar);
@@ -40,7 +40,7 @@ const UI = (() => {
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
-    window.__poc = { sim: s, frames: () => frames };
+    window.__poc = { sim: s, frames: () => frames, pt: (cx, cy) => [(cx - ox) / k, (cy - oy) / k] };
   }
   const T = (c, str, x, y, size, col, al, wt, font) => { c.font = `${wt || 400} ${size}px ${font || '"Segoe UI",system-ui,Arial,sans-serif'}`; c.fillStyle = col; c.textAlign = al || 'left'; c.textBaseline = 'alphabetic'; c.fillText(str, x, y); };
   const RR = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
