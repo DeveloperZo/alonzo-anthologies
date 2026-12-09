@@ -154,9 +154,9 @@ const R=v=>Math.round(v);const h5=v=>Math.round(v)+.5;
 // layout, top to bottom: a one-row key, the stations, the story belts (the hero, about 55% of the floor),
 // a slim plant room, then one strip for the other lines (expands on click). The day history lives on the replay strip.
 function layout(){const S=stories(),W=LW,padL=Math.max(150,Math.min(200,W*.14)),padR=Math.max(120,W*.1),cw=(W-padL-padR)/STEPS.length;
-  const sim=M.mode==='sim',avail=Math.max(440,($('#stage').clientHeight||800)-14),n=Math.max(1,S.length);
+  const sim=M.mode==='sim',avail=Math.max(440,($('#stage').clientHeight||800)-14-(sim?($('#simbar').offsetHeight||0)+6:0)),   /* the SIMULATED banner takes room too */n=Math.max(1,S.length);
   const keyY=6,archY=30,archH=110,rowsY=archY+archH+2,rowH=Math.max(106,Math.min(sim?166:168,(avail-rowsY-64-(sim?0:(M.other?2*96+30:68))-24)/n)),plantY=rowsY+n*rowH+2,
-    plantH=Math.max(54,Math.min(116,avail-(plantY)-(sim?0:(M.other?2*96+30:68))-22)),
+    plantH=Math.max(54,Math.min(72,avail-(plantY)-(sim?0:(M.other?2*96+30:68))-22)),
     otherY=plantY+plantH+8,laneH=96,otherH=sim?0:(M.other?2*laneH+30:68),lowY=otherY+28;
   return{W,padL,padR,cw,keyY,archY,archH,rowH,rowsY,plantY,plantH,otherY,otherH,lowY,laneH,H:Math.max(otherY+otherH+6,sim?0:avail),sx:i=>padL+cw*(i+.5),endX:W-padR/2};}
 function fit(){const r=cv.getBoundingClientRect();LW=Math.max(720,r.width);const L=layout();LH=L.H;dpr=Math.min(2.5,devicePixelRatio||1);
@@ -188,7 +188,7 @@ const SP=[];function spark(x,y,c,dt){if(Math.random()<dt*14)SP.push({x:x+(Math.r
 function drawSparks(dt){for(let i=SP.length-1;i>=0;i--){const p=SP[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=30*dt;p.a-=dt*1.1;if(p.a<=0){SP.splice(i,1);continue;}ctx.fillStyle=p.c+Math.round(p.a*230).toString(16).padStart(2,'0');ctx.beginPath();ctx.arc(p.x,p.y,1.6,0,7);ctx.fill();}}
 function frame(now){requestAnimationFrame(frame);const dts=Math.min(.1,(now-last)/1000);last=now;dtsG=dts;
   if(M.mode==='sim'){M.T=nowS()-M.sim.t0+M.sim.base;if(M.T>M.sim.end+5){simReset();}}
-  else if(M.play&&M.open){const p=Math.min(1,(now-M.open.at)/10000);M.T=x2t(M.open.x0+(M.open.x1-M.open.x0)*p,1000);$('#p-play').textContent='Skip intro';if(p>=1){M.open=null;M.toNow=false;stopPlay();M.T=Infinity;}}   /* the opening run is driven by wall clock: exactly 10 s */
+  else if(M.play&&M.open){const p=Math.min(1,(now-M.open.at)/6000);M.T=x2t(M.open.x0+(M.open.x1-M.open.x0)*p,1000);$('#p-play').textContent='Skip intro';if(p>=1){M.open=null;M.toNow=false;stopPlay();M.T=Infinity;}}   /* the opening run is driven by wall clock: exactly 10 s */
   else if(M.play){M.T=nextT(M.T,dts*M.speed);if(M.T>=M.end){stopPlay();M.T=M.end>=M.tMax||M.toNow?Infinity:M.end;if(M.toNow){M.toNow=false;M.speed=M.userSpeed||600;}}}   /* a replay that reaches the last record, or the opening run, lands on Now */
   fit();ctx.setTransform(dpr,0,0,dpr,0,0);M.hits=[];const L=layout(),T=M.T,S=stories();
   ctx.fillStyle='#160f0c';ctx.fillRect(0,0,L.W,L.H);
@@ -207,7 +207,7 @@ function frame(now){requestAnimationFrame(frame);const dts=Math.min(.1,(now-last
   if(M.mode!=='sim'){ctx.globalAlpha=my>=L.otherY?1:restA;drawOther(L,T,now);ctx.globalAlpha=1;}
   drawSparks(dts);drawFx(dts);if(M.open)intro(L,now,S);drawerFollow(now);tipUpdate();header(looks,T);drawHandle();}
 /* the opening run: a soft vignette and a title plate, then the floor comes up to Now */
-function intro(L,now,S){const p=Math.min(1,(now-M.open.at)/10000),fade=Math.max(0,Math.min(1,p<.12?p/.12:p>.85?(1-p)/.15:1));
+function intro(L,now,S){const p=Math.min(1,(now-M.open.at)/6000),fade=Math.max(0,Math.min(1,p<.12?p/.12:p>.85?(1-p)/.15:1));
   const g=ctx.createRadialGradient(L.W/2,L.plantY*.55,L.W*.25,L.W/2,L.plantY*.55,L.W*.75);g.addColorStop(0,'#0000');g.addColorStop(1,'#000000'+Math.round(fade*120).toString(16).padStart(2,'0'));ctx.fillStyle=g;ctx.fillRect(0,0,L.W,L.H);
   const s=S.reduce((a,b)=>b.t1>a.t1?b:a,S[0]);if(!s)return;const t1='REPLAY',t2=s.id+' \u00b7 '+(new Date(s.t0*1000).toDateString()===new Date(s.t1*1000).toDateString()?dt(s.t0)+' to '+new Date(s.t1*1000).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):dt(s.t0)+' to '+dt(s.t1));
   // the title goes in the headline (never over the floor); the floor gets only a brass progress line along its top edge
@@ -325,7 +325,7 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+
       ctx.fill();ctx.stroke();
       hit(fx,fy,fw,fh,()=>`<b>${esc(s.id)}</b>: ${esc(a.why)}${a.kind==='stalled'?`<br>no line for ${dur(a.age)} and Factory is not running, so the story is parked here`:''}${a.kind==='waiting'?'<br>Zo signals in the ledger; the story waits until then':''}<br><span class="dim">line ${a.last.i||''} of ${esc(s.file||'simulated')}</span>`,()=>openStory(s));}
     else if(fl){ctx.font='700 12.5px system-ui';const fw=ctx.measureText(fl[2]+' '+fl[0]).width+16,fx=Math.min(L.W-fw-6,Math.max(L.padL-10,cx-fw/2)),fy=cy-cs-30;
-      ctx.save();if(held)ctx.globalAlpha=.8;rr(fx,fy,fw,21,10.5,'#0d0907',fl[1]+(held?'99':''),1);T_(fl[2]+' '+fl[0],fx+fw/2,fy+15,{s:12.5,w:700,c:fl[1]});ctx.restore();   /* a held story that is not the hero speaks quietly */
+      ctx.save();const bc=held?'#a89883':fl[1];rr(fx,fy,fw,21,10.5,'#0d0907',bc+(held?'99':''),1);T_(fl[2]+' '+fl[0],fx+fw/2,fy+15,{s:12.5,w:700,c:bc});ctx.restore();   /* a held story that is not the hero speaks in grey */   /* a held story that is not the hero speaks quietly */
       ctx.strokeStyle=fl[1]+'88';ctx.beginPath();ctx.moveTo(h5(cx),fy+21);ctx.lineTo(h5(cx),cy-cs);ctx.stroke();
       hit(fx,fy,fw,21,()=>`<b>${esc(s.id)}</b>: ${esc(a.why)}${a.kind==='stalled'?`<br>no line for ${dur(a.age)} and Factory is not running, so the story is parked here`:''}${a.kind==='waiting'?'<br>Zo signals in the ledger; the story waits until then':''}<br><span class="dim">line ${a.last.i||''} of ${esc(s.file||'simulated')}</span>`,()=>openStory(s));}}}
   const seen=M.seen[s.id]??a.n;if(a.n>seen&&a.last){const e=a.last;const xi=STEPS.indexOf(e.step);if(xi>=0)M.fx.push({id:s.id,kind:e.r==='fail'?'fail':'pass',x:L.sx(xi),y:ty+th/2,c:e.r==='fail'?C.bad:col(WHO[e.step]),t:0,cy:Math.min(ty+th+16,y+rh-20),   /* inside its own lane, never on the plant row */cap:`${cap(e.step)}${e.item?' '+e.item:''}${e.att?' try '+e.att:''} \u00b7 ${e.r==='fail'?'failed'+(e.label?': '+e.label:''):e.r==='wait'?'waiting':'passed'}${e.ti||e.to?' \u00b7 '+fmt((e.ti||0)+(e.to||0))+' tok':''}`});}M.seen[s.id]=a.n;}
@@ -548,7 +548,7 @@ $('#dyes').onclick=async()=>{$('#dyes').disabled=true;$('#dr').textContent='Runn
 
 /* ---------- modes ---------- */
 function simReset(){M.sim={st:simStories(),t0:nowS(),base:nowS()};M.sim.end=Math.max(...M.sim.st.map(s=>s.t1));M.seen={};M.crate={};}
-function setMode(m){drawer(false);M.sel=null;M.mode=m;['#p-now','#spd button'].forEach(q=>document.querySelectorAll(q).forEach(b=>b.disabled=m==='sim'));   /* no recorded time in Simulated, so its time controls rest */   /* a drawer never carries real records into Simulated, or invented ones back */document.body.classList.toggle('sim',m==='sim');$('#m-rec').className=m==='live'?'on':'';$('#m-sim').className=m==='sim'?'on':'';stopPlay();M.seen={};M.crate={};
+function setMode(m){drawer(false);M.sel=null;M.mode=m;['#p-now','#p-play','#spd button'].forEach(q=>document.querySelectorAll(q).forEach(b=>b.disabled=m==='sim'));   /* no recorded time in Simulated, so its time controls rest */   /* a drawer never carries real records into Simulated, or invented ones back */document.body.classList.toggle('sim',m==='sim');$('#m-rec').className=m==='live'?'on':'';$('#m-sim').className=m==='sim'?'on':'';stopPlay();M.seen={};M.crate={};
   if(m==='sim')simReset();else M.T=Infinity;history.replaceState(null,'',m==='sim'?'#sim':location.pathname);drawScrub();}
 $('#m-rec').onclick=()=>setMode('live');$('#m-sim').onclick=()=>setMode('sim');
 // opening the other lines scrolls them into view, so the batch lane is never left under the bar
