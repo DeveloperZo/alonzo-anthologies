@@ -647,7 +647,10 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
   setInterval(() => { if (!S.live) { loadInbox(); checkHealth(); } }, 10000);
   setInterval(loadApprovals, 3000);
   // Factory rail badge: the state word from /api/factory/status (processes, relay, files), nothing else
-  const factoryBadge = async () => { const b = $('#n-factory'); try { const s = await api('/api/factory/status'); b.textContent = s.state === 'running' ? 'RUN' : s.state === 'stopped' ? 'STOP' : s.state === 'starting' ? '...' : '!'; /* short form of the page's plaque: the rail is 64 px wide */ b.title = 'Factory ' + s.state + ': ' + s.why; b.className = 'badge' + (s.state === 'error' ? ' warn' : ''); } catch { b.textContent = '?'; b.title = 'Factory status did not load'; } };
+  /* the badge is a lamp, not a word: dim red = stopped, amber = running or starting, bright red = error, grey = no data */
+  const factoryBadge = async () => { const b = $('#n-factory'), lit = (c, glow) => { b.textContent = ''; b.style.cssText = `min-width:0;width:9px;height:9px;padding:0;border-radius:50%;background:${c};box-shadow:${glow ? '0 0 6px ' + c : 'none'};border:1px solid #0008`; };
+    try { const s = await api('/api/factory/status'); lit(s.state === 'running' || s.state === 'starting' ? '#e0a13a' : s.state === 'stopped' ? '#7a3a30' : '#e0675a', s.state !== 'stopped'); b.title = 'Factory ' + s.state + ': ' + s.why; b.setAttribute('aria-label', 'Factory ' + s.state); }
+    catch { lit('#5b4a3a', false); b.title = 'Factory status did not load'; } };
   factoryBadge(); setInterval(() => { if (!document.hidden) factoryBadge(); }, 15000);
   // run states change in other tabs and in Schedule: refresh the list every 5 s, redraw only on change
   setInterval(async () => { if (document.hidden) return; const before = S.threads.map((t) => t.id + t.state + t.updated).join(); await refresh().catch(() => {}); if (S.view === 'runs' && S.threads.map((t) => t.id + t.state + t.updated).join() !== before) { drawRuns(); if (!S.live) renderAround(); } }, 5000);
