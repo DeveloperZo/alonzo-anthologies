@@ -11,7 +11,7 @@ const slug = (x) => String(x).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(
 const readJson = (f, d) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } };
 const writeJson = (f, o) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(o)); };
 const api = require(process.env.BOTS_API_FILE || '../bots-api')({ DATA: path.join(tmp, 'data'), BOTS_DIR: path.join(tmp, 'bots'), HERE: tmp, SECRETS: SEC, FLOOR_DIRS: [F, SEC], TOOLS, loadTools: () => {}, loadSettings: () => ({ baseFolders: [B], model: 'habaneropowder', approvals: {} }), listBots: () => [], getBot: () => undefined, botFile: (id) => path.join(tmp, 'bots', slug(id) + '.json'), slug, readJson, writeJson, RUNS: new Map(), artifactApi: { list: () => [] } });
-let pass = 0, fail = 0;
+let pass = 0, fail = 0, steerDone = Promise.resolve();
 const t = (name, fn) => { try { fn(); pass++; console.log('ok   ', name); } catch (e) { fail++; console.log('FAIL ', name, '-', e.message); } };
 const mk = (o) => api.clean({ name: 'T', ...o }, null);
 
@@ -39,7 +39,27 @@ if (junction) {
 // 2b. the swap after save: a folder that was fine when saved becomes a junction (or symlink) to somewhere not allowed, then a run starts
 const swap = (name, target, type) => { const d = path.join(B, name); fs.mkdirSync(d, { recursive: true }); const saved = mk({ root: d }); assert(!saved.error, 'should save: ' + JSON.stringify(saved)); fs.rmSync(d, { recursive: true }); fs.symlinkSync(target, d, type); return saved.bot; };
 t('a saved bot with a normal folder may run', () => { const r = mk({ root: path.join(B, 'ok') }); assert(api.rootProblem(r.bot) === null); });
-t('a bot with no folder of its own may run (Studio default)', () => assert(api.rootProblem({ name: 'x' }) === null));
+t('a bot with no folder of its own may run in an allowed default folder', () => assert(api.rootProblem({ name: 'x' }, null, path.join(B, 'ok')) === null));
+t('default folder outside the base folders is refused', () => assert(/default work folder/.test(api.rootProblem({ name: 'x' }, null, O) || '')));
+t('default folder inside a floor folder is refused', () => assert(/default work folder/.test(api.rootProblem({ name: 'x' }, null, F) || '')));
+t('default folder that does not exist is refused', () => assert(api.rootProblem({ name: 'x' }, null, path.join(B, 'nope')) !== null));
+t('default folder: no default at all is refused', () => assert(api.rootProblem({ name: 'x' }, null, undefined) !== null));
+t('thread.ocDir outside the base folders is refused (stored folder never trusted)', () => assert(/stored folder/.test(api.rootProblem({ name: 'x' }, { ocDir: O }, path.join(B, 'ok')) || '')));
+t('thread.ocDir equal to the bot folder is fine', () => assert(api.rootProblem({ name: 'x' }, { ocDir: path.join(B, 'ok') }, path.join(B, 'ok')) === null));
+{ // the OpenCode steer path: the stored thread.ocDir is re-checked and nothing is sent when it is not allowed
+  const DEF = path.join(B, 'ok'); let sent = 0; const realFetch = global.fetch;
+  const eng = require('../engines/opencode.js').make({ settings: () => ({ opencodeUrl: 'http://127.0.0.1:1' }), ocHeaders: () => ({}), botRoot: (b) => api.safeBotRoot(b, DEF), safeDir: (d) => api.safeStoredDir(d, DEF) });
+  const steer = async (thread) => { global.fetch = async () => { sent++; return { ok: true }; }; try { await eng.steer({ thread, bot: { name: 'x', model: 'm' }, message: 'hi' }); return null; } catch (e) { return e; } finally { global.fetch = realFetch; } };
+  steerDone = (async () => {
+  const tt = async (name, fn) => { try { await fn(); pass++; console.log('ok   ', name); } catch (e) { fail++; console.log('FAIL ', name, '-', String(e.message).split('\n')[0]); } };
+  {
+    await tt('steer: a stored thread.ocDir outside the base folders is refused and nothing is sent', async () => { const e = await steer({ ocSession: 's', ocDir: O }); assert(e && e.code === 'ROOT_REFUSED', String(e)); assert.strictEqual(sent, 0); });
+    await tt('steer: a stored thread.ocDir that is another allowed folder is refused too', async () => { fs.mkdirSync(path.join(B, 'other'), { recursive: true }); const e = await steer({ ocSession: 's', ocDir: path.join(B, 'other') }); assert(e && /another folder/.test(e.message)); assert.strictEqual(sent, 0); });
+    await tt('steer: the bot folder as ocDir is sent', async () => { const e = await steer({ ocSession: 's', ocDir: DEF }); assert.strictEqual(e, null); assert.strictEqual(sent, 1); });
+  }
+  })();
+}
+t('safeStoredDir refuses a folder inside a floor folder', () => assert.throws(() => api.safeStoredDir(F, path.join(B, 'ok')), (e) => e.code === 'ROOT_REFUSED'));
 t('a bot whose folder was deleted is refused at run time', () => { const d = path.join(B, 'gone'); fs.mkdirSync(d); const r = mk({ root: d }); fs.rmdirSync(d); const p = api.rootProblem(r.bot); assert(p && /no longer allowed/.test(p), String(p)); });
 if (junction) {
   t('RUN TIME: junction swapped in after save, pointing outside the base, is refused', () => { const b = swap('swap-out', O, 'junction'); const p = api.rootProblem(b); assert(p && /no longer allowed/.test(p), String(p)); });
@@ -52,7 +72,7 @@ if (symlinkOk) {
 }
 // 2c. safeBotRoot (the one door) and tools/_safe.js (the one path rule)
 const { safe } = require('../tools/_safe');
-t('safeBotRoot: no folder of its own gives the default', () => assert(api.safeBotRoot({ name: 'x' }, 'DEFAULT') === 'DEFAULT'));
+t('safeBotRoot: no folder of its own gives the default, as a real path', () => assert(api.safeBotRoot({ name: 'x' }, path.join(B, 'ok')) === fs.realpathSync.native(path.join(B, 'ok'))));
 t('safeBotRoot: an allowed folder gives its real path', () => { const r = mk({ root: path.join(B, 'ok') }); assert(api.safeBotRoot(r.bot, 'D') === fs.realpathSync.native(path.join(B, 'ok'))); });
 t('safeBotRoot: a folder that is gone throws ROOT_REFUSED', () => { const d = path.join(B, 'gone2'); fs.mkdirSync(d); const r = mk({ root: d }); fs.rmdirSync(d); assert.throws(() => api.safeBotRoot(r.bot, 'D'), (e) => e.code === 'ROOT_REFUSED'); });
 if (junction) {
@@ -90,6 +110,7 @@ const call = async (method, p, bodyObj) => { let out = null; const req = { metho
     try { const r = await call('POST', '/api/bots', body); assert(r.handled && r.out && r.out.code === want, label + ' -> ' + JSON.stringify(r.out)); pass++; console.log('ok   ', 'create: ' + label, '->', want); } catch (e) { fail++; console.log('FAIL ', 'create: ' + label, '-', e.message); }
   }
   try { const r = await call('DELETE', '/api/bots/zz-try-abc/try'); assert(r.handled && r.out && r.out.code === 200, JSON.stringify(r.out)); pass++; console.log('ok    its own /try route still works'); } catch (e) { fail++; console.log('FAIL its own /try route -', e.message); }
+  await steerDone;
   fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 3 });
   console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
 })();

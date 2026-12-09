@@ -115,30 +115,40 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
 
   // The work-folder rule, in one place. It looks at the REAL path (junctions and symlinks followed): inside a base folder, and not
   // inside, equal to or around Studio, the harness, memory or the secrets folder. Used on save and again before every run.
-  function checkRoot(root, s) {
+  function checkRoot(root, s, asDefault) {
     const r = path.resolve(root); const inside = (a, b) => { const x = path.relative(b, a); return x === '' || (!x.startsWith('..') && !path.isAbsolute(x)); };
     const real = (x) => { try { return fs.realpathSync.native(x); } catch { return path.resolve(x); } };
     if (!fs.existsSync(r) || !fs.statSync(r).isDirectory()) return { error: 'work folder does not exist' };
     const R = real(r);
     if (!(s.baseFolders || []).some((f) => inside(R, real(f)))) return { error: 'work folder must be inside one of the base folders in Settings (checked after following links)' };
     const floors = FLOOR_DIRS.flatMap((f) => [path.resolve(f), real(f)]);
-    if (floors.some((f) => inside(R, f) || inside(f, R) || inside(r, f) || inside(f, r))) return { error: 'work folder may not be, contain or sit inside Studio, the harness, memory or the secrets folder (checked after following links)' };
+    if (floors.some((f) => inside(R, f) || inside(r, f) || (!asDefault && (inside(f, R) || inside(f, r))))) return { error: 'work folder may not be, contain or sit inside Studio, the harness, memory or the secrets folder (checked after following links)' };
     return { real: R };
   }
   // THE function for a bot's work folder. Returns its real path when it is allowed right now, otherwise throws an error with
   // code ROOT_REFUSED and a plain sentence. A bot without a folder of its own gets defaultRoot (Studio's default). Used by botRoot()
   // in server.js, so every run, tool, system prompt, OpenCode directory and /api/file goes through it.
+  // The default folder goes through the same base-folder and floor rules (it may CONTAIN Studio, being the repo; it may not sit inside a floor folder).
+  function refuse(what, bot, why) { const e = new Error(`${bot && (bot.name || bot.id) ? (bot.name || bot.id) + "'s " : ''}${what} is no longer allowed. ${why}.${bot ? ' Open the bot, choose another folder, and save.' : ''}`); e.code = 'ROOT_REFUSED'; return e; }
   function safeBotRoot(bot, defaultRoot) {
-    if (!bot || !bot.root) return defaultRoot;
-    const c = checkRoot(bot.root, loadSettings());
-    if (c.error) { const e = new Error(`${bot.name || bot.id}'s work folder (${bot.root}) is no longer allowed. ${c.error}. Open the bot, choose another folder, and save.`); e.code = 'ROOT_REFUSED'; throw e; }
+    const own = !!(bot && bot.root); const dir = own ? bot.root : defaultRoot;
+    if (!dir) throw refuse('work folder', bot, 'no folder is set');
+    const c = checkRoot(dir, loadSettings(), !own);
+    if (c.error) throw refuse(own ? `work folder (${bot.root})` : `default work folder (${dir})`, bot, c.error);
+    return c.real;
+  }
+  // A folder kept in stored data (thread.ocDir) is never trusted: it is checked again with the same rules each time it is used.
+  function safeStoredDir(dir, defaultRoot) {
+    const asDefault = !!defaultRoot && path.resolve(dir) === path.resolve(defaultRoot);
+    const c = checkRoot(dir, loadSettings(), asDefault);
+    if (c.error) throw refuse(`stored folder (${dir})`, null, c.error);
     return c.real;
   }
   // Called by server.js before each run starts. Returns a plain error sentence when the bot's work folder is no longer allowed
   // (for example a junction was swapped in after the bot was saved), otherwise null. A bot without its own folder uses Studio's default.
-  function rootProblem(bot, thread) {
-    try { const R = safeBotRoot(bot, null); if (R && thread && thread.ocDir && path.resolve(thread.ocDir) !== path.resolve(R)) { const c = checkRoot(thread.ocDir, loadSettings()); if (c.error) return `Run refused: this thread was started in ${thread.ocDir}, which is no longer allowed. ${c.error}. Start a new thread.`; } return null; }
-    catch (e) { return e.code === 'ROOT_REFUSED' ? 'Run refused: ' + e.message : (() => { throw e; })(); }
+  function rootProblem(bot, thread, defaultRoot) {
+    try { safeBotRoot(bot, defaultRoot); if (thread && thread.ocDir) safeStoredDir(thread.ocDir, defaultRoot); return null; }
+    catch (e) { if (e.code === 'ROOT_REFUSED') return 'Run refused: ' + e.message + (thread && thread.ocDir ? ' Start a new thread if it was the thread folder.' : ''); throw e; }
   }
 
   // everything a client may set; anything else is dropped. Returns { bot } or { error }.
@@ -221,5 +231,5 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
     if (id && !rest && req.method === 'DELETE') { if (!getBot(id)) return J(res, 404, { error: 'no bot' }), true; const kept = backup(id, 'delete'); fs.unlinkSync(botFile(id)); return J(res, 200, { ok: true, backup: kept ? path.relative(DATA, kept) : null }), true; }
     return false;
   }
-  return { handle, overview, detail, clean, checkRoot, rootProblem, safeBotRoot };
+  return { handle, overview, detail, clean, checkRoot, rootProblem, safeBotRoot, safeStoredDir };
 };

@@ -36,6 +36,7 @@ const rootDir = () => {
   return p;
 };
 
+const safeDir = (d) => BOTSAPI.safeStoredDir(d, rootDir()); // a stored folder (thread.ocDir) is checked again each time it is used
 const botRoot = (bot) => BOTSAPI.safeBotRoot(bot, rootDir()); // bots-api.js: real path, base/forbidden rules, throws ROOT_REFUSED when the folder is no longer allowed
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const rid = (n = 6) => crypto.randomBytes(n).toString('hex');
@@ -310,7 +311,7 @@ async function execTool(name, args, bot, threadId, o = {}) {
 // ---------- engines (pluggable) ----------
 const ENGINES = {};
 const host = {
-  settings: loadSettings, systemPrompt: (bot) => systemPrompt(bot, loadSettings()), toolSpecs, execTool, saveThread, getBot, listBots, notify, ocHeaders, artifactApi, rid, DATA, HERE, botRoot, ask, liveFloor,
+  settings: loadSettings, systemPrompt: (bot) => systemPrompt(bot, loadSettings()), toolSpecs, execTool, saveThread, getBot, listBots, notify, ocHeaders, artifactApi, rid, DATA, HERE, botRoot, safeDir, ask, liveFloor,
   async ctxMax(model) { // context window of the loaded model (from /api/ps), else settings.numCtx
     try {
       const s = loadSettings(); const j = await (await fetch(s.baseUrl.replace(/\/$/, '') + '/api/ps')).json();
@@ -393,7 +394,7 @@ function runEvents(thread, run, send) {
 const pickEngine = (bot) => (loadSettings().allowDirectEngine && bot.engine === 'direct') ? ENGINES.direct : ENGINES.opencode;
 
 async function chat(thread, bot, userText, send, signal, interactive = true) {
-  const rootProblem = BOTSAPI.rootProblem(bot, thread); if (rootProblem) throw new Error(rootProblem); // the work folder is re-checked on its real path before every run (bots-api.js)
+  const rootProblem = BOTSAPI.rootProblem(bot, thread, rootDir()); if (rootProblem) throw new Error(rootProblem); // the work folder is re-checked on its real path before every run (bots-api.js)
   const now = () => new Date().toISOString();
   thread.runs = (thread.runs || 0) + 1; const run = thread.runs;
   thread.messages.push({ role: 'user', content: userText, ts: now(), run });

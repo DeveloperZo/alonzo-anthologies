@@ -11,7 +11,10 @@ exports.make = (host) => ({
   async steer({ thread, bot, message }) {
     const s = host.settings(); const B = (s.opencodeUrl || 'http://127.0.0.1:4400').replace(/\/$/, '');
     if (!thread.ocSession) throw new Error('OpenCode session not started yet');
-    const q = '?directory=' + encodeURIComponent(thread.ocDir || host.botRoot(bot));
+    // never trust the stored folder: re-check it, and it must still be the bot's own safe folder
+    const cur = host.botRoot(bot); const dir = thread.ocDir ? host.safeDir(thread.ocDir) : cur;
+    if (dir !== cur) throw new Error('This thread was started in another folder (' + thread.ocDir + '). Start a new thread.');
+    const q = '?directory=' + encodeURIComponent(dir);
     const r = await fetch(`${B}/session/${thread.ocSession}/prompt_async${q}`, { method: 'POST', headers: host.ocHeaders({ 'content-type': 'application/json' }),
       body: JSON.stringify({ model: (({ provider, model }) => ({ providerID: provider, modelID: model }))(pick(s, thread, bot)), parts: [{ type: 'text', text: message }] }) });
     if (!r.ok) throw new Error('opencode steer -> ' + r.status);

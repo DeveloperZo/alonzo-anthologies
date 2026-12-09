@@ -38,6 +38,21 @@ let junctionOk = true;
         assert(/event: error/.test(txt) && /Run refused|no longer allowed/.test(txt), txt.slice(0, 200));
       });
     } else console.log('skip  junction tests: could not create a junction');
+    // a bot with no folder of its own gets the Studio default folder, which must pass the same rules
+    await call('POST', '/api/bots', { id: 'plain-bot', name: 'Plain bot', tools: ['read_file'] });
+    const DEF = path.join(BASE, 'def'); fs.mkdirSync(DEF); fs.writeFileSync(path.join(DEF, 'd.txt'), 'default');
+    await t('default folder outside the base folders: /api/file is 403', async () => { delete process.env.STUDIO_ROOT; const r = await file('plain-bot', 'd.txt'); assert.strictEqual(r.status, 403, 'status ' + r.status); });
+    await t('default folder outside the base folders: a chat is refused', async () => {
+      const th = await (await call('POST', '/api/threads', { bot: 'plain-bot' })).json();
+      const txt = await (await call('POST', '/api/threads/' + th.id + '/chat', { message: 'hi' })).text();
+      assert(/event: error/.test(txt) && /Run refused/.test(txt) && /default work folder/.test(txt), txt.slice(0, 200)); });
+    await t('default folder inside the base folders: /api/file is 200', async () => { process.env.STUDIO_ROOT = DEF; const r = await file('plain-bot', 'd.txt'); assert.strictEqual(r.status, 200, 'status ' + r.status); });
+    if (junctionOk) {
+      fs.rmSync(DEF, { recursive: true }); fs.symlinkSync(OUT, DEF, 'junction');
+      await t('default folder swapped for a junction to outside: /api/file is 403', async () => { const r = await file('plain-bot', 'secret.txt'); assert.strictEqual(r.status, 403, 'status ' + r.status); });
+      fs.rmdirSync(DEF);
+    }
+    delete process.env.STUDIO_ROOT;
     for (const id of ['zz_try_abc', 'zz.try.abc', 'zz--try-abc', 'zz%20try%20abc', 'ZZ-try-abc']) {
       await t('GET /api/bots/' + id + ' is 400', async () => { const r = await call('GET', '/api/bots/' + id); assert.strictEqual(r.status, 400, 'status ' + r.status); });
     }
