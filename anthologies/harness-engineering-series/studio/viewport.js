@@ -713,7 +713,9 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     const now = Date.now() / 1000, checks = [], P = path.join(PIPE), at = () => new Date().toISOString();
     // 1. processes
     const pr = await procs(), list = pr.v || [];
-    const sup = list.filter((p) => /supervisor\.ps1/.test(p.cmd)), run = list.filter((p) => /pipeline\.py"?\s+run\b/.test(p.cmd));
+    // only processes that RUN the scripts count: a shell that merely searches for "supervisor.ps1" (a check, a grep) must not read as STARTING
+    const probe = (c) => /Get-CimInstance|Get-Process|Select-String|Where-Object|findstr|-match\b/i.test(c);
+    const sup = list.filter((p) => !probe(p.cmd) && /-File\s+"?[^"]*supervisor\.ps1/i.test(p.cmd)), run = list.filter((p) => !probe(p.cmd) && /pipeline\.py"?\s+run\b/.test(p.cmd));
     checks.push({ id: 'processes', what: 'Is a supervisor or runner process present?', ok: !pr.err, at: new Date(pr.at).toISOString(),
       result: pr.err ? pr.err : `${sup.length} supervisor, ${run.length} runner`, evidence: pr.err ? null : { query: "Get-CimInstance Win32_Process (powershell/python whose command line names supervisor.ps1 or pipeline.py)", supervisor: sup, runner: run } });
     let pid = null; try { pid = Number(fs.readFileSync(path.join(P, 'runs', 'pid'), 'utf8').trim()) || null; } catch {}
