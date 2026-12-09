@@ -51,13 +51,13 @@ const BOOT = new URLSearchParams(location.search);
 const BOOT_HASH = location.hash.slice(1);
 const VIEWS = ['runs', 'viewport', 'factory', 'bots', 'system', 'schedule', 'artifacts', 'repos', 'settings'];
 // Run states from the server (API.md: thread.state, run.state event) plus derived fallbacks; always shown as a word.
-const STATE_WORD = { running: 'Running', waiting: 'Waiting for you', finished: 'Finished', failed: 'Failed', stopped: 'Stopped', interrupted: 'Stopped', idle: 'Idle', new: 'New run' };
+const STATE_WORD = { running: 'Running', waiting: 'Waiting for you', finished: 'Finished', failed: 'Failed', stopped: 'Stopped', interrupted: 'Stopped', idle: 'Idle', new: 'New chat' };
 const STATE_PILL = { running: 'run', waiting: 'ask', finished: 'ok', failed: 'bad' };
 const STATE_DOT = { running: 'run', waiting: 'ask', finished: 'ok', failed: 'bad' };
-const FILTERS = [['all', 'All'], ['waiting', 'Needs you'], ['running', 'Running'], ['failed', 'Failed']];
+const FILTERS = [['all', 'Chats'], ['test', 'Include [test]']];
 
 // Titles are free text from the server (a scheduled run starts with an alarm-clock emoji): strip pictographs, name blanks.
-const cleanTitle = (s) => { s = String(s || '').replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '').trim(); return !s || s === 'New thread' ? 'Untitled run' : s; };
+const cleanTitle = (s) => { s = String(s || '').replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '').trim(); return !s || s === 'New thread' ? 'Untitled chat' : s; };
 const initials = (name) => { const w = String(name || '?').replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/); return ((w[0] || '?')[0] + (w[1] ? w[1][0] : (w[0] || '')[1] || '')).toUpperCase(); };
 const hue = (id) => { let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return 'h' + (h % 4); };
 const av = (b, cls = '') => `<span class="av ${cls} ${hue(b && b.id)}" aria-hidden="true">${esc(initials(b && b.name))}</span>`;
@@ -105,11 +105,11 @@ function listShell(title, actions = '', search = '') {
 function renderList() {
   const L = $('#list'), v = S.view;
   if (v === 'runs') {
-    L.innerHTML = listShell('Runs', `<button class="btn sm primary" id="btn-new" data-job="J4" aria-keyshortcuts="n" title="New run (N)">${ic('plus')}New run</button>`,
-      `<label class="lsearch" data-job="J8">${ic('search')}<span class="sr">Search runs</span><input id="q" type="search" placeholder="Search runs…" autocomplete="off" aria-keyshortcuts="Control+K"><kbd>Ctrl K</kbd></label>`);
+    L.innerHTML = listShell('Threads', `<button class="btn sm primary" id="btn-new" data-job="J4" aria-keyshortcuts="n" title="New chat (N)">${ic('plus')}New chat</button>`,
+      `<label class="lsearch" data-job="J8">${ic('search')}<span class="sr">Search threads</span><input id="q" type="search" placeholder="Search threads…" autocomplete="off" aria-keyshortcuts="Control+K"><kbd>Ctrl K</kbd></label>`);
     $('#btn-new').onclick = () => newRun();
     $('#q').oninput = onSearch;
-    $('#lbody').insertAdjacentHTML('beforebegin', `<div class="filters" role="group" aria-label="Show runs" data-job="J5">${FILTERS.map(([k, w]) => `<button class="fchip" data-f="${k}" aria-pressed="${(S.filter || 'all') === k}">${w}<b data-fc="${k}"></b></button>`).join('')}</div>`);
+    $('#lbody').insertAdjacentHTML('beforebegin', `<div class="filters" role="group" aria-label="Show threads" data-job="J5">${FILTERS.map(([k, w]) => `<button class="fchip" data-f="${k}" aria-pressed="${(S.filter || 'all') === k}">${w}<b data-fc="${k}"></b></button>`).join('')}</div>`);
     $$('.filters [data-f]').forEach((e) => e.onclick = () => { S.filter = e.dataset.f; $$('.filters [data-f]').forEach((x) => x.setAttribute('aria-pressed', x === e)); drawRuns(); });
     drawRuns();
   } else if (v === 'bots') {
@@ -138,23 +138,24 @@ function renderList() {
 function drawRuns(hits) {
   const B = $('#lbody'); if (!B) return;
   if (hits) {
-    B.innerHTML = hits.length ? hits.map((h) => `<button class="li" data-run="${esc(h.thread)}" data-bot="${esc(h.bot)}">${av(botOf(h.bot), 'sm')}<span><span class="t">${esc(cleanTitle(h.title))}</span><span class="s">${esc(h.role === 'user' ? 'You' : botOf(h.bot).name)}: ${esc(h.snippet)}</span></span></button>`).join('') : '<div class="lempty">No runs match.</div>';
+    B.innerHTML = hits.length ? hits.map((h) => `<button class="li" data-run="${esc(h.thread)}" data-bot="${esc(h.bot)}">${av(botOf(h.bot), 'sm')}<span><span class="t">${esc(cleanTitle(h.title))}</span><span class="s">${esc(h.role === 'user' ? 'You' : botOf(h.bot).name)}: ${esc(h.snippet)}</span></span></button>`).join('') : '<div class="lempty">No threads match.</div>';
   } else {
     const st = (t) => (S.live && S.live.id === t.id ? (S.live.state || 'running') : S.approvals.some((a) => a.run === t.id) ? 'waiting' : t.state || 'idle');
     const f = S.filter || 'all'; const counts = {};
-    for (const t of S.threads) { const s = st(t); counts[s] = (counts[s] || 0) + 1; }
-    $$('[data-fc]').forEach((e) => { const k = e.dataset.fc; e.textContent = k === 'all' ? '' : counts[k] || ''; });
-    const shown = S.threads.filter((t) => f === 'all' || st(t) === f);
-    const groups = new Map();
-    for (const t of shown) { const r = base(rootOf(botOf(t.bot))) || 'workspace'; if (!groups.has(r)) groups.set(r, []); groups.get(r).push(t); }
-    B.innerHTML = shown.length ? [...groups].map(([repo, ts]) => `<div class="lgroup">${ic('folder')}${esc(repo)}</div>` + ts.map((t) => {
-      const s = st(t);
+    const isTest = (t) => /^\s*\[test\]/i.test(t.title || '');
+    $$('[data-fc]').forEach((e) => { e.textContent = e.dataset.fc === 'test' ? (S.threads.filter(isTest).length || '') : ''; });
+    const shown = S.threads.filter((t) => f === 'test' || !isTest(t) || st(t) === 'waiting' || st(t) === 'running'); // never hide a [test] thread that is running or needs you // [test] threads are hidden unless the chip asks for them
+    const GROUPS = [['waiting', 'Waiting on you'], ['running', 'Running'], ['idle', 'Idle']];
+    const gOf = (t) => { const s = st(t); return s === 'waiting' || s === 'running' ? s : 'idle'; };
+    const one = (t) => { const s = st(t), line = s === 'waiting' ? 'Needs your answer' : s === 'running' ? 'Working...' : (t.last || STATE_WORD[s] || s);
       return `<button class="li" data-run="${esc(t.id)}" data-bot="${esc(t.bot)}" ${S.run && S.run.id === t.id ? 'aria-current="true"' : ''}>
         <span class="dot ${STATE_DOT[s] || ''}" aria-hidden="true"></span><span><span class="t">${esc(cleanTitle(t.title))}</span>
-        <span class="s"><span class="sw-${STATE_DOT[s] || 'n'}">${esc(STATE_WORD[s] || s)}</span> · ${esc(botOf(t.bot).name)} · ${ago(t.updated)}</span></span></button>`;
-    }).join('')).join('') : S.threads.length ? `<div class="lempty">${{ waiting: 'No run needs you right now.', running: 'No run is running right now.', failed: 'No run has failed.' }[f]}</div>` : '<div class="lempty">No runs yet. Press <b>New run</b> or <kbd>N</kbd>.</div>';
+        <span class="s one">${esc(line)}</span><span class="s">${esc(botOf(t.bot).name)} \u00b7 ${ago(t.updated)}</span></span></button>`; };
+    B.innerHTML = shown.length ? GROUPS.map(([g, w]) => { const ts = shown.filter((t) => gOf(t) === g); return ts.length ? `<div class="lgroup">${w} <b>${ts.length}</b></div>` + ts.slice(0, g === 'idle' && !S.idleAll ? 40 : 1e9).map(one).join('') + (g === 'idle' && !S.idleAll && ts.length > 40 ? `<button class="btn sm" data-more="1" style="margin:8px">Show all ${ts.length}</button>` : '') : ''; }).join('')
+      : `<div class="lempty">${S.threads.length ? 'Only [test] threads so far. Turn on "Include [test]" to see them.' : 'No threads yet. Press <b>New chat</b> or <kbd>N</kbd>.'}</div>`;
   }
   $$('#lbody [data-run]').forEach((e) => e.onclick = () => openRun(e.dataset.run));
+  $$('#lbody [data-more]').forEach((e) => e.onclick = () => { S.idleAll = true; drawRuns(); });
 }
 let _q; function onSearch(e) {
   clearTimeout(_q); const q = e.target.value.trim();
@@ -193,7 +194,7 @@ function renderRun() {
   const started = r && r.messages[0] && r.messages[0].ts, ended = r && r.updated;
   const tok = S.usage && r && S.usage.run === r.id ? S.usage : null;
   $('#runhead').innerHTML = `
-    <button class="btn ghost iconbtn mobonly" id="btn-list" aria-label="Show runs">${ic('menu')}</button>
+    <button class="btn ghost iconbtn mobonly" id="btn-list" aria-label="Show threads">${ic('menu')}</button>
     ${av(b)}
     <div class="ttl"><h1 title="${esc(fullTitle(r))}">${esc(fullTitle(r))}</h1>
       <div class="meta"><span class="pill ${pill}" data-job="J1">${esc(label)}</span>
@@ -210,7 +211,7 @@ function renderRun() {
   $('#btn-insp') && ($('#btn-insp').onclick = () => $('#app').classList.toggle('insp-open'));
   // composer chrome
   $('#cbot').innerHTML = b ? `${av(b)}${esc(b.name)}` : 'no bot';
-  $('#cbot').title = 'Bot for this run. Change it from New run.';
+  $('#cbot').title = 'Bot for this chat. @mention another bot to switch, or press New chat.';
   const st = $('#stream'), fl = $('#flow');
   if (!r) { fl.innerHTML = startState(); wireStart(); }
   else {
@@ -238,9 +239,9 @@ function renderAround() {
   const others = S.threads.filter((t) => t.id !== cur);
   const urgent = others.filter((t) => ['waiting', 'running'].includes(stOf(t))).sort((a, b) => (stOf(a) === 'waiting' ? -1 : 1) - (stOf(b) === 'waiting' ? -1 : 1));
   const rest = others.filter((t) => !urgent.includes(t));
-  const recent = [...rest.filter((t) => t.bot === S.run.bot), ...rest.filter((t) => t.bot !== S.run.bot)].slice(0, 6); // this bot first
+  const recent = []; // no 'Resume a recent run' cards: they repeat the thread list (plan v7) // this bot first
   const card = (t) => { const s = stOf(t); return `<button class="card" data-around="${esc(t.id)}">${av(botOf(t.bot), 'sm')}<span><span class="t">${esc(cleanTitle(t.title))}</span><span class="s"><span class="sw-${STATE_DOT[s] || 'n'}">${esc(STATE_WORD[s] || s)}</span> · ${esc(botOf(t.bot).name)} · ${ago(t.updated)}</span></span></button>`; };
-  A.innerHTML = (urgent.length ? `<div data-job="J2"><p class="section-t">Other runs ${urgent.some((t) => stOf(t) === 'waiting') ? 'that need you or are' : 'that are'} running · ${urgent.length}</p><div class="grid2">${urgent.slice(0, 6).map(card).join('')}</div></div>` : '')
+  A.innerHTML = (urgent.length ? `<div data-job="J2"><p class="section-t">Other chats ${urgent.some((t) => stOf(t) === 'waiting') ? 'that need you or are' : 'that are'} running · ${urgent.length}</p><div class="grid2">${urgent.slice(0, 6).map(card).join('')}</div></div>` : '')
     + (recent.length ? `<div data-job="J4"><p class="section-t">Resume a recent run</p><div class="grid2">${recent.map(card).join('')}</div></div>` : '');
   $$('[data-around]', A).forEach((e) => e.onclick = () => openRun(e.dataset.around));
   // never push the run off screen to show these: drop recent cards from the end until it fits
@@ -251,9 +252,9 @@ function renderAround() {
 }
 // The server cuts titles at 48 characters, often mid-word; the header shows the whole first instruction (CSS ellipsis).
 function fullTitle(r) {
-  if (!r) return 'New run';
+  if (!r) return 'New chat';
   const first = (r.messages.find((m) => m.role === 'user') || {}).content || '';
-  if (r.title === 'New thread') return first ? first.split('\n')[0] : 'Untitled run';
+  if (r.title === 'New thread') return first ? first.split('\n')[0] : 'Untitled chat';
   const t = cleanTitle(r.title);
   return first.startsWith(t) ? first.split('\n')[0] : t;
 }
@@ -269,9 +270,9 @@ function summaryHTML(M, state, started, ended) {
   </section>`;
 }
 function startState() {
-  const recent = S.threads.slice(0, 4);
+  const recent = [];
   return `<div class="start" data-job="J4">
-    <div><h2>Start a run</h2><p>Pick a bot, then tell it what to do below. It works in the repo shown with its name.</p></div>
+    <div><h2>What do you want done?</h2><p>Type below. Start with @name to pick a bot, or choose one here. It works in the repo shown with its name.</p></div>
     <div><p class="section-t">Bot</p><div class="grid2" role="radiogroup" aria-label="Bot">${S.bots.map((x) => `<button class="card" role="radio" aria-checked="${S.bot && S.bot.id === x.id}" data-pick="${esc(x.id)}" style="${S.bot && S.bot.id === x.id ? 'border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)' : ''}">${av(x)}<span><span class="t">${esc(x.name)}</span><span class="s">${esc(base(rootOf(x)) || 'workspace')} · ${esc(x.engine || S.settings.engine || 'direct')} · ${(x.tools || []).length} tools</span></span></button>`).join('')}</div></div>
     ${recent.length ? `<div><p class="section-t">Resume a recent run</p><div class="grid2">${recent.map((t) => `<button class="card" data-resume="${esc(t.id)}">${av(botOf(t.bot), 'sm')}<span><span class="t">${esc(cleanTitle(t.title))}</span><span class="s">${esc(botOf(t.bot).name)} · ${ago(t.updated)}</span></span></button>`).join('')}</div></div>` : ''}
   </div>`;
@@ -335,7 +336,9 @@ const apprFile = (a) => { const x = a.arguments || {}; return String(x.filepath 
 const waitingFor = (s) => !s.res && S.approvals.some((a) => { const f = apprFile(a), p = s.d && s.d.path; const ac = (a.arguments || {}).command; if (ac && s.args && String(s.args.command || s.args.cmd || '') === String(ac)) return true; return f && p && base(f).toLowerCase() === base(p).toLowerCase(); });
 // writes and edits waiting for the owner: listed in Changes as pending, with a link to the approval
 const pendingRows = () => S.approvals.filter((a) => S.run && a.run === S.run.id && apprFile(a)).map((a) => `<div class="irow">${ic('edit')}<span class="n">${esc(base(apprFile(a)))}<small class="warnt">pending: waiting for you</small></span><button class="btn sm" data-tabgo="approvals">Review</button></div>`).join('');
-function stepsHTML(items) { return `<div class="steps" data-job="J1">${items.map(stepHTML).join('')}</div>`; }
+function stepsHTML(items) { // steps fold into one "N steps" row; a step still running or waiting keeps it open
+  const n = items.reduce((a, s) => a + (s.group ? s.items.length : 1), 0), live = items.some((s) => !s.group && s.d && s.d.live);
+  return `<details class="stepsfold" ${live || S.expand ? 'open' : ''}><summary>${n} step${n === 1 ? '' : 's'}</summary><div class="steps" data-job="J1">${items.map(stepHTML).join('')}</div></details>`; }
 function stepHTML(s) {
   if (s.group) {
     const n = s.items.length;
@@ -377,14 +380,14 @@ function renderInsp(M) {
       <div class="ihead">COMMANDS AND TESTS</div>
       ${M.commands.map((c) => `<div class="irow">${ic('cmd')}<span class="n">${esc(c.cmd)}<small class="${c.bad ? 'del' : ''}">${esc(c.out || '')}</small></span></div>`).join('') || '<p class="note">No commands ran.</p>'}
       <div class="ihead">REPO</div><div class="irow">${ic('folder')}<span class="n">${esc(base(rootOf(b)))}<small>${esc(rootOf(b))}</small></span><a class="btn sm" href="${esc(ideLink(rootOf(b), 0, ide()))}">${ic('ext')}Open</a></div>
-      ${r ? `<div class="ihead" data-job="J7">RUN FACTS</div><dl class="kv">
+      ${r ? `<details class="detail-t" data-job="J7"><summary class="ihead">DETAILS</summary><dl class="kv">
         <dt>Engine</dt><dd>${esc(b && b.engine || S.settings.engine || 'direct')}</dd>
         <dt>Model</dt><dd>${esc(r.model || (b && b.model) || S.settings.model)}</dd>
         <dt>Instructions sent</dt><dd>${r.runs || M.turns.filter((t) => t.who === 'you').length}</dd>
         <dt>Model calls</dt><dd>${r.usageSum ? r.usageSum.calls : '—'}</dd>
         <dt>Tokens in / out</dt><dd>${r.usageSum && r.usageSum.calls ? `${fmtK(r.usageSum.prompt)} / ${fmtK(r.usageSum.output)}` : 'none recorded'}</dd>
         <dt>Model time</dt><dd>${r.usageSum && r.usageSum.ms ? dur(r.usageSum.ms) : '—'}</dd>
-        <dt>Memory used</dt><dd>${memUsed(r.recalled)}</dd></dl>` : ''}
+        <dt>Memory used</dt><dd>${memUsed(r.recalled)}</dd></dl></details>` : ''}
       <p class="note">Undo for a whole run: ${NA}</p>`;
   } else if (S.tab === 'approvals') {
     const runName = (id) => { const t = S.threads.find((x) => x.id === id); return t ? (cleanTitle(t.title)) : 'a run'; };
@@ -446,8 +449,8 @@ function setComposer() {
   $('#stop').hidden = !running;
   $('#send').disabled = running;
   $('#send').title = running ? 'Steering a run while it works is not available yet (UI-NEEDS.md #4). Stop it, then send.' : 'Send (Enter)';
-  $('#send span').textContent = S.run ? 'Send' : 'Start run';
-  $('#input').placeholder = running ? 'Steering mid-run is not available yet. Stop, then send…' : S.run ? 'Continue this run…' : `Tell ${S.bot ? S.bot.name : 'the bot'} what to do…`;
+  $('#send span').textContent = 'Send';
+  $('#input').placeholder = running ? 'Steering mid-run is not available yet. Stop, then send…' : S.run ? `Message ${S.bot ? S.bot.name : 'the bot'}, or @mention another bot` + '…' : `Ask anything. @mention a bot, or ${S.bot ? S.bot.name : 'the bot'} takes it…`;
   $('#khint').innerHTML = running ? '<kbd>Esc</kbd> stop' : '<kbd>Enter</kbd> send · <kbd>Shift</kbd>+<kbd>Enter</kbd> new line';
 }
 async function loadModels() {
@@ -485,7 +488,7 @@ async function send(text, attach) { // attach: join the run the server already h
   el.append(turn); const flow = $('.flow', turn);
   let prose = null, raw = '', steps = null; const open = [];
   // redraw the steps still open and the side panel when an approval opens or closes, so "running" turns into "waiting for you" and back
-  const refreshOpen = () => { for (const o of open) if (!o.s.res) { const w = document.createElement('div'); w.innerHTML = stepHTML(o.s); const n = w.firstElementChild; o.node.replaceWith(n); o.node = n; } renderInsp(RunModel.deriveRun(S.run.messages)); };
+  const refreshOpen = () => { for (const o of open) if (!o.s.res) { const w = document.createElement('div'); w.innerHTML = stepHTML(o.s); const n = w.firstElementChild; o.node.replaceWith(n); o.node = n; } if (steps && steps.parentElement.tagName === 'DETAILS') { const k = steps.children.length, w = open.some((o) => !o.s.res && waitingFor(o.s)); steps.parentElement.firstElementChild.textContent = k + (k === 1 ? ' step, ' : ' steps, ') + (w ? 'waiting for you' : 'running'); if (w) steps.parentElement.open = true; } renderInsp(RunModel.deriveRun(S.run.messages)); };
   const follow = () => { if (st.scrollHeight - st.scrollTop - st.clientHeight < 160) st.scrollTop = st.scrollHeight; };
   const clearThinking = () => { const t = $('.thinking[role=status]', flow); if (t) t.remove(); };
   let usageTotal = 0;
@@ -502,9 +505,9 @@ async function send(text, attach) { // attach: join the run the server already h
         if (ev === 'delta') { clearThinking(); if (!prose) { prose = document.createElement('div'); prose.className = 'prose caret'; flow.append(prose); steps = null; } raw += d.text || ''; prose.innerHTML = renderMarkdown(raw); }
         else if (ev === 'tool_call') {
           clearThinking(); if (prose) { prose.classList.remove('caret'); wireStream(prose.parentElement); } prose = null; raw = '';
-          if (!steps) { steps = document.createElement('div'); steps.className = 'steps'; steps.dataset.job = 'J1'; flow.append(steps); }
+          if (!steps) { steps = document.createElement('div'); steps.className = 'steps'; steps.dataset.job = 'J1'; const fd = document.createElement('details'); fd.className = 'stepsfold'; fd.innerHTML = '<summary></summary>'; fd.append(steps); flow.append(fd); }
           const s = { id: 'live' + open.length + Date.now(), name: d.name, args: d.arguments || {}, res: null }; s.d = RunModel.describe(s.name, s.args, null);
-          const w = document.createElement('div'); w.innerHTML = stepHTML(s); const node = w.firstElementChild; steps.append(node); open.push({ s, node });
+          const w = document.createElement('div'); w.innerHTML = stepHTML(s); const node = w.firstElementChild; steps.append(node); open.push({ s, node }); { const sm = steps.parentElement.firstElementChild, k = steps.children.length; sm.textContent = k + (k === 1 ? ' step, running' : ' steps, running'); }
           S.run.messages.push({ role: 'assistant', content: '', tool_calls: [{ function: { name: d.name, arguments: d.arguments || {} } }], ts: new Date().toISOString() }); // local mirror; replaced by the saved thread when the run ends
           renderInsp(RunModel.deriveRun(S.run.messages));
         }
@@ -709,9 +712,9 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
   } catch (e) { $('#runhead').innerHTML = `<div class="err">Studio server not reachable: ${esc(e.message)}</div>`; return; }
   applyTheme(); await Promise.all([refresh(), checkHealth(), loadModels(), loadInbox(), loadApprovals()]);
   const last = sessionStorage.getItem('studio.run');
-  const t = S.threads.find((x) => x.id === last) || S.threads[0];
-  if (t) { S.run = await loadRun(t.id); S.bot = botOf(t.bot); } else S.bot = S.bots[0] || null;
-  { const h = location.hash.slice(1) || BOOT_HASH; await setView(VIEWS.includes(h) ? h : 'viewport'); } // the hash may change while boot loads
+  const t = S.threads.find((x) => x.id === last) || S.threads.find((x) => x.state === 'waiting' || x.state === 'running') || null; // a fresh tab lands on the chat that needs you, else a new chat
+  if (t) { S.run = await loadRun(t.id); S.bot = botOf(t.bot); } else S.bot = (S.threads[0] && botOf(S.threads[0].bot)) || S.bots[0] || null;
+  { const h = location.hash.slice(1) || BOOT_HASH; await setView(VIEWS.includes(h) ? h : 'runs'); } // the hash may change while boot loads
   await loadModels(); maybeAttach();
   setInterval(() => { if (!S.live) { loadInbox(); checkHealth(); } }, 10000);
   setInterval(loadApprovals, 3000);

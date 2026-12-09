@@ -21,7 +21,7 @@
     const k = kindOf(name); args = args || {}; const path = args.path || args.filePath || args.file_path || (res && res.path) || '';
     const d = { kind: k, name, path, verb: '', target: '', out: '', bad: false, live: !res };
     const fail = res && res.ok === false;
-    if (k === 'write') { const c = res && res.diff ? diffCount(res.diff) : null; d.verb = !res ? 'Writing' : c && c.r ? 'Updated' : 'Created'; d.target = base(path);
+    if (k === 'write') { const c = res && res.diff ? diffCount(res.diff) : null; d.verb = !res ? 'Writing' : (res.output !== undefined ? res.created : !(c && c.r)) ? 'Created' : 'Updated'; /* OpenCode flags only new files (created:true); Studio's own loop has no flag, so a diff with removed lines means Updated */ d.target = base(path);
       if (res && !fail) d.out = c && c.r ? `+${c.a} −${c.r}` : bytes(res.bytes != null ? res.bytes : String(args.content || '').length); }
     else if (k === 'read') { d.verb = 'Read'; d.target = base(path); if (res && !fail) d.out = res.content != null ? `${lines(res.content)} lines` : res.bytes != null ? bytes(res.bytes) : ''; }
     else if (k === 'list') { d.verb = 'Listed'; d.target = base(path) || '.'; if (res && !fail) { const e = res.entries || res.files; d.out = e ? `${e.length} entries` : res.output ? `${lines(res.output)} entries` : ''; } }

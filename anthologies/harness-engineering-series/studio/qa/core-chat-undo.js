@@ -13,7 +13,7 @@ const post = (u, body) => new Promise((ok) => { const r = http.request('http://1
   const b = await chromium.launch(), c = await b.newContext({ viewport: { width: 1280, height: 800 } }); await c.addCookies([{ name: 'studio_k', value: key, url: 'http://127.0.0.1:4321' }]);
   const p = await c.newPage(); await p.goto('http://127.0.0.1:4321/#runs'); await p.waitForTimeout(2500);
   const run = async (prompt, shot) => {
-    await p.getByRole('button', { name: /New run/ }).first().click(); await p.waitForTimeout(800);
+    await p.getByRole('button', { name: /New chat/ }).first().click(); await p.waitForTimeout(800);
     await p.locator('textarea').first().fill('@habanero [test] ' + prompt); await p.locator('textarea').first().press('Enter');
     await p.getByRole('button', { name: /^Approve once$/ }).waitFor({ timeout: 240000 }); await p.getByRole('button', { name: /^Approve once$/ }).click();
     await p.locator('.chg').first().waitFor({ timeout: 120000 });

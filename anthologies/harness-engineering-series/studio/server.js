@@ -251,8 +251,10 @@ const artifactPage = (m, content) => {
 const tfile = (id) => path.join(DATA, 'threads', slug(id) + '.json');
 const getThread = (id) => readJson(tfile(id));
 const saveThread = (t) => writeJson(tfile(t.id), t);
+// one line of what the bot last said, for the thread list
+const lastReply = (t) => { for (let i = (t.messages || []).length - 1; i >= 0; i--) { const m = t.messages[i]; if (m.role === 'assistant' && typeof m.content === 'string' && m.content.trim()) return m.content.replace(/[`*_#>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 110); } return ''; };
 const listThreads = (bot) => fs.readdirSync(path.join(DATA, 'threads')).map(f => readJson(path.join(DATA, 'threads', f)))
-  .filter(t => t && (!bot || t.bot === bot)).map(t => ({ id: t.id, bot: t.bot, title: t.title, created: t.created, updated: t.updated, n: t.messages.length,
+  .filter(t => t && (!bot || t.bot === bot)).map(t => ({ id: t.id, bot: t.bot, title: t.title, created: t.created, updated: t.updated, n: t.messages.length, last: lastReply(t),
     state: RUNS.has(t.id) ? RUNS.get(t.id).state : (t.state || 'idle'), runs: t.runs || 0 }))
   .sort((a, b) => b.updated.localeCompare(a.updated));
 

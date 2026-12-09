@@ -30,3 +30,24 @@ All six pieces are live on http://127.0.0.1:4321, each proven with a real prompt
 ## Helpers
 `qa/core-chat-shot.js`, `qa/core-chat-get.js`, `qa/core-chat-reload.js`, `qa/core-chat-undo.js`. They read the key file and never print it.
 
+
+# Phase 2: one chat, not a Runs tool (2026-12-09)
+
+| # | Change | Live proof |
+|---|---|---|
+| 1 | Rail and page say Chat. Left list is Threads, button is New chat, composer says "Message habanero, or @mention another bot" (new chat: "Ask anything. @mention a bot, or <bot> takes it"). | `20-chat-landing.png` |
+| 2 | Default landing is Chat with a new empty chat; a fresh tab lands on the chat that needs you if one is waiting or running. Default bot is the one used last. | `20`, `08-after-reopen.png` |
+| 3 | Threads grouped Waiting on you / Running / Idle, one line of the last reply each (`last` on `GET /api/threads`). "Resume a recent run" cards removed. [test] threads hidden unless "Include [test]" is on, but never while one is running or waiting. Idle shows 40, then "Show all". | `20`, `08-after-reopen.png` |
+| 4 | Steps fold into one "N steps" row (live: "N steps, running", "waiting for you" when an approval is open). Diff card and approval card stay visible. | `21-chat-run.png`, `22-chat-finished.png` |
+| 5 | Run facts sit under a Details toggle in the right panel. | `22-chat-finished.png` |
+| 6 | Existing file edited by OpenCode now says Updated (OpenCode flags only new files). | `22-chat-finished.png` ("Updated 7 B") |
+| 7 | 390 px: no sideways scroll, composer and bottom nav fit. | `23-phone-landing.png`, `24-phone-thread.png` |
+
+Re-run after the change: bots-server-test 60/0, bots-api-test 173/0, runmodel 11/0, `qa/core-chat-reload.js` (close tab while waiting, reopen, approve, file written) pass, `qa/core-chat-undo.js` pass. Patch script used: `qa/core-chat-patch2.js`.
+
+## Not done in phase 2 (gaps)
+- No router: the harness does not pick a bot from the request. Default is the last-used bot; @name or the bot cards choose another. "Short inline result plus open thread" is not built; each chat is one thread, and the list shows its last reply.
+- Idle is one group for finished, failed and stopped threads (no failed marker beyond the dot).
+- At 390 px the status strip at the bottom clips the engine text; the run summary box can run past the right edge at 1280 px.
+- Saved threads show the memory chip below the messages.
+- Earlier gaps stay: Scribe memory lookup often passes 8 s; word-overlap memory floor; live-run replay buffer is in memory; Undo is text files up to 1 MB.

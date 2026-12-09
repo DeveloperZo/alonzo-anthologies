@@ -11,7 +11,7 @@ const FILE = 'F:\\Programming\\alonzo-anthologies\\core-chat-test.txt';
   const b = await chromium.launch(), res = {};
   const open = async () => { const c = await b.newContext({ viewport: { width: 1280, height: 800 } }); await c.addCookies([{ name: 'studio_k', value: key, url: 'http://127.0.0.1:4321' }]); const p = await c.newPage(); await p.goto('http://127.0.0.1:4321/#runs'); await p.waitForTimeout(2500); return { c, p }; };
   let { c, p } = await open();
-  await p.getByRole('button', { name: /New run/ }).first().click(); await p.waitForTimeout(800);
+  await p.getByRole('button', { name: /New chat/ }).first().click(); await p.waitForTimeout(800);
   await p.locator('textarea').first().fill('@habanero [test] Create a file named core-chat-test.txt in the current folder containing the word hello, then tell me it is done.'); await p.locator('textarea').first().press('Enter');
   await p.getByRole('button', { name: /^Approve once$/ }).waitFor({ timeout: 180000 });
   await p.screenshot({ path: path.join(out, '07-before-close.png') });

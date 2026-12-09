@@ -6,12 +6,12 @@ const { chromium } = require(path.join(__dirname, '..', 'node_modules', 'playwri
 const [out, prompt, bot, wait, hash] = process.argv.slice(2);
 (async () => {
   const key = fs.readFileSync(path.join(os.homedir(), '.studio', 'secrets', 'studio-key-4321'), 'utf8').trim();
-  const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });
+  const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: +process.env.VW || 1280, height: +process.env.VH || 800 } });
   await ctx.addCookies([{ name: 'studio_k', value: key, url: 'http://127.0.0.1:4321' }]);
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
   await p.goto('http://127.0.0.1:4321/#' + (hash || 'runs')); await p.waitForTimeout(2500);
   if (prompt) {
-    await p.getByRole('button', { name: /New run/ }).first().click().catch(() => {}); await p.waitForTimeout(800);
+    await p.getByRole('button', { name: /New chat/ }).first().click().catch(() => {}); await p.waitForTimeout(800);
     const ta = p.locator('textarea').first(); await ta.fill((bot ? '@' + bot + ' ' : '') + prompt); await ta.press('Enter');
     if (process.env.ACT) { // ACT=approve|reject: wait for the approval card, click it, wait for the run to end
       const btn = p.getByRole('button', { name: process.env.ACT === 'reject' ? /^Reject$/ : /^Approve once$/ }).first();
