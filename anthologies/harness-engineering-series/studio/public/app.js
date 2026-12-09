@@ -14,6 +14,7 @@ const NA = '<span class="nb" title="The backend does not supply this yet (UI-NEE
 const ICON = {
   runs: '<path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/>',
   bot: '<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/>',
+  system: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.3 6.7l7.2 1M7.2 8.2l3.6 7.6M16.9 10.3l-3.8 5.6"/>',
   viewport: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h3l2-4 3 8 2-5 1.5 1H20.5"/>',
   factory: '<path d="M3.5 20.5v-9l5 3v-3l5 3v-3l5 3v-9h2v15z"/><path d="M3.5 20.5h17"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
@@ -48,7 +49,7 @@ const S = { settings: {}, health: {}, bots: [], tools: [], engines: [], threads:
   live: null, approvals: [], usage: null, tab: 'changes', models: [], notes: [] };
 const BOOT = new URLSearchParams(location.search);
 const BOOT_HASH = location.hash.slice(1);
-const VIEWS = ['runs', 'viewport', 'factory', 'bots', 'schedule', 'artifacts', 'repos', 'settings'];
+const VIEWS = ['runs', 'viewport', 'factory', 'bots', 'system', 'schedule', 'artifacts', 'repos', 'settings'];
 // Run states from the server (API.md: thread.state, run.state event) plus derived fallbacks; always shown as a word.
 const STATE_WORD = { running: 'Running', waiting: 'Waiting for you', finished: 'Finished', failed: 'Failed', stopped: 'Stopped', interrupted: 'Stopped', idle: 'Idle', new: 'New run' };
 const STATE_PILL = { running: 'run', waiting: 'ask', finished: 'ok', failed: 'bad' };
@@ -550,6 +551,8 @@ const PAGES = {
   // the Viewport is its own page (public/poc/layers.html, the approved design) shown in Studio's frame; it reads /api/viewport/live
   // the Factory tab is its own page (public/factory.html); its rail badge is set by factoryBadge()
   async factory() { if (!$('#page iframe.vpf[src="/factory.html"]')) $('#page').innerHTML = '<iframe class="vpf" src="/factory.html" title="Factory: state, evidence, jobs and outputs"></iframe>'; },
+  // the System tab is its own page (public/system/system.html): topology, history, blast radius, GPU queue. Reads /api/system/probe.
+  async system() { if (!$('#page iframe.vpf[src="/system/system.html"]')) $('#page').innerHTML = '<iframe class="vpf" src="/system/system.html" title="System: topology and live status of every service"></iframe>'; },
   async viewport() { if (!$('#page iframe.vpf[src="/poc/layers.html"]')) $('#page').innerHTML = '<iframe class="vpf" src="/poc/layers.html" title="Viewport: who is using which model, live"></iframe>'; },
   // the Bots tab lives in public/bots/bots.js (gallery, per-bot page, create/edit, quick talk)
   async bots(o = {}) { return BotsView.render(o); },

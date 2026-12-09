@@ -365,6 +365,7 @@ async function suggest(thread, bot, send, signal) {
 const RUNS = new Map(); // thread id -> { run, state, started }
 // Viewport: live token lifecycle from habanero and the callers' own records (viewport.js). Reads only; the key stays here.
 const FACTORY_BELT = require('./factory-belt');
+const SYSTEM = require('./system-probe');
 const VIEWPORT = require('./viewport')({ DATA, loadSettings, activeRuns: () => [...RUNS.values()].filter(r => r.state === 'running').length });
 const BOTSAPI = require('./bots-api')({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, loadTools, loadSettings, listBots, getBot, botFile, slug, readJson, writeJson, RUNS, artifactApi });
 const diffCount = (d) => { let added = 0, removed = 0; for (const l of String(d || '').split('\n')) { if (l[0] === '+' && !l.startsWith('+++')) added++; else if (l[0] === '-' && !l.startsWith('---')) removed++; } return { added, removed }; };
@@ -687,6 +688,8 @@ async function handler(req, res) {
       await chat(t, bot, b.message, send, ac.signal).catch(e => send('error', { message: String(e.message) }));
       return res.end();
     }
+    // System tab: read-only probes of every service (system-probe.js); GPU lanes and queue come from the Viewport reader
+    if (p === '/api/system/probe') { try { return J(res, 200, await SYSTEM.probe(VIEWPORT.snapshot())); } catch (e) { return J(res, 500, { error: String(e.message || e) }); } }
     if (p === '/api/viewport') return J(res, 200, VIEWPORT.snapshot());
     if (p === '/api/viewport/stream') return VIEWPORT.stream(req, res);
     if (p.startsWith('/api/viewport/history/')) return VIEWPORT.history(p, url, res, J);
