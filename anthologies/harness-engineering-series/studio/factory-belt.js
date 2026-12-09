@@ -11,6 +11,9 @@ const rj = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch
 const jl = (f) => { try { return fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean); } catch { return []; } };
 const num = (s) => { const m = /^([\d.]+)(k?)$/i.exec(String(s)); return m ? Math.round(parseFloat(m[1]) * (m[2] ? 1000 : 1)) : null; };
 const toS = (iso) => { const t = Date.parse(iso); return Number.isFinite(t) ? t / 1000 : null; };
+const lineCount = (f) => { try { const b = fs.readFileSync(f); let n = 0; for (const c of b) if (c === 10) n++; return n; } catch { return null; } };
+// any absolute path in free text (a drive-letter path or a UNC path) is cut to its basename before it leaves the server
+const redact = (s) => String(s == null ? '' : s).replace(/(?:[A-Za-z]:[\\/]|\\\\)[^\s'"`<>|]*/g, (m) => { const b = m.replace(/[\\/]+$/, '').split(/[\\/]/).pop(); return b || '[path]'; });
 const ID = /^(?!.*\.\.)[A-Za-z0-9_][A-Za-z0-9._-]{0,119}$/;   // starts with a letter, digit or '_', no '..' anywhere: '..' and '.x' are refused (400)
 
 // ---- cards: the runner's own result.json ----
@@ -50,7 +53,8 @@ function cardPackage(dir, id, root) {
   if (outcome === 'failed') { const bad = gates.find((g) => g.status === 'fail'); if (!why && bad) why = bad.label + ' failed'; }
   const bad = gates.find((g) => g.status === 'fail' || g.status === 'blocked');
   const diff = path.join(dir, 'diff.patch'); if (fs.existsSync(diff)) src.diff = diff;
-  return { id, source: 'card', root, title: id, outcome, reason: why.slice(0, 600), stopped_at: outcome === 'passed' ? 'done' : (bad ? bad.key : 'worktree'), gates, seconds: r.seconds || null, t: toS(r.finished), started: toS(r.started),
+  for (const g of gates) if (g.detail) g.detail = redact(g.detail);
+  return { id, source: 'card', root, title: id, outcome, reason: redact(why).slice(0, 600), stopped_at: outcome === 'passed' ? 'done' : (bad ? bad.key : 'worktree'), gates, seconds: r.seconds || null, t: toS(r.finished), started: toS(r.started),
     attempts: r.attempts || null, commit: r.commit || null, has_diff: !!src.diff, src };
 }
 const sum = (a, k) => Math.round((a || []).reduce((s, x) => s + (Number(x[k]) || 0), 0) * 10) / 10;
@@ -115,7 +119,8 @@ function card(id, root) {
   const r = rj(path.join(dir, 'result.json')); if (!r) return { code: 404, error: 'no result.json for this card' };
   let diff = null; try { const b = fs.readFileSync(path.join(dir, 'diff.patch'), 'utf8'); diff = b.slice(0, 60000); } catch {}
   // only the documented parts: diff.patch, and the reason and judge verdict from result.json
-  return { id, diff, reason: r.reason || '', judge: r.stages && r.stages.judge || null };
+  const j = r.stages && r.stages.judge || null;
+  return { id, diff, reason: redact(r.reason), judge: j ? { verdict: j.verdict || null, reasons: (j.reasons || []).map(redact) } : null };
 }
 // ---- the floor: one day of packages, compact, with start and finish times for the replay scrubber ----
 const dayKey = (t) => { const d = new Date(t * 1000), p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };
@@ -197,7 +202,18 @@ function packetDoc(id, name) {
   if (!ID.test(id || '') || !PACKET_DOCS.test(name || '')) return { code: 400, error: 'story id and a .md name only' };
   for (const root of STORY_ROOTS) { const dir = path.resolve(root, id), f = path.resolve(dir, name);
     if (path.dirname(dir) !== root || path.dirname(f) !== dir) continue;
-    try { const st = fs.statSync(f); if (!st.isFile() || st.size > 1e6) return { code: 400, error: 'not a readable file' }; return { id, name, path: f, bytes: st.size, modified: st.mtimeMs / 1000, text: fs.readFileSync(f, 'utf8') }; } catch {} }
+    try { const st = fs.statSync(f); if (!st.isFile() || st.size > 1e6) return { code: 400, error: 'not a readable file' }; return { id, name, bytes: st.size, lines: lineCount(f), modified: st.mtimeMs / 1000, text: fs.readFileSync(f, 'utf8') }; } catch {} }
   return { code: 404, error: 'no such packet file' };
 }
-module.exports = { belt, card, floor, stories, packetDoc };
+// Nothing leaves these routes with an absolute path in it. Paths inside williams-home-library become relative to its parent
+// ("williams-home-library\Factory\packets\...\events.jsonl", still a usable source pointer); any other absolute path becomes its basename.
+const HOME_PARENT = path.dirname(WHL);
+const pub = (v) => {
+  if (typeof v === 'string') return v.replace(/(?:[A-Za-z]:[\\/]|\\\\)[^\s'"`<>|]*/g, (m) => { const r = path.relative(HOME_PARENT, m); if (r && !r.startsWith('..') && !path.isAbsolute(r)) return r; const b = m.replace(/[\\/]+$/, '').split(/[\\/]/).pop(); return b || '[path]'; });
+  if (Array.isArray(v)) return v.map(pub);
+  if (v && typeof v === 'object') { const o = {}; for (const k of Object.keys(v)) o[k] = (k === 'text' || k === 'diff') && typeof v[k] === 'string' && /\n/.test(v[k]) ? v[k] : pub(v[k]); return o; }   // file contents (packet text, diff) are the documented output, kept as written
+  return v;
+};
+// card() takes the root it was given: relative (as published) or absolute
+const cardPub = (id, root) => pub(card(id, root && !path.isAbsolute(root) ? path.resolve(HOME_PARENT, root) : root));
+module.exports = { belt: (o) => pub(belt(o)), card: cardPub, floor: (d) => pub(floor(d)), stories: (T) => pub(stories(T)), packetDoc: (id, name) => pub(packetDoc(id, name)) };
