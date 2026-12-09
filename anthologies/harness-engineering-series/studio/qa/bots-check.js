@@ -21,7 +21,7 @@ const dir = path.join(__dirname, '..', 'evidence', 'overnight', 'bots'); fs.mkdi
   await p.click('[data-vw=list]'); await p.waitForTimeout(300); await shot('1c-list-view'); res.steps.push('list rows: ' + await p.locator('.bv-ltable tr[data-id]').count());
   await p.click('[data-f=failed]'); await p.waitForTimeout(300); await shot('1d-failed-filter'); res.steps.push('failed filter rows: ' + await p.locator('.bv-ltable tr[data-id]').count());
   await p.click('[data-f=all]'); await p.click('[data-vw=cards]'); await p.waitForTimeout(300);
-  await p.locator('.bv-card').first().click(); await p.waitForSelector('.bv-tabs'); await p.waitForTimeout(400); await shot('2-detail-usage');
+  await p.locator('.bv-card h3').first().click(); await p.waitForSelector('.bv-tabs'); await p.waitForTimeout(400); await shot('2-detail-usage');
   await p.click('[data-t=runs]'); await p.waitForTimeout(300); await shot('3-detail-runs');
   await p.click('[data-t=edit]'); await p.waitForSelector('.bv-chat'); await p.waitForTimeout(500); await shot('4-detail-edit-preview');
   const reply = async () => { await p.waitForSelector('.bv-m.bot', { timeout: 30000 }); await p.waitForFunction(() => { const m = [...document.querySelectorAll('.bv-m.bot')].pop(); return m && m.textContent.trim().length > 2 && !m.querySelector('.bv-think') && !document.querySelector('.bv-tx:not([hidden])'); }, null, { timeout: 120000 }); return (await p.locator('.bv-m.bot').last().innerText()); };
@@ -50,7 +50,7 @@ const dir = path.join(__dirname, '..', 'evidence', 'overnight', 'bots'); fs.mkdi
     await p.click('.bv-link'); await p.waitForSelector('.bv-card'); await p.waitForTimeout(300);
     res.steps.push('test bot hidden from the default gallery: ' + (await p.locator('.bv-card', { hasText: name }).count() === 0) + '; "Show test bot" link: ' + await p.locator('#bv-tstog').count());
     await p.click('#bv-tstog'); await p.waitForTimeout(600); await p.waitForTimeout(200);
-    await tagTest((await (await p.request.get('http://127.0.0.1:4321/api/bots')).json()).find((x) => x.name === name).id, 'qa/bots-check.js'); await p.locator('.bv-card', { hasText: name }).click(); await p.waitForSelector('.bv-tabs'); await p.click('[data-t=edit]'); await p.waitForSelector('#f-del'); await p.click('#f-del'); await p.waitForSelector('.bv-card'); await p.waitForTimeout(500);
+    await tagTest((await (await p.request.get('http://127.0.0.1:4321/api/bots')).json()).find((x) => x.name === name).id, 'qa/bots-check.js'); await p.locator('.bv-card', { hasText: name }).locator('h3').click(); await p.waitForSelector('.bv-tabs'); await p.click('[data-t=edit]'); await p.waitForSelector('#f-del'); await p.click('#f-del'); await p.waitForSelector('.bv-card'); await p.waitForTimeout(500);
     const list = await (await p.request.get('http://127.0.0.1:4321/api/bots')).json();
     res.steps.push('after delete, test bot cards: ' + await p.locator('.bv-card', { hasText: name }).count()); res.steps.push('bots json has test bot or scratch copy: ' + list.some((x) => x.name === name || x.id.startsWith('zz-try-')));
     try { fs.rmSync(path.join(__dirname, '..', 'data', 'bot-history', name + '.json')); } catch {}

@@ -12,7 +12,7 @@ const tag = process.argv[2] || 'm', dir = path.join(__dirname, '..', 'evidence',
   const shot = (n) => p.screenshot({ path: path.join(dir, `${tag}-${n}.png`) });
   const sideways = async (n) => res.steps.push(`${n}: sideways scroll = ${await p.evaluate(() => { const pg = document.querySelector('#page'); return pg.scrollWidth > pg.clientWidth + 1 || document.documentElement.scrollWidth > innerWidth + 1; })}`);
   await p.goto('http://127.0.0.1:4321/#bots'); await p.waitForSelector('.bv-card'); await p.waitForTimeout(400); await shot('1-gallery'); await sideways('gallery');
-  await p.locator('.bv-card').first().click(); await p.waitForSelector('.bv-tabs'); await shot('2-detail'); await sideways('detail');
+  await p.locator('.bv-card h3').first().click(); await p.waitForSelector('.bv-tabs'); await shot('2-detail'); await sideways('detail');
   await p.click('[data-t=edit]'); await p.waitForSelector('.bv-chat'); await shot('3-edit'); await sideways('edit');
   await p.setViewportSize({ width: 1500, height: 950 });
   await p.click('.bv-link'); await p.waitForSelector('.bv-card');

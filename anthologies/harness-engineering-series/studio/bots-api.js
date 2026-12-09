@@ -77,7 +77,7 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
       return { id: b.id, name: b.name, emoji: b.emoji, purpose: purposeOf(b), model: b.model || loadSettings().model, route, provider: b.provider || null, engine: b.engine || 'opencode',
         tools: b.tools || [], status: running ? live(running).state : 'idle', activeThread: running ? running.id : null,
         last: last ? { thread: last.id, title: last.title, at: last.updated, state: last.state || 'idle' } : null,
-        lastSaid: said, lastAsked: asked, testRuns7,
+        lastSaid: said, lastAsked: asked, testRuns7, examples: (b.examples || []).slice(0, 3),
         recent: mine.filter((t) => ['finished', 'failed', 'stopped', 'interrupted'].includes(t.state)).slice(0, 12).reverse().map((t) => t.state === 'interrupted' ? 'stopped' : t.state),
         lastFailure: (() => { const t = mine.find((x) => x.state === 'failed'); if (!t) return null; const e = (t.errors || [])[(t.errors || []).length - 1]; let why = e ? String(e.message || '') : ''; try { const j = JSON.parse(why.replace(/^OpenCode:\s*/, '')); why = (j.data && j.data.message) || j.message || why; } catch { const m = why.match(/"message"\s*:\s*"([^"]+)"/); if (m) why = m[1]; } why = why.replace(/^OpenCode:\s*/, '').replace(/\s+/g, ' ').trim().slice(0, 160); return { thread: t.id, title: t.title, at: t.updated, reason: why || 'No error was recorded; the run ended without an answer.' }; })(), week7: (() => { const since = Date.now() - 7 * 86400000, w = mine.filter((t) => Date.parse(t.updated) >= since); return { finished: w.filter((t) => t.state === 'finished').length, failed: w.filter((t) => t.state === 'failed').length, stopped: w.filter((t) => ['stopped', 'interrupted'].includes(t.state)).length }; })(), root: b.root || null, threads: mine.length, runs: mine.reduce((s, t) => s + (t.runs || 0), 0),
         today: { calls: u[6].calls, prompt: u[6].prompt, output: u[6].output, tokens: tk, cost: costOf(route, tk) },
@@ -91,7 +91,7 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
     const runs = [];
     for (const t of mine) {
       const byRun = {}; for (const u of t.usage || []) { const r = byRun[u.run] = byRun[u.run] || { prompt: 0, output: 0, ms: 0, ts: u.ts, model: u.model }; r.prompt += u.prompt || 0; r.output += u.output || 0; r.ms += u.ms || 0; r.ts = u.ts; }
-      for (const [run, r] of Object.entries(byRun)) runs.push({ thread: t.id, title: t.title, run: Number(run), at: r.ts, tokens: r.prompt + r.output, prompt: r.prompt, output: r.output, ms: r.ms, model: r.model, state: Number(run) === t.runs ? (t.state || 'idle') : 'finished' });
+      for (const [run, r] of Object.entries(byRun)) runs.push({ thread: t.id, title: t.title, ask: String(((t.messages || []).filter((m) => m.role === 'user' && !m.steer)[Number(run) - 1] || (t.messages || []).find((m) => m.role === 'user') || {}).content || '').replace(/\s+/g, ' ').trim().slice(0, 160), run: Number(run), at: r.ts, tokens: r.prompt + r.output, prompt: r.prompt, output: r.output, ms: r.ms, model: r.model, state: Number(run) === t.runs ? (t.state || 'idle') : 'finished' });
     }
     runs.sort((a, c) => String(c.at).localeCompare(String(a.at)));
     const outputs = (artifactApi.list() || []).filter((a) => (a.versions || []).some((v) => v.by === id || v.by === b.name)).map((a) => ({ id: a.id, title: a.title, type: a.type, current: a.current, updated: a.updated }));
