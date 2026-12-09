@@ -23,7 +23,7 @@ const dir = path.join(__dirname, '..', 'evidence', 'overnight', 'bots'); fs.mkdi
   await p.click('.bv-link'); await p.waitForSelector('.bv-card'); await shot('4b-fleet-gallery'); await p.click('#bv-new'); await p.waitForSelector('#d-text'); await p.waitForTimeout(300); await shot('5-create-start');
   res.steps.push('template cards: ' + await p.locator('.bv-tpl').count());
   if (talk) {
-    const name = 'zz-test-' + Date.now().toString(36);
+    const name = 'Test repo helper ' + Date.now().toString(36).slice(-4);
     // 1. describe it, the home model drafts it, the preview talks to the unsaved draft
     await p.fill('#d-text', 'A bot that summarises a code repo and writes me a one-page summary'); const t0 = Date.now(); await p.click('#d-go'); await p.waitForSelector('#f-name', { timeout: 120000 });
     res.steps.push('draft took ms: ' + (Date.now() - t0) + '; drafted name: ' + await p.inputValue('#f-name') + '; tools ticked: ' + await p.locator('.bv-tool input:checked').count());
