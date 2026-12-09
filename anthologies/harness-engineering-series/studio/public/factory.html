@@ -14,7 +14,7 @@ h1{font-size:26px;letter-spacing:.02em}
 #plaque{display:flex;align-items:center;gap:8px;font:700 14px Georgia,serif;letter-spacing:.16em;padding:4px 12px;border:1px solid var(--mut);border-radius:4px;color:var(--mut);background:#0d0907;cursor:pointer}
 #plaque i{width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
 #plaque.stopped{color:var(--bad);border-color:#7a3a30}#plaque.running{color:var(--ok);border-color:#4a6a3a}#plaque.replay,#plaque.sim{color:var(--brass);border-color:var(--brass)}
-#head{order:10;flex-basis:100%;font-family:Georgia,serif;font-size:16px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-2px}
+#head{order:10;flex-basis:100%;font-family:Georgia,serif;font-size:19px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-2px}
 header .grow{flex:1}
 .nums{display:flex;gap:22px;flex-wrap:wrap}
 .num{line-height:1.05;cursor:default}.num b{display:block;font:600 21px Georgia,serif;font-variant-numeric:tabular-nums}.num span{font-size:10.5px;letter-spacing:.11em;color:var(--mut);text-transform:uppercase}
@@ -197,7 +197,7 @@ function frame(now){requestAnimationFrame(frame);const dts=Math.min(.1,(now-last
   if(!S.length)T_(M.stErr?'The story records did not load: '+M.stErr:'No story packet has an events.jsonl yet.',L.W/2,L.rowsY+40,{s:14,c:M.stErr?C.bad:C.mut});
   drawPallets(L,S,looks);drawPlant(L,T,looks,now);
   if(M.mode!=='sim')drawOther(L,T,now);
-  drawSparks(dts);drawFx(dts);if(M.open)intro(L,now,S);tipUpdate();header(looks,T);drawHandle();}
+  drawSparks(dts);drawFx(dts);if(M.open)intro(L,now,S);drawerFollow(now);tipUpdate();header(looks,T);drawHandle();}
 /* the opening run: a soft vignette and a title plate, then the floor comes up to Now */
 function intro(L,now,S){const p=Math.min(1,(now-M.open.at)/10000),fade=Math.max(0,Math.min(1,p<.12?p/.12:p>.85?(1-p)/.15:1));
   const g=ctx.createRadialGradient(L.W/2,L.plantY*.55,L.W*.25,L.W/2,L.plantY*.55,L.W*.75);g.addColorStop(0,'#0000');g.addColorStop(1,'#000000'+Math.round(fade*120).toString(16).padStart(2,'0'));ctx.fillStyle=g;ctx.fillRect(0,0,L.W,L.H);
@@ -260,7 +260,9 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+
   STEPS.forEach((k,j)=>{const g=a.gates[k],x=L.sx(j),tw=Math.min(L.cw-12,92),n=g.pass+g.fail+g.wait+g.running;
     if(!n){ctx.save();ctx.setLineDash([3,4]);rr(x-tw/2,ty,tw,th,6,null,'#2e241b');ctx.restore();return;}
     const lr=g.last&&g.last.r,c=lr==='fail'?C.bad:lr==='wait'?C.zo:lr==='running'?C.front:C.ok;const fill=lr==='fail'?'#3a1a16':lr==='wait'?'#2f1f2c':lr==='running'?'#12302a':'#1b2e1d';
-    rr(x-tw/2,ty,tw,th,6,fill,c+'aa');
+    // hierarchy: the tile where the story is held glows; passed tiles behind it step back
+    const holds=k===a.at&&(a.kind==='waiting'||a.kind==='failed'||a.kind==='stalled'),sc2=a.kind==='waiting'?C.zo:a.kind==='failed'?C.bad:C.blk;
+    if(holds){ctx.save();ctx.shadowColor=sc2;ctx.shadowBlur=16+6*Math.sin(now/500);rr(x-tw/2,ty,tw,th,6,fill,sc2,2);ctx.restore();}else{if(lr==='pass')ctx.globalAlpha=.62;rr(x-tw/2,ty,tw,th,6,fill,c+'aa');}
     const parts=[];if(g.pass)parts.push(['\u2713'+g.pass,C.ok]);if(g.fail)parts.push(['\u2715'+g.fail,C.bad]);if(g.wait)parts.push(['\u29D7',C.zo]);
     const vt=k==='verify'&&g.last&&g.last.vt;const ys=vt?ty+th/2-1:ty+th/2+5;
     ctx.font='700 14px system-ui';const ws=parts.map(q=>ctx.measureText(q[0]).width);let sx=x-(ws.reduce((p,q)=>p+q,0)+(parts.length-1)*8)/2;parts.forEach((q,m)=>{T_(q[0],sx,ys,{s:14,w:700,c:q[1],a:'left'});sx+=ws[m]+8;});
@@ -268,8 +270,8 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+
     // a model step whose lines carry no token counts gets a hatched foot, so a station total is never read as this story's
     if((WHO[k]==='home'||WHO[k]==='frontier')&&!g.tl)hatch(x-tw/2+4,ty+th-5,tw-8,3,col(WHO[k])+'99');else if(g.tl){ctx.fillStyle=col(WHO[k]);ctx.fillRect(R(x-tw/2+4),ty+th-4,R(tw-8),2);}
     if(k==='execute'&&g.att>1){const bx=x+tw/2-4,byy=ty-2;ctx.beginPath();ctx.arc(bx,byy,9,0,7);ctx.fillStyle='#0d0907';ctx.fill();ctx.strokeStyle=C.home;ctx.lineWidth=1.2;ctx.stroke();T_('\u21BB'+g.att,bx,byy+4,{s:10,w:700,c:C.home});}
-    const labs=Object.entries(g.labels).sort((p,q)=>q[1]-p[1]);
-    hit(x-tw/2,ty-8,tw,th+8,()=>`<b>${esc(s.id)} at ${cap(k)}</b> <span style="color:${col(WHO[k])}">${WHO_NAME[WHO[k]]}</span><br>${g.pass} passed, ${g.fail} failed${g.wait?', '+g.wait+' waiting':''}${g.running?', '+g.running+' start lines':''}${g.att?'<br>most tries on one item: '+g.att:''}${vt?`<br>tests: ${g.last.vp} passed, ${g.last.vf} failed of ${g.last.vt}`:''}${g.tl?`<br>${fmt(g.ti)} in / ${fmt(g.to)} out over ${g.tl} lines${g.last&&g.last.route?' on '+esc(g.last.route):''}`:''}${labs.length?'<br>failure labels: '+labs.slice(0,5).map(([l,n])=>esc(l)+' \u00d7'+n).join(', '):''}<br>last: ${esc(g.last.r)}${g.last.item?' '+esc(g.last.item):''} at ${dt(g.last.t1)}`,()=>openStory(s,k));});
+    ctx.globalAlpha=1;const labs=Object.entries(g.labels).sort((p,q)=>q[1]-p[1]);
+    hit(x-tw/2,ty-8,tw,th+8,()=>`<b>${esc(s.id)} at ${cap(k)}</b> <span style="color:${col(WHO[k])}">${WHO_NAME[WHO[k]]}</span><br>step lines: ${g.pass} passed, ${g.fail} failed${g.wait?', '+g.wait+' waiting':''}${g.running?', '+g.running+' start lines':''}${g.att?'<br>most tries on one item: '+g.att:''}${vt?`<br>tests: ${g.last.vp} passed, ${g.last.vf} failed of ${g.last.vt}`:''}${g.tl?`<br>${fmt(g.ti)} in / ${fmt(g.to)} out over ${g.tl} lines${g.last&&g.last.route?' on '+esc(g.last.route):''}`:''}${labs.length?'<br>failure labels: '+labs.slice(0,5).map(([l,n])=>esc(l)+' \u00d7'+n).join(', '):''}<br>last: ${esc(g.last.r)}${g.last.item?' '+esc(g.last.item):''} at ${dt(g.last.t1)}`,()=>openStory(s,k));});
   // crate: walnut, green once it has been to Execute, gold band once judged
   const ix=a.kind==='done'?-1:a.kind==='stopped'?-2:a.at?STEPS.indexOf(a.at):-3;
   const tx=ix>=0?L.sx(ix):ix<0&&ix>-3?L.endX:x0+6,cty=by-3;
@@ -280,7 +282,8 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+
     const parked=a.kind==='stalled';if(parked)ctx.filter='grayscale(.85) brightness(.75)';   /* a parked crate goes grey, so stalled never reads as working */
     crate3(cx,cy,cs,ex,jd);
     if(a.kind==='failed'){ctx.strokeStyle=C.bad;ctx.lineWidth=3;ctx.lineCap='round';const q=cs*.28;ctx.beginPath();ctx.moveTo(cx-q,cy-cs/2-q);ctx.lineTo(cx+q,cy-cs/2+q);ctx.moveTo(cx+q,cy-cs/2-q);ctx.lineTo(cx-q,cy-cs/2+q);ctx.stroke();ctx.lineCap='butt';}   /* failed is a shape too, not only a colour */
-    ctx.filter='none';if(parked){const r0=cs*.28,ox=cx+cs/2-2,oy=cy-cs+2;ctx.beginPath();ctx.arc(ox,oy,r0,0,7);ctx.fillStyle='#0d0907';ctx.fill();ctx.strokeStyle=C.blk;ctx.lineWidth=1.5;ctx.stroke();ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ox,oy-r0*.6);ctx.moveTo(ox,oy);ctx.lineTo(ox+r0*.5,oy);ctx.stroke();}
+    ctx.filter='none';if(parked){ctx.save();ctx.shadowColor=C.blk;ctx.shadowBlur=12;ctx.strokeStyle=C.blk;ctx.lineWidth=2;ctx.strokeRect(R(cx-cs/2)-2.5,R(cy-cs)-2.5,cs+5,cs+5);ctx.restore();}
+    if(parked){const r0=cs*.28,ox=cx+cs/2-2,oy=cy-cs+2;ctx.beginPath();ctx.arc(ox,oy,r0,0,7);ctx.fillStyle='#0d0907';ctx.fill();ctx.strokeStyle=C.blk;ctx.lineWidth=1.5;ctx.stroke();ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ox,oy-r0*.6);ctx.moveTo(ox,oy);ctx.lineTo(ox+r0*.5,oy);ctx.stroke();}
     hit(cx-cs/2-2,cy-cs-2,cs+4,cs+4,()=>`<b>${esc(s.id)}</b><br>${esc(a.why)}<br>${ex?'green: has been to Execute':'walnut: not yet at Execute'}${jd?'; gold band: judged':''}<br>click for its timeline`,()=>openStory(s));
     let fl=null;if(a.active)fl=[cap(a.active.step)+(a.active.item?' '+a.active.item:'')+(a.active.att?' \u00b7 try '+a.active.att:''),C.front,'\u25CF'];
     else if(a.kind==='waiting')fl=['waiting on Zo',C.zo,'\u29D7'];else if(a.kind==='failed')fl=[(a.last.label||'failed')+(a.last.att?' \u00b7 try '+a.last.att:''),C.bad,'\u2715'];
@@ -435,12 +438,15 @@ $('#p-now').onclick=()=>{stopPlay();M.T=Infinity;};
 function drawer(open){$('#drawer').style.top=document.querySelector('body>header').offsetHeight+'px';$('#drawer').classList.toggle('open',open);$('#drawer').setAttribute('aria-hidden',!open);if(open)$('#dx').focus();}
 $('#dx').onclick=()=>drawer(false);document.addEventListener('keydown',e=>{if(e.key==='Escape'){drawer(false);if($('#dlg').open)$('#dlg').close();}});
 $('#plaque').onclick=()=>openEv();$('#plaque').onkeydown=e=>{if(e.key==='Enter')openEv();};
-function tabs(list,on){$('#dtabs').innerHTML=list.map(([k,l])=>`<button type="button" data-t="${k}" class="${k===on?'on':''}">${l}</button>`).join('');}
+function tabs(list,on){M.dtab=on;$('#dtabs').innerHTML=list.map(([k,l])=>`<button type="button" data-t="${k}" class="${k===on?'on':''}">${l}</button>`).join('');}
 $('#dtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;if(t==='ev')openEv();else if(t==='jobs')openList('jobs');else if(t==='cards')openList('cards');else if(t==='story'&&M.sel)openStory(M.sel);else if(t==='files'&&M.sel)openFiles(M.sel);});
 const TABS=s=>s?[['story','Timeline'],['files','Files'],['ev','Evidence'],['cards','Cards'],['jobs','Batch jobs']]:[['ev','Evidence'],['cards','Cards'],['jobs','Batch jobs']];
 function openStory(s,focus){M.sel=s;tabs(TABS(s),'story');$('#dt').textContent=s.id;drawer(true);const a=look(s,M.T);
-  $('#dbody').innerHTML=`<p style="margin:4px 0 8px"><b style="color:${a.kind==='waiting'?C.zo:a.kind==='failed'||a.kind==='stalled'?C.bad:a.kind==='done'?C.ok:C.ink}">${esc(a.why||a.state)}</b>${a.kind==='stalled'?' <span class="dim">(no line for '+dur(a.age)+')</span>':''}</p><canvas id="wf"></canvas><p class="dim" style="font-size:12px">One row per station, time to the right. Each mark is one line of events.jsonl: green passed, red failed, plum waiting on Zo. Hover a mark.</p><p class="dim" style="font-size:12px">${esc(s.file||'simulated')}</p>`;
-  waterfall(s,focus);}
+  $('#dbody').innerHTML=`<p style="margin:4px 0 8px" id="dsum"></p><canvas id="wf"></canvas><p class="dim" style="font-size:12px">One row per station, time to the right. Each mark is one line of events.jsonl: green passed, red failed, plum waiting on Zo. Hover a mark.</p><p class="dim" style="font-size:12px">${esc(s.file||'simulated')}</p>`;
+  M.focus=focus;storySum(s);waterfall(s,focus);}
+// the drawer follows the replay clock: its sentence and the time cursor in the timeline are for M.T, not for Now
+function storySum(s){const a=look(s,M.T),el=$('#dsum');if(!el)return;el.innerHTML=`${M.T!==Infinity?'<span class="dim">at '+dt(M.T)+': </span>':''}<b style="color:${a.kind==='waiting'?C.zo:a.kind==='failed'?C.bad:a.kind==='stalled'?C.blk:a.kind==='done'?C.ok:C.ink}">${esc(a.why||a.state)}</b>${a.kind==='stalled'?' <span class="dim">(no line for '+dur(a.age)+')</span>':''}`;}
+function drawerFollow(now){if(!$('#drawer').classList.contains('open')||M.dtab!=='story'||!M.sel||!$('#wf'))return;if(M._dT===M.T||now-(M._dAt||0)<350)return;M._dT=M.T;M._dAt=now;storySum(M.sel);waterfall(M.sel,M.focus);}
 function waterfall(s,focus){const c=$('#wf'),W=c.getBoundingClientRect().width||560,rowH=26,H=STEPS.length*rowH+34,d=Math.min(2.5,devicePixelRatio||1);c.width=R(W*d);c.height=R(H*d);c.style.height=H+'px';const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);
   const ev=s.ev.filter(e=>e.r!=='running'),t0=Math.min(...ev.map(e=>e.t0)),t1=Math.max(...ev.map(e=>e.t1)),L=96;
   // fold long gaps the same way as the scrubber
@@ -448,7 +454,8 @@ function waterfall(s,focus){const c=$('#wf'),W=c.getBoundingClientRect().width||
   const tot=segs.reduce((a,q)=>a+Math.max(60,q[1]-q[0]),0),free=W-L-10-(segs.length-1)*10;const px=t=>{let x=L;for(const q of segs){const w=Math.max(60,q[1]-q[0])/tot*free;if(t<=q[1]+1)return x+Math.max(0,(t-q[0]))/Math.max(60,q[1]-q[0])*w;x+=w+10;}return x;};
   const hits=[];
   STEPS.forEach((k,i)=>{const y=i*rowH+6;g.fillStyle=k===focus?'#2a2019':i%2?'#17100c':'#140e0b';g.fillRect(0,y,W,rowH);g.fillStyle=col(WHO[k]);g.fillRect(0,y+4,3,rowH-8);g.font='600 12px system-ui';g.fillStyle=C.ink;g.textBaseline='middle';g.textAlign='left';g.fillText(cap(k),10,y+rowH/2);
-    for(const e of ev.filter(e=>e.step===k)){const x=px(e.t0),w=Math.max(3,px(e.t1)-x),cc=e.r==='fail'?C.bad:e.r==='wait'?C.zo:C.ok;g.fillStyle=cc+(e.r==='pass'?'cc':'ee');g.fillRect(R(x),y+6,R(w),rowH-12);hits.push({x,y,w,h:rowH,e});}});
+    for(const e of ev.filter(e=>e.step===k)){const x=px(e.t0),w=Math.max(3,px(e.t1)-x),cc=e.r==='fail'?C.bad:e.r==='wait'?C.zo:C.ok;g.fillStyle=cc+(e.t0>M.T?'33':e.r==='pass'?'cc':'ee');g.fillRect(R(x),y+6,R(w),rowH-12);hits.push({x,y,w,h:rowH,e});}});
+  if(M.T!==Infinity&&M.T>=t0&&M.T<=t1+60){const cx2=R(px(M.T))+.5;g.strokeStyle=C.brass;g.lineWidth=1.5;g.beginPath();g.moveTo(cx2,4);g.lineTo(cx2,STEPS.length*rowH+8);g.stroke();}   /* the replay time */
   let x=L,lx=0;g.font='10px system-ui';g.fillStyle=C.mut;g.textBaseline='alphabetic';segs.forEach((q,i)=>{const lab=dt(q[0]),lw=g.measureText(lab).width;if(x>=lx){g.fillText(lab,x,H-6);lx=x+lw+10;}x+=Math.max(60,q[1]-q[0])/tot*free+10;if(i<segs.length-1){g.fillStyle='#5b4a3a';g.fillRect(x-6,6,2,STEPS.length*rowH);g.fillStyle=C.mut;}});
   c.onmousemove=ev2=>{const r=c.getBoundingClientRect(),mx2=ev2.clientX-r.left,my2=ev2.clientY-r.top;const h=hits.find(h=>mx2>=h.x-2&&mx2<=h.x+h.w+2&&my2>=h.y&&my2<=h.y+h.h);const t=$('#tip');if(!h){t.style.display='none';return;}const e=h.e;
     t.innerHTML=`<b>${cap(e.step)}</b>${e.item?' '+esc(e.item):''}${e.att?' try '+e.att:''}: <b style="color:${e.r==='fail'?C.bad:e.r==='wait'?C.zo:C.ok}">${esc(e.r)}</b>${e.label?' ('+esc(e.label)+')':''}<br>${dt(e.t0)} to ${tm(e.t1)} (${dur(e.t1-e.t0)})${e.ti!=null||e.to!=null?`<br>${fmt(e.ti)} in / ${fmt(e.to)} out${e.cap?' of '+fmt(e.cap)+' allowed':''}${e.route?' on '+esc(e.route):''}`:''}${e.vt?`<br>tests ${e.vp} passed, ${e.vf} failed of ${e.vt}`:''}<br><span class="dim">line ${e.i||''}${e.loop?' \u00b7 '+esc(e.loop)+' loop':''}</span>`;
@@ -483,7 +490,7 @@ $('#dyes').onclick=async()=>{$('#dyes').disabled=true;$('#dr').textContent='Runn
 
 /* ---------- modes ---------- */
 function simReset(){M.sim={st:simStories(),t0:nowS(),base:nowS()};M.sim.end=Math.max(...M.sim.st.map(s=>s.t1));M.seen={};M.crate={};}
-function setMode(m){M.mode=m;document.body.classList.toggle('sim',m==='sim');$('#m-rec').className=m==='live'?'on':'';$('#m-sim').className=m==='sim'?'on':'';stopPlay();M.seen={};M.crate={};
+function setMode(m){drawer(false);M.sel=null;M.mode=m;   /* a drawer never carries real records into Simulated, or invented ones back */document.body.classList.toggle('sim',m==='sim');$('#m-rec').className=m==='live'?'on':'';$('#m-sim').className=m==='sim'?'on':'';stopPlay();M.seen={};M.crate={};
   if(m==='sim')simReset();else M.T=Infinity;history.replaceState(null,'',m==='sim'?'#sim':location.pathname);drawScrub();}
 $('#m-rec').onclick=()=>setMode('live');$('#m-sim').onclick=()=>setMode('sim');
 
