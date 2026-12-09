@@ -616,7 +616,7 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
       by_app: { factory: apps.factory.tokens_in + apps.factory.tokens_out, studio: apps.studio.tokens_in + apps.studio.tokens_out, unattributed: other }, unattributed_reason: 'recorded requests with no named caller (sent straight to 8080)' };
     const app = (a) => a === 'factory' || a === 'studio' ? { tokens_in: apps[a].tokens_in, tokens_out: apps[a].tokens_out, tok_s: Math.round(apps[a].r30 / 30 * 10) / 10, active: apps[a].r30 > 0 || running.some((r) => HOME_APP[r.caller] === a) }
       : a === 'claude' && claude ? { tokens_in: claude.tokens_in, tokens_out: claude.tokens_out, tok_s: claude.tok_s, active: claude.tok_s > 0 }
-      : a === 'kiro' ? { tokens_in: null, tokens_out: null, tok_s: null, credits: Math.round(sum(ktT, (t) => t[1]) * 100) / 100, active: ktT.some((t) => t[0] > T - 60), reason: 'Kiro Crew logs credits per turn, not tokens' }
+      : a === 'kiro' ? { tokens_in: null, tokens_out: null, tok_s: null, credits: Math.round(sum(ktT, (t) => t[1]) * 100) / 100, turns_per_min: ktT.filter((t) => t[0] > T - 60).length, credits_per_min: Math.round(sum(ktT.filter((t) => t[0] > T - 60), (t) => t[1]) * 100) / 100, active: ktT.some((t) => t[0] > T - 60), reason: 'Kiro Crew logs credits per turn, not tokens' }
       : { tokens_in: null, tokens_out: null, tok_s: null, active: false, reason: 'no data yet' };
     const devices = LIVE_DEVICES.map((x) => ({ id: x.id, kind: x.kind, online: null, in_tailnet: null, apps: x.id === THIS_DEVICE ? Object.fromEntries(['claude', 'cursor', 'openai', 'kiro', 'factory', 'studio'].map((a) => [a, app(a)])) : null,
       reason: x.id === THIS_DEVICE ? null : 'no usage records from this device' }));

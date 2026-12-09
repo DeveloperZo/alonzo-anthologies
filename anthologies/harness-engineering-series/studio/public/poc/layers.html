@@ -379,7 +379,7 @@ function liveStep(dt){
   const j=L.data;if(!j)return;const k=Math.min(1,dt*0.7);
   // a credit-only source (Kiro) drives its stream from credits/min x CREDIT_W, so it is visible next to token streams; it is labelled credits, never tokens
   for(const d of j.devices||[])for(const a of Object.keys(d.apps||{})){const v=d.apps[a],s=S.src[d.id+'.'+a]||(S.src[d.id+'.'+a]={rate:0,acc:0});
-    const want=!v?0:v.tok_s!=null?v.tok_s:v.credits_per_min!=null&&v.active?Math.max(2,v.credits_per_min*CREDIT_W):0;s.rate=HS.at!=null&&!HS.playing?want:s.rate+(want-s.rate)*k;}
+    const want=!v?0:v.tok_s!=null?v.tok_s:v.credits_per_min!=null&&v.active?Math.max(2,v.credits_per_min*CREDIT_W):0;s.rate=HS.at!=null&&!HS.playing?want:s.rate+(want-s.rate)*(want>s.rate?Math.min(1,dt*6):k);}
   const sl=(j.home&&j.home.slots)||[];for(let i=0;i<4;i++){const want=sl[i]&&sl[i].phase!=='idle'?1:0;S.slots[i]+=(want-S.slots[i])*Math.min(1,dt*3);}
   const h=j.home||{},res=j.results||{},fr=j.frontier||{};
   const ez=(c,g)=>HS.at!=null&&c>0&&Math.abs(g-c)>=1?c+(g-c)*Math.min(1,dt*7):g;S.tot.home=ez(S.tot.home,res.home||0);S.tot.prem=ez(S.tot.prem,res.frontier||0);S.tt=ez(S.tt||0,res.total||0);S.byAppH={factory:(h.by_app||{}).factory||0,studio:(h.by_app||{}).studio||0};
@@ -505,7 +505,7 @@ function hbar(){const ago=HS.at!=null?Math.max(0,Math.round(Date.now()/1000-HS.a
   el('hClock').textContent=HS.at!=null?'Replay \u00b7 '+new Date(HS.at*1000).toLocaleTimeString('en-US')+' on '+HS.day+(HS.day===dayStr()?' \u00b7 '+agoT:''):'Live \u00b7 now';
   el('hPlay').textContent=HS.playing?'Pause':HS.at==null?'Replay last hour':'Play';el('hPlay').title=HS.at==null?'You are live. This starts the replay one hour back.':'Replay from the cursor (Space)';el('hLive').classList.toggle('on',HS.at==null);
   document.querySelectorAll('[data-hs]').forEach(b=>b.classList.toggle('on',+b.dataset.hs===HS.speed));}
-el('strip').addEventListener('pointerdown',e=>{HS.drag=true;el('strip').setPointerCapture(e.pointerId);setAt(stripT(e));});
+el('strip').addEventListener('pointerdown',e=>{HS.drag=true;el('strip').setPointerCapture(e.pointerId);const D=HS.strip,v=HS.view,r=el('strip').getBoundingClientRect();let t=stripT(e);if(D&&v){const px=m=>(m-v[0])/(v[1]-v[0])*r.width,hit=(HS.marks||[]).find(k=>Math.abs(px(k.k==='spike'?k.at:k.from)-(e.clientX-r.left))<=7);if(hit)t=D.from+(hit.k==='spike'?hit.at:hit.from)*60;}setAt(t);});
 el('strip').addEventListener('pointermove',e=>{tipAt(e);if(HS.drag)setAt(stripT(e));});
 el('strip').addEventListener('pointerup',()=>{HS.drag=false;});el('strip').addEventListener('pointerleave',()=>{el('tip').hidden=true;});
 const step1=d=>setAt((HS.at==null?Date.now()/1000:HS.at)+d*60);el('hBack').onclick=()=>step1(-1);el('hFwd').onclick=()=>step1(1);
