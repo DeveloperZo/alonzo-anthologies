@@ -83,7 +83,7 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
         // a request ends when the slot goes idle or starts another task
         if (prev.busy && (!cur.busy || cur.task !== prev.task)) finish(prev, now);
         // partial = first seen after it had already started (viewport just started, or a short gap): no start time, no TTFT
-        if (cur.busy && (!prev.busy || cur.task !== prev.task)) { cur.t0 = now; cur.partial = !st.polled || cur.decoded > 0; cur.tFirst = cur.decoded > 0 ? now : null; cur.tps = 0; cur.hist = []; cur.all = []; }
+        if (cur.busy && (!prev.busy || cur.task !== prev.task)) { cur.t0 = now; cur.partial = !st.polled || cur.decoded > 60; /* > one poll of writing: it began before we looked */ cur.tFirst = cur.decoded > 0 ? now : null; cur.tps = 0; cur.hist = []; cur.all = []; }
         else if (cur.busy) {
           cur.t0 = prev.t0; cur.partial = prev.partial; cur.tFirst = prev.tFirst || (cur.decoded > 0 ? now : null); cur.hist = prev.hist || []; cur.all = prev.all || [];
           const d1 = cur.decoded - prev.decoded, p1 = cur.processed - prev.processed;
@@ -117,8 +117,14 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     try { st.counters = parseProm(await hget('/metrics', true)); ok('metrics'); } catch (e) { bad('metrics', e); }
     try { const r = await fetch('http://127.0.0.1:8099/api', { signal: AbortSignal.timeout(2000) }); st.meter = await r.json(); ok('meter'); } catch (e) { st.meter = null; bad('meter', e); }
     try { readPipeline(); ok('pipeline'); } catch (e) { bad('pipeline', e); }
-    try { const f = JSON.parse(fs.readFileSync(path.join(WHL, 'board', 'status.json'), 'utf8')); st.factory = { at: f.generated_at, stories: (f.factory || []).length, active: (f.factory || []).filter((x) => !x.ending).length,
-      alerts: ((f.alerts || {}).active || []).length }; ok('factory'); } catch (e) { bad('factory', e); }
+    // board\status.json (the old board's collector): Factory stories, service health, alerts, machines. Kept so the old board is not needed.
+    try { const f = JSON.parse(fs.readFileSync(path.join(WHL, 'board', 'status.json'), 'utf8')); const inv = f.inventory || [];
+      st.factory = { at: f.generated_at, ageS: Math.round((Date.now() - Date.parse(f.generated_at)) / 1000), stories: (f.factory || []).map((x) => ({ id: x.id, step: x.step, loop: x.loop, item: x.item, result: x.result, since: x.since, ending: x.ending })),
+        active: (f.factory || []).filter((x) => !x.ending).length,
+        services: (f.services || []).map((x) => ({ id: x.id, label: x.label, up: !!x.up, down_means: x.down_means })),
+        inventory: { up: inv.filter((x) => x.up).length, total: inv.length, down: inv.filter((x) => !x.up).map((x) => x.id) },
+        alerts: ((f.alerts || {}).active || []).map((x) => ({ id: x.id, level: x.level, text: x.text, since: x.since })),
+        machines: (f.machines || []).map((x) => ({ name: x.name, online: !!x.online, last_seen: x.last_seen })) }; ok('factory'); } catch (e) { bad('factory', e); }
     try { readStudio(); ok('studio'); } catch (e) { bad('studio', e); }
     try { readClaude(); ok('claude'); } catch (e) { bad('claude', e); }
   }

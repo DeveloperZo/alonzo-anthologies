@@ -39,6 +39,11 @@ window.Viewport = (() => {
       <section class="vp-card"><h2>Landed, newest first</h2><div class="vp-scroll"><table class="vp-table" id="vp-recent"><thead><tr><th>Ended</th><th>Slot</th><th>Caller</th><th class="num">Read</th><th class="num">Wrote</th><th class="num">Secs</th><th class="num" title="Seconds from the slot taking the request to its first written token (reading the prompt)">First token</th><th class="num">tok/s</th><th>Landed</th><th>Judged</th></tr></thead><tbody></tbody></table></div></section>
       <section class="vp-card"><h2>Waiting</h2><div id="vp-queue"></div></section>
     </div>
+    <div class="vp-row vp-row3">
+      <section class="vp-card"><h2>Services</h2><div id="vp-svc"></div></section>
+      <section class="vp-card"><h2>Alerts</h2><div id="vp-alerts"></div></section>
+      <section class="vp-card"><h2>Factory stories and machines</h2><div id="vp-fac"></div></section>
+    </div>
   </section>`;
 
   function mount(el) {
@@ -110,11 +115,21 @@ window.Viewport = (() => {
       <p class="vp-note">Seen = requests this viewport watched finish, kept since ${o.all.since ? clock(o.all.since) + ' ' + new Date(o.all.since).toLocaleDateString() : 'now'}. The meter only names callers that use port 8081; the rest is in the server line.</p>`;
     function shareBar() { const sh = t.share; if (!sh) return '<span class="vp-note">no local or paid tokens counted yet today</span>'; return `<i class="l" style="width:${sh.pct}%"></i><i class="p" style="width:${100 - sh.pct}%"></i><span>${sh.pct}% local &middot; ${(100 - sh.pct).toFixed(1)}% paid</span>`; }
     // recent
-    $('#vp-recent tbody').innerHTML = rec.length ? rec.map((r) => `<tr><td>${clock(r.end)}</td><td>${r.slot}</td><td>${esc(r.caller || 'unknown')}${r.how === 'matched' ? '' : ''}</td><td class="num">${n0(r.prompt)}</td><td class="num">${n0(r.gen)}${r.cut ? ' <abbr title="Stopped at the length limit">cut</abbr>' : ''}</td><td class="num" title="${r.partial ? 'Already running when the viewport started watching: at least this long.' : ''}">${r.partial ? '&ge;' : ''}${r.secs}</td><td class="num">${r.ttft == null ? 'n/a' : r.ttft}</td><td class="num">${r.tps == null ? 'n/a' : r.tps}</td><td>${esc(r.landed || 'not traced')}</td><td>${esc(r.judged || 'not judged')}</td></tr>`).join('')
+    $('#vp-recent tbody').innerHTML = rec.length ? rec.map((r) => `<tr><td>${clock(r.end)}</td><td>${r.slot}</td><td>${esc(r.caller || 'unknown')}${r.how === 'matched' ? '' : ''}</td><td class="num">${n0(r.prompt)}</td><td class="num">${n0(r.gen)}${r.cut ? ' <abbr title="Stopped at the length limit">cut</abbr>' : ''}</td><td class="num" title="${r.partial ? 'Already running when the viewport started watching: at least this long.' : ''}">${r.partial ? '&ge;' : ''}${r.secs}</td><td class="num">${r.ttft == null ? 'n/a' : r.ttft < 0.5 ? '&lt;0.5' : r.ttft}</td><td class="num">${r.tps == null ? 'n/a' : r.tps}</td><td>${esc(r.landed || 'not traced')}</td><td>${esc(r.judged || 'not judged')}</td></tr>`).join('')
       : `<tr><td colspan="10" class="vp-note">No request has finished since the viewport started watching. The first one lands here.</td></tr>`;
     // queue
     const next = (pipe.next || []).map((j) => `<li><span class="kind">${esc(j.kind)}</span> ${esc(j.name)}</li>`).join(''), runj = (pipe.runningJobs || []).map((j) => `<li class="run"><span class="kind">${esc(j.kind)}</span> ${esc(j.name)}</li>`).join('');
     $('#vp-queue').innerHTML = `<p><b>${n0(q.deferred || 0)}</b> waiting at the model &middot; <b>${n0(pipe.pending || 0)}</b> in the Factory queue &middot; ${n0(pipe.failed || 0)} failed</p><ul class="vp-list">${runj}${next}</ul>${pipe.pending > 6 ? `<p class="vp-note">and ${n0(pipe.pending - (pipe.next || []).length)} more</p>` : ''}`;
+    // the house (from the old board's collector, board\status.json)
+    const ago = (iso) => { if (!iso) return ''; const m = Math.round((Date.now() - Date.parse(iso)) / 60000); return m < 60 ? m + ' min' : m < 2880 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' d'; };
+    if (fac.services) {
+      const stale = fac.ageS > 30 ? `<p class="vp-warn">The board collector last wrote ${ago(fac.at)} ago, so these may be old.</p>` : '';
+      $('#vp-svc').innerHTML = `${stale}<p><b>${fac.inventory.up}</b> of ${fac.inventory.total} checks up</p><ul class="vp-list">${fac.services.map((x) => `<li class="${x.up ? 'up' : 'down'}" title="${esc(x.up ? '' : x.down_means)}"><span class="dot"></span>${esc(x.label)} <span class="kind">${x.up ? 'up' : 'down'}</span></li>`).join('')}</ul>`;
+      const al = fac.alerts || [];
+      $('#vp-alerts').innerHTML = al.length ? `<ul class="vp-list vp-al">${al.slice(0, 8).map((a) => `<li class="${esc(a.level)}"><span class="kind">${esc(a.level)} &middot; ${ago(a.since)}</span> ${esc(a.text)}</li>`).join('')}</ul>${al.length > 8 ? `<p class="vp-note">and ${al.length - 8} more</p>` : ''}` : '<p class="vp-note">No alerts.</p>';
+      $('#vp-fac').innerHTML = `<ul class="vp-list">${(fac.stories || []).map((x) => `<li class="${x.result === 'fail' ? 'down' : 'up'}"><span class="dot"></span>${esc(x.id)} <span class="kind">${esc(x.step)}${x.item ? ' ' + esc(x.item) : ''} &middot; ${esc(x.result || '')} &middot; ${ago(x.since)}</span></li>`).join('') || '<li>No stories.</li>'}</ul>
+        <p class="vp-note">Machines online: ${(fac.machines || []).filter((m) => m.online).map((m) => esc(m.name)).join(', ') || 'none'}</p>`;
+    }
     timeline(); layout(false);
     if (rec[0] && rec[0].end !== lastEnd) { if (lastEnd) packets.push({ slot: rec[0].slot, kind: kindOf(rec[0].caller), u: 0 }); lastEnd = rec[0].end; }
   }
