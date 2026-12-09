@@ -30,3 +30,16 @@ Iteration 1 (fresh critic, saw only `vp-render-4.png`; could not read the other 
 
 ## Known gaps
 Replay drag and Play were not re-driven by a user-like test tonight. Detail panel is a plain key-value list (no request list per caller). Contrast of dim labels is an eyeball estimate. Orb check saw one orb, not a rate. No tri-validation committee was run, so every claim above is unverified by that standard.
+
+## Iterations 2 and 3 (fresh critic each; screenshots copied to a folder the critic could read)
+Scores are clarity / cost / drill-down / replay / polish / honesty.
+
+| Iter | Critic scores | Screenshots | Fixed after |
+|---|---|---|---|
+| 1 | 5-6 / 4-7 / 2-4 / n/a / 5-7 / 8 | before `vp-render-0.png`, after `vp-render-4.png` | units on Kiro credits, total line, slot labels |
+| 2 | 7 / 7 / 5 / 6 / 8 / 9 | `vp-render-7.png`, `vp-1280.png` | spend line in hero card, -1m/+1m buttons, key hints, recent Kiro turns in the Kiro panel (those seen since page open) |
+| 3 | 8 / 8 / 5 / 7 / 8 / 9 | `vp-render-8.png`, `vp-1280b.png`; after fixes `vp-render-9.png`, `vp-1280c.png` | visible key-hint line, "tokens: not logged by Kiro", "Click for details" hover, rounded credits in replay |
+
+Added this round: keyboard (Tab reaches every caller, route, result; Enter opens; Esc closes; on the strip Left/Right step 1 min, Shift 10 min, Home/End; Space play/pause; L live), replay clock shows "N min ago", Play reads "Replay last hour" while live. `qa/kbd-check.js` at 1280 px: no sideways scroll, Enter opens, Esc closes, arrows give "11 min ago", L returns "Live". render-check, detail-check, orb-check all 0 errors after the last save.
+
+Not done (critic asks, left): empty offline cards collapsed to one line, hero-card dead space, "yesterday at this hour" delta, per-request lists beyond Kiro turns seen this page, hover explanation on "not recorded". Drill-down stays at 5/10; the main gap versus Honeycomb and LangSmith is a real per-request list. Critics judged static screenshots only; they did not test motion. No tri-validation committee was run, so claims stay unverified by that standard.

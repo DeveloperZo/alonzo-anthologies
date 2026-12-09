@@ -134,7 +134,7 @@
   <p class="fault sans" id="fault" role="alert" hidden></p>
   <div class="hist sans" id="hist">
     <canvas id="strip" aria-label="The day: tokens per minute, home and frontier. Click or drag to see a moment."></canvas><div class="tip" id="tip" hidden></div>
-    <div class="hbar"><span id="hClock"></span><span class="grow"></span>
+    <div class="hbar"><span id="hClock"></span><span id="hKeys" style="color:var(--dim);font-size:11px;margin-left:12px">Space play &middot; &larr;/&rarr; step &middot; L live &middot; Esc closes details</span><span class="grow"></span>
       <button type="button" id="hBack" title="Back one minute (Left arrow on the strip)" aria-label="Back one minute">&minus;1m</button><button type="button" id="hFwd" title="Forward one minute (Right arrow on the strip)" aria-label="Forward one minute">+1m</button><button type="button" id="hPlay" title="Replay from the cursor">Play</button><button type="button" data-hs="1">1x</button><button type="button" data-hs="10">10x</button><button type="button" data-hs="60" class="on">60x</button><button type="button" data-hs="600">600x</button>
       <button type="button" id="hLive">Live</button><select id="hDay" aria-label="Day"></select></div>
   </div>
@@ -349,12 +349,12 @@ function liveUi(){
     e.title=dd.reason||'';
     for(const a of RUNS[d.id]){const c=el('c-'+d.id+'-'+a),v=dd.apps&&dd.apps[a];const nod=!v||v.tok_s==null&&v.credits==null;
       c.classList.toggle('nodata',nod);if(nod){c.classList.remove('live');c.querySelector('i').textContent='no data yet';c.title=(v&&v.reason)||dd.reason||'';}
-      else if(v.tok_s==null){c.classList.toggle('live',!!v.active);c.querySelector('i').textContent=v.turns_per_min!=null?`${v.turns_per_min} turns/min \u00b7 ${v.credits_per_min} credits/min`:v.credits+' credits';c.title=(v.reason||'')+(v.credits!=null?` \u00b7 ${v.credits} credits today`:'');}
+      else if(v.tok_s==null){c.classList.toggle('live',!!v.active);c.querySelector('i').textContent=v.turns_per_min!=null?`${v.turns_per_min} turns/min \u00b7 ${v.credits_per_min} credits/min`:Math.round(v.credits).toLocaleString('en-US')+' credits';c.title='Click for details. '+(v.reason||'')+(v.credits!=null?` \u00b7 ${v.credits} credits so far today`:'');}
       else c.title='';}}
   for(const p of PREM){const v=fr[p.id],row=el('p-'+p.id);row.classList.toggle('nodata',!v||v.tokens==null&&v.credits==null);
     if(!v){el('pt-'+p.id).textContent='\u2014';el('ps-'+p.id).textContent='no data yet';row.title=(j.frontier_reasons||{})[p.id]||'';}
     else if(v.tokens==null){el('pt-'+p.id).textContent=v.credits!=null?Math.round(v.credits).toLocaleString('en-US')+' cr today':'\u2014';const on=v.turns_per_min>0;row.classList.toggle('live',on);
-      el('ps-'+p.id).textContent=(on?`${v.turns_per_min} turns/min \u00b7 ${v.credits_per_min} credits/min \u00b7 `:'')+(v.requests||0)+' turns today \u00b7 tokens not logged';row.title=(v.reason||'')+(v.source?' \u00b7 '+v.source:'');}
+      el('ps-'+p.id).textContent=(on?`${v.turns_per_min} turns/min \u00b7 ${v.credits_per_min} credits/min \u00b7 `:'')+(v.requests||0)+' turns today \u00b7 tokens: not logged by Kiro';row.title='Click for details. '+(v.reason||'')+(v.source?' \u00b7 '+v.source:'');}
     else{el('ps-'+p.id).textContent=(v.tok_s>=1?Math.round(v.tok_s)+' tok/s \u00b7 ':'')+v.requests+' requests today';row.title=v.source||'';}}
   el('homeRate').textContent=h.tok_s==null?'not answering':Math.round(h.tok_s)+' tok/s \u00b7 '+h.slots_busy+' of 4 busy';
   el('premRate').textContent=fr.claude?Math.round(fr.claude.tok_s)+' tok/s':'\u2014';
