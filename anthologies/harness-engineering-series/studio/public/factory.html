@@ -19,7 +19,7 @@ header .grow{flex:1}
 body>header{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center}body>header .grow{display:none}body>header .nums{justify-content:flex-start;padding-left:10px}   /* if space runs out, the share bar at the end is what gets cut, never the Zo chip */body>header #head{grid-column:1/-1}   /* one fixed row: title, plaque, numbers (shrink), controls (never move) */
 .nums{display:flex;gap:22px;flex-wrap:nowrap;flex:0 1 auto;min-width:0;overflow:hidden}.ratio span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px}   /* the numbers shrink; the controls never move */
 .num{line-height:1.05;cursor:default;opacity:.78}.num.zo,.num.bad,.num.stall{opacity:1}.num.stall b{color:var(--blk)}   /* only the numbers that ask for action stay at full strength */
-.num.zo{border:1px solid #c792b8;border-radius:8px;padding:4px 12px 5px;background:#2f1f2c}.num.zo b{font-size:22px}.num.zo span:last-child{font-size:13px!important;color:#efe3d0;opacity:1!important}   /* the one thing that needs the owner, as a chip that names the story */.num b{display:block;font:600 18px Georgia,serif;font-variant-numeric:tabular-nums}.num span{font-size:10.5px;letter-spacing:.11em;color:var(--mut);text-transform:uppercase}
+.num.zo{border:1px solid #c792b866;border-radius:8px;padding:4px 12px 5px;background:transparent}   /* outlined, not filled: the floor's callout is the one plum target */.num.zo b{font-size:22px}.num.zo span:last-child{font-size:13px!important;color:#efe3d0;opacity:1!important}   /* the one thing that needs the owner, as a chip that names the story */.num b{display:block;font:600 18px Georgia,serif;font-variant-numeric:tabular-nums}.num span{font-size:10.5px;letter-spacing:.11em;color:var(--mut);text-transform:uppercase}
 .num.zo b{color:var(--zo)}.num.home b{color:var(--home)}.num.front b{color:var(--front)}.num.ok b{color:var(--ok)}.num.bad b{color:var(--bad)}
 .ctl{display:flex;gap:8px;align-items:center;flex:none;margin-left:auto}
 .seg{display:inline-flex;border:1px solid var(--bd);border-radius:6px;overflow:hidden}.seg button{border:0;border-radius:0}.seg button+button{border-left:1px solid var(--bd)}
@@ -160,7 +160,7 @@ const R=v=>Math.round(v);const h5=v=>Math.round(v)+.5;
 function layout(){const S=stories(),W=LW,padL=Math.max(150,Math.min(200,W*.14)),padR=Math.max(120,W*.1),cw=(W-padL-padR)/STEPS.length;
   const sim=M.mode==='sim',avail=Math.max(440,($('#stage').clientHeight||800)-14-(sim?($('#simbar').offsetHeight||0)+6:0)),   /* the SIMULATED banner takes room too */n=Math.max(1,S.length);
   const keyY=6,archY=30,archH=110,rowsY=archY+archH+2,rowH=Math.max(106,Math.min(sim?166:168,(avail-rowsY-64-(sim?0:(M.other?2*96+30:68))-24)/n)),plantY=rowsY+n*rowH+2,
-    plantH=Math.max(54,Math.min(72,avail-(plantY)-(sim?0:(M.other?2*96+30:68))-22)),
+    plantH=Math.max(62,Math.min(76,avail-(plantY)-(sim?0:(M.other?2*96+30:68))-22)),
     otherY=plantY+plantH+8,laneH=96,otherH=sim?0:(M.other?2*laneH+30:68),lowY=otherY+28;
   return{W,padL,padR,cw,keyY,archY,archH,rowH,rowsY,plantY,plantH,otherY,otherH,lowY,laneH,H:Math.max(otherY+otherH+6,sim?0:avail),sx:i=>padL+cw*(i+.5),endX:W-padR/2};}
 function fit(){const r=cv.getBoundingClientRect();LW=Math.max(720,r.width);const L=layout();LH=L.H;dpr=Math.min(2.5,devicePixelRatio||1);
@@ -303,7 +303,7 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+
   const c=M.crate[s.id]||(M.crate[s.id]={x:x0+6,y:cty});if(c.tx!==tx){c.from=c.x;c.tx=tx;}
   // going back two or more stations (loop 2, or a retry after Verify) the crate rides the dashed return track overhead, then drops
   const back2=c.from!=null&&c.from-tx>L.cw*1.5,ride=back2&&Math.abs(tx-c.x)>L.cw*.4,ty2=ride?arcY+cs*.55:cty;
-  const k1=1-Math.pow(back2?.03:.002,dts);c.x+=(tx-c.x)*k1;c.y+=(ty2-c.y)*(1-Math.pow(.0005,dts));
+  const k1=1-Math.pow(.002,dts);if(back2){const sp=Math.abs(c.from-tx)/1.6,dx=tx-c.x;c.x+=Math.sign(dx)*Math.min(Math.abs(dx),sp*dts);}else c.x+=(tx-c.x)*k1;   /* the ride back takes about 1.6 s at a steady speed, so it is seen */c.y+=(ty2-c.y)*(1-Math.pow(.0005,dts));
   // a brass trail on the belt from where the crate left to where it is, fading as it arrives: each move is visible as a move
   if(c.from!=null&&Math.abs(tx-c.x)>1.5){const al=Math.min(1,Math.abs(tx-c.x)/Math.max(1,Math.abs(tx-c.from)));const g=ctx.createLinearGradient(c.from,0,c.x,0);g.addColorStop(0,C.brass+'00');g.addColorStop(1,C.brass+Math.round(al*200).toString(16).padStart(2,'0'));ctx.fillStyle=g;ctx.fillRect(Math.min(c.from,c.x),by-4,Math.abs(c.x-c.from),3);}
   if(ix>=0||ix===-3){if(a.n){
@@ -402,23 +402,23 @@ function drawPlant(L,T,looks,now){const y=L.plantY,live=T===Infinity&&M.mode==='
   const front=!live&&(storyAct.some(a=>WHO[a.active.step]==='frontier'));
   // machines are walnut cabinets with a brass rim and a shadowed base, like the gates
   const cab=(x,w,on,c,red,vents=true)=>{ctx.fillStyle='#0008';ctx.fillRect(R(x)+3,R(yy)+h,R(w)-2,4);const g=ctx.createLinearGradient(0,yy,0,yy+h);g.addColorStop(0,on?'#3a2a1c':'#241911');g.addColorStop(1,on?'#1f150e':'#130c09');rr(x,yy,w,h,8,g,null);
-    ctx.save();ctx.strokeStyle=on?c:red?'#8a3a30':'#6b5536';ctx.lineWidth=1.5;if(on){ctx.shadowColor=c;ctx.shadowBlur=10;}ctx.beginPath();ctx.roundRect(R(x)+.5,R(yy)+.5,R(w),R(h),8);ctx.stroke();ctx.restore();
+    ctx.save();ctx.strokeStyle=on?c:red?'#8a3a30':'#8a6a3a';   /* brass rim, like the gates */ctx.lineWidth=1.5;if(on){ctx.shadowColor=c;ctx.shadowBlur=10;}ctx.beginPath();ctx.roundRect(R(x)+.5,R(yy)+.5,R(w),R(h),8);ctx.stroke();ctx.restore();
     ctx.fillStyle='#c9a22722';ctx.fillRect(R(x)+8,R(yy)+3,R(w)-16,1);
     // vent slats on the cabinet face; they glow faintly in the machine's colour while it works
     if(vents)ctx.fillStyle=on?c+'55':'#ffffff0d';if(vents)for(let k=0;k<4;k++)ctx.fillRect(R(x+w-70+k*7),R(yy+h-14),4,8);};
   const mach=(x,w,name,on,c,red0,tip)=>{const red=red0&&!(live&&st&&st.state==='stopped')?red0:false,soft=red0&&!red;   /* a down relay is expected while Factory is stopped: say it, quietly */
-    if(soft){cab(x,w,false,c,false);lamp(x+14,yy+h/2,4,'#8a4a40',true);T_(name,x+28,yy+h/2+(h>=60?-2:4.5),{s:12.5,w:600,c:'#8a7a66',a:'left',max:w-60});if(h>=60)T_('down (expected: stopped)',x+28,yy+h/2+20,{s:12,w:600,c:'#b0796e',a:'left'});fan(x+w-22,yy+h/2,10,false,c);hit(x,yy,w,h,tip,()=>openEv());return;}
-    cab(x,w,on,c,red);lamp(x+14,yy+h/2,5,red?C.bad:c,on||red);if(h>=60)T_(on?'working':red?'down':'dark',x+28,yy+h/2+20,{s:12,w:600,c:on?c:red?C.bad:'#9a8a74',a:'left'});T_(name,x+28,yy+h/2+(h>=60?-2:4.5),{s:12.5,w:600,c:on?C.ink:red?'#e8a49c':'#8a7a66',a:'left',max:w-60});fan(x+w-22,yy+h/2,10,on,c);hit(x,yy,w,h,tip,()=>openEv());};
+    if(soft){cab(x,w,false,c,false);lamp(x+14,yy+h/2,4,'#8a4a40',true);T_(name,x+28,yy+h/2+(h>=50?-2:4.5),{s:12.5,w:600,c:'#8a7a66',a:'left',max:w-60});if(h>=50)T_('down (expected: stopped)',x+28,yy+h/2+20,{s:12,w:600,c:'#b0796e',a:'left'});fan(x+w-22,yy+h/2,10,false,c);hit(x,yy,w,h,tip,()=>openEv());return;}
+    cab(x,w,on,c,red);lamp(x+14,yy+h/2,5,red?C.bad:c,on||red);if(h>=50)T_(on?'working':red?'down':'dark',x+28,yy+h/2+20,{s:12,w:600,c:on?c:red?C.bad:'#9a8a74',a:'left'});T_(name,x+28,yy+h/2+(h>=50?-2:4.5),{s:12.5,w:600,c:on?C.ink:red?'#e8a49c':'#8a7a66',a:'left',max:w-60});fan(x+w-22,yy+h/2,10,on,c);hit(x,yy,w,h,tip,()=>openEv());};
   let x=L.padL-14;const W=L.W-L.padR-x,gap=12,mw=(W-3*gap)/4.6;
   mach(x,mw,'Runner',runOn,C.ok,false,()=>live?`<b>Runner</b>: ${runOn?'working':'dark'}<br>${proc?esc(proc.result):'no data'}<br><span class="dim">Win32_Process at ${proc?tm(Date.parse(proc.at)/1000):'-'}</span>`:`<b>Runner</b> (at the replay time)<br>${runOn?'a step or job was in flight':'nothing in flight'}`);x+=mw+gap;
-  mach(x,mw,h>=60||!relayDown?'Relay :4000':'Relay :4000 down',relayOn,C.front,relayDown,()=>live?`<b>Relay</b>: ${relayOn?'up':'down'}<br>${relay?esc(relay.result):'no data'}<br><span class="dim">GET /health/liveliness at ${relay?tm(Date.parse(relay.at)/1000):'-'}</span>`:'<b>Relay</b> (replay)<br>assumed up while work was in flight');x+=mw+gap;
+  mach(x,mw,h>=50||!relayDown?'Relay :4000':'Relay :4000 down',relayOn,C.front,relayDown,()=>live?`<b>Relay</b>: ${relayOn?'up':'down'}<br>${relay?esc(relay.result):'no data'}<br><span class="dim">GET /health/liveliness at ${relay?tm(Date.parse(relay.at)/1000):'-'}</span>`:'<b>Relay</b> (replay)<br>assumed up while work was in flight');x+=mw+gap;
   const hw=mw*1.6,anyH=slots.some(Boolean)||homeOther;cab(x,hw,anyH,C.home,false,false);T_('Home model',x+12,yy+h/2+4.5,{s:12.5,w:600,c:anyH?C.ink:'#8a7a66',a:'left'});
   const sw=Math.min(26,(hw-120)/4-5);slots.forEach((on,i)=>{const sx=x+hw-12-(4-i)*(sw+5),scx=sx+sw/2,scy=yy+h/2-4;   /* four slot lamps, lit while a slot is busy, numbered under */
     lamp(scx,scy,Math.min(8,sw/2-3),C.home,on);T_(String(i),scx,scy+22,{s:12,c:'#9a8a74'});
     hit(sx,yy,sw,h,()=>`<b>habanero slot ${i}</b>: ${on?'busy':'idle'}<br><span class="dim">${live?'llama-server /slots through the Viewport, live':'batch job worker slot at the replay time'}</span>`);});
   if(homeOther){ctx.fillStyle=C.home+'cc';ctx.fillRect(R(x+3),R(yy+h-5),R(hw-6),2);}
   if(live&&slots.some(Boolean)&&!runOn)T_('busy for another caller',x+12,yy+h-10,{s:12,c:C.home+'cc',a:'left'});
-  else if(h>=60)T_(slots.some(Boolean)||homeOther?slots.filter(Boolean).length+' of 4 slots busy':'idle \u00b7 0 of 4 slots',x+12,yy+h/2+20,{s:12,w:600,c:slots.some(Boolean)||homeOther?C.home:'#9a8a74',a:'left'});   /* habanero serves others too; lit slots while Factory is stopped are not Factory */
+  else if(h>=50)T_(slots.some(Boolean)||homeOther?slots.filter(Boolean).length+' of 4 slots busy':'idle \u00b7 0 of 4 slots',x+12,yy+h/2+20,{s:12,w:600,c:slots.some(Boolean)||homeOther?C.home:'#9a8a74',a:'left'});   /* habanero serves others too; lit slots while Factory is stopped are not Factory */
   hit(x,yy,hw-4*(sw+5)-12,h,()=>`<b>Home model</b><br>batch jobs: habanero, 4 slots (lit = busy).${live&&slots.some(Boolean)&&!runOn?' Busy now for another caller (Studio or the Viewport), not Factory.':''}`+` Stories in Nov used local-think on lemonpepper.${homeOther?'<br>a story or card step is on the home model now':''}`);x+=hw+gap;
   mach(x,mw,'Frontier',front,C.front,false,()=>`<b>Frontier</b> (paid)<br>${live?'no frontier call can run while Factory is stopped':front?'a Define or Judge step is open at this time':'idle at this time'}`);}
 
