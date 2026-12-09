@@ -114,6 +114,14 @@ const envVal = (file, key) => { try { const m = fs.readFileSync(file, 'utf8').ma
 const memKey = () => { try { return fs.readFileSync(path.join(SECRETS, 'memory-api-key'), 'utf8').trim(); } catch { return ''; } };
 const memBot = (bot) => String(bot).toLowerCase().replace(/[^a-z0-9_-]/g, '-').slice(0, 48);
 const MEMLOG = () => path.join(DATA, 'memory-log.jsonl');
+// Memory relevance floor. shortcut: word overlap, not meaning (Cognee's CHUNKS search returns its nearest passages even when none is relevant
+// and gives no score); upgrade: use a score cut-off once the Cognee service returns one.
+const MEM_STOP = new Set(('the and for with that this these those from have has had are was were been will would could should can may might shall into onto over under about than then them they their there here what which who whom when where why how any all some many much more most such only just also very your you our out not but its it\'s per via use used using need want get got set new test please tell show give make made create created file files folder folders current directory list name names number count word words text thing things way one two done'.split(' ')));
+const memTerms = (s) => new Set((String(s || '').toLowerCase().match(/[a-z0-9_]{3,}/g) || []).filter((w) => !MEM_STOP.has(w)));
+// a passage is relevant when it shares at least `min` of the prompt's meaningful words and at least half of them
+function memRelevant(query, text, min) { const q = memTerms(query); if (!q.size) return false; const t = memTerms(text); let hit = 0; for (const w of q) if (t.has(w)) hit++; return hit >= Math.min(min, q.size) && hit * 2 >= q.size; }
+// shared datasets a bot reads: its own bot file's memoryShared (a list; [] means none) or the global setting
+const sharedFor = (bot) => { const b = getBot(bot) || {}; return Array.isArray(b.memoryShared) ? b.memoryShared : Array.isArray(loadSettings().memoryShared) ? loadSettings().memoryShared : []; };
 const memory = {
   last: { ok: false, checked: 0 },
   url: () => (loadSettings().memoryUrl || 'http://127.0.0.1:4477').replace(/\/$/, ''),
@@ -149,18 +157,21 @@ const memory = {
   // before each turn: GRAPH_COMPLETION over the bot's graph; "Not mentioned." means nothing to inject
   // plus the nearest stored passages (CHUNKS, no LLM, ~0.2 s), so a weak graph answer does not hide a stored fact.
   // shortcut: CHUNKS always returns the nearest top_k even when none is relevant; fine for a short fact list per bot.
-  async recall(bot, query) {
+  async recall(bot, query, meta = {}) { // meta (optional) is filled with { used: [{ from, text }], dropped } for the memory chip
     // shared datasets (settings.memoryShared, e.g. serennovas, homelab) are read by every bot: top 3 passages each, no LLM
-    const shared = (Array.isArray(loadSettings().memoryShared) ? loadSettings().memoryShared : []).map(memBot).filter(d => d && d !== memBot(bot));
+    const shared = sharedFor(bot).map(memBot).filter(d => d && d !== memBot(bot));
     const [g, c, ...sh] = await Promise.all([
       memory.call('POST', '/v1/search', { bot: memBot(bot), query, type: 'GRAPH_COMPLETION' }, 120000),
       memory.call('POST', '/v1/search', { bot: memBot(bot), query, type: 'CHUNKS', top_k: 3 }, 30000).catch(() => ({ results: [] })),
       ...shared.map(d => memory.call('POST', '/v1/search', { bot: d, query, type: 'CHUNKS', top_k: 3 }, 30000).catch(() => ({ results: [] }))),
     ]);
     let ans = (g.results || []).map(x => x.answer || x.text || '').filter(Boolean).join('\n').trim();
-    if (/^not mentioned\.?$/i.test(ans)) ans = '';
-    const notes = (c.results || []).map(x => x.text).filter(Boolean);
-    const sharedNotes = sh.flatMap(r => (r.results || []).map(x => x.text).filter(Boolean));
+    if (/^not mentioned\.?$/i.test(ans) || !memTerms(query).size) ans = ''; // a prompt with no meaningful word ("list the files") gets no memory
+    const rawNotes = (c.results || []).map(x => x.text).filter(Boolean), notes = rawNotes.filter(t => memRelevant(query, t, 1));
+    const rawShared = sh.flatMap((r, i) => (r.results || []).map(x => x.text).filter(Boolean).map(t => ({ from: shared[i], t })));
+    const keptShared = rawShared.filter(x => memRelevant(query, x.t, 2)), sharedNotes = keptShared.map(x => x.t);
+    meta.dropped = rawNotes.length - notes.length + rawShared.length - keptShared.length;
+    meta.used = [...(ans ? [{ from: 'this bot', text: ans }] : []), ...notes.map(t => ({ from: 'this bot', text: t })), ...keptShared.map(x => ({ from: x.from, text: x.t }))].map(x => ({ from: x.from, text: String(x.text).slice(0, 300) }));
     return [ans && 'Answer from memory: ' + ans, notes.length && 'Stored notes:\n' + notes.map(t => '- ' + t).join('\n'),
       sharedNotes.length && 'Shared knowledge (all bots):\n' + sharedNotes.map(t => '- ' + t).join('\n')].filter(Boolean).join('\n');
   },
@@ -440,20 +451,20 @@ async function chat(thread, bot, userText, send, signal, interactive = true) {
   const re = runEvents(thread, run, send);
   re.state('running');
   // memory: search Cognee for this message before the turn; fall back to the flat list only when the service is down
-  const runBot = { ...bot };
+  const runBot = { ...bot }, recallMeta = {};
   // a bot pinned to one provider skips Cognee recall: Cognee answers with its own model (Ollama on lemonpepper)
   // bots on the habanero provider use memory: Cognee now extracts with the same home model
   const mh = (bot.provider && bot.provider !== 'habanero') ? { ok: false, error: `${bot.name} uses no memory service: it runs only on ${bot.provider}` } : await memory.health();
   if (mh.ok) {
     runBot._memStore = 'cognee';
     // shortcut: the turn waits at most 8s for memory; a slower lookup is dropped (the model answers without it) and shown as a chip. Upgrade: run the lookup in parallel and add it to the next turn.
-    try { runBot._recall = await Promise.race([memory.recall(bot.id, userText), new Promise((_, no) => setTimeout(() => no(new Error('memory lookup took longer than 8s, skipped')), 8000))]); thread.recalled = { store: 'cognee', query: userText, answer: runBot._recall }; }
+    try { runBot._recall = await Promise.race([memory.recall(bot.id, userText, recallMeta), new Promise((_, no) => setTimeout(() => no(new Error('memory lookup took longer than 8s, skipped')), 8000))]); thread.recalled = { store: 'cognee', query: userText, answer: runBot._recall, used: recallMeta.used || [], dropped: recallMeta.dropped || 0 }; }
     catch (e) { thread.recalled = { store: 'cognee', error: e.message }; re.send('memory', { store: 'cognee', ok: false, error: e.message }); }
   } else {
     runBot._memStore = 'flat'; thread.recalled = { store: 'flat', ids: getMemory(bot.id).map(m => m.id) };
     re.send('memory', { store: 'flat', ok: false, error: mh.error });
   }
-  if (mh.ok) re.send('memory', { store: 'cognee', ok: true, recalled: runBot._recall || '' });
+  if (mh.ok && !(thread.recalled && thread.recalled.error)) re.send('memory', { store: 'cognee', ok: true, recalled: runBot._recall || '', used: recallMeta.used || [], dropped: recallMeta.dropped || 0 });
   saveThread(thread);
   try { await engine.turn({ thread, bot: runBot, send: re.send, signal, interactive }); }
   catch (e) { re.send('error', { message: String(e.message || e) }); }

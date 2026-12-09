@@ -216,7 +216,7 @@ function renderRun() {
   else {
     // approvals waiting on this run from another tab or a reload: shown inline where the run stopped (GET /api/approvals)
     const waitHere = live ? [] : S.approvals.filter((a) => a.run === r.id);
-    fl.innerHTML = `<div class="col">${M.turns.map((t) => turnHTML(t, b)).join('')}${live ? '' : (r.changes || []).map(changeCardHTML).join('')}${waitHere.map((a) => `<div class="approval" role="alert">${apprBody(b, a)}${apprButtons(a.id)}</div>`).join('')}${!live && !waitHere.length && M.steps.length ? summaryHTML(M, state, started, ended) : ''}</div>`;
+    fl.innerHTML = `<div class="col">${M.turns.map((t) => turnHTML(t, b)).join('')}${live ? '' : (r.changes || []).map(changeCardHTML).join('')}${live ? '' : memChipHTML(r.recalled)}${waitHere.map((a) => `<div class="approval" role="alert">${apprBody(b, a)}${apprButtons(a.id)}</div>`).join('')}${!live && !waitHere.length && M.steps.length ? summaryHTML(M, state, started, ended) : ''}</div>`;
     wireAppr(fl);
     wireStream(st);
     if (live) st.querySelector('.col').append(S.live.el);
@@ -287,7 +287,15 @@ function turnHTML(t, b) {
   return `<article class="turn ${you ? 'you' : 'bot'}">${you ? `<span class="av you" aria-hidden="true">${ic('you')}</span>` : av(b)}<div>${head}${body}</div></article>`;
 }
 // what memory gave the last turn: thread.recalled is { store, answer } or { store, error }, never a list
-const memUsed = (rec) => { if (!rec) return 'none'; if (rec.error) return 'lookup skipped'; const t = String(rec.answer || ''); const n = (t.match(/^- /gm) || []).length + (/^Answer from memory:/m.test(t) ? 1 : 0); return n ? `${n} note${n === 1 ? '' : 's'}` : 'none'; };
+const memUsed = (rec) => { if (!rec) return 'none'; if (rec.error) return 'lookup skipped'; if (rec.used) return rec.used.length ? `${rec.used.length} note${rec.used.length === 1 ? '' : 's'}` : 'none'; const t = String(rec.answer || ''); const n = (t.match(/^- /gm) || []).length + (/^Answer from memory:/m.test(t) ? 1 : 0); return n ? `${n} note${n === 1 ? '' : 's'}` : 'none'; };
+// memory chip: what the bot looked up before answering, and where each note came from (rec = thread.recalled or the 'memory' event)
+function memChipHTML(rec) {
+  if (!rec || rec.ok === false && !rec.error) return rec && rec.error ? '' : '';
+  if (rec.error) return `<details class="memchip err"><summary>memory skipped: ${esc(String(rec.error).slice(0, 80))}</summary></details>`;
+  const u = rec.used || [], dr = rec.dropped || 0;
+  if (!u.length) return `<details class="memchip"><summary>looked up: nothing relevant${dr ? ` (${dr} unrelated left out)` : ''}</summary></details>`;
+  return `<details class="memchip"><summary>looked up: ${u.length} note${u.length === 1 ? '' : 's'}${dr ? ` (${dr} unrelated left out)` : ''}</summary><ul>${u.map((x) => `<li><b>${esc(x.from)}</b> ${esc(x.text)}</li>`).join('')}</ul><button class="btn sm" data-tabgo="memory">Edit or forget in Memory</button></details>`;
+}
 // a change card: one file a bot changed, its diff, and Keep / Undo (Undo puts the old text back on disk)
 function changeCardHTML(c) {
   const lines = String(c.diff || '').split('\n').filter((l) => !/^(---|\+\+\+)/.test(l));
@@ -308,7 +316,7 @@ document.addEventListener('click', async (e) => {
 // the file an approval card asks about (OpenCode sends filepath; Studio's own tools send path)
 const apprFile = (a) => { const x = a.arguments || {}; return String(x.filepath || x.filePath || x.path || ''); };
 // a step still without a result whose file has an open approval is waiting on the owner, not running
-const waitingFor = (s) => !s.res && S.approvals.some((a) => { const f = apprFile(a), p = s.d && s.d.path; return f && p && base(f).toLowerCase() === base(p).toLowerCase(); });
+const waitingFor = (s) => !s.res && S.approvals.some((a) => { const f = apprFile(a), p = s.d && s.d.path; const ac = (a.arguments || {}).command; if (ac && s.args && String(s.args.command || s.args.cmd || '') === String(ac)) return true; return f && p && base(f).toLowerCase() === base(p).toLowerCase(); });
 // writes and edits waiting for the owner: listed in Changes as pending, with a link to the approval
 const pendingRows = () => S.approvals.filter((a) => S.run && a.run === S.run.id && apprFile(a)).map((a) => `<div class="irow">${ic('edit')}<span class="n">${esc(base(apprFile(a)))}<small class="warnt">pending: waiting for you</small></span><button class="btn sm" data-tabgo="approvals">Review</button></div>`).join('');
 function stepsHTML(items) { return `<div class="steps" data-job="J1">${items.map(stepHTML).join('')}</div>`; }
@@ -487,6 +495,7 @@ async function send(text, attach) { // attach: join the run the server already h
           const o = open.find((x) => !x.s.res) || open[open.length - 1]; if (o) { o.s.res = d.result || {}; o.s.d = RunModel.describe(o.s.name, o.s.args, o.s.res); const w = document.createElement('div'); w.innerHTML = stepHTML(o.s); const n = w.firstElementChild; o.node.replaceWith(n); o.node = n; wireStream(n.parentElement);
             S.run.messages.push({ role: 'tool', tool_name: o.s.name, content: JSON.stringify(o.s.res), ts: new Date().toISOString() }); renderInsp(RunModel.deriveRun(S.run.messages)); }
         }
+        else if (ev === 'memory') { const h = memChipHTML(d.ok === false ? { error: d.error || 'unavailable' } : d); if (h) { const w = document.createElement('div'); w.innerHTML = h; flow.prepend(w.firstElementChild); } if (S.run) S.run.recalled = d.ok === false ? { error: d.error } : d; }
         else if (ev === 'change.card') { (S.run.changes = S.run.changes || []).push(d); if (prose) { prose.classList.remove('caret'); prose = null; raw = ''; } const w = document.createElement('div'); w.innerHTML = changeCardHTML(d); flow.append(w.firstElementChild); }
         else if (ev === 'approval_request') {
           clearThinking(); const a = { id: d.id, name: d.name, arguments: d.arguments, run: id, bot: b.id }; if (!S.approvals.some((x) => x.id === d.id)) S.approvals.push(a); badgeInbox(); drawRuns(); refreshOpen();
