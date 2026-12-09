@@ -19,7 +19,7 @@
   #fx{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
   .head{display:flex;align-items:baseline;gap:16px;margin:2px 0 4px}
   .head h1{font-size:26px;margin:0;font-weight:400;letter-spacing:.01em;font-style:italic;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .badge{font:700 11px "Segoe UI",sans-serif;letter-spacing:.14em;color:var(--warn);border:1px solid #c8584e66;border-radius:3px;padding:3px 6px;flex:none;min-width:88px;text-align:center}
+  .badge{font:700 11px "Segoe UI",sans-serif;letter-spacing:.14em;color:var(--warn);border:1px solid #c8584e66;border-radius:3px;padding:3px 6px;flex:none;min-width:118px;text-align:center}
   .rule{height:1px;background:linear-gradient(90deg,transparent,var(--brass),transparent);opacity:.45;margin:10px 0 16px}
   .cols{display:grid;grid-template-columns:1.25fr .95fr 1fr;gap:110px;position:relative;z-index:3}
   .lab{font:700 11px "Segoe UI",sans-serif;letter-spacing:.22em;color:var(--brass);text-transform:uppercase;margin:0 0 10px;opacity:.85}
@@ -148,7 +148,7 @@
   <div class="hist sans" id="hist">
     <canvas id="strip" aria-label="The day: tokens per minute, home and frontier. Click or drag to see a moment."></canvas><div class="tip" id="tip" hidden></div>
     <div class="hbar"><span id="hClock"></span><span id="hKeys" style="color:var(--dim);font-size:11px;margin-left:12px">Space play &middot; &larr;/&rarr; step &middot; L live &middot; Esc closes details</span><span class="grow"></span>
-      <button type="button" id="hBack" title="Back one minute (Left arrow on the strip)" aria-label="Back one minute">&minus;1m</button><button type="button" id="hFwd" title="Forward one minute (Right arrow on the strip)" aria-label="Forward one minute">+1m</button><button type="button" id="hPlay" title="Replay from the cursor">Play</button><button type="button" data-hs="1">1x</button><button type="button" data-hs="10">10x</button><button type="button" data-hs="60" class="on">60x</button><button type="button" data-hs="600">600x</button>
+      <button type="button" id="hBack" title="Back one minute (Left arrow on the strip)" aria-label="Back one minute">&minus;1m</button><button type="button" id="hFwd" title="Forward one minute (Right arrow on the strip)" aria-label="Forward one minute">+1m</button><button type="button" id="hPlay" title="Replay from the cursor" style="min-width:118px">Play</button><button type="button" data-hs="1">1x</button><button type="button" data-hs="10">10x</button><button type="button" data-hs="60" class="on">60x</button><button type="button" data-hs="600">600x</button>
       <button type="button" id="hZoom" title="Show the whole day or only the part with data">Whole day</button><button type="button" id="hLive">Live</button><select id="hDay" aria-label="Day"></select></div>
   </div>
   <div class="rule"></div>
@@ -299,7 +299,7 @@ function ui(){
 function trend(id,f){const H=S.hist,e=el(id);if(H.length<60){e.textContent="";return;}
   const a=H.slice(-60,-30).reduce((s,x)=>s+f(x),0)/30,b=H.slice(-30).reduce((s,x)=>s+f(x),0)/30;
   if(a<5&&b<5){e.textContent="";return;} if(a<5){e.innerHTML="<span class=up>just started</span>";return;}
-  const ch=(b-a)/a*100; e.innerHTML=Math.abs(ch)<10?"steady over the last minute":`<span class=${ch>0?"up":"dn"}>${ch>0?"\u2191":"\u2193"} ${Math.round(Math.abs(ch))}%</span> vs 30 s before`;}
+  const ch=(b-a)/a*100,steady=Math.abs(ch)<10; e.innerHTML=`<span class=${steady?"":ch>0?"up":"dn"}>${steady?"\u2192 0%":( ch>0?"\u2191":"\u2193")+' '+Math.round(Math.abs(ch))+'%'}</span> vs 30 s before`;}
 /* Value: home tokens priced at a modest frontier rate. Shown only past 10k tokens. */
 const FRONTIER_RATE=3; // USD per million tokens, a deliberately modest blended rate
 function trends(){trend("trH",x=>x.h);trend("trP",x=>x.p);
@@ -387,7 +387,7 @@ function liveStep(dt){
     const want=!v?0:v.tok_s!=null?v.tok_s:v.credits_per_min!=null&&v.active?Math.max(2,v.credits_per_min*CREDIT_W):0;s.rate=HS.at!=null&&!HS.playing?want:s.rate+(want-s.rate)*(want>s.rate?Math.min(1,dt*6):k);}
   const sl=(j.home&&j.home.slots)||[];for(let i=0;i<4;i++){const want=sl[i]&&sl[i].phase!=='idle'?1:0;S.slots[i]+=(want-S.slots[i])*Math.min(1,dt*3);}
   const h=j.home||{},res=j.results||{},fr=j.frontier||{};
-  const ez=(c,g)=>HS.at!=null&&c>0&&Math.abs(g-c)>=1?c+(g-c)*Math.min(1,dt*7):g;S.tot.home=ez(S.tot.home,res.home||0);S.tot.prem=ez(S.tot.prem,res.frontier||0);S.tt=ez(S.tt||0,res.total||0);S.byAppH={factory:(h.by_app||{}).factory||0,studio:(h.by_app||{}).studio||0};
+  const ez=(c,g)=>HS.at!=null&&HS.playing&&c>0&&Math.abs(g-c)>=1?c+(g-c)*Math.min(1,dt*7):g;S.tot.home=ez(S.tot.home,res.home||0);S.tot.prem=ez(S.tot.prem,res.frontier||0);S.tt=ez(S.tt||0,res.total||0);S.byAppH={factory:(h.by_app||{}).factory||0,studio:(h.by_app||{}).studio||0};
   S.byProv={claude:fr.claude?fr.claude.tokens:0};S.reqH=h.requests||0;S.reqProv={claude:fr.claude?fr.claude.requests:0};
   S.items=(res.items||{}).total||0;S.kinds=(res.items||{}).by_kind||{};S.chats=(res.chats||{}).total||0;S.q=(h.queue||{}).length||0;
   S.hist=(j.history||[]).map(x=>({h:x[1]||0,p:x[2]||0}));
@@ -415,7 +415,7 @@ function liveUi(){
   [0,1,2,3].forEach(i=>{const s=(h.slots||[])[i],em=el('s'+i).parentNode.querySelector('em');if(em)em.textContent=(i+1)+' \u00b7 '+(s?(s.phase==='idle'?'idle':s.phase==='prompt'||s.phase==='reading'?'reading':'writing'):'no data');});
   {const cs=res.cost||{},fu=cs.frontier_usd;if(fu>0)for(const id of ['claude','kiro']){const u=cs[id+'_usd'],n=el('ps-'+id);if(u!=null&&n)n.textContent+=' \u00b7 '+Math.round(u/fu*100)+'% of spend';}}
   el('homeRate').textContent=h.tok_s==null?'not answering':Math.round(h.tok_s)+' tok/s \u00b7 '+h.slots_busy+' of 4 busy';
-  el('premRate').textContent=(fr.claude?Math.round(fr.claude.tok_s)+' tok/s':'\u2014')+(fr.kiro&&fr.kiro.credits_per_min>0?' \u00b7 '+(fr.kiro.credits_per_min>=10?Math.round(fr.kiro.credits_per_min):fr.kiro.credits_per_min)+' cr/min':'');
+  el('premRate').textContent=(fr.claude?Math.round(fr.claude.tok_s)+' tok/s':'\u2014')+(fr.kiro?' \u00b7 '+(fr.kiro.credits_per_min>=10?Math.round(fr.kiro.credits_per_min):fr.kiro.credits_per_min||0)+' cr/min':'');
   el('homeTok').textContent=h.tokens==null?'\u2014':fmt(h.tokens);
   rows('bHome',[[null,{factory:h.by_app&&h.by_app.factory,studio:h.by_app&&h.by_app.studio,un:h.by_app&&h.by_app.unattributed},[['factory','Factory'],['studio','Studio'],['un','unattributed']],res.home||0]],'var(--home)');
   el('bHome').title=h.unattributed_reason||'';
