@@ -26,7 +26,7 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-VERSION = "history-2"
+VERSION = "history-3"
 A = argparse.ArgumentParser()
 A.add_argument("--llama", default=os.environ.get("VP_LLAMA", "http://127.0.0.1:8080"))
 A.add_argument("--llama-key-file", default=os.environ.get("VP_LLAMA_KEY_FILE", ""))
@@ -77,7 +77,7 @@ def append(kind, day, obj):
 #   b. backfill rows from Factory usage.jsonl for requests the meter rows also covered (15 pairs)                        -> rule 2
 #   c. one failed /slots poll ended every busy slot, so each request was split in two records (4 pairs)                 -> rule 1
 # A start time does not catch (c): the two halves start at different polls. The task id does.
-RANK = {"meter": 4, "direct": 3, "direct-unverified": 3, "meter-only": 2, "backfill": 1}
+RANK = {"meter": 4, "direct": 3, "direct-unverified": 3, "meter-only": 2, "meter-log": 2, "backfill": 1}
 
 
 def same_request(a, b):
@@ -251,7 +251,8 @@ def sample():
             o[m.group(1)] = float(m.group(2))
     now = time.time()
     g = lambda k: o.get("llamacpp:" + k)
-    append("samples", day_of(now), [round(now, 1), g("prompt_tokens_total"), g("tokens_predicted_total"), g("requests_processing"), g("requests_deferred")])
+    # columns: t, prompt total (not cached), written total, processing, deferred, cached prompt total (added in history-3)
+    append("samples", day_of(now), [round(now, 1), g("prompt_tokens_total"), g("tokens_predicted_total"), g("requests_processing"), g("requests_deferred"), g("prompt_tokens_cached_total")])
     S["last_sample"] = now
 
 
@@ -269,6 +270,22 @@ def loop(name, fn, every):
             if name == "slots":
                 slots_failed(time.time())
         stop.wait(max(0.05, every - (time.time() - t0)))
+
+
+def llama_started():
+    """Start time (epoch s) of the llama-server process on this machine, or None. Its counters count from that moment.
+    shortcut: uses ps, so it works only when the recorder runs on the model server's machine (it does: habanero)."""
+    if time.time() - S.get("ls_at", 0) < 60:
+        return S.get("ls")
+    S["ls_at"], S["ls"] = time.time(), None
+    try:
+        import subprocess
+        pid = subprocess.run(["pgrep", "-f", "llama-server"], capture_output=True, text=True, timeout=3).stdout.split()[0]
+        lstart = subprocess.run(["ps", "-o", "lstart=", "-p", pid], capture_output=True, text=True, timeout=3).stdout.strip()
+        S["ls"] = datetime.strptime(lstart, "%a %b %d %H:%M:%S %Y").timestamp()
+    except Exception:
+        pass
+    return S["ls"]
 
 
 OUTAGE_S = 30
@@ -344,7 +361,8 @@ class H(BaseHTTPRequestHandler):
                                    "meter_ok": S["meter_ok"], "meter_err": S["meter_err"], "meter_configured": bool(ARGS.meter),
                                    "last_slot_age": round(n - S["last_slot"], 1) if S["last_slot"] else None,
                                    "last_sample_age": round(n - S["last_sample"], 1) if S["last_sample"] else None, "pending": len(S["pending"]), "wrote": S["wrote"],
-                                   "skipped_duplicates": S.get("skipped", 0), "dir": ARGS.dir})
+                                   "skipped_duplicates": S.get("skipped", 0), "dir": ARGS.dir, "llama_started": llama_started(),
+                                   "samples_every_s": 1.0})
         if u.path == "/h/days":
             days = sorted(set(re.match(r"^\w+-(.*)\.jsonl$", f).group(1) for f in os.listdir(ARGS.dir) if re.match(r"^(requests|samples)-.*\.jsonl$", f)))
             return self.send(200, {"days": days, "keepDays": ARGS.keep_days})
@@ -363,7 +381,7 @@ class H(BaseHTTPRequestHandler):
                 else:
                     out.append(r)
                 last = (b,)
-            return self.send(200, {"day": day, "step": step, "cols": ["t", "prompt_total", "gen_total", "processing", "deferred"], "samples": out})
+            return self.send(200, {"day": day, "step": step, "cols": ["t", "prompt_total", "gen_total", "processing", "deferred", "cached_total"], "samples": out})
         self.send(404, {"error": "no such route"})
 
 

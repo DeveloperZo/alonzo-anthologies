@@ -301,7 +301,7 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
       if (p.endsWith('/flows')) return J(res, 200, await flows(url));
       if (p.endsWith('/days')) return J(res, 200, { ...(await hfetch('/h/days')), today: today(), health: await hfetch('/h/health'), build: BUILD, api: API });
       const v = await loadDay(d);
-      if (p.endsWith('/day')) return J(res, 200, { ...v, samples: v.samples.map((s) => [s[0], s[3], s[4]]), build: BUILD, api: API, now: Date.now() / 1000 });
+      if (p.endsWith('/day')) return J(res, 200, { ...v, samples: v.samples.map((s) => [s[0], s[3], s[4]]), samples_step_s: 10, samples_note: 'the recorder samples every 1 s; this view keeps the last sample of each 10 s', build: BUILD, api: API, now: Date.now() / 1000 });
       if (p.endsWith('/totals')) { const from = Number(url.searchParams.get('from')), to = Number(url.searchParams.get('to'));
         if (!(from < to)) return J(res, 400, { error: 'from and to are epoch seconds, from < to' });
         const t = sumRange(v.requests, from, to); return J(res, 200, { day: d, from, to, ...t, server: { ...counterDelta(v.samples, from, to), recorded: sumRange(v.requests.filter((r) => r.how !== 'backfill'), Math.max(from, v.coverage.from || to), to).gen }, coverage: v.coverage, backfilled: v.requests.filter((r) => r.how === 'backfill' && r.t1 >= from && r.t1 < to).length }); }
@@ -346,7 +346,8 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     const days = []; for (const d = new Date(from * 1000); d.setHours(0, 0, 0, 0) / 1000 < to && days.length < 32; d.setDate(d.getDate() + 1)) days.push(day(d));
     let covFrom = null;
     try { for (const d of days) { const v = await loadDay(d); if (v.coverage.from != null) covFrom = covFrom == null ? v.coverage.from : Math.min(covFrom, v.coverage.from);
-      for (const r of v.requests) if (r.t1 >= from && r.t1 < to) { const x = row(origin(r.caller), 'habaneropowder', 'home'); x.tokens_in += r.prompt; x.tokens_out += r.gen; x.requests++; } } }
+      for (const r of v.requests) if (r.t1 >= from && r.t1 < to) { const x = row(origin(r.caller), 'habaneropowder', 'home'); x.tokens_in += r.prompt; x.tokens_out += r.gen; x.requests++;
+        if (to >= now - 5 && r.t1 >= now - 60) x._out60 = (x._out60 || 0) + r.gen; } } }
     catch (e) { notes.push('habaneropowder: ' + (e.message || e)); }
     const unknownHome = rows['null|habaneropowder']; if (unknownHome) unknownHome.origin_reason = 'sent straight to 8080, not through the meter, so nothing records who sent it';
     // items done on the home model, from this PC: Factory checks passed + Studio runs finished
@@ -362,13 +363,36 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     // frontier models: Claude Code transcripts on this PC, by exact model name
     try { for (const r of claudeRows(from, to)) { const x = row('lemonpepper', r[5], 'frontier'); x.tokens_in += r[1] + r[2] + r[3]; x.tokens_out += r[4]; x.requests++; x.items_reason = 'Claude Code writes no task-done signal; tokens only'; } }
     catch (e) { notes.push('claude transcripts: ' + (e.message || e)); }
-    const out = Object.values(rows).map((x) => ({ ...x, items_per_million_tokens: x.items_done == null || !(x.tokens_in + x.tokens_out) ? null : Math.round(x.items_done / ((x.tokens_in + x.tokens_out) / 1e6) * 10) / 10 }));
+    // per origin x route rate: written tokens of the requests that ended in the last 60 s, divided by 60 (exact, about a minute behind).
+    // llama.cpp does not say who sent a running request, so a live per-origin rate can only come from finished, attributed records.
+    const live = to >= now - 5;
+    const out = Object.values(rows).map(({ _out60, ...x }) => ({ ...x, items_per_million_tokens: x.items_done == null || !(x.tokens_in + x.tokens_out) ? null : Math.round(x.items_done / ((x.tokens_in + x.tokens_out) / 1e6) * 10) / 10,
+      tok_s_last_60s: !live ? null : x.kind === 'home' ? Math.round((_out60 || 0) / 60 * 10) / 10 : null,
+      tok_s_reason: !live ? 'the range ends in the past' : x.kind === 'home' ? 'written tokens of requests that ended in the last 60 s, / 60' : 'transcripts are written after each message; no rate' }));
     const routes = {}; for (const x of out) { const r = routes[x.route] || (routes[x.route] = { route: x.route, kind: x.kind, tokens_in: 0, tokens_out: 0, requests: 0, live_tok_s: null }); r.tokens_in += x.tokens_in; r.tokens_out += x.tokens_out; r.requests += x.requests; }
     const hp = routes.habaneropowder || (routes.habaneropowder = { route: 'habaneropowder', kind: 'home', tokens_in: 0, tokens_out: 0, requests: 0 });
     hp.live_tok_s = st.src.habanero && st.src.habanero.ok ? Math.round(st.tps * 10) / 10 : null; if (hp.live_tok_s == null) hp.live_reason = 'habanero not answering';
+    // each slot's own speed: its n_decoded change over the last 2 s (the route figure is their sum). llama.cpp decodes all busy
+    // slots in one batch, one token per slot per step, so slots that are all writing show the same speed; a slot reading its prompt shows 0.
+    hp.live_slots = hp.live_tok_s == null ? null : [...st.slots.values()].sort((a, b) => a.id - b.id).map((s) => ({ slot: s.id, phase: !s.busy ? 'idle' : s.decoded > 0 ? 'writing' : 'reading', task: s.busy ? s.task : null, tok_s: s.busy ? Math.round((s.tps || 0) * 10) / 10 : 0 }));
+    // one day total for habanero: llama-server's own counters (prompt incl. cached + written) since it started today, plus the recorded
+    // requests that ended earlier today on the server it replaced. The records say who; this says how much.
+    let dayTotal = null;
+    try { const v = await loadDay(today()), ls = v.health && v.health.llama_started, mid = dayRange(today())[0], s = v.samples[v.samples.length - 1];
+      const drop = v.samples.some((x, i) => i && x[2] != null && v.samples[i - 1][2] != null && x[2] < v.samples[i - 1][2]);
+      if (!ls || !s) dayTotal = { tokens: null, reason: !ls ? 'the recorder cannot read when llama-server started' : 'no counter samples today' };
+      else if (ls < mid) dayTotal = { tokens: null, reason: 'llama-server started before midnight, so its counters include yesterday' };
+      else if (drop) dayTotal = { tokens: null, reason: 'the counters dropped today (a restart the recorder saw), so they do not cover the whole day' };
+      else { const pre = v.requests.filter((r) => r.t1 < ls), recs = v.requests, cin = (s[1] || 0) + (s[5] || 0), cout = s[2] || 0;
+        const pin = pre.reduce((a, r) => a + r.prompt, 0), pout = pre.reduce((a, r) => a + r.gen, 0), rin = recs.reduce((a, r) => a + r.prompt, 0), rout = recs.reduce((a, r) => a + r.gen, 0);
+        dayTotal = { day: today(), at: s[0], tokens: cin + cout + pin + pout, tokens_in: cin + pin, tokens_out: cout + pout,
+          parts: { server_counters_since_start: { since: ls, tokens_in: cin, tokens_out: cout, cached_in: s[5] }, records_before_server_start: { requests: pre.length, tokens_in: pin, tokens_out: pout } },
+          records: { requests: recs.length, tokens: rin + rout }, not_in_records: cin + cout + pin + pout - rin - rout,
+          not_in_records_reason: 'traffic sent straight to 8080 before the recorder started (20:09), and requests still running at this time' }; } }
+    catch (e) { dayTotal = { tokens: null, reason: 'history: ' + (e.message || e) }; }
     for (const r of Object.values(routes)) if (r.kind === 'frontier') r.live_reason = 'transcripts are written after each message; no live rate';
     return { api: API, from, to, rule: 'a request counts in the range its end falls in; tokens_in counts cached prompt tokens too',
-      rows: out, routes: Object.values(routes), recorder_from: covFrom,
+      rows: out, routes: Object.values(routes), recorder_from: covFrom, habanero_day_total: dayTotal,
       unmeasured: [{ route: 'frontier models through the Factory relay (claude-fable, claude-opus, claude-sonnet, claude-haiku)', reason: 'the relay (LiteLLM) runs without a database and logs request lines only, no model or tokens' },
         { route: 'Kiro', reason: 'no readable usage file on this PC' }, { origin: 'limesalt', reason: 'no records from it reach this PC yet' }], notes };
   }

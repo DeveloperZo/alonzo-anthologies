@@ -28,7 +28,7 @@ window.Viewport = (() => {
     <p class="sr" id="vp-live" aria-live="polite"></p>
     <section class="vp-card vp-rp" id="vp-rp" aria-label="Replay the day"></section>
     <div class="vp-stage" id="vp-stage">
-      <div class="vp-fail" id="vp-fail" role="alert" hidden></div><canvas id="vp-fx" aria-hidden="true"></canvas><canvas id="vp-fx2" aria-hidden="true"></canvas><p class="vp-cap" id="vp-cap"></p>
+      <div class="vp-fail" id="vp-fail" role="alert" hidden></div><p class="vp-hwarn" id="vp-hwarn" role="alert" hidden></p><canvas id="vp-fx" aria-hidden="true"></canvas><canvas id="vp-fx2" aria-hidden="true"></canvas><p class="vp-cap" id="vp-cap"></p>
       <div class="vp-col vp-callers"><h2>Callers</h2><div id="vp-callers"></div></div>
       <div class="vp-col vp-relay"><h2>Route</h2><div id="vp-relay"></div></div>
       <div class="vp-col vp-hab"><h2 id="vp-habh">habanero</h2><div id="vp-slots"></div></div>
@@ -90,6 +90,10 @@ window.Viewport = (() => {
     if (!m && live && (live.api || 0) < NEEDS_API) m = `Studio's server is older than this page (server API ${live.api || 'none'}, page needs ${NEEDS_API}). Restart Studio to load the Viewport.`;
     if (!m && live && !live.up && !rp.on) { const h = (live.sources || {}).habanero; m = `habanero not reachable: ${h && h.error || 'no answer yet'}. Nothing below is current until it answers.`; }
     if (!m && live && live.up && !live.slots.length && !rp.on) m = 'habanero answered but reported no slots. Nothing below is real.';
+    // a history recorder fault: in replay the scene has nothing true to show, so it covers the scene; live, the scene is still
+    // real (it comes from habanero, not the recorder), so a line across the top of the scene says what is off
+    if (!m && rp.on && rp.err) m = `The history recorder is not answering, so this replay cannot be shown. ${rp.err.replace(/^History is not available: /, '')}`;
+    const hw = $('#vp-hwarn'); if (hw) { const t = !m && rp.err ? `History recorder fault: ${rp.err.replace(/^History is not available: /, '')} Live readings below are still real; replay and day totals are off.` : ''; hw.hidden = !t; hw.textContent = t; }
     el.hidden = !m; el.textContent = m; $('#vp-stage') && $('#vp-stage').classList.toggle('failed', !!m);
     const b = $('#vp-build'); if (b) b.textContent = `Page needs API ${NEEDS_API}. Server: ${live ? `API ${live.api || 'none'}, build ${live.build || 'unknown'}, up since ${new Date(live.started || 0).toLocaleTimeString()}` : 'not heard from yet'}.`;
   }

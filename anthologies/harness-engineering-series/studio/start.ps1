@@ -18,5 +18,6 @@ $env:STUDIO_PORT = $Port
 $login = Join-Path $env:USERPROFILE ".studio\secrets\studio-login-$Port.url"
 Write-Host "Studio: http://127.0.0.1:$Port  (login link: $login)"
 if (-not $NoBrowser) { Start-Job -ArgumentList $login, (Get-Date) { param($f, $t0) for ($i = 0; $i -lt 60; $i++) { Start-Sleep 1; if ((Test-Path $f) -and (Get-Item $f).LastWriteTime -gt $t0) { Start-Process (Get-Content -Raw $f).Trim(); break } } } | Out-Null }
-# --watch: Studio restarts itself when server.js or any file it loads changes; the page reloads on a new build.
-node --watch server.js
+# Watch mode: Studio restarts itself when its code changes; the page reloads on a new build. Watch only code: server.js, viewport.js, engines\ and scripts\ (server.js requires scripts\opencode-config.js). Data, bots,
+# threads, logs and history are never watched. Any change to a watched file restarts Studio, even a touch with the same content.
+node --watch-path=server.js --watch-path=viewport.js --watch-path=engines --watch-path=scripts server.js

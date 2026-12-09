@@ -709,6 +709,10 @@ if (require.main === module) {
   setInterval(schedTick, 15000);
   http.createServer(handler).listen(port, host, () => {
   VIEWPORT.start();
+    // boot log: when each watched code file last changed, so a watch-mode restart can be traced to the file that caused it
+    try { const w = ['server.js', 'viewport.js', ...['engines', 'scripts'].flatMap((d) => fs.readdirSync(path.join(HERE, d)).map((f) => d + '/' + f))];
+      fs.mkdirSync(path.join(DATA, 'logs'), { recursive: true });
+      fs.appendFileSync(path.join(DATA, 'logs', 'boot.jsonl'), JSON.stringify({ ts: new Date().toISOString(), pid: process.pid, files: Object.fromEntries(w.map((f) => { try { const s = fs.statSync(path.join(HERE, f)); return [f, [s.mtime.toISOString(), s.size]]; } catch { return [f, null]; } })) }) + '\n'); } catch {}
     // the per-boot key goes only to the secrets folder (outside the repo), never to stdout or logs
     fs.writeFileSync(secretFile(`studio-key-${port}`), STUDIO_KEY);
     fs.writeFileSync(secretFile(`studio-login-${port}.url`), `http://127.0.0.1:${port}/login?k=${STUDIO_KEY}\n`);
