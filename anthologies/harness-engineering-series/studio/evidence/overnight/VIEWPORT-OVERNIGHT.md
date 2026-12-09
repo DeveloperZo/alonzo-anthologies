@@ -71,3 +71,34 @@ Not done (critic asks, left): empty offline cards collapsed to one line, hero-ca
 - The list shows the newest 200 rows of a day. Claude and Kiro keep no per-request tokens in/out or seconds respectively (dashes). Recent Kiro turns in the route panel are those seen since the page opened.
 - After any save, `node --watch` restarts Studio; for a few seconds `/` can answer 500 or the iframe is missing. Two of my own check runs hit this and passed on retry. This is the likeliest cause of the owner's blank screenshot at 23:10, but it is unproven.
 - No tri-validation committee has run. Critics saw screenshots and some frames, not the live page. Contrast of dim labels is unmeasured.
+
+## Restart resilience (owner's 23:10 blank screen)
+**Finding.** Studio restarts itself on every code save (`node --watch`). `qa/restart-check.js` measures it: the server is unreachable for about 100 ms, and the open page recovered by itself 253 ms after it was back, with 0 page navigations. A short outage alone does not explain a blank screen. Two other causes remain possible and are unproven: (1) a save that leaves a syntax error, where `node --watch` stops and waits for the next save, so Studio stays down until then; (2) a page load that lands in a restart and shows the browser's own error page. `node --check` before saving server files now guards (1) in my own edits. A supervisor that restarts a crashed node (in `start.ps1`, which is not mine) would remove it for good; not done.
+
+**Fix (shell, under the lock).** `public/resilient.js`, loaded first by `public/index.html`:
+- GET requests that fail (network error or 5xx) are retried with backoff for about 10 s; a calm bar says "Studio is restarting... back in a moment." and goes away on the first good answer. Writes are never retried.
+- `public/sw.js` (service worker): a page load that fails or answers 5xx gets a small "Studio is restarting" page that polls and reloads itself.
+- A watchdog reloads a blank Viewport or Factory frame.
+- The Viewport page now says "Studio is restarting, back in a moment." instead of "Failed to fetch".
+- Favicon link added (removes the likely 404).
+- Server startup: `listen` already runs before `VIEWPORT.start()` and static files are served from the same handler; no server change made.
+
+**Test.** `node qa/restart-check.js` (exit 0 on pass): A changes a watched file so Studio restarts with the page open, then restores it. Result: down at 217 ms, back at 317 ms, scene recovered 253 ms later, no reload. B makes the page load fail for 4 s: scene back 441 to 974 ms after the outage ended (limit 10 s). Both passed on three runs.
+
+## Corrected claims after the committee round (supersede C1-C10 above where they differ)
+The committee held C2, C3 and C7 and rejected the rest. Defects fixed in code, with the checks to rerun:
+
+| # | Corrected claim | Check |
+|---|---|---|
+| C1 | Landing `/` signed in renders the scene with no fault banner, 0 console errors and 0 4xx/5xx. The history API now retries once after 400 ms and then serves the last good answer for the same path, marked `_stale` with its time, so a recorder blink no longer turns a page poll into a 502. If the recorder has never answered since Studio started, the 502 still stands. The Viewport frame also loads `resilient.js`, which retries failed GETs for about 10 s. | `qa/render-check.js`; `qa/replay-devices-check.js` errs empty |
+| C2 | Kiro turns fire an orb, sized by credits (`2.5 + 1.4 x sqrt(credits)` px, capped at 7). No token count is assumed for Kiro anywhere; the old 400 tokens per credit is gone. | `qa/orb-check.js` |
+| C3 | Unchanged (held 6 of 6). | as before |
+| C4 | One cost line per source, four sources: Claude, Kiro, Cursor ("no data: usage stays on Cursor servers"), OpenAI ("no data: no client logs or API key on this PC"), plus a total. Claude and Kiro figures equal raw records x `data/prices.json`, live and in replay. | `qa/cost-check.js` (`equal` true), screen lines in its output |
+| C5 | The owner's 4,564 credits and ~$54 Claude are not reproduced locally and nothing was forced. The ledger starts 2026-12-06: Dec 6 512.3, Dec 7 1,108.4, Dec 8 1,649.8, so **3,270.5 credits for Dec 6 to 8** as read at 00:09 on Dec 9 (the day files were still growing earlier: about 2,940 at 23:00 and 3,158 at 23:47). Claude 629k tokens is about $0.46 at list price. | sum the three day files in `~/.kiro/crew/usage/tokens/` |
+| C6 | Detail panels for Claude, Kiro, home, Factory, Studio and the result cards list real requests from the sources and say "newest N shown"; "Show 200 more" pages up to 500, and the text filter narrows beyond that. Cursor, OpenAI and offline or no-data devices show a reasoned empty state ("No request list here: ...") instead of a list. | `qa/req-check.js`; open the Cursor chip panel |
+| C7 | Unchanged (held 6 of 6). | `qa/req-check.js` afterJump |
+| C8 | Enter on a focused chip, route or result opens it; Esc closes. Space plays or pauses and L goes live wherever focus is (chip, button or page), except inside a text field or select. Strip arrows step one minute (Shift ten), Home and End jump. No sideways scroll at 1280 px. Keys do nothing in Simulated mode (replay is a Live-mode feature). | `qa/kbd-check.js 1280 out.png`: `spaceOnChip.plays` true, `panelOpen` false, `LwithButtonFocus` "Live · now" |
+| C9 | In Live, devices the server reports offline or off the tailnet collapse to one line. In replay, a device with no data at that time (limesalt, cinnamonsugar on Dec 8 at 8:25 PM) collapses too and says "no data at this time"; lemonpepper shows its six chips. The vs-yesterday line shows only parts with data. | `qa/replay-devices-check.js`: limesalt and cinnamonsugar collapsed, lemonpepper 6 visible chips |
+| C10 | Cursor and OpenAI each show "no data" with a visible reason (and the full reason on hover); limesalt and cinnamonsugar show "offline", "not on the tailnet" or "no data at this time". Kiro orbs use credits, not an assumed token count. Per-app chip rates (prompt plus written tokens) are explained in the chip hover. | Inspect the Results card and `takeEvents` in `layers.html` |
+
+Remaining known gaps: per-app tok/s is not unified with the headline home tok/s; Factory per-app rate smoothing and the 2 s hold on the "steady / +14%" wording are not done; keys do nothing in Simulated mode; the history fallback can serve a stale answer (marked in the response, not yet shown on screen).

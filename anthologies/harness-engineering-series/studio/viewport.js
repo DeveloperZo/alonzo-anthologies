@@ -243,13 +243,21 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
   // A request counts in the range its END falls in: [from, to). shortcut: no pro-rating of a request across a range edge.
   const hURL = () => String(S().historyUrl || 'http://100.99.221.23:4390').replace(/\/$/, '');
   const hKey = () => { try { return fs.readFileSync(path.join(path.dirname(keyFile), 'viewport-history-key'), 'utf8').trim(); } catch { return ''; } };
+  // The recorder lives on habanero over Tailscale and can blink. One retry after 400 ms, then the last good answer for the same path
+  // (marked _stale with its time), so a page poll does not turn into a 502. With nothing to fall back on, the error stands.
+  const hLast = new Map();
   async function hfetch(p) {
     const k = hKey(); if (!k) throw new Error(`the history key file is missing (${path.join(path.dirname(keyFile), 'viewport-history-key')})`);
-    let r; try { r = await fetch(hURL() + p, { headers: { authorization: 'Bearer ' + k }, signal: AbortSignal.timeout(8000) }); } catch (e) { throw new Error(`history recorder not reachable at ${hURL()}: ${e.cause && e.cause.code || e.message}`); }
-    if (!r.ok) throw new Error(`history recorder answered HTTP ${r.status} for ${p.split('?')[0]}`);
-    return r.json();
-  }
-  const dayRange = (d) => { const [y, m, dd] = d.split('-').map(Number); const a = new Date(y, m - 1, dd).getTime() / 1000; return [a, new Date(y, m - 1, dd + 1).getTime() / 1000]; };
+    let lastErr;
+    for (let i = 0; i < 2; i++) {
+      if (i) await new Promise((r) => setTimeout(r, 400));
+      let r; try { r = await fetch(hURL() + p, { headers: { authorization: 'Bearer ' + k }, signal: AbortSignal.timeout(8000) }); } catch (e) { lastErr = new Error(`history recorder not reachable at ${hURL()}: ${e.cause && e.cause.code || e.message}`); continue; }
+      if (!r.ok) { lastErr = new Error(`history recorder answered HTTP ${r.status} for ${p.split('?')[0]}`); continue; }
+      const v = await r.json(); hLast.set(p, { at: Date.now(), v }); return v;
+    }
+    const g = hLast.get(p); if (g && g.v && typeof g.v === 'object' && !Array.isArray(g.v)) return { ...g.v, _stale: new Date(g.at).toISOString() };
+    throw lastErr;
+  }  const dayRange = (d) => { const [y, m, dd] = d.split('-').map(Number); const a = new Date(y, m - 1, dd).getTime() / 1000; return [a, new Date(y, m - 1, dd + 1).getTime() / 1000]; };
   const jl = (f) => { try { return fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean); } catch { return []; } };
   function enrich(reqs) {   // landing, from the callers' own records, same match rule as the live view
     const [lo, hi] = reqs.length ? [Math.min(...reqs.map((r) => r.t1)) - 60, Math.max(...reqs.map((r) => r.t1)) + 60] : [0, 0];

@@ -10,4 +10,6 @@ await p.keyboard.press('Escape');o.escCloses=await f.evaluate(()=>document.getEl
 o.liveClock=await f.textContent('#hClock');o.playLabelLive=await f.textContent('#hPlay');
 await f.focus('#strip');await p.keyboard.press('ArrowLeft');await p.keyboard.press('Shift+ArrowLeft');await p.waitForTimeout(800);o.clockAfterArrows=await f.textContent('#hClock');o.playLabelReplay=await f.textContent('#hPlay');o.badge=await f.textContent('#badge');
 await p.screenshot({path:shot});
+await f.focus('#hBack');await p.keyboard.press('l');await p.waitForTimeout(500);o.LwithButtonFocus=await f.textContent('#hClock');
+await f.focus('#c-lemonpepper-kiro');await p.keyboard.press('Space');await p.waitForTimeout(400);o.spaceOnChip={plays:await f.evaluate(()=>HS.playing),panelOpen:await f.evaluate(()=>!document.getElementById('info').hidden)};await p.keyboard.press('Space');
 await p.keyboard.press('l');await p.waitForTimeout(500);o.afterL=await f.textContent('#hClock');o.errs=errs;console.log(JSON.stringify(o,null,1));await b.close();})();

@@ -9,6 +9,7 @@
   const BACKOFF = [250, 500, 1000, 1500, 2000, 2000, 3000], sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   let bar = null, fails = 0;
   function show(on) {
+    if (window.top !== window) return;   // inside a frame the page around it shows the bar
     if (on && !bar) { bar = document.createElement('div'); bar.id = 'restartbar'; bar.setAttribute('role', 'status'); bar.setAttribute('aria-live', 'polite');
       bar.style.cssText = 'position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:99999;background:#241b16;color:#efe3c8;border:1px solid #c9a227;border-top:0;border-radius:0 0 8px 8px;padding:6px 16px;font:500 13px "Segoe UI",sans-serif;box-shadow:0 6px 24px #000a';
       bar.textContent = 'Studio is restarting\u2026 back in a moment.'; (document.body || document.documentElement).appendChild(bar); }
