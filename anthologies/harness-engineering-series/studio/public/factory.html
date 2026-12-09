@@ -147,7 +147,9 @@ function simStories(){const t0=nowS(),mk=(id,plan,start)=>{let t=start;const ev=
       add('verify','pass',{loop});if(plan.stopAt==='accept'&&loop==='implementation'){add('accept','wait',{loop,d:.1});break;}add('accept','pass',{loop,d:1.2});add('deploy','pass',{loop});add('observe','pass',{loop});}
     return{id,ev,lines:ev.length,docs:[],t0:start,t1:t};};
   return[mk('sim-story-A',{tries:1},t0),mk('sim-story-B',{tries:3,stopAt:'accept'},t0+1.5),mk('sim-story-C',{tries:2,stopAt:'verify'},t0+3)];}   /* staggered by a beat, so all three move at once */
-const stories=()=>M.mode==='sim'?M.sim.st:(M.st?M.st.stories:[]);
+// the story that needs a person comes first, then failed, then stalled, then the rest (keys 1-9 follow this order)
+const PRI={waiting:0,failed:1,stalled:2};let _ord=null;
+const stories=()=>{if(M.mode==='sim')return M.sim.st;const S=M.st?M.st.stories:[];if(!_ord||_ord.src!==S){const r=S.map(s=>[s,PRI[look(s,Infinity).kind]??3]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);_ord={src:S,r};}return _ord.r;};
 
 /* ---------- canvas ---------- */
 const cv=$('#cv'),ctx=cv.getContext('2d');let dpr=1,LW=900,LH=600;
@@ -191,7 +193,7 @@ function frame(now){requestAnimationFrame(frame);const dts=Math.min(.1,(now-last
   if(M.mode==='sim'){M.T=nowS()-M.sim.t0+M.sim.base;if(M.T>M.sim.end+5){simReset();}}
   else if(M.play&&M.open){const p=Math.min(1,(now-M.open.at)/6000);M.T=x2t(M.open.x0+(M.open.x1-M.open.x0)*p,1000);$('#p-play').textContent='Skip intro';if(p>=1){M.open=null;M.toNow=false;stopPlay();M.T=Infinity;}}   /* the opening run is driven by wall clock: exactly 10 s */
   else if(M.play){M.T=nextT(M.T,dts*M.speed);if(M.T>=M.end){stopPlay();M.T=M.end>=M.tMax||M.toNow?Infinity:M.end;if(M.toNow){M.toNow=false;M.speed=M.userSpeed||600;}}}   /* a replay that reaches the last record, or the opening run, lands on Now */
-  fit();ctx.setTransform(dpr,0,0,dpr,0,0);M.hits=[];const L=layout(),T=M.T,S=stories();
+  fit();if(M._scrollOther){M._scrollOther=false;const st=$('#stage');st.scrollTop=st.scrollHeight;}ctx.setTransform(dpr,0,0,dpr,0,0);M.hits=[];const L=layout(),T=M.T,S=stories();
   ctx.fillStyle='#160f0c';ctx.fillRect(0,0,L.W,L.H);
   // the hero band (stations and belts) sits on a slightly warmer floor
   const hg=ctx.createLinearGradient(0,L.archY,0,L.plantY);hg.addColorStop(0,'#1d140f');hg.addColorStop(1,'#170f0c');ctx.fillStyle=hg;ctx.fillRect(0,L.archY-6,L.W,L.plantY-L.archY+6);
@@ -253,7 +255,7 @@ function drawArches(L,S,looks,T,now){STEPS.forEach((k,i)=>{const x=L.sx(i),w=col
 function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+rh*.56),x0=L.padL-14,x1=L.W-L.padR+6,cs=Math.round(Math.max(24,Math.min(40,rh*.19))),th=Math.round(Math.max(30,Math.min(38,rh*.22))),ty=by+14,arcY=by-Math.max(30,rh*.24);
   if(i)rr(10,y,L.W-20,0,0,null,'#ffffff08');
   // one strong state cue per lane: an edge band in the state's colour, read before any word
-  { const sc=a.kind==='waiting'?C.zo:a.kind==='failed'?C.bad:a.kind==='stalled'?C.blk:a.kind==='done'?C.ok:a.active?C.front:'#3a2d22';ctx.fillStyle=sc;ctx.fillRect(4,R(by-44),4,88);
+  { const sc=a.kind==='waiting'?C.zo:a.kind==='failed'?C.bad:a.kind==='stalled'?'#7a6a52':a.kind==='done'?C.ok:a.active?C.front:'#3a2d22';ctx.fillStyle=sc;ctx.fillRect(4,R(by-44),4,88);
     if(a.kind==='stalled'||a.kind==='waiting'){ctx.globalAlpha=a.kind==='waiting'?.08:.03;   /* only the story that needs a person is tinted strongly */ctx.fillRect(8,R(by-44),L.W-16,88);ctx.globalAlpha=1;} }
   // label: the name (wrapped at a '-'), and its loop as a chip
   { const room=L.padL-40;let fs=17;ctx.font=`600 ${fs}px Georgia,serif`;const longest=s.id.split('-').reduce((m,p)=>Math.max(m,ctx.measureText(p+'-').width),0);const whole=ctx.measureText(s.id).width;if(whole>room&&whole*14/17<=room)fs=Math.floor(17*room/whole);else if(longest>room)fs=Math.max(12,Math.floor(17*room/longest));   /* one line if it fits at 14 px or more, else wrap at '-'; never cut */
@@ -261,7 +263,7 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+
     else{const p=s.id.split('-');let a1='';for(let k=0;k<p.length;k++){const t=p.slice(0,k+1).join('-')+'-';if(ctx.measureText(t).width>room&&a1)break;a1=t;}T_(a1,14,ly-fs-2,{s:fs,w:600,f:'Georgia,serif',a:'left',max:room});T_(s.id.slice(a1.length),14,ly,{s:fs,w:600,f:'Georgia,serif',a:'left',max:room});}
     if(a.loop)chip(a.loop==='skeleton'?'LOOP 1':'LOOP 2',14,by+4,C.brass,{a:'left'});
     // the one-line why, under the name, for a held story
-    { let why='';if(a.kind==='stalled'){const g=a.gates[a.at];why=`${g.fail} failed at ${cap(a.at)}, then silence`;}else if(a.kind==='waiting'){const m=/after (.*)$/.exec(a.why);why=m?m[1]:'needs Zo';}else if(a.kind==='failed')why=a.why;
+    { let why='';if(a.kind==='stalled'){const g=a.gates[a.at];const l=a.last;why=`last: ${l.item||cap(l.step)} ${l.r==='fail'?'failed':'passed'}${l.att?' on try '+l.att:''}, then nothing`;void g;}   /* say what the file's last line shows, not a count that implies a failure */else if(a.kind==='waiting'){const m=/after (.*)$/.exec(a.why);why=m?m[1]:'needs Zo';}else if(a.kind==='failed')why=a.why;
       if(why){const wc=a.kind==='waiting'?C.zo:a.kind==='stalled'?C.blk:C.bad,room=L.padL-22;ctx.font='600 12px system-ui';   /* wrap to two lines rather than cut the reason */
         if(ctx.measureText(why).width<=room)T_(why,14,by+34,{s:12,w:600,c:wc,a:'left'});else{const ws=why.split(' ');let l1='';for(const w of ws){const t=(l1?l1+' ':'')+w;if(ctx.measureText(t).width>room&&l1)break;l1=t;}T_(l1,14,by+32,{s:12,w:600,c:wc,a:'left',max:room});T_(why.slice(l1.length).trim(),14,by+47,{s:12,w:600,c:wc,a:'left',max:room});}} }
     if(i<9){const kx=L.padL-36,ky=by+4;rr(kx,ky,16,16,3,'#0d0907','#5b4a3a');T_(String(i+1),kx+8,ky+12,{s:11,w:700,c:C.mut});} }   /* keycap: press the number to open this story */
@@ -311,7 +313,7 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+
     hit(cx-cs/2-2,cy-cs-2,cs+4,cs+4,()=>`<b>${esc(s.id)}</b><br>${esc(a.why)}<br>${ex?'green: has been to Execute':'walnut: not yet at Execute'}${jd?'; gold band: judged':''}<br>click for its timeline<br><span class="dim">source: line ${a.last&&a.last.i||'?'} of ${esc(s.file||'simulated')}</span>`,()=>openStory(s));
     let fl=null;if(a.active)fl=[cap(a.active.step)+(a.active.item?' '+a.active.item:'')+(a.active.att?' \u00b7 try '+a.active.att:''),C.front,'\u25CF'];
     else if(a.kind==='waiting')fl=['waiting on Zo',C.zo,'\u29D7'];else if(a.kind==='failed')fl=[(a.last.label||'failed')+(a.last.att?' \u00b7 try '+a.last.att:''),C.bad,'\u2715'];
-    else if(a.kind==='stalled')fl=['stalled '+dur(a.age)+' \u00b7 after '+cap(a.last.step)+(a.last.item?' '+a.last.item:''),C.blk,'\u25F7'];else if(a.kind==='between'||a.kind==='idle')fl=[a.kind==='idle'?'paused '+dur(a.age):'next step pending',C.mut,'\u2026'];
+    else if(a.kind==='stalled')fl=['stalled '+(()=>{const s=Math.floor(a.age),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return (d?d+'d ':'')+h+'h '+String(m).padStart(2,'0')+'m';})(),C.blk,'\u25F7'];   /* an age that ticks: stalled is ongoing */else if(a.kind==='between'||a.kind==='idle')fl=[a.kind==='idle'?'paused '+dur(a.age):'next step pending',C.mut,'\u2026'];
     // a held story wears a callout: the state in capitals, then its one cause, from the record
     const held=a.kind==='waiting'||a.kind==='stalled'||a.kind==='failed';
     const cause=a.kind==='waiting'?(()=>{const m=/after (.*)$/.exec(a.why);return m?m[1]:'Zo signals in the ledger';})():a.kind==='stalled'?(M.stat&&M.stat.state!=='running'&&M.T===Infinity?'Factory is stopped; last: '+cap(a.last.step)+(a.last.item?' '+a.last.item:''):'no line after '+cap(a.last.step)+(a.last.item?' '+a.last.item:'')):a.kind==='failed'?cap(a.last.step)+(a.last.item?' '+a.last.item:''):'';
@@ -440,7 +442,7 @@ function header(looks,T){const st=M.stat,sim=M.mode==='sim',S=stories();const pl
   // header counts both kinds of block: waiting on a person (the plum chip) and stalled (a quiet amber count beside it)
   n.splice(1,1,['stall','Stalled',fl.length,fl.length?nameOf(fl)+': '+fl.map(a=>dur(a.age)+' since its last line').join(', '):'none',fl.length?nameOf(fl):'']);
   const tot=hi+ho+fi+fo,hp=tot?(hi+ho)/tot*100:0;
-  const bar=`<div class="num ratio" title="home share of LOGGED tokens. Frontier tokens are logged only for card judges (judge-usage.jsonl); story Define and Judge ran in Claude Code and left no counts, so the real home share is lower than this."><i style="display:flex;width:120px;height:10px;border-radius:5px;overflow:hidden;background:#2a2019;margin:9px 0 6px">${tot?`<i style="width:${hp}%;background:${C.home}"></i><i style="width:${Math.max(fi+fo?1.5:0,100-hp)}%;background:${C.front}"></i><i style="width:12px;flex:none;background:repeating-linear-gradient(45deg,#4fb89a88 0 2px,transparent 2px 4px)"></i>`:''}</i><span>${tot?hp.toFixed(1)+'% of '+fmt(tot)+' logged tokens were home':'no tokens'}${T!==Infinity&&!sim?' \u00b7 as of '+dt(T):''}</span></div>`;
+  const bar=`<div class="num ratio" title="home share of LOGGED tokens. Frontier tokens are logged only for card judges (judge-usage.jsonl); story Define and Judge ran in Claude Code and left no counts, so the real home share is lower than this."><i style="display:flex;width:120px;height:10px;border-radius:5px;overflow:hidden;background:#2a2019;margin:9px 0 6px">${tot?`<i style="width:${hp}%;background:${C.home}"></i><i style="width:${Math.max(fi+fo?1.5:0,100-hp)}%;background:${C.front}"></i><i style="width:12px;flex:none;background:repeating-linear-gradient(45deg,#4fb89a88 0 2px,transparent 2px 4px)"></i>`:''}</i><span>${tot?hp.toFixed(1)+'% of '+fmt(tot)+' logged were home':'no tokens'}${T!==Infinity&&!sim?' \u00b7 as of '+dt(T):''}</span></div>`;
   // each action number names its stories under it, so the count maps to the lanes without a second read
   const html=n.map(([c,l,v,t,who])=>`<div class="num ${c==='zo'&&!v?'':c}" title="${esc(t)}"><b>${v}</b><span>${l}</span>${who&&who!=='none'&&!sim?`<span style="display:block;text-transform:none;letter-spacing:0;font-size:11.5px;opacity:.85;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(who)}</span>`:''}</div>`).join('')+bar;
   $('#p-now').classList.toggle('on',T!==Infinity&&!sim);if($('#nums').innerHTML!==html)$('#nums').innerHTML=html;
@@ -557,7 +559,7 @@ function setMode(m){drawer(false);M.sel=null;M.mode=m;['#p-now','#p-play','#spd 
   if(m==='sim')simReset();else M.T=Infinity;history.replaceState(null,'',m==='sim'?'#sim':location.pathname);drawScrub();}
 $('#m-rec').onclick=()=>setMode('live');$('#m-sim').onclick=()=>setMode('sim');
 // opening the other lines scrolls them into view, so the batch lane is never left under the bar
-function toggleOther(){M.other=!M.other;if(M.other)setTimeout(()=>{fit();$('#stage').scrollTo({top:$('#stage').scrollHeight});},60);}
+function toggleOther(){M.other=!M.other;M._scrollOther=M.other;}   /* the frame scrolls once the canvas has grown */
 // header numbers get the same hover card as the floor (their sources), not only a slow native tooltip
 $('#nums').addEventListener('mousemove',e=>{const d=e.target.closest('.num');const t=$('#tip');M.htip=!!(d&&d.title);if(!M.htip){t.style.display='none';return;}t.innerHTML=esc(d.title).replace(/\n/g,'<br>');t.style.display='block';t.style.left=Math.min(innerWidth-t.offsetWidth-10,e.clientX+12)+'px';t.style.top=(e.clientY+18)+'px';});
 $('#nums').addEventListener('mouseleave',()=>{M.htip=false;$('#tip').style.display='none';});

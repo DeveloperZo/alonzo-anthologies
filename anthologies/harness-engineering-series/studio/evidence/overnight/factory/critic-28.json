@@ -1,0 +1,25 @@
+{
+  "round": 28,
+  "scores": {
+    "clarity": [8, "At 1280x800 the Now view reads in 5 s: STOPPED pill, a pink 'WAITING ON ZO M-MONO-016-s1' tile, a plain-English sentence under the title, a pink glowing callout on the crate. The stalled story is also shown with a clock crate and 'stalled 6 days'. The cause of the stall is only 'after Execute logic-10', and its row caption '17 failed at Execute, then silence' is not what events.jsonl ends with (the last line is an attempt-6 pass for logic-10)."],
+    "hierarchy": [8, "The hero is right: the pink tinted row, glow and 'WAITING ON ZO' callout win. But the stalled row still carries an amber-bordered LOOP 2 badge, an amber accent bar, a bright amber 'stalled 6 days' pill and a high-contrast clock crate. In the first second it competes with the hero. The row order (stalled first, hero second) also puts the quieter story on top."],
+    "motion": [8, "A stopped Factory looks stopped: STOPPED pill, grey plant machines, Stop disabled. The intro plays once, is labelled REPLAY - INTRO with a Skip intro button and a progress line. Replay shows the crates and the playhead moving, and the sentence updates with the replay time. Simulated is clearly labelled. I did not see anything moving on the stopped Now view, so motion carries no 'stopped for N days' cue there."],
+    "beauty": [8, "The speakeasy style lands: walnut and brass gates, serif display, amber for home and jade for frontier, conveyors with depth, and the crates are charming. Weak spots: the header token-bar caption is cut off ('WERE HO' at 1280, 'LOGG' inside Studio). The 'Other lines' expanded state shifts the whole floor and cuts off Batch jobs behind the timeline footer. The Simulated floor is mostly empty dark space under three crates."],
+    "detail": [9, "Click on a story opens a side panel with Timeline, Files, Evidence, Cards and Batch jobs tabs, a per-station strip and the events.jsonl path. Hover shows the record. Keys o, e and 1 worked. 'Not logged' hatches mark unmeasured stations. Main view stays light. I did not find a text wall."],
+    "honesty": [8, "Checked: usage.jsonl has 1343 lines against '1.3k jobs'; the stall time (last line 2026-12-03T05:23:33Z = Dec 2 11:23 PM CST, attempt 6, logic-10) matches the panel. Frontier and Define/Judge say 'not logged'. Simulated is labelled with a dashed banner, 'SIMULATED: no recorded time' and dashes for tokens. Two issues: the caption '17 failed at Execute, then silence' implies the last event failed when it passed; and the '98.5% OF 6.1M LOGGED TOKENS WERE HOME' claim is clipped so the reader cannot see the whole claim. I could not fully reconcile the gate totals (Execute 17 pass / 38 fail) against the 64-line packet file in the time spent, so I did not verify them."]
+  },
+  "one_change": {
+    "clarity": "Reword the stalled caption to say what the file shows ('last: logic-10 passed on try 6 at Dec 2 11:23 PM, then nothing') so the cause is not implied to be failures.",
+    "hierarchy": "Mute the stalled row to grey-brown (no amber badge, accent bar or bright pill; keep a small clock icon) and put the Waiting-on-Zo row first.",
+    "motion": "Give the stalled crate a slow, quiet pulse or a ticking age counter on the Now view, so 'stalled' reads as an ongoing state and the whole floor otherwise stays still.",
+    "beauty": "Fix the clipped header token caption (wrap it or shorten it to '98.5% home') at 1280 and inside Studio; and keep the footer from covering Batch jobs when Other lines is open.",
+    "honesty": "Make the token-share caption complete (wrap or tooltip), and fix the stalled caption so it does not claim 'then silence' after failures when the last line was a pass."
+  },
+  "bugs": [
+    "Header caption '98.5% OF 6.1M LOGGED TOKENS WERE HOME' is clipped at 1280x800 at http://127.0.0.1:4321/factory.html, and cut to 'LOGG' inside Studio http://127.0.0.1:4321/#factory.",
+    "With 'Other lines' expanded, the Batch jobs panel is cut off behind the Replay/timeline footer at 1280x800 (replay-b.png, other-1280.png); the pipeline.py label is also truncated ('2026-12-08 · 1...').",
+    "Row caption '17 failed at Execute, then silence' disagrees with events.jsonl, whose last line is logic-10 attempt 6 = pass.",
+    "No console errors, page errors or failed requests were logged on factory.html or #factory. Plant 'Relay :4000 down' is shown on Now: it looked like a real state, not a bug."
+  ],
+  "verdict": "good"
+}
