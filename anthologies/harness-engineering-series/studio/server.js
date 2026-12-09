@@ -476,7 +476,7 @@ async function handler(req, res) {
   const hostOk = (h) => { const port = req.socket.localPort; const okHosts = [`127.0.0.1:${port}`, `localhost:${port}`]; if (s.host && !['127.0.0.1', 'localhost', '::1'].includes(s.host)) okHosts.push(`${s.host}:${port}`); return okHosts.includes(String(h || '').toLowerCase()); };
   if (!hostOk(req.headers.host)) return J(res, 403, { error: 'bad Host header' });
   if (req.method !== 'GET' && req.method !== 'HEAD' && req.headers.origin !== undefined && req.headers.origin !== 'http://' + req.headers.host) return J(res, 403, { error: 'cross-origin request refused' });
-  // Studio key (new every boot): every write to /api/* needs it, as the HttpOnly cookie studio_k (set by
+  // Studio key (kept in secrets\studio-key-<port> so restarts do not log the user out): every write to /api/* needs it, as the HttpOnly cookie studio_k (set by
   // GET /login?k=<key>) or the header x-studio-key. It lives in this process and in the secrets folder outside
   // the repo, never in OpenCode's environment, so an agent's shell cannot approve its own requests.
   // /mcp/<bot> takes a separate token that only OpenCode's MCP config holds.
@@ -484,14 +484,14 @@ async function handler(req, res) {
   const hasKey = safeEq(req.headers['x-studio-key'], STUDIO_KEY) || safeEq(cookieKey, STUDIO_KEY);
   if (p === '/login') {
     if (!safeEq(url.searchParams.get('k'), STUDIO_KEY)) return J(res, 403, { error: 'bad or missing key: use the login link start.ps1 printed' });
-    res.writeHead(302, { 'set-cookie': `studio_k=${STUDIO_KEY}; HttpOnly; SameSite=Strict; Path=/`, location: '/' }); return res.end();
+    res.writeHead(302, { 'set-cookie': `studio_k=${STUDIO_KEY}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000`, location: '/' }); return res.end();
   }
   if (p.startsWith('/mcp/')) { if (!safeEq((String(req.headers.authorization || '').match(/^Bearer (\S+)$/) || [])[1], MCP_TOKEN)) return J(res, 401, { error: 'MCP token required' }); }
   // every /api route needs the key (reads too: threads, approvals and settings are private); only /api/health is open
   else if (p.startsWith('/api/') && p !== '/api/health' && req.method !== 'OPTIONS' && !hasKey) return J(res, 401, { error: 'Studio key required: open the login link start.ps1 printed' });
   if (req.method === 'GET' && (p === '/' || p === '/index.html') && !hasKey) {
     res.writeHead(401, { 'content-type': 'text/html; charset=utf-8' });
-    return res.end(`<!doctype html><meta charset=utf-8><title>Studio</title><body style="font-family:system-ui;max-width:40em;margin:3em auto"><h1>Studio needs its login link</h1><p>Open the link that <code>start.ps1</code> printed. It is also in <code>%USERPROFILE%\\.studio\\secrets\\studio-login.url</code>. The key changes every time Studio starts.</p>`);
+    return res.end(`<!doctype html><meta charset=utf-8><title>Studio</title><body style="font-family:system-ui;max-width:40em;margin:3em auto"><h1>Studio needs its login link</h1><p>Open the link that <code>start.ps1</code> printed. It is also in <code>%USERPROFILE%\\.studio\\secrets\\studio-login.url</code>. The key stays the same across restarts (file <code>studio-key-${KEYPORT}</code> in the same folder), and the login lasts a year in this browser.</p>`);
   }
   if (!['127.0.0.1', 'localhost', '::1'].includes(s.host) && s.lanPassword) {
     const a = (req.headers.authorization || '').split(' ')[1] || '';
