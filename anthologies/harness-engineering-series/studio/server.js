@@ -355,6 +355,7 @@ async function suggest(thread, bot, send, signal) {
 const RUNS = new Map(); // thread id -> { run, state, started }
 // Viewport: live token lifecycle from habanero and the callers' own records (viewport.js). Reads only; the key stays here.
 const VIEWPORT = require('./viewport')({ DATA, loadSettings, activeRuns: () => [...RUNS.values()].filter(r => r.state === 'running').length });
+const BOTSAPI = require('./bots-api')({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, loadTools, loadSettings, listBots, getBot, botFile, slug, readJson, writeJson, RUNS, artifactApi });
 const diffCount = (d) => { let added = 0, removed = 0; for (const l of String(d || '').split('\n')) { if (l[0] === '+' && !l.startsWith('+++')) added++; else if (l[0] === '-' && !l.startsWith('---')) removed++; } return { added, removed }; };
 function runEvents(thread, run, send) {
   let n = 0, failed = false; const open = [], queue = [];
@@ -614,6 +615,7 @@ async function handler(req, res) {
       if (req.method === 'PUT') { const b = await body(req); const all = getSched(); Object.assign(all.find(x => x.id === m[1]), { enabled: !!b.enabled }); writeJson(schedFile(), all); }
       return J(res, 200, getSched());
     }
+    if (await BOTSAPI.handle(p, req, url, res, J, body)) return; // Bots tab: overview, detail, tools, checked create/save (bots-api.js)
     if (p === '/api/bots' && req.method === 'GET') return J(res, 200, listBots());
     if (p === '/api/bots' && req.method === 'POST') {
       const b = await body(req); if (!b.name) return J(res, 400, { error: 'name required' });

@@ -543,33 +543,8 @@ const page = (html) => { const p = $('#page'); p.innerHTML = `<div class="wrap">
 const PAGES = {
   // the Viewport is its own page (public/poc/layers.html, the approved design) shown in Studio's frame; it reads /api/viewport/live
   async viewport() { if (!$('#page iframe.vpf')) $('#page').innerHTML = '<iframe class="vpf" src="/poc/layers.html" title="Viewport: who is using which model, live"></iframe>'; },
-  async bots({ id } = {}) {
-    if (id === undefined) id = (S.bot && S.bot.id) || (S.bots[0] && S.bots[0].id) || null;
-    const b = id ? S.bots.find((x) => x.id === id) : { name: '', model: S.settings.model, tools: ['remember'], instructions: '' };
-    if (!b) return page('<p>Bot not found.</p>');
-    const p = page(`<div><h1>${id ? esc(b.name) : 'New bot'}</h1><p class="lede">${id ? 'What this bot is told, which tools it may use, and what it remembers.' : 'A bot is a name, a model, instructions and a set of tools.'}</p></div>
-      <div class="cols"><form class="form" id="bform" data-job="J9">
-        <label>Name<input id="b-name" value="${esc(b.name)}" ${id ? 'disabled' : ''} required autocomplete="off"></label>
-        <label>Model<input id="b-model" list="dl-models" value="${esc(b.model || '')}" autocomplete="off"><datalist id="dl-models">${S.models.map((m) => `<option>${esc(m)}</option>`).join('')}</datalist></label>
-        <label>Engine <span class="d">direct runs Studio's own tool loop; opencode hands the run to the OpenCode harness</span><select id="b-engine">${S.engines.map((e) => `<option ${(b.engine || S.settings.engine) === e ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select></label>
-        <label>Instructions<textarea id="b-ins">${esc(b.instructions || '')}</textarea></label>
-        <fieldset style="border:0;padding:0;margin:0"><legend class="section-t">Tools</legend><div class="checks">${S.tools.map((t) => `<label class="check" title="${esc(t.description)}"><input type="checkbox" value="${esc(t.name)}" ${(b.tools || []).includes(t.name) ? 'checked' : ''}>${esc(t.name)}</label>`).join('')}</div></fieldset>
-        <div class="acts"><button class="btn primary" type="submit">${id ? 'Save bot' : 'Create bot'}</button>${id ? `<button class="btn" type="button" id="b-run">${ic('plus')}New run with ${esc(b.name)}</button><span class="grow"></span><button class="btn danger" type="button" id="b-del">Delete bot</button>` : ''}</div>
-      </form>
-      <div class="card"><p class="section-t">Memory</p><div class="facts" id="b-mem">${id ? 'Loading…' : '<p class="note">Saved after the bot is created.</p>'}</div>
-        <p class="section-t" style="margin-top:16px">Works in</p><div class="irow">${ic('folder')}<span class="n">${esc(base(rootOf(b)) || 'workspace')}<small>${esc(rootOf(b))}</small></span><button class="btn sm" type="button" id="b-repo">Change</button></div>
-        ${id ? `<p class="section-t" style="margin-top:16px">Recent runs · ${S.threads.filter((t) => t.bot === id).length}</p><div class="facts">${S.threads.filter((t) => t.bot === id).slice(0, 8).map((t) => `<button class="irow" style="width:100%;text-align:left;color:inherit" data-orun="${esc(t.id)}">${ic('runs')}<span class="n" style="font-family:var(--sans)">${esc(cleanTitle(t.title))}<small>${ago(t.updated)} · ${t.n} messages</small></span></button>`).join('') || '<p class="note">No runs yet.</p>'}</div>` : ''}</div></div>`);
-    $$('[data-orun]', p).forEach((e) => e.onclick = () => openRun(e.dataset.orun));
-    const mem = async () => { if (!id) return; const m = await api('/api/memory/' + id); $('#b-mem').innerHTML = m.map((x) => `<div>${ic('mem')}<span>${esc(x.fact)}</span><button class="btn ghost sm" data-f="${esc(x.id)}" aria-label="Forget: ${esc(x.fact)}">Forget</button></div>`).join('') || '<p class="note">Nothing remembered yet.</p>'; $$('[data-f]').forEach((k) => k.onclick = async () => { await api(`/api/memory/${id}?id=${k.dataset.f}`, 'DELETE'); mem(); }); };
-    mem().catch(() => {});
-    $('#b-repo').onclick = () => { S.bot = b; setView('repos'); };
-    $('#bform').onsubmit = async (e) => {
-      e.preventDefault();
-      const o = { name: $('#b-name').value.trim(), emoji: b.emoji, model: $('#b-model').value.trim(), engine: $('#b-engine').value, instructions: $('#b-ins').value, tools: $$('#bform .check input:checked').map((i) => i.value), options: b.options || {}, ...(b.root ? { root: b.root } : {}) };
-      try { const r = id ? await api('/api/bots/' + id, 'PUT', o) : await api('/api/bots', 'POST', o); S.bots = await api('/api/bots'); S.bot = botOf(r.id); toast(id ? 'Bot saved' : 'Bot created'); renderList(); PAGES.bots({ id: r.id }); } catch (x) { toast(x.message); }
-    };
-    if (id) { $('#b-run').onclick = () => newRun(id); $('#b-del').onclick = async () => { if (!confirm(`Delete bot ${b.name}? Its runs stay on disk.`)) return; await api('/api/bots/' + id, 'DELETE'); S.bots = await api('/api/bots'); S.bot = S.bots[0] || null; renderList(); PAGES.bots({}); }; }
-  },
+  // the Bots tab lives in public/bots/bots.js (gallery, per-bot page, create/edit, quick talk)
+  async bots(o = {}) { return BotsView.render(o); },
   async schedule() {
     S.sched = await api('/api/schedule');
     const p = page(`<div><h1>Schedule</h1><p class="lede">A timed run: the server checks every 15 seconds and runs the instruction on the bot as a new run.</p></div>
