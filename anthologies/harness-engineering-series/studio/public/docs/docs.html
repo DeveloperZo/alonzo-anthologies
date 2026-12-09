@@ -21,7 +21,7 @@ const o = document.getElementById('o');
 const norm = (base, rel) => { const parts = base.split('/').slice(0, -1); for (const s of rel.split('/')) { if (s === '..') parts.pop(); else if (s !== '.') parts.push(s); } return parts.join('/'); };
 async function show() {
   const cur = decodeURIComponent(location.hash.slice(1)) || '100-system/100-system.md';
-  document.getElementById('path').textContent = cur;
+  document.getElementById('path').textContent = cur; scrollTo(0, 0);
   try {
     const r = await fetch('/api/docs/' + cur.split('/').map(encodeURIComponent).join('/'));
     if (!r.ok) throw new Error(r.status === 404 ? 'This page is not written yet: ' + cur : 'Could not load ' + cur + ' (HTTP ' + r.status + ')');
