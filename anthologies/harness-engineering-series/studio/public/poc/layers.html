@@ -25,6 +25,7 @@
   .lab{font:700 11px "Segoe UI",sans-serif;letter-spacing:.22em;color:var(--brass);text-transform:uppercase;margin:0 0 10px;opacity:.85}
   .card{background:linear-gradient(180deg,#261d18,#1d1612);border:1px solid var(--line);border-radius:10px;padding:10px 14px;
     box-shadow:0 10px 30px #00000055, inset 0 1px 0 #ffffff08;margin-bottom:10px}
+  .card.res{margin-bottom:7px;padding:8px 14px}
   .dev h2{margin:0 0 6px;font-size:18px;font-weight:400;display:flex;align-items:center;gap:8px}
   .dev h2 small{font:500 11px "Segoe UI",sans-serif;color:var(--mut);letter-spacing:.06em}
   .lamp{width:8px;height:8px;border-radius:50%;background:#4a3d33}
@@ -128,6 +129,7 @@
   #rich{position:fixed;z-index:30;pointer-events:none;width:250px;background:linear-gradient(180deg,#2b2019,#1d1511);border:1px solid var(--brass);border-radius:8px;padding:9px 12px 8px;box-shadow:0 10px 30px #000b;font:12px 'Segoe UI',sans-serif;color:var(--mut)} #rich[hidden]{display:none}
   #rich b{font:400 16px Georgia,serif;font-style:italic;color:var(--ink)} #rich .rn{font:700 18px 'Segoe UI',sans-serif;color:var(--ink);margin:2px 0;font-variant-numeric:tabular-nums} #rich .rs{margin:2px 0;line-height:1.4} #rich .rk{margin-top:5px;color:var(--brass);font-size:11px} .rsp{display:block;width:100%;height:30px;margin:5px 0} .rsp0{margin:5px 0;color:var(--dim);font-size:11px}
   #info.drawer{top:158px;border-top:1px solid var(--brass)} .rq.cur{background:#c9a22722;border-color:#c9a22755}
+  #infoScrim{position:fixed;inset:0;background:#000000a0;z-index:19} #infoScrim[hidden]{display:none}
   .cl[data-open]{cursor:pointer} .cl[data-open]:hover b{color:var(--brass)} .cl .rate{font-style:normal;color:var(--dim);font-size:11px;margin-left:6px}
   .bump{animation:bump .5s ease-out} @keyframes bump{from{color:#fff;text-shadow:0 0 14px #e0a84e}to{text-shadow:0 0 0 transparent}}
   .rq{display:grid;grid-template-columns:78px 62px 1fr 92px 54px 62px;gap:8px;align-items:baseline;padding:6px 10px;border-radius:6px;cursor:pointer;border:1px solid transparent;width:100%;text-align:left;background:none;color:var(--mut);font:12px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
@@ -183,6 +185,7 @@
   <div class="dlist" id="dList"></div>
   <div class="dout" id="dOut" hidden><button type="button" id="dBack">Back to the jobs</button><div class="dhead" id="dOutHead"></div><div class="md" id="dOutBody"></div></div>
 </aside>
+<div id="infoScrim" hidden></div>
 <aside class="drawer sans" id="info" role="dialog" aria-label="Details" hidden>
   <header><b id="iTitle">Details</b><span class="grow"></span><button type="button" id="iClose" aria-label="Close">Close</button></header>
   <div class="dmeta" id="iNote"></div><div class="dlist" id="iBody" style="flex:none;max-height:34%"></div>
@@ -575,9 +578,10 @@ function infoFor(id){const j=L.data;if(!j)return null;let m;
     rows:flat(id==='res-total'?{total:r.total,home:r.home,frontier:r.frontier,by_provider:r.by_provider,by_app:r.by_app}:id==='res-home'?{home:r.home,by_app:r.by_app,items_per_million_home:r.items_per_million_home}:{frontier:r.frontier,by_provider:r.by_provider,cost:{claude_usd:(r.cost||{}).claude_usd,kiro_usd:(r.cost||{}).kiro_usd,frontier_usd:(r.cost||{}).frontier_usd,left_out:(r.cost||{}).left_out}},'',[],0)};}
   return null;}
 function openInfo(id){const x=infoFor(id);if(!x)return;el('iTitle').textContent=x.t;el('iNote').textContent=x.note||'';
-  el('iBody').innerHTML=x.rows.map(r=>`<div class="irow"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')||'<div class="irow"><span>nothing recorded yet</span></div>';RICH.hidden=true;richId=null;el('info').hidden=false;el('iClose').focus();
+  el('iBody').innerHTML=x.rows.map(r=>`<div class="irow"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')||'<div class="irow"><span>nothing recorded yet</span></div>';RICH.hidden=true;richId=null;el('info').hidden=false;el('infoScrim').hidden=false;el('iClose').focus();
   const rf=REQ_FOR(id);el('iKinds').hidden=el('iCount').hidden=el('iReq').hidden=!rf;if(!rf){el('iCount').hidden=false;el('iCount').textContent='No request list here: '+(x.note||'this source records no per-request data on this PC.');}if(rf){IR.sort='newest';IR.limit=200;IR.route=rf[0];IR.q=rf[1];el('iQ').value=rf[1];el('iReq').innerHTML='';el('iCount').textContent='Loading requests...';reqLoad();}}
-el('iClose').onclick=()=>{el('info').hidden=true;};
+el('iClose').onclick=()=>{el('info').hidden=true;el('infoScrim').hidden=true;};
+el('infoScrim').onclick=()=>{el('info').hidden=true;el('infoScrim').hidden=true;};
 /* request list: every request from the recorder (home), Claude Code transcripts and Kiro Crew's ledger, newest first. Click one to put the replay cursor on it. */
 const IR={route:'all',q:'',day:null,seq:0,rows:[],limit:200,sort:'newest'};
 const REQ_FOR=id=>{let m;if(m=id.match(/^c-\w+-(\w+)$/))return{claude:['claude',''],kiro:['kiro',''],factory:['home','factory'],studio:['home','studio']}[m[1]]||null;
@@ -592,7 +596,7 @@ async function reqLoad(){const seq=++IR.seq,box=el('iReq');IR.day=HS.day||dayStr
     el('iSort').textContent=IR.sort==='cost'?'Newest first':'By cost';const tt=j.totals||{};el('iCount').textContent=`${j.count.toLocaleString('en-US')} requests on ${j.day}`+(tt.credits?` \u00b7 ${tt.credits.toLocaleString('en-US')} credits`:'')+(tt.usd>0?` \u00b7 ~$${tt.usd.toFixed(2)}`:'')+(IR.sort==='cost'?' \u00b7 by cost':'')+(j.count>j.shown?`, newest ${j.shown} shown`:'')+(er?' \u00b7 '+er:'')+' \u00b7 click one to jump the replay to it';
     box.classList.toggle('nosec',j.rows.length>0&&j.rows.every(r=>r.secs==null));box.innerHTML=j.rows.length?'<div class="rqh"><span>time</span><span>route</span><span>caller</span><span>tokens in / out</span><span>secs</span><span>cost</span></div>'+j.rows.map((r,i)=>`<button type="button" class="rq" data-i="${i}" title="${esc(r.note||'')}"><span>${tm(r.t)}</span><span class="r ${r.route==='home'?'h':'p'}">${r.route}</span><span>${esc(r.caller)}${r.note?' \u00b7 '+esc(r.note):''}</span><span class="n">${r.credits!=null?r.credits+' credits':kfmt(r.tin)+' / '+kfmt(r.tout)}</span><span class="n">${r.secs==null?'\u2014':r.secs}</span><span class="n">${money(r.usd)}</span></button>`).join('')+(j.count>j.shown&&IR.limit<500?'<button type="button" class="more" style="margin:8px 10px">Show 200 more</button>':j.count>j.shown?'<div class="irow"><span>showing the newest 500; narrow it with the filter</span></div>':''):'<div class="irow"><span>no requests match</span></div>';
   }catch(e){if(seq===IR.seq){el('iCount').textContent='The request list did not load: '+e.message;box.innerHTML='';}}}
-async function jumpTo(day,t){if(HS.day!==day){el('hDay').value=day;await loadStrip(day);}setAt(t);el('info').hidden=true;}
+async function jumpTo(day,t){if(HS.day!==day){el('hDay').value=day;await loadStrip(day);}setAt(t);el('info').hidden=true;el('infoScrim').hidden=true;}
 el('iReq').onclick=e=>{if(e.target.closest('.more')){IR.limit=Math.min(500,IR.limit+200);reqLoad();return;}const b=e.target.closest('.rq');if(b){const r=IR.rows[+b.dataset.i];if(r)jumpTo(IR.day,r.t);}};
 el('iKinds').onclick=e=>{if(e.target.closest('#iSort')){IR.sort=IR.sort==='cost'?'newest':'cost';IR.limit=200;reqLoad();return;}const b=e.target.closest('[data-r]');if(b){IR.route=b.dataset.r;IR.limit=200;reqLoad();}};
 el('iQ').oninput=()=>{clearTimeout(IR.deb);IR.deb=setTimeout(()=>{IR.q=el('iQ').value.trim();IR.limit=200;reqLoad();},250);};
@@ -607,7 +611,7 @@ addEventListener('keydown',e=>{const tg=e.target,inField=/^(INPUT|SELECT|TEXTARE
   if(e.key===' '){e.preventDefault();HS.playing?stopPlay():play();}else if(e.key==='l'||e.key==='L')goLive();});
 document.addEventListener('click',e=>{const cl=e.target.closest('.cl[data-open]');if(cl&&!e.target.closest('#info')){openInfo(cl.dataset.open);return;}if(e.target.closest('#drawer,#info,.hist,.mode'))return;if(e.target.closest('#c-lemonpepper-factory,#res-items'))return;
   const t=e.target.closest('.chip,.prov,#rt-home,.card.res');if(!t||!t.id)return;if(t.classList.contains('card')&&t.id==='res-items')return;openInfo(t.id);});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!el('info').hidden)el('info').hidden=true;});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!el('info').hidden){el('info').hidden=true;el('infoScrim').hidden=true;}});
 ui();measure();setTimeout(measure,300);requestAnimationFrame(frame);
 </script>
 </body>
