@@ -25,3 +25,13 @@ Before this test, two Studio server stacks existed: an old `node --watch` starte
 - A routed run that ends with failed or stopped shows a status word in Main, not a marker in the thread list's Main row.
 - Earlier gaps stay: Scribe memory lookup often exceeds 8 s; word-overlap memory floor; Undo is text files up to 1 MB; the replay buffer is in memory.
 
+
+# Cleanup round (2026-12-09, after phase 3)
+
+- **Main emptied.** Main held 6 test exchanges, not 3 (the 3 you named plus two restart tests and the sky-is-blue test, all mine). Ids: Main entries 11d76a7d, 7e0f209d, c38d4328, f3cb5b5c, be78965a, a84ed5a6; threads 4ed798c5bf, bb6c68274f, 048405bbf3, 044cc8e886, 2cab729ac7, 44cf729967. Screenshot: `40-main-clean.png`.
+- **Backup:** `studio/data/backup/main-test-cleanup-2026-12-09T19-57-41-622Z/` (`main.json`, the 6 thread files, their undo folders, copies of the 2 artifacts, README.txt). Script: `qa/core-chat-p3-cleanup.js` (dry run first, then `--apply`, refuses if the ids differ).
+- **Moved, not deleted:** the 6 exchanges now sit in one thread, `[test] Main test exchanges (moved out of Main 2026-12-09)` (id 2b882f2af4). The 6 threads were retitled with a `[test]` prefix, so the default list hides them.
+- **Files the tests wrote:** none remain. Checked: `core-chat-test.txt`, `core-chat-main-test.txt`, `core-chat-restart-test.txt`, `core-chat-undo-a.txt`, `core-chat-undo-b.txt`, `seat-belts.html` and `notes/why-backups-matter.md` are all gone; `git status` shows no stray files. The scripts deleted their own files; I deleted `notes/why-backups-matter.md` (Scribe's note, untracked) and `core-chat-main-test.txt` by hand earlier, **without a backup of the note's text** (the artifact "Why Backups Matter" holds a version of it in the backup folder).
+- **Test artifacts removed:** Scribe saved 2 artifacts from my test prompts: `seat-belts-84ea` and `why-backups-matter-a2aa`. Both moved out of `data/artifacts` into the backup folder. `hello-card-98e6` (Dec 7, not mine) stays.
+- **Inkling suggestion line:** the line is built only when Inkling's logged suggestion has a bot name, so with no suggestion nothing is shown (`mainEntryHTML` in `public/app.js`). No code change needed.
+- **Keep/Undo script re-run after the Main change:** pass (edit then Undo gives `original`; create then Keep stays; Undo after an outside edit gives 409).
