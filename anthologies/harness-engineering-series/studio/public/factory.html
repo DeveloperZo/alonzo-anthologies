@@ -163,8 +163,24 @@ const lamp=(x,y,r,c,on)=>{if(on){const g=ctx.createRadialGradient(x,y,0,x,y,r*4)
 const hit=(x,y,w,h,tip,click)=>M.hits.push({x,y,w,h,tip,click});
 const hatch=(x,y,w,h,c)=>{ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.strokeStyle=c;ctx.lineWidth=1;for(let i=-h;i<w;i+=5){ctx.beginPath();ctx.moveTo(x+i,y+h);ctx.lineTo(x+i+h,y);ctx.stroke();}ctx.restore();};
 const chip=(t,x,y,c,o={})=>{ctx.font=`700 ${o.s||10}px system-ui`;const tw=ctx.measureText(t).width+12,h=(o.s||10)+5,x0=o.a==='left'?x:x-tw/2;rr(x0,y,tw,h,h/2,'#0d0907',c);T_(t,x0+tw/2,y+h-4,{s:o.s||10,w:700,c});return tw;};
-let last=performance.now(),beltOff=0;
-function frame(now){requestAnimationFrame(frame);const dts=Math.min(.1,(now-last)/1000);last=now;
+let last=performance.now(),beltOff=0,dtsG=0;
+/* a wooden crate with depth: front planks, a lit top, a dark side. Green stain once it has been to Execute; a brass band once judged */
+function crate3(cx,cy,cs,ex,jd){const d=Math.round(cs*.28),x=R(cx-cs/2),y=R(cy-cs);
+  const wood=ex?['#3f7a47','#5a9a60','#2b5632']:['#6a4d33','#8a6a48','#45311f'],edge=ex?'#8fdc97':'#a7845a';
+  ctx.fillStyle='#000a';ctx.beginPath();ctx.ellipse(cx+d/2,cy+1,cs*.62,4,0,0,7);ctx.fill();
+  ctx.fillStyle=wood[1];ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+d,y-d);ctx.lineTo(x+cs+d,y-d);ctx.lineTo(x+cs,y);ctx.closePath();ctx.fill();
+  ctx.fillStyle=wood[2];ctx.beginPath();ctx.moveTo(x+cs,y);ctx.lineTo(x+cs+d,y-d);ctx.lineTo(x+cs+d,y+cs-d);ctx.lineTo(x+cs,y+cs);ctx.closePath();ctx.fill();
+  ctx.fillStyle=wood[0];ctx.fillRect(x,y,cs,cs);
+  ctx.strokeStyle='#0005';ctx.lineWidth=1;for(let k=1;k<3;k++){ctx.beginPath();ctx.moveTo(x+2,y+R(cs*k/3)+.5);ctx.lineTo(x+cs-2,y+R(cs*k/3)+.5);ctx.stroke();}
+  ctx.strokeStyle=edge;ctx.lineWidth=1.5;ctx.strokeRect(x+.75,y+.75,cs-1.5,cs-1.5);ctx.beginPath();ctx.moveTo(x+2,y+2);ctx.lineTo(x+cs-2,y+cs-2);ctx.strokeStyle=edge+'66';ctx.stroke();
+  if(jd){const by=y+R(cs*.42);ctx.fillStyle=C.brass;ctx.fillRect(x,by,cs,5);ctx.fillStyle='#8d7020';ctx.beginPath();ctx.moveTo(x+cs,by);ctx.lineTo(x+cs+d,by-d);ctx.lineTo(x+cs+d,by-d+5);ctx.lineTo(x+cs,by+5);ctx.closePath();ctx.fill();ctx.fillStyle='#f1cf6299';ctx.fillRect(x,by,cs,1);}}
+/* a machine's fan: turns while the machine works, stands still when it is dark */
+function fan(x,y,r,on,c){const a=on?performance.now()/160:0.4;ctx.save();ctx.translate(x,y);ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fillStyle='#0d0907';ctx.fill();ctx.strokeStyle=on?c+'aa':'#3a2d22';ctx.lineWidth=1;ctx.stroke();
+  ctx.fillStyle=on?c:'#4a3a2c';for(let k=0;k<3;k++){ctx.rotate(Math.PI*2/3);ctx.beginPath();ctx.ellipse(Math.cos(a)*r*.45,Math.sin(a)*r*.45,r*.5,r*.2,a,0,7);ctx.fill();}ctx.restore();}
+/* sparks rise from a gate while a step runs there; they carry the station's colour */
+const SP=[];function spark(x,y,c,dt){if(Math.random()<dt*14)SP.push({x:x+(Math.random()-.5)*8,y,vx:(Math.random()-.5)*16,vy:-18-Math.random()*22,a:1,c});}
+function drawSparks(dt){for(let i=SP.length-1;i>=0;i--){const p=SP[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=30*dt;p.a-=dt*1.1;if(p.a<=0){SP.splice(i,1);continue;}ctx.fillStyle=p.c+Math.round(p.a*230).toString(16).padStart(2,'0');ctx.beginPath();ctx.arc(p.x,p.y,1.6,0,7);ctx.fill();}}
+function frame(now){requestAnimationFrame(frame);const dts=Math.min(.1,(now-last)/1000);last=now;dtsG=dts;
   if(M.mode==='sim'){M.T=nowS()-M.sim.t0+M.sim.base;if(M.T>M.sim.end+5){simReset();}}
   else if(M.play&&M.open){const p=Math.min(1,(now-M.open.at)/10000);M.T=x2t(M.open.x0+(M.open.x1-M.open.x0)*p,1000);$('#p-play').textContent='Skip intro';if(p>=1){M.open=null;M.toNow=false;stopPlay();M.T=Infinity;}}   /* the opening run is driven by wall clock: exactly 10 s */
   else if(M.play){M.T=nextT(M.T,dts*M.speed);if(M.T>=M.end){stopPlay();M.T=M.end>=M.tMax||M.toNow?Infinity:M.end;if(M.toNow){M.toNow=false;M.speed=M.userSpeed||600;}}}   /* a replay that reaches the last record, or the opening run, lands on Now */
@@ -179,7 +195,13 @@ function frame(now){requestAnimationFrame(frame);const dts=Math.min(.1,(now-last
   if(!S.length)T_(M.stErr?'The story records did not load: '+M.stErr:'No story packet has an events.jsonl yet.',L.W/2,L.rowsY+40,{s:14,c:M.stErr?C.bad:C.mut});
   drawPallets(L,S,looks);drawPlant(L,T,looks,now);
   if(M.mode!=='sim')drawOther(L,T,now);
-  drawFx(dts);tipUpdate();header(looks,T);drawHandle();}
+  drawSparks(dts);drawFx(dts);if(M.open)intro(L,now,S);tipUpdate();header(looks,T);drawHandle();}
+/* the opening run: a soft vignette and a title plate, then the floor comes up to Now */
+function intro(L,now,S){const p=Math.min(1,(now-M.open.at)/10000),fade=Math.max(0,Math.min(1,p<.12?p/.12:p>.85?(1-p)/.15:1));
+  const g=ctx.createRadialGradient(L.W/2,L.plantY*.55,L.W*.25,L.W/2,L.plantY*.55,L.W*.75);g.addColorStop(0,'#0000');g.addColorStop(1,'#000000'+Math.round(fade*120).toString(16).padStart(2,'0'));ctx.fillStyle=g;ctx.fillRect(0,0,L.W,L.H);
+  const s=S.reduce((a,b)=>b.t1>a.t1?b:a,S[0]);if(!s)return;const t1='REPLAY',t2=s.id+' \u00b7 '+new Date(s.t0*1000).toLocaleDateString('en-US',{month:'short',day:'numeric'})+' to '+new Date(s.t1*1000).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  ctx.globalAlpha=fade;ctx.font='600 22px Georgia,serif';const w=Math.max(ctx.measureText(t2).width,140)+44,x=L.W/2-w/2,y=L.archY+L.archH+6;rr(x,y,w,54,6,'#0d0907e8',C.brass,1.5);
+  T_(t1,L.W/2,y+20,{s:11,w:700,c:C.brass});T_(t2,L.W/2,y+43,{s:20,w:600,f:'Georgia,serif',c:C.ink});ctx.fillStyle=C.brass;ctx.fillRect(R(x+8),y+50,R((w-16)*p),2);ctx.globalAlpha=1;}
 
 /* one row of key above the stations; the full key is on the "?" */
 function drawKey(L){let x=L.padL-14;const y=L.keyY;
@@ -192,7 +214,14 @@ function drawKey(L){let x=L.padL-14;const y=L.keyY;
 function drawArches(L,S,looks,T,now){STEPS.forEach((k,i)=>{const x=L.sx(i),w=col(WHO[k]),y=L.archY,cw=L.cw;
     let p=0,f=0,wt=0,ti=0,to=0,tl=0,lines=0;for(const a of looks){const g=a.gates[k];p+=g.pass;f+=g.fail;wt+=g.wait;ti+=g.ti;to+=g.to;tl+=g.tl;lines+=g.pass+g.fail+g.wait;}
     const busy=looks.some(a=>a.active&&a.active.step===k),waitHere=looks.some(a=>a.kind==='waiting'&&a.at===k);
-    const aw=Math.min(cw-14,100),ax=x-aw/2;ctx.strokeStyle=lines?C.brass:'#3a2d22';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(R(ax),y+56);ctx.lineTo(R(ax),y+16);ctx.quadraticCurveTo(x,y-2,R(ax+aw),y+16);ctx.lineTo(R(ax+aw),y+56);ctx.stroke();
+    const aw=Math.min(cw-14,100),ax=x-aw/2;
+    // a light pool on the floor under a gate that has work, brighter while a step runs there
+    if(lines){const g=ctx.createRadialGradient(x,y+60,4,x,y+60,aw*.75);g.addColorStop(0,(busy?w:C.brass)+(busy?'40':'14'));g.addColorStop(1,'#0000');ctx.fillStyle=g;ctx.fillRect(x-aw,y+20,aw*2,aw*.9);}
+    // brass gate with depth: a dark back edge, then the lit face
+    ctx.lineCap='round';ctx.strokeStyle='#00000088';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(R(ax)+3,y+59);ctx.lineTo(R(ax)+3,y+19);ctx.quadraticCurveTo(x+3,y+1,R(ax+aw)+3,y+19);ctx.lineTo(R(ax+aw)+3,y+59);ctx.stroke();
+    const bg=ctx.createLinearGradient(0,y,0,y+56);bg.addColorStop(0,lines?'#f1cf62':'#4a3a2c');bg.addColorStop(.5,lines?C.brass:'#3a2d22');bg.addColorStop(1,lines?'#7d6219':'#2a2019');
+    ctx.strokeStyle=bg;ctx.lineWidth=4.5;ctx.beginPath();ctx.moveTo(R(ax),y+56);ctx.lineTo(R(ax),y+16);ctx.quadraticCurveTo(x,y-2,R(ax+aw),y+16);ctx.lineTo(R(ax+aw),y+56);ctx.stroke();ctx.lineCap='butt';
+    if(busy)spark(x,y+14,w,dtsG);
     lamp(x,y+14,4.5,waitHere?C.zo:w,busy||(waitHere&&Math.sin(now/400)>-.2));
     T_(cap(k),x,y+38,{s:14,w:600,f:'Georgia,serif',c:lines?C.ink:'#6b5a48'});
     chip(WHO_NAME[WHO[k]],x,y+43,lines?w:w+'66',{s:10});
@@ -203,7 +232,7 @@ function drawArches(L,S,looks,T,now){STEPS.forEach((k,i)=>{const x=L.sx(i),w=col
       rr(x-bw/2,by,bw,7,3,'#0d0907','#3a2d22');if(tl){ctx.fillStyle=w;ctx.beginPath();ctx.roundRect(R(x-bw/2+1),by+1,R(Math.max(3,(ti+to)/mx*(bw-2))),5,2);ctx.fill();T_(fmt(ti+to),x,by+21,{s:12,w:700,c:w});}else hatch(x-bw/2+1,by+1,bw-2,5,'#6b5a48');}
     hit(x-cw/2,y,cw,L.archH,()=>`<b>${cap(k)}</b> <span style="color:${w}">${WHO_NAME[WHO[k]]}</span>: ${WHO_LONG[WHO[k]]}<br>${STN_TIP[k]}<br>${lines?`${p} passed, ${f} failed, ${wt} waiting, ${lines} line${lines===1?'':'s'} over ${looks.length} stor${looks.length===1?'y':'ies'}`:'no story has reached it yet'}${tl?`<br>${fmt(ti)} in / ${fmt(to)} out, from ${tl} lines with token counts`:(WHO[k]==='frontier'&&lines?'<br>hatched: no token counts. Define and Judge ran in Claude Code, not through the relay, so their tokens show as Claude Code minutes':'')}<br><span class="dim">${M.mode==='sim'?'simulated':'events.jsonl of each story packet'}</span>`);});}
 
-function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+rh*.5),x0=L.padL-14,x1=L.W-L.padR+6,cs=Math.round(Math.max(22,Math.min(34,rh*.16))),th=Math.round(Math.max(30,Math.min(38,rh*.22))),ty=by+14,arcY=by-Math.max(30,rh*.24);
+function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+rh*.5),x0=L.padL-14,x1=L.W-L.padR+6,cs=Math.round(Math.max(24,Math.min(40,rh*.19))),th=Math.round(Math.max(30,Math.min(38,rh*.22))),ty=by+14,arcY=by-Math.max(30,rh*.24);
   if(i)rr(10,y,L.W-20,0,0,null,'#ffffff08');
   // label: the name (wrapped at a '-'), and its loop as a chip
   { ctx.font="600 15px Georgia,serif";const room=L.padL-26;let ly=by-8;if(ctx.measureText(s.id).width<=room)T_(s.id,14,ly,{s:15,w:600,f:'Georgia,serif',a:'left'});
@@ -216,6 +245,10 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+
   hit(xc+30,arcY-6,xo-xc-60,12,()=>`<b>Return track</b><br>After Observe in loop 1 (skeleton) the story goes back to Compile for loop 2 (implementation).<br>${back?'this story has made the return':'not taken yet'}`);
   // belt
   const moving=!!a.active;if(moving)beltOff=(beltOff+dts*30)%16;
+  // the belt has depth: a front face with rollers under the running surface; rollers turn only while a step runs
+  { const fy=by+9,fh=9;const fg=ctx.createLinearGradient(0,fy,0,fy+fh);fg.addColorStop(0,'#4a3826');fg.addColorStop(1,'#1c140e');ctx.fillStyle=fg;ctx.fillRect(x0,fy,x1-x0,fh);
+    for(let x=x0+10;x<x1;x+=34){const ang=moving?beltOff/16*Math.PI*2:0;ctx.beginPath();ctx.arc(x,fy+fh/2,3.2,0,7);ctx.fillStyle='#0d0907';ctx.fill();ctx.strokeStyle='#8a6a3a';ctx.lineWidth=1;ctx.stroke();ctx.beginPath();ctx.moveTo(x,fy+fh/2);ctx.lineTo(x+Math.cos(ang)*3,fy+fh/2+Math.sin(ang)*3);ctx.stroke();}
+    ctx.fillStyle='#0006';ctx.fillRect(x0,fy+fh,x1-x0,4); }
   ctx.fillStyle='#0d0907';ctx.fillRect(x0,by-3,x1-x0,12);ctx.save();ctx.beginPath();ctx.rect(x0,by-3,x1-x0,12);ctx.clip();ctx.strokeStyle='#3b2e22';ctx.lineWidth=2;for(let x=x0-16+(moving?beltOff:0);x<x1;x+=16){ctx.beginPath();ctx.moveTo(x,by-3);ctx.lineTo(x+6,by+9);ctx.stroke();}ctx.restore();
   ctx.strokeStyle='#7a6040';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0,h5(by-3));ctx.lineTo(x1,h5(by-3));ctx.moveTo(x0,h5(by+9));ctx.lineTo(x1,h5(by+9));ctx.stroke();
   // tiles: the story's record at each station; numbers big, detail on hover
@@ -238,9 +271,7 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+
     const shake=M.fx.some(f=>f.id===s.id&&f.kind==='fail'&&f.t<.5)?Math.sin(now/25)*3:0,cx=c.x+shake,cy=c.y;
     const ex=a.gates.execute.pass+a.gates.execute.fail>0,jd=a.gates.judge.pass>0;
     const parked=a.kind==='stalled';if(parked)ctx.filter='grayscale(.85) brightness(.75)';   /* a parked crate goes grey, so stalled never reads as working */
-    ctx.fillStyle='#0009';ctx.fillRect(R(cx-cs/2)+3,R(cy-cs)+4,cs,cs);rr(cx-cs/2,cy-cs,cs,cs,4,ex?'#3f7a47':C.walnut,ex?'#7fd087':'#8a6a48',1.5);
-    ctx.strokeStyle='#0003';ctx.beginPath();ctx.moveTo(R(cx-cs/2)+4,R(cy-cs/2)+.5);ctx.lineTo(R(cx+cs/2)-4,R(cy-cs/2)+.5);ctx.stroke();
-    if(jd){ctx.fillStyle=C.brass;ctx.fillRect(R(cx-cs/2)+1,R(cy-cs*.55),cs-1,5);}
+    crate3(cx,cy,cs,ex,jd);
     ctx.filter='none';if(parked){const r0=cs*.28,ox=cx+cs/2-2,oy=cy-cs+2;ctx.beginPath();ctx.arc(ox,oy,r0,0,7);ctx.fillStyle='#0d0907';ctx.fill();ctx.strokeStyle=C.blk;ctx.lineWidth=1.5;ctx.stroke();ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ox,oy-r0*.6);ctx.moveTo(ox,oy);ctx.lineTo(ox+r0*.5,oy);ctx.stroke();}
     hit(cx-cs/2-2,cy-cs-2,cs+4,cs+4,()=>`<b>${esc(s.id)}</b><br>${esc(a.why)}<br>${ex?'green: has been to Execute':'walnut: not yet at Execute'}${jd?'; gold band: judged':''}<br>click for its timeline`,()=>openStory(s));
     let fl=null;if(a.active)fl=[cap(a.active.step)+(a.active.item?' '+a.active.item:'')+(a.active.att?' \u00b7 try '+a.active.att:''),C.front,'\u25CF'];
@@ -311,7 +342,7 @@ function drawPlant(L,T,looks,now){const y=L.plantY,live=T===Infinity&&M.mode==='
   const slots=[0,1,2,3].map(i=>live?!!(M.slots&&M.slots[i]&&M.slots[i].phase!=='idle'):jobsAct.some(p=>p.w%4===i));
   const homeOther=!live&&(storyAct.some(a=>a.active.step==='execute')||cardAct.length);
   const front=!live&&(storyAct.some(a=>WHO[a.active.step]==='frontier'));
-  const mach=(x,w,name,on,c,red,tip)=>{rr(x,yy,w,h,8,on?'#2a1f16':'#150e0b',on?c:red?'#6a2a24':'#2e241b',1.5);lamp(x+14,yy+h/2,5,red?C.bad:c,on||red);T_(name,x+28,yy+h/2+4.5,{s:12.5,w:600,c:on?C.ink:red?'#e8a49c':'#8a7a66',a:'left',max:w-36});hit(x,yy,w,h,tip,()=>openEv());};
+  const mach=(x,w,name,on,c,red,tip)=>{rr(x,yy,w,h,8,on?'#2a1f16':'#150e0b',on?c:red?'#6a2a24':'#2e241b',1.5);lamp(x+14,yy+h/2,5,red?C.bad:c,on||red);T_(name,x+28,yy+h/2+4.5,{s:12.5,w:600,c:on?C.ink:red?'#e8a49c':'#8a7a66',a:'left',max:w-60});fan(x+w-22,yy+h/2,10,on,c);hit(x,yy,w,h,tip,()=>openEv());};
   let x=L.padL-14;const W=L.W-L.padR-x,gap=12,mw=(W-3*gap)/4.6;
   mach(x,mw,'Runner',runOn,C.ok,false,()=>live?`<b>Runner</b>: ${runOn?'working':'dark'}<br>${proc?esc(proc.result):'no data'}<br><span class="dim">Win32_Process at ${proc?tm(Date.parse(proc.at)/1000):'-'}</span>`:`<b>Runner</b> (at the replay time)<br>${runOn?'a step or job was in flight':'nothing in flight'}`);x+=mw+gap;
   mach(x,mw,relayDown?'Relay :4000 down':'Relay :4000',relayOn,C.front,relayDown,()=>live?`<b>Relay</b>: ${relayOn?'up':'down'}<br>${relay?esc(relay.result):'no data'}<br><span class="dim">GET /health/liveliness at ${relay?tm(Date.parse(relay.at)/1000):'-'}</span>`:'<b>Relay</b> (replay)<br>assumed up while work was in flight');x+=mw+gap;
