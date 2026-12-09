@@ -421,8 +421,9 @@ function play(){if(HS.at==null)setAt(Date.now()/1000-3600);HS.playing=true;let p
   HS.timer=setInterval(async()=>{if(HS.busy)return;const end=Math.min(HS.strip.from+86400,Date.now()/1000);HS.at=Math.min(end,HS.at+0.5*HS.speed);drawStrip();hbar();
     await fetchAt(prev);prev=HS.at;if(HS.at>=end-1){stopPlay();if(HS.day===dayStr())goLive();}},500);hbar();}
 function goLive(){stopPlay();HS.at=null;S.packets=[];if(HS.day!==dayStr()){el('hDay').value=dayStr();loadStrip(dayStr());}L.since=Date.now()/1000-5;L.data=null;poll();drawStrip();hbar();}
-function hbar(){el('hClock').textContent=HS.at!=null?'Replay \u00b7 '+new Date(HS.at*1000).toLocaleTimeString('en-US')+' on '+HS.day:'Live';
-  el('hPlay').textContent=HS.playing?'Pause':'Play';el('hLive').classList.toggle('on',HS.at==null);
+function hbar(){const ago=HS.at!=null?Math.max(0,Math.round(Date.now()/1000-HS.at)):0,agoT=ago<90?'just now':ago<5400?Math.round(ago/60)+' min ago':(ago/3600).toFixed(1)+' h ago';
+  el('hClock').textContent=HS.at!=null?'Replay \u00b7 '+new Date(HS.at*1000).toLocaleTimeString('en-US')+' on '+HS.day+(HS.day===dayStr()?' \u00b7 '+agoT:''):'Live \u00b7 now';
+  el('hPlay').textContent=HS.playing?'Pause':HS.at==null?'Replay last hour':'Play';el('hPlay').title=HS.at==null?'You are live. This starts the replay one hour back.':'Replay from the cursor (Space)';el('hLive').classList.toggle('on',HS.at==null);
   document.querySelectorAll('[data-hs]').forEach(b=>b.classList.toggle('on',+b.dataset.hs===HS.speed));}
 el('strip').addEventListener('pointerdown',e=>{HS.drag=true;el('strip').setPointerCapture(e.pointerId);setAt(stripT(e));});
 el('strip').addEventListener('pointermove',e=>{tipAt(e);if(HS.drag)setAt(stripT(e));});
@@ -484,6 +485,15 @@ function infoFor(id){const j=L.data;if(!j)return null;let m;
 function openInfo(id){const x=infoFor(id);if(!x)return;el('iTitle').textContent=x.t;el('iNote').textContent=x.note||'';
   el('iBody').innerHTML=x.rows.map(r=>`<div class="irow"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')||'<div class="irow"><span>nothing recorded yet</span></div>';el('info').hidden=false;el('iClose').focus();}
 el('iClose').onclick=()=>{el('info').hidden=true;};
+/* keyboard: Tab reaches every caller, route and result; Enter opens it. On the day strip: arrows move 1 min (Shift 10 min), Home/End = start of day/now. Anywhere: Space plays or pauses, L goes live, ? lists the keys. */
+document.querySelectorAll('.chip:not(.na),.prov,#rt-home,.card.res').forEach(n=>{n.tabIndex=0;n.setAttribute('role','button');});
+const st0=el('strip');st0.tabIndex=0;st0.setAttribute('role','slider');st0.setAttribute('aria-label','Day replay cursor');
+addEventListener('keydown',e=>{const tg=e.target,inField=/^(INPUT|SELECT|TEXTAREA)$/.test(tg.tagName);if(inField||e.ctrlKey||e.metaKey||e.altKey)return;
+  if((e.key==='Enter'||e.key===' ')&&tg.matches&&tg.matches('.chip,.prov,#rt-home,.card.res')&&tg.id){e.preventDefault();if(tg.id==='c-lemonpepper-factory'||tg.id==='res-items')openDrawer();else openInfo(tg.id);return;}
+  if(S.mode!=='live'||tg.tagName==='BUTTON')return;
+  if(tg===st0&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const D=HS.strip;if(!D)return;const now=Date.now()/1000,cur=HS.at==null?now:HS.at;
+    setAt(e.key==='Home'?D.from:e.key==='End'?now:cur+(e.key==='ArrowRight'?1:-1)*(e.shiftKey?600:60));return;}
+  if(e.key===' '){e.preventDefault();HS.playing?stopPlay():play();}else if(e.key==='l'||e.key==='L')goLive();});
 document.addEventListener('click',e=>{if(e.target.closest('#drawer,#info,.hist,.mode'))return;if(e.target.closest('#c-lemonpepper-factory,#res-items'))return;
   const t=e.target.closest('.chip,.prov,#rt-home,.card.res');if(!t||!t.id)return;if(t.classList.contains('card')&&t.id==='res-items')return;openInfo(t.id);});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!el('info').hidden)el('info').hidden=true;});
