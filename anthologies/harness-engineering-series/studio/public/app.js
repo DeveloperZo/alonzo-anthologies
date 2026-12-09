@@ -359,6 +359,11 @@ function apprBody(b, a) {
   const d = RunModel.describe(a.name, a.arguments || {}, null), args = a.arguments || {};
   const what = { cmd: 'run a command', write: 'write a file', edit: 'edit a file', read: 'read a file', list: 'list a folder', mem: 'remember a fact', art: 'save an artifact', web: 'fetch a web page' }[d.kind] || `use ${a.name}`;
   const detail = d.kind === 'cmd' ? String(args.command || '') : d.kind === 'write' ? `${d.path}\n\n${String(args.content || '').slice(0, 600)}` : d.path || d.target ? (d.path || d.target) : JSON.stringify(args, null, 2);
+  const fp = args.filepath || args.filePath || args.path || ''; // OpenCode edit requests carry the file and a unified diff: show them as a file name plus a coloured diff, not raw JSON
+  if (args.diff && fp) {
+    const lines = String(args.diff).split('\n').filter((l) => !/^(Index:|=+$|---|\+\+\+)/.test(l));
+    return `<div class="q">${ic('shield')}<span>${esc(b ? b.name : 'The bot')} wants to ${what}: <code>${esc(String(fp).split(/[\\/]/).pop())}</code></span></div><div class="dim">${esc(fp)} · <b>+${lines.filter((l) => l[0] === '+').length}</b> <b>-${lines.filter((l) => l[0] === '-').length}</b></div><pre class="diff">${lines.map((l) => `<span class="${l[0] === '+' ? 'a' : l[0] === '-' ? 'd' : 'h'}">${esc(l)}</span>`).join('')}</pre>`;
+  }
   return `<div class="q">${ic('shield')}<span>${esc(b ? b.name : 'The bot')} wants to ${what}</span></div><pre>${esc(detail)}</pre>`;
 }
 function apprButtons(id) { return `<div class="acts" data-appr="${esc(id)}"><button class="btn warn" data-d="once">Approve once</button><button class="btn" data-d="always">Always allow</button><button class="btn danger" data-d="reject">Reject</button></div>`; }

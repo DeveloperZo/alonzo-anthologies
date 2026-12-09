@@ -420,7 +420,8 @@ async function chat(thread, bot, userText, send, signal, interactive = true) {
   const mh = (bot.provider && bot.provider !== 'habanero') ? { ok: false, error: `${bot.name} uses no memory service: it runs only on ${bot.provider}` } : await memory.health();
   if (mh.ok) {
     runBot._memStore = 'cognee';
-    try { runBot._recall = await memory.recall(bot.id, userText); thread.recalled = { store: 'cognee', query: userText, answer: runBot._recall }; }
+    // shortcut: the turn waits at most 8s for memory; a slower lookup is dropped (the model answers without it) and shown as a chip. Upgrade: run the lookup in parallel and add it to the next turn.
+    try { runBot._recall = await Promise.race([memory.recall(bot.id, userText), new Promise((_, no) => setTimeout(() => no(new Error('memory lookup took longer than 8s, skipped')), 8000))]); thread.recalled = { store: 'cognee', query: userText, answer: runBot._recall }; }
     catch (e) { thread.recalled = { store: 'cognee', error: e.message }; re.send('memory', { store: 'cognee', ok: false, error: e.message }); }
   } else {
     runBot._memStore = 'flat'; thread.recalled = { store: 'flat', ids: getMemory(bot.id).map(m => m.id) };
