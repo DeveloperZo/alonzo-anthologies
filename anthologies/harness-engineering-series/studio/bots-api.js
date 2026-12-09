@@ -144,6 +144,7 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
   }
 
   // returns true when it answered
+  const backup = (id, why) => { if (/^(test-|zz-)/.test(id)) return null; const src = botFile(id); if (!fs.existsSync(src)) return null; const dir = path.join(DATA, 'backup', new Date().toISOString().replace(/[:.]/g, '-')); fs.mkdirSync(dir, { recursive: true }); const to = path.join(dir, slug(id) + '.json'); fs.copyFileSync(src, to); fs.appendFileSync(path.join(DATA, 'backup', 'log.jsonl'), JSON.stringify({ ts: new Date().toISOString(), id, why, file: path.relative(DATA, to) }) + '\n'); return to; };
   async function handle(p, req, url, res, J, body) {
     let m;
     if (p === '/api/bots/overview' && req.method === 'GET') return J(res, 200, overview(url.searchParams.get('tests') === '1')), true;
@@ -175,8 +176,9 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
       const { id: _i, ...old } = prev; const b = await body(req);
       const c = clean({ ...old, ...b }, prev); if (c.error) return J(res, 400, { error: c.error }), true;
       try { if (JSON.stringify(snap(c.bot)) !== JSON.stringify(snap(prev))) { const h = readJson(histFile(id), []); h.unshift({ ts: new Date().toISOString(), ...snap(prev) }); fs.mkdirSync(HIST, { recursive: true }); writeJson(histFile(id), h.slice(0, 25)); } } catch {}
-      writeJson(botFile(id), c.bot); return J(res, 200, getBot(id)), true;
+      backup(id, 'save'); writeJson(botFile(id), c.bot); return J(res, 200, getBot(id)), true;
     }
+    if ((m = p.match(/^\/api\/bots\/([^/]+)$/)) && req.method === 'DELETE') { const id = slug(m[1]); if (!getBot(id)) return J(res, 404, { error: 'no bot' }), true; const kept = backup(id, 'delete'); fs.unlinkSync(botFile(id)); return J(res, 200, { ok: true, backup: kept ? path.relative(DATA, kept) : null }), true; }
     return false;
   }
   return { handle, overview, detail, clean };
