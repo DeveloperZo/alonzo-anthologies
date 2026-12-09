@@ -229,7 +229,8 @@ function drawArches(L,S,looks,T,now){STEPS.forEach((k,i)=>{const x=L.sx(i),w=col
     if(lines){const g=ctx.createRadialGradient(x,y+60,4,x,y+60,aw*.75);g.addColorStop(0,(busy||WHO[k]==='home'||WHO[k]==='frontier'?w:C.brass)+(busy?'48':WHO[k]==='home'||WHO[k]==='frontier'?'10':'08'));g.addColorStop(1,'#0000');ctx.fillStyle=g;ctx.fillRect(x-aw,y+20,aw*2,aw*.9);}
     // brass gate with depth: a dark back edge, then the lit face
     ctx.lineCap='round';ctx.strokeStyle='#00000088';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(R(ax)+3,y+59);ctx.lineTo(R(ax)+3,y+19);ctx.quadraticCurveTo(x+3,y+1,R(ax+aw)+3,y+19);ctx.lineTo(R(ax+aw)+3,y+59);ctx.stroke();
-    const bg=ctx.createLinearGradient(0,y,0,y+56);bg.addColorStop(0,lines?'#f1cf62':'#4a3a2c');bg.addColorStop(.5,lines?C.brass:'#3a2d22');bg.addColorStop(1,lines?'#7d6219':'#2a2019');
+    const bg=ctx.createLinearGradient(0,y,0,y+56);const holdsHere=looks.some(a=>a.at===k&&(a.kind==='waiting'||a.kind==='stalled'||a.kind==='failed')),lit=lines&&(holdsHere||busy);   /* bright brass only where a story is held or a step runs */
+    bg.addColorStop(0,lit?'#f1cf62':lines?'#a88a3a':'#4a3a2c');bg.addColorStop(.5,lit?C.brass:lines?'#7d6a2e':'#3a2d22');bg.addColorStop(1,lit?'#7d6219':lines?'#4f4120':'#2a2019');
     ctx.strokeStyle=bg;ctx.lineWidth=4.5;ctx.beginPath();ctx.moveTo(R(ax),y+56);ctx.lineTo(R(ax),y+16);ctx.quadraticCurveTo(x,y-2,R(ax+aw),y+16);ctx.lineTo(R(ax+aw),y+56);ctx.stroke();ctx.lineCap='butt';
     if(busy)spark(x,y+14,w,dtsG);
     lamp(x,y+14,4.5,waitHere?C.zo:w,busy||(waitHere&&Math.sin(now/400)>-.2));
@@ -326,8 +327,8 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+
   const seen=M.seen[s.id]??a.n;if(a.n>seen&&a.last){const e=a.last;const xi=STEPS.indexOf(e.step);if(xi>=0)M.fx.push({id:s.id,kind:e.r==='fail'?'fail':'pass',x:L.sx(xi),y:ty+th/2,c:e.r==='fail'?C.bad:col(WHO[e.step]),t:0,cy:ty+th+16,cap:`${cap(e.step)}${e.item?' '+e.item:''}${e.att?' try '+e.att:''} \u00b7 ${e.r==='fail'?'failed'+(e.label?': '+e.label:''):e.r==='wait'?'waiting':'passed'}${e.ti||e.to?' \u00b7 '+fmt((e.ti||0)+(e.to||0))+' tok':''}`});}M.seen[s.id]=a.n;}
 
 function drawPallets(L,S,looks){const x=L.endX,y=L.rowsY+L.rowH*.5-62,w=Math.min(L.padR-24,110);const n=(k)=>looks.filter(a=>a.kind===k).length;
-  [['DONE',C.ok,'done',0],['STOPPED',C.bad,'stopped',1]].forEach(([lab,c,k,j])=>{const py=y+j*60;rr(x-w/2,py+18,w,24,3,'#2a2019',c+'99');for(let q=0;q<4;q++){ctx.fillStyle='#3a2d22';ctx.fillRect(R(x-w/2+6+q*(w-12)/4),py+42,6,5);}
-    T_(lab,x,py+12,{s:10.5,w:700,c:C.mut});const m=n(k);T_(String(m),x,py+36,{s:16,w:700,f:'Georgia,serif',c:m?c:'#8a7a66'});
+  [['DONE',C.ok,'done',0],['STOPPED',C.bad,'stopped',1]].forEach(([lab,c,k,j])=>{const py=y+j*60;ctx.save();if(!n(k))ctx.globalAlpha=.5;   /* an empty bay stays faint until it holds a story */rr(x-w/2,py+18,w,24,3,'#2a2019',c+'99');for(let q=0;q<4;q++){ctx.fillStyle='#3a2d22';ctx.fillRect(R(x-w/2+6+q*(w-12)/4),py+42,6,5);}
+    T_(lab,x,py+12,{s:10.5,w:700,c:C.mut});const m=n(k);T_(String(m),x,py+36,{s:16,w:700,f:'Georgia,serif',c:m?c:'#8a7a66'});ctx.restore();
     hit(x-w/2,py,w,50,()=>`<b>${lab}</b>: ${m} stor${m===1?'y':'ies'}<br>${k==='done'?'observed working in use after the implementation loop':'rolled back or stopped'}${m?'<br>'+S.filter((s,i)=>looks[i].kind===k).map(s=>esc(s.id)).join(', '):''}`);});}
 
 /* cards: runner.py, its own short belt. Prep (worktree, setup, baseline) -> Worker (home) -> Gate (typecheck, lint) -> Judge (frontier) */
@@ -360,7 +361,7 @@ function lowLane(L,j,title,sub,gates,pk,T,now,src,kindName){const y=L.lowY+j*L.l
 function drawOther(L,T,now){const y=L.otherY;const cp=cardPk(),jp=jobPk();
   rr(6,y,L.W-12,L.otherH,8,'#120c0a','#2a2019');T_('Other lines',14,y+22,{s:13.5,w:600,f:'Georgia,serif',a:'left'});
   T_(M.other?'\u25B4':'\u25BE',L.padL-34,y+22,{s:13,w:700,c:C.brass});
-  hit(6,y,L.padL-20,26,()=>`<b>Other lines</b><br>Cards (runner.py) and batch jobs (pipeline.py) run beside the story line.<br>click to ${M.other?'fold them':'open both lanes'}`,()=>{M.other=!M.other;});
+  hit(6,y,L.padL-20,26,()=>`<b>Other lines</b><br>Cards (runner.py) and batch jobs (pipeline.py) run beside the story line.<br>click to ${M.other?'fold them':'open both lanes'}`,()=>toggleOther());
   if(M.other){lowLane(L,0,'Cards','runner.py \u00b7 '+(M.cardErr?'did not load':cp.length+' runs'),CG,cp,T,now,M.cardSrc,'cards');
     lowLane(L,1,'Batch jobs','pipeline.py \u00b7 '+(M.jobErr?'did not load':(M.jobDay||'')+' \u00b7 '+jp.length),[['worker','Worker','home'],['check','Check','code']],jp,T,now,M.jobSrc?[M.jobSrc.jobs]:[],'jobs');return;}
   const mini=(x0,x1,name,gates,pk,kind,src)=>{const done=pk.filter(p=>p.t<=T),act=pk.filter(p=>p.t0<=T&&p.t>T),cy=y+44;
@@ -398,7 +399,8 @@ function drawPlant(L,T,looks,now){const y=L.plantY,live=T===Infinity&&M.mode==='
   mach(x,mw,'Runner',runOn,C.ok,false,()=>live?`<b>Runner</b>: ${runOn?'working':'dark'}<br>${proc?esc(proc.result):'no data'}<br><span class="dim">Win32_Process at ${proc?tm(Date.parse(proc.at)/1000):'-'}</span>`:`<b>Runner</b> (at the replay time)<br>${runOn?'a step or job was in flight':'nothing in flight'}`);x+=mw+gap;
   mach(x,mw,h>=60||!relayDown?'Relay :4000':'Relay :4000 down',relayOn,C.front,relayDown,()=>live?`<b>Relay</b>: ${relayOn?'up':'down'}<br>${relay?esc(relay.result):'no data'}<br><span class="dim">GET /health/liveliness at ${relay?tm(Date.parse(relay.at)/1000):'-'}</span>`:'<b>Relay</b> (replay)<br>assumed up while work was in flight');x+=mw+gap;
   const hw=mw*1.6,anyH=slots.some(Boolean)||homeOther;cab(x,hw,anyH,C.home,false,false);T_('Home model',x+12,yy+h/2+4.5,{s:12.5,w:600,c:anyH?C.ink:'#8a7a66',a:'left'});
-  const sw=Math.min(26,(hw-120)/4-5);slots.forEach((on,i)=>{const sx=x+hw-12-(4-i)*(sw+5);rr(sx,yy+8,sw,h-16,3,'#0f0a07',on?C.home:'#3a2d22');if(on){ctx.fillStyle=C.home+'cc';ctx.fillRect(R(sx+2),R(yy+10),R(sw-3),R(h-19));}
+  const sw=Math.min(26,(hw-120)/4-5);slots.forEach((on,i)=>{const sx=x+hw-12-(4-i)*(sw+5),scx=sx+sw/2,scy=yy+h/2-4;   /* four slot lamps, lit while a slot is busy, numbered under */
+    lamp(scx,scy,Math.min(8,sw/2-3),C.home,on);T_(String(i),scx,scy+22,{s:12,c:'#9a8a74'});
     hit(sx,yy,sw,h,()=>`<b>habanero slot ${i}</b>: ${on?'busy':'idle'}<br><span class="dim">${live?'llama-server /slots through the Viewport, live':'batch job worker slot at the replay time'}</span>`);});
   if(homeOther){ctx.fillStyle=C.home+'cc';ctx.fillRect(R(x+3),R(yy+h-5),R(hw-6),2);}
   if(live&&slots.some(Boolean)&&!runOn)T_('busy for another caller',x+12,yy+h-10,{s:12,c:C.home+'cc',a:'left'});
@@ -446,7 +448,7 @@ function tipUpdate(){const h=pick(),t=$('#tip');cv.style.cursor=h&&h.click?'poin
   t.style.left=Math.max(8,Math.min(innerWidth-w-10,cx-w/2))+'px';t.style.top=(bt+hh<innerHeight-8?bt:Math.max(8,tp))+'px';}
 cv.addEventListener('click',()=>{const h=pick();if(h&&h.click)h.click();else if($('#drawer').classList.contains('open'))drawer(false);});   /* a click on bare floor closes the drawer */
 // keyboard: o opens or folds the other lines, 1-9 open a story's timeline, e opens the evidence
-document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,dialog')||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='o'){M.other=!M.other;}else if(e.key==='e')openEv();else if(/^[1-9]$/.test(e.key)){const s=stories()[+e.key-1];if(s)openStory(s);}});
+document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,dialog')||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='o'){toggleOther();}else if(e.key==='e')openEv();else if(/^[1-9]$/.test(e.key)){const s=stories()[+e.key-1];if(s)openStory(s);}});
 
 /* ---------- scrubber ---------- */
 const sc=$('#sc'),sctx=sc.getContext('2d');
@@ -545,6 +547,11 @@ function simReset(){M.sim={st:simStories(),t0:nowS(),base:nowS()};M.sim.end=Math
 function setMode(m){drawer(false);M.sel=null;M.mode=m;   /* a drawer never carries real records into Simulated, or invented ones back */document.body.classList.toggle('sim',m==='sim');$('#m-rec').className=m==='live'?'on':'';$('#m-sim').className=m==='sim'?'on':'';stopPlay();M.seen={};M.crate={};
   if(m==='sim')simReset();else M.T=Infinity;history.replaceState(null,'',m==='sim'?'#sim':location.pathname);drawScrub();}
 $('#m-rec').onclick=()=>setMode('live');$('#m-sim').onclick=()=>setMode('sim');
+// opening the other lines scrolls them into view, so the batch lane is never left under the bar
+function toggleOther(){M.other=!M.other;if(M.other)setTimeout(()=>{fit();$('#stage').scrollTo({top:$('#stage').scrollHeight,behavior:'smooth'});},60);}
+// header numbers get the same hover card as the floor (their sources), not only a slow native tooltip
+$('#nums').addEventListener('mousemove',e=>{const d=e.target.closest('.num');const t=$('#tip');if(!d||!d.title){t.style.display='none';return;}t.innerHTML=esc(d.title).replace(/\n/g,'<br>');t.style.display='block';t.style.left=Math.min(innerWidth-t.offsetWidth-10,e.clientX+12)+'px';t.style.top=(e.clientY+18)+'px';});
+$('#nums').addEventListener('mouseleave',()=>{$('#tip').style.display='none';});
 
 // on first open, replay the latest story's run once in about 10 s (folded time), then rest on Now. Skipped with #still, in Simulated, or while Factory runs.
 function openingRun(){const S=stories();if(!S.length||location.hash==='#still'||(M.stat&&M.stat.state==='running'))return;const s=S.reduce((a,b)=>b.t1>a.t1?b:a);
