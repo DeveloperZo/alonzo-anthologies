@@ -139,14 +139,15 @@ function x2t(x,W){const ws=segW(W);let p=GAP;for(let i=0;i<M.segs.length;i++){co
 function nextT(t,dts){for(let i=0;i<M.segs.length;i++){const s=M.segs[i];if(t<s[0])return s[0];if(t<=s[1]){const n=t+dts;return n<=s[1]?n:(M.segs[i+1]?M.segs[i+1][0]:s[1]);}}return M.tMax;}
 
 /* ---------- simulated: invented stories walking every station, both loops, retries, a Zo wait ---------- */
-function simStories(){const t0=nowS(),mk=(id,plan,start)=>{let t=start;const ev=[];const add=(step,r,o={})=>{const d=o.d||2.2;ev.push({step,r,loop:o.loop||null,item:o.item||null,att:o.att||null,label:o.label||null,t0:t,t1:t+d,ti:o.ti??null,to:o.to??null});t+=d+.4;};
+function simStories(){const t0=nowS(),mk=(id,plan,start)=>{let t=start;const ev=[];const add=(step,r,o={})=>{const d=o.d||3;ev.push({step,r,loop:o.loop||null,item:o.item||null,att:o.att||null,label:o.label||null,t0:t,t1:t+d,ti:o.ti??null,to:o.to??null});t+=d+.4;};
     add('designate','pass',{d:1});add('define','pass',{d:3});
     for(const loop of ['skeleton','implementation']){add('compile','pass',{loop,item:'S1'});
       for(let k=1;k<=plan.tries;k++){const ok=k===plan.tries;add('execute',ok?'pass':'fail',{loop,item:'S1',att:k,label:ok?null:['tests red','compile','token limit'][k%3],ti:3000+k*900,to:700+k*200,d:3});}
       add('judge','pass',{loop,item:'S1',d:2,ti:900+plan.tries*120,to:220});if(plan.stopAt==='verify'&&loop==='implementation'){add('verify','fail',{loop,label:'tests red'});break;}
+      if(plan.redo&&loop==='skeleton'){add('verify','fail',{loop,label:'tests red'});add('compile','pass',{loop,item:'S1b'});add('execute','pass',{loop,item:'S1b',att:plan.tries+1,ti:4200,to:1100,d:3});add('judge','pass',{loop,item:'S1b',d:2,ti:1000,to:240});}   /* a Verify failure sends the crate back for another try */
       add('verify','pass',{loop});if(plan.stopAt==='accept'&&loop==='implementation'){add('accept','wait',{loop,d:.1});break;}add('accept','pass',{loop,d:1.2});add('deploy','pass',{loop});add('observe','pass',{loop});}
     return{id,ev,lines:ev.length,docs:[],t0:start,t1:t};};
-  return[mk('sim-story-A',{tries:1},t0),mk('sim-story-B',{tries:3,stopAt:'accept'},t0+1.5),mk('sim-story-C',{tries:2,stopAt:'verify'},t0+3)];}   /* staggered by a beat, so all three move at once */
+  return[mk('sim-story-A',{tries:1},t0),mk('sim-story-B',{tries:3,stopAt:'accept'},t0+1.5),mk('sim-story-C',{tries:2,stopAt:'verify',redo:true},t0+3)];}   /* staggered by a beat, so all three move at once */
 // the story that needs a person comes first, then failed, then stalled, then the rest (keys 1-9 follow this order)
 const PRI={waiting:0,failed:1,stalled:2};let _ord=null;
 const stories=()=>{if(M.mode==='sim')return M.sim.st;const S=M.st?M.st.stories:[];if(!_ord||_ord.src!==S){const r=S.map(s=>[s,PRI[look(s,Infinity).kind]??3]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);_ord={src:S,r};}return _ord.r;};
@@ -299,7 +300,10 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+
   // crate: walnut, green once it has been to Execute, gold band once judged
   const ix=a.kind==='done'?-1:a.kind==='stopped'?-2:a.at?STEPS.indexOf(a.at):-3;
   const tx=ix>=0?L.sx(ix):ix<0&&ix>-3?L.endX:x0+6,cty=by-3;
-  const c=M.crate[s.id]||(M.crate[s.id]={x:x0+6,y:cty});if(c.tx!==tx){c.from=c.x;c.tx=tx;}const k1=1-Math.pow(.002,dts);c.x+=(tx-c.x)*k1;c.y+=(cty-c.y)*k1;
+  const c=M.crate[s.id]||(M.crate[s.id]={x:x0+6,y:cty});if(c.tx!==tx){c.from=c.x;c.tx=tx;}
+  // going back two or more stations (loop 2, or a retry after Verify) the crate rides the dashed return track overhead, then drops
+  const back2=c.from!=null&&c.from-tx>L.cw*1.5,ride=back2&&Math.abs(tx-c.x)>L.cw*.4,ty2=ride?arcY+cs*.55:cty;
+  const k1=1-Math.pow(back2?.03:.002,dts);c.x+=(tx-c.x)*k1;c.y+=(ty2-c.y)*(1-Math.pow(.0005,dts));
   // a brass trail on the belt from where the crate left to where it is, fading as it arrives: each move is visible as a move
   if(c.from!=null&&Math.abs(tx-c.x)>1.5){const al=Math.min(1,Math.abs(tx-c.x)/Math.max(1,Math.abs(tx-c.from)));const g=ctx.createLinearGradient(c.from,0,c.x,0);g.addColorStop(0,C.brass+'00');g.addColorStop(1,C.brass+Math.round(al*200).toString(16).padStart(2,'0'));ctx.fillStyle=g;ctx.fillRect(Math.min(c.from,c.x),by-4,Math.abs(c.x-c.from),3);}
   if(ix>=0||ix===-3){if(a.n){
@@ -311,7 +315,7 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+
     ctx.filter='none';if(parked){ctx.save();ctx.shadowBlur=0;   /* steady outline; the clock badge alone breathes */ctx.strokeStyle=C.blk;ctx.lineWidth=2;ctx.strokeRect(R(cx-cs/2)-2.5,R(cy-cs)-2.5,cs+5,cs+5);ctx.restore();}
     if(parked){const r0=cs*.28,ox=cx+cs/2-2,oy=cy-cs+2,br=.5+.5*Math.sin(now/1400);ctx.save();ctx.shadowColor=C.blk;ctx.shadowBlur=4+12*br;ctx.beginPath();ctx.arc(ox,oy,r0+br*1.5,0,7);ctx.fillStyle='#0d0907';ctx.fill();ctx.restore();ctx.beginPath();ctx.arc(ox,oy,r0,0,7);ctx.strokeStyle=C.blk;ctx.lineWidth=1.5;ctx.stroke();   /* the clock badge breathes: idle time, not work */ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ox,oy-r0*.6);ctx.moveTo(ox,oy);ctx.lineTo(ox+r0*.5,oy);ctx.stroke();}
     hit(cx-cs/2-2,cy-cs-2,cs+4,cs+4,()=>`<b>${esc(s.id)}</b><br>${esc(a.why)}<br>${ex?'green: has been to Execute':'walnut: not yet at Execute'}${jd?'; gold band: judged':''}<br>click for its timeline<br><span class="dim">source: line ${a.last&&a.last.i||'?'} of ${esc(s.file||'simulated')}</span>`,()=>openStory(s));
-    let fl=null;if(a.active)fl=[cap(a.active.step)+(a.active.item?' '+a.active.item:'')+(a.active.att?' \u00b7 try '+a.active.att:''),C.front,'\u25CF'];
+    let fl=null;if(a.active)fl=[cap(a.active.step)+(a.active.item?' '+a.active.item:'')+(a.active.att?' \u00b7 try '+a.active.att:'')+' \u00b7 '+({home:'home model',frontier:'frontier',zo:'Zo',code:'code'}[WHO[a.active.step]]),col(WHO[a.active.step]),'\u25CF'];   /* what it is doing, and who does it */
     else if(a.kind==='waiting')fl=['waiting on Zo',C.zo,'\u29D7'];else if(a.kind==='failed')fl=[(a.last.label||'failed')+(a.last.att?' \u00b7 try '+a.last.att:''),C.bad,'\u2715'];
     else if(a.kind==='stalled')fl=['stalled '+(()=>{const s=Math.floor(a.age),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return (d?d+'d ':'')+h+'h '+String(m).padStart(2,'0')+'m';})(),C.blk,'\u25F7'];   /* an age that ticks: stalled is ongoing */else if(a.kind==='between'||a.kind==='idle')fl=[a.kind==='idle'?'paused '+dur(a.age):'next step pending',C.mut,'\u2026'];
     // a held story wears a callout: the state in capitals, then its one cause, from the record
@@ -371,7 +375,7 @@ function drawOther(L,T,now){const y=L.otherY;const cp=cardPk(),jp=jobPk();
   T_(M.other?'\u25B4':'\u25BE',L.padL-34,y+22,{s:13,w:700,c:C.brass});
   hit(6,y,L.padL-20,26,()=>`<b>Other lines</b><br>Cards (runner.py) and batch jobs (pipeline.py) run beside the story line.<br>click to ${M.other?'fold them':'open both lanes'}`,()=>toggleOther());
   if(M.other){lowLane(L,0,'Cards','runner.py \u00b7 '+(M.cardErr?'did not load':cp.length+' runs'),CG,cp,T,now,M.cardSrc,'cards');
-    lowLane(L,1,'Batch jobs','pipeline.py \u00b7 '+(M.jobErr?'did not load':(M.jobDay||'')+' \u00b7 '+jp.length),[['worker','Worker','home'],['check','Check','code']],jp,T,now,M.jobSrc?[M.jobSrc.jobs]:[],'jobs');return;}
+    lowLane(L,1,'Batch jobs','pipeline.py \u00b7 '+(M.jobErr?'did not load':fmt(jp.length)+' jobs'),[['worker','Worker','home'],['check','Check','code']],jp,T,now,M.jobSrc?[M.jobSrc.jobs]:[],'jobs');return;}
   const mini=(x0,x1,name,gates,pk,kind,src)=>{const done=pk.filter(p=>p.t<=T),act=pk.filter(p=>p.t0<=T&&p.t>T),cy=y+44;
     T_(name,x0,y+22,{s:12.5,w:600,c:C.ink,a:'left'});const bx1=x1-170;ctx.fillStyle='#0d0907';ctx.fillRect(x0,cy-3,bx1-x0,6);ctx.strokeStyle='#5b4a3a';ctx.strokeRect(h5(x0),h5(cy-3),R(bx1-x0),6);
     gates.forEach(([k,l,w],i)=>{const gx=x0+(bx1-x0)*((i+.5)/gates.length),c=col(w),busy=act.some(p=>p.gates.some(g=>g.k===k));let ti=0,to=0;for(const p of done)for(const g of p.gates)if(g.k===k){ti+=g.ti||0;to+=g.to||0;}
@@ -442,7 +446,7 @@ function header(looks,T){const st=M.stat,sim=M.mode==='sim',S=stories();const pl
   // header counts both kinds of block: waiting on a person (the plum chip) and stalled (a quiet amber count beside it)
   n.splice(1,1,['stall','Stalled',fl.length,fl.length?nameOf(fl)+': '+fl.map(a=>dur(a.age)+' since its last line').join(', '):'none',fl.length?nameOf(fl):'']);
   const tot=hi+ho+fi+fo,hp=tot?(hi+ho)/tot*100:0;
-  const bar=`<div class="num ratio" title="home share of LOGGED tokens. Frontier tokens are logged only for card judges (judge-usage.jsonl); story Define and Judge ran in Claude Code and left no counts, so the real home share is lower than this."><i style="display:flex;width:120px;height:10px;border-radius:5px;overflow:hidden;background:#2a2019;margin:9px 0 6px">${tot?`<i style="width:${hp}%;background:${C.home}"></i><i style="width:${Math.max(fi+fo?1.5:0,100-hp)}%;background:${C.front}"></i><i style="width:12px;flex:none;background:repeating-linear-gradient(45deg,#4fb89a88 0 2px,transparent 2px 4px)"></i>`:''}</i><span>${tot?hp.toFixed(1)+'% of '+fmt(tot)+' logged were home':'no tokens'}${T!==Infinity&&!sim?' \u00b7 as of '+dt(T):''}</span></div>`;
+  const bar=`<div class="num ratio" title="home share of LOGGED tokens. Frontier tokens are logged only for card judges (judge-usage.jsonl); story Define and Judge ran in Claude Code and left no counts, so the real home share is lower than this."><i style="display:flex;width:120px;height:10px;border-radius:5px;overflow:hidden;background:#2a2019;margin:9px 0 6px">${tot?`<i style="width:${hp}%;background:${C.home}"></i><i style="width:${Math.max(fi+fo?1.5:0,100-hp)}%;background:${C.front}"></i><i style="width:12px;flex:none;background:repeating-linear-gradient(45deg,#4fb89a88 0 2px,transparent 2px 4px)"></i>`:''}</i><span>${tot?hp.toFixed(1)+'% of '+fmt(tot)+' logged were home':'no tokens'}</span></div>`;
   // each action number names its stories under it, so the count maps to the lanes without a second read
   const html=n.map(([c,l,v,t,who])=>`<div class="num ${c==='zo'&&!v?'':c}" title="${esc(t)}"><b>${v}</b><span>${l}</span>${who&&who!=='none'&&!sim?`<span style="display:block;text-transform:none;letter-spacing:0;font-size:11.5px;opacity:.85;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(who)}</span>`:''}</div>`).join('')+bar;
   $('#p-now').classList.toggle('on',T!==Infinity&&!sim);if($('#nums').innerHTML!==html)$('#nums').innerHTML=html;
@@ -456,7 +460,7 @@ function tipUpdate(){if(M.htip)return;const h=pick(),t=$('#tip');   /* the heade
   t.style.display='block';const w=t.offsetWidth,hh=t.offsetHeight,r=cv.getBoundingClientRect(),bt=r.top+h.y+h.h+8,tp=r.top+h.y-hh-8;
   // a station's card opens beside the station, so it never covers the lanes and their callouts below
   const L0=layout();if(h.y<L0.rowsY&&h.h>40){const rx=r.left+h.x+h.w+6,lx=r.left+h.x-w-6;t.style.left=(rx+w<innerWidth-8?rx:Math.max(8,lx))+'px';t.style.top=Math.max(8,r.top+h.y)+'px';return;}
-  t.style.left=Math.max(8,Math.min(innerWidth-w-10,cx-w/2))+'px';t.style.top=(bt+hh<innerHeight-8?bt:Math.max(8,tp))+'px';}
+  t.style.left=Math.max(8,Math.min(innerWidth-w-10,cx-w/2))+'px';t.style.top=(bt+hh<innerHeight-8?bt:Math.max(r.top+4,tp))+'px';}   /* never over the header and its headline */
 cv.addEventListener('click',()=>{const h=pick();if(h&&h.click)h.click();else if($('#drawer').classList.contains('open'))drawer(false);});   /* a click on bare floor closes the drawer */
 // keyboard: o opens or folds the other lines, 1-9 open a story's timeline, e opens the evidence
 document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,dialog')||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='o'){toggleOther();}else if(e.key==='e')openEv();else if(/^[1-9]$/.test(e.key)){const s=stories()[+e.key-1];if(s)openStory(s);}});
