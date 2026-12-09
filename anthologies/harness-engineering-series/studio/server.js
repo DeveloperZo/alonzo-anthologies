@@ -417,6 +417,8 @@ async function chat(thread, bot, userText, send, signal, interactive = true) {
   await suggest(thread, bot, re.send, signal);
   const final = signal.aborted ? 'stopped' : re.failed() ? 'failed' : 'finished';
   thread.state = final; thread.updated = now(); saveThread(thread);
+  // the run log: one line per finished run (the Viewport counts 'finished' runs as items done)
+  try { fs.appendFileSync(path.join(DATA, 'runs.jsonl'), JSON.stringify({ ts: new Date().toISOString(), thread: thread.id, run, bot: bot.id, engine: engine.name, state: final }) + '\n'); } catch {}
   re.state(final); RUNS.delete(thread.id);
   send('done', { aborted: signal.aborted, engine: engine.name, state: final });
 }
@@ -663,6 +665,7 @@ async function handler(req, res) {
     if (p === '/api/viewport') return J(res, 200, VIEWPORT.snapshot());
     if (p === '/api/viewport/stream') return VIEWPORT.stream(req, res);
     if (p.startsWith('/api/viewport/history/')) return VIEWPORT.history(p, url, res, J);
+    if (p === '/api/viewport/flows') return VIEWPORT.history('/flows', url, res, J);
     if (p === '/api/artifacts') return J(res, 200, artifactApi.list());
     if ((m = p.match(/^\/api\/artifacts\/([^/]+)$/))) {
       const a = artifactApi.get(m[1]); if (!a) return J(res, 404, { error: 'no artifact' });

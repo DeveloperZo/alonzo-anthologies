@@ -73,7 +73,9 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     if (polling) return; polling = true;
     try {
       if (!st.props) { try { st.props = await hget('/props'); } catch (e) { bad('habanero', e); } }
-      const arr = await hget('/slots');
+      const tReq = Date.now(), arr = await hget('/slots'), tMid = (tReq + Date.now()) / 2;
+      // the link's real round trip: one HTTP GET to habanero over Tailscale (includes llama-server's own answer time)
+      st.rtt = st.rtt == null ? Date.now() - tReq : st.rtt * 0.8 + (Date.now() - tReq) * 0.2;
       const now = Date.now(), dt = st.lastTick ? (now - st.lastTick) / 1000 : 0; st.lastTick = now;
       let dDec = 0, dPro = 0;
       const seen = new Set();
@@ -94,14 +96,18 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
         else if (cur.busy) {
           cur.t0 = prev.t0; cur.partial = prev.partial; cur.tFirst = prev.tFirst || (cur.decoded > 0 ? now : null); cur.hist = prev.hist || []; cur.all = prev.all || [];
           const d1 = cur.decoded - prev.decoded, p1 = cur.processed - prev.processed;
-          if (dt > 0 && d1 >= 0) { dDec += d1; cur.hist.push(d1 / dt); if (cur.hist.length > 6) cur.hist.shift(); if (cur.decoded > 0 && prev.decoded > 0) { cur.all.push([d1, dt]); } }
+          if (dt > 0 && d1 >= 0) { dDec += d1; if (cur.decoded > 0 && prev.decoded > 0) { cur.all.push([d1, dt]); } }
           if (dt > 0 && p1 >= 0 && cur.decoded === 0) dPro += p1;
-          cur.tps = cur.hist.length ? cur.hist.reduce((a, b) => a + b, 0) / cur.hist.length : 0;
+          // speed = written tokens over the last 2 s of writing, from (time, n_decoded) pairs; the time is the middle of the GET,
+          // so the link's delay does not count. (The old average of per-poll rates counted the reading phase as 0 and ran ~20% low.)
+          if (cur.decoded > 0) { cur.hist.push([tMid, cur.decoded]); while (cur.hist.length > 2 && tMid - cur.hist[1][0] >= 2000) cur.hist.shift(); }
+          const h0 = cur.hist[0], h1 = cur.hist[cur.hist.length - 1];
+          cur.tps = h0 && h1 && h1[0] - h0[0] >= 900 ? (h1[1] - h0[1]) / ((h1[0] - h0[0]) / 1000) : 0;
         }
         st.slots.set(s.id, cur);
       }
       if (dt > 0) {
-        st.tps = st.tps * 0.4 + (dDec / dt) * 0.6; st.pps = st.pps * 0.4 + (dPro / dt) * 0.6;
+        st.tps = [...st.slots.values()].reduce((a, s) => a + (s.busy ? s.tps || 0 : 0), 0); st.pps = st.pps * 0.4 + (dPro / dt) * 0.6;
         st.hist.push({ t: now, tps: Math.round(dDec / dt * 10) / 10, pps: Math.round(dPro / dt), busy: arr.filter((x) => x.is_processing).length,
           ph: [...st.slots.values()].sort((a, b) => a.id - b.id).map((s) => !s.busy ? 'i' : s.decoded > 0 ? 'g' : 'p').join('') });
         if (st.hist.length > MAXH) st.hist.shift();
@@ -168,6 +174,10 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
       inp += c.inp; out += c.out; calls += c.calls;
     };
     walk(root, 0); st.claude = { day: today, input: inp, output: out, calls };
+    // paid tokens in the last minute: change of the day's totals over the samples kept (one per 5 s)
+    const nowT = Date.now(); (st.paidHist = st.paidHist || []).push([nowT, inp, out]); st.paidHist = st.paidHist.filter((x) => nowT - x[0] < 75000);
+    const a = st.paidHist.find((x) => nowT - x[0] <= 65000 && x[1] <= inp && x[2] <= out) || st.paidHist[0];
+    st.claude.lastMin = { input: Math.max(0, inp - a[1]), output: Math.max(0, out - a[2]), spanS: Math.round((nowT - a[0]) / 1000) };
   }
 
   // ---- who made a request, and where it landed: matched against records the callers wrote ----
@@ -216,7 +226,7 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     });
     const m = st.meter, paid = st.claude || { input: 0, output: 0 };
     const localToday = st.ledgerToday.prompt + st.ledgerToday.gen, paidToday = paid.input + paid.output;
-    return { api: API, build: BUILD, started: st.startedAt, t: Date.now(), up: !!(st.src.habanero && st.src.habanero.ok), model: st.props && st.props.model_alias, nSlots: (st.props && st.props.total_slots) || slots.length, ctx: nctx,
+    return { api: API, build: BUILD, started: st.startedAt, link: { rttMs: st.rtt == null ? null : Math.round(st.rtt), host: habUrl().replace(/^https?:\/\//, '') }, t: Date.now(), up: !!(st.src.habanero && st.src.habanero.ok), model: st.props && st.props.model_alias, nSlots: (st.props && st.props.total_slots) || slots.length, ctx: nctx,
       tps: Math.round(st.tps * 10) / 10, pps: Math.round(st.pps), slots, hist: st.hist.slice(-240), recent: st.recent.slice(-30).reverse(),
       queue: { deferred: c['llamacpp:requests_deferred'] ?? null, processing: c['llamacpp:requests_processing'] ?? null, pipeline: st.pipeline, factory: st.factory },
       totals: { server: { prompt: c['llamacpp:prompt_tokens_total'] ?? null, gen: c['llamacpp:tokens_predicted_total'] ?? null, note: 'since habanero last restarted; moves only when a request ends' },
@@ -288,6 +298,7 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     try {
       const d = url.searchParams.get('day') || today();
       if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return J(res, 400, { error: 'day must be YYYY-MM-DD' });
+      if (p.endsWith('/flows')) return J(res, 200, await flows(url));
       if (p.endsWith('/days')) return J(res, 200, { ...(await hfetch('/h/days')), today: today(), health: await hfetch('/h/health'), build: BUILD, api: API });
       const v = await loadDay(d);
       if (p.endsWith('/day')) return J(res, 200, { ...v, samples: v.samples.map((s) => [s[0], s[3], s[4]]), build: BUILD, api: API, now: Date.now() / 1000 });
@@ -295,7 +306,71 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
         if (!(from < to)) return J(res, 400, { error: 'from and to are epoch seconds, from < to' });
         const t = sumRange(v.requests, from, to); return J(res, 200, { day: d, from, to, ...t, server: { ...counterDelta(v.samples, from, to), recorded: sumRange(v.requests.filter((r) => r.how !== 'backfill'), Math.max(from, v.coverage.from || to), to).gen }, coverage: v.coverage, backfilled: v.requests.filter((r) => r.how === 'backfill' && r.t1 >= from && r.t1 < to).length }); }
       return J(res, 404, { error: 'no such history route' });
-    } catch (e) { return J(res, 502, { error: String(e.message || e), source: 'history' }); }
+    } catch (e) { return J(res, e.code === 400 ? 400 : 502, { error: String(e.message || e), source: 'history' }); }
+  }
+
+  // ---- flows: tokens per model source x consumer x machine, for any time range, from history ----
+  // GET /api/viewport/flows?from=<epoch s>&to=<epoch s>[&step=<s>]. One record set per source; every number is summed from records.
+  //   habaneropowder  the history recorder (one record per request; consumer = the 8081 meter key that sent it)
+  //   claude          Claude Code transcripts (~/.claude/projects/**/*.jsonl, usage on each assistant message, deduplicated by message id)
+  //   anthropic-api   the Factory relay (LiteLLM): no token data (it runs without a database; its log has request lines only)
+  //   kiro            no readable usage file on this PC
+  // A request or message counts in the range its end time falls in.
+  const ccCache = new Map();   // transcript file -> { mtime, size, rows: [t, input, cacheRead, cacheCreate, output, model, id] }
+  function claudeRows(from, to) {
+    const root = path.join(os.homedir(), '.claude', 'projects'), out = [], seen = new Map();
+    const walk = (d, depth) => { let es = []; try { es = fs.readdirSync(d, { withFileTypes: true }); } catch { return; } for (const e of es) { const p = path.join(d, e.name); if (e.isDirectory()) { if (depth < 3) walk(p, depth + 1); } else if (e.name.endsWith('.jsonl')) file(p, e.name); } };
+    const file = (p) => { let s; try { s = fs.statSync(p); } catch { return; } if (s.mtimeMs / 1000 < from) return;   // a file last written before the range has nothing in it
+      let c = ccCache.get(p);
+      if (!c || c.mtime !== s.mtimeMs || c.size !== s.size) { c = { mtime: s.mtimeMs, size: s.size, rows: [] };
+        for (const l of fs.readFileSync(p, 'utf8').split('\n')) { if (!l.includes('"usage"')) continue; let j; try { j = JSON.parse(l); } catch { continue; }
+          const m = j.message, u = m && m.usage; if (!u || !j.timestamp || !m.model || m.model === '<synthetic>') continue;
+          c.rows.push([Date.parse(j.timestamp) / 1000, u.input_tokens || 0, u.cache_read_input_tokens || 0, u.cache_creation_input_tokens || 0, u.output_tokens || 0, m.model, (m.id || '') + (j.requestId || '')]); }
+        ccCache.set(p, c); }
+      // one message is written as several lines (one per content block) with the same id; the usage grows, so keep the largest
+      for (const r of c.rows) if (r[0] >= from && r[0] < to) { const k = r[6] || out.length + ':' + r[0], o = seen.get(k); if (!o) { const n = r.slice(); seen.set(k, n); out.push(n); } else for (let i = 1; i <= 4; i++) o[i] = Math.max(o[i], r[i]); } };
+    walk(root, 0); return out;
+  }
+  // Minimal v1 shape: one row per origin machine x route, plus one reconciled total and the live speed per route.
+  //   route 'habaneropowder' = the home model (history recorder records); route '<model name>' = a frontier model (Claude Code transcripts).
+  //   items_done = real completion records only: a Factory job whose check passed (Factory/pipelines/runs/usage.jsonl), a Studio run
+  //   that finished (data/runs.jsonl). Anything unmeasured is null with a reason, never 0.
+  // Origin: requests carry no host in any record here; the meter key says which program sent it, and those programs run on this PC.
+  async function flows(url) {
+    const now = Date.now() / 1000, to = Math.min(Number(url.searchParams.get('to')) || now, now + 1), from = Number(url.searchParams.get('from')) || dayRange(today())[0];
+    if (!(from < to)) throw Object.assign(new Error('from and to are epoch seconds, from < to'), { code: 400 });
+    if (to - from > 31 * 86400) throw Object.assign(new Error('a range can be at most 31 days'), { code: 400 });
+    const rows = {}, notes = [], row = (origin, route, kind) => rows[origin + '|' + route] || (rows[origin + '|' + route] = { origin, route, kind, tokens_in: 0, tokens_out: 0, requests: 0, items_done: null, items_reason: null });
+    const ORIGIN = { factory: 'lemonpepper', studio: 'lemonpepper' }, origin = (c) => ORIGIN[c] || null;
+    // home model
+    const days = []; for (const d = new Date(from * 1000); d.setHours(0, 0, 0, 0) / 1000 < to && days.length < 32; d.setDate(d.getDate() + 1)) days.push(day(d));
+    let covFrom = null;
+    try { for (const d of days) { const v = await loadDay(d); if (v.coverage.from != null) covFrom = covFrom == null ? v.coverage.from : Math.min(covFrom, v.coverage.from);
+      for (const r of v.requests) if (r.t1 >= from && r.t1 < to) { const x = row(origin(r.caller), 'habaneropowder', 'home'); x.tokens_in += r.prompt; x.tokens_out += r.gen; x.requests++; } } }
+    catch (e) { notes.push('habaneropowder: ' + (e.message || e)); }
+    const unknownHome = rows['null|habaneropowder']; if (unknownHome) unknownHome.origin_reason = 'sent straight to 8080, not through the meter, so nothing records who sent it';
+    // items done on the home model, from this PC: Factory checks passed + Studio runs finished
+    const home = rows['lemonpepper|habaneropowder'];
+    if (home) {
+      const fac = jl(path.join(PIPE, 'runs', 'usage.jsonl')).filter((u) => u.t1 >= from && u.t1 < to && u.check === true).length;
+      const runs = jl(path.join(DATA, 'runs.jsonl')), firstRun = runs.length ? Date.parse(runs[0].ts) / 1000 : null;
+      const stu = runs.filter((r) => r.state === 'finished' && Date.parse(r.ts) / 1000 >= from && Date.parse(r.ts) / 1000 < to).length;
+      home.items_done = fac + stu; home.items_parts = { factory_checks_passed: fac, studio_runs_finished: stu };
+      if (firstRun == null || firstRun > from) home.items_reason = `Studio runs are counted only since the run log started (${firstRun == null ? 'no run finished yet' : new Date(firstRun * 1000).toISOString()}); Factory jobs are counted for the whole range`;
+    }
+    if (unknownHome) unknownHome.items_reason = 'no completion record for traffic that skips the meter';
+    // frontier models: Claude Code transcripts on this PC, by exact model name
+    try { for (const r of claudeRows(from, to)) { const x = row('lemonpepper', r[5], 'frontier'); x.tokens_in += r[1] + r[2] + r[3]; x.tokens_out += r[4]; x.requests++; x.items_reason = 'Claude Code writes no task-done signal; tokens only'; } }
+    catch (e) { notes.push('claude transcripts: ' + (e.message || e)); }
+    const out = Object.values(rows).map((x) => ({ ...x, items_per_million_tokens: x.items_done == null || !(x.tokens_in + x.tokens_out) ? null : Math.round(x.items_done / ((x.tokens_in + x.tokens_out) / 1e6) * 10) / 10 }));
+    const routes = {}; for (const x of out) { const r = routes[x.route] || (routes[x.route] = { route: x.route, kind: x.kind, tokens_in: 0, tokens_out: 0, requests: 0, live_tok_s: null }); r.tokens_in += x.tokens_in; r.tokens_out += x.tokens_out; r.requests += x.requests; }
+    const hp = routes.habaneropowder || (routes.habaneropowder = { route: 'habaneropowder', kind: 'home', tokens_in: 0, tokens_out: 0, requests: 0 });
+    hp.live_tok_s = st.src.habanero && st.src.habanero.ok ? Math.round(st.tps * 10) / 10 : null; if (hp.live_tok_s == null) hp.live_reason = 'habanero not answering';
+    for (const r of Object.values(routes)) if (r.kind === 'frontier') r.live_reason = 'transcripts are written after each message; no live rate';
+    return { api: API, from, to, rule: 'a request counts in the range its end falls in; tokens_in counts cached prompt tokens too',
+      rows: out, routes: Object.values(routes), recorder_from: covFrom,
+      unmeasured: [{ route: 'frontier models through the Factory relay (claude-fable, claude-opus, claude-sonnet, claude-haiku)', reason: 'the relay (LiteLLM) runs without a database and logs request lines only, no model or tokens' },
+        { route: 'Kiro', reason: 'no readable usage file on this PC' }, { origin: 'limesalt', reason: 'no records from it reach this PC yet' }], notes };
   }
 
   let timers = [], subs = new Set();
