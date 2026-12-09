@@ -12,6 +12,11 @@ const KEY = 'ab12'.repeat(12), PORT = 49000 + Math.floor(Math.random() * 900);
 fs.writeFileSync(path.join(SEC, 'studio-key-' + PORT), KEY);
 fs.writeFileSync(path.join(tmp, 'settings.json'), JSON.stringify({ baseFolders: [BASE], port: PORT, host: '127.0.0.1' }));
 Object.assign(process.env, { STUDIO_DATA: path.join(tmp, 'data'), STUDIO_BOTS: path.join(tmp, 'bots'), STUDIO_SETTINGS: path.join(tmp, 'settings.json'), STUDIO_SECRETS_DIR: SEC, STUDIO_PORT: String(PORT), STUDIO_MEMORY_DIR: path.join(tmp, 'mem') });
+// A lab Factory: Studio's Factory start/stop run the scripts under <WHL_ROOT>\Factory\pipelines. Both settings.whlDir and WHL_ROOT point here,
+// and the scripts only write a marker file, so this test can never start the real Factory.
+const LAB = path.join(tmp, 'lab-whl'), LABPIPE = path.join(LAB, 'Factory', 'pipelines'); fs.mkdirSync(LABPIPE, { recursive: true });
+for (const w of ['start', 'stop']) fs.writeFileSync(path.join(LABPIPE, w + '.ps1'), `Set-Content -Path '${path.join(LAB, w + '.ran').replace(/'/g, "''")}' -Value 'ran'\n`);
+process.env.WHL_ROOT = LAB; { const sj = JSON.parse(fs.readFileSync(path.join(tmp, 'settings.json'), 'utf8')); sj.whlDir = LAB; fs.writeFileSync(path.join(tmp, 'settings.json'), JSON.stringify(sj)); }
 const { handler } = require('../server.js');
 let pass = 0, fail = 0;
 const t = async (name, fn) => { try { await fn(); pass++; console.log('ok   ' + name); } catch (e) { fail++; console.log('FAIL ' + name + ' - ' + (e.message || e).toString().split('\n')[0]); } };
@@ -67,6 +72,26 @@ let junctionOk = true;
       await t('default bot, root contains the secrets folder: /api/file into secrets is refused', async () => { const r = await file('plain-bot', 'secrets/studio-key-' + PORT); assert.strictEqual(r.status, 403, 'status ' + r.status); });
       await t('default bot: an allowed path next to them still works', async () => { const r = await file('plain-bot', 'def/ok.txt'); assert.strictEqual(r.status, 200, 'status ' + r.status); });
     } finally { fs.writeFileSync(SET, JSON.stringify({ baseFolders: [BASE], port: PORT, host: '127.0.0.1' })); delete process.env.STUDIO_ROOT; }
+    // ---- malformed URL: 400 before any route or auth logic, and the server keeps answering (no key sent on purpose)
+    const raw = (m, p, headers, bodyText) => new Promise((resolve, reject) => { const u = new URL(base); const rq = http.request({ host: u.hostname, port: u.port, path: p, method: m, headers: { host: u.host, ...headers } }, (r) => { let d = ''; r.on('data', (c) => d += c); r.on('end', () => resolve({ status: r.statusCode, text: d })); }); rq.on('error', reject); if (bodyText !== undefined) rq.write(bodyText); rq.end(); });
+    for (const bad of ['/api/bots/%E0%A4%A', '/%', '/api/threads/%E0%A4%A/chat'])
+      await t('malformed URL ' + bad + ' without a key is 400, no crash', async () => { const r = await raw('GET', bad, {}); assert.strictEqual(r.status, 400, 'status ' + r.status); });
+    await t('the server still answers after the malformed URLs', async () => { const r = await call('GET', '/api/bots/work-bot'); assert.strictEqual(r.status, 200); });
+    // ---- Factory control: JSON only, same-origin only. The lab folder has the scripts, so nothing real can start.
+    assert(/process\.env\.WHL_ROOT/.test(fs.readFileSync(path.join(STUDIO, 'viewport.js'), 'utf8')), 'viewport.js must honor WHL_ROOT before any start request is sent');
+    const hostHdr = new URL(base).host, K = { 'x-studio-key': KEY }, ran = (w) => fs.existsSync(path.join(LAB, w + '.ran'));
+    const fc = (w, headers, bodyText, how) => raw('POST', '/api/factory/' + w, { ...K, ...headers, ...(how === 'chunked' ? { 'transfer-encoding': 'chunked' } : {}) }, bodyText);
+    for (const w of ['start', 'stop']) {
+      const body = JSON.stringify({ confirm: w });
+      await t('factory ' + w + ': text/plain is 415 and nothing runs', async () => { const r = await fc(w, { 'content-type': 'text/plain' }, body); assert.strictEqual(r.status, 415, 'status ' + r.status); assert(!ran(w)); });
+      await t('factory ' + w + ': no content type is 415 and nothing runs', async () => { const r = await fc(w, {}, body); assert.strictEqual(r.status, 415, 'status ' + r.status); assert(!ran(w)); });
+      await t('factory ' + w + ': chunked text/plain is 415 and nothing runs', async () => { const r = await new Promise((resolve) => { const u = new URL(base); const rq = http.request({ host: u.hostname, port: u.port, path: '/api/factory/' + w, method: 'POST', headers: { ...K, 'content-type': 'text/plain' } }, (x) => { x.resume(); resolve({ status: x.statusCode }); }); rq.write(body.slice(0, 5)); rq.end(body.slice(5)); }); assert.strictEqual(r.status, 415, 'status ' + r.status); assert(!ran(w)); });
+      await t('factory ' + w + ': JSON from another origin is 403 and nothing runs', async () => { const r = await fc(w, { 'content-type': 'application/json', origin: 'http://evil.example' }, body); assert.strictEqual(r.status, 403, 'status ' + r.status); assert(!ran(w)); });
+      await t('factory ' + w + ': Sec-Fetch-Site same-site or cross-site is 403 and nothing runs', async () => { for (const v of ['cross-site', 'same-site', 'none']) { const r = await fc(w, { 'content-type': 'application/json', 'sec-fetch-site': v }, body); assert.strictEqual(r.status, 403, v + ' status ' + r.status); } assert(!ran(w)); });
+      await t('factory ' + w + ': JSON without the confirm word is 400 and nothing runs', async () => { const r = await fc(w, { 'content-type': 'application/json' }, '{}'); assert.strictEqual(r.status, 400, 'status ' + r.status); assert(!ran(w)); });
+      await t('factory ' + w + ': a same-origin JSON request with the confirm word runs the LAB script only', async () => { const r = await fc(w, { 'content-type': 'application/json', origin: 'http://' + hostHdr, 'sec-fetch-site': 'same-origin' }, body); assert.strictEqual(r.status, 200, 'status ' + r.status + ' ' + r.text); assert(ran(w), 'lab script did not run'); });
+    }
+    await t('the login cookie is HttpOnly and SameSite=Strict', async () => { const r = await fetch(base + '/login?k=' + KEY, { redirect: 'manual' }); const c = r.headers.get('set-cookie') || ''; assert(/studio_k=/.test(c) && /HttpOnly/i.test(c) && /SameSite=Strict/i.test(c), c.replace(KEY, '<key>')); });
     for (const id of ['zz_try_abc', 'zz.try.abc', 'zz--try-abc', 'zz%20try%20abc', 'ZZ-try-abc']) {
       await t('GET /api/bots/' + id + ' is 400', async () => { const r = await call('GET', '/api/bots/' + id); assert.strictEqual(r.status, 400, 'status ' + r.status); });
     }

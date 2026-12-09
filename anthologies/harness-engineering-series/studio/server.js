@@ -479,8 +479,9 @@ const J = (res, code, o) => { res.writeHead(code, { 'content-type': 'application
 
 async function handler(req, res) {
   const s = loadSettings();
-  const url = new URL(req.url, 'http://x');
-  const p = decodeURIComponent(url.pathname);
+  let url, p;
+  try { url = new URL(req.url, 'http://x'); p = decodeURIComponent(url.pathname); } // a malformed %-escape is a 400 before any route or auth logic, never a crash
+  catch { return J(res, 400, { error: 'bad URL' }); }
   // DNS-rebinding and cross-site request guard: Host must be this server, and a browser Origin on a write must be this server too.
   const hostOk = (h) => { const port = req.socket.localPort; const okHosts = [`127.0.0.1:${port}`, `localhost:${port}`]; if (s.host && !['127.0.0.1', 'localhost', '::1'].includes(s.host)) okHosts.push(`${s.host}:${port}`); return okHosts.includes(String(h || '').toLowerCase()); };
   if (!hostOk(req.headers.host)) return J(res, 403, { error: 'bad Host header' });
@@ -688,6 +689,10 @@ async function handler(req, res) {
     // Every press is logged (data\factory-control.jsonl: time, which, result); bad or missing JSON is a 400, never a 500
     if ((p === '/api/factory/start' || p === '/api/factory/stop') && req.method === 'POST') { const which = p.endsWith('start') ? 'start' : 'stop';
       const log = (o) => { try { fs.appendFileSync(path.join(DATA, 'factory-control.jsonl'), JSON.stringify({ at: new Date().toISOString(), which, ...o }) + '\n'); } catch {} };
+      // A cross-site page can send a "simple" request (text/plain, chunked, no content type). So: same-origin only, and JSON only, whatever the length.
+      const sfs = req.headers['sec-fetch-site']; const org = req.headers.origin;
+      if ((sfs !== undefined && sfs !== 'same-origin') || (org !== undefined && org !== 'http://' + req.headers.host)) { log({ result: 'refused', why: 'not same-origin' }); return J(res, 403, { error: 'Factory controls accept same-origin requests only' }); }
+      if (String(req.headers['content-type'] || '').trim().toLowerCase() !== 'application/json') { log({ result: 'refused', why: 'content-type' }); return J(res, 415, { error: 'content-type must be application/json' }); }
       let b; try { b = await body(req); } catch (e) { log({ result: 'refused', why: 'body is not JSON' }); return J(res, 400, { error: `send {"confirm":"${which}"} as JSON to ${which} Factory` }); }
       if (!b || typeof b !== 'object' || b.confirm !== which) { log({ result: 'refused', why: 'no confirm' }); return J(res, 400, { error: `send {"confirm":"${which}"} to ${which} Factory` }); }
       const r = await VIEWPORT.factoryControl(which); log({ result: r.ok ? 'ran' : 'script failed', script: r.ran, output: String(r.output || r.error || '').slice(0, 200) }); return J(res, 200, r); }

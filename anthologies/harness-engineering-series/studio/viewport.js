@@ -24,7 +24,7 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
   const keyFile = path.join(process.env.STUDIO_SECRETS_DIR || path.join(os.homedir(), '.studio', 'secrets'), 'habanero-api-key');
   const readKey = () => { try { return fs.readFileSync(keyFile, 'utf8').trim(); } catch { return ''; } };
   const LEDGER = path.join(DATA, 'viewport-ledger.jsonl');
-  const WHL = S().whlDir || 'F:\\Programming\\williams-home-library';
+  const WHL = process.env.WHL_ROOT || S().whlDir || 'F:\\Programming\\williams-home-library'; // WHL_ROOT wins, like factory-belt.js, so a private copy never touches the real Factory
   const PIPE = path.join(WHL, 'Factory', 'pipelines');
   const MAXH = 360; // samples kept (3 min at 2 Hz)
 
