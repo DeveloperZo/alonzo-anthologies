@@ -13,7 +13,11 @@ const fs = require('fs'), path = require('path'), os = require('os');
 
 module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
   const S = () => loadSettings();
-  const habUrl = () => String(S().habaneroServer || (S().habaneroUrl || 'http://100.99.221.23:8080/v1').replace(/\/v1\/?$/, '')).replace(/\/$/, '');
+  // The Viewport reads llama-server itself (/slots, /metrics, /props), not the chat URL: habaneroUrl may point at the meter
+  // proxy (:8081, which forwards /v1 only). shortcut: llama-server is assumed on port 8080 of the same host; set
+  // settings.habaneroServer (e.g. http://100.99.221.23:8080) if it ever moves.
+  const habUrl = () => { if (S().habaneroServer) return String(S().habaneroServer).replace(/\/$/, '');
+    try { const u = new URL(S().habaneroUrl || 'http://100.99.221.23:8080/v1'); return `${u.protocol}//${u.hostname}:8080`; } catch { return 'http://100.99.221.23:8080'; } };
   const keyFile = path.join(process.env.STUDIO_SECRETS_DIR || path.join(os.homedir(), '.studio', 'secrets'), 'habanero-api-key');
   const readKey = () => { try { return fs.readFileSync(keyFile, 'utf8').trim(); } catch { return ''; } };
   const LEDGER = path.join(DATA, 'viewport-ledger.jsonl');

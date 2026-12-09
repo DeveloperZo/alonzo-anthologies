@@ -147,6 +147,8 @@ One step, in the window where Studio runs:
 
 1. Press Ctrl+C, then run `.\start.ps1` again, then click **Viewport** in Studio's left rail.
 
+Checked against the live settings: the live `settings.json` now points `habaneroUrl` at the meter (`:8081`). The Viewport reads llama-server on `:8080` of the same host, so it works with that. I tested it by running the branch with a copy of the live `settings.json` on a private port at 19:03 CST: habanero up, 4 slots, 205 tok/s, all 7 sources ok.
+
 OpenCode (4400) and Cognee (4477) keep running. start.ps1 leaves a running service alone. Until Studio restarts, its page may already load the new tab, but the tab shows no data. The new server routes `/api/viewport` and `/api/viewport/stream` only exist after the restart.
 
 Undo: `git -C F:\Programming\alonzo-anthologies reset --keep 008df20` and restart Studio. `--keep` keeps the uncommitted edits.
