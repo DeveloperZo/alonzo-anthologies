@@ -150,7 +150,7 @@ def settle():
                 break
         if hit:
             hit["used"] = True
-            r.update(gen=hit["gen"], caller=hit["caller"], how="meter")
+            r.update(gen=hit["gen"], caller=hit["caller"], how="meter", mts=round(hit["t1"], 2))
         elif now - r["_at"] > 25:
             r.update(caller="direct", how="direct" if S["meter_ok"] else "direct-unverified")
         else:
@@ -165,7 +165,7 @@ def settle():
             continue
         if now - m["at"] > 30:
             write_request({"src": "meter", "slot": None, "task": None, "t0": round(m["t1"] - m["secs"], 2), "tf": None, "t1": round(m["t1"], 2),
-                           "prompt": m["prompt"], "gen": m["gen"], "tps": None, "caller": m["caller"], "how": "meter-only", "landed": None, "partial": False})
+                           "prompt": m["prompt"], "gen": m["gen"], "tps": None, "caller": m["caller"], "mts": round(m["t1"], 2), "how": "meter-only", "landed": None, "partial": False})
         else:
             rows.append(m)
     S["meter_rows"] = rows + [m for m in S["meter_rows"] if m.get("used") and now - m["at"] < 60]

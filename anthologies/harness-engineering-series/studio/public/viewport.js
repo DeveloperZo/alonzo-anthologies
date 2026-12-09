@@ -389,7 +389,8 @@ window.Viewport = (() => {
   function rpLive() { rp.on = false; rp.playing = false; clearAnims(); snap = live; if (snap) render(); showFail(); rpUi(true); rpTotals(); }
   function rpTick(dt, ts) {
     if (!rp.data) return;
-    if (rp.playing) { rp.t += dt * rp.speed; const cap = dayCap(); if (rp.t >= cap) { rp.t = cap; rp.playing = false; } }
+    const real = Math.min(2, (ts - (rp.pts || ts)) / 1000); rp.pts = ts;   // wall-clock time, not the animation step: a slow frame must not slow the replay clock
+    if (rp.playing) { rp.t += real * rp.speed; const cap = dayCap(); if (rp.t >= cap) { rp.t = cap; rp.playing = false; } }
     const slow = ts - rp.lastRender > 250; if (slow) { rp.hist = buildHist(rp.t); }
     snap = buildSnap(rp.t); snap.hist = rp.hist;
     if (slow) { rp.lastRender = ts; render(); rpUi(); if (rp.playing && rp.range === 'hour') rpTotals(); }

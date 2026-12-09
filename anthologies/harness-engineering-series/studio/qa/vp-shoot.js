@@ -30,6 +30,7 @@ const [loginFile, out, label = 'run'] = process.argv.slice(2);
     ['recorded-quiet', (rec.slice().reverse().find((x) => x[1] <= 1) || rec[0] || [Date.now() / 1000 - 600])[0]]];
   for (const [name, t] of pick) { await p.evaluate((t) => window.Viewport._rp.go(t), t); await p.waitForTimeout(1800); res.shots[name + '-t'] = t; await shot(name); }
   // play at 60x for 3 real seconds: the clock must move about 180 s
+  await p.evaluate((t) => window.Viewport._rp.go(t), pick[0][1] - 1800); await p.waitForTimeout(800);   // well before "now", so the clock is not held at the end of the day
   const t0 = await p.evaluate(() => window.Viewport._rp.state.t); await p.click('[data-sp="60"]'); await p.click('#rp-play'); await p.waitForTimeout(3000);
   const t1 = await p.evaluate(() => window.Viewport._rp.state.t); await p.click('#rp-play'); res.play60 = { movedSeconds: Math.round(t1 - t0), expected: '~180' };
   // custom range and last hour
