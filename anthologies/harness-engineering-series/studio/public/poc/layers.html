@@ -56,7 +56,7 @@
   .prov .s{grid-column:1/3;font:500 11px "Segoe UI",sans-serif;color:var(--dim);font-variant-numeric:tabular-nums}
   .slots{display:flex;gap:8px;align-items:flex-end;height:64px;margin:4px 0 8px}
   .slot{flex:1;height:100%;border-radius:4px;background:#00000033;border:1px solid var(--line);position:relative;overflow:hidden}
-  .slot em{position:absolute;inset:auto 0 3px 0;text-align:center;font:500 10px "Segoe UI",sans-serif;color:var(--dim);font-style:normal;pointer-events:none} .slot div{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(180deg,#f0c070,#b97a2a);transition:height .5s;box-shadow:0 0 16px #e0a84e66}
+  .slot em{position:absolute;inset:auto 0 3px 0;text-align:center;font:600 10px "Segoe UI",sans-serif;color:#fff7e6;text-shadow:0 1px 3px #000d;font-style:normal;pointer-events:none} .slot div{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(180deg,#f0c070,#b97a2a);transition:height .5s;box-shadow:0 0 16px #e0a84e66}
   .kv{display:flex;justify-content:space-between;font:500 12px "Segoe UI",sans-serif;color:var(--mut);margin:3px 0;font-variant-numeric:tabular-nums}
   .kv b{color:var(--ink);font-weight:600}
   .queue{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px;min-height:8px}
@@ -127,6 +127,7 @@
   #rich{position:fixed;z-index:30;pointer-events:none;width:250px;background:linear-gradient(180deg,#2b2019,#1d1511);border:1px solid var(--brass);border-radius:8px;padding:9px 12px 8px;box-shadow:0 10px 30px #000b;font:12px 'Segoe UI',sans-serif;color:var(--mut)} #rich[hidden]{display:none}
   #rich b{font:400 15px Georgia,serif;font-style:italic;color:var(--ink)} #rich .rn{font:700 18px 'Segoe UI',sans-serif;color:var(--ink);margin:2px 0;font-variant-numeric:tabular-nums} #rich .rs{margin:2px 0;line-height:1.4} #rich .rk{margin-top:5px;color:var(--brass);font-size:11px} .rsp{display:block;width:100%;height:30px;margin:5px 0} .rsp0{margin:5px 0;color:var(--dim);font-size:11px}
   #info.drawer{top:150px;border-top:1px solid var(--brass)} .rq.cur{background:#c9a22722;border-color:#c9a22755}
+  .bump{animation:bump .5s ease-out} @keyframes bump{from{color:#fff;text-shadow:0 0 14px #e0a84e}to{text-shadow:0 0 0 transparent}}
   .rq{display:grid;grid-template-columns:78px 62px 1fr 92px 54px 62px;gap:8px;align-items:baseline;padding:6px 10px;border-radius:6px;cursor:pointer;border:1px solid transparent;width:100%;text-align:left;background:none;color:var(--mut);font:12px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
   .rq:hover,.rq:focus-visible{border-color:var(--line);background:#00000033;color:var(--ink)} .rq .r{color:var(--brass);font-weight:600} .rq .h{color:var(--home)} .rq .p{color:var(--prem)} .rq .n{text-align:right} .rq span:nth-child(3){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .nosec .rq,.nosec .rqh{grid-template-columns:78px 62px 1fr 92px 62px} .nosec .rq span:nth-child(5),.nosec .rqh span:nth-child(5){display:none}
@@ -365,6 +366,7 @@ function ydUpdate(res,usd){const now=Math.floor((HS.at!=null?HS.at:Date.now()/10
     if(home)parts.push(`tokens ${res.total>=y.total?'+':'\u2212'}${Math.round(Math.abs(res.total-y.total)/y.total*100)}% (${fmt(y.total)} then)`);
     const yu=y.cost&&y.cost.frontier_usd,tu=res.cost&&res.cost.frontier_usd;if(yu>0&&tu!=null)parts.push(`spend ${usd(tu)} against ${usd(yu)}`);}
   el('ydelta').textContent=parts.length?'vs yesterday at this hour: '+parts.join(' \u00b7 '):(y?'vs yesterday at this hour: nothing recorded yet':'');}
+function bump(id){const n=el(id);if(!n)return;if(n.dataset.v!==undefined&&n.dataset.v!==n.textContent){n.classList.remove('bump');void n.offsetWidth;n.classList.add('bump');}n.dataset.v=n.textContent;}
 const KLOG=[]; // Kiro turns seen since this page opened (time, credits), shown in the Kiro panels
 function takeEvents(evs){
   for(const e of evs){ // a credit-only event (Kiro) carries credits, no tokens: its orb is sized by credits (cr), never by an assumed token count
@@ -374,7 +376,7 @@ function takeEvents(evs){
     else S.packets.push({from:home?'rt-home':'p-'+e.app,to:home?'res-home':'res-prem',t:0,size:e.tokens||0,cr:e.credits,home,leg:2});}
 }
 function liveStep(dt){
-  const j=L.data;if(!j)return;const k=Math.min(1,dt*2);
+  const j=L.data;if(!j)return;const k=Math.min(1,dt*0.7);
   // a credit-only source (Kiro) drives its stream from credits/min x CREDIT_W, so it is visible next to token streams; it is labelled credits, never tokens
   for(const d of j.devices||[])for(const a of Object.keys(d.apps||{})){const v=d.apps[a],s=S.src[d.id+'.'+a]||(S.src[d.id+'.'+a]={rate:0,acc:0});
     const want=!v?0:v.tok_s!=null?v.tok_s:v.credits_per_min!=null&&v.active?Math.max(2,v.credits_per_min*CREDIT_W):0;s.rate=HS.at!=null&&!HS.playing?want:s.rate+(want-s.rate)*k;}
@@ -427,7 +429,7 @@ function liveUi(){
   el('perM').textContent=res.items_per_million_home!=null?Math.round(res.items_per_million_home)+' items per million home tokens':'no home work yet';
   el('chatNote').textContent=res.chats?`${res.chats.studio_runs} Studio runs \u00b7 ${res.chats.claude_code_turns??0} Claude Code prompts`:'';
   const act=[];for(const d of j.devices||[])for(const [a,v] of Object.entries(d.apps||{}))if(v&&v.active)act.push(a);
-  el('badge').textContent=j.replay?'REPLAY':'LIVE';
+  el('badge').textContent=j.replay?(HS.playing?'REPLAY':'REPLAY \u00b7 PAUSED'):'LIVE';bump('tItems');bump('tChats');
   if(j.replay)for(const p of PREM){const s=el('ps-'+p.id);s.textContent=s.textContent.replace(/ today/g,' by '+clk(j.at));}
   el('res-total').querySelector('.cap').textContent=j.replay?'Tokens, midnight to '+clk(j.at):'Tokens tonight';
   if(j.replay){const NM={factory:'Factory',studio:'Studio',claude:'Claude',kiro:'Kiro'},on=act.filter(a=>NM[a]).map(a=>NM[a]+' on lemonpepper');
@@ -447,8 +449,8 @@ async function loadStrip(d){try{HS.strip=await jget('/api/viewport/live/day?day=
 async function loadDays(){try{const j=await jget('/api/viewport/history/days');const ds=[...new Set([...(j.days||[]),j.today])].sort().reverse();
   el('hDay').innerHTML=ds.map(d=>`<option${d===HS.day?' selected':''}>${d}</option>`).join('');}catch(e){HS.err='History is not available: '+e.message;}}
 /* The strip shows the recorded span by default (first data minute to now, with a margin), so it is not 75% "not recorded"; "Whole day" shows all 24 h. */
-function viewOf(D){if(!D)return[0,1440];if(HS.whole)return[0,D.minutes];let a=D.minutes,b=-1;const has=i=>D.home[i]||D.frontier[i]||D.items[i]||(D.kiro&&D.kiro[i]);
-  for(let i=0;i<D.minutes;i++)if(has(i)){a=Math.min(a,i);b=i;}
+function viewOf(D){if(!D)return[0,1440];if(HS.whole)return[0,D.minutes];let a=D.minutes,b=-1;const rec=D.coverage.some(s=>s.kind!=='not recorded'),has=i=>D.home[i]||D.frontier[i]||D.items[i]||(D.kiro&&D.kiro[i]);
+  if(!rec)for(let i=0;i<D.minutes;i++)if(has(i)){a=Math.min(a,i);b=i;}
   for(const s of D.coverage)if(s.kind!=='not recorded'){a=Math.min(a,Math.floor((s.from-D.from)/60));b=Math.max(b,Math.ceil((s.to-D.from)/60));}
   if(b<0)return[0,D.minutes];a=Math.max(0,a-15);b=Math.min(D.minutes,Math.max(b+15,HS.day===dayStr()?Math.ceil((Date.now()/1000-D.from)/60)+2:0));
   if(b-a<90){a=Math.max(0,Math.min(a,D.minutes-90));b=Math.min(D.minutes,a+90);}return[a,b];}
@@ -457,15 +459,15 @@ function drawStrip(){const c=el('strip'),w=c.clientWidth,h=c.clientHeight,d=devi
   if(!D){g.fillStyle='#b9a78c';g.fillText(HS.err||'Loading the day...',8,26);return;}
   const [v0,v1]=viewOf(D);HS.view=[v0,v1];const N=D.minutes,vf=D.from+v0*60,span=(v1-v0)*60,X=t=>(t-vf)/span*w,per=w/(v1-v0),top=8,base=h-4,I=i=>(i-v0)*per;
   for(const s of D.coverage)if(s.kind!=='recorded'&&s.to>vf&&s.from<vf+span){const x0=Math.max(0,X(s.from)),x1=Math.min(w,X(s.to));g.fillStyle=s.kind==='partial'?'#ffffff08':'#00000055';g.fillRect(x0,0,x1-x0,h);
-    if(x1-x0>110){g.fillStyle='#8a7a64';g.textAlign='center';g.fillText(s.kind==='partial'?'meter log only':'not recorded',(x0+x1)/2,h/2+4);g.textAlign='left';}}
+    if(x1-x0>110){g.fillStyle='#8a7a64';g.textAlign='center';g.fillText(s.kind==='partial'?'meter log only':'not recorded',(x0+x1)/2,15);g.textAlign='left';}}
   const sm=(a,i)=>{let s=0;for(let j=i-2;j<=i+2;j++)s+=a[j]||0;return s/5;}; let mx=1;for(let i=v0;i<v1;i++)mx=Math.max(mx,sm(D.home,i)+sm(D.frontier,i));
   const area=(f,col)=>{g.beginPath();g.moveTo(0,base);for(let i=v0;i<v1;i++)g.lineTo(I(i),base-f(i)/mx*(base-top));g.lineTo(w,base);g.closePath();g.fillStyle=col;g.fill();};
   area(i=>sm(D.home,i)+sm(D.frontier,i),'#6fb3a8aa');area(i=>sm(D.home,i),'#e0a84ecc');
   g.fillStyle='#c9a227';for(let i=v0;i<v1;i++)if(D.items[i])g.fillRect(I(i),1,Math.max(1,per),Math.min(5,1+D.items[i]/3));
-  const step=span<=6*3600?1:span<=14*3600?2:3;g.fillStyle='#8a7a64';g.textAlign='center';for(let hr=Math.ceil(vf/3600);hr*3600<vf+span;hr++){if(new Date(hr*3600e3).getHours()%step)continue;const x=X(hr*3600);g.fillRect(x,base-3,1,3);if(step===1&&per*60>26||step>1||span<=6*3600)g.fillText(new Date(hr*3600e3).toLocaleTimeString('en-US',{hour:'numeric'}).replace(' ',''),x,h-6);}g.textAlign='left';
+  const step=span<=6*3600?1:span<=14*3600?2:3;g.fillStyle='#8a7a64';g.textAlign='center';for(let hr=Math.ceil(vf/3600);hr*3600<vf+span;hr++){if(new Date(hr*3600e3).getHours()%step)continue;const x=X(hr*3600);g.fillRect(x,base-3,1,3);if(step===1&&per*60>26||step>1||span<=6*3600){const lb=new Date(hr*3600e3).toLocaleTimeString('en-US',{hour:'numeric'}).replace(' ','');g.lineWidth=3;g.strokeStyle='#140f0d';g.strokeText(lb,x,h-6);g.fillText(lb,x,h-6);}}g.textAlign='left';
   drawMarks(g,D,X,h,per,I);
   const cur=HS.at!=null?HS.at:(HS.day===dayStr()?Date.now()/1000:null);
-  if(cur!=null&&cur>=vf&&cur<=vf+span){const x=X(cur);g.fillStyle=HS.at!=null?'#efe3c8':'#6fb3a8';g.fillRect(x-1,0,2,h);g.beginPath();g.arc(x,3,4,0,7);g.fill();}
+  if(cur!=null&&cur>=vf&&cur<=vf+span){const x=X(cur);g.fillStyle=HS.at!=null?'#efe3c8':'#6fb3a8';g.fillRect(x-1,0,2,h);g.beginPath();g.arc(x,5,6,0,7);g.fill();if(HS.at!=null){const lab=clk(cur),tw=g.measureText(lab).width+10,lx=Math.max(2,Math.min(w-tw-2,x+9));g.fillStyle='#241b16';g.fillRect(lx,h-18,tw,15);g.fillStyle='#efe3c8';g.fillText(lab,lx+5,h-7);}}
   el('hZoom').textContent=HS.whole?'Zoom to data':'Whole day';el('hZoom').hidden=v1-v0>=D.minutes&&!HS.whole;}/* Markers on the day strip, all computed from the day's own per-minute numbers: Factory runs (minutes with finished items, gaps up to 5 min joined),
    home spikes (a local peak well above the day's typical busy minute), Kiro bursts (minutes of credits far above Kiro's typical minute). */
 function computeMarks(D){const m=[],N=D.minutes,med=a=>{const s=a.filter(x=>x>0).sort((x,y)=>x-y);return s.length?s[s.length>>1]:0;};
