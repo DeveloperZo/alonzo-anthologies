@@ -66,7 +66,10 @@ const secretFile = (name) => path.join(SECRETS, name);
 const secret = (name) => { const f = secretFile(name); try { const v = fs.readFileSync(f, 'utf8').trim(); if (v) return v; } catch {} const v = crypto.randomBytes(32).toString('hex'); fs.writeFileSync(f, v); return v; };
 const OC_SECRET_FILE = secretFile('opencode-server-password');
 const safeEq = (a, b) => { a = Buffer.from(String(a || '')); b = Buffer.from(String(b || '')); return a.length === b.length && a.length > 0 && crypto.timingSafeEqual(a, b); };
-const STUDIO_KEY = crypto.randomBytes(24).toString('hex'); // per boot
+// The key is kept in the secrets folder (the same place it was always written) and reused across restarts, so an open browser tab stays
+// signed in when `node --watch` restarts the server. Delete studio-key-<port> to rotate it. shortcut: one key per port, no expiry.
+const KEYPORT = Number(process.env.STUDIO_PORT || loadSettings().port);
+const STUDIO_KEY = (() => { try { const v = fs.readFileSync(secretFile(`studio-key-${KEYPORT}`), 'utf8').trim(); if (/^[0-9a-f]{48}$/.test(v)) return v; } catch {} return crypto.randomBytes(24).toString('hex'); })();
 // ---------- security floor check (independent of scripts\opencode-config.js, which only GENERATES the rules) ----------
 // Every bot must be unable to edit Studio, the harness and the memory service, and unable to read the secrets folder.
 // Studio refuses to start if the generator would not emit these rules, and refuses every run if the RUNNING OpenCode

@@ -67,7 +67,9 @@ window.Viewport = (() => {
   // No silent blanks: every way the data can fail is turned into one plain sentence, shown where the scene would be.
   // NEEDS_API is the contract number this page needs from Studio's server (server viewport.js API).
   const NEEDS_API = 2;
-  let live = null, failMsg = '', diagBusy = false;
+  let live = null, failMsg = '', diagBusy = false, loadedBuild = '';
+  // the build this page was loaded against, read once when the script loads (not when the tab is first opened)
+  fetch('/api/viewport', { cache: 'no-store' }).then((r) => r.ok ? r.json() : null).then((j) => { if (j && j.build && !loadedBuild) loadedBuild = j.build; }).catch(() => {});
   async function diagnose(why) {   // ask the plain route what is wrong, so the message names the real cause
     if (diagBusy) return; diagBusy = true;
     try {
@@ -90,7 +92,9 @@ window.Viewport = (() => {
   function connect() {
     failMsg = ''; fetch('/api/viewport', { cache: 'no-store' }).then((r) => { if (!r.ok) diagnose(); }).catch((e) => diagnose(e.message));
     es = new EventSource('/api/viewport/stream');
-    es.addEventListener('snap', (e) => { live = JSON.parse(e.data); failMsg = ''; if (!rp.on) { snap = live; render(); } showFail(); });
+    es.addEventListener('snap', (e) => { live = JSON.parse(e.data); failMsg = '';
+      // the server restarted with new code (node --watch): reload the page so page and server match; the #viewport route is kept
+      if (!loadedBuild) loadedBuild = live.build; else if (live.build && live.build !== loadedBuild) { location.reload(); return; } if (!rp.on) { snap = live; render(); } showFail(); });
     es.onerror = () => { if (live) { live.up = false; live.sources = { ...live.sources, studio: { ok: false, error: "the connection to Studio's server dropped" } }; failMsg = "The connection to Studio's server dropped. Numbers below are the last ones received; reconnecting."; showFail(); } else diagnose('The live stream did not start.'); };
   }
 

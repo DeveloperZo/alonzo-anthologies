@@ -18,4 +18,5 @@ $env:STUDIO_PORT = $Port
 $login = Join-Path $env:USERPROFILE ".studio\secrets\studio-login-$Port.url"
 Write-Host "Studio: http://127.0.0.1:$Port  (login link: $login)"
 if (-not $NoBrowser) { Start-Job -ArgumentList $login, (Get-Date) { param($f, $t0) for ($i = 0; $i -lt 60; $i++) { Start-Sleep 1; if ((Test-Path $f) -and (Get-Item $f).LastWriteTime -gt $t0) { Start-Process (Get-Content -Raw $f).Trim(); break } } } | Out-Null }
-node server.js
+# --watch: Studio restarts itself when server.js or any file it loads changes; the page reloads on a new build.
+node --watch server.js

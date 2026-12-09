@@ -15,7 +15,7 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
   const S = () => loadSettings();
   // Version stamp: API is the contract number the page checks (public/viewport.js NEEDS_API); BUILD is a hash of this file as it
   // was when the server started, so a page and a server that disagree can be seen on screen.
-  const API = 2, BUILD = require('crypto').createHash('sha1').update(fs.readFileSync(__filename)).digest('hex').slice(0, 8);
+  const API = 2, BUILD = require('crypto').createHash('sha1').update(fs.readFileSync(__filename)).update(fs.readFileSync(path.join(__dirname, 'server.js'))).digest('hex').slice(0, 8);
   // The Viewport reads llama-server itself (/slots, /metrics, /props), not the chat URL: habaneroUrl may point at the meter
   // proxy (:8081, which forwards /v1 only). shortcut: llama-server is assumed on port 8080 of the same host; set
   // settings.habaneroServer (e.g. http://100.99.221.23:8080) if it ever moves.
@@ -231,7 +231,7 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
   // The recorder writes one record per request (slot, start, first token, end, tokens, caller). Totals for any range are summed here
   // from those records, one function for the timeline, the range totals and the evidence, so they cannot disagree.
   // A request counts in the range its END falls in: [from, to). shortcut: no pro-rating of a request across a range edge.
-  const hURL = () => String(S().historyUrl || 'http://127.0.0.1:4390').replace(/\/$/, '');
+  const hURL = () => String(S().historyUrl || 'http://100.99.221.23:4390').replace(/\/$/, '');
   const hKey = () => { try { return fs.readFileSync(path.join(path.dirname(keyFile), 'viewport-history-key'), 'utf8').trim(); } catch { return ''; } };
   async function hfetch(p) {
     const k = hKey(); if (!k) throw new Error(`the history key file is missing (${path.join(path.dirname(keyFile), 'viewport-history-key')})`);
