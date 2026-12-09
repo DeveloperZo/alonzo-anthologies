@@ -302,6 +302,9 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
       if (p.endsWith('/live')) { const at = Number(url.searchParams.get('at')); if (at) { if (!(at > 0 && at <= Date.now() / 1000 + 1)) return J(res, 400, { error: 'at is epoch seconds, not in the future' });
         return J(res, 200, await liveAt(at, url.searchParams.has('since') ? Number(url.searchParams.get('since')) : null)); } return J(res, 200, await live(url)); }
       if (p.endsWith('/live/day')) return J(res, 200, await liveDay(d));
+      if (p.endsWith('/factory/status')) return J(res, 200, factoryStatus());
+      if (p.endsWith('/factory/jobs')) return J(res, 200, factoryJobs(url));
+      if (p.endsWith('/factory/output')) { const o = factoryOutput(url); return J(res, o.code || 200, o); }
       if (p.endsWith('/days')) return J(res, 200, { ...(await hfetch('/h/days')), today: today(), health: await hfetch('/h/health'), build: BUILD, api: API });
       const v = await loadDay(d);
       if (p.endsWith('/day')) return J(res, 200, { ...v, samples: v.samples.map((s) => [s[0], s[3], s[4]]), samples_step_s: 10, samples_note: 'the recorder samples every 1 s; this view keeps the last sample of each 10 s', build: BUILD, api: API, now: Date.now() / 1000 });
@@ -575,6 +578,39 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     const cov = []; const nowM = Math.min(N, Math.ceil((Date.now() / 1000 - mid) / 60));
     for (let i = 0; i < nowM; i++) { const k = coverageKind(v, mid + i * 60 + 30); const last = cov[cov.length - 1]; if (last && last.kind === k) last.to = mid + (i + 1) * 60; else cov.push({ from: mid + i * 60, to: mid + (i + 1) * 60, kind: k }); }
     return { api: API, day: d, from: mid, minutes: N, home, frontier: front, items, coverage: cov, error: err };
+  }
+
+  // ---- Factory: status, jobs and their outputs, read-only (GET /api/viewport/factory/{status,jobs,output}) ----
+  // Only Factory/pipelines/{queue,runs,out} are read. An output is named by kind (one of KINDS) and job id (letters, digits, '-'),
+  // and the resolved file must sit inside out\<kind>\, so no other path can be reached. Nothing here starts or stops Factory.
+  const F_KINDS = ['review', 'docs', 'testgen', 'lintfix', 'summarize'], F_OUT = path.join(PIPE, 'out');
+  const F_START = 'powershell -NoProfile -File F:\\Programming\\williams-home-library\\Factory\\pipelines\\start.ps1';
+  const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+  function factoryStatus() {
+    const q = path.join(PIPE, 'queue'), n = (d) => { try { return fs.readdirSync(path.join(q, d)).filter((f) => f.endsWith('.json')).length; } catch { return null; } };
+    let pid = null; try { pid = Number(fs.readFileSync(path.join(PIPE, 'runs', 'pid'), 'utf8').trim()) || null; } catch {}
+    const rows = jl(path.join(PIPE, 'runs', 'usage.jsonl')), last = rows.length ? rows[rows.length - 1] : null, run = !!(pid && alive(pid));
+    return { running: run, state: run ? 'running' : 'stopped', runner_pid: pid, stop_file: fs.existsSync(path.join(PIPE, 'STOP')), last_job_t: last ? last.t1 : null, last_job: last ? { id: last.id, kind: last.kind } : null,
+      queue: { pending: n('pending'), running: n('running'), done: n('done'), failed: n('failed') }, start_command: F_START, note: 'shown, not run: Studio never starts Factory' };
+  }
+  function factoryJobs(url) {
+    const kind = url.searchParams.get('kind'), lim = Math.min(500, Math.max(1, Number(url.searchParams.get('limit')) || 200));
+    if (kind && !F_KINDS.includes(kind)) return { error: 'kind must be one of ' + F_KINDS.join(', '), jobs: [] };
+    const rows = jl(path.join(PIPE, 'runs', 'usage.jsonl')).filter((u) => !kind || u.kind === kind).slice(-lim).reverse(), q = path.join(PIPE, 'queue');
+    const spec = (id) => { for (const d of ['done', 'failed', 'running', 'pending']) { try { return { ...JSON.parse(fs.readFileSync(path.join(q, d, id + '.json'), 'utf8')), _in: d }; } catch {} } return null; };
+    const counts = {}; for (const u of jl(path.join(PIPE, 'runs', 'usage.jsonl'))) counts[u.kind] = (counts[u.kind] || 0) + 1;
+    return { kinds: F_KINDS, counts, jobs: rows.map((u) => { const j = spec(u.id) || {}; return { id: u.id, kind: u.kind, repo: j.repo ? path.basename(j.repo) : null, file: j.path || null, ref: j.ref || null,
+      t0: u.t0, t1: u.t1, tokens_in: u.prompt, tokens_out: u.completion, finish: u.finish, check: u.check === true, why: u.why || null, queue: j._in || null,
+      has_output: /^[A-Za-z0-9-]+$/.test(u.id) && fs.existsSync(path.join(F_OUT, u.kind, u.id + '.md')) }; }) };
+  }
+  function factoryOutput(url) {
+    const kind = url.searchParams.get('kind'), id = url.searchParams.get('id') || '';
+    if (!F_KINDS.includes(kind) || !/^[A-Za-z0-9-]{1,200}$/.test(id)) return { code: 400, error: 'kind must be one of ' + F_KINDS.join(', ') + ' and id letters, digits and - only' };
+    const base = path.join(F_OUT, kind), f = path.resolve(base, id + '.md');
+    if (path.dirname(f) !== base) return { code: 400, error: 'outside the Factory output folder' };
+    let st0; try { st0 = fs.statSync(f); } catch { return { code: 404, error: 'no output for this job' }; }
+    if (!st0.isFile() || st0.size > 2e6) return { code: 400, error: 'not a readable output file' };
+    return { kind, id, bytes: st0.size, modified: st0.mtimeMs / 1000, text: fs.readFileSync(f, 'utf8') };
   }
 
   let timers = [], subs = new Set();

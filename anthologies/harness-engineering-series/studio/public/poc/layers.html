@@ -100,6 +100,23 @@
   .hbar button.on{color:#1a120c;background:var(--brass);border-color:var(--brass)}
   .hbar button:hover,.hbar select:hover{color:var(--ink)}
   #hClock{font-variant-numeric:tabular-nums;color:var(--ink)}
+  #res-items,#c-lemonpepper-factory{cursor:pointer} #res-items:hover{border-color:#c9a22788}
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(620px,100vw);z-index:20;background:linear-gradient(180deg,#241b16,#1a1310);border-left:1px solid var(--brass);box-shadow:-20px 0 60px #000a;display:flex;flex-direction:column;font-size:13px}
+  .drawer[hidden]{display:none}
+  .drawer header{display:flex;gap:10px;align-items:baseline;padding:14px 18px 6px}
+  .drawer header b{font:400 20px Georgia,serif;font-style:italic;color:var(--ink)} .drawer .grow{flex:1}
+  .drawer button{font:600 12px "Segoe UI",sans-serif;color:var(--mut);background:#00000033;border:1px solid var(--line);border-radius:5px;padding:4px 10px;cursor:pointer;min-height:26px}
+  .drawer button:hover{color:var(--ink)} .drawer button.on{color:#1a120c;background:var(--brass);border-color:var(--brass)}
+  #dState{font-weight:700;letter-spacing:.08em;font-size:11px} #dState.run{color:#9fcf8a} #dState.stop{color:var(--warn)}
+  .dmeta{padding:0 18px 8px;color:var(--mut);line-height:1.6} .dmeta code{color:var(--ink);background:#00000044;border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:11.5px;user-select:all}
+  .dkinds{display:flex;gap:5px;flex-wrap:wrap;padding:4px 18px 8px;border-bottom:1px solid var(--line)}
+  .dlist{overflow:auto;flex:1;padding:4px 8px 16px}
+  .job{display:grid;grid-template-columns:64px 74px 1fr auto;gap:8px;align-items:baseline;padding:7px 10px;border-radius:6px;cursor:pointer;border:1px solid transparent;width:100%;text-align:left;background:none;color:var(--mut);font:inherit}
+  .job:hover,.job:focus-visible{border-color:var(--line);background:#00000033;color:var(--ink)}
+  .job .k{color:var(--brass);font-weight:600} .job .f{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)} .job .n{font-variant-numeric:tabular-nums;text-align:right}
+  .job .ok{color:#9fcf8a} .job .no{color:var(--warn)}
+  .dout{overflow:auto;flex:1;padding:8px 18px 24px} .dhead{color:var(--mut);margin:10px 0}
+  .md{color:var(--ink);line-height:1.55;font-size:13px} .md pre{background:#00000055;border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;font-size:12px} .md code{font-size:12px} .md h1,.md h2,.md h3{font-family:Georgia,serif;font-weight:400;color:var(--home)}
   .chip.nodata{opacity:.45;border-style:dashed} .chip.nodata i{color:var(--dim)}
   .prov.nodata{opacity:.5} .r.nodata{opacity:.5}
 </style>
@@ -141,6 +158,14 @@
   </div>
 </div>
 <div id="ctl"></div>
+<aside class="drawer sans" id="drawer" role="dialog" aria-label="Factory work" aria-modal="false" hidden>
+  <header><b>Factory</b><span id="dState"></span><span class="grow"></span><button type="button" id="dClose" aria-label="Close">Close</button></header>
+  <div class="dmeta" id="dMeta"></div>
+  <div class="dkinds" id="dKinds" role="group" aria-label="Filter by kind"></div>
+  <div class="dlist" id="dList"></div>
+  <div class="dout" id="dOut" hidden><button type="button" id="dBack">Back to the jobs</button><div class="dhead" id="dOutHead"></div><div class="md" id="dOutBody"></div></div>
+</aside>
+<script src="/md.js"></script>
 <script>
 const DEVS=[{id:'limesalt',name:'limesalt',kind:'laptop'},{id:'lemonpepper',name:'lemonpepper',kind:'desktop'},{id:'cinnamonsugar',name:'cinnamonsugar',kind:'phone'}];
 const PREM=[{id:'claude',name:'Claude'},{id:'cursor',name:'Cursor'},{id:'openai',name:'OpenAI'},{id:'kiro',name:'Kiro'}];
@@ -384,6 +409,32 @@ document.querySelectorAll('[data-hs]').forEach(b=>b.onclick=()=>{HS.speed=+b.dat
 el('hDay').onchange=async e=>{const d=e.target.value;await loadStrip(d);if(d===dayStr())goLive();else setAt(HS.strip.from+86399);};
 addEventListener('resize',drawStrip);
 setInterval(()=>{if(S.mode==='live'&&HS.day===dayStr()&&!document.hidden)loadStrip(HS.day);},30000);
+/* ---------- FACTORY DRAWER: status, jobs (newest first, by kind) and each job's output, read-only ---------- */
+const DW={kind:null,jobs:[]};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function openDrawer(){if(S.mode!=='live')return;el('drawer').hidden=false;el('dOut').hidden=true;el('dList').hidden=false;el('dKinds').hidden=false;await drawerLoad();el('dClose').focus();}
+function closeDrawer(){el('drawer').hidden=true;}
+async function drawerLoad(){
+  try{const s=await jget('/api/viewport/factory/status');const st=el('dState');st.textContent=s.state.toUpperCase();st.className=s.running?'run':'stop';
+    el('dMeta').innerHTML=`Last job ${s.last_job_t?new Date(s.last_job_t*1000).toLocaleString('en-US',{hour:'numeric',minute:'2-digit',month:'short',day:'numeric'}):'none'} \u00b7 queue ${s.queue.pending} waiting, ${s.queue.running} running, ${s.queue.done} done, ${s.queue.failed} failed${s.stop_file?' \u00b7 STOP file present':''}<br>Start it yourself with <code>${esc(s.start_command)}</code> <span style="color:var(--dim)">(${esc(s.note)})</span>`;}
+  catch(e){el('dMeta').textContent='Factory status did not load: '+e.message;}
+  try{const j=await jget('/api/viewport/factory/jobs?limit=300'+(DW.kind?'&kind='+DW.kind:''));DW.jobs=j.jobs;
+    el('dKinds').innerHTML=`<button type="button" data-k=""${!DW.kind?' class="on"':''}>all</button>`+j.kinds.map(k=>`<button type="button" data-k="${k}"${DW.kind===k?' class="on"':''}>${k} <span style="opacity:.7">${j.counts[k]||0}</span></button>`).join('');
+    el('dList').innerHTML=j.jobs.length?j.jobs.map((x,i)=>`<button type="button" class="job" data-i="${i}" ${x.has_output?'':'disabled'} title="${esc(x.id)}"><span>${new Date(x.t1*1000).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</span><span class="k">${esc(x.kind)}</span><span class="f">${esc(x.repo||'')}${x.file?' \u00b7 '+esc(x.file.split('/').slice(-2).join('/')):x.ref?' \u00b7 commit '+esc(x.ref.slice(0,7)):''}</span><span class="n">${fmt(x.tokens_in)} / ${fmt(x.tokens_out)} <span class="${x.check?'ok':'no'}">${x.check?'\u2713 pass':'\u2717 '+esc(x.why||'fail')}</span></span></button>`).join(''):'<p style="padding:10px;color:var(--mut)">No jobs of this kind.</p>';}
+  catch(e){el('dList').textContent='The job list did not load: '+e.message;}
+}
+async function openJob(x){el('dList').hidden=true;el('dKinds').hidden=true;el('dOut').hidden=false;el('dOutHead').textContent='Loading...';el('dOutBody').innerHTML='';
+  try{const o=await jget(`/api/viewport/factory/output?kind=${encodeURIComponent(x.kind)}&id=${encodeURIComponent(x.id)}`);
+    el('dOutHead').innerHTML=`<b style="color:var(--brass)">${esc(x.kind)}</b> \u00b7 ${esc(x.repo||'')} ${esc(x.file||(x.ref?'commit '+x.ref.slice(0,10):''))} \u00b7 ${new Date(x.t1*1000).toLocaleString('en-US')} \u00b7 ${fmt(x.tokens_in)} in / ${fmt(x.tokens_out)} out \u00b7 ${x.check?'check passed (mechanical)':'check failed: '+esc(x.why)}`;
+    // read-only: no widget blocks run, links open nothing new
+    el('dOutBody').innerHTML=renderMarkdown(o.text.replace(/```widget/g,'```text'));}
+  catch(e){el('dOutHead').textContent='The output did not load: '+e.message;}}
+el('res-items').addEventListener('click',openDrawer);
+document.addEventListener('click',e=>{if(e.target.closest('#c-lemonpepper-factory'))openDrawer();});
+el('dClose').onclick=closeDrawer; el('dBack').onclick=()=>{el('dOut').hidden=true;el('dList').hidden=false;el('dKinds').hidden=false;};
+el('dKinds').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;DW.kind=b.dataset.k||null;drawerLoad();};
+el('dList').onclick=e=>{const b=e.target.closest('.job');if(b&&!b.disabled)openJob(DW.jobs[+b.dataset.i]);};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!el('drawer').hidden)closeDrawer();});
 let last=performance.now(),uiAcc=0,histAcc=0;
 function frame(now){const dt=Math.min(.1,(now-last)/1000)*S.speed;last=now;step(dt);
   for(const p of S.packets)p.t+=dt*(p.leg===1?0.5:0.75); const done=S.packets.filter(p=>p.t>=1);S.packets=S.packets.filter(p=>p.t<1);done.forEach(p=>{ring(p.to,p.home);if(p.leg===1)land(p);});
