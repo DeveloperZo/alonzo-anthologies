@@ -19,7 +19,7 @@ exports.make = (host) => ({
       body: JSON.stringify({ model: (({ provider, model }) => ({ providerID: provider, modelID: model }))(pick(s, thread, bot)), parts: [{ type: 'text', text: message }] }) });
     if (!r.ok) throw new Error('opencode steer -> ' + r.status);
   },
-  async turn({ thread, bot, send, signal, interactive }) {
+  async turn({ thread, bot, send, signal, interactive, resume }) {
     const s = host.settings(); const B = (s.opencodeUrl || 'http://127.0.0.1:4400').replace(/\/$/, '');
     const dir = host.botRoot(bot); const q = '?directory=' + encodeURIComponent(dir);
     const now = () => new Date().toISOString();
@@ -31,6 +31,7 @@ exports.make = (host) => ({
     if (floorMiss.length) { send('error', { message: 'OpenCode is running without the security floor, so this run did not start: ' + floorMiss.join('; ') + '. Restart it with start.ps1.' }); return; }
     const user = thread.messages[thread.messages.length - 1].content;
     try {
+      if (resume && (!thread.ocSession || thread.ocDir !== dir)) { send('error', { message: 'Cannot re-attach after the restart: the OpenCode session is gone.' }); return; }
       if (!thread.ocSession || thread.ocDir !== dir) { thread.ocSession = (await jf('/session', 'POST', { title: thread.title })).id; thread.ocDir = dir; host.saveThread(thread); }
       const sid = thread.ocSession;
       const ev = await fetch(B + '/event' + q, { headers: host.ocHeaders(), signal }); const rd = ev.body.getReader(); const dec = new TextDecoder();
@@ -58,12 +59,33 @@ exports.make = (host) => ({
       const log = (o) => require('fs').appendFileSync(evlog, JSON.stringify({ ts: now(), thread: thread.id, session: sid, ...o }) + '\n');
       send('engine', { name: 'opencode', version: ocVersion, session: sid, url: B });
       log({ type: 'studio.prompt', model, system: host.systemPrompt(bot), tools_off: Object.keys(tools0) });
-      await jf(`/session/${sid}/prompt_async`, 'POST', { model: { providerID: provider, modelID: model }, system: host.systemPrompt(bot), tools: tools0, parts: [{ type: 'text', text: user }] });
-      const roles = {}, ptype = {}, texts = {}, tools = {}, asked = new Set(); let buf = '', idle = false, round = 0, lastText = '';
+      if (!resume) await jf(`/session/${sid}/prompt_async`, 'POST', { model: { providerID: provider, modelID: model }, system: host.systemPrompt(bot), tools: tools0, parts: [{ type: 'text', text: user }] });
+      const roles = {}, ptype = {}, texts = {}, tools = {}, asked = new Set(); let buf = '', idle = false, round = 0, lastText = '', primed = false;
+      const toolRes = (st) => { const md = st.metadata || {}; return st.status === 'completed' ? { ok: true, output: String(st.output || '').slice(0, 4000), ...(md.diff ? { diff: md.diff } : {}), ...(md.filepath ? { path: md.filepath } : {}), ...(st.input && typeof st.input.content === 'string' ? { bytes: Buffer.byteLength(st.input.content) } : {}), ...(md.exists === false ? { created: true } : {}) } : { ok: false, error: String(st.error || 'tool failed') }; };
+      // after a Studio restart the thread file only has what was recorded before it; OpenCode's own record of the run is complete, so rebuild this run from it
+      const reconcile = async () => {
+        const msgs = await jf(`/session/${sid}/message`); if (!Array.isArray(msgs)) return;
+        let k = -1; for (let i = msgs.length - 1; i >= 0; i--) if (msgs[i].info && msgs[i].info.role === 'user') { k = i; break; }
+        let u = -1; for (let i = thread.messages.length - 1; i >= 0; i--) if (thread.messages[i].role === 'user' && !thread.messages[i].steer) { u = i; break; }
+        if (k < 0 || u < 0) return;
+        thread.messages.length = u + 1;
+        for (const m of msgs.slice(k + 1)) for (const part of m.parts || []) {
+          if (part.type === 'text' && String(part.text || '').trim()) thread.messages.push({ role: 'assistant', content: part.text, ts: now(), model, engine: 'opencode' });
+          else if (part.type === 'tool' && part.state && (part.state.status === 'completed' || part.state.status === 'error')) {
+            thread.messages.push({ role: 'assistant', content: '', tool_calls: [{ function: { name: part.tool, arguments: part.state.input || {} } }], ts: now(), engine: 'opencode' });
+            thread.messages.push({ role: 'tool', tool_name: part.tool, content: JSON.stringify(toolRes(part.state)), ts: now() });
+          }
+        }
+      };
+      if (resume) { // is the session still working, and is a permission still waiting? (OpenCode keeps both across a Studio restart)
+        send('engine', { name: 'opencode', version: ocVersion, session: sid, url: B, resumed: true });
+        try { const stt = await jf('/session/status'); const me = stt && stt[sid]; if (!me || me.type === 'idle') idle = true; } catch {}
+        try { const pend = await jf('/permission'); for (const x of (Array.isArray(pend) ? pend : [])) if (x && x.sessionID === sid) { buf += 'data: ' + JSON.stringify({ type: 'permission.asked', properties: x }) + '\n\n'; primed = true; idle = false; } } catch {}
+      }
       const flushText = () => { for (const [pid, t] of Object.entries(texts)) if (t.trim() && !t.done) { thread.messages.push({ role: 'assistant', content: t, ts: now(), model, engine: 'opencode' }); texts[pid] = ''; } };
       while (!idle) {
-        const { value, done } = await rd.read(); if (done) break;
-        buf += dec.decode(value, { stream: true });
+        const { value, done } = primed ? { value: undefined, done: false } : await rd.read(); if (done) break; primed = false;
+        if (value) buf += dec.decode(value, { stream: true });
         let i; while ((i = buf.indexOf('\n\n')) >= 0) {
           const c = buf.slice(0, i); buf = buf.slice(i + 2);
           const l = c.split('\n').find(x => x.startsWith('data:')); if (!l) continue;
@@ -117,7 +139,8 @@ exports.make = (host) => ({
           }
         }
       }
-      for (const [pid, t] of Object.entries(texts)) if (String(t).trim()) thread.messages.push({ role: 'assistant', content: t, ts: now(), model, engine: 'opencode' });
+      if (resume) { try { await reconcile(); } catch (e) { send('error', { message: 'Could not rebuild the run after the restart: ' + e.message }); } }
+      else for (const [pid, t] of Object.entries(texts)) if (String(t).trim()) thread.messages.push({ role: 'assistant', content: t, ts: now(), model, engine: 'opencode' });
       host.saveThread(thread);
       rd.cancel().catch(() => {});
     } catch (e) {

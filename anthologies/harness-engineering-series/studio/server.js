@@ -252,7 +252,7 @@ const tfile = (id) => path.join(DATA, 'threads', slug(id) + '.json');
 const getThread = (id) => readJson(tfile(id));
 const saveThread = (t) => writeJson(tfile(t.id), t);
 // one line of what the bot last said, for the thread list
-const lastReply = (t) => { for (let i = (t.messages || []).length - 1; i >= 0; i--) { const m = t.messages[i]; if (m.role === 'assistant' && typeof m.content === 'string' && m.content.trim()) return m.content.replace(/[`*_#>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 110); } return ''; };
+const lastReply = (t, n = 110) => { for (let i = (t.messages || []).length - 1; i >= 0; i--) { const m = t.messages[i]; if (m.role === 'assistant' && typeof m.content === 'string' && m.content.trim()) return m.content.replace(/[`*_#>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n); } return ''; };
 const listThreads = (bot) => fs.readdirSync(path.join(DATA, 'threads')).map(f => readJson(path.join(DATA, 'threads', f)))
   .filter(t => t && (!bot || t.bot === bot)).map(t => ({ id: t.id, bot: t.bot, title: t.title, created: t.created, updated: t.updated, n: t.messages.length, last: lastReply(t),
     state: RUNS.has(t.id) ? RUNS.get(t.id).state : (t.state || 'idle'), runs: t.runs || 0 }))
@@ -441,43 +441,97 @@ function runEvents(thread, run, send) {
 // true AND the bot asks for it: a test fallback, never a silent fallback when OpenCode is down.
 const pickEngine = (bot) => (loadSettings().allowDirectEngine && bot.engine === 'direct') ? ENGINES.direct : ENGINES.opencode;
 
-async function chat(thread, bot, userText, send, signal, interactive = true) {
+async function chat(thread, bot, userText, send, signal, interactive = true, resume = false) {
   const rootProblem = BOTSAPI.rootProblem(bot, thread, rootDir()); if (rootProblem) throw new Error(rootProblem);
   try { botRoot(bot); if (thread.ocDir) safeDir(thread.ocDir); } catch (e) { if (e.code === 'ROOT_REFUSED') throw new Error('Run refused: ' + e.message); throw e; } // the work folder is re-checked on its real path before every run (bots-api.js)
   const now = () => new Date().toISOString();
-  thread.runs = (thread.runs || 0) + 1; const run = thread.runs;
-  thread.messages.push({ role: 'user', content: userText, ts: now(), run });
-  if (thread.title === 'New thread') thread.title = userText.slice(0, 48);
+  if (!resume) thread.runs = (thread.runs || 0) + 1; const run = resume ? (thread.live && thread.live.run) || thread.runs : thread.runs; // resume: the run a restart cut off
+  if (!resume) thread.messages.push({ role: 'user', content: userText, ts: now(), run });
+  if (!resume && thread.title === 'New thread') thread.title = userText.slice(0, 48);
   saveThread(thread);
   const engine = pickEngine(bot);
   const re = runEvents(thread, run, send);
-  re.state('running');
+  re.state('running'); thread.live = { run, started: now() }; // cleared when the run ends; a restart that finds it re-attaches to the OpenCode session
   // memory: search Cognee for this message before the turn; fall back to the flat list only when the service is down
   const runBot = { ...bot }, recallMeta = {};
   // a bot pinned to one provider skips Cognee recall: Cognee answers with its own model (Ollama on lemonpepper)
   // bots on the habanero provider use memory: Cognee now extracts with the same home model
   const mh = (bot.provider && bot.provider !== 'habanero') ? { ok: false, error: `${bot.name} uses no memory service: it runs only on ${bot.provider}` } : await memory.health();
-  if (mh.ok) {
+  if (mh.ok && !resume) {
     runBot._memStore = 'cognee';
     // shortcut: the turn waits at most 8s for memory; a slower lookup is dropped (the model answers without it) and shown as a chip. Upgrade: run the lookup in parallel and add it to the next turn.
     try { runBot._recall = await Promise.race([memory.recall(bot.id, userText, recallMeta), new Promise((_, no) => setTimeout(() => no(new Error('memory lookup took longer than 8s, skipped')), 8000))]); thread.recalled = { store: 'cognee', query: userText, answer: runBot._recall, used: recallMeta.used || [], dropped: recallMeta.dropped || 0 }; }
     catch (e) { thread.recalled = { store: 'cognee', error: e.message }; re.send('memory', { store: 'cognee', ok: false, error: e.message }); }
-  } else {
+  } else if (!resume) {
     runBot._memStore = 'flat'; thread.recalled = { store: 'flat', ids: getMemory(bot.id).map(m => m.id) };
     re.send('memory', { store: 'flat', ok: false, error: mh.error });
   }
-  if (mh.ok && !(thread.recalled && thread.recalled.error)) re.send('memory', { store: 'cognee', ok: true, recalled: runBot._recall || '', used: recallMeta.used || [], dropped: recallMeta.dropped || 0 });
+  if (mh.ok && !resume && !(thread.recalled && thread.recalled.error)) re.send('memory', { store: 'cognee', ok: true, recalled: runBot._recall || '', used: recallMeta.used || [], dropped: recallMeta.dropped || 0 });
   saveThread(thread);
-  try { await engine.turn({ thread, bot: runBot, send: re.send, signal, interactive }); }
+  try { await engine.turn({ thread, bot: runBot, send: re.send, signal, interactive, resume }); }
   catch (e) { re.send('error', { message: String(e.message || e) }); }
   re.flush();
   await suggest(thread, bot, re.send, signal);
-  const final = signal.aborted ? 'stopped' : re.failed() ? 'failed' : 'finished';
+  delete thread.live; const final = signal.aborted ? 'stopped' : re.failed() ? 'failed' : 'finished';
   thread.state = final; thread.updated = now(); saveThread(thread);
   // the run log: one line per finished run (the Viewport counts 'finished' runs as items done)
   try { fs.appendFileSync(path.join(DATA, 'runs.jsonl'), JSON.stringify({ ts: new Date().toISOString(), thread: thread.id, run, bot: bot.id, engine: engine.name, state: final }) + '\n'); } catch {}
   re.state(final); RUNS.delete(thread.id);
   send('done', { aborted: signal.aborted, engine: engine.name, state: final });
+}
+
+// ---------- runs owned by the server (page-independent), the Main conversation, and re-attach after a restart ----------
+// A run is started here and keeps going when no page watches it. `res` (optional) is the first page to watch; `resume` re-attaches to an
+// OpenCode session a restart cut off.
+function startRun(t, bot, message, res, resume = false) {
+  const L = { ac: new AbortController(), buf: [], subs: new Set() }; LIVE.set(t.id, L);
+  if (res) { L.subs.add(res); res.on('close', () => L.subs.delete(res)); }
+  const send = (ev, d) => { const s = `event: ${ev}\ndata: ${JSON.stringify(d)}\n\n`; if (L.buf.length < 5000) L.buf.push(s); for (const r of L.subs) if (!r.writableEnded) r.write(s); };
+  L.done = (async () => {
+    try { await chat(t, bot, message, send, L.ac.signal, true, resume); } catch (e) { send('error', { message: String(e.message) }); }
+    LIVE.delete(t.id); for (const r of L.subs) r.end();
+    try { finishMain(t.id); } catch {}
+  })();
+  return L;
+}
+function resumeLive() { // boot: a thread file with `live` set was running when Studio stopped
+  const dir = path.join(DATA, 'threads');
+  for (const f of fs.readdirSync(dir)) {
+    const t = readJson(path.join(dir, f)); if (!t || !t.live || LIVE.has(t.id)) continue;
+    const bot = getBot(t.bot), engine = bot && pickEngine(bot);
+    if (!bot || !engine || engine.name !== 'opencode' || !t.ocSession) { delete t.live; t.state = 'interrupted'; saveThread(t); try { finishMain(t.id); } catch {} continue; }
+    startRun(t, bot, null, null, true);
+  }
+}
+// Main: one conversation. Each message is routed to a bot, which runs it in its own thread; Main keeps the pick, the reason and a short result.
+const mainFile = () => path.join(DATA, 'main.json');
+const getMain = () => readJson(mainFile(), { entries: [] });
+const saveMain = (m) => writeJson(mainFile(), m);
+// shortcut: keyword rules, not a model. Inkling's decision_maker (shadow mode) logs its own suggestion for each thread beside this pick, so the
+// two can be compared; it never chooses. Upgrade: switch the pick to Inkling when its agreement rate is good and the owner says so.
+function routeMessage(text) {
+  const bots = listBots().filter((b) => !/^(test|qa)-/i.test(b.id)), byId = (id) => bots.find((b) => b.id === id);
+  const at = String(text).match(/^@([\w-]+)\s+([\s\S]+)/);
+  if (at) { const b = bots.find((x) => x.id === at[1].toLowerCase() || String(x.name).toLowerCase() === at[1].toLowerCase()); if (b) return { bot: b.id, text: at[2], why: `you wrote @${at[1]}`, rule: 'mention' }; }
+  const RULES = [
+    ['scribe', /\b(write|draft|compose|document|doc|note|notes|page|diagram|checklist|essay|summari[sz]e|summary|artifact|html)\b/i, 'it asks for writing or a page'],
+    ['builder', /\b(code|bug|fix|refactor|implement|function|script|create (a |the )?file|edit|rename|compile|commit|unit tests?)\b/i, 'it asks for a change to files or code'],
+  ];
+  for (const [id, re, why] of RULES) if (byId(id) && re.test(text)) return { bot: id, text, why, rule: id };
+  const d = byId('habanero') || bots[0]; return { bot: d.id, text, why: 'a general request, so the default bot', rule: 'default' };
+}
+const INKLING_LOG = process.env.INKLING_LOG || 'F:\\Programming\\williams-home-library\\mac-studio\\shadow\\inkling-shadow.jsonl';
+function inklingFor(threadId) { // the shadow worker's logged suggestion for this thread's first message, if it has run yet (read-only)
+  try {
+    const st = fs.statSync(INKLING_LOG), n = Math.min(st.size, 600000), fd = fs.openSync(INKLING_LOG, 'r'), b = Buffer.alloc(n); fs.readSync(fd, b, 0, n, st.size - n); fs.closeSync(fd);
+    const id = `studio:${threadId}:0`; const ln = b.toString('utf8').split('\n').reverse().find((l) => l.includes(id)); if (!ln) return null;
+    const j = JSON.parse(ln); return { bot: j.inkling && j.inkling.bot, reason: j.inkling && j.inkling.reason, agree: j.agree };
+  } catch { return null; }
+}
+function finishMain(threadId) { // a routed run ended: store its short result
+  const m = getMain(); let hit = false; const t = getThread(threadId);
+  for (const e of m.entries) if (e.thread === threadId && (e.state === 'running' || e.state === 'waiting')) { hit = true; e.state = (t && t.state) || 'finished'; e.result = t ? lastReply(t, 320) : ''; e.changes = t && t.changes ? t.changes.length : 0; e.ended = new Date().toISOString(); }
+  if (hit) saveMain(m);
 }
 
 // ---------- projects (favourites + git repos found under baseFolders) ----------
@@ -723,12 +777,24 @@ async function handler(req, res) {
       res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive' });
       // the server owns the run: closing or reloading the page only detaches that page; Stop (POST .../stop) aborts it
       // shortcut: the replay buffer is in memory (5000 events per run), so a server restart ends a live run; upgrade: rebuild from the OpenCode session
-      const L = { ac: new AbortController(), buf: [], subs: new Set() }; LIVE.set(t.id, L);
-      L.subs.add(res); res.on('close', () => L.subs.delete(res));
-      const send = (ev, d) => { const s = `event: ${ev}\ndata: ${JSON.stringify(d)}\n\n`; if (L.buf.length < 5000) L.buf.push(s); for (const r of L.subs) if (!r.writableEnded) r.write(s); };
-      try { await chat(t, bot, b.message, send, L.ac.signal); } catch (e) { send('error', { message: String(e.message) }); }
-      LIVE.delete(t.id); for (const r of L.subs) r.end();
+      const L = startRun(t, bot, b.message, res); await L.done;
       return;
+    }
+    if (p === '/api/main' && req.method === 'GET') { // the Main conversation: newest last, with live state and Inkling's logged suggestion
+      const m = getMain(); const out = m.entries.slice(-60).map((e) => {
+        const live = LIVE.has(e.thread) ? ((RUNS.get(e.thread) || {}).state || 'running') : e.state;
+        return { ...e, state: live, inkling: inklingFor(e.thread) };
+      });
+      return J(res, 200, { entries: out });
+    }
+    if (p === '/api/main/send' && req.method === 'POST') {
+      const b = await body(req); const text = String(b.message || '').trim(); if (!text || text.length > 8000) return J(res, 400, { error: 'message required (up to 8000 characters)' });
+      const r = routeMessage(text), bot = getBot(r.bot); if (!bot) return J(res, 404, { error: 'no bot to route to' });
+      const t = { id: rid(5), bot: bot.id, title: 'New thread', created: new Date().toISOString(), updated: new Date().toISOString(), messages: [] }; saveThread(t);
+      const e = { id: rid(4), ts: new Date().toISOString(), text, bot: bot.id, botName: bot.name, why: r.why, rule: r.rule, thread: t.id, state: 'running', result: '' };
+      const m = getMain(); m.entries.push(e); saveMain(m);
+      startRun(t, bot, r.text, null); // the same run machinery as a normal chat; no page needs to stay open
+      return J(res, 202, e);
     }
     if ((m = p.match(/^\/api\/threads\/([^/]+)\/attach$/)) && req.method === 'GET') { // a page that (re)opens joins the live run: replay so far, then live
       const L = LIVE.get(m[1]); if (!L) return J(res, 404, { error: 'no live run on this thread' });
@@ -825,6 +891,7 @@ if (require.main === module) {
   if (genMiss.length) { console.error('Refusing to start: the OpenCode config generator does not emit the security floor: ' + genMiss.join('; ')); process.exit(3); }
   setInterval(schedTick, 15000);
   http.createServer(handler).listen(port, host, () => {
+  setTimeout(() => { try { resumeLive(); } catch (e) { console.error('resume failed', e.message); } }, 2500);
   VIEWPORT.start();
     // boot log: when each watched code file last changed, so a watch-mode restart can be traced to the file that caused it
     try { const w = ['server.js', 'viewport.js', ...['engines', 'scripts'].flatMap((d) => fs.readdirSync(path.join(HERE, d)).map((f) => d + '/' + f))];

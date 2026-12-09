@@ -142,7 +142,7 @@ function drawRuns(hits) {
   } else {
     const st = (t) => (S.live && S.live.id === t.id ? (S.live.state || 'running') : S.approvals.some((a) => a.run === t.id) ? 'waiting' : t.state || 'idle');
     const f = S.filter || 'all'; const counts = {};
-    const isTest = (t) => /^\s*\[test\]/i.test(t.title || '');
+    const isTest = (t) => /^\s*\[test\]/i.test(t.title || '') || /^(test|qa)-/i.test(t.bot || ''); // [test] titles and test-* / qa-* bots
     $$('[data-fc]').forEach((e) => { e.textContent = e.dataset.fc === 'test' ? (S.threads.filter(isTest).length || '') : ''; });
     const shown = S.threads.filter((t) => f === 'test' || !isTest(t) || st(t) === 'waiting' || st(t) === 'running'); // never hide a [test] thread that is running or needs you // [test] threads are hidden unless the chip asks for them
     const GROUPS = [['waiting', 'Waiting on you'], ['running', 'Running'], ['idle', 'Idle']];
@@ -150,11 +150,12 @@ function drawRuns(hits) {
     const one = (t) => { const s = st(t), line = s === 'waiting' ? 'Needs your answer' : s === 'running' ? 'Working...' : (t.last || STATE_WORD[s] || s);
       return `<button class="li" data-run="${esc(t.id)}" data-bot="${esc(t.bot)}" ${S.run && S.run.id === t.id ? 'aria-current="true"' : ''}>
         <span class="dot ${STATE_DOT[s] || ''}" aria-hidden="true"></span><span><span class="t">${esc(cleanTitle(t.title))}</span>
-        <span class="s one">${esc(line)}</span><span class="s">${esc(botOf(t.bot).name)} \u00b7 ${ago(t.updated)}</span></span></button>`; };
-    B.innerHTML = shown.length ? GROUPS.map(([g, w]) => { const ts = shown.filter((t) => gOf(t) === g); return ts.length ? `<div class="lgroup">${w} <b>${ts.length}</b></div>` + ts.slice(0, g === 'idle' && !S.idleAll ? 40 : 1e9).map(one).join('') + (g === 'idle' && !S.idleAll && ts.length > 40 ? `<button class="btn sm" data-more="1" style="margin:8px">Show all ${ts.length}</button>` : '') : ''; }).join('')
-      : `<div class="lempty">${S.threads.length ? 'Only [test] threads so far. Turn on "Include [test]" to see them.' : 'No threads yet. Press <b>New chat</b> or <kbd>N</kbd>.'}</div>`;
+        <span class="s one">${esc(line)}</span><span class="s">${s === 'failed' || s === 'stopped' || s === 'interrupted' ? `<span class="mk ${s}">${STATE_WORD[s]}</span> ` : ''}${esc(botOf(t.bot).name)} \u00b7 ${ago(t.updated)}</span></span></button>`; };
+    B.innerHTML = mainRowHTML() + (shown.length ? GROUPS.map(([g, w]) => { const ts = shown.filter((t) => gOf(t) === g); return ts.length ? `<div class="lgroup">${w} <b>${ts.length}</b></div>` + ts.slice(0, g === 'idle' && !S.idleAll ? 40 : 1e9).map(one).join('') + (g === 'idle' && !S.idleAll && ts.length > 40 ? `<button class="btn sm" data-more="1" style="margin:8px">Show all ${ts.length}</button>` : '') : ''; }).join('')
+      : `<div class="lempty">${S.threads.length ? 'Only [test] threads so far. Turn on "Include [test]" to see them.' : 'No threads yet. Press <b>New chat</b> or <kbd>N</kbd>.'}</div>`);
   }
   $$('#lbody [data-run]').forEach((e) => e.onclick = () => openRun(e.dataset.run));
+  $$('#lbody [data-main]').forEach((e) => e.onclick = openMain);
   $$('#lbody [data-more]').forEach((e) => e.onclick = () => { S.idleAll = true; drawRuns(); });
 }
 let _q; function onSearch(e) {
@@ -168,21 +169,70 @@ async function loadRun(id) {
   r.usageSum = u; return r;
 }
 async function openRun(id) {
+  S.inMain = false; clearInterval(S.mainTimer);
   S.run = await loadRun(id); S.bot = botOf(S.run.bot);
   history.replaceState(null, '', location.pathname + location.search + '#runs');
   sessionStorage.setItem('studio.run', id);
   if (S.view !== 'runs') await setView('runs'); else { drawRuns(); renderRun(); }
   maybeAttach();
 }
+// ---------- Main: one conversation; each message is routed to a bot that works in its own thread ----------
+const mainEntries = () => (S.main && S.main.entries) || [];
+function mainRowHTML() {
+  const es = mainEntries(), last = es[es.length - 1], w = es.some((e) => e.state === 'waiting');
+  const line = !last ? 'Just type. Studio picks the bot.' : last.state === 'waiting' ? 'Needs your answer' : last.state === 'running' ? 'Working...' : (last.result || last.text);
+  return `<button class="li main" data-main="1" ${S.inMain ? 'aria-current="true"' : ''}><span class="dot ${w ? 'ask' : last && last.state === 'running' ? 'run' : 'ok'}" aria-hidden="true"></span><span><span class="t">Main</span><span class="s one">${esc(line)}</span></span></button>`;
+}
+function mainEntryHTML(e) {
+  const b = botOf(e.bot), pend = S.approvals.filter((a) => a.run === e.thread);
+  const ink = e.inkling && e.inkling.bot ? ` \u00b7 Inkling (logged, not used) suggests ${esc(e.inkling.bot)}` : '';
+  const bad = e.state === 'failed' ? '<div class="statusline failed">Failed</div>' : e.state === 'stopped' || e.state === 'interrupted' ? '<div class="statusline stopped">Stopped</div>' : '';
+  const body = pend.length ? pend.map((a) => `<div class="approval" role="alert">${apprBody(b, a)}${apprButtons(a.id)}</div>`).join('')
+    : e.state === 'running' ? '<div class="thinking" role="status"><i></i><i></i><i></i><span>Working\u2026</span></div>'
+    : `<div class="prose">${renderMarkdown(e.result || (e.state === 'finished' ? 'Done.' : ''))}</div>${bad}`;
+  return `<article class="turn you"><span class="av you" aria-hidden="true">${ic('you')}</span><div><div class="who"><b>You</b><time>${clock(e.ts)}</time></div><div class="prose">${esc(e.text)}</div></div></article>
+  <article class="turn bot" data-mentry="${esc(e.id)}">${av(b)}<div><div class="who"><b>${esc(e.botName || (b && b.name) || e.bot)}</b></div>
+    <div class="routeline" title="Rule-based router. Inkling's own pick is only logged.">${e.rule === 'mention' ? 'You picked' : 'Picked'} ${esc(e.botName || e.bot)}: ${esc(e.why)}${ink}</div>
+    <div class="flow">${body}</div>
+    <div class="mact"><button class="btn sm" data-openthread="${esc(e.thread)}">Open thread</button>${e.changes ? `<span class="dim">${e.changes} file${e.changes === 1 ? '' : 's'} changed</span>` : ''}</div></div></article>`;
+}
+let _mainSig = '';
+function renderMain(force) {
+  if (!S.inMain) return;
+  const es = mainEntries(), sig = JSON.stringify(es.map((e) => [e.id, e.state, e.result, e.inkling && e.inkling.bot])) + S.approvals.map((a) => a.id).join();
+  $('#runhead').innerHTML = `<button class="btn ghost iconbtn mobonly" id="btn-list" aria-label="Show threads">${ic('menu')}</button><span class="av" aria-hidden="true">${ic('runs')}</span>
+    <div class="ttl"><h1>Main</h1><div class="meta"><span>Type anything. Studio picks the bot, or write @name to choose one.</span></div></div>
+    <button class="btn ghost iconbtn mid" id="btn-insp" aria-label="Show inspector" style="display:none">${ic('panel')}</button>`;
+  $('#around').innerHTML = ''; setComposer(); renderInsp(null);
+  if (!force && sig === _mainSig && $('#flow .col')) return; _mainSig = sig;
+  const st = $('#stream'), atEnd = st.scrollHeight - st.scrollTop - st.clientHeight < 160 || !$('#flow .col');
+  $('#flow').innerHTML = `<div class="col">${es.length ? es.map(mainEntryHTML).join('') : '<div class="start"><div><h2>What do you want done?</h2><p>Type below. Studio picks the bot and shows why. Each bot works in its own thread; Main shows the short result and a link to the full work.</p></div></div>'}</div>`;
+  wireAppr($('#flow')); $$('#flow [data-openthread]').forEach((e) => e.onclick = () => openRun(e.dataset.openthread));
+  if (atEnd) st.scrollTop = st.scrollHeight;
+  drawRuns();
+}
+async function refreshMain(force) { try { S.main = await api('/api/main'); } catch { return; } if (S.inMain) renderMain(force); }
+async function openMain() {
+  S.inMain = true; S.run = null; sessionStorage.setItem('studio.run', 'main'); history.replaceState(null, '', location.pathname + location.search + '#runs');
+  clearInterval(S.mainTimer); S.mainTimer = setInterval(() => refreshMain(), 2000);
+  if (S.view !== 'runs') await setView('runs');
+  await refreshMain(true); drawRuns(); $('#input').focus();
+}
+async function sendMain(text) {
+  try { const e = await api('/api/main/send', 'POST', { message: text }); S.main = S.main || { entries: [] }; S.main.entries.push(e); renderMain(true); const st = $('#stream'); st.scrollTop = st.scrollHeight; }
+  catch (x) { toast('Could not send: ' + x.message); $('#input').value = text; }
+}
 // a thread the server is still running (this page was reloaded or opened elsewhere): join its stream
 function maybeAttach() { const t = S.run && S.threads.find((x) => x.id === S.run.id); if (!S.live && t && (t.state === 'running' || t.state === 'waiting') && S.view === 'runs') send(null, true).catch(() => {}); }
 function newRun(botId) {
+  S.inMain = false; clearInterval(S.mainTimer);
   S.run = null; if (botId) S.bot = botOf(botId); if (S.view !== 'runs') setView('runs'); else { drawRuns(); renderRun(); }
   $('#input').focus();
 }
 
 // ---------- the run (centre) ----------
 function renderRun() {
+  if (S.inMain) return renderMain(true);
   const r = S.run, b = S.bot || S.bots[0], live = S.live && r && S.live.id === r.id;
   const model = (r && r.model) || (b && b.model) || S.settings.model;
   const M = r ? RunModel.deriveRun(r.messages) : null;
@@ -259,15 +309,10 @@ function fullTitle(r) {
   return first.startsWith(t) ? first.split('\n')[0] : t;
 }
 // End-of-run summary, derived from the steps (RunModel). Counts are real; nothing is estimated.
-function summaryHTML(M, state, started, ended) {
+function summaryHTML(M, state, started, ended) { // one muted line, not a box
   const fails = M.steps.filter((s) => s.d.bad).length;
-  return `<section class="summary" aria-label="Run summary" data-job="J6">
-    <div class="row1"><span class="pill ${state === 'failed' ? 'bad' : state === 'finished' ? 'ok' : ''}">${state === 'finished' ? 'Finished' : state === 'failed' ? 'Failed' : 'Stopped'}</span>
-      <span><b>${M.steps.length}</b> step${M.steps.length === 1 ? '' : 's'}</span><span><b>${M.changes.length}</b> file${M.changes.length === 1 ? '' : 's'} changed</span>
-      <span><b>${M.commands.length}</b> command${M.commands.length === 1 ? '' : 's'}</span>${fails ? `<span class="del"><b>${fails}</b> failed</span>` : ''}
-      ${started && ended ? `<span>${dur(new Date(ended) - new Date(started))}</span>` : ''}</div>
-    ${M.changes.length ? `<div class="files">${M.changes.map((c) => `<div class="irow">${ic(c.verb === 'Created' ? 'write' : 'edit')}<span class="n">${esc(c.path)}<small>${esc(c.verb)} · ${esc(c.out)}</small></span><a class="btn sm" href="${esc(ideHref(c.path))}">${ic('ext')}Open in ${ideName()}</a></div>`).join('')}</div>` : ''}
-  </section>`;
+  const word = state === 'finished' ? 'Finished' : state === 'failed' ? 'Failed' : 'Stopped';
+  return `<div class="statusline ${state}" aria-label="Run status">${word}${started && ended ? ' in ' + dur(new Date(ended) - new Date(started)) : ''}${fails ? ' \u00b7 ' + fails + ' step' + (fails === 1 ? '' : 's') + ' failed' : ''}</div>`;
 }
 function startState() {
   const recent = [];
@@ -444,13 +489,13 @@ $('.tabs').onkeydown = (e) => {
 
 // ---------- composer + streaming ----------
 function setComposer() {
-  const running = !!S.live, c = $('#composer');
+  const running = !!S.live && !S.inMain, c = $('#composer'); $('#cbot').hidden = !!S.inMain; $('#model-pick').hidden = !!S.inMain;
   c.classList.toggle('running', running);
   $('#stop').hidden = !running;
   $('#send').disabled = running;
   $('#send').title = running ? 'Steering a run while it works is not available yet (UI-NEEDS.md #4). Stop it, then send.' : 'Send (Enter)';
   $('#send span').textContent = 'Send';
-  $('#input').placeholder = running ? 'Steering mid-run is not available yet. Stop, then send…' : S.run ? `Message ${S.bot ? S.bot.name : 'the bot'}, or @mention another bot` + '…' : `Ask anything. @mention a bot, or ${S.bot ? S.bot.name : 'the bot'} takes it…`;
+  $('#input').placeholder = S.inMain ? 'Ask anything. Studio picks the bot, or @mention one.' : running ? 'Steering mid-run is not available yet. Stop, then send…' : S.run ? `Message ${S.bot ? S.bot.name : 'the bot'}, or @mention another bot` + '…' : `Ask anything. @mention a bot, or ${S.bot ? S.bot.name : 'the bot'} takes it…`;
   $('#khint').innerHTML = running ? '<kbd>Esc</kbd> stop' : '<kbd>Enter</kbd> send · <kbd>Shift</kbd>+<kbd>Enter</kbd> new line';
 }
 async function loadModels() {
@@ -462,7 +507,7 @@ $('#model-pick').onchange = async (e) => { if (S.run) { S.run = await api('/api/
 const grow = () => { const t = $('#input'); t.style.height = 'auto'; t.style.height = Math.min(220, t.scrollHeight) + 'px'; };
 $('#input').oninput = grow;
 $('#input').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#composer').requestSubmit(); } else if (e.key === 'Escape' && S.live) stopRun(); };
-$('#composer').onsubmit = (e) => { e.preventDefault(); const t = $('#input').value.trim(); if (!t || S.live) return; $('#input').value = ''; grow(); send(t); };
+$('#composer').onsubmit = (e) => { e.preventDefault(); const t = $('#input').value.trim(); if (!t || (S.live && !S.inMain)) return; $('#input').value = ''; grow(); if (S.inMain) sendMain(t); else send(t); };
 // Stop tells the server to end the run (the server owns it); closing the page only detaches
 const stopRun = () => { if (!S.live) return; api(`/api/threads/${S.live.id}/stop`, 'POST', {}).catch(() => S.live && S.live.ac.abort()); };
 $('#stop').onclick = stopRun;
@@ -565,7 +610,7 @@ function renderStrip() {
   $('#strip').innerHTML = `<span data-job="J11" title="${esc(h.ok ? 'Model server reachable at ' + h.baseUrl : 'Model server not reachable: ' + (h.baseUrl || ''))}"><span class="sdot ${h.ok && h.modelPresent ? '' : 'off'}"></span>${h.ok ? (h.modelPresent ? 'Model server up' : 'Model missing') : 'Model server down'}</span>
     <span data-job="J7" class="wide">Model <b>${esc((u && u.model) || S.settings.model || '')}</b></span>
     <span class="wide">${local ? 'Local' : 'Remote'}</span>
-    <span class="${fill == null ? 'wide' : ''}">Context ${fill == null ? '<span class="dim">after first reply</span>' : `<span class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${fill}" aria-label="Context used"><i style="width:${fill}%"></i></span> <b>${fmtK(u.ctx)} / ${fmtK(u.max)}</b>`}</span>
+    <span class="${fill == null ? 'wide' : ''} nophone">Context ${fill == null ? '<span class="dim">after first reply</span>' : `<span class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${fill}" aria-label="Context used"><i style="width:${fill}%"></i></span> <b>${fmtK(u.ctx)} / ${fmtK(u.max)}</b>`}</span>
     <span class="wide">Speed ${u && u.tps ? `<b>${u.tps.toFixed(0)}</b> tok/s` : '<span class="dim">after first reply</span>'}</span>
     <span class="grow"></span>${statusLabel('engine', h.engine, (e) => `Engine: OpenCode ${e.version || ''}`, (e) => 'Engine: OpenCode down')}${statusLabel('memory', h.memory, () => 'Memory: Cognee', () => 'Memory: Cognee down (local list)')}`;
 }
@@ -712,10 +757,13 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
   } catch (e) { $('#runhead').innerHTML = `<div class="err">Studio server not reachable: ${esc(e.message)}</div>`; return; }
   applyTheme(); await Promise.all([refresh(), checkHealth(), loadModels(), loadInbox(), loadApprovals()]);
   const last = sessionStorage.getItem('studio.run');
-  const t = S.threads.find((x) => x.id === last) || S.threads.find((x) => x.state === 'waiting' || x.state === 'running') || null; // a fresh tab lands on the chat that needs you, else a new chat
+  try { S.main = await api('/api/main'); } catch { S.main = { entries: [] }; }
+  const mainIds = new Set(mainEntries().map((e) => e.thread));
+  const t = last === 'main' ? null : S.threads.find((x) => x.id === last) || S.threads.find((x) => (x.state === 'waiting' || x.state === 'running') && !mainIds.has(x.id)) || null; // Main is home; a fresh tab goes straight to a non-Main chat that needs you
+  S.inMain = !t; if (S.inMain) { clearInterval(S.mainTimer); S.mainTimer = setInterval(() => refreshMain(), 2000); }
   if (t) { S.run = await loadRun(t.id); S.bot = botOf(t.bot); } else S.bot = (S.threads[0] && botOf(S.threads[0].bot)) || S.bots[0] || null;
   { const h = location.hash.slice(1) || BOOT_HASH; await setView(VIEWS.includes(h) ? h : 'runs'); } // the hash may change while boot loads
-  await loadModels(); maybeAttach();
+  await loadModels(); maybeAttach(); setInterval(() => { if (!S.inMain && !S.live) maybeAttach(); }, 4000);
   setInterval(() => { if (!S.live) { loadInbox(); checkHealth(); } }, 10000);
   setInterval(loadApprovals, 3000);
   // Factory rail badge: the state word from /api/factory/status (processes, relay, files), nothing else
