@@ -288,6 +288,22 @@ function turnHTML(t, b) {
 }
 // what memory gave the last turn: thread.recalled is { store, answer } or { store, error }, never a list
 const memUsed = (rec) => { if (!rec) return 'none'; if (rec.error) return 'lookup skipped'; if (rec.used) return rec.used.length ? `${rec.used.length} note${rec.used.length === 1 ? '' : 's'}` : 'none'; const t = String(rec.answer || ''); const n = (t.match(/^- /gm) || []).length + (/^Answer from memory:/m.test(t) ? 1 : 0); return n ? `${n} note${n === 1 ? '' : 's'}` : 'none'; };
+// artifact side panel: the page a bot made, shown next to the chat, with its versions (same sandboxed render as the Artifacts page)
+function openArtPanel(id) { S.artOpen = id; S.tab = 'artifacts'; renderInsp(S.run ? RunModel.deriveRun(S.run.messages) : null); }
+async function artPanel(B, id) {
+  B.innerHTML = '<p class="note">Loading the artifact...</p>';
+  try {
+    const a = await api('/api/artifacts/' + id); let ver = a.current;
+    B.innerHTML = `<div class="artpanel"><div class="arthead"><button class="btn sm" id="ap-back">All artifacts</button><span class="grow"></span><a class="btn sm" id="ap-full" href="#artifacts">Full page</a></div>
+      <h3>${esc(a.title)}</h3><div class="dim">${esc(a.type)} · ${a.versions.length} version${a.versions.length === 1 ? '' : 's'} · by ${esc(a.versions[0].by || 'a bot')}</div>
+      <label class="sr" for="ap-ver">Version</label><select id="ap-ver">${a.versions.slice().reverse().map((v) => `<option value="${v.n}">v${v.n} · ${esc(new Date(v.created).toLocaleString())}${v.note ? ' · ' + esc(v.note) : ''}</option>`).join('')}</select>
+      <iframe id="ap-frame" sandbox="allow-scripts" title="${esc(a.title)}"></iframe></div>`;
+    const draw = () => { $('#ap-frame').src = `/api/artifacts/${id}/v/${ver}/render`; };
+    $('#ap-ver').onchange = (e) => { ver = Number(e.target.value); draw(); }; draw();
+    $('#ap-back').onclick = () => { S.artOpen = null; renderInsp(S.run ? RunModel.deriveRun(S.run.messages) : null); };
+    $('#ap-full').onclick = (e) => { e.preventDefault(); setView('artifacts', { id }); };
+  } catch (e) { B.innerHTML = `<p class="note">Could not open the artifact: ${esc(e.message)}</p>`; }
+}
 // memory chip: what the bot looked up before answering, and where each note came from (rec = thread.recalled or the 'memory' event)
 function memChipHTML(rec) {
   if (!rec || rec.ok === false && !rec.error) return rec && rec.error ? '' : '';
@@ -338,7 +354,7 @@ function stepHTML(s) {
     ${s.res && s.res.diff ? `<div><h4>Change</h4><pre class="diff">${String(s.res.diff).split('\n').map((l) => `<span class="${l[0] === '+' && !l.startsWith('+++') ? 'a' : l[0] === '-' && !l.startsWith('---') ? 'd' : 'h'}">${esc(l)}</span>`).join('')}</pre></div>` : ''}</div></details>`;
 }
 function wireStream(root) {
-  $$('[data-openart]', root).forEach((e) => e.onclick = (ev) => { ev.preventDefault(); setView('artifacts', { id: e.dataset.openart }); });
+  $$('[data-openart]', root).forEach((e) => e.onclick = (ev) => { ev.preventDefault(); openArtPanel(e.dataset.openart); });
   $$('.prose pre', root).forEach((pre) => {
     if (pre.closest('.code')) return; const code = pre.querySelector('code'); const lang = ((code && code.className) || '').replace('lang-', '');
     const w = document.createElement('div'); w.className = 'code'; w.innerHTML = `<header><span>${esc(lang || 'text')}</span><span class="grow"></span><button class="btn ghost sm" type="button">${ic('copy')}Copy</button></header>`;
@@ -384,11 +400,12 @@ function renderInsp(M) {
         <p class="note">${r ? `${(r.recalled || []).length} of these went into this run's latest prompt.` : ''}</p>`;
       $$('[data-forget]', B).forEach((e) => e.onclick = async () => { await api(`/api/memory/${b.id}?id=${e.dataset.forget}`, 'DELETE'); renderInsp(M); });
     }).catch((e) => { B.innerHTML = `<p class="note">Could not read memory: ${esc(e.message)}</p>`; });
+  } else if (S.tab === 'artifacts' && S.artOpen) { artPanel(B, S.artOpen);
   } else if (S.tab === 'artifacts') {
     const mine = M ? M.steps.filter((s) => s.d.artifact) : [];
     B.innerHTML = `<div class="ihead">MADE IN THIS RUN</div>${mine.map((s) => `<button class="irow" style="width:100%;text-align:left;color:inherit" data-openart="${esc(s.d.artifact.id)}">${ic('box')}<span class="n">${esc(s.d.target)}<small>v${s.d.artifact.version}</small></span></button>`).join('') || '<p class="note">This run made no artifacts.</p>'}
       <div class="ihead">ALL ARTIFACTS · ${S.arts.length}</div>${S.arts.slice(0, 6).map((a) => `<button class="irow" style="width:100%;text-align:left;color:inherit" data-openart="${esc(a.id)}">${ic('box')}<span class="n">${esc(a.title)}<small>${esc(a.type)} · v${a.current}</small></span></button>`).join('')}`;
-    $$('[data-openart]', B).forEach((e) => e.onclick = () => setView('artifacts', { id: e.dataset.openart }));
+    $$('[data-openart]', B).forEach((e) => e.onclick = () => openArtPanel(e.dataset.openart));
   }
 }
 // The ask in words: "Builder wants to run a command" + the command itself; JSON only for tools with no plain form.
@@ -492,7 +509,7 @@ async function send(text, attach) { // attach: join the run the server already h
           renderInsp(RunModel.deriveRun(S.run.messages));
         }
         else if (ev === 'tool_result') {
-          const o = open.find((x) => !x.s.res) || open[open.length - 1]; if (o) { o.s.res = d.result || {}; o.s.d = RunModel.describe(o.s.name, o.s.args, o.s.res); const w = document.createElement('div'); w.innerHTML = stepHTML(o.s); const n = w.firstElementChild; o.node.replaceWith(n); o.node = n; wireStream(n.parentElement);
+          const o = open.find((x) => !x.s.res) || open[open.length - 1]; if (o) { o.s.res = d.result || {}; o.s.d = RunModel.describe(o.s.name, o.s.args, o.s.res); const w = document.createElement('div'); w.innerHTML = stepHTML(o.s); const n = w.firstElementChild; o.node.replaceWith(n); o.node = n; wireStream(n.parentElement); if (o.s.d.artifact) { api('/api/artifacts').then((a) => { S.arts = a; openArtPanel(o.s.d.artifact.id); }).catch(() => {}); } // a page just saved opens beside the chat
             S.run.messages.push({ role: 'tool', tool_name: o.s.name, content: JSON.stringify(o.s.res), ts: new Date().toISOString() }); renderInsp(RunModel.deriveRun(S.run.messages)); }
         }
         else if (ev === 'memory') { const h = memChipHTML(d.ok === false ? { error: d.error || 'unavailable' } : d); if (h) { const w = document.createElement('div'); w.innerHTML = h; flow.prepend(w.firstElementChild); } if (S.run) S.run.recalled = d.ok === false ? { error: d.error } : d; }

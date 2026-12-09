@@ -6,7 +6,7 @@
   const KIND = [
     [/^(write_file|write|create_file)$/, 'write'], [/^(read_file|read|view)$/, 'read'], [/^(list_dir|list|ls|glob)$/, 'list'],
     [/^(run_command|bash|shell|exec)$/, 'cmd'], [/^(edit|edit_file|patch|multiedit|apply_patch)$/, 'edit'], [/^(grep|search|find)$/, 'search'],
-    [/^remember$/, 'mem'], [/^save_artifact$/, 'art'], [/^(webfetch|fetch|web_fetch)$/, 'web'],
+    [/^(studio_[\w-]+_)?remember$/, 'mem'], [/^(studio_[\w-]+_)?save_artifact$/, 'art'], [/^(webfetch|fetch|web_fetch)$/, 'web'],
   ];
   const kindOf = (n) => (KIND.find(([r]) => r.test(n)) || [, 'tool'])[1];
   const base = (p) => String(p || '').split(/[\\/]/).filter(Boolean).pop() || String(p || '');
@@ -32,7 +32,9 @@
     else if (k === 'edit') { d.verb = res ? 'Edited' : 'Editing'; d.target = base(path); if (res && !fail) { const c = diffCount(res.diff || res.output); d.out = c.a || c.r ? `+${c.a} −${c.r}` : 'saved'; } }
     else if (k === 'search') { d.verb = 'Searched for'; d.target = clip(String(args.pattern || args.query || ''), 60); }
     else if (k === 'mem') { d.verb = 'Remembered'; d.target = clip(String(args.fact || ''), 90); d.quote = true; }
-    else if (k === 'art') { d.verb = 'Saved artifact'; d.target = String(args.title || (res && res.id) || ''); d.quote = true; if (res && res.version) d.out = `v${res.version}`; d.artifact = res && res.id ? { id: res.id, version: res.version } : null; }
+    else if (k === 'art') { // OpenCode hands the tool's JSON back as text in res.output; Studio's own loop gives the fields directly
+      const r2 = res && res.id ? res : res && typeof res.output === 'string' ? (() => { try { return JSON.parse(res.output); } catch { return null; } })() : null;
+      d.verb = 'Saved artifact'; d.target = String(args.title || (r2 && r2.id) || ''); d.quote = true; if (r2 && r2.version) d.out = `v${r2.version}`; d.artifact = r2 && r2.id ? { id: r2.id, version: r2.version } : null; }
     else if (k === 'web') { d.verb = 'Fetched'; d.target = clip(String(args.url || ''), 70); }
     else { d.verb = 'Used'; d.target = name; }
     if (fail) { d.bad = true; d.out = res.denied ? 'rejected' : clip(String(res.error || 'failed'), 70); }
