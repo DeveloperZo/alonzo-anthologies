@@ -1,10 +1,10 @@
-// Factory floor check on LIVE 4321, signed in like a user: node qa/factory-check.js <out-prefix> [width]
+﻿// Factory floor check on LIVE 4321, signed in like a user: node qa/factory-check.js <out-prefix> [width]
 // Shots: rail + floor (now), a story's drawer, a replay frame, simulated. Prints console errors and every HTTP >= 400 with its URL.
 const { chromium } = require('playwright'); const { studioAuth } = require('./auth');
 (async () => {
   const base = 'http://127.0.0.1:4321', A = studioAuth(base), pre = process.argv[2] || 'factory', w = Number(process.argv[3]) || 1600;
   const b = await chromium.launch({ channel: 'msedge' }).catch(() => chromium.launch());
-  const ctx = await b.newContext({ viewport: { width: w, height: 1000 } }); const p = await ctx.newPage(); const errs = [], bad = [];
+  const ctx = await b.newContext({ viewport: { width: w, height: Number(process.argv[4]) || 1000 } }); const p = await ctx.newPage(); const errs = [], bad = [];
   p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text() + (m.location() && m.location().url ? ' @ ' + m.location().url : '')); });
   p.on('pageerror', (e) => errs.push(String(e))); p.on('response', (r) => { if (r.status() >= 400) bad.push(r.status() + ' ' + r.url()); });
   await A.login(p, '/#factory'); await p.waitForTimeout(4000);
@@ -33,3 +33,4 @@ const { chromium } = require('playwright'); const { studioAuth } = require('./au
   console.log(JSON.stringify({ badge, opening, afterOpening, plaque, head, nums, tip, drawer, replay_clock: rclock, replay_clock2: rclock2, sim, errors: errs, http_errors: bad }, null, 1));
   await b.close();
 })();
+

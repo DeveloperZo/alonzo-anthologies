@@ -23,7 +23,7 @@ header .grow{flex:1}
 .ctl{display:flex;gap:8px;align-items:center}
 .seg{display:inline-flex;border:1px solid var(--bd);border-radius:6px;overflow:hidden}.seg button{border:0;border-radius:0}.seg button+button{border-left:1px solid var(--bd)}
 .go{border-color:#4a6a3a}.halt{border-color:#7a3a30}
-#stage{position:relative;flex:1;overflow:auto;padding:8px 12px 0}
+#stage{position:relative;flex:1;min-height:0;overflow:auto;padding:8px 12px 0}   /* min-height:0 so the stage is the viewport's height, not its content's (no clipping behind the bar) */
 #cv{display:block;width:100%;border-radius:12px;border:1px solid var(--bd)}
 #cv:focus-visible{outline:1px solid #c9a22755;outline-offset:1px}   /* focused on load for the keys; a quiet ring, not a frame */
 #tip{position:fixed;pointer-events:none;background:#0d0907f4;border:1px solid var(--brass);border-radius:6px;padding:7px 10px;font-size:12.5px;max-width:380px;z-index:30;display:none;word-break:break-word;line-height:1.45}
@@ -154,7 +154,7 @@ const R=v=>Math.round(v);const h5=v=>Math.round(v)+.5;
 // layout, top to bottom: a one-row key, the stations, the story belts (the hero, about 55% of the floor),
 // a slim plant room, then one strip for the other lines (expands on click). The day history lives on the replay strip.
 function layout(){const S=stories(),W=LW,padL=Math.max(150,Math.min(200,W*.14)),padR=Math.max(120,W*.1),cw=(W-padL-padR)/STEPS.length;
-  const sim=M.mode==='sim',avail=Math.max(620,($('#stage').clientHeight||800)-14),n=Math.max(1,S.length);
+  const sim=M.mode==='sim',avail=Math.max(440,($('#stage').clientHeight||800)-14),n=Math.max(1,S.length);
   const keyY=6,archY=30,archH=110,rowsY=archY+archH+2,rowH=Math.max(106,Math.min(sim?166:186,(avail-rowsY-64-(sim?0:(M.other?2*96+30:68))-24)/n)),plantY=rowsY+n*rowH+2,
     plantH=Math.max(54,Math.min(116,avail-(plantY)-(sim?0:(M.other?2*96+30:68))-22)),
     otherY=plantY+plantH+8,laneH=96,otherH=sim?0:(M.other?2*laneH+30:68),lowY=otherY+28;
@@ -202,8 +202,9 @@ function frame(now){requestAnimationFrame(frame);const dts=Math.min(.1,(now-last
   if(!S.length)T_(M.stErr?'The story records did not load: '+M.stErr:'No story packet has an events.jsonl yet.',L.W/2,L.rowsY+40,{s:14,c:M.stErr?C.bad:C.mut});
   drawPallets(L,S,looks);
   // the plant and the other lines step back until the pointer is over them, so the story belts stay the brightest thing
-  ctx.globalAlpha=my>=L.plantY&&my<L.plantY+L.plantH?1:.8;drawPlant(L,T,looks,now);ctx.globalAlpha=1;
-  if(M.mode!=='sim'){ctx.globalAlpha=my>=L.otherY?1:.8;drawOther(L,T,now);ctx.globalAlpha=1;}
+  const restA=M.stat&&M.stat.state==='stopped'&&T===Infinity?.6:.8;   /* stopped: the story lanes are the only bright band */
+  ctx.globalAlpha=my>=L.plantY&&my<L.plantY+L.plantH?1:restA;drawPlant(L,T,looks,now);ctx.globalAlpha=1;
+  if(M.mode!=='sim'){ctx.globalAlpha=my>=L.otherY?1:restA;drawOther(L,T,now);ctx.globalAlpha=1;}
   drawSparks(dts);drawFx(dts);if(M.open)intro(L,now,S);drawerFollow(now);tipUpdate();header(looks,T);drawHandle();}
 /* the opening run: a soft vignette and a title plate, then the floor comes up to Now */
 function intro(L,now,S){const p=Math.min(1,(now-M.open.at)/10000),fade=Math.max(0,Math.min(1,p<.12?p/.12:p>.85?(1-p)/.15:1));
@@ -234,10 +235,10 @@ function drawArches(L,S,looks,T,now){STEPS.forEach((k,i)=>{const x=L.sx(i),w=col
     lamp(x,y+14,4.5,waitHere?C.zo:w,busy||(waitHere&&Math.sin(now/400)>-.2));
     T_(cap(k),x,y+38,{s:14,w:600,f:'Georgia,serif',c:lines?C.ink:'#6b5a48'});
     chip(WHO_NAME[WHO[k]],x,y+43,lines?w:w+'66',{s:10});
-    if(lines){const parts=[[p,'\u2713',C.ok],[f,'\u2715',C.bad],[wt,'\u29D7',C.zo]].filter(q=>q[0]);ctx.font='700 14px system-ui';const ws=parts.map(q=>ctx.measureText(q[1]+q[0]).width);let sx=x-(ws.reduce((a,b)=>a+b,0)+(parts.length-1)*10)/2;
+    if(lines){const parts=[[p,'\u2713',C.ok],[f,'\u2715',C.bad],[wt,'\u29D7',C.zo]].filter(q=>q[0]);ctx.font='700 16px system-ui';const ws=parts.map(q=>ctx.measureText(q[1]+q[0]).width);let sx=x-(ws.reduce((a,b)=>a+b,0)+(parts.length-1)*10)/2;
       // station totals are history: muted, unless a story is held here, so the held-story callouts are the most saturated things
       ctx.save();if(!looks.some(a=>a.at===k&&(a.kind==='waiting'||a.kind==='stalled'||a.kind==='failed')))ctx.globalAlpha*=.6;
-      parts.forEach((q,j)=>{T_(q[1]+q[0],sx,y+78,{s:14,w:700,c:q[2],a:'left'});sx+=ws[j]+10;});ctx.restore();}
+      parts.forEach((q,j)=>{T_(q[1]+q[0],sx,y+79,{s:16,w:700,c:q[2],a:'left'});sx+=ws[j]+10;});ctx.restore();}
     if((WHO[k]==='home'||WHO[k]==='frontier')&&lines){const bw=Math.min(cw-24,84),by=y+86,mx=Math.max(1,...STEPS.map(q=>looks.reduce((a,l)=>a+l.gates[q].ti+l.gates[q].to,0)));
       if(!tl)T_('not logged',x,by+21,{s:12,w:600,c:w});   /* the step ran, but no token count was written: say so, never 0 */
       rr(x-bw/2,by,bw,7,3,'#0d0907','#3a2d22');if(tl){ctx.fillStyle=w;ctx.beginPath();ctx.roundRect(R(x-bw/2+1),by+1,R(Math.max(3,(ti+to)/mx*(bw-2))),5,2);ctx.fill();T_(fmt(ti+to)+' story tok',x,by+21,{s:12,w:700,c:w});}else hatch(x-bw/2+1,by+1,bw-2,5,'#6b5a48');}
@@ -289,7 +290,9 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+
   // crate: walnut, green once it has been to Execute, gold band once judged
   const ix=a.kind==='done'?-1:a.kind==='stopped'?-2:a.at?STEPS.indexOf(a.at):-3;
   const tx=ix>=0?L.sx(ix):ix<0&&ix>-3?L.endX:x0+6,cty=by-3;
-  const c=M.crate[s.id]||(M.crate[s.id]={x:x0+6,y:cty});const k1=1-Math.pow(.002,dts);c.x+=(tx-c.x)*k1;c.y+=(cty-c.y)*k1;
+  const c=M.crate[s.id]||(M.crate[s.id]={x:x0+6,y:cty});if(c.tx!==tx){c.from=c.x;c.tx=tx;}const k1=1-Math.pow(.002,dts);c.x+=(tx-c.x)*k1;c.y+=(cty-c.y)*k1;
+  // a brass trail on the belt from where the crate left to where it is, fading as it arrives: each move is visible as a move
+  if(c.from!=null&&Math.abs(tx-c.x)>1.5){const al=Math.min(1,Math.abs(tx-c.x)/Math.max(1,Math.abs(tx-c.from)));const g=ctx.createLinearGradient(c.from,0,c.x,0);g.addColorStop(0,C.brass+'00');g.addColorStop(1,C.brass+Math.round(al*200).toString(16).padStart(2,'0'));ctx.fillStyle=g;ctx.fillRect(Math.min(c.from,c.x),by-4,Math.abs(c.x-c.from),3);}
   if(ix>=0||ix===-3){if(a.n){
     const shake=M.fx.some(f=>f.id===s.id&&f.kind==='fail'&&f.t<.5)?Math.sin(now/25)*3:0,cx=c.x+shake,cy=c.y;
     const ex=a.gates.execute.pass+a.gates.execute.fail>0,jd=a.gates.judge.pass>0;
@@ -301,7 +304,7 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+
     hit(cx-cs/2-2,cy-cs-2,cs+4,cs+4,()=>`<b>${esc(s.id)}</b><br>${esc(a.why)}<br>${ex?'green: has been to Execute':'walnut: not yet at Execute'}${jd?'; gold band: judged':''}<br>click for its timeline<br><span class="dim">source: line ${a.last&&a.last.i||'?'} of ${esc(s.file||'simulated')}</span>`,()=>openStory(s));
     let fl=null;if(a.active)fl=[cap(a.active.step)+(a.active.item?' '+a.active.item:'')+(a.active.att?' \u00b7 try '+a.active.att:''),C.front,'\u25CF'];
     else if(a.kind==='waiting')fl=['waiting on Zo',C.zo,'\u29D7'];else if(a.kind==='failed')fl=[(a.last.label||'failed')+(a.last.att?' \u00b7 try '+a.last.att:''),C.bad,'\u2715'];
-    else if(a.kind==='stalled')fl=['stalled '+dur(a.age),C.blk,'\u25F7'];else if(a.kind==='between'||a.kind==='idle')fl=[a.kind==='idle'?'paused '+dur(a.age):'next step pending',C.mut,'\u2026'];
+    else if(a.kind==='stalled')fl=['stalled '+dur(a.age)+' \u00b7 after '+cap(a.last.step)+(a.last.item?' '+a.last.item:''),C.blk,'\u25F7'];else if(a.kind==='between'||a.kind==='idle')fl=[a.kind==='idle'?'paused '+dur(a.age):'next step pending',C.mut,'\u2026'];
     // a held story wears a callout: the state in capitals, then its one cause, from the record
     const held=a.kind==='waiting'||a.kind==='stalled'||a.kind==='failed';
     const cause=a.kind==='waiting'?(()=>{const m=/after (.*)$/.exec(a.why);return m?m[1]:'Zo signals in the ledger';})():a.kind==='stalled'?(M.stat&&M.stat.state!=='running'&&M.T===Infinity?'Factory is stopped; last: '+cap(a.last.step)+(a.last.item?' '+a.last.item:''):'no line after '+cap(a.last.step)+(a.last.item?' '+a.last.item:'')):a.kind==='failed'?cap(a.last.step)+(a.last.item?' '+a.last.item:''):'';
