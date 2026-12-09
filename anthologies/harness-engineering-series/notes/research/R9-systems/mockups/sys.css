@@ -24,6 +24,7 @@ dl{display:grid;grid-template-columns:92px 1fr;gap:5px 8px;margin:8px 0;font-siz
 .open{display:inline-block;margin-top:8px;color:var(--home);text-decoration:none;border:1px solid #e0a84e66;border-radius:7px;padding:6px 10px;font-size:12.5px}.open:hover{background:#e0a84e22}
 .mini{margin-left:6px;font-size:12px}
 .l{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;font-style:normal;font-size:9px;line-height:11px;text-align:center}
+.l.of{border:1.5px solid var(--dim);color:var(--dim)}
 .l.up{background:var(--home);box-shadow:0 0 8px var(--home)}.l.dn{border:1.5px solid var(--warn);color:var(--warn)}.l.id{border:1.5px dashed var(--dim)}
 #stage svg{display:block}
 .lay{font-size:10.5px;font-weight:700;letter-spacing:.18em;fill:var(--brass);opacity:.85}
@@ -44,8 +45,14 @@ dl{display:grid;grid-template-columns:92px 1fr;gap:5px 8px;margin:8px 0;font-siz
 #track{position:relative;flex:1;height:54px}
 #scrub{position:absolute;left:0;right:0;top:4px;width:100%;margin:0;accent-color:var(--home)}
 #ticks{position:absolute;left:8px;right:8px;top:30px;height:22px}
-#ticks button{position:absolute;transform:translateX(-50%);padding:0;border:0;background:none;min-height:0;font-size:10px;color:var(--dim);white-space:nowrap}
-#ticks button.on{color:var(--home);font-weight:700}
+/* Ticks are dots. Only the current step (and the one under the pointer) shows its name, so labels never collide. */
+#ticks button{position:absolute;top:0;transform:translateX(-50%);padding:0;border:0;background:none;min-height:0;width:22px;height:22px;font-size:10.5px;color:var(--dim);white-space:nowrap}
+#ticks button::before{content:"";position:absolute;left:50%;top:3px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#5b4a3a}
+#ticks button.on::before{background:var(--home);box-shadow:0 0 8px var(--home);width:9px;height:9px;margin-left:-4.5px;top:2px}
+#ticks button span{display:none;position:absolute;top:13px;left:50%;transform:translateX(-50%);background:#1d1612;border:1px solid var(--line);border-radius:5px;padding:1px 6px;z-index:3;font-weight:600}
+#ticks button.on span,#ticks button:hover span,#ticks button:focus-visible span{display:block}
+#ticks button.on span{color:var(--home);border-color:#e0a84e66}
+#ticks button:first-child span{transform:none;left:-4px}#ticks button:last-child span{transform:none;left:auto;right:-4px}
 #cap{margin-top:6px;font-size:13px;line-height:1.35}#cap em{color:var(--dim);margin:0 8px;font-style:normal}#cap span{display:block;color:var(--mut)}
 .ba{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.ba div{border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px}.ba b{display:block;font-family:"Segoe UI";font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--home)}.ba div:first-child b{color:var(--dim)}.ba span{color:var(--mut)}
 .gpu{display:flex;align-items:center;gap:6px;margin:10px 0}.queue{flex:1;display:flex;flex-wrap:wrap-reverse;gap:3px;justify-content:flex-end;align-content:flex-end;min-height:60px;position:relative}.queue small{position:absolute;left:0;top:0;color:var(--dim);font-size:10px}
@@ -56,11 +63,18 @@ dl{display:grid;grid-template-columns:92px 1fr;gap:5px 8px;margin:8px 0;font-siz
 .loops{display:grid;gap:5px;margin:8px 0}.lp{text-align:left}.lp b{display:inline-block;width:20px;color:var(--home)}.lp.on{border-color:var(--home)}
 .rank{padding:0;margin:8px 0;list-style:none}.rank li{display:grid;grid-template-columns:140px 1fr 24px;gap:6px;align-items:center;margin:4px 0}.rank .bar{display:block;height:8px;background:#ffffff10;border-radius:4px;padding:0}.rank .bar i{display:block;height:8px;background:var(--warn);border-radius:4px}
 .err{padding:30px;color:var(--warn)}
+/* Narrow page (a Studio window under about 1180 px): the diagram takes the whole width and details slide over it on selection. */
+main{position:relative}
+.narrow main{grid-template-columns:1fr}
+.narrow #panel{display:none;position:absolute;right:8px;top:8px;bottom:8px;width:310px;max-height:none;z-index:6;box-shadow:0 12px 40px #000a}
+.narrow #panel.show{display:block}
+#panel .x{position:absolute;right:8px;top:6px;min-height:0;padding:0 8px;font-size:18px;line-height:24px;border:0;background:none;color:var(--mut)}
 @media (max-width:760px){
- body{height:auto;min-height:100vh}
+ .narrow #panel{display:block;position:static;width:auto;box-shadow:none;max-height:none}
+ body{height:auto;min-height:100vh}#stage{height:auto;min-height:420px;overflow:visible}
  #tl{flex-wrap:wrap}#track{order:-1;flex:1 1 100%;min-width:100%}#cap span{font-size:12.5px}
  header{padding:8px 12px 4px}header h1{font-size:19px}.bar{padding:0 12px 6px}
  main{grid-template-columns:1fr;padding:0 12px}#stage{min-height:420px}#panel{max-height:none}#foot{padding:8px 12px 14px}
- #ticks button span{display:none}#ticks button{width:14px;height:14px;border-radius:50%;background:#3a2c24}#ticks button.on{background:var(--home)}
+
 }
 @media (prefers-reduced-motion:reduce){.node{transition:none}}

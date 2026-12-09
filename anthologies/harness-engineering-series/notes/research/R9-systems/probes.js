@@ -16,7 +16,7 @@ const run = (cmd, args, ms = 8000) => new Promise(res =>
   execFile(cmd, args, { timeout: ms, windowsHide: true, maxBuffer: 4e6 }, (e, out) => res(e && !out ? '' : String(out))));
 const ps = (script) => run('powershell.exe', ['-NoProfile', '-Command', script]);
 
-async function get(url, parse = 'json', ms = T, headers) {
+async function get(url, parse = 'json', ms = T, headers, retry) {
   const t0 = Date.now();
   try {
     const r = await fetch(url, { method: 'GET', headers, signal: AbortSignal.timeout(ms) });
@@ -24,7 +24,10 @@ async function get(url, parse = 'json', ms = T, headers) {
     let body = txt;
     if (parse === 'json') { try { body = JSON.parse(txt); } catch { /* keep text */ } }
     return { ok: r.ok, alive: r.status > 0 && r.status < 500, status: r.status, ms: Date.now() - t0, body };
-  } catch (e) { return { ok: false, alive: false, status: 0, ms: Date.now() - t0, err: String(e.cause?.code || e.name || e) }; }
+  } catch (e) {
+    // one retry on a timeout: tailnet hops drop a first packet now and then, and a flapping red node is a false alarm
+    if (!retry && (e.name === 'TimeoutError' || (e.cause && e.cause.code === 'UND_ERR_CONNECT_TIMEOUT'))) return get(url, parse, ms, headers, true);
+    return { ok: false, alive: false, status: 0, ms: Date.now() - t0, err: String(e.cause?.code || e.name || e) }; }
 }
 const tcp = (host, port) => new Promise(res => {
   const t0 = Date.now(), s = net.connect({ host, port, timeout: T });
@@ -126,6 +129,32 @@ async function probeBoardTasks() {
   const a = await taskState('WHL board collector'), b = await taskState('WHL Gatekeeper');
   return mk({ id: 'board-tasks', machine: 'lemonpepper', name: 'Board collector + Gatekeeper tasks', kind: 'task', up: a === 'Running' && b === 'Running', ms: 0, detail: `collector ${a}; gatekeeper ${b}` });
 }
+// Logs & events: the real thing is the file the collector writes. Fresh status.json (under 15 min) means the log pipeline works.
+// (Before: this node borrowed the task-state probe, which read "down" whenever a task sat between runs.)
+async function probeLogs() {
+  const f = WHL + '\\board\\status.json', t = mtime(f), age = t ? (Date.now() - Date.parse(t)) / 60000 : null;
+  const ev = WHL + '\\Factory\\pipelines\\runs', last = mtime(WHL + '\\Factory\\log.md');
+  return mk({ id: 'logs', machine: 'lemonpepper', name: 'Logs & events (board status.json)', kind: 'file', up: age !== null && age < 15, ms: 0,
+    detail: age === null ? 'status.json missing' : `status.json written ${age.toFixed(1)} min ago${age < 15 ? '' : ' (STALE: collector not writing)'}`, last: t, factory_log: last });
+}
+// Hermes web app runs inside the gateway on 127.0.0.1:9120 (HERMES-SETUP.md). GET only; it answers a login page when up.
+async function probeHermesWeb() {
+  const r = await get('http://127.0.0.1:9120/', 'text', 4000);
+  return mk({ id: 'hermes-web', machine: 'lemonpepper', name: 'Hermes web app :9120', kind: 'http', up: r.alive, ms: r.ms, detail: r.alive ? 'answers, HTTP ' + r.status : (r.err || 'HTTP ' + r.status) });
+}
+// Inkling shadow run: mac-studio\shadow\inkling-shadow.jsonl (written by the eval job). Absent until that job starts; then we count lines
+// and read the tail. shortcut: reads only the last 64 KB; field names are the eval job's, so show raw tail keys until its format is fixed.
+async function probeInklingShadow() {
+  const f = WHL + '\\mac-studio\\shadow\\inkling-shadow.jsonl';
+  if (!exists(f)) return mk({ id: 'inkling-shadow', machine: 'habanero', name: 'Inkling shadow stats', kind: 'file', up: null, ms: 0, detail: 'no shadow file yet (the eval job has not written ' + f + ')' });
+  try {
+    const st = fs.statSync(f), fd = fs.openSync(f, 'r'), n = Math.min(st.size, 65536), buf = Buffer.alloc(n);
+    fs.readSync(fd, buf, 0, n, st.size - n); fs.closeSync(fd);
+    const lines = buf.toString('utf8').split('\n').filter(Boolean); let last = null; try { last = JSON.parse(lines[lines.length - 1]); } catch { /* partial line */ }
+    return mk({ id: 'inkling-shadow', machine: 'habanero', name: 'Inkling shadow stats', kind: 'file', up: true, ms: 0, last: st.mtime.toISOString(),
+      detail: `${(st.size / 1024).toFixed(0)} KB; ${lines.length} recent records; last fields: ${last ? Object.keys(last).slice(0, 8).join(', ') : 'unreadable'}`, tail: last });
+  } catch (e) { return mk({ id: 'inkling-shadow', machine: 'habanero', name: 'Inkling shadow stats', kind: 'file', up: false, ms: 0, detail: String(e.message) }); }
+}
 async function probeLlamaLocal() {
   // 3.8 llama.cpp test server: appears only while a test runs, on varying ports. Look for a llama-server process.
   const p = await procLines('llama-server');
@@ -165,7 +194,7 @@ async function main() {
   const ts = await tailnet();
   const lp = peer(ts, 'lemonpepper');
   const probes = await Promise.all([
-    probeStudio(), probeStudioTask(), probeOpenCode(), probeCognee(), probeRelay(), probeBoard(), probeBoardTasks(),
+    probeLogs(), probeHermesWeb(), probeInklingShadow(), probeStudio(), probeStudioTask(), probeOpenCode(), probeCognee(), probeRelay(), probeBoard(), probeBoardTasks(),
     probeOllama(), probeLmStudio(), probeLlamaLocal(), probeKiroCrew(), probeHermes(), probeDiscordPresence(), probeFactory(), probeReplay(),
     // habanero (llama.cpp) and its siblings. Target is the Mac that the relay model "habanero-worker" points at.
     remoteTcp('habanero-llama', 'habanero', 'habanero llama.cpp :8080 (habaneropowder)', MAC, 8080, '/v1/models'),
@@ -191,7 +220,8 @@ let cache = null, inflight = null;
 async function probe(vp) {
   if (!cache || Date.now() - cache.t > 8000) {
     inflight = inflight || main().then((o) => { cache = { t: Date.now(), o }; return o; }).finally(() => { inflight = null; });
-    if (!cache) await inflight; // first call waits; later calls answer from cache while a refresh runs (Hermes health takes ~7 s)
+    // the first call (and any call after 30 s of silence) waits for fresh data; otherwise answer from cache while a refresh runs (Hermes health takes ~7 s)
+    if (!cache || Date.now() - cache.t > 30000) await inflight;
   }
   const out = Object.assign({}, cache.o);
   // GPU queue: real, from Studio's own habanero reader (viewport.js: /slots and /metrics with the key, server-side only).

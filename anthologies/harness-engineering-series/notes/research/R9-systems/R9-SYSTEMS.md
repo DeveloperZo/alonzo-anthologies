@@ -83,6 +83,20 @@ Defects the critic named, status:
 | Splash stats (needs its key, owner decision) | 15 min once key given |
 | Rail badge showing red when something that should be up is down | 20 min |
 
+## Polish round (owner feedback on live-system-1280.png)
+
+| Ask | Result |
+|---|---|
+| 1. Timeline labels overlap | Ticks are dots. Only the current step and the one under the pointer show a name. Current is lit. |
+| 2. Layers clipped at 1280x800 | Root cause: layout keyed on stage width, and a 330 px side panel squeezed the stage to 555 px, which switched on the phone layout. Now the layout follows page width; under 1180 px the detail panel is a drawer over the stage. All 8 layers fit (row height and card height shrink to fit). See `live/live-system-1280.png`. |
+| 3. "Logs & events" red | Wrong probe. It borrowed the task-state check, which reads "down" when a task sits between runs. It now reads the file that matters: `board\status.json` written under 15 min ago (up, 0.0 min at test). Three states now: up, down, off on purpose (grey ring with dash). Off: Factory (STOP file) and Inkling (nothing listening on :8084, optional). Langfuse and limesalt stay down. |
+| 4. Inkling shadow stats, Hermes web app | `inkling-shadow` probe reads `mac-studio\shadow\inkling-shadow.jsonl` (file does not exist yet; the node says so, and will show size, record count and field names once the eval job writes it). Hermes web app probe: `127.0.0.1:9120`, answers HTTP 200. Both show in the node detail. |
+| 5. Phone one column | One column per layer, links hidden until a node is tapped, then drawn down a side lane. See `live/live-system-phone.png`. |
+
+Also fixed: a failed refresh used to blank the diagram (now it keeps the last picture and says "PROBE FAILED"); one retry on a probe timeout so tailnet blips do not flap nodes red; a page opened after 30 s idle waits for fresh data instead of showing stale numbers.
+
+Honest caveat: Splash :8082 and Inkling :8084 flip between answering and timing out across runs. The probes read what the network gave at that moment.
+
 ## Not checked
 
 Reduced-motion path was coded, not screenshotted. The three-checker tri-validation rule (planted defect, two rounds) was not run; one blind critic only. No frontier spend logged (no paid API calls); bulk drafting was not routed to the home model because the work was code edits.
