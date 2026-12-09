@@ -521,9 +521,9 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     const dt = await habDayTotal(); let recs = [];
     try { const v0 = await loadDay(today()); recs = v0.requests; srcs.history = { ok: true, stale: v0.stale }; } catch (e) { srcs.history = { ok: false, error: String(e.message || e) }; }
     const apps = { factory: { tokens_in: 0, tokens_out: 0, requests: 0, r30: 0 }, studio: { tokens_in: 0, tokens_out: 0, requests: 0, r30: 0 } };
-    for (const r of recs) { const a = HOME_APP[r.caller]; if (!a) continue; const x = apps[a]; x.tokens_in += r.prompt; x.tokens_out += r.gen; x.requests++; if (r.t1 >= now - 30) x.r30 += r.prompt + r.gen; }
+    for (const r of recs) { const a = HOME_APP[r.caller]; if (!a) continue; const x = apps[a]; x.tokens_in += r.prompt; x.tokens_out += r.gen; x.requests++; if (r.t1 >= now - 30) x.r30 += r.gen; }
     // the recorder writes a record only after the meter match (up to 25 s); Studio's own poll sees a request end at once
-    for (const r of st.recent) { const a = HOME_APP[r.caller], t1 = Date.parse(r.end) / 1000; if (a && t1 >= now - 30 && !recs.some((x) => x.task === r.task && x.slot === r.slot)) apps[a].r30 += r.prompt + r.gen; }
+    for (const r of st.recent) { const a = HOME_APP[r.caller], t1 = Date.parse(r.end) / 1000; if (a && t1 >= now - 30 && !recs.some((x) => x.task === r.task && x.slot === r.slot)) apps[a].r30 += r.gen; }
     const pipe = st.pipeline || {}, busyRun = activeRuns ? activeRuns() : 0;
     const fromRecs = !(dt && dt.tokens != null) && recs.length > 0, homeTok = dt && dt.tokens != null ? dt.tokens : fromRecs ? recs.reduce((a, r) => a + r.prompt + r.gen, 0) : null, attributed = apps.factory.tokens_in + apps.factory.tokens_out + apps.studio.tokens_in + apps.studio.tokens_out;
     const slots = [...st.slots.values()].sort((a, b) => a.id - b.id).map((s) => ({ slot: s.id, phase: !s.busy ? 'idle' : s.decoded > 0 ? 'writing' : 'reading', tok_s: s.busy ? Math.round((s.tps || 0) * 10) / 10 : 0,
@@ -600,7 +600,7 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     const recs = v ? v.requests.filter((r) => r.t1 <= T) : [], running = v ? v.requests.filter((r) => r.t0 <= T && r.t1 > T) : [];
     const apps = { factory: { tokens_in: 0, tokens_out: 0, requests: 0, r30: 0 }, studio: { tokens_in: 0, tokens_out: 0, requests: 0, r30: 0 } };
     let hin = 0, hout = 0, other = 0;
-    for (const r of recs) { hin += r.prompt; hout += r.gen; const a = HOME_APP[r.caller]; if (!a) { other += r.prompt + r.gen; continue; } const x = apps[a]; x.tokens_in += r.prompt; x.tokens_out += r.gen; x.requests++; if (r.t1 > T - 30) x.r30 += r.prompt + r.gen; }
+    for (const r of recs) { hin += r.prompt; hout += r.gen; const a = HOME_APP[r.caller]; if (!a) { other += r.prompt + r.gen; continue; } const x = apps[a]; x.tokens_in += r.prompt; x.tokens_out += r.gen; x.requests++; if (r.t1 > T - 30) x.r30 += r.gen; }
     const rate = (r) => { const s = r.tf && r.tf < r.t1 ? r.tf : r.t0; return T >= s && r.t1 > s ? r.gen / (r.t1 - s) : 0; };
     const lanes = [0, 1, 2, 3].map((i) => running.find((r) => r.slot === i) || null); for (const r of running) if (r.slot == null) { const k = lanes.indexOf(null); if (k >= 0) lanes[k] = r; }
     const slots = lanes.map((r, i) => ({ slot: i, phase: !r ? 'idle' : r.tf && T < r.tf ? 'reading' : 'writing', tok_s: r ? Math.round(rate(r) * 10) / 10 : 0, fill: null, recorded_slot: r ? r.slot != null : null }));

@@ -124,6 +124,7 @@
   .chip,.prov,#rt-home,.card.res{cursor:pointer} .chip:hover,.prov:hover{filter:brightness(1.25)}
   #iKinds[hidden],#iCount[hidden],#iReq[hidden]{display:none}
   .dev.off .lane{display:none} .dev.off{padding-bottom:10px;opacity:.75} .dev.off h2{margin-bottom:0}
+  @media(max-width:1400px){.card.rt h3{font-size:15px}}
   #rich{position:fixed;z-index:30;pointer-events:none;width:250px;background:linear-gradient(180deg,#2b2019,#1d1511);border:1px solid var(--brass);border-radius:8px;padding:9px 12px 8px;box-shadow:0 10px 30px #000b;font:12px 'Segoe UI',sans-serif;color:var(--mut)} #rich[hidden]{display:none}
   #rich b{font:400 16px Georgia,serif;font-style:italic;color:var(--ink)} #rich .rn{font:700 18px 'Segoe UI',sans-serif;color:var(--ink);margin:2px 0;font-variant-numeric:tabular-nums} #rich .rs{margin:2px 0;line-height:1.4} #rich .rk{margin-top:5px;color:var(--brass);font-size:11px} .rsp{display:block;width:100%;height:30px;margin:5px 0} .rsp0{margin:5px 0;color:var(--dim);font-size:11px}
   #info.drawer{top:150px;border-top:1px solid var(--brass)} .rq.cur{background:#c9a22722;border-color:#c9a22755}
@@ -340,7 +341,7 @@ const spk=(a,col)=>{a=a.slice(-60);if(a.length<2||Math.max(...a)<=0)return'<div 
 const cap=s=>({openai:'OpenAI'})[s]||s.charAt(0).toUpperCase()+s.slice(1);
 function richFor(id){const j=L.data;if(!j||!el(id))return null;let m;const H=S.hist.map(x=>x.h),P=S.hist.map(x=>x.p),h=j.home||{},fr=j.frontier||{},res=j.results||{},note=(el(id).dataset.note||'').replace(/^Click for details\.\s*/,'').split(' \u00b7 ').filter(s=>!/[\\/]/.test(s)).join(' \u00b7 ');
   if(m=id.match(/^c-(\w+)-(\w+)$/)){const dd=(j.devices||[]).find(x=>x.id===m[1])||{},v=(dd.apps||{})[m[2]];if(!v||v.tok_s==null&&v.credits==null)return{t:cap(m[2])+' \u00b7 on '+m[1],num:'no data yet',sub:(v&&v.reason)||dd.reason||'',svg:'',note:''};
-    const k=m[1]+'.'+m[2],cr=v.tok_s==null;return{t:cap(m[2])+' \u00b7 on '+m[1],num:cr?`${v.credits_per_min??0} credits/min`:`${v.tok_s} tok/s`,sub:cr?`${v.turns_per_min??0} turns/min \u00b7 ${Math.round(v.credits)} credits today`:`${fmt((v.tokens_in||0)+(v.tokens_out||0))} tokens today \u00b7 rate counts prompt + written tokens of the last 30 s`,svg:spk(RB[k]||[],cr?'#6fb3a8':(HOME.some(a=>a.id===m[2])?'#e0a84e':'#6fb3a8')),note};}
+    const k=m[1]+'.'+m[2],cr=v.tok_s==null;return{t:cap(m[2])+' \u00b7 on '+m[1],num:cr?`${v.credits_per_min??0} credits/min`:`${v.tok_s} tok/s`,sub:cr?`${v.turns_per_min??0} turns/min \u00b7 ${Math.round(v.credits)} credits today`:`${fmt((v.tokens_in||0)+(v.tokens_out||0))} tokens today \u00b7 rate = tokens written by requests that ended in the last 30 s`,svg:spk(RB[k]||[],cr?'#6fb3a8':(HOME.some(a=>a.id===m[2])?'#e0a84e':'#6fb3a8')),note};}
   if(m=id.match(/^p-(\w+)$/)){const v=fr[m[1]];if(!v)return{t:cap(m[1])+' \u00b7 frontier route',num:'no data yet',sub:(j.frontier_reasons||{})[m[1]]||'',svg:'',note:''};
     return{t:cap(m[1])+' \u00b7 frontier route',num:v.tokens==null?`${Math.round(v.credits||0).toLocaleString('en-US')} credits today`:`${fmt(v.tokens)} tokens today`,sub:v.tokens==null?`${v.turns_per_min??0} turns/min \u00b7 tokens not logged by Kiro`:`${v.requests} requests \u00b7 ${Math.round(v.tok_s||0)} tok/s now`,svg:spk(m[1]==='kiro'?Object.keys(RB).filter(k=>/\.kiro$/.test(k)).map(k=>RB[k]).sort((a,b)=>Math.max(...b)-Math.max(...a))[0]||[]:P,'#6fb3a8'),note};}
   if(id==='rt-home')return{t:'Home \u00b7 habaneropowder',num:h.tok_s==null?'not answering':`${Math.round(h.tok_s)} tok/s \u00b7 ${h.slots_busy} of 4 busy`,sub:`${h.tokens==null?'tokens: \u2014':fmt(h.tokens)+' tokens'} \u00b7 ${h.requests||0} requests today`,svg:spk(H,'#e0a84e'),note};
@@ -401,7 +402,7 @@ function liveUi(){
     for(const a of RUNS[d.id]){const c=el('c-'+d.id+'-'+a),v=dd.apps&&dd.apps[a];const nod=!v||v.tok_s==null&&v.credits==null;
       c.classList.toggle('nodata',nod);if(nod){c.classList.remove('live');c.querySelector('i').textContent='no data yet';c.title=(v&&v.reason)||dd.reason||'';}
       else if(v.tok_s==null){c.classList.toggle('live',!!v.active);c.querySelector('i').textContent=v.turns_per_min!=null?`${v.credits_per_min} cr/min`:Math.round(v.credits).toLocaleString('en-US')+' credits';c.title='Click for details. '+(v.reason||'')+(v.credits!=null?` \u00b7 ${v.credits} credits so far today`:'');}
-      else c.title='Click for details. This rate counts prompt and written tokens of requests that ended in the last 30 s, so it can be higher than the home model\u2019s writing speed in the headline.';}}
+      else c.title='Click for details. This rate is the written tokens of requests that ended in the last 30 s, divided by 30. The header shows the live writing speed of the home model, so the two can differ for a few seconds.';}}
   for(const p of PREM){const v=fr[p.id],row=el('p-'+p.id);row.classList.toggle('nodata',!v||v.tokens==null&&v.credits==null);
     if(!v){el('pt-'+p.id).textContent='\u2014';el('ps-'+p.id).textContent='no data yet';row.title=(j.frontier_reasons||{})[p.id]||'';}
     else if(v.tokens==null){el('pt-'+p.id).textContent=v.credits!=null?Math.round(v.credits).toLocaleString('en-US')+' cr today':'\u2014';const on=v.turns_per_min>0;row.classList.toggle('live',on);
@@ -431,7 +432,7 @@ function liveUi(){
   el('perM').textContent=res.items_per_million_home!=null?Math.round(res.items_per_million_home)+' items per million home tokens':'no home work yet';
   el('chatNote').textContent=res.chats?`${res.chats.studio_runs} Studio runs \u00b7 ${res.chats.claude_code_turns??0} Claude Code prompts`:'';
   const act=[];for(const d of j.devices||[])for(const [a,v] of Object.entries(d.apps||{}))if(v&&v.active)act.push(a);
-  el('badge').textContent=j.replay?(HS.playing?'REPLAY':'REPLAY \u00b7 PAUSED'):'LIVE';bump('tItems');bump('tChats');
+  el('badge').textContent=j.replay?(HS.playing?'REPLAY':'REPLAY \u00b7 PAUSED'):'LIVE';bump('tItems');bump('tChats');if(HS.at!=null){bump('tHome');bump('tTot');}
   if(j.replay)for(const p of PREM){const s=el('ps-'+p.id);s.textContent=s.textContent.replace(/ today/g,' by '+clk(j.at));}
   el('res-total').querySelector('.cap').textContent=j.replay?'Tokens, midnight to '+clk(j.at):'Tokens tonight';
   if(j.replay){const NM={factory:'Factory',studio:'Studio',claude:'Claude',kiro:'Kiro'},on=act.filter(a=>NM[a]).map(a=>NM[a]+' on lemonpepper');
@@ -479,8 +480,8 @@ function computeMarks(D){const m=[],N=D.minutes,med=a=>{const s=a.filter(x=>x>0)
   const kd=D.kiro||[],km=med(kd),thr=Math.max(3,3*km);let kb=null;for(let i=0;i<N;i++)if(kd[i]>=thr){if(kb&&i-kb.last<=10){kb.last=i;kb.n+=kd[i];}else{if(kb)m.push({k:'kiro',from:kb.from,to:kb.last+1,n:kb.n});kb={from:i,last:i,n:kd[i]};}}if(kb)m.push({k:'kiro',from:kb.from,to:kb.last+1,n:kb.n});
   return m;}
 const MK={factory:'#c9a227',spike:'#e0a84e',kiro:'#6fb3a8'};
-function drawMarks(g,D,X,h,per,I){for(const k of HS.marks||[]){g.fillStyle=MK[k.k];
-  if(k.k==='factory'){g.fillRect(I(k.from),h-4,Math.max(3,(k.to-k.from)*per),3);}
+function drawMarks(g,D,X,h,per,I){drawMarks.lx=-999;for(const k of HS.marks||[]){g.fillStyle=MK[k.k];
+  if(k.k==='factory'){g.fillRect(I(k.from),h-4,Math.max(3,(k.to-k.from)*per),3);const lx=I(k.from);if(lx>20&&lx<g.canvas.clientWidth-80&&lx-(drawMarks.lx||-999)>100){drawMarks.lx=lx;const lb=clk(D.from+k.from*60)+' Factory';g.textAlign='left';g.lineWidth=3;g.strokeStyle='#140f0d';g.strokeText(lb,lx+3,h-8);g.fillStyle=MK.factory;g.fillText(lb,lx+3,h-8);}}
   else if(k.k==='spike'){const x=I(k.at);g.beginPath();g.moveTo(x-5,0);g.lineTo(x+5,0);g.lineTo(x,8);g.closePath();g.fill();}
   else{const x=I((k.from+k.to)/2);g.beginPath();g.moveTo(x,h-17);g.lineTo(x+5,h-12);g.lineTo(x,h-7);g.lineTo(x-5,h-12);g.closePath();g.fill();}}}
 function markAt(i){return(HS.marks||[]).find(k=>k.k==='spike'?Math.abs(k.at-i)<=3:i>=k.from-1&&i<=k.to);}
