@@ -135,7 +135,7 @@
   <div class="hist sans" id="hist">
     <canvas id="strip" aria-label="The day: tokens per minute, home and frontier. Click or drag to see a moment."></canvas><div class="tip" id="tip" hidden></div>
     <div class="hbar"><span id="hClock"></span><span class="grow"></span>
-      <button type="button" id="hPlay" title="Replay from the cursor">Play</button><button type="button" data-hs="1">1x</button><button type="button" data-hs="10">10x</button><button type="button" data-hs="60" class="on">60x</button><button type="button" data-hs="600">600x</button>
+      <button type="button" id="hBack" title="Back one minute (Left arrow on the strip)" aria-label="Back one minute">&minus;1m</button><button type="button" id="hFwd" title="Forward one minute (Right arrow on the strip)" aria-label="Forward one minute">+1m</button><button type="button" id="hPlay" title="Replay from the cursor">Play</button><button type="button" data-hs="1">1x</button><button type="button" data-hs="10">10x</button><button type="button" data-hs="60" class="on">60x</button><button type="button" data-hs="600">600x</button>
       <button type="button" id="hLive">Live</button><select id="hDay" aria-label="Day"></select></div>
   </div>
   <div class="rule"></div>
@@ -153,7 +153,7 @@
     <div><div class="lab">Results</div>
       <div class="card res" id="res-total"><div class="cap">Tokens tonight</div><div class="big" id="tTot">0</div>
         <div class="ratio"><div id="rH" style="background:var(--home);width:50%"></div><div id="rP" style="background:var(--prem);width:50%"></div></div>
-        <div class="kv"><span id="ratioH">home 0%</span><span id="ratioP">frontier 0%</span></div><canvas class="spark" id="spark"></canvas></div>
+        <div class="kv"><span id="ratioH">home 0%</span><span id="ratioP">frontier 0%</span></div><div class="kv" id="spend" style="margin-top:4px"></div><canvas class="spark" id="spark"></canvas></div>
       <div class="card res h" id="res-home"><div class="cap">Home tokens · on the house</div><div class="big" id="tHome">0</div><div class="trend" id="trH"></div><div class="kv val" id="hVal"></div><div class="rows" id="bHome"></div></div>
       <div class="card res p" id="res-prem"><div class="cap">Frontier tokens · on the tab</div><div class="big" id="tPrem">0</div><div class="trend" id="trP"></div><div class="rows" id="bPrem"></div></div>
       <div class="card res" id="res-items"><div class="cap">Work done</div>
@@ -317,10 +317,11 @@ async function poll(){
   }catch(e){L.err=e.message||String(e);}
   if(S.mode==='live'&&HS.at==null)L.timer=setTimeout(poll,1500);
 }
+const KLOG=[]; // Kiro turns seen since this page opened (time, credits), shown in the Kiro panels
 function takeEvents(evs){
   for(let e of evs){if(e.tokens==null&&e.credits!=null)e={...e,tokens:Math.max(400,e.credits*400)}; // orb size only
     const key=e.route+':'+e.t+':'+e.tokens;if(L.seen.has(key))continue;L.seen.add(key);if(L.seen.size>4000)L.seen=new Set([...L.seen].slice(-2000));
-    const home=e.route==='home';
+    const home=e.route==='home';if(e.app==='kiro'&&e.credits!=null){KLOG.unshift([e.t,e.credits]);KLOG.length=Math.min(KLOG.length,10);}
     if(e.device&&e.app){const id='c-'+e.device+'-'+e.app;S.packets.push({from:id,to:home?'rt-home':'p-'+e.app,t:0,size:e.tokens,home,leg:1,app:e.app});flash(id);}
     else S.packets.push({from:home?'rt-home':'p-'+e.app,to:home?'res-home':'res-prem',t:0,size:e.tokens,home,leg:2});}
 }
@@ -371,7 +372,7 @@ function liveUi(){
   if(res.cost&&res.cost.frontier_usd>0)lines.push(`<div class="cl" style="border-top:1px solid var(--line);padding-top:5px" title="Claude at list price plus Kiro credits at the plan rate. Rates: data/prices.json (hover each line for source and date)."><span>Total on the tab</span><b>${usd(res.cost.frontier_usd)}</b></div>`);
   el('bPrem').innerHTML=lines.join('');
   el('tTot').textContent=res.total==null?'\u2014':fmt(res.total);
-  el('ratioP').textContent=el('ratioP').textContent+' \u00b7 tokens only, Kiro credits not included';
+  el('spend').innerHTML=res.cost&&res.cost.frontier_usd>0?`<span title="Claude at list price plus Kiro credits at the plan rate. Tokens above do not include Kiro (it logs credits, not tokens)."><b style="color:var(--ink)">${usd(res.cost.frontier_usd)}</b> frontier spend (Claude + Kiro credits)</span>`:'';
   el('perM').textContent=res.items_per_million_home!=null?Math.round(res.items_per_million_home)+' items per million home tokens':'no home work yet';
   el('chatNote').textContent=res.chats?`${res.chats.studio_runs} Studio runs \u00b7 ${res.chats.claude_code_turns??0} Claude Code prompts`:'';
   const act=[];for(const d of j.devices||[])for(const [a,v] of Object.entries(d.apps||{}))if(v&&v.active)act.push(a);
@@ -428,7 +429,9 @@ function hbar(){const ago=HS.at!=null?Math.max(0,Math.round(Date.now()/1000-HS.a
 el('strip').addEventListener('pointerdown',e=>{HS.drag=true;el('strip').setPointerCapture(e.pointerId);setAt(stripT(e));});
 el('strip').addEventListener('pointermove',e=>{tipAt(e);if(HS.drag)setAt(stripT(e));});
 el('strip').addEventListener('pointerup',()=>{HS.drag=false;});el('strip').addEventListener('pointerleave',()=>{el('tip').hidden=true;});
-el('hPlay').onclick=()=>HS.playing?stopPlay():play(); el('hLive').onclick=goLive;
+const step1=d=>setAt((HS.at==null?Date.now()/1000:HS.at)+d*60);el('hBack').onclick=()=>step1(-1);el('hFwd').onclick=()=>step1(1);
+ el('hClock').title='Keys: Space play or pause \u00b7 L live \u00b7 Left/Right on the strip step one minute (Shift: ten) \u00b7 Tab then Enter opens details \u00b7 Esc closes';
+ el('hPlay').onclick=()=>HS.playing?stopPlay():play(); el('hLive').onclick=goLive;
 document.querySelectorAll('[data-hs]').forEach(b=>b.onclick=()=>{HS.speed=+b.dataset.hs;hbar();});
 el('hDay').onchange=async e=>{const d=e.target.value;await loadStrip(d);if(d===dayStr())goLive();else setAt(HS.strip.from+86399);};
 addEventListener('resize',drawStrip);
@@ -476,7 +479,9 @@ function flat(o,pre,out,d){for(const [k,v] of Object.entries(o||{})){if(v==null|
   else out.push([pre+NICE(k),Array.isArray(v)?v.map(x=>typeof x==='object'?JSON.stringify(x):x).join(', ')||'none':typeof v==='number'?(v>1e9&&v<4e9?new Date(v*1000).toLocaleTimeString():/usd$/.test(k)?'~$'+v.toFixed(2):v.toLocaleString('en-US',{maximumFractionDigits:2})):String(v)]);}return out;}
 function infoFor(id){const j=L.data;if(!j)return null;let m;
   if(m=id.match(/^c-(\w+)-(\w+)$/)){const dd=(j.devices||[]).find(x=>x.id===m[1])||{},v=(dd.apps||{})[m[2]];return{t:m[2]+' on '+m[1],note:(v&&v.reason)||dd.reason||'',rows:v?flat(v,'',[],0):[['state','no data yet']]};}
-  if(m=id.match(/^p-(\w+)$/)){const v=(j.frontier||{})[m[1]];return{t:m[1]+' (frontier route)',note:(j.frontier_reasons||{})[m[1]]||(v&&v.reason)||'',rows:v?flat(v,'',[],0):[['state','no data yet']]};}
+  if(m=id.match(/^p-(\w+)$/)){const v=(j.frontier||{})[m[1]],r=v?flat(v,'',[],0):[['state','no data yet']];
+    if(m[1]==='kiro')KLOG.forEach(k=>r.push(['turn at '+new Date(k[0]*1000).toLocaleTimeString('en-US'),k[1].toFixed(2)+' credits']));
+    return{t:m[1]+' (frontier route)',note:((j.frontier_reasons||{})[m[1]]||(v&&v.reason)||'')+(m[1]==='kiro'?' \u00b7 recent turns listed are those seen since this page opened':''),rows:r};}
   if(id==='rt-home'){const h=j.home||{},r=flat({tokens:h.tokens,requests:h.requests,tok_s:h.tok_s,slots_busy:h.slots_busy,queue:h.queue,by_app:h.by_app},'',[],0);
     (h.slots||[]).forEach(s=>r.push(['slot '+s.id,s.phase==='idle'?'idle':`${s.phase} \u00b7 ${s.decoded} written \u00b7 ${s.tps} tok/s \u00b7 caller ${s.caller||'unknown'}`]));return{t:'Home \u00b7 habaneropowder',note:h.unattributed_reason||'',rows:r};}
   if(id==='res-total'||id==='res-home'||id==='res-prem'){const r=j.results||{};return{t:{ 'res-total':'Tokens tonight','res-home':'Home tokens','res-prem':'Frontier tokens'}[id],note:'Cost uses the editable table in data/prices.json (source and date on hover in the card).',
