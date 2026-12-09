@@ -62,6 +62,8 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
   }
   const costOf = (route, tokens) => route === 'home' ? { usd: 0, note: 'home model: no metered cost' } : { usd: null, note: tokens ? 'no price source for this model' : 'no data yet' };
 
+  function tidyText(c) { let t = String(c).replace(/^\s*(?:\d+[.)]|[-*•])\s+/, '').split(/\s+(?:\d+[.)]|[-*•])\s+/)[0].replace(/[#*`>_]/g, '').replace(/\s+/g, ' ').trim(); if (t.length <= 120) return t; const cut = t.slice(0, 120), sp = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! ')); return (sp > 50 ? cut.slice(0, sp + 1) : cut.slice(0, cut.lastIndexOf(' ')) + '…'); }
+  const tidy = tidyText;
   function overview(withTests) {
     const ids = testIds(), raw = threads(), all = withTests ? raw : raw.filter((t) => !isTestThread(t, ids)), days = lastDays(7), today = days[6], bots = listBots();
     return bots.filter((b) => !b.id.startsWith(TRY)).map((b) => {
@@ -70,7 +72,7 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
       const u = usageFor(mine, days), route = routeOf(b);
       const running = mine.find((t) => live(t) && ['running', 'waiting'].includes(live(t).state));
       const last = mine[0];
-      const tidy = (c) => { let t = String(c).replace(/^\s*(?:\d+[.)]|[-*•])\s+/, '').split(/\s+(?:\d+[.)]|[-*•])\s+/)[0].split(/\s+(?:\d+[.)]|[-*•])\s+/)[0].replace(/[#*`>_]/g, '').replace(/\s+/g, ' ').trim(); if (t.length <= 120) return t; const cut = t.slice(0, 120), sp = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! ')); return (sp > 50 ? cut.slice(0, sp + 1) : cut.slice(0, cut.lastIndexOf(' ')) + '…'); };
+      const tidy = tidyText; const _unused = (c) => { let t = String(c).replace(/^\s*(?:\d+[.)]|[-*•])\s+/, '').split(/\s+(?:\d+[.)]|[-*•])\s+/)[0].split(/\s+(?:\d+[.)]|[-*•])\s+/)[0].replace(/[#*`>_]/g, '').replace(/\s+/g, ' ').trim(); if (t.length <= 120) return t; const cut = t.slice(0, 120), sp = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! ')); return (sp > 50 ? cut.slice(0, sp + 1) : cut.slice(0, cut.lastIndexOf(' ')) + '…'); };
       const asked = (() => { for (const t of mine.slice(0, 4)) { const m = [...(t.messages || [])].reverse().find((x) => x.role === 'user' && !x.steer && String(x.content || '').trim().length >= 4); if (m) return tidy(m.content).replace(/\S*[\\/]\S+/g, 'a file').replace(/\b20\d\d-\d\d-\d\dT[\d:.\-Z]+/g, '').trim(); } return ''; })();
       const said = (() => { for (const t of mine.slice(0, 3)) { const m = [...(t.messages || [])].reverse().find((x) => x.role === 'assistant' && String(x.content || '').trim().length >= 12); if (m) return tidy(m.content); } return ''; })();
       const tk = u[6].prompt + u[6].output;
@@ -91,7 +93,7 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
     const runs = [];
     for (const t of mine) {
       const byRun = {}; for (const u of t.usage || []) { const r = byRun[u.run] = byRun[u.run] || { prompt: 0, output: 0, ms: 0, ts: u.ts, model: u.model }; r.prompt += u.prompt || 0; r.output += u.output || 0; r.ms += u.ms || 0; r.ts = u.ts; }
-      for (const [run, r] of Object.entries(byRun)) runs.push({ thread: t.id, title: t.title, ask: String(((t.messages || []).filter((m) => m.role === 'user' && !m.steer)[Number(run) - 1] || (t.messages || []).find((m) => m.role === 'user') || {}).content || '').replace(/\s+/g, ' ').trim().slice(0, 160), run: Number(run), at: r.ts, tokens: r.prompt + r.output, prompt: r.prompt, output: r.output, ms: r.ms, model: r.model, state: Number(run) === t.runs ? (t.state || 'idle') : 'finished' });
+      for (const [run, r] of Object.entries(byRun)) runs.push({ thread: t.id, title: t.title, said: (() => { const m = [...(t.messages || [])].reverse().find((x) => x.role === 'assistant' && (x.run === undefined || x.run === Number(run)) && String(x.content || '').trim().length >= 4); return m ? tidy(m.content) : ''; })(), err: (() => { const e = (t.errors || []).filter((x) => x.run === undefined || x.run === Number(run)).pop(); return e ? String(e.message || '').slice(0, 300) : ''; })(), ask: String(((t.messages || []).filter((m) => m.role === 'user' && !m.steer)[Number(run) - 1] || (t.messages || []).find((m) => m.role === 'user') || {}).content || '').replace(/\s+/g, ' ').trim().slice(0, 160), run: Number(run), at: r.ts, tokens: r.prompt + r.output, prompt: r.prompt, output: r.output, ms: r.ms, model: r.model, state: Number(run) === t.runs ? (t.state || 'idle') : 'finished' });
     }
     runs.sort((a, c) => String(c.at).localeCompare(String(a.at)));
     const outputs = (artifactApi.list() || []).filter((a) => (a.versions || []).some((v) => v.by === id || v.by === b.name)).map((a) => ({ id: a.id, title: a.title, type: a.type, current: a.current, updated: a.updated }));
