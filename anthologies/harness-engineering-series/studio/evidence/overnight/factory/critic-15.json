@@ -1,0 +1,23 @@
+{
+  "round": 15,
+  "scores": {
+    "clarity": [8, "The headline sentence plus the glowing 'WAITING ON ZO' crate and 'STALLED 6 DAYS' flag say what is stuck and why within 5 s. Two things dilute it: the bottom half of the board (plant, other lines) is dim and empty, and 'NEED ATTENTION 2' repeats the two callouts already on the lanes."],
+    "hierarchy": [8, "Serif headline, then the two flagged crates, then the stations. The header counters (1 / 2 / 6.1M / 91k) are the same weight as the title, and the story-name column is smaller than the arches, so the eye hops between top and middle."],
+    "motion": [8, "A stopped Factory reads as stopped: STOPPED badge, no belt movement, dimmed plant. Replay moves the crate station by station with a 'next step pending' label, and Simulated is clearly labelled. Gap: in Studio the plant machines (Runner, Relay, Frontier) show lit and teal during the replay while standalone shows them dim ('Relay :4000 down'). It is unclear whether that is replayed history or live state."],
+    "beauty": [8, "Walnut and brass arches, serif display type, amber and jade chips and a consistent tooltip style. The lower third is the weak part: the Plant row and Other lines are low-contrast dark boxes with tiny labels, and the vertical gap between lanes 1 and 2 is empty."],
+    "detail": [9, "Hovering a station gives a plain-words description, the last 3 events.jsonl lines with file line numbers, pass/fail totals and token counts. Hovering a story gives its file path and 'k of n lines'. Clicking a story opens a per-station timeline drawer with Files, Evidence, Cards and Batch jobs tabs. Keyboard o/e/1-2 works. The main view stays free of text walls."],
+    "honesty": [9, "Execute shows v17 x38 on the arch and '17 passed, 38 failed, 55 lines over 2 stories' in the tooltip, so the two agree. Define and Judge say 'not logged' instead of showing a number. 'AS OF Dec 2' appears during replay. Simulated has a banner, 'NO TOKENS' and 'no recorded time'. I did not recount events.jsonl and usage.jsonl line by line."]
+  },
+  "one_change": {
+    "clarity": "Remove the 'NEED ATTENTION 2' counter, or make it the one clickable jump that scrolls to and pulses the two flagged lanes, so the header and the lanes are not saying the same thing twice.",
+    "hierarchy": "Cut the header counters to a quieter size, and enlarge the story names in the lane gutter to arch-title scale. The order would then be title, flagged crates, stations.",
+    "motion": "Make the plant row follow the scrubbed time. In replay, show each machine as it was at that moment, or label it 'live now' when it is not time-scrubbed. Today standalone and Studio disagree on Relay (down vs lit) during the replay intro.",
+    "beauty": "Lift the Plant and Other lines rows out of the near-black. Give the machines brass edging with a readable state word (up, down, idle) and tighten the empty vertical gap between lanes, so the lower third has the same craft as the arches."
+  },
+  "bugs": [
+    "Standalone http://127.0.0.1:4321/factory.html: the intro did not start for the first ~1.5 s (header showed STOPPED / Now state) and was in 'REPLAY - INTRO' at 12.5 s after load, so it is past the stated 10 s. Intro timing looks inconsistent with the brief. I did not measure when it ends.",
+    "Studio http://127.0.0.1:4321/#factory in the replay intro: the plant machines show lit and teal, while standalone shows them dim and 'Relay :4000 down'. Either live health is mixed into replayed time or the two views read different sources.",
+    "The Simulated view hides the 'NEED ATTENTION' and 'WAITING' values as 0 and the frontier tokens as a dash. That is correct but looks unfinished. Console errors: none on any page view (1600 and 1280 wide, and Studio). No HTTP 4xx or 5xx."
+  ],
+  "verdict": "good"
+}

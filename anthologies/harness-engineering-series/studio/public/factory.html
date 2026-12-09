@@ -17,7 +17,7 @@ h1{font-size:26px;letter-spacing:.02em}
 #head{order:10;flex-basis:100%;font-family:Georgia,serif;font-size:21px;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis;margin-top:-2px}
 header .grow{flex:1}
 .nums{display:flex;gap:22px;flex-wrap:wrap}
-.num{line-height:1.05;cursor:default;opacity:.78}.num.zo,.num.bad{opacity:1}   /* only the numbers that ask for action stay at full strength */.num b{display:block;font:600 21px Georgia,serif;font-variant-numeric:tabular-nums}.num span{font-size:10.5px;letter-spacing:.11em;color:var(--mut);text-transform:uppercase}
+.num{line-height:1.05;cursor:default;opacity:.78}.num.zo,.num.bad{opacity:1}   /* only the numbers that ask for action stay at full strength */.num b{display:block;font:600 18px Georgia,serif;font-variant-numeric:tabular-nums}.num span{font-size:10.5px;letter-spacing:.11em;color:var(--mut);text-transform:uppercase}
 .num.zo b{color:var(--zo)}.num.home b{color:var(--home)}.num.front b{color:var(--front)}.num.ok b{color:var(--ok)}.num.bad b{color:var(--bad)}
 .ctl{display:flex;gap:8px;align-items:center}
 .seg{display:inline-flex;border:1px solid var(--bd);border-radius:6px;overflow:hidden}.seg button{border:0;border-radius:0}.seg button+button{border-left:1px solid var(--bd)}
@@ -153,7 +153,7 @@ const R=v=>Math.round(v);const h5=v=>Math.round(v)+.5;
 // a slim plant room, then one strip for the other lines (expands on click). The day history lives on the replay strip.
 function layout(){const S=stories(),W=LW,padL=Math.max(150,Math.min(200,W*.14)),padR=Math.max(120,W*.1),cw=(W-padL-padR)/STEPS.length;
   const sim=M.mode==='sim',avail=Math.max(620,($('#stage').clientHeight||800)-14),n=Math.max(1,S.length);
-  const keyY=6,archY=30,archH=110,rowsY=archY+archH+2,rowH=Math.max(118,Math.min(sim?166:210,(avail-rowsY-64-(sim?0:(M.other?2*96+30:68))-24)/n)),plantY=rowsY+n*rowH+2,
+  const keyY=6,archY=30,archH=110,rowsY=archY+archH+2,rowH=Math.max(118,Math.min(sim?166:186,(avail-rowsY-64-(sim?0:(M.other?2*96+30:68))-24)/n)),plantY=rowsY+n*rowH+2,
     plantH=Math.max(54,Math.min(116,avail-(plantY)-(sim?0:(M.other?2*96+30:68))-22)),
     otherY=plantY+plantH+8,laneH=96,otherH=sim?0:(M.other?2*laneH+30:68),lowY=otherY+28;
   return{W,padL,padR,cw,keyY,archY,archH,rowH,rowsY,plantY,plantH,otherY,otherH,lowY,laneH,H:Math.max(otherY+otherH+6,sim?0:avail),sx:i=>padL+cw*(i+.5),endX:W-padR/2};}
@@ -200,8 +200,8 @@ function frame(now){requestAnimationFrame(frame);const dts=Math.min(.1,(now-last
   if(!S.length)T_(M.stErr?'The story records did not load: '+M.stErr:'No story packet has an events.jsonl yet.',L.W/2,L.rowsY+40,{s:14,c:M.stErr?C.bad:C.mut});
   drawPallets(L,S,looks);
   // the plant and the other lines step back until the pointer is over them, so the story belts stay the brightest thing
-  ctx.globalAlpha=my>=L.plantY&&my<L.plantY+L.plantH?1:.6;drawPlant(L,T,looks,now);ctx.globalAlpha=1;
-  if(M.mode!=='sim'){ctx.globalAlpha=my>=L.otherY?1:.6;drawOther(L,T,now);ctx.globalAlpha=1;}
+  ctx.globalAlpha=my>=L.plantY&&my<L.plantY+L.plantH?1:.8;drawPlant(L,T,looks,now);ctx.globalAlpha=1;
+  if(M.mode!=='sim'){ctx.globalAlpha=my>=L.otherY?1:.8;drawOther(L,T,now);ctx.globalAlpha=1;}
   drawSparks(dts);drawFx(dts);if(M.open)intro(L,now,S);drawerFollow(now);tipUpdate();header(looks,T);drawHandle();}
 /* the opening run: a soft vignette and a title plate, then the floor comes up to Now */
 function intro(L,now,S){const p=Math.min(1,(now-M.open.at)/10000),fade=Math.max(0,Math.min(1,p<.12?p/.12:p>.85?(1-p)/.15:1));
@@ -250,8 +250,8 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+
   { const sc=a.kind==='waiting'?C.zo:a.kind==='failed'?C.bad:a.kind==='stalled'?C.blk:a.kind==='done'?C.ok:a.active?C.front:'#3a2d22';ctx.fillStyle=sc;ctx.fillRect(4,R(by-44),4,88);
     if(a.kind==='stalled'||a.kind==='waiting'){ctx.globalAlpha=.08;ctx.fillRect(8,R(by-44),L.W-16,88);ctx.globalAlpha=1;} }
   // label: the name (wrapped at a '-'), and its loop as a chip
-  { ctx.font="600 15px Georgia,serif";const room=L.padL-26;let ly=by-8;if(ctx.measureText(s.id).width<=room)T_(s.id,14,ly,{s:15,w:600,f:'Georgia,serif',a:'left'});
-    else{const p=s.id.split('-');let a1='';for(let k=0;k<p.length;k++){const t=p.slice(0,k+1).join('-')+'-';if(ctx.measureText(t).width>room&&a1)break;a1=t;}T_(a1,14,ly-17,{s:15,w:600,f:'Georgia,serif',a:'left',max:room});T_(s.id.slice(a1.length),14,ly,{s:15,w:600,f:'Georgia,serif',a:'left',max:room});}
+  { ctx.font="600 17px Georgia,serif";const room=L.padL-40;let ly=by-8;if(ctx.measureText(s.id).width<=room)T_(s.id,14,ly,{s:17,w:600,f:'Georgia,serif',a:'left'});
+    else{const p=s.id.split('-');let a1='';for(let k=0;k<p.length;k++){const t=p.slice(0,k+1).join('-')+'-';if(ctx.measureText(t).width>room&&a1)break;a1=t;}T_(a1,14,ly-19,{s:17,w:600,f:'Georgia,serif',a:'left',max:room});T_(s.id.slice(a1.length),14,ly,{s:17,w:600,f:'Georgia,serif',a:'left',max:room});}
     if(a.loop)chip(a.loop==='skeleton'?'LOOP 1':'LOOP 2',14,by+4,C.brass,{a:'left'});
     if(i<9){const kx=L.padL-36,ky=by+4;rr(kx,ky,16,16,3,'#0d0907','#5b4a3a');T_(String(i+1),kx+8,ky+12,{s:11,w:700,c:C.mut});} }   /* keycap: press the number to open this story */
   hit(0,by-44,L.padL-14,66,()=>`<b>${esc(s.id)}</b><br>${esc(a.why||a.state)}<br>${a.loop?(a.loop==='skeleton'?'loop 1, skeleton':'loop 2, implementation'):'before the loops'}<br>${a.n} of ${s.lines} lines up to this time${a.last?', last '+dt(a.since):''}<br><span class="dim">${esc(s.file||'simulated')}</span><br>click for its timeline and files`,()=>openStory(s));
@@ -372,7 +372,7 @@ function drawOther(L,T,now){const y=L.otherY;const cp=cardPk(),jp=jobPk();
   mini(L.padL-14,mid-20,'Cards',CG,cp,'cards',M.cardSrc?M.cardSrc.slice(0,2).map(r=>r+' ('+cp.filter(p=>p.root===r).length+' runs)').join(' + '):'');mini(mid+20,L.W-20,'Batch jobs',[['worker','Worker','home'],['check','Check','code']],jp,'jobs',M.jobSrc&&M.jobSrc.jobs);}
 
 function drawPlant(L,T,looks,now){const y=L.plantY,live=T===Infinity&&M.mode==='live',st=M.stat,h=L.plantH-12,yy=y+6;
-  T_('PLANT',14,yy+h/2+4,{s:10.5,w:700,c:C.mut,a:'left'});
+  T_('PLANT',14,yy+h/2-4,{s:11,w:700,c:C.mut,a:'left'});T_(live?'live now':'at '+dt(T),14,yy+h/2+13,{s:12,c:live?C.ok+'cc':C.brass,a:'left',max:L.padL-30});   /* says whose time the machines show */
   const proc=st&&st.checks.find(c=>c.id==='processes'),relay=st&&st.checks.find(c=>c.id==='relay');
   const jobsAct=M.jobs.filter(p=>p.t0<=T&&p.t1>T),cardAct=M.cards.filter(p=>(p.started||p.t)<=T&&p.t>T),storyAct=looks.filter(a=>a.active);
   const runOn=live?(st&&st.state==='running'):(jobsAct.length+cardAct.length+storyAct.length>0);
@@ -386,10 +386,10 @@ function drawPlant(L,T,looks,now){const y=L.plantY,live=T===Infinity&&M.mode==='
     ctx.fillStyle='#c9a22722';ctx.fillRect(R(x)+8,R(yy)+3,R(w)-16,1);
     // vent slats on the cabinet face; they glow faintly in the machine's colour while it works
     if(vents)ctx.fillStyle=on?c+'55':'#ffffff0d';if(vents)for(let k=0;k<4;k++)ctx.fillRect(R(x+w-70+k*7),R(yy+h-14),4,8);};
-  const mach=(x,w,name,on,c,red,tip)=>{cab(x,w,on,c,red);lamp(x+14,yy+h/2,5,red?C.bad:c,on||red);T_(name,x+28,yy+h/2+4.5,{s:12.5,w:600,c:on?C.ink:red?'#e8a49c':'#8a7a66',a:'left',max:w-60});fan(x+w-22,yy+h/2,10,on,c);hit(x,yy,w,h,tip,()=>openEv());};
+  const mach=(x,w,name,on,c,red,tip)=>{cab(x,w,on,c,red);lamp(x+14,yy+h/2,5,red?C.bad:c,on||red);if(h>=60)T_(on?'working':red?'down':'dark',x+28,yy+h/2+20,{s:12,w:600,c:on?c:red?C.bad:'#9a8a74',a:'left'});T_(name,x+28,yy+h/2+(h>=60?-2:4.5),{s:12.5,w:600,c:on?C.ink:red?'#e8a49c':'#8a7a66',a:'left',max:w-60});fan(x+w-22,yy+h/2,10,on,c);hit(x,yy,w,h,tip,()=>openEv());};
   let x=L.padL-14;const W=L.W-L.padR-x,gap=12,mw=(W-3*gap)/4.6;
   mach(x,mw,'Runner',runOn,C.ok,false,()=>live?`<b>Runner</b>: ${runOn?'working':'dark'}<br>${proc?esc(proc.result):'no data'}<br><span class="dim">Win32_Process at ${proc?tm(Date.parse(proc.at)/1000):'-'}</span>`:`<b>Runner</b> (at the replay time)<br>${runOn?'a step or job was in flight':'nothing in flight'}`);x+=mw+gap;
-  mach(x,mw,relayDown?'Relay :4000 down':'Relay :4000',relayOn,C.front,relayDown,()=>live?`<b>Relay</b>: ${relayOn?'up':'down'}<br>${relay?esc(relay.result):'no data'}<br><span class="dim">GET /health/liveliness at ${relay?tm(Date.parse(relay.at)/1000):'-'}</span>`:'<b>Relay</b> (replay)<br>assumed up while work was in flight');x+=mw+gap;
+  mach(x,mw,h>=60||!relayDown?'Relay :4000':'Relay :4000 down',relayOn,C.front,relayDown,()=>live?`<b>Relay</b>: ${relayOn?'up':'down'}<br>${relay?esc(relay.result):'no data'}<br><span class="dim">GET /health/liveliness at ${relay?tm(Date.parse(relay.at)/1000):'-'}</span>`:'<b>Relay</b> (replay)<br>assumed up while work was in flight');x+=mw+gap;
   const hw=mw*1.6,anyH=slots.some(Boolean)||homeOther;cab(x,hw,anyH,C.home,false,false);T_('Home model',x+12,yy+h/2+4.5,{s:12.5,w:600,c:anyH?C.ink:'#8a7a66',a:'left'});
   const sw=Math.min(26,(hw-120)/4-5);slots.forEach((on,i)=>{const sx=x+hw-12-(4-i)*(sw+5);rr(sx,yy+8,sw,h-16,3,'#0f0a07',on?C.home:'#3a2d22');if(on){ctx.fillStyle=C.home+'cc';ctx.fillRect(R(sx+2),R(yy+10),R(sw-3),R(h-19));}
     hit(sx,yy,sw,h,()=>`<b>habanero slot ${i}</b>: ${on?'busy':'idle'}<br><span class="dim">${live?'llama-server /slots through the Viewport, live':'batch job worker slot at the replay time'}</span>`);});
@@ -418,6 +418,7 @@ function header(looks,T){const st=M.stat,sim=M.mode==='sim',S=stories();const pl
   const lines=S.reduce((q,s)=>q+(s.lines||0),0),uLines=M.jobs.length;
   const n=[['zo','Waiting on Zo',wz.length,nameOf(wz),nameOf(wz)],['bad','Need attention',fl.length+wz.length,'stories not moving: waiting on Zo, failed, or no line for over an hour while nothing runs: '+nameOf([...wz,...fl]),nameOf([...wz,...fl])],
     ['home','Home tokens',fmt(hi+ho),`stories ${fmt(tk.s)}: tokens_in + tokens_out on ${lines} events.jsonl lines\ncards ${fmt(tk.c)}: worker "Tokens:" lines in each run's log\nbatch ${fmt(tk.j)}: prompt + completion on ${uLines} usage.jsonl lines`,''],['front','Frontier tokens',fi+fo?fmt(fi+fo):'\u2013','only cards record judge tokens (judge-usage.jsonl); story Define and Judge ran in Claude Code']];
+  n.splice(1,1);   /* "need attention" repeated what the lane callouts already say; the floor carries it */
   const tot=hi+ho+fi+fo,hp=tot?(hi+ho)/tot*100:0;
   const bar=`<div class="num ratio" title="home vs frontier tokens: ${tot?hp.toFixed(1)+'% home':'no tokens yet'}"><i style="display:flex;width:120px;height:10px;border-radius:5px;overflow:hidden;background:#2a2019;margin:9px 0 6px">${tot?`<i style="width:${hp}%;background:${C.home}"></i><i style="width:${Math.max(fi+fo?1.5:0,100-hp)}%;background:${C.front}"></i>`:''}</i><span>${tot?hp.toFixed(1)+'% home of '+fmt(tot)+' tokens':'no tokens'}${T!==Infinity&&!sim?' \u00b7 as of '+dt(T):''}</span><span style="display:block;letter-spacing:.04em;text-transform:none;font-size:11.5px;margin-top:2px">${sim?'':`stories ${fmt(tk.s)} + cards ${fmt(tk.c)} + batch ${fmt(tk.j)}`}</span></div>`;
   // each action number names its stories under it, so the count maps to the lanes without a second read
