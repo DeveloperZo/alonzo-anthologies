@@ -6,7 +6,7 @@
 <title>Viewport (SIMULATED)</title>
 <style>
   :root{
-    --bg:#140f0d;--bg2:#1c1512;--card:#211915;--line:#3a2c24;--ink:#efe3c8;--mut:#a8957a;--dim:#6f5f4d;
+    --bg:#140f0d;--bg2:#1c1512;--card:#211915;--line:#3a2c24;--ink:#efe3c8;--mut:#b9a78c;--dim:#8a7a64;
     --home:#e0a84e;--homeD:#e0a84e22;--prem:#6fb3a8;--premD:#6fb3a822;--warn:#c8584e;--brass:#c9a227;
   }
   *{box-sizing:border-box}
@@ -146,7 +146,7 @@
     <canvas id="strip" aria-label="The day: tokens per minute, home and frontier. Click or drag to see a moment."></canvas><div class="tip" id="tip" hidden></div>
     <div class="hbar"><span id="hClock"></span><span id="hKeys" style="color:var(--dim);font-size:11px;margin-left:12px">Space play &middot; &larr;/&rarr; step &middot; L live &middot; Esc closes details</span><span class="grow"></span>
       <button type="button" id="hBack" title="Back one minute (Left arrow on the strip)" aria-label="Back one minute">&minus;1m</button><button type="button" id="hFwd" title="Forward one minute (Right arrow on the strip)" aria-label="Forward one minute">+1m</button><button type="button" id="hPlay" title="Replay from the cursor">Play</button><button type="button" data-hs="1">1x</button><button type="button" data-hs="10">10x</button><button type="button" data-hs="60" class="on">60x</button><button type="button" data-hs="600">600x</button>
-      <button type="button" id="hLive">Live</button><select id="hDay" aria-label="Day"></select></div>
+      <button type="button" id="hZoom" title="Show the whole day or only the part with data">Whole day</button><button type="button" id="hLive">Live</button><select id="hDay" aria-label="Day"></select></div>
   </div>
   <div class="rule"></div>
   <div class="cols">
@@ -302,9 +302,9 @@ const FRONTIER_RATE=3; // USD per million tokens, a deliberately modest blended 
 function trends(){trend("trH",x=>x.h);trend("trP",x=>x.p);
   const v=S.tot.home/1e6*FRONTIER_RATE,e=el("hVal");
   e.innerHTML=S.tot.home<1e4?"":`<span>worth about <b>$${v<10?v.toFixed(2):Math.round(v)}</b> at a modest $${FRONTIER_RATE} per million frontier rate</span>`;}
-function spark(){const c=el('spark'),g=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;c.width=w*d;c.height=h*d;g.setTransform(d,0,0,d,0,0);const H=S.hist;if(H.length<2)return;const mx=Math.max(50,...H.map(x=>x.h+x.p));
+function spark(){const c=el('spark'),g=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;c.width=w*d;c.height=h*d;g.setTransform(d,0,0,d,0,0);const H=S.hist;if(H.length<2)return;const mx=Math.max(200,1.15*Math.max(...H.map(x=>x.h+x.p)));
   const area=(f,col)=>{g.beginPath();g.moveTo(0,h);H.forEach((x,i)=>g.lineTo(i/(H.length-1)*w,h-f(x)/mx*h));g.lineTo(w,h);g.closePath();g.fillStyle=col;g.fill();};
-  area(x=>x.h+x.p,'#6fb3a855');area(x=>x.h,'#e0a84eaa');}
+  const line=(f,col)=>{g.beginPath();H.forEach((x,i)=>{const X=i/(H.length-1)*w,Y=h-1-f(x)/mx*(h-3);i?g.lineTo(X,Y):g.moveTo(X,Y);});g.strokeStyle=col;g.lineWidth=1.4;g.stroke();};area(x=>x.h+x.p,'#6fb3a844');area(x=>x.h,'#e0a84e88');line(x=>x.h+x.p,'#6fb3a8');line(x=>x.h,'#e0a84e');}
 /* ---------- LIVE: the same view, fed by GET /api/viewport/live (Studio's server reads the sources; keys stay there) ----------
    Rates: an app's chip = tokens of its requests that ended in the last 30 s / 30; the home route = the sum of each slot's own
    decode speed. Request orbs start only when a real request ends (the server lists completions since the last poll). Totals,
@@ -376,7 +376,7 @@ function liveStep(dt){
   const j=L.data;if(!j)return;const k=Math.min(1,dt*2);
   // a credit-only source (Kiro) drives its stream from credits/min x CREDIT_W, so it is visible next to token streams; it is labelled credits, never tokens
   for(const d of j.devices||[])for(const a of Object.keys(d.apps||{})){const v=d.apps[a],s=S.src[d.id+'.'+a]||(S.src[d.id+'.'+a]={rate:0,acc:0});
-    const want=!v?0:v.tok_s!=null?v.tok_s:v.credits_per_min!=null&&v.active?Math.max(2,v.credits_per_min*CREDIT_W):0;s.rate+=(want-s.rate)*k;}
+    const want=!v?0:v.tok_s!=null?v.tok_s:v.credits_per_min!=null&&v.active?Math.max(2,v.credits_per_min*CREDIT_W):0;s.rate=HS.at!=null&&!HS.playing?want:s.rate+(want-s.rate)*k;}
   const sl=(j.home&&j.home.slots)||[];for(let i=0;i<4;i++){const want=sl[i]&&sl[i].phase!=='idle'?1:0;S.slots[i]+=(want-S.slots[i])*Math.min(1,dt*3);}
   const h=j.home||{},res=j.results||{},fr=j.frontier||{};
   const ez=(c,g)=>HS.at!=null&&c>0&&Math.abs(g-c)>=1?c+(g-c)*Math.min(1,dt*7):g;S.tot.home=ez(S.tot.home,res.home||0);S.tot.prem=ez(S.tot.prem,res.frontier||0);S.tt=ez(S.tt||0,res.total||0);S.byAppH={factory:(h.by_app||{}).factory||0,studio:(h.by_app||{}).studio||0};
@@ -388,6 +388,7 @@ function liveUi(){
   const j=L.data,f=el('fault'),bad=[];
   if(L.err)bad.push('Live data is not reaching this page: '+L.err);
   if(j)for(const [k,v] of Object.entries(j.sources||{}))if(v&&v.ok===false)bad.push(({history:'History recorder',habanero:'habanero',claude:'Claude transcripts',kiro:'Kiro log',tailscale:'Tailscale'}[k]||k)+': '+v.error);
+  if(j&&j.sources&&j.sources.history&&j.sources.history.stale)bad.push('History recorder is not answering: showing its last answer from '+new Date(j.sources.history.stale).toLocaleTimeString('en-US'));else if(HS.strip&&HS.strip.stale)bad.push('History recorder is not answering: the day strip shows its last answer from '+new Date(HS.strip.stale).toLocaleTimeString('en-US'));
   f.hidden=!bad.length;f.textContent=bad.join(' \u00b7 ');
   if(!j){el('headline').textContent=L.err?'No live data.':'Reading live data...';return;}
   const h=j.home||{},fr=j.frontier||{},res=j.results||{};
@@ -443,21 +444,27 @@ async function jget(u){const r=await fetch(u,{cache:'no-store'});let j=null;try{
 async function loadStrip(d){try{HS.strip=await jget('/api/viewport/live/day?day='+d);HS.day=d;HS.err='';HS.marks=computeMarks(HS.strip);}catch(e){HS.err='The day history did not load: '+e.message;}drawStrip();}
 async function loadDays(){try{const j=await jget('/api/viewport/history/days');const ds=[...new Set([...(j.days||[]),j.today])].sort().reverse();
   el('hDay').innerHTML=ds.map(d=>`<option${d===HS.day?' selected':''}>${d}</option>`).join('');}catch(e){HS.err='History is not available: '+e.message;}}
+/* The strip shows the recorded span by default (first data minute to now, with a margin), so it is not 75% "not recorded"; "Whole day" shows all 24 h. */
+function viewOf(D){if(!D)return[0,1440];if(HS.whole)return[0,D.minutes];let a=D.minutes,b=-1;const has=i=>D.home[i]||D.frontier[i]||D.items[i]||(D.kiro&&D.kiro[i]);
+  for(let i=0;i<D.minutes;i++)if(has(i)){a=Math.min(a,i);b=i;}
+  for(const s of D.coverage)if(s.kind!=='not recorded'){a=Math.min(a,Math.floor((s.from-D.from)/60));b=Math.max(b,Math.ceil((s.to-D.from)/60));}
+  if(b<0)return[0,D.minutes];a=Math.max(0,a-15);b=Math.min(D.minutes,Math.max(b+15,HS.day===dayStr()?Math.ceil((Date.now()/1000-D.from)/60)+2:0));
+  if(b-a<90){a=Math.max(0,Math.min(a,D.minutes-90));b=Math.min(D.minutes,a+90);}return[a,b];}
 function drawStrip(){const c=el('strip'),w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;if(!w)return;c.width=w*d;c.height=h*d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
   const D=HS.strip;g.font='11px "Segoe UI",sans-serif';
-  if(!D){g.fillStyle='#a8957a';g.fillText(HS.err||'Loading the day...',8,26);return;}
-  const N=D.minutes,X=t=>(t-D.from)/86400*w,per=w/N,top=8,base=h-4;
-  for(const s of D.coverage)if(s.kind!=='recorded'){g.fillStyle=s.kind==='partial'?'#ffffff08':'#00000055';g.fillRect(X(s.from),0,X(s.to)-X(s.from),h);
-    if(X(s.to)-X(s.from)>110){g.fillStyle='#6f5f4d';g.textAlign='center';g.fillText(s.kind==='partial'?'meter log only':'not recorded',(X(s.from)+X(s.to))/2,h/2+4);g.textAlign='left';}}
-  const sm=(a,i)=>{let s=0;for(let j=i-2;j<=i+2;j++)s+=a[j]||0;return s/5;}; let mx=1;for(let i=0;i<N;i++)mx=Math.max(mx,sm(D.home,i)+sm(D.frontier,i));
-  const area=(f,col)=>{g.beginPath();g.moveTo(0,base);for(let i=0;i<N;i++)g.lineTo(i*per,base-f(i)/mx*(base-top));g.lineTo(w,base);g.closePath();g.fillStyle=col;g.fill();};
+  if(!D){g.fillStyle='#b9a78c';g.fillText(HS.err||'Loading the day...',8,26);return;}
+  const [v0,v1]=viewOf(D);HS.view=[v0,v1];const N=D.minutes,vf=D.from+v0*60,span=(v1-v0)*60,X=t=>(t-vf)/span*w,per=w/(v1-v0),top=8,base=h-4,I=i=>(i-v0)*per;
+  for(const s of D.coverage)if(s.kind!=='recorded'&&s.to>vf&&s.from<vf+span){const x0=Math.max(0,X(s.from)),x1=Math.min(w,X(s.to));g.fillStyle=s.kind==='partial'?'#ffffff08':'#00000055';g.fillRect(x0,0,x1-x0,h);
+    if(x1-x0>110){g.fillStyle='#8a7a64';g.textAlign='center';g.fillText(s.kind==='partial'?'meter log only':'not recorded',(x0+x1)/2,h/2+4);g.textAlign='left';}}
+  const sm=(a,i)=>{let s=0;for(let j=i-2;j<=i+2;j++)s+=a[j]||0;return s/5;}; let mx=1;for(let i=v0;i<v1;i++)mx=Math.max(mx,sm(D.home,i)+sm(D.frontier,i));
+  const area=(f,col)=>{g.beginPath();g.moveTo(0,base);for(let i=v0;i<v1;i++)g.lineTo(I(i),base-f(i)/mx*(base-top));g.lineTo(w,base);g.closePath();g.fillStyle=col;g.fill();};
   area(i=>sm(D.home,i)+sm(D.frontier,i),'#6fb3a8aa');area(i=>sm(D.home,i),'#e0a84ecc');
-  g.fillStyle='#c9a227';for(let i=0;i<N;i++)if(D.items[i])g.fillRect(i*per,1,Math.max(1,per),Math.min(5,1+D.items[i]/3));
-  g.fillStyle='#6f5f4d';for(let hr=3;hr<24;hr+=3){g.fillRect(hr/24*w,base-3,1,3);}
-  drawMarks(g,D,X,h,per);
+  g.fillStyle='#c9a227';for(let i=v0;i<v1;i++)if(D.items[i])g.fillRect(I(i),1,Math.max(1,per),Math.min(5,1+D.items[i]/3));
+  const step=span<=6*3600?1:span<=14*3600?2:3;g.fillStyle='#8a7a64';g.textAlign='center';for(let hr=Math.ceil(vf/3600);hr*3600<vf+span;hr++){if(new Date(hr*3600e3).getHours()%step)continue;const x=X(hr*3600);g.fillRect(x,base-3,1,3);if(step===1&&per*60>26||step>1||span<=6*3600)g.fillText(new Date(hr*3600e3).toLocaleTimeString('en-US',{hour:'numeric'}).replace(' ',''),x,h-6);}g.textAlign='left';
+  drawMarks(g,D,X,h,per,I);
   const cur=HS.at!=null?HS.at:(HS.day===dayStr()?Date.now()/1000:null);
-  if(cur!=null){const x=X(cur);g.fillStyle=HS.at!=null?'#efe3c8':'#6fb3a8';g.fillRect(x-1,0,2,h);g.beginPath();g.arc(x,3,4,0,7);g.fill();}}
-/* Markers on the day strip, all computed from the day's own per-minute numbers: Factory runs (minutes with finished items, gaps up to 5 min joined),
+  if(cur!=null&&cur>=vf&&cur<=vf+span){const x=X(cur);g.fillStyle=HS.at!=null?'#efe3c8':'#6fb3a8';g.fillRect(x-1,0,2,h);g.beginPath();g.arc(x,3,4,0,7);g.fill();}
+  el('hZoom').textContent=HS.whole?'Zoom to data':'Whole day';el('hZoom').hidden=v1-v0>=D.minutes&&!HS.whole;}/* Markers on the day strip, all computed from the day's own per-minute numbers: Factory runs (minutes with finished items, gaps up to 5 min joined),
    home spikes (a local peak well above the day's typical busy minute), Kiro bursts (minutes of credits far above Kiro's typical minute). */
 function computeMarks(D){const m=[],N=D.minutes,med=a=>{const s=a.filter(x=>x>0).sort((x,y)=>x-y);return s.length?s[s.length>>1]:0;};
   let run=null;for(let i=0;i<N;i++)if(D.items[i]){if(run&&i-run.last<=5){run.last=i;run.n+=D.items[i];}else{if(run)m.push({k:'factory',from:run.from,to:run.last+1,n:run.n});run={from:i,last:i,n:D.items[i]};}}if(run)m.push({k:'factory',from:run.from,to:run.last+1,n:run.n});
@@ -466,12 +473,12 @@ function computeMarks(D){const m=[],N=D.minutes,med=a=>{const s=a.filter(x=>x>0)
   const kd=D.kiro||[],km=med(kd),thr=Math.max(3,3*km);let kb=null;for(let i=0;i<N;i++)if(kd[i]>=thr){if(kb&&i-kb.last<=10){kb.last=i;kb.n+=kd[i];}else{if(kb)m.push({k:'kiro',from:kb.from,to:kb.last+1,n:kb.n});kb={from:i,last:i,n:kd[i]};}}if(kb)m.push({k:'kiro',from:kb.from,to:kb.last+1,n:kb.n});
   return m;}
 const MK={factory:'#c9a227',spike:'#e0a84e',kiro:'#6fb3a8'};
-function drawMarks(g,D,X,h,per){for(const k of HS.marks||[]){g.fillStyle=MK[k.k];
-  if(k.k==='factory'){g.fillRect(k.from*per,h-4,Math.max(3,(k.to-k.from)*per),3);}
-  else if(k.k==='spike'){const x=k.at*per;g.beginPath();g.moveTo(x-5,0);g.lineTo(x+5,0);g.lineTo(x,8);g.closePath();g.fill();}
-  else{const x=((k.from+k.to)/2)*per;g.beginPath();g.moveTo(x,h-17);g.lineTo(x+5,h-12);g.lineTo(x,h-7);g.lineTo(x-5,h-12);g.closePath();g.fill();}}}
+function drawMarks(g,D,X,h,per,I){for(const k of HS.marks||[]){g.fillStyle=MK[k.k];
+  if(k.k==='factory'){g.fillRect(I(k.from),h-4,Math.max(3,(k.to-k.from)*per),3);}
+  else if(k.k==='spike'){const x=I(k.at);g.beginPath();g.moveTo(x-5,0);g.lineTo(x+5,0);g.lineTo(x,8);g.closePath();g.fill();}
+  else{const x=I((k.from+k.to)/2);g.beginPath();g.moveTo(x,h-17);g.lineTo(x+5,h-12);g.lineTo(x,h-7);g.lineTo(x-5,h-12);g.closePath();g.fill();}}}
 function markAt(i){return(HS.marks||[]).find(k=>k.k==='spike'?Math.abs(k.at-i)<=3:i>=k.from-1&&i<=k.to);}
-const markText=(k)=>k.k==='factory'?`Factory run \u00b7 ${k.n} items finished`:k.k==='spike'?'Home spike: busiest stretch of the day':`Kiro burst \u00b7 ${Math.round(k.n)} credits`;function stripT(ev){const r=el('strip').getBoundingClientRect(),D=HS.strip;if(!D)return null;const f=Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width));return D.from+f*86400;}
+const markText=(k)=>k.k==='factory'?`Factory run \u00b7 ${k.n} items finished`:k.k==='spike'?'Home spike: busiest stretch of the day':`Kiro burst \u00b7 ${Math.round(k.n)} credits`;function stripT(ev){const r=el('strip').getBoundingClientRect(),D=HS.strip;if(!D)return null;const f=Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width)),[v0,v1]=HS.view||[0,D.minutes];return D.from+v0*60+f*(v1-v0)*60;}
 const PV=new Map();let pvT=0;
 function preview(T,i){const key=String(Math.floor(T/60));if(PV.has(key)){const v=PV.get(key);return v;}clearTimeout(pvT);pvT=setTimeout(async()=>{try{const j=await jget('/api/viewport/live?at='+Math.floor(T/60)*60);const act=[];for(const d of j.devices||[])for(const [a,v] of Object.entries(d.apps||{}))if(v&&v.active&&!act.includes(a))act.push(a);
   PV.set(key,`home ${Math.round((j.home||{}).tok_s||0)} tok/s \u00b7 ${act.length?act.join(', ')+' active':'nothing active'} \u00b7 ${fmt((j.results||{}).total||0)} tokens so far`);if(PV.size>400)PV.delete(PV.keys().next().value);if(!el('tip').hidden&&HS.pvI===i)tipAt(HS.pvEv);}catch{}},120);return null;}
@@ -485,7 +492,7 @@ function tipAt(ev){const D=HS.strip,t=stripT(ev),tip=el('tip');if(!D||t==null){t
   HS.busy=false;}
 function setAt(t,keepPlay){const D=HS.strip;if(!D)return;const end=Math.min(D.from+86400,Date.now()/1000);t=Math.max(D.from,Math.min(end,t));
   if(!keepPlay)stopPlay();clearTimeout(L.timer);L.timer=0;HS.at=t;S.packets=[];drawStrip();clearTimeout(HS.deb);HS.deb=setTimeout(()=>fetchAt(null),60);hbar();}
-function stopPlay(){HS.playing=false;clearInterval(HS.timer);HS.timer=0;hbar();}
+function stopPlay(){const was=HS.playing;HS.playing=false;clearInterval(HS.timer);HS.timer=0;hbar();if(was&&HS.at!=null){clearTimeout(HS.deb);HS.deb=setTimeout(()=>fetchAt(null),80);}}
 function play(){if(HS.at==null)setAt(Date.now()/1000-3600);HS.playing=true;let prev=HS.at;
   let tick=0;HS.timer=setInterval(async()=>{const end=Math.min(HS.strip.from+86400,Date.now()/1000);HS.at=Math.min(end,HS.at+0.1*HS.speed);drawStrip();hbar();if(HS.at>=end-1){stopPlay();if(HS.day===dayStr())goLive();return;}if(++tick%5||HS.busy)return;await fetchAt(prev);prev=HS.at;},100);hbar();}
 function goLive(){stopPlay();HS.at=null;S.packets=[];if(HS.day!==dayStr()){el('hDay').value=dayStr();loadStrip(dayStr());}L.since=Date.now()/1000-5;L.data=null;poll();drawStrip();hbar();}
@@ -498,7 +505,7 @@ el('strip').addEventListener('pointermove',e=>{tipAt(e);if(HS.drag)setAt(stripT(
 el('strip').addEventListener('pointerup',()=>{HS.drag=false;});el('strip').addEventListener('pointerleave',()=>{el('tip').hidden=true;});
 const step1=d=>setAt((HS.at==null?Date.now()/1000:HS.at)+d*60);el('hBack').onclick=()=>step1(-1);el('hFwd').onclick=()=>step1(1);
  el('hClock').title='Keys: Space play or pause \u00b7 L live \u00b7 Left/Right on the strip step one minute (Shift: ten) \u00b7 Tab then Enter opens details \u00b7 Esc closes';
- el('hPlay').onclick=()=>HS.playing?stopPlay():play(); el('hLive').onclick=goLive;
+ el('hPlay').onclick=()=>HS.playing?stopPlay():play(); el('hLive').onclick=goLive;el('hZoom').onclick=()=>{HS.whole=!HS.whole;drawStrip();};
 document.querySelectorAll('[data-hs]').forEach(b=>b.onclick=()=>{HS.speed=+b.dataset.hs;hbar();});
 el('hDay').onchange=async e=>{const d=e.target.value;await loadStrip(d);if(d===dayStr())goLive();else setAt(HS.strip.from+86399);};
 addEventListener('resize',drawStrip);

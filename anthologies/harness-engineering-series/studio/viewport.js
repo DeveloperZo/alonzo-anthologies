@@ -298,7 +298,7 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     const gaps = []; for (let i = 1; i < samples.length; i++) if (samples[i][0] - samples[i - 1][0] > 20) gaps.push([samples[i - 1][0], samples[i][0]]);
     const v = { day: d, requests: reqs, samples, health: hl, coverage: { from: samples.length ? samples[0][0] : null, to: samples.length ? samples[samples.length - 1][0] : null, gaps,
       backfilled: reqs.filter((r) => r.how === 'backfill').length },
-      minutes: minutes(reqs, d) };
+      minutes: minutes(reqs, d), stale: [rq, sm, hl].map((x) => x._stale).filter(Boolean).sort()[0] || null };
     hcache.set(d, { at: Date.now(), v }); return v;
   }
   // ---- per-request list for the Viewport detail panels: one row per request, from the records each source keeps ----
@@ -519,7 +519,7 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     for (const r of st.recent) if (!(r.caller && r.how === 'matched') && Date.now() - Date.parse(r.end) < 90000) attribute(r);
     // home: one day total (counters), split by app from the recorder's records; what no record covers is 'unattributed'
     const dt = await habDayTotal(); let recs = [];
-    try { recs = (await loadDay(today())).requests; srcs.history = { ok: true }; } catch (e) { srcs.history = { ok: false, error: String(e.message || e) }; }
+    try { const v0 = await loadDay(today()); recs = v0.requests; srcs.history = { ok: true, stale: v0.stale }; } catch (e) { srcs.history = { ok: false, error: String(e.message || e) }; }
     const apps = { factory: { tokens_in: 0, tokens_out: 0, requests: 0, r30: 0 }, studio: { tokens_in: 0, tokens_out: 0, requests: 0, r30: 0 } };
     for (const r of recs) { const a = HOME_APP[r.caller]; if (!a) continue; const x = apps[a]; x.tokens_in += r.prompt; x.tokens_out += r.gen; x.requests++; if (r.t1 >= now - 30) x.r30 += r.prompt + r.gen; }
     // the recorder writes a record only after the meter match (up to 25 s); Studio's own poll sees a request end at once
@@ -596,7 +596,7 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
   // the Factory queue are not kept in history, so they are null.
   async function liveAt(T, since) {
     const d = day(new Date(T * 1000)), [mid] = dayRange(d), srcs = {};
-    let v = null; try { v = await loadDay(d); srcs.history = { ok: true }; } catch (e) { srcs.history = { ok: false, error: String(e.message || e) }; }
+    let v = null; try { v = await loadDay(d); srcs.history = { ok: true, stale: v.stale }; } catch (e) { srcs.history = { ok: false, error: String(e.message || e) }; }
     const recs = v ? v.requests.filter((r) => r.t1 <= T) : [], running = v ? v.requests.filter((r) => r.t0 <= T && r.t1 > T) : [];
     const apps = { factory: { tokens_in: 0, tokens_out: 0, requests: 0, r30: 0 }, studio: { tokens_in: 0, tokens_out: 0, requests: 0, r30: 0 } };
     let hin = 0, hout = 0, other = 0;
@@ -655,7 +655,7 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     // coverage as runs of minutes
     const cov = []; const nowM = Math.min(N, Math.ceil((Date.now() / 1000 - mid) / 60));
     for (let i = 0; i < nowM; i++) { const k = coverageKind(v, mid + i * 60 + 30); const last = cov[cov.length - 1]; if (last && last.kind === k) last.to = mid + (i + 1) * 60; else cov.push({ from: mid + i * 60, to: mid + (i + 1) * 60, kind: k }); }
-    return { api: API, day: d, from: mid, minutes: N, home, frontier: front, items, kiro: kiro.map((x) => Math.round(x * 100) / 100), coverage: cov, error: err };
+    return { api: API, day: d, from: mid, minutes: N, home, frontier: front, items, kiro: kiro.map((x) => Math.round(x * 100) / 100), coverage: cov, error: err, stale: v ? v.stale : null };
   }
 
   // ---- Factory: status, jobs and their outputs, read-only (GET /api/viewport/factory/{status,jobs,output}) ----
