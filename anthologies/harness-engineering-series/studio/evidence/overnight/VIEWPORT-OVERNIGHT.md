@@ -102,3 +102,15 @@ The committee held C2, C3 and C7 and rejected the rest. Defects fixed in code, w
 | C10 | Cursor and OpenAI each show "no data" with a visible reason (and the full reason on hover); limesalt and cinnamonsugar show "offline", "not on the tailnet" or "no data at this time". Kiro orbs use credits, not an assumed token count. Per-app chip rates (prompt plus written tokens) are explained in the chip hover. | Inspect the Results card and `takeEvents` in `layers.html` |
 
 Remaining known gaps: per-app tok/s is not unified with the headline home tok/s; Factory per-app rate smoothing and the 2 s hold on the "steady / +14%" wording are not done; keys do nothing in Simulated mode; the history fallback can serve a stale answer (marked in the response, not yet shown on screen).
+
+## Iteration 5: all frames read (8 motion frames and 8 hover frames, `evidence/overnight/hover/`, critic read every file)
+Scores, previous to now: motion 7 to 7, hover 5 to 6, drill-down 7 to 8, replay 6 to 6, polish 7 to 6.5. The 8+ target was **not reached** for hover, replay or polish.
+
+What the critic found and what was done:
+- Strip tooltip too narrow (one word per line): minimum width 280 px. Done.
+- Tooltips showed raw file paths: path segments are dropped from the hover note (paths stay in the detail panel). Done.
+- Home tooltip showed "0 tokens" while the card shows a dash: it shows a dash too. Done. Chip tooltip now says its rate counts prompt plus written tokens of the last 30 s (the header's tok/s counts written tokens only). Explained, not unified.
+- "secs" column all dashes: hidden when every row lacks it. Done. Hover tooltip closes when a panel opens. Done.
+- Strip markers too small: enlarged (spike 10 px, Kiro diamond 10 px, Factory bar 3 px). Done.
+- Found by the detail check after my edits: the hover code read a missing element and threw (3 page errors); fixed with a guard, 0 errors on `qa/detail-check.js`, `qa/req-check.js`, `qa/hover-check.js`, `qa/render-check.js`.
+- Not done: zoom the strip to the recorded span (about 75% of the day reads "not recorded"); a chip keeps easing for about a second after a replay is paused, so it can look unfrozen; the tokens sparkline switches between line and filled style as its scale changes; the Home tooltip has no sparkline when there is no history yet; "home 0 tok/s" in the header beside a Studio chip at 1,441 tok/s is a unit difference (explained in the chip tooltip).

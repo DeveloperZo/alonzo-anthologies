@@ -92,7 +92,7 @@
   .hist{position:relative;margin:8px 0 2px}
   .hist[hidden]{display:none}
   #strip{display:block;width:100%;height:44px;cursor:crosshair;border-radius:6px;background:#00000033;border:1px solid #3a2c2466;touch-action:none}
-  .tip{position:absolute;top:-30px;transform:translateX(-50%);white-space:normal;max-width:min(520px,90vw);line-height:1.45;font-size:11.5px;color:var(--ink);background:#261d18;border:1px solid var(--line);border-radius:5px;padding:3px 8px;pointer-events:none;z-index:6}
+  .tip{position:absolute;top:-30px;transform:translateX(-50%);white-space:normal;min-width:280px;max-width:min(520px,90vw);line-height:1.45;font-size:11.5px;color:var(--ink);background:#261d18;border:1px solid var(--line);border-radius:5px;padding:3px 8px;pointer-events:none;z-index:6}
   .tip[hidden]{display:none}
   .hbar{display:flex;gap:6px;align-items:center;margin-top:5px;font-size:11.5px;color:var(--mut)}
   .hbar .grow{flex:1}
@@ -129,6 +129,7 @@
   #info.drawer{top:150px;border-top:1px solid var(--brass)} .rq.cur{background:#c9a22722;border-color:#c9a22755}
   .rq{display:grid;grid-template-columns:78px 62px 1fr 92px 54px 62px;gap:8px;align-items:baseline;padding:6px 10px;border-radius:6px;cursor:pointer;border:1px solid transparent;width:100%;text-align:left;background:none;color:var(--mut);font:12px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
   .rq:hover,.rq:focus-visible{border-color:var(--line);background:#00000033;color:var(--ink)} .rq .r{color:var(--brass);font-weight:600} .rq .h{color:var(--home)} .rq .p{color:var(--prem)} .rq .n{text-align:right} .rq span:nth-child(3){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nosec .rq,.nosec .rqh{grid-template-columns:78px 62px 1fr 92px 62px} .nosec .rq span:nth-child(5),.nosec .rqh span:nth-child(5){display:none}
   .rqh{display:grid;grid-template-columns:78px 62px 1fr 92px 54px 62px;gap:8px;padding:2px 10px;color:var(--dim);font:600 10px "Segoe UI",sans-serif;letter-spacing:.1em;text-transform:uppercase} .rqh span:nth-child(n+4){text-align:right}
   #iKinds button.on{color:#1a120c;background:var(--brass);border-color:var(--brass)}
   .irow{display:grid;grid-template-columns:200px 1fr;gap:10px;padding:6px 14px;border-top:1px solid #ffffff0a;color:var(--mut)} .irow b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;word-break:break-word}
@@ -335,12 +336,12 @@ setInterval(()=>{for(const k in S.src)RB[k]=(RB[k]||[]).concat(S.src[k].rate||0)
 document.querySelectorAll(RICHSEL).forEach(n=>Object.defineProperty(n,'title',{configurable:true,get(){return this.dataset.note||'';},set(v){this.dataset.note=v;}})); // the rich tip replaces the browser tooltip; the old title text becomes its note
 const spk=(a,col)=>{a=a.slice(-60);if(a.length<2||Math.max(...a)<=0)return'<div class="rsp0">no activity in the last minute</div>';const m=Math.max(...a),pts=a.map((v,i)=>`${(i/(a.length-1)*200).toFixed(1)},${(26-v/m*24).toFixed(1)}`).join(' ');
   return`<svg class="rsp" viewBox="0 0 200 28" preserveAspectRatio="none"><polyline points="0,26 ${pts} 200,26" fill="${col}33" stroke="${col}" stroke-width="1.4"/></svg>`;};
-function richFor(id){const j=L.data;if(!j)return null;let m;const H=S.hist.map(x=>x.h),P=S.hist.map(x=>x.p),h=j.home||{},fr=j.frontier||{},res=j.results||{},note=(el(id).dataset.note||'').replace(/^Click for details\.\s*/,'');
+function richFor(id){const j=L.data;if(!j||!el(id))return null;let m;const H=S.hist.map(x=>x.h),P=S.hist.map(x=>x.p),h=j.home||{},fr=j.frontier||{},res=j.results||{},note=(el(id).dataset.note||'').replace(/^Click for details\.\s*/,'').split(' \u00b7 ').filter(s=>!/[\\/]/.test(s)).join(' \u00b7 ');
   if(m=id.match(/^c-(\w+)-(\w+)$/)){const dd=(j.devices||[]).find(x=>x.id===m[1])||{},v=(dd.apps||{})[m[2]];if(!v||v.tok_s==null&&v.credits==null)return{t:m[2]+' on '+m[1],num:'no data yet',sub:(v&&v.reason)||dd.reason||'',svg:'',note:''};
-    const k=m[1]+'.'+m[2],cr=v.tok_s==null;return{t:m[2]+' on '+m[1],num:cr?`${v.credits_per_min??0} credits/min`:`${v.tok_s} tok/s`,sub:cr?`${v.turns_per_min??0} turns/min \u00b7 ${Math.round(v.credits)} credits today`:`${fmt((v.tokens_in||0)+(v.tokens_out||0))} tokens today`,svg:spk(RB[k]||[],cr?'#6fb3a8':(HOME.some(a=>a.id===m[2])?'#e0a84e':'#6fb3a8')),note};}
+    const k=m[1]+'.'+m[2],cr=v.tok_s==null;return{t:m[2]+' on '+m[1],num:cr?`${v.credits_per_min??0} credits/min`:`${v.tok_s} tok/s`,sub:cr?`${v.turns_per_min??0} turns/min \u00b7 ${Math.round(v.credits)} credits today`:`${fmt((v.tokens_in||0)+(v.tokens_out||0))} tokens today \u00b7 rate counts prompt + written tokens of the last 30 s`,svg:spk(RB[k]||[],cr?'#6fb3a8':(HOME.some(a=>a.id===m[2])?'#e0a84e':'#6fb3a8')),note};}
   if(m=id.match(/^p-(\w+)$/)){const v=fr[m[1]];if(!v)return{t:m[1]+' (frontier)',num:'no data yet',sub:(j.frontier_reasons||{})[m[1]]||'',svg:'',note:''};
     return{t:m[1]+' (frontier)',num:v.tokens==null?`${Math.round(v.credits||0).toLocaleString('en-US')} credits today`:`${fmt(v.tokens)} tokens today`,sub:v.tokens==null?`${v.turns_per_min??0} turns/min \u00b7 tokens not logged by Kiro`:`${v.requests} requests \u00b7 ${Math.round(v.tok_s||0)} tok/s now`,svg:spk(m[1]==='kiro'?Object.keys(RB).filter(k=>/\.kiro$/.test(k)).map(k=>RB[k]).sort((a,b)=>Math.max(...b)-Math.max(...a))[0]||[]:P,'#6fb3a8'),note};}
-  if(id==='rt-home')return{t:'Home \u00b7 habaneropowder',num:h.tok_s==null?'not answering':`${Math.round(h.tok_s)} tok/s \u00b7 ${h.slots_busy} of 4 busy`,sub:`${fmt(h.tokens||0)} tokens \u00b7 ${h.requests||0} requests today`,svg:spk(H,'#e0a84e'),note};
+  if(id==='rt-home')return{t:'Home \u00b7 habaneropowder',num:h.tok_s==null?'not answering':`${Math.round(h.tok_s)} tok/s \u00b7 ${h.slots_busy} of 4 busy`,sub:`${h.tokens==null?'tokens: \u2014':fmt(h.tokens)+' tokens'} \u00b7 ${h.requests||0} requests today`,svg:spk(H,'#e0a84e'),note};
   if(id==='res-total')return{t:'Tokens tonight',num:fmt(res.total||0),sub:`home ${fmt(res.home||0)} \u00b7 frontier ${fmt(res.frontier||0)}`,svg:spk(H.map((v,i)=>v+(P[i]||0)),'#c9a227'),note};
   if(id==='res-home')return{t:'Home tokens',num:fmt(res.home||0),sub:`${(res.items||{}).total||0} items done`,svg:spk(H,'#e0a84e'),note};
   if(id==='res-prem')return{t:'Frontier tokens',num:fmt(res.frontier||0),sub:res.cost&&res.cost.frontier_usd>0?'~$'+res.cost.frontier_usd.toFixed(2)+' with Kiro credits':'',svg:spk(P,'#6fb3a8'),note};
@@ -466,9 +467,9 @@ function computeMarks(D){const m=[],N=D.minutes,med=a=>{const s=a.filter(x=>x>0)
   return m;}
 const MK={factory:'#c9a227',spike:'#e0a84e',kiro:'#6fb3a8'};
 function drawMarks(g,D,X,h,per){for(const k of HS.marks||[]){g.fillStyle=MK[k.k];
-  if(k.k==='factory'){g.fillRect(k.from*per,h-3,Math.max(2,(k.to-k.from)*per),2);}
-  else if(k.k==='spike'){const x=k.at*per;g.beginPath();g.moveTo(x-3.5,0);g.lineTo(x+3.5,0);g.lineTo(x,6);g.closePath();g.fill();}
-  else{const x=((k.from+k.to)/2)*per;g.beginPath();g.moveTo(x,h-14);g.lineTo(x+4,h-10);g.lineTo(x,h-6);g.lineTo(x-4,h-10);g.closePath();g.fill();}}}
+  if(k.k==='factory'){g.fillRect(k.from*per,h-4,Math.max(3,(k.to-k.from)*per),3);}
+  else if(k.k==='spike'){const x=k.at*per;g.beginPath();g.moveTo(x-5,0);g.lineTo(x+5,0);g.lineTo(x,8);g.closePath();g.fill();}
+  else{const x=((k.from+k.to)/2)*per;g.beginPath();g.moveTo(x,h-17);g.lineTo(x+5,h-12);g.lineTo(x,h-7);g.lineTo(x-5,h-12);g.closePath();g.fill();}}}
 function markAt(i){return(HS.marks||[]).find(k=>k.k==='spike'?Math.abs(k.at-i)<=3:i>=k.from-1&&i<=k.to);}
 const markText=(k)=>k.k==='factory'?`Factory run \u00b7 ${k.n} items finished`:k.k==='spike'?'Home spike: busiest stretch of the day':`Kiro burst \u00b7 ${Math.round(k.n)} credits`;function stripT(ev){const r=el('strip').getBoundingClientRect(),D=HS.strip;if(!D)return null;const f=Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width));return D.from+f*86400;}
 const PV=new Map();let pvT=0;
@@ -554,7 +555,7 @@ function infoFor(id){const j=L.data;if(!j)return null;let m;
     rows:flat(id==='res-total'?{total:r.total,home:r.home,frontier:r.frontier,by_provider:r.by_provider,by_app:r.by_app}:id==='res-home'?{home:r.home,by_app:r.by_app,items_per_million_home:r.items_per_million_home}:{frontier:r.frontier,by_provider:r.by_provider,cost:{claude_usd:(r.cost||{}).claude_usd,kiro_usd:(r.cost||{}).kiro_usd,frontier_usd:(r.cost||{}).frontier_usd,left_out:(r.cost||{}).left_out}},'',[],0)};}
   return null;}
 function openInfo(id){const x=infoFor(id);if(!x)return;el('iTitle').textContent=x.t;el('iNote').textContent=x.note||'';
-  el('iBody').innerHTML=x.rows.map(r=>`<div class="irow"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')||'<div class="irow"><span>nothing recorded yet</span></div>';el('info').hidden=false;el('iClose').focus();
+  el('iBody').innerHTML=x.rows.map(r=>`<div class="irow"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')||'<div class="irow"><span>nothing recorded yet</span></div>';RICH.hidden=true;richId=null;el('info').hidden=false;el('iClose').focus();
   const rf=REQ_FOR(id);el('iKinds').hidden=el('iCount').hidden=el('iReq').hidden=!rf;if(!rf){el('iCount').hidden=false;el('iCount').textContent='No request list here: '+(x.note||'this source records no per-request data on this PC.');}if(rf){IR.limit=200;IR.route=rf[0];IR.q=rf[1];el('iQ').value=rf[1];el('iReq').innerHTML='';el('iCount').textContent='Loading requests...';reqLoad();}}
 el('iClose').onclick=()=>{el('info').hidden=true;};
 /* request list: every request from the recorder (home), Claude Code transcripts and Kiro Crew's ledger, newest first. Click one to put the replay cursor on it. */
@@ -569,7 +570,7 @@ async function reqLoad(){const seq=++IR.seq,box=el('iReq');IR.day=HS.day||dayStr
   try{const j=await jget(`/api/viewport/history/list?day=${IR.day}&route=${IR.route}&q=${encodeURIComponent(IR.q)}&limit=${IR.limit}`);if(seq!==IR.seq)return;IR.rows=j.rows;
     const er=Object.entries(j.errors||{}).map(([k,v])=>k+': '+v).join(' \u00b7 ');
     el('iCount').textContent=`${j.count.toLocaleString('en-US')} requests on ${j.day}`+(j.count>j.shown?`, newest ${j.shown} shown`:'')+(er?' \u00b7 '+er:'')+' \u00b7 click one to jump the replay to it';
-    box.innerHTML=j.rows.length?'<div class="rqh"><span>time</span><span>route</span><span>caller</span><span>tokens in / out</span><span>secs</span><span>cost</span></div>'+j.rows.map((r,i)=>`<button type="button" class="rq" data-i="${i}" title="${esc(r.note||'')}"><span>${tm(r.t)}</span><span class="r ${r.route==='home'?'h':'p'}">${r.route}</span><span>${esc(r.caller)}${r.note?' \u00b7 '+esc(r.note):''}</span><span class="n">${r.credits!=null?r.credits+' credits':kfmt(r.tin)+' / '+kfmt(r.tout)}</span><span class="n">${r.secs==null?'\u2014':r.secs}</span><span class="n">${money(r.usd)}</span></button>`).join('')+(j.count>j.shown&&IR.limit<500?'<button type="button" class="more" style="margin:8px 10px">Show 200 more</button>':j.count>j.shown?'<div class="irow"><span>showing the newest 500; narrow it with the filter</span></div>':''):'<div class="irow"><span>no requests match</span></div>';
+    box.classList.toggle('nosec',j.rows.length>0&&j.rows.every(r=>r.secs==null));box.innerHTML=j.rows.length?'<div class="rqh"><span>time</span><span>route</span><span>caller</span><span>tokens in / out</span><span>secs</span><span>cost</span></div>'+j.rows.map((r,i)=>`<button type="button" class="rq" data-i="${i}" title="${esc(r.note||'')}"><span>${tm(r.t)}</span><span class="r ${r.route==='home'?'h':'p'}">${r.route}</span><span>${esc(r.caller)}${r.note?' \u00b7 '+esc(r.note):''}</span><span class="n">${r.credits!=null?r.credits+' credits':kfmt(r.tin)+' / '+kfmt(r.tout)}</span><span class="n">${r.secs==null?'\u2014':r.secs}</span><span class="n">${money(r.usd)}</span></button>`).join('')+(j.count>j.shown&&IR.limit<500?'<button type="button" class="more" style="margin:8px 10px">Show 200 more</button>':j.count>j.shown?'<div class="irow"><span>showing the newest 500; narrow it with the filter</span></div>':''):'<div class="irow"><span>no requests match</span></div>';
   }catch(e){if(seq===IR.seq){el('iCount').textContent='The request list did not load: '+e.message;box.innerHTML='';}}}
 async function jumpTo(day,t){if(HS.day!==day){el('hDay').value=day;await loadStrip(day);}setAt(t);el('info').hidden=true;}
 el('iReq').onclick=e=>{if(e.target.closest('.more')){IR.limit=Math.min(500,IR.limit+200);reqLoad();return;}const b=e.target.closest('.rq');if(b){const r=IR.rows[+b.dataset.i];if(r)jumpTo(IR.day,r.t);}};
