@@ -82,7 +82,6 @@ function applyTheme() {
 // ---------- navigation ----------
 async function setView(v, opts = {}) {
   if (!VIEWS.includes(v)) v = 'runs';
-  if (S.view === 'viewport' && v !== 'viewport' && window.Viewport) window.Viewport.unmount();
   S.view = v; $('#app').dataset.view = v; $('#app').classList.remove('list-open');
   if (location.hash.slice(1) !== v) history.replaceState(null, '', location.pathname + location.search + '#' + v);
   $$('#rail .rl[data-view]').forEach((b) => b.toggleAttribute('aria-current', b.dataset.view === v) || (b.dataset.view === v && b.setAttribute('aria-current', 'page')));
@@ -403,6 +402,9 @@ $('#composer').onsubmit = (e) => { e.preventDefault(); const t = $('#input').val
 $('#stop').onclick = () => S.live && S.live.ac.abort();
 
 async function send(text) {
+  // "@<bot> message" sends the message to that bot: in a new thread unless the open thread already belongs to it
+  const at = text.match(/^@([\w-]+)\s+([\s\S]+)/), ab = at && S.bots.find((x) => x.id === at[1].toLowerCase() || String(x.name).toLowerCase() === at[1].toLowerCase());
+  if (ab) { text = at[2]; if (!S.run || S.run.bot !== ab.id) { S.run = null; S.bot = ab; } }
   const b = S.bot || S.bots[0]; if (!b) return toast('Make a bot first');
   if (!S.run) { S.run = await api('/api/threads', 'POST', { bot: b.id }); S.bot = b; await refresh(); }
   const id = S.run.id;
@@ -539,7 +541,8 @@ $('#scrim').onclick = () => { closeInbox(); $('#app').classList.remove('list-ope
 // ---------- pages ----------
 const page = (html) => { const p = $('#page'); p.innerHTML = `<div class="wrap">${html}</div>`; paintIcons(p); return p; };
 const PAGES = {
-  async viewport() { $('#page').innerHTML = ''; window.Viewport.mount($('#page')); },
+  // the Viewport is its own page (public/poc/layers.html, the approved design) shown in Studio's frame; it reads /api/viewport/live
+  async viewport() { if (!$('#page iframe.vpf')) $('#page').innerHTML = '<iframe class="vpf" src="/poc/layers.html" title="Viewport: who is using which model, live"></iframe>'; },
   async bots({ id } = {}) {
     if (id === undefined) id = (S.bot && S.bot.id) || (S.bots[0] && S.bots[0].id) || null;
     const b = id ? S.bots.find((x) => x.id === id) : { name: '', model: S.settings.model, tools: ['remember'], instructions: '' };
@@ -661,7 +664,7 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
   const last = sessionStorage.getItem('studio.run');
   const t = S.threads.find((x) => x.id === last) || S.threads[0];
   if (t) { S.run = await loadRun(t.id); S.bot = botOf(t.bot); } else S.bot = S.bots[0] || null;
-  { const h = location.hash.slice(1) || BOOT_HASH; await setView(VIEWS.includes(h) ? h : 'runs'); } // the hash may change while boot loads
+  { const h = location.hash.slice(1) || BOOT_HASH; await setView(VIEWS.includes(h) ? h : 'viewport'); } // the hash may change while boot loads
   await loadModels();
   setInterval(() => { if (!S.live) { loadInbox(); checkHealth(); } }, 10000);
   setInterval(loadApprovals, 3000);

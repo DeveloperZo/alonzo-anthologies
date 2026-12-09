@@ -122,7 +122,7 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     // speed = tokens written / seconds, over the polls where this slot was writing (measured, not end-to-end)
     record({ day: day(), end: new Date(now).toISOString(), start: new Date(p.t0).toISOString(), partial: !!p.partial, slot: p.id, task: p.task, prompt: p.prompt, gen,
       secs: Math.round((now - p.t0) / 100) / 10, ttft: p.tFirst && !p.partial ? Math.round((p.tFirst - p.t0) / 100) / 10 : null, tps: ts > 1 ? Math.round(tk / ts * 10) / 10 : null,
-      caller: null, how: null, landed: null, judged: null, cut: p.max && gen >= p.max ? 'length' : null });
+      caller: null, how: null, likely: liveCaller().how === 'likely' ? liveCaller().name : null, landed: null, judged: null, cut: p.max && gen >= p.max ? 'length' : null });
   }
 
   // ---- slower sources ----
@@ -500,7 +500,10 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
       items_per_million_home: homeTok ? Math.round(fac.length / (homeTok / 1e6) * 10) / 10 : null };
     // completions since the last poll, for the request orbs
     const events = [];
-    for (const r of st.recent) { const t1 = Date.parse(r.end) / 1000; if (t1 > since) events.push({ t: t1, device: HOME_APP[r.caller] ? THIS_DEVICE : null, app: HOME_APP[r.caller] || null, route: 'home', tokens: r.prompt + r.gen }); }
+    // the caller is known exactly once the meter row matches (seconds later); until then the one program with fresh activity in
+    // its own records at the moment the request ended (r.likely), marked likely:true
+    for (const r of st.recent) { const t1 = Date.parse(r.end) / 1000; if (t1 <= since) continue; const a = HOME_APP[r.caller] || HOME_APP[r.likely] || null;
+      events.push({ t: t1, device: a ? THIS_DEVICE : null, app: a, likely: !HOME_APP[r.caller] && !!a, route: 'home', tokens: r.prompt + r.gen }); }
     if (cl) for (const r of cl) if (r[0] > since) events.push({ t: r[0], device: THIS_DEVICE, app: 'claude', route: 'claude', tokens: r[1] + r[2] + r[3] + r[4] });
     events.sort((a, b) => a.t - b.t);
     liveTick();

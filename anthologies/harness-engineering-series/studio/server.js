@@ -240,7 +240,7 @@ function systemPrompt(bot, s) {
   const mem = getMemory(bot.id);
   let p = bot.instructions || 'You are a helpful assistant.';
   p += `\n\nYour name is ${bot.name}. Work root for file and command tools: ${botRoot(bot)}. Paths are relative to it. Use tools when they help; do not claim you did something unless a tool result shows it.`;
-  p += `\nTo save a fact for later threads, call your remember tool (named studio_${bot.id}_remember when you run on OpenCode). To look something up in your memory, use cognee_${bot.id}_memory_search.`;
+  if (!bot.provider) p += `\nTo save a fact for later threads, call your remember tool (named studio_${bot.id}_remember when you run on OpenCode). To look something up in your memory, use cognee_${bot.id}_memory_search.`;
   if (bot._memStore === 'cognee') { if (bot._recall) p += '\n\nFrom your long-term memory (Cognee search for this message):\n' + bot._recall; }
   else if (mem.length) p += '\n\nThings you remember (saved earlier with the remember tool; memory service is down, local list):\n' + mem.map(m => `- ${m.fact}`).join('\n');
   return p;
@@ -331,6 +331,7 @@ for (const f of fs.readdirSync(path.join(HERE, 'engines')).filter(f => f.endsWit
 
 async function suggest(thread, bot, send, signal) {
   const s = loadSettings(); if (!s.suggestions || signal.aborted) return;
+  if (bot.provider) return;   // reply chips call Ollama (settings.baseUrl); a bot pinned to one provider never calls anything else
   const last = thread.messages.filter(m => m.role === 'assistant' && m.content).pop(); if (!last) return;
   const user = thread.messages.filter(m => m.role === 'user').pop();
   try {
@@ -400,7 +401,8 @@ async function chat(thread, bot, userText, send, signal, interactive = true) {
   re.state('running');
   // memory: search Cognee for this message before the turn; fall back to the flat list only when the service is down
   const runBot = { ...bot };
-  const mh = await memory.health();
+  // a bot pinned to one provider skips Cognee recall: Cognee answers with its own model (Ollama on lemonpepper)
+  const mh = bot.provider ? { ok: false, error: `${bot.name} uses no memory service: it runs only on ${bot.provider}` } : await memory.health();
   if (mh.ok) {
     runBot._memStore = 'cognee';
     try { runBot._recall = await memory.recall(bot.id, userText); thread.recalled = { store: 'cognee', query: userText, answer: runBot._recall }; }
@@ -694,8 +696,9 @@ async function handler(req, res) {
     }
     if (p === '/vendor/mermaid.min.js') { res.writeHead(200, { 'content-type': 'text/javascript' }); return fs.createReadStream(path.join(HERE, 'node_modules/mermaid/dist/mermaid.min.js')).pipe(res); }
     if (p.startsWith('/api/')) return J(res, 404, { error: 'not found' });
-    // root = Viewport POC selector (public/poc/index.html); the Studio chat UI lives at /studio
-    const f = path.join(PUBLIC, p === '/' ? 'poc/index.html' : (p === '/studio' || p === '/studio/') ? 'index.html' : p);
+    // root = the Studio app (it lands on the Viewport tab); /studio is the old address of the same app
+    if (p === '/studio' || p === '/studio/') { res.writeHead(302, { location: '/' + (url.search || '') }); return res.end(); }
+    const f = path.join(PUBLIC, p === '/' ? 'index.html' : p);
     if (!f.startsWith(PUBLIC) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('not found'); }
     res.writeHead(200, { 'content-type': (MIME[path.extname(f)] || 'application/octet-stream') + '; charset=utf-8' });
     fs.createReadStream(f).pipe(res);

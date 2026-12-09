@@ -83,12 +83,22 @@
   #ctl button:hover{color:var(--ink)}
   #ctl button.on{color:#1a120c;background:var(--home);border-color:var(--home);box-shadow:0 0 14px #e0a84e55}
   #ctl .sep{width:18px}
+  .badge.live{color:var(--prem);border-color:#6fb3a866}
+  .mode{margin-left:auto;display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .mode button{font:600 12px "Segoe UI",sans-serif;color:var(--mut);background:#00000033;border:0;padding:6px 12px;cursor:pointer;min-height:28px}
+  .mode button.on{color:#1a120c;background:var(--home)}
+  .fault{margin:4px 0 0;padding:6px 10px;border:1px solid #c8584e88;border-radius:6px;color:var(--ink);font-size:12.5px;background:#c8584e1a}
+  .fault[hidden]{display:none}
+  .chip.nodata{opacity:.45;border-style:dashed} .chip.nodata i{color:var(--dim)}
+  .prov.nodata{opacity:.5} .r.nodata{opacity:.5}
 </style>
 </head>
 <body>
 <div id="wrap">
   <canvas id="fx"></canvas>
-  <div class="head"><h1 id="headline">...</h1><span class="badge">SIMULATED</span></div>
+  <div class="head"><h1 id="headline">...</h1><span class="badge" id="badge">LIVE</span>
+    <span class="mode" role="group" aria-label="Data"><button type="button" id="modeLive">Live</button><button type="button" id="modeSim">Simulated</button></span></div>
+  <p class="fault sans" id="fault" role="alert" hidden></p>
   <div class="rule"></div>
   <div class="cols">
     <div><div class="lab">Callers</div><div id="devs"></div></div>
@@ -109,7 +119,7 @@
       <div class="card res p" id="res-prem"><div class="cap">Frontier tokens · on the tab</div><div class="big" id="tPrem">0</div><div class="trend" id="trP"></div><div class="rows" id="bPrem"></div></div>
       <div class="card res" id="res-items"><div class="cap">Work done</div>
         <div class="split"><div><div class="big" id="tItems">0</div><div class="kv"><span>items</span></div></div><div><div class="big" id="tChats">0</div><div class="kv"><span>chats</span></div></div></div>
-        <div class="rows" id="bKinds"></div><div class="kv" style="margin-top:6px"><span id="perM">-</span></div></div>
+        <div class="rows" id="bKinds"></div><div class="kv" style="margin-top:6px"><span id="perM">-</span></div><div class="kv"><span id="chatNote"></span></div></div>
     </div>
   </div>
 </div>
@@ -137,9 +147,11 @@ el('devs').innerHTML=DEVS.map(d=>`<div class="card dev" id="dev-${d.id}"><h2><sp
 el('provs').innerHTML=PREM.map(p=>`<div class="prov" id="p-${p.id}"><b>${p.name}</b><span class="n" id="pt-${p.id}">0</span><span class="s" id="ps-${p.id}">idle</span></div>`).join('');
 el('slots').innerHTML=[0,1,2,3].map(i=>`<div class="slot"><div id="s${i}" style="height:0"></div></div>`).join('');
 el('ctl').innerHTML=Object.entries(SC).map(([k,v])=>`<button data-sc="${k}">${v.label}</button>`).join('')+'<span class="sep"></span>'+[1,4,16].map(x=>`<button data-sp="${x}">${x}x</button>`).join('');
+el('modeLive').onclick=()=>setMode('live'); el('modeSim').onclick=()=>setMode('sim');
 el('ctl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.sc)S.sc=b.dataset.sc;if(b.dataset.sp)S.speed=+b.dataset.sp;mark();};
 function mark(){document.querySelectorAll('#ctl [data-sc]').forEach(b=>b.classList.toggle('on',b.dataset.sc===S.sc));document.querySelectorAll('#ctl [data-sp]').forEach(b=>b.classList.toggle('on',+b.dataset.sp===S.speed));}
 function step(dt){
+  if(S.mode==='live'){liveStep(dt);return;}
   const r=SC[S.sc].r; let demand=0; for(const k in r)if(isHome(k.split('.')[1]))demand+=r[k];
   const serve=demand>0?Math.min(1,HOME_CAP/demand):1;
   S.q+=(demand>HOME_CAP?(demand-HOME_CAP)/SLOT*0.6:-2)*dt; S.q=Math.max(0,Math.min(36,S.q));
@@ -156,6 +168,7 @@ function step(dt){
 }
 function flash(id){const c=document.getElementById(id);if(!c||!c.isConnected)return;c.classList.remove('send');void c.offsetWidth;c.classList.add('send');}
 function land(p){
+  if(S.mode==='live'){S.packets.push({from:p.home?'rt-home':'p-'+p.app,to:p.home?'res-home':'res-prem',t:0,size:p.size,home:p.home,leg:2});return;} // live counts come from the server
   if(p.home){S.reqH++; if(p.app==='studio')S.chats++; else{S.items++;const k=KINDS[Math.floor(Math.random()*KINDS.length)];S.kinds[k]=(S.kinds[k]||0)+1;}}
   else{S.reqProv[p.app]=(S.reqProv[p.app]||0)+1;S.chats++;}
   S.packets.push({from:p.home?'rt-home':'p-'+p.app,to:p.home?'res-home':'res-prem',t:0,size:p.size,home:p.home,leg:2});
@@ -213,6 +226,7 @@ function ui(){
   const devs=DEVS.filter(d=>RUNS[d.id].some(a=>appRate(d.id,a)>=1)).length, apps=new Set();for(const d of DEVS)for(const a of RUNS[d.id])if(appRate(d.id,a)>=1)apps.add(a);
   el('headline').textContent=!apps.size?'A quiet room. Nothing playing.':`${apps.size} apps on ${devs} device${devs>1?'s':''} · home ${Math.round(hr)} tok/s${qn?`, ${qn} waiting`:''} · frontier ${Math.round(pr)} tok/s`;
   trends(); spark();
+  if(S.mode==='live')liveUi();
 }
 /* Trends: only when 60 s of history exist, comparing the last 30 s with the 30 s before. Changes under 10% read as steady. */
 function trend(id,f){const H=S.hist,e=el(id);if(H.length<60){e.textContent="";return;}
@@ -227,14 +241,85 @@ function trends(){trend("trH",x=>x.h);trend("trP",x=>x.p);
 function spark(){const c=el('spark'),g=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;c.width=w*d;c.height=h*d;g.setTransform(d,0,0,d,0,0);const H=S.hist;if(H.length<2)return;const mx=Math.max(50,...H.map(x=>x.h+x.p));
   const area=(f,col)=>{g.beginPath();g.moveTo(0,h);H.forEach((x,i)=>g.lineTo(i/(H.length-1)*w,h-f(x)/mx*h));g.lineTo(w,h);g.closePath();g.fillStyle=col;g.fill();};
   area(x=>x.h+x.p,'#6fb3a855');area(x=>x.h,'#e0a84eaa');}
+/* ---------- LIVE: the same view, fed by GET /api/viewport/live (Studio's server reads the sources; keys stay there) ----------
+   Rates: an app's chip = tokens of its requests that ended in the last 30 s / 30; the home route = the sum of each slot's own
+   decode speed. Request orbs start only when a real request ends (the server lists completions since the last poll). Totals,
+   trends and the sparkline come from the server's numbers and its 1-s history. A source with no data shows its chip dim. */
+const L={data:null,err:'',since:Date.now()/1000-10,timer:0,seen:new Set()};
+function setMode(m){S.mode=m;document.title=m==='live'?'Viewport':'Viewport (SIMULATED)';
+  el('modeLive').classList.toggle('on',m==='live');el('modeSim').classList.toggle('on',m==='sim');
+  el('badge').textContent=m==='live'?'LIVE':'SIMULATED';el('badge').classList.toggle('live',m==='live');el('ctl').style.display=m==='sim'?'':'none';
+  S.speed=1;S.packets=[];S.src={};S.tot={home:0,prem:0};S.byAppH={};S.byProv={};S.reqH=0;S.reqProv={};S.items=0;S.chats=0;S.kinds={};S.q=0;S.hist=[];
+  clearTimeout(L.timer);el('fault').hidden=true;
+  const h=new URLSearchParams(location.hash.slice(1));if(m==='sim')h.set('m','sim');else h.delete('m');history.replaceState(null,'','#'+h.toString());
+  if(m==='live')poll();mark();}
+async function poll(){
+  if(S.mode!=='live')return;
+  try{const r=await fetch('/api/viewport/live?since='+L.since,{cache:'no-store'});
+    if(r.status===401||r.status===403)throw new Error("Studio did not accept this browser's key. Open Studio's login link again.");
+    if(r.status===404)throw new Error("Studio's server is older than this page. It restarts itself on a code change; reload in a moment.");
+    let j=null;try{j=await r.json();}catch{}
+    if(!r.ok)throw new Error((j&&j.error)||"Studio's server answered HTTP "+r.status);
+    L.data=j;L.err='';takeEvents(j.events||[]);if(j.t)L.since=Math.max(L.since,...(j.events||[]).map(e=>e.t),j.t-15);
+  }catch(e){L.err=e.message||String(e);}
+  if(S.mode==='live')L.timer=setTimeout(poll,1500);
+}
+function takeEvents(evs){
+  for(const e of evs){const key=e.route+':'+e.t+':'+e.tokens;if(L.seen.has(key))continue;L.seen.add(key);if(L.seen.size>4000)L.seen=new Set([...L.seen].slice(-2000));
+    const home=e.route==='home';
+    if(e.device&&e.app){const id='c-'+e.device+'-'+e.app;S.packets.push({from:id,to:home?'rt-home':'p-'+e.app,t:0,size:e.tokens,home,leg:1,app:e.app});flash(id);}
+    else S.packets.push({from:home?'rt-home':'p-'+e.app,to:home?'res-home':'res-prem',t:0,size:e.tokens,home,leg:2});}
+}
+function liveStep(dt){
+  const j=L.data;if(!j)return;const k=Math.min(1,dt*2);
+  for(const d of j.devices||[])for(const a of Object.keys(d.apps||{})){const v=d.apps[a],s=S.src[d.id+'.'+a]||(S.src[d.id+'.'+a]={rate:0,acc:0});s.rate+=(((v&&v.tok_s)||0)-s.rate)*k;}
+  const sl=(j.home&&j.home.slots)||[];for(let i=0;i<4;i++){const want=sl[i]&&sl[i].phase!=='idle'?1:0;S.slots[i]+=(want-S.slots[i])*Math.min(1,dt*3);}
+  const h=j.home||{},res=j.results||{},fr=j.frontier||{};
+  S.tot.home=res.home||0;S.tot.prem=res.frontier||0;S.byAppH={factory:(h.by_app||{}).factory||0,studio:(h.by_app||{}).studio||0};
+  S.byProv={claude:fr.claude?fr.claude.tokens:0};S.reqH=h.requests||0;S.reqProv={claude:fr.claude?fr.claude.requests:0};
+  S.items=(res.items||{}).total||0;S.kinds=(res.items||{}).by_kind||{};S.chats=(res.chats||{}).total||0;S.q=(h.queue||{}).length||0;
+  S.hist=(j.history||[]).map(x=>({h:x[1]||0,p:x[2]||0}));
+}
+function liveUi(){
+  const j=L.data,f=el('fault'),bad=[];
+  if(L.err)bad.push('Live data is not reaching this page: '+L.err);
+  if(j)for(const [k,v] of Object.entries(j.sources||{}))if(v&&v.ok===false)bad.push(({history:'History recorder',habanero:'habanero',claude:'Claude transcripts',kiro:'Kiro log',tailscale:'Tailscale'}[k]||k)+': '+v.error);
+  f.hidden=!bad.length;f.textContent=bad.join(' \u00b7 ');
+  if(!j){el('headline').textContent=L.err?'No live data.':'Reading live data...';return;}
+  const h=j.home||{},fr=j.frontier||{},res=j.results||{};
+  for(const d of DEVS){const dd=(j.devices||[]).find(x=>x.id===d.id)||{},e=el('dev-'+d.id);
+    e.querySelector('small').textContent=d.kind+(dd.online===true?' \u00b7 online':dd.online===false?' \u00b7 offline':dd.in_tailnet===false?' \u00b7 not on the tailnet':'');
+    e.title=dd.reason||'';
+    for(const a of RUNS[d.id]){const c=el('c-'+d.id+'-'+a),v=dd.apps&&dd.apps[a];const nod=!v||v.tok_s==null&&v.credits==null;
+      c.classList.toggle('nodata',nod);if(nod){c.classList.remove('live');c.querySelector('i').textContent='no data yet';c.title=(v&&v.reason)||dd.reason||'';}
+      else if(v.tok_s==null){c.classList.toggle('live',!!v.active);c.querySelector('i').textContent=v.credits+' credits today';c.title=v.reason||'';}
+      else c.title='';}}
+  for(const p of PREM){const v=fr[p.id],row=el('p-'+p.id);row.classList.toggle('nodata',!v||v.tokens==null&&v.credits==null);
+    if(!v){el('pt-'+p.id).textContent='\u2014';el('ps-'+p.id).textContent='no data yet';row.title=(j.frontier_reasons||{})[p.id]||'';}
+    else if(v.tokens==null){el('pt-'+p.id).textContent=v.credits!=null?v.credits+' cr':'\u2014';el('ps-'+p.id).textContent=(v.requests||0)+' turns today \u00b7 tokens not logged';row.title=v.reason||'';}
+    else{el('ps-'+p.id).textContent=(v.tok_s>=1?Math.round(v.tok_s)+' tok/s \u00b7 ':'')+v.requests+' requests today';row.title=v.source||'';}}
+  el('homeRate').textContent=h.tok_s==null?'not answering':Math.round(h.tok_s)+' tok/s \u00b7 '+h.slots_busy+' of 4 busy';
+  el('premRate').textContent=fr.claude?Math.round(fr.claude.tok_s)+' tok/s':'\u2014';
+  el('homeTok').textContent=h.tokens==null?'\u2014':fmt(h.tokens);
+  rows('bHome',[[null,{factory:h.by_app&&h.by_app.factory,studio:h.by_app&&h.by_app.studio,un:h.by_app&&h.by_app.unattributed},[['factory','Factory'],['studio','Studio'],['un','unattributed']],res.home||0]],'var(--home)');
+  el('bHome').title=h.unattributed_reason||'';
+  rows('bPrem',[[null,{claude:fr.claude&&fr.claude.tokens},[['claude','Claude']],res.frontier||0]],'var(--prem)');
+  el('bPrem').insertAdjacentHTML('beforeend','<div class="r nodata"><span>Cursor, OpenAI, Kiro</span><div></div><span class="v">no data</span></div>');
+  el('tTot').textContent=res.total==null?'\u2014':fmt(res.total);
+  el('perM').textContent=res.items_per_million_home!=null?Math.round(res.items_per_million_home)+' items per million home tokens':'no home work yet';
+  el('chatNote').textContent=res.chats?`${res.chats.studio_runs} Studio runs \u00b7 ${res.chats.claude_code_turns??0} Claude Code prompts`:'';
+  const act=[];for(const d of j.devices||[])for(const [a,v] of Object.entries(d.apps||{}))if(v&&v.active)act.push(a);
+  el('headline').textContent=!act.length&&!h.slots_busy?'A quiet room. Nothing playing.':`${act.length} app${act.length===1?'':'s'} active on lemonpepper \u00b7 home ${h.tok_s==null?'?':Math.round(h.tok_s)} tok/s${S.q?`, ${S.q} waiting`:''} \u00b7 frontier ${fr.claude?Math.round(fr.claude.tok_s):0} tok/s`;
+}
 let last=performance.now(),uiAcc=0,histAcc=0;
 function frame(now){const dt=Math.min(.1,(now-last)/1000)*S.speed;last=now;step(dt);
   for(const p of S.packets)p.t+=dt*(p.leg===1?0.5:0.75); const done=S.packets.filter(p=>p.t>=1);S.packets=S.packets.filter(p=>p.t<1);done.forEach(p=>{ring(p.to,p.home);if(p.leg===1)land(p);});
-  histAcc+=dt;if(histAcc>=1){histAcc=0;S.hist.push({h:sumRate(true),p:sumRate(false)});if(S.hist.length>120)S.hist.shift();}
+  histAcc+=dt;if(S.mode!=='live'&&histAcc>=1){histAcc=0;S.hist.push({h:sumRate(true),p:sumRate(false)});if(S.hist.length>120)S.hist.shift();}
   uiAcc+=dt/S.speed;if(uiAcc>.12){uiAcc=0;ui();}
   draw();requestAnimationFrame(frame);}
 const q=new URLSearchParams(location.hash.slice(1));if(SC[q.get('s')])S.sc=q.get('s');mark();
-const pre=+q.get('w')||0;for(let i=0;i<pre*10;i++){step(.1);for(const p of S.packets)p.t+=.05;const dn=S.packets.filter(p=>p.t>=1);S.packets=S.packets.filter(p=>p.t<1);dn.forEach(p=>{if(p.leg===1)land(p);});if(i%10===0)S.hist.push({h:sumRate(true),p:sumRate(false)});}
+setMode(q.get('m')==='sim'?'sim':'live');
+const pre=S.mode==='sim'?+q.get('w')||0:0;for(let i=0;i<pre*10;i++){step(.1);for(const p of S.packets)p.t+=.05;const dn=S.packets.filter(p=>p.t>=1);S.packets=S.packets.filter(p=>p.t<1);dn.forEach(p=>{if(p.leg===1)land(p);});if(i%10===0)S.hist.push({h:sumRate(true),p:sumRate(false)});}
 S.hist=S.hist.slice(-120);
 ui();measure();setTimeout(measure,300);requestAnimationFrame(frame);
 </script>

@@ -3,6 +3,8 @@
 // and its permission requests become Studio approval cards.
 // shortcut: Studio's own tools (remember, save_artifact) are not exposed to OpenCode yet; add an MCP server to bridge them.
 'use strict';
+const pick = (s, thread, bot) => bot.provider ? { provider: bot.provider, model: bot.model }
+  : { provider: s.opencodeProvider || 'ollama', model: thread.model || bot.model || s.model };
 exports.make = (host) => ({
   name: 'opencode',
   // POST /api/threads/<id>/steer: OpenCode queues a prompt sent to a busy session
@@ -11,7 +13,7 @@ exports.make = (host) => ({
     if (!thread.ocSession) throw new Error('OpenCode session not started yet');
     const q = '?directory=' + encodeURIComponent(thread.ocDir || host.botRoot(bot));
     const r = await fetch(`${B}/session/${thread.ocSession}/prompt_async${q}`, { method: 'POST', headers: host.ocHeaders({ 'content-type': 'application/json' }),
-      body: JSON.stringify({ model: { providerID: s.opencodeProvider || 'ollama', modelID: thread.model || bot.model || s.model }, parts: [{ type: 'text', text: message }] }) });
+      body: JSON.stringify({ model: (({ provider, model }) => ({ providerID: provider, modelID: model }))(pick(s, thread, bot)), parts: [{ type: 'text', text: message }] }) });
     if (!r.ok) throw new Error('opencode steer -> ' + r.status);
   },
   async turn({ thread, bot, send, signal, interactive }) {
@@ -29,11 +31,14 @@ exports.make = (host) => ({
       if (!thread.ocSession || thread.ocDir !== dir) { thread.ocSession = (await jf('/session', 'POST', { title: thread.title })).id; thread.ocDir = dir; host.saveThread(thread); }
       const sid = thread.ocSession;
       const ev = await fetch(B + '/event' + q, { headers: host.ocHeaders(), signal }); const rd = ev.body.getReader(); const dec = new TextDecoder();
-      const model = thread.model || bot.model || s.model;
-      // settings.opencodeProvider: 'habanero' (llama-server on the Mac Studio) or 'ollama' (lemonpepper, the fallback)
-      const provider = s.opencodeProvider || 'ollama';
+      // settings.opencodeProvider: 'habanero' (llama-server on the Mac Studio) or 'ollama' (lemonpepper, the fallback).
+      // A bot with its own "provider" is pinned: that provider and the bot's model, whatever the settings or the thread say.
+      const { provider, model } = pick(s, thread, bot);
       // context window as OpenCode itself sees it (its provider config), not Ollama's
-      let ctx = 0; try { const pv = await jf('/config/providers'); const pr = (pv.providers || []).find(x => x.id === provider); ctx = pr && pr.models && pr.models[model] && pr.models[model].limit ? pr.models[model].limit.context : 0; } catch {}
+      let ctx = 0, pr = null; try { const pv = await jf('/config/providers'); pr = (pv.providers || []).find(x => x.id === provider); ctx = pr && pr.models && pr.models[model] && pr.models[model].limit ? pr.models[model].limit.context : 0; } catch {}
+      // a pinned bot runs only where it is pinned: the provider must exist and, for habanero, go through Studio's meter URL
+      if (bot.provider && (!pr || (bot.provider === 'habanero' && String((pr.options || {}).baseURL || '').replace(/\/$/, '') !== String(s.habaneroUrl || '').replace(/\/$/, '')))) {
+        send('error', { message: `${bot.name} runs only on ${bot.provider} through ${s.habaneroUrl || 'the meter'}, and OpenCode's ${bot.provider} provider is ${pr ? 'at ' + (pr.options || {}).baseURL : 'missing'}. Nothing was sent. Restart OpenCode so it reads Studio's settings.` }); return; }
       const t0 = Date.now();
       // each bot reaches only its own Studio and Cognee MCP tools: turn the other bots' ones off for this prompt
       // OpenCode names MCP tools <server>_<tool> (scripts\opencode-config.js registers studio_<bot> and cognee_<bot>).
@@ -42,8 +47,9 @@ exports.make = (host) => ({
       const tools0 = {};
       for (const b of host.listBots().map(x => x.id)) {
         const own = b === bot.id;
-        for (const t of ['remember', 'save_artifact']) if (!own) tools0[`studio_${b}_${t}`] = false;
-        for (const t of ['memory_remember', 'memory_search', 'memory_list', 'memory_forget']) if (!own || t === 'memory_remember') tools0[`cognee_${b}_${t}`] = false;
+        // a bot pinned to one provider gets no memory tools: Cognee calls its own model (Ollama on lemonpepper)
+        for (const t of ['remember', 'save_artifact']) if (!own || (bot.provider && t === 'remember')) tools0[`studio_${b}_${t}`] = false;
+        for (const t of ['memory_remember', 'memory_search', 'memory_list', 'memory_forget']) if (!own || t === 'memory_remember' || bot.provider) tools0[`cognee_${b}_${t}`] = false;
       }
       const evlog = require('path').join(host.DATA, 'opencode-events.jsonl');
       const log = (o) => require('fs').appendFileSync(evlog, JSON.stringify({ ts: now(), thread: thread.id, session: sid, ...o }) + '\n');
