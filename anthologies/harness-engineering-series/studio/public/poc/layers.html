@@ -121,6 +121,9 @@
   .cl b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums} .cl.nodata{opacity:.5;cursor:default}
   .chip.nodata{opacity:.45;border-style:dashed} .chip.nodata i{color:var(--dim)}
   .prov.nodata{opacity:.5} .r.nodata{opacity:.5}
+  .chip,.prov,#rt-home,.card.res{cursor:pointer} .chip:hover,.prov:hover{filter:brightness(1.25)}
+  .irow{display:grid;grid-template-columns:200px 1fr;gap:10px;padding:6px 14px;border-top:1px solid #ffffff0a;color:var(--mut)} .irow b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;word-break:break-word}
+  .isec{padding:10px 14px 2px;color:var(--brass);font:600 11px "Segoe UI",sans-serif;letter-spacing:.12em;text-transform:uppercase}
 </style>
 </head>
 <body>
@@ -166,6 +169,10 @@
   <div class="dkinds" id="dKinds" role="group" aria-label="Filter by kind"></div>
   <div class="dlist" id="dList"></div>
   <div class="dout" id="dOut" hidden><button type="button" id="dBack">Back to the jobs</button><div class="dhead" id="dOutHead"></div><div class="md" id="dOutBody"></div></div>
+</aside>
+<aside class="drawer sans" id="info" role="dialog" aria-label="Details" hidden>
+  <header><b id="iTitle">Details</b><span class="grow"></span><button type="button" id="iClose" aria-label="Close">Close</button></header>
+  <div class="dmeta" id="iNote"></div><div class="dlist" id="iBody"></div>
 </aside>
 <script src="/md.js"></script>
 <script>
@@ -460,6 +467,25 @@ const q=new URLSearchParams(location.hash.slice(1));if(SC[q.get('s')])S.sc=q.get
 setMode(q.get('m')==='sim'?'sim':'live');
 const pre=S.mode==='sim'?+q.get('w')||0:0;for(let i=0;i<pre*10;i++){step(.1);for(const p of S.packets)p.t+=.05;const dn=S.packets.filter(p=>p.t>=1);S.packets=S.packets.filter(p=>p.t<1);dn.forEach(p=>{if(p.leg===1)land(p);});if(i%10===0)S.hist.push({h:sumRate(true),p:sumRate(false)});}
 S.hist=S.hist.slice(-120);
+/* ---------- DETAIL PANEL: click a caller, route or result to see the numbers behind it (read-only, from the same live data) ---------- */
+const NICE=k=>String(k).replace(/_/g,' ');
+function flat(o,pre,out,d){for(const [k,v] of Object.entries(o||{})){if(v==null||typeof v==='function')continue;
+  if(typeof v==='object'&&d<2&&!Array.isArray(v))flat(v,pre+NICE(k)+' \u203a ',out,d+1);
+  else out.push([pre+NICE(k),Array.isArray(v)?v.map(x=>typeof x==='object'?JSON.stringify(x):x).join(', ')||'none':typeof v==='number'?(v>1e9&&v<4e9?new Date(v*1000).toLocaleTimeString():/usd$/.test(k)?'~$'+v.toFixed(2):v.toLocaleString('en-US',{maximumFractionDigits:2})):String(v)]);}return out;}
+function infoFor(id){const j=L.data;if(!j)return null;let m;
+  if(m=id.match(/^c-(\w+)-(\w+)$/)){const dd=(j.devices||[]).find(x=>x.id===m[1])||{},v=(dd.apps||{})[m[2]];return{t:m[2]+' on '+m[1],note:(v&&v.reason)||dd.reason||'',rows:v?flat(v,'',[],0):[['state','no data yet']]};}
+  if(m=id.match(/^p-(\w+)$/)){const v=(j.frontier||{})[m[1]];return{t:m[1]+' (frontier route)',note:(j.frontier_reasons||{})[m[1]]||(v&&v.reason)||'',rows:v?flat(v,'',[],0):[['state','no data yet']]};}
+  if(id==='rt-home'){const h=j.home||{},r=flat({tokens:h.tokens,requests:h.requests,tok_s:h.tok_s,slots_busy:h.slots_busy,queue:h.queue,by_app:h.by_app},'',[],0);
+    (h.slots||[]).forEach(s=>r.push(['slot '+s.id,s.phase==='idle'?'idle':`${s.phase} \u00b7 ${s.decoded} written \u00b7 ${s.tps} tok/s \u00b7 caller ${s.caller||'unknown'}`]));return{t:'Home \u00b7 habaneropowder',note:h.unattributed_reason||'',rows:r};}
+  if(id==='res-total'||id==='res-home'||id==='res-prem'){const r=j.results||{};return{t:{ 'res-total':'Tokens tonight','res-home':'Home tokens','res-prem':'Frontier tokens'}[id],note:'Cost uses the editable table in data/prices.json (source and date on hover in the card).',
+    rows:flat(id==='res-total'?{total:r.total,home:r.home,frontier:r.frontier,by_provider:r.by_provider,by_app:r.by_app}:id==='res-home'?{home:r.home,by_app:r.by_app,items_per_million_home:r.items_per_million_home}:{frontier:r.frontier,by_provider:r.by_provider,cost:{claude_usd:(r.cost||{}).claude_usd,kiro_usd:(r.cost||{}).kiro_usd,frontier_usd:(r.cost||{}).frontier_usd,left_out:(r.cost||{}).left_out}},'',[],0)};}
+  return null;}
+function openInfo(id){const x=infoFor(id);if(!x)return;el('iTitle').textContent=x.t;el('iNote').textContent=x.note||'';
+  el('iBody').innerHTML=x.rows.map(r=>`<div class="irow"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')||'<div class="irow"><span>nothing recorded yet</span></div>';el('info').hidden=false;el('iClose').focus();}
+el('iClose').onclick=()=>{el('info').hidden=true;};
+document.addEventListener('click',e=>{if(e.target.closest('#drawer,#info,.hist,.mode'))return;if(e.target.closest('#c-lemonpepper-factory,#res-items'))return;
+  const t=e.target.closest('.chip,.prov,#rt-home,.card.res');if(!t||!t.id)return;if(t.classList.contains('card')&&t.id==='res-items')return;openInfo(t.id);});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!el('info').hidden)el('info').hidden=true;});
 ui();measure();setTimeout(measure,300);requestAnimationFrame(frame);
 </script>
 </body>
