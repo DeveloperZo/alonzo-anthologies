@@ -216,4 +216,4 @@ const pub = (v) => {
 };
 // card() takes the root it was given: relative (as published) or absolute
 const cardPub = (id, root) => pub(card(id, root && !path.isAbsolute(root) ? path.resolve(HOME_PARENT, root) : root));
-module.exports = { belt: (o) => pub(belt(o)), card: cardPub, floor: (d) => pub(floor(d)), stories: (T) => pub(stories(T)), packetDoc: (id, name) => pub(packetDoc(id, name)) };
+module.exports = { pub, belt: (o) => pub(belt(o)), card: cardPub, floor: (d) => pub(floor(d)), stories: (T) => pub(stories(T)), packetDoc: (id, name) => pub(packetDoc(id, name)) };
