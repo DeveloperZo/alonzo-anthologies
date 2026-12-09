@@ -251,7 +251,7 @@ function stream(A,B,rate,col,max){if(!A||!B||rate<1)return;const w=Math.max(1.5,
 const HC='224,168,78',PC='111,179,168';
 const SPARKS={},RINGS=[];
 function sparks(key,A,B,rate,col,dt){if(!A||!B)return;const n=Math.min(22,Math.round(rate/7));const L=SPARKS[key]||(SPARKS[key]=[]);
-  while(L.length<n)L.push({t:Math.random(),v:.18+Math.random()*.22,o:(Math.random()-.5)*6});L.length=Math.min(L.length,n);
+  while(L.length<n)L.push({t:L.length/n,v:.26,o:(Math.random()-.5)*6});L.length=Math.min(L.length,n);
   for(const s of L){s.t+=dt*s.v;if(s.t>1)s.t-=1;const p=pt(A,B,s.t);const a=Math.sin(s.t*Math.PI);cx.fillStyle=`rgba(${col},${(.35+.5*a).toFixed(2)})`;cx.beginPath();cx.arc(p.x,p.y+s.o*a,2.3,0,7);cx.fill();}}
 function ring(id,home){const r=R[id];if(r)RINGS.push({x:r.l,y:r.y,t:0,col:home?HC:PC});}
 let lastDraw=performance.now();
@@ -374,8 +374,8 @@ function takeEvents(evs){
   for(const e of evs){ // a credit-only event (Kiro) carries credits, no tokens: its orb is sized by credits (cr), never by an assumed token count
     const key=e.route+':'+e.t+':'+(e.tokens??e.credits);if(L.seen.has(key))continue;L.seen.add(key);if(L.seen.size>4000)L.seen=new Set([...L.seen].slice(-2000));
     const home=e.route==='home';if(e.app==='kiro'&&e.credits!=null){KLOG.unshift([e.t,e.credits]);KLOG.length=Math.min(KLOG.length,10);}
-    if(e.device&&e.app){const id='c-'+e.device+'-'+e.app;S.packets.push({from:id,to:home?'rt-home':'p-'+e.app,t:0,size:e.tokens||0,cr:e.credits,home,leg:1,app:e.app});flash(id);}
-    else S.packets.push({from:home?'rt-home':'p-'+e.app,to:home?'res-home':'res-prem',t:0,size:e.tokens||0,cr:e.credits,home,leg:2});}
+    if(e.device&&e.app){const id='c-'+e.device+'-'+e.app;S.packets.push({from:id,to:home?'rt-home':'p-'+e.app,t:-Math.random()*0.08,size:e.tokens||0,cr:e.credits,home,leg:1,app:e.app});flash(id);}
+    else S.packets.push({from:home?'rt-home':'p-'+e.app,to:home?'res-home':'res-prem',t:-Math.random()*0.08,size:e.tokens||0,cr:e.credits,home,leg:2});}
 }
 function liveStep(dt){
   const j=L.data;if(!j)return;const k=Math.min(1,dt*0.7);
