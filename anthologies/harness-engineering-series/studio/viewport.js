@@ -625,7 +625,7 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     const results = { total: hTok + (claude ? claude.tokens : 0), home: hTok, frontier: claude ? claude.tokens : null, by_app: home.by_app, by_provider: { claude: claude ? claude.tokens : null, cursor: null, openai: null, kiro: null },
       items: { total: fac.length, by_kind: kinds }, chats: { total: sruns + (claude ? claude.turns : 0), studio_runs: sruns, claude_code_turns: claude ? claude.turns : null },
       items_per_million_home: hTok ? Math.round(fac.length / (hTok / 1e6) * 10) / 10 : null };
-    const kcr = Math.round(sum(ktT, (t) => t[1]) * 100) / 100, kiroAt = { tokens: null, requests: ktT.length, credits: kcr, credits_parts: parts(ktT), usd: kiroCost(kcr), tok_s: null, reason: 'Kiro Crew records credits per model turn, not tokens' };
+    const kcr = Math.round(sum(ktT, (t) => t[1]) * 100) / 100, kiroAt = { tokens: null, requests: ktT.length, credits: kcr, turns_per_min: ktT.filter((t) => t[0] > T - 60).length, credits_per_min: Math.round(sum(ktT.filter((t) => t[0] > T - 60), (t) => t[1]) * 100) / 100, credits_parts: parts(ktT), usd: kiroCost(kcr), tok_s: null, reason: 'Kiro Crew records credits per model turn, not tokens' };
     results.cost = costBlock(claude, kiroAt);
     // 120 s before the cursor, one point a second, for the sparkline and trends
     const hist = []; for (let t = Math.floor(T) - 119; t <= T; t++) { let h = 0; for (const r of v ? v.requests : []) if (r.t0 <= t && r.t1 > t) { const s = r.tf && r.tf < r.t1 ? r.tf : r.t0; if (t >= s) h += r.gen / (r.t1 - s); }
