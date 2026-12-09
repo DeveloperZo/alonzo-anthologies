@@ -23,8 +23,9 @@ const { chromium } = require('playwright'); const { studioAuth } = require('./au
   const drawer = await f.$eval('#drawer', (e) => e.classList.contains('open') + ' ' + document.querySelector('#dt').textContent);
   await f.keyboard.press('Escape');
   // replay: start it and grab a frame mid-way
-  await f.click('#p-play'); await f.waitForTimeout(2600); await f.screenshot({ path: pre + '-replay.png' }); const rclock = await f.$eval('#clock', (e) => e.textContent); await f.click('#p-now');
+  await f.click('#p-play'); await f.waitForTimeout(2600); await f.screenshot({ path: pre + '-replay.png' }); const rclock = await f.$eval('#clock', (e) => e.textContent);
+  await f.waitForTimeout(3000); await f.screenshot({ path: pre + '-replay2.png' }); const rclock2 = await f.$eval('#clock', (e) => e.textContent); await f.click('#p-now');
   await f.click('#m-sim'); await f.waitForTimeout(9000); await f.screenshot({ path: pre + '-sim.png' }); const sim = await f.$eval('#plw', (e) => e.textContent);
-  console.log(JSON.stringify({ badge, plaque, head, nums, tip, drawer, replay_clock: rclock, sim, errors: errs, http_errors: bad }, null, 1));
+  console.log(JSON.stringify({ badge, plaque, head, nums, tip, drawer, replay_clock: rclock, replay_clock2: rclock2, sim, errors: errs, http_errors: bad }, null, 1));
   await b.close();
 })();
