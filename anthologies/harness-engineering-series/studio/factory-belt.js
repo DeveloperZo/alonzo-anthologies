@@ -209,7 +209,7 @@ function packetDoc(id, name) {
 // ("williams-home-library\Factory\packets\...\events.jsonl", still a usable source pointer); any other absolute path becomes its basename.
 const HOME_PARENT = path.dirname(WHL);
 const pub = (v) => {
-  if (typeof v === 'string') return v.replace(/(?:[A-Za-z]:[\\/]|\\\\)[^\s'"`<>|]*/g, (m) => { const r = path.relative(HOME_PARENT, m); if (r && !r.startsWith('..') && !path.isAbsolute(r)) return r; const b = m.replace(/[\\/]+$/, '').split(/[\\/]/).pop(); return b || '[path]'; });
+  if (typeof v === 'string') return v.replace(/(?<![\w.+-])(?:[A-Za-z]:[\\/]|\\\\)[^\s'"`<>|]*/g, (m) => { const r = path.relative(HOME_PARENT, m); if (r && !r.startsWith('..') && !path.isAbsolute(r)) return r; const b = m.replace(/[\\/]+$/, '').split(/[\\/]/).pop(); return b || '[path]'; });
   if (Array.isArray(v)) return v.map(pub);
   if (v && typeof v === 'object') { const o = {}; for (const k of Object.keys(v)) o[k] = (k === 'text' || k === 'diff') && typeof v[k] === 'string' && /\n/.test(v[k]) ? v[k] : pub(v[k]); return o; }   // file contents (packet text, diff) are the documented output, kept as written
   return v;
