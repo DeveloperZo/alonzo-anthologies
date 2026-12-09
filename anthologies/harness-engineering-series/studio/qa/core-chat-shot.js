@@ -13,7 +13,12 @@ const [out, prompt, bot, wait, hash] = process.argv.slice(2);
   if (prompt) {
     await p.getByRole('button', { name: /New run/ }).first().click().catch(() => {}); await p.waitForTimeout(800);
     const ta = p.locator('textarea').first(); await ta.fill((bot ? '@' + bot + ' ' : '') + prompt); await ta.press('Enter');
-    await p.waitForTimeout((+wait || 30) * 1000);
+    if (process.env.ACT) { // ACT=approve|reject: wait for the approval card, click it, wait for the run to end
+      const btn = p.getByRole('button', { name: process.env.ACT === 'reject' ? /^Reject$/ : /^Approve once$/ }).first();
+      await btn.waitFor({ timeout: (+wait || 120) * 1000 }); await p.screenshot({ path: out.replace('.png', '-card.png') }); await btn.click();
+      await p.waitForFunction(() => !document.querySelector('#flow[aria-busy="true"]'), null, { timeout: 240000 }).catch(() => {});
+      await p.waitForTimeout(1500);
+    } else await p.waitForTimeout((+wait || 30) * 1000);
   }
   await p.screenshot({ path: out }); console.log('errors:', JSON.stringify(errs.slice(0, 5))); await b.close();
 })().catch((e) => { console.error('FAILED', e.message); process.exit(1); });
