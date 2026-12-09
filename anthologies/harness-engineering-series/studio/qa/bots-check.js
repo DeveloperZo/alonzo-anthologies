@@ -12,11 +12,15 @@ const dir = path.join(__dirname, '..', 'evidence', 'overnight', 'bots'); fs.mkdi
   p.on('console', (m) => m.type() === 'error' && res.console.push(m.text()));
   p.on('pageerror', (e) => res.console.push('pageerror: ' + e.message));
   p.on('response', (r) => r.status() >= 400 && res.failed.push(r.status() + ' ' + r.url()));
-  p.on('dialog', (d) => d.accept().catch(() => {})); // confirm() boxes: Studio asks before widening a bot or deleting one
+  p.on('dialog', (d) => d.accept().catch(() => {})); global.__p = p; global.__res = res; // confirm() boxes: Studio asks before widening a bot or deleting one
   const tagTest = async (botId, why) => { const th = await (await p.request.get('http://127.0.0.1:4321/api/threads?bot=' + encodeURIComponent(botId))).json(); if (th.length) await p.request.post('http://127.0.0.1:4321/api/bots/test-threads', { data: { threads: th.map((x) => x.id), why } }); };
   const shot = (n) => p.screenshot({ path: path.join(dir, `${tag}-${n}.png`) });
   await p.goto('http://127.0.0.1:4321/#bots'); await p.waitForSelector('.bv-card', { timeout: 15000 }); await p.waitForTimeout(500); await shot('1-gallery');
   res.steps.push('cards: ' + await p.locator('.bv-card').count());
+  if (await p.locator('#bv-rk').count()) { await p.click('#bv-rk'); await p.waitForTimeout(300); await shot('1b-ranking-open'); await p.click('#bv-rk'); }
+  await p.click('[data-vw=list]'); await p.waitForTimeout(300); await shot('1c-list-view'); res.steps.push('list rows: ' + await p.locator('.bv-ltable tr[data-id]').count());
+  await p.click('[data-f=failed]'); await p.waitForTimeout(300); await shot('1d-failed-filter'); res.steps.push('failed filter rows: ' + await p.locator('.bv-ltable tr[data-id]').count());
+  await p.click('[data-f=all]'); await p.click('[data-vw=cards]'); await p.waitForTimeout(300);
   await p.locator('.bv-card').first().click(); await p.waitForSelector('.bv-tabs'); await p.waitForTimeout(400); await shot('2-detail-usage');
   await p.click('[data-t=runs]'); await p.waitForTimeout(300); await shot('3-detail-runs');
   await p.click('[data-t=edit]'); await p.waitForSelector('.bv-chat'); await p.waitForTimeout(500); await shot('4-detail-edit-preview');
@@ -52,4 +56,4 @@ const dir = path.join(__dirname, '..', 'evidence', 'overnight', 'bots'); fs.mkdi
     try { fs.rmSync(path.join(__dirname, '..', 'data', 'bot-history', name + '.json')); } catch {}
   }
   await b.close(); fs.writeFileSync(path.join(dir, `${tag}-result.json`), JSON.stringify(res, null, 1)); console.log(JSON.stringify(res, null, 1));
-})().catch((e) => { console.error('FAILED', e.message); process.exit(1); });
+})().catch(async (e) => { try { await global.__p.screenshot({ path: path.join(dir, tag + '-FAIL.png') }); } catch {} console.error('FAILED', e.message, e.stack.split('\n')[1], JSON.stringify((global.__res || {}).steps)); process.exit(1); });
