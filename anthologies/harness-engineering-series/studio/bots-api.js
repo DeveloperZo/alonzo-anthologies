@@ -113,6 +113,26 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
     return Object.values(TOOLS).map((t) => ({ name: t.name, description: t.description, can: KINDS[t.name] || 'custom tool', asks: ((s.approvals || {})[t.name] || t.approval || 'auto') === 'ask' }));
   }
 
+  // The work-folder rule, in one place. It looks at the REAL path (junctions and symlinks followed): inside a base folder, and not
+  // inside, equal to or around Studio, the harness, memory or the secrets folder. Used on save and again before every run.
+  function checkRoot(root, s) {
+    const r = path.resolve(root); const inside = (a, b) => { const x = path.relative(b, a); return x === '' || (!x.startsWith('..') && !path.isAbsolute(x)); };
+    const real = (x) => { try { return fs.realpathSync.native(x); } catch { return path.resolve(x); } };
+    if (!fs.existsSync(r) || !fs.statSync(r).isDirectory()) return { error: 'work folder does not exist' };
+    const R = real(r);
+    if (!(s.baseFolders || []).some((f) => inside(R, real(f)))) return { error: 'work folder must be inside one of the base folders in Settings (checked after following links)' };
+    const floors = FLOOR_DIRS.flatMap((f) => [path.resolve(f), real(f)]);
+    if (floors.some((f) => inside(R, f) || inside(f, R) || inside(r, f) || inside(f, r))) return { error: 'work folder may not be, contain or sit inside Studio, the harness, memory or the secrets folder (checked after following links)' };
+    return { real: R };
+  }
+  // Called by server.js before each run starts. Returns a plain error sentence when the bot's work folder is no longer allowed
+  // (for example a junction was swapped in after the bot was saved), otherwise null. A bot without its own folder uses Studio's default.
+  function rootProblem(bot) {
+    if (!bot || !bot.root) return null;
+    const c = checkRoot(bot.root, loadSettings());
+    return c.error ? `Run refused: ${bot.name || bot.id}'s work folder (${bot.root}) is no longer allowed. ${c.error}. Open the bot, choose another folder, and save.` : null;
+  }
+
   // everything a client may set; anything else is dropped. Returns { bot } or { error }.
   function clean(input, prev) {
     const s = loadSettings(); const o = {};
@@ -138,16 +158,7 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
     o.tools = [...new Set(o.tools)];
     if (o.examples !== undefined) { if (!Array.isArray(o.examples) || o.examples.length > 6 || o.examples.some((x) => typeof x !== 'string' || x.length > 200)) return { error: 'examples: up to 6 prompts, 200 characters each' }; o.examples = o.examples.map((x) => x.trim()).filter(Boolean); }
     if (o.options !== undefined) { const t = o.options && o.options.temperature; if (typeof o.options !== 'object' || (t !== undefined && !(typeof t === 'number' && t >= 0 && t <= 2))) return { error: 'temperature must be a number from 0 to 2' }; o.options = t === undefined ? {} : { temperature: t }; }
-    if (o.root) {
-      const r = path.resolve(o.root); const inside = (a, b) => { const x = path.relative(b, a); return x === '' || (!x.startsWith('..') && !path.isAbsolute(x)); };
-      const real = (x) => { try { return fs.realpathSync.native(x); } catch { return path.resolve(x); } }; // follows junctions and symlinks
-      if (!fs.existsSync(r) || !fs.statSync(r).isDirectory()) return { error: 'work folder does not exist' };
-      const R = real(r);
-      if (!(s.baseFolders || []).some((f) => inside(R, real(f)))) return { error: 'work folder must be inside one of the base folders in Settings (checked after following links)' };
-      const floors = FLOOR_DIRS.flatMap((f) => [path.resolve(f), real(f)]);
-      if (floors.some((f) => inside(R, f) || inside(f, R) || inside(r, f) || inside(f, r))) return { error: 'work folder may not be, contain or sit inside Studio, the harness, memory or the secrets folder (checked after following links)' };
-      o.root = R;
-    } else delete o.root;
+    if (o.root) { const c = checkRoot(o.root, s); if (c.error) return { error: c.error }; o.root = c.real; } else delete o.root;
     return { bot: { emoji: '🤖', purpose: '', instructions: '', options: {}, examples: [], ...o } };
   }
 
@@ -156,7 +167,7 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
   async function handle(p, req, url, res, J, body) {
     let m;
     // a scratch copy exists only for the preview: it cannot be read, listed, saved or deleted by id (only through its /try route)
-    if (/^\/api\/bots\/zz-try-[^/]+(\/(?!try$).*)?$/.test(p)) return J(res, 404, { error: 'no bot' }), true;
+    if (/^\/api\/bots\/zz-try-[^/]+(\/(?!try$).*)?$/i.test(p)) return J(res, 404, { error: 'no bot' }), true;
     if (p === '/api/bots/overview' && req.method === 'GET') return J(res, 200, overview(url.searchParams.get('tests') === '1')), true;
     if (p === '/api/bots/test-threads' && req.method === 'POST') { // test scripts tag the threads they made; this only adds tags, it never deletes a thread
       const b = await body(req); const list = Array.isArray(b.threads) ? b.threads.filter((x) => typeof x === 'string' && /^[a-z0-9]{4,32}$/i.test(x)).slice(0, 200) : []; if (!list.length) return J(res, 400, { error: 'threads: a list of thread ids' }), true;
@@ -176,7 +187,9 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
       if (req.method === 'POST') { const real = getBot(slug(m[1])); const c = clean({ name: 'Draft', ...(await body(req)) }, real || null); if (c.error) return J(res, 400, { error: c.error }), true; writeJson(botFile(tid), c.bot); return J(res, 200, { id: tid }), true; }
     }
     if (p === '/api/bots' && req.method === 'POST') {
-      const b = await body(req); const id = slug(b.id || b.name || ''); if (!b.name) return J(res, 400, { error: 'name required' }), true;
+      const b = await body(req); if (!b.name) return J(res, 400, { error: 'name required' }), true;
+      if (b.id !== undefined && !/^[a-z0-9-]{1,48}$/.test(String(b.id))) return J(res, 400, { error: 'bot id: lowercase letters, digits and hyphens only' }), true;
+      const id = slug(b.id || b.name || ''); if (/^zz-try-/i.test(id)) return J(res, 400, { error: 'that id is reserved for previews' }), true;
       if (fs.existsSync(botFile(id))) return J(res, 409, { error: 'a bot with that name exists' }), true;
       const c = clean(b, null); if (c.error) return J(res, 400, { error: c.error }), true;
       writeJson(botFile(id), c.bot); return J(res, 201, getBot(id)), true;
@@ -191,5 +204,5 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
     if ((m = p.match(/^\/api\/bots\/([^/]+)$/)) && req.method === 'DELETE') { const id = slug(m[1]); if (!getBot(id)) return J(res, 404, { error: 'no bot' }), true; const kept = backup(id, 'delete'); fs.unlinkSync(botFile(id)); return J(res, 200, { ok: true, backup: kept ? path.relative(DATA, kept) : null }), true; }
     return false;
   }
-  return { handle, overview, detail, clean };
+  return { handle, overview, detail, clean, checkRoot, rootProblem };
 };

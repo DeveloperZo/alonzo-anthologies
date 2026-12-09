@@ -66,6 +66,15 @@ A cleanup command of mine (PowerShell `Where-Object` over `Invoke-RestMethod` ou
 | B4 Runs tab scrolled sideways at 390 px | the runs table becomes stacked rows under 760 px; cards use `minmax(min(310px,100%),1fr)` | `qa/bots-mobile-keys.js` now checks every tab and also 320 px (gallery, drawer): all false; screenshot `n4m-3b-runs.png` |
 | B3, B8, B9, B10 wording | corrected above in this file | |
 
+### Second committee round (R2, R3)
+| Finding | Fix | Evidence |
+|---|---|---|
+| R2 a junction swapped in after a bot was saved was followed at run time | The same work-folder check (real path, base folders, forbidden folders) now also runs before every run starts, in `chat()` (so it covers the chat route and scheduled runs). A refused run ends with the plain error "Run refused: <bot>'s work folder (...) is no longer allowed. ... Open the bot, choose another folder, and save." A work folder that no longer exists is refused too. | `qa/bots-api-test.js`: swapped to a junction outside the base, and to a floor folder: both refused; normal folder, no folder, deleted folder checked. Live: a throw-away bot `test-rt-check` was saved with a folder, the folder was swapped for a junction into Studio before its first run, and the run was refused with that message (the bot and its threads were then removed; Studio's files untouched). The same test fails on the previous code (no `rootProblem`) |
+| R2 symlink case | A real symlink cannot be created on this Windows account without admin or Developer Mode (EPERM), so the symlink tests are written but skipped here (`skip symlink tests`). Junctions, which this Windows setup can make, are tested. Both go through the same `realpath` check. | `qa/bots-api-test.js` output |
+| R3 scratch block was case-sensitive (`ZZ-TRY-...` returned 200) | The scratch-path block is case-insensitive. Bot ids must be lowercase letters, digits and hyphens when given at create (400 otherwise); the `zz-try-` prefix is reserved (400, also when it comes from a name); lookups already lowercase every id | `qa/bots-api-test.js`: 5 mixed-case paths are 404; capitals, underscore, space, reserved prefix and `zz-try-x` are 400; a normal id is 201. 12 of these 46 checks fail on the previous code |
+
+Left over: an empty folder `F:\Programming\_bots_rt_test\work` that OpenCode still holds open from the live check; remove it after OpenCode is restarted.
+
 ## Known gaps
 1. No repeatable 9 on any axis (above). Open critic asks that I did not do: a tab content area above the fold on the bot page (the Usage tab opens below a tall header and summary), a trend chart with failure markers, and a more compact top of the gallery.
 2. Frontier route: "Not connected yet", as instructed. Jade is therefore barely used, and cost for a frontier bot is untested.

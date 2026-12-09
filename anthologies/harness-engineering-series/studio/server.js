@@ -393,6 +393,7 @@ function runEvents(thread, run, send) {
 const pickEngine = (bot) => (loadSettings().allowDirectEngine && bot.engine === 'direct') ? ENGINES.direct : ENGINES.opencode;
 
 async function chat(thread, bot, userText, send, signal, interactive = true) {
+  const rootProblem = BOTSAPI.rootProblem(bot); if (rootProblem) throw new Error(rootProblem); // the work folder is re-checked on its real path before every run (bots-api.js)
   const now = () => new Date().toISOString();
   thread.runs = (thread.runs || 0) + 1; const run = thread.runs;
   thread.messages.push({ role: 'user', content: userText, ts: now(), run });

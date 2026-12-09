@@ -36,14 +36,35 @@ if (junction) {
   t('a folder below a junction that points outside is refused', () => { fs.mkdirSync(path.join(O, 'deep'), { recursive: true }); const r = mk({ root: path.join(B, 'link-out', 'deep') }); assert(r.error, 'accepted: ' + JSON.stringify(r)); });
   t('the saved root is the real path, not the link', () => { const r = mk({ root: path.join(B, 'ok') }); assert(r.bot && r.bot.root === fs.realpathSync.native(path.join(B, 'ok')), JSON.stringify(r)); });
 }
+// 2b. the swap after save: a folder that was fine when saved becomes a junction (or symlink) to somewhere not allowed, then a run starts
+const swap = (name, target, type) => { const d = path.join(B, name); fs.mkdirSync(d, { recursive: true }); const saved = mk({ root: d }); assert(!saved.error, 'should save: ' + JSON.stringify(saved)); fs.rmSync(d, { recursive: true }); fs.symlinkSync(target, d, type); return saved.bot; };
+t('a saved bot with a normal folder may run', () => { const r = mk({ root: path.join(B, 'ok') }); assert(api.rootProblem(r.bot) === null); });
+t('a bot with no folder of its own may run (Studio default)', () => assert(api.rootProblem({ name: 'x' }) === null));
+t('a bot whose folder was deleted is refused at run time', () => { const d = path.join(B, 'gone'); fs.mkdirSync(d); const r = mk({ root: d }); fs.rmdirSync(d); const p = api.rootProblem(r.bot); assert(p && /no longer allowed/.test(p), String(p)); });
+if (junction) {
+  t('RUN TIME: junction swapped in after save, pointing outside the base, is refused', () => { const b = swap('swap-out', O, 'junction'); const p = api.rootProblem(b); assert(p && /no longer allowed/.test(p), String(p)); });
+  t('RUN TIME: junction swapped in after save, pointing at a floor folder, is refused', () => { const b = swap('swap-floor', F, 'junction'); const p = api.rootProblem(b); assert(p && /no longer allowed/.test(p), String(p)); });
+}
+let symlinkOk = true; try { fs.symlinkSync(O, path.join(tmp, 'symtest'), 'dir'); fs.rmSync(path.join(tmp, 'symtest')); } catch (e) { symlinkOk = false; console.log('skip symlink tests: a real symlink needs admin or Developer Mode on Windows (' + e.code + ')'); }
+if (symlinkOk) {
+  t('symlink inside the base pointing outside is refused at save', () => { fs.symlinkSync(O, path.join(B, 'sym-out'), 'dir'); assert(mk({ root: path.join(B, 'sym-out') }).error); });
+  t('RUN TIME: symlink swapped in after save is refused', () => { const b = swap('swap-sym', O, 'dir'); const p = api.rootProblem(b); assert(p && /no longer allowed/.test(p), String(p)); });
+}
 t('fixture must be a boolean', () => assert(mk({ fixture: 'yes' }).error));
 t('fixture true is kept, false is dropped', () => { assert(mk({ fixture: true }).bot.fixture === true); assert(!('fixture' in mk({ fixture: false }).bot)); });
 
 // 3. scratch copies cannot be fetched by id
-const call = async (method, p) => { let out = null; const req = { method }; const J = (res, code, o) => { out = { code, o }; }; const handled = await api.handle(p, req, new URL('http://x' + p), {}, J, async () => ({})); return { handled, out }; };
+const call = async (method, p, bodyObj) => { let out = null; const req = { method }; const J = (res, code, o) => { out = { code, o }; }; const handled = await api.handle(p, req, new URL('http://x' + p), {}, J, async () => bodyObj || {}); return { handled, out }; };
 (async () => {
   for (const [m, p] of [['GET', '/api/bots/zz-try-abc'], ['GET', '/api/bots/zz-try-abc/detail'], ['GET', '/api/bots/zz-try-abc/history'], ['PUT', '/api/bots/zz-try-abc'], ['DELETE', '/api/bots/zz-try-abc']]) {
     try { const r = await call(m, p); assert(r.handled && r.out && r.out.code === 404, m + ' ' + p + ' -> ' + JSON.stringify(r.out)); pass++; console.log('ok   ', m, p, 'is 404'); } catch (e) { fail++; console.log('FAIL ', m, p, '-', e.message); }
+  }
+  // ids: case-insensitive block of scratch paths, strict ids at create, reserved prefix
+  for (const [m, p] of [['GET', '/api/bots/ZZ-TRY-ABC'], ['GET', '/api/bots/Zz-Try-abc/detail'], ['GET', '/api/bots/zz-TRY-abc/history'], ['PUT', '/api/bots/ZZ-try-abc'], ['DELETE', '/api/bots/ZZ-TRY-abc']]) {
+    try { const r = await call(m, p); assert(r.handled && r.out && r.out.code === 404, m + ' ' + p + ' -> ' + JSON.stringify(r.out)); pass++; console.log('ok   ', m, p, 'is 404 (case-insensitive)'); } catch (e) { fail++; console.log('FAIL ', m, p, '-', e.message); }
+  }
+  for (const [label, body, want] of [['id with capitals', { name: 'A', id: 'ZZ-TRY-X' }, 400], ['id with underscore', { name: 'A', id: 'bad_id' }, 400], ['id with space', { name: 'A', id: 'bad id' }, 400], ['name that would become the reserved prefix', { name: 'zz-try-pwn' }, 400], ['id zz-try- in lower case', { name: 'A', id: 'zz-try-x' }, 400], ['a normal id', { name: 'A good bot', id: 'a-good-bot' }, 201]]) {
+    try { const r = await call('POST', '/api/bots', body); assert(r.handled && r.out && r.out.code === want, label + ' -> ' + JSON.stringify(r.out)); pass++; console.log('ok   ', 'create: ' + label, '->', want); } catch (e) { fail++; console.log('FAIL ', 'create: ' + label, '-', e.message); }
   }
   try { const r = await call('DELETE', '/api/bots/zz-try-abc/try'); assert(r.handled && r.out && r.out.code === 200, JSON.stringify(r.out)); pass++; console.log('ok    its own /try route still works'); } catch (e) { fail++; console.log('FAIL its own /try route -', e.message); }
   fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 3 });
