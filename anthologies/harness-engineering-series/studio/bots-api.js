@@ -50,6 +50,8 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
   const routeOf = (b) => (b.provider === 'habanero' || HOME_MODEL.test(b.model || '')) ? 'home' : 'frontier';
   const purposeOf = (b) => b.purpose || String(b.instructions || '').replace(/^You are [^.]*?[,.]\s*(an? )?/i, '').split(/(?<=[.!?])\s/)[0].slice(0, 120) || 'No purpose written yet.';
 
+  const TESTF = path.join(DATA, 'test-threads.json'), testIds = () => (readJson(TESTF, { ids: {} }).ids) || {};
+  const isTestThread = (t, ids) => !!ids[t.id] || /^(qa-|zz-|test-)/i.test(String(t.bot));
   const threads = () => { const d = path.join(DATA, 'threads'); return fs.existsSync(d) ? fs.readdirSync(d).map((f) => readJson(path.join(d, f))).filter((t) => t && t.id && t.bot) : []; };
   const live = (t) => RUNS.get(t.id);
 
@@ -60,29 +62,30 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
   }
   const costOf = (route, tokens) => route === 'home' ? { usd: 0, note: 'home model: no metered cost' } : { usd: null, note: tokens ? 'no price source for this model' : 'no data yet' };
 
-  function overview() {
-    const all = threads(), days = lastDays(7), today = days[6], bots = listBots();
+  function overview(withTests) {
+    const ids = testIds(), raw = threads(), all = withTests ? raw : raw.filter((t) => !isTestThread(t, ids)), days = lastDays(7), today = days[6], bots = listBots();
     return bots.filter((b) => !b.id.startsWith(TRY)).map((b) => {
+      const testRuns7 = withTests ? 0 : raw.filter((t) => t.bot === b.id && isTestThread(t, ids) && Date.parse(t.updated) >= Date.now() - 7 * 86400000).length;
       const mine = all.filter((t) => t.bot === b.id).sort((a, c) => String(c.updated).localeCompare(String(a.updated)));
       const u = usageFor(mine, days), route = routeOf(b);
       const running = mine.find((t) => live(t) && ['running', 'waiting'].includes(live(t).state));
       const last = mine[0];
-      const tidy = (c) => { let t = String(c).replace(/^\s*(?:\d+[.)]|[-*•])\s+/, '').replace(/[#*`>_]/g, '').replace(/\s+/g, ' ').trim(); if (t.length <= 120) return t; const cut = t.slice(0, 120), sp = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! ')); return (sp > 50 ? cut.slice(0, sp + 1) : cut.slice(0, cut.lastIndexOf(' ')) + '…'); };
+      const tidy = (c) => { let t = String(c).replace(/^\s*(?:\d+[.)]|[-*•])\s+/, '').split(/\s+(?:\d+[.)]|[-*•])\s+/)[0].split(/\s+(?:\d+[.)]|[-*•])\s+/)[0].replace(/[#*`>_]/g, '').replace(/\s+/g, ' ').trim(); if (t.length <= 120) return t; const cut = t.slice(0, 120), sp = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! ')); return (sp > 50 ? cut.slice(0, sp + 1) : cut.slice(0, cut.lastIndexOf(' ')) + '…'); };
       const asked = (() => { for (const t of mine.slice(0, 4)) { const m = [...(t.messages || [])].reverse().find((x) => x.role === 'user' && !x.steer && String(x.content || '').trim().length >= 4); if (m) return tidy(m.content).replace(/\S*[\\/]\S+/g, 'a file').replace(/\b20\d\d-\d\d-\d\dT[\d:.\-Z]+/g, '').trim(); } return ''; })();
       const said = (() => { for (const t of mine.slice(0, 3)) { const m = [...(t.messages || [])].reverse().find((x) => x.role === 'assistant' && String(x.content || '').trim().length >= 12); if (m) return tidy(m.content); } return ''; })();
       const tk = u[6].prompt + u[6].output;
       return { id: b.id, name: b.name, emoji: b.emoji, purpose: purposeOf(b), model: b.model || loadSettings().model, route, provider: b.provider || null, engine: b.engine || 'opencode',
         tools: b.tools || [], status: running ? live(running).state : 'idle', activeThread: running ? running.id : null,
         last: last ? { thread: last.id, title: last.title, at: last.updated, state: last.state || 'idle' } : null,
-        lastSaid: said, lastAsked: asked, week7: (() => { const since = Date.now() - 7 * 86400000, w = mine.filter((t) => Date.parse(t.updated) >= since); return { finished: w.filter((t) => t.state === 'finished').length, failed: w.filter((t) => t.state === 'failed').length, stopped: w.filter((t) => ['stopped', 'interrupted'].includes(t.state)).length }; })(), root: b.root || null, threads: mine.length, runs: mine.reduce((s, t) => s + (t.runs || 0), 0),
+        lastSaid: said, lastAsked: asked, testRuns7, week7: (() => { const since = Date.now() - 7 * 86400000, w = mine.filter((t) => Date.parse(t.updated) >= since); return { finished: w.filter((t) => t.state === 'finished').length, failed: w.filter((t) => t.state === 'failed').length, stopped: w.filter((t) => ['stopped', 'interrupted'].includes(t.state)).length }; })(), root: b.root || null, threads: mine.length, runs: mine.reduce((s, t) => s + (t.runs || 0), 0),
         today: { calls: u[6].calls, prompt: u[6].prompt, output: u[6].output, tokens: tk, cost: costOf(route, tk) },
         week: u.map((x) => ({ day: x.day, tokens: x.prompt + x.output })), today_day: today };
     });
   }
 
-  function detail(id) {
-    const b = getBot(id); if (!b) return null;
-    const mine = threads().filter((t) => t.bot === id).sort((a, c) => String(c.updated).localeCompare(String(a.updated)));
+  function detail(id, withTests) {
+    const b = getBot(id); if (!b) return null; const ids = testIds();
+    const mine = threads().filter((t) => t.bot === id && (withTests || !isTestThread(t, ids))).sort((a, c) => String(c.updated).localeCompare(String(a.updated)));
     const runs = [];
     for (const t of mine) {
       const byRun = {}; for (const u of t.usage || []) { const r = byRun[u.run] = byRun[u.run] || { prompt: 0, output: 0, ms: 0, ts: u.ts, model: u.model }; r.prompt += u.prompt || 0; r.output += u.output || 0; r.ms += u.ms || 0; r.ts = u.ts; }
@@ -92,7 +95,7 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
     const outputs = (artifactApi.list() || []).filter((a) => (a.versions || []).some((v) => v.by === id || v.by === b.name)).map((a) => ({ id: a.id, title: a.title, type: a.type, current: a.current, updated: a.updated }));
     const files = [];
     for (const t of mine) for (const m of t.messages || []) if (m.role === 'tool' && m.tool_name === 'write_file') { try { const j = JSON.parse(m.content); if (j.ok && j.path) files.push({ path: j.path, thread: t.id, at: m.ts, bytes: j.bytes }); } catch {} }
-    return { ...overview().find((x) => x.id === id), bot: b,
+    return { ...overview(withTests).find((x) => x.id === id), bot: b,
       threadList: mine.slice(0, 40).map((t) => ({ id: t.id, title: t.title, updated: t.updated, state: live(t) ? live(t).state : (t.state || 'idle'), n: (t.messages || []).length, runs: t.runs || 0 })),
       runList: runs.slice(0, 40), outputs, files: files.slice(-20).reverse(), usage: usageFor(mine, lastDays(14)) };
   }
@@ -139,9 +142,12 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
   // returns true when it answered
   async function handle(p, req, url, res, J, body) {
     let m;
-    if (p === '/api/bots/overview' && req.method === 'GET') return J(res, 200, overview()), true;
+    if (p === '/api/bots/overview' && req.method === 'GET') return J(res, 200, overview(url.searchParams.get('tests') === '1')), true;
+    if (p === '/api/bots/test-threads' && req.method === 'POST') { // test scripts tag the threads they made; this only adds tags, it never deletes a thread
+      const b = await body(req); const list = Array.isArray(b.threads) ? b.threads.filter((x) => typeof x === 'string' && /^[a-z0-9]{4,32}$/i.test(x)).slice(0, 200) : []; if (!list.length) return J(res, 400, { error: 'threads: a list of thread ids' }), true;
+      const cur = readJson(TESTF, { ids: {} }); cur.ids = cur.ids || {}; for (const x of list) if (!cur.ids[x]) cur.ids[x] = { why: String(b.why || 'tagged by a test script').slice(0, 120), tagged: new Date().toISOString() }; writeJson(TESTF, cur); return J(res, 200, { ok: true, tagged: list.length }), true; }
     if (p === '/api/bots/tools' && req.method === 'GET') return J(res, 200, toolList()), true;
-    if ((m = p.match(/^\/api\/bots\/([^/]+)\/detail$/)) && req.method === 'GET') { const d = detail(slug(m[1])); return d ? J(res, 200, d) : J(res, 404, { error: 'no bot' }), true; }
+    if ((m = p.match(/^\/api\/bots\/([^/]+)\/detail$/)) && req.method === 'GET') { const d = detail(slug(m[1]), url.searchParams.get('tests') === '1'); return d ? J(res, 200, d) : J(res, 404, { error: 'no bot' }), true; }
     if (p === '/api/bots' && req.method === 'GET') return J(res, 200, listBots().filter((b) => !b.id.startsWith(TRY))), true; // scratch copies stay out of every list
     if (p === '/api/bots/templates' && req.method === 'GET') return J(res, 200, TEMPLATES), true;
     if (p === '/api/bots/draft' && req.method === 'POST') {

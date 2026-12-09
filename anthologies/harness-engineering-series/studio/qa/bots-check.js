@@ -13,6 +13,7 @@ const dir = path.join(__dirname, '..', 'evidence', 'overnight', 'bots'); fs.mkdi
   p.on('pageerror', (e) => res.console.push('pageerror: ' + e.message));
   p.on('response', (r) => r.status() >= 400 && res.failed.push(r.status() + ' ' + r.url()));
   p.on('dialog', (d) => d.accept().catch(() => {})); // confirm() boxes: Studio asks before widening a bot or deleting one
+  const tagTest = async (botId, why) => { const th = await (await p.request.get('http://127.0.0.1:4321/api/threads?bot=' + encodeURIComponent(botId))).json(); if (th.length) await p.request.post('http://127.0.0.1:4321/api/bots/test-threads', { data: { threads: th.map((x) => x.id), why } }); };
   const shot = (n) => p.screenshot({ path: path.join(dir, `${tag}-${n}.png`) });
   await p.goto('http://127.0.0.1:4321/#bots'); await p.waitForSelector('.bv-card', { timeout: 15000 }); await p.waitForTimeout(500); await shot('1-gallery');
   res.steps.push('cards: ' + await p.locator('.bv-card').count());
@@ -45,7 +46,7 @@ const dir = path.join(__dirname, '..', 'evidence', 'overnight', 'bots'); fs.mkdi
     await p.click('.bv-link'); await p.waitForSelector('.bv-card'); await p.waitForTimeout(300);
     res.steps.push('test bot hidden from the default gallery: ' + (await p.locator('.bv-card', { hasText: name }).count() === 0) + '; "Show test bot" link: ' + await p.locator('#bv-tt').count());
     await p.click('#bv-tt'); await p.waitForTimeout(200);
-    await p.locator('.bv-card', { hasText: name }).click(); await p.waitForSelector('.bv-tabs'); await p.click('[data-t=edit]'); await p.waitForSelector('#f-del'); await p.click('#f-del'); await p.waitForSelector('.bv-card'); await p.waitForTimeout(500);
+    await tagTest((await (await p.request.get('http://127.0.0.1:4321/api/bots')).json()).find((x) => x.name === name).id, 'qa/bots-check.js'); await p.locator('.bv-card', { hasText: name }).click(); await p.waitForSelector('.bv-tabs'); await p.click('[data-t=edit]'); await p.waitForSelector('#f-del'); await p.click('#f-del'); await p.waitForSelector('.bv-card'); await p.waitForTimeout(500);
     const list = await (await p.request.get('http://127.0.0.1:4321/api/bots')).json();
     res.steps.push('after delete, test bot cards: ' + await p.locator('.bv-card', { hasText: name }).count()); res.steps.push('bots json has test bot or scratch copy: ' + list.some((x) => x.name === name || x.id.startsWith('zz-try-')));
     try { fs.rmSync(path.join(__dirname, '..', 'data', 'bot-history', name + '.json')); } catch {}
