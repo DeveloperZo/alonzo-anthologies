@@ -10,7 +10,40 @@ const fs = require('fs'), path = require('path');
 module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, loadTools, loadSettings, listBots, getBot, botFile, slug, readJson, writeJson, RUNS, artifactApi }) {
   const HOME_MODEL = /^habaneropowder/i;
   const KINDS = { read_file: 'reads files', list_dir: 'reads folders', write_file: 'writes files', run_command: 'runs commands', remember: 'keeps memories', save_artifact: 'saves pages and docs' };
-  const FIELDS = ['name', 'emoji', 'purpose', 'model', 'engine', 'provider', 'tools', 'options', 'instructions', 'root'];
+  const FIELDS = ['name', 'emoji', 'purpose', 'model', 'engine', 'provider', 'tools', 'options', 'instructions', 'root', 'examples'];
+  const TRY = 'zz-try-'; // scratch copies the editor talks to so the preview can use unsaved edits; never listed, removed on close and at start
+  const HIST = path.join(DATA, 'bot-history'), histFile = (id) => path.join(HIST, slug(id) + '.json');
+  const snap = (b) => ({ name: b.name, purpose: b.purpose, instructions: b.instructions, tools: b.tools, model: b.model, options: b.options, examples: b.examples });
+  const dropTryThreads = (only) => { const td = path.join(DATA, 'threads'); for (const x of fs.existsSync(td) ? fs.readdirSync(td) : []) { const t = readJson(path.join(td, x)); if (t && String(t.bot).startsWith(TRY) && (!only || t.bot === only)) try { fs.unlinkSync(path.join(td, x)); } catch {} } };
+  try { for (const x of fs.readdirSync(BOTS_DIR)) if (x.startsWith(TRY)) fs.unlinkSync(path.join(BOTS_DIR, x)); dropTryThreads(); } catch {}
+  // starter bots: one click makes a working bot. Plain words only; tools are checked by clean() like any other save.
+  const TEMPLATES = [
+    { id: 'repo', name: 'Repo summariser', emoji: '\u{1F5C2}\uFE0F', purpose: 'Reads a code folder and tells you what it is, in plain words.', tools: ['read_file', 'list_dir', 'save_artifact'],
+      instructions: 'You summarise code folders for a busy owner. Look at the folder first, then open the most telling files (readme, config, entry points). Say what the project is, how it is laid out, and what looks unfinished. Keep it under 200 words unless asked for more. When asked for a report, save it as a document.', examples: ['Summarise this repo in five lines.', 'What looks unfinished here?', 'List the main folders and what each is for.'] },
+    { id: 'reader', name: 'Reader', emoji: '\u{1F4D6}', purpose: 'Answers questions about files in a folder. Reads only.', tools: ['read_file', 'list_dir'],
+      instructions: 'You answer questions about the files in your work folder. Look before you answer. Quote the file you used. Keep replies short. You cannot change anything.', examples: ['What is in this folder?', 'Where is the config set?', 'Find the file that handles login.'] },
+    { id: 'writer', name: 'Writer', emoji: '\u270D\uFE0F', purpose: 'Writes docs and notes and saves them as pages.', tools: ['read_file', 'list_dir', 'save_artifact'],
+      instructions: 'You write clear, short documents. When asked for a document, page or diagram, save it with your save tool instead of pasting it into chat. Ask one question if the goal is unclear.', examples: ['Write a one-page plan for a garden shed.', 'Turn these notes into a tidy page.'] },
+    { id: 'coder', name: 'Coder', emoji: '\u{1F6E0}\uFE0F', purpose: 'Edits files and runs commands. Asks you first.', tools: ['read_file', 'list_dir', 'write_file', 'run_command'],
+      instructions: 'You are a careful coding assistant. Look before you write. Make small changes, then check them. Keep replies short. Say what you changed.', examples: ['Add a README line about how to run tests.', 'Run the tests and tell me what fails.'] },
+    { id: 'notes', name: 'Note keeper', emoji: '\u{1F4DD}', purpose: 'Remembers things you tell it and brings them back.', tools: ['remember', 'save_artifact'],
+      instructions: 'You keep notes for the owner. When told a fact worth keeping, save it with your memory tool and say what you saved. When asked, bring back what you know. Keep replies to a few lines.', examples: ['Remember that the router password is in the blue folder.', 'What do you know about my router?'] },
+    { id: 'talk', name: 'Plain talker', emoji: '\u{1F4AC}', purpose: 'Just talks. No tools, nothing it can change.', tools: [],
+      instructions: 'You are a friendly, plain-spoken assistant. Answer briefly and clearly. If you do not know, say so.', examples: ['Explain DNS like I am ten.', 'Give me three names for a project about bees.'] },
+  ];
+  async function draftBot(description) {
+    const s = loadSettings(), base = String(s.habaneroUrl || '').replace(/\/$/, ''); if (!base) throw new Error('no home model address in Settings (habaneroUrl)');
+    let key = ''; try { key = fs.readFileSync(path.join(SECRETS, s.habaneroKeyFile || 'habanero-meter-studio-key'), 'utf8').trim(); } catch { throw new Error('home model key file is missing'); }
+    const known = Object.keys(TOOLS).join(', ');
+    const sys = 'You design small assistant bots. Reply with ONLY one JSON object, no prose, with keys: name (2 to 3 words), emoji (one emoji), purpose (one plain line, at most 110 characters), instructions (3 to 6 plain sentences in second person, never name any tool), tools (array chosen only from: ' + known + '; use the fewest that are needed; [] if none), examples (array of 3 short test prompts a user could type).';
+    const r = await fetch(base + '/chat/completions', { method: 'POST', headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json' }, body: JSON.stringify({ model: s.model || 'habaneropowder', temperature: 0.3, max_tokens: 2500, stream: false, chat_template_kwargs: { enable_thinking: false }, messages: [{ role: 'system', content: sys }, { role: 'user', content: String(description).slice(0, 600) }] }), signal: AbortSignal.timeout(120000) });
+    if (!r.ok) throw new Error('home model answered ' + r.status);
+    const txt = (((await r.json()).choices || [{}])[0].message || {}).content || '';
+    const m = txt.replace(/<think>[\s\S]*?<\/think>/g, '').match(/\{[\s\S]*\}/); if (!m) throw new Error('the model did not return a draft');
+    let j; try { j = JSON.parse(m[0]); } catch { throw new Error('the model returned a draft that could not be read'); }
+    const tools = (Array.isArray(j.tools) ? j.tools : []).filter((t) => typeof t === 'string' && TOOLS[t]);
+    return { name: String(j.name || '').slice(0, 40), emoji: String(j.emoji || '').slice(0, 4), purpose: String(j.purpose || '').slice(0, 160), instructions: String(j.instructions || '').slice(0, 8000), tools, examples: (Array.isArray(j.examples) ? j.examples : []).filter((x) => typeof x === 'string').map((x) => x.slice(0, 200)).slice(0, 6) };
+  }
   const dayKey = (ts) => { const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const lastDays = (n) => Array.from({ length: n }, (_, i) => dayKey(Date.now() - (n - 1 - i) * 86400000));
   const routeOf = (b) => (b.provider === 'habanero' || HOME_MODEL.test(b.model || '')) ? 'home' : 'frontier';
@@ -28,7 +61,7 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
 
   function overview() {
     const all = threads(), days = lastDays(7), today = days[6], bots = listBots();
-    return bots.map((b) => {
+    return bots.filter((b) => !b.id.startsWith(TRY)).map((b) => {
       const mine = all.filter((t) => t.bot === b.id).sort((a, c) => String(c.updated).localeCompare(String(a.updated)));
       const u = usageFor(mine, days), route = routeOf(b);
       const running = mine.find((t) => live(t) && ['running', 'waiting'].includes(live(t).state));
@@ -87,6 +120,7 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
     if (!Array.isArray(o.tools) || o.tools.some((t) => typeof t !== 'string')) return { error: 'tools must be a list of tool names' };
     const bad = o.tools.filter((t) => !TOOLS[t]); if (bad.length) return { error: 'unknown tool: ' + bad.join(', ') + ' (known: ' + Object.keys(TOOLS).join(', ') + ')' };
     o.tools = [...new Set(o.tools)];
+    if (o.examples !== undefined) { if (!Array.isArray(o.examples) || o.examples.length > 6 || o.examples.some((x) => typeof x !== 'string' || x.length > 200)) return { error: 'examples: up to 6 prompts, 200 characters each' }; o.examples = o.examples.map((x) => x.trim()).filter(Boolean); }
     if (o.options !== undefined) { const t = o.options && o.options.temperature; if (typeof o.options !== 'object' || (t !== undefined && !(typeof t === 'number' && t >= 0 && t <= 2))) return { error: 'temperature must be a number from 0 to 2' }; o.options = t === undefined ? {} : { temperature: t }; }
     if (o.root) {
       const r = path.resolve(o.root); const inside = (a, b) => { const x = path.relative(b, a); return x === '' || (!x.startsWith('..') && !path.isAbsolute(x)); };
@@ -95,7 +129,7 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
       if (FLOOR_DIRS.some((f) => inside(r, f) || inside(f, r))) return { error: 'work folder may not be, contain or sit inside Studio, the harness, memory or the secrets folder' };
       o.root = r;
     } else delete o.root;
-    return { bot: { emoji: '🤖', purpose: '', instructions: '', options: {}, ...o } };
+    return { bot: { emoji: '🤖', purpose: '', instructions: '', options: {}, examples: [], ...o } };
   }
 
   // returns true when it answered
@@ -104,6 +138,18 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
     if (p === '/api/bots/overview' && req.method === 'GET') return J(res, 200, overview()), true;
     if (p === '/api/bots/tools' && req.method === 'GET') return J(res, 200, toolList()), true;
     if ((m = p.match(/^\/api\/bots\/([^/]+)\/detail$/)) && req.method === 'GET') { const d = detail(slug(m[1])); return d ? J(res, 200, d) : J(res, 404, { error: 'no bot' }), true; }
+    if (p === '/api/bots' && req.method === 'GET') return J(res, 200, listBots().filter((b) => !b.id.startsWith(TRY))), true; // scratch copies stay out of every list
+    if (p === '/api/bots/templates' && req.method === 'GET') return J(res, 200, TEMPLATES), true;
+    if (p === '/api/bots/draft' && req.method === 'POST') {
+      const b = await body(req); if (!b.description || typeof b.description !== 'string' || b.description.trim().length < 5) return J(res, 400, { error: 'describe the bot in a sentence or two' }), true;
+      try { return J(res, 200, await draftBot(b.description.trim())), true; } catch (e) { return J(res, 502, { error: 'Could not draft it: ' + e.message }), true; }
+    }
+    if ((m = p.match(/^\/api\/bots\/([^/]+)\/history$/)) && req.method === 'GET') return J(res, 200, readJson(histFile(m[1]), [])), true;
+    if ((m = p.match(/^\/api\/bots\/([^/]+)\/try$/))) { // the preview's scratch copy: POST makes or refreshes it from the form, DELETE removes it and its threads
+      const base = slug(m[1]), tid = (base.startsWith(TRY) ? base : TRY + base).slice(0, 48);
+      if (req.method === 'DELETE') { try { fs.unlinkSync(botFile(tid)); } catch {} dropTryThreads(tid); return J(res, 200, { ok: true }), true; }
+      if (req.method === 'POST') { const real = getBot(slug(m[1])); const c = clean({ name: 'Draft', ...(await body(req)) }, real || null); if (c.error) return J(res, 400, { error: c.error }), true; writeJson(botFile(tid), c.bot); return J(res, 200, { id: tid }), true; }
+    }
     if (p === '/api/bots' && req.method === 'POST') {
       const b = await body(req); const id = slug(b.id || b.name || ''); if (!b.name) return J(res, 400, { error: 'name required' }), true;
       if (fs.existsSync(botFile(id))) return J(res, 409, { error: 'a bot with that name exists' }), true;
@@ -114,6 +160,7 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
       const id = slug(m[1]); const prev = getBot(id); if (!prev) return J(res, 404, { error: 'no bot' }), true;
       const { id: _i, ...old } = prev; const b = await body(req);
       const c = clean({ ...old, ...b }, prev); if (c.error) return J(res, 400, { error: c.error }), true;
+      try { if (JSON.stringify(snap(c.bot)) !== JSON.stringify(snap(prev))) { const h = readJson(histFile(id), []); h.unshift({ ts: new Date().toISOString(), ...snap(prev) }); fs.mkdirSync(HIST, { recursive: true }); writeJson(histFile(id), h.slice(0, 25)); } } catch {}
       writeJson(botFile(id), c.bot); return J(res, 200, getBot(id)), true;
     }
     return false;
