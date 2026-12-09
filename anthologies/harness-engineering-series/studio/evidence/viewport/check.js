@@ -39,7 +39,8 @@ const row = (what, viewport, source, ok, note = '') => rows.push({ what, viewpor
   // 5. per request: every viewport row that matches a request this test sent (load-log.jsonl, the reply's own usage)
   const load = fs.readFileSync(path.join(__dirname, 'load-log.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)).filter((x) => x.usage);
   let n = 0, exact = 0, worst = 0;
-  for (const r of v2.recent) { if (Date.now() - Date.parse(r.end) < 15000) continue; const L = load.find((x) => x.usage.prompt_tokens === r.prompt && Math.abs(Date.parse(x.end) - Date.parse(r.end)) < 3000); if (!L) continue; n++;
+  for (const r of v2.recent) { if (Date.now() - Date.parse(r.end) < 15000) continue; // several test requests can share a prompt size and end within 3 s; take the one whose count is closest
+    const L = load.filter((x) => x.usage.prompt_tokens === r.prompt && Math.abs(Date.parse(x.end) - Date.parse(r.end)) < 3000).sort((a, b) => Math.abs(a.usage.completion_tokens - r.gen) - Math.abs(b.usage.completion_tokens - r.gen))[0]; if (!L) continue; n++;
     if (L.usage.completion_tokens === r.gen) exact++; worst = Math.max(worst, Math.abs(L.usage.completion_tokens - r.gen)); }
   row('landed requests: tokens written', `${exact} of ${n} exact`, 'reply usage of each test request', n > 0 && exact >= n - 1, `worst gap ${worst} tokens (a row not yet matched to the meter keeps the polled count)`);
   const meter = await (await fetch('http://127.0.0.1:8099/api')).json();

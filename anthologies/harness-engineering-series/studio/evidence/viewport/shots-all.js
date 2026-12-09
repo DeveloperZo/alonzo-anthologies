@@ -19,6 +19,9 @@ async function open(b, opt) {
     res.frames = await p.evaluate(() => new Promise((r) => { const t = []; let last = performance.now(); const f = (n) => { t.push(n - last); last = n; if (t.length < 300) requestAnimationFrame(f); else { t.sort((a, b) => a - b); r({ frames: t.length, median_ms: +t[150].toFixed(2), p95_ms: +t[285].toFixed(2), worst_ms: +t[299].toFixed(2), over_20ms: t.filter((x) => x > 20).length }); } }; requestAnimationFrame(f); }));
     res.scriptCost = await p.evaluate(() => { const c = document.getElementById('vp-fx'); return { canvas: c.width + 'x' + c.height, particles: window.Viewport._dbg().particles }; });
     await p.locator('.vp-stage').screenshot({ path: `${out}/live-stage.png` });
+    await p.evaluate(() => { const pg = document.getElementById('page'); pg.scrollTop = pg.scrollHeight; }); await p.waitForTimeout(800);
+    await p.screenshot({ path: `${out}/live-dark-bottom.png` });
+    await p.evaluate(() => { document.getElementById('page').scrollTop = 0; });
     await p.waitForTimeout(6000); res.darkErrors = errs; await ctx.close(); }
   { const { ctx, p, errs } = await open(b, { theme: 'light' }); await p.screenshot({ path: `${out}/live-light.png` }); res.lightErrors = errs; await ctx.close(); }
   { const { ctx, p, errs } = await open(b, { theme: 'dark', reduce: true }); await p.screenshot({ path: `${out}/live-reduced-1.png` }); await p.waitForTimeout(1000); await p.screenshot({ path: `${out}/live-reduced-2.png` });

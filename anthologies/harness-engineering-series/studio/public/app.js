@@ -661,7 +661,7 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
   const last = sessionStorage.getItem('studio.run');
   const t = S.threads.find((x) => x.id === last) || S.threads[0];
   if (t) { S.run = await loadRun(t.id); S.bot = botOf(t.bot); } else S.bot = S.bots[0] || null;
-  await setView(VIEWS.includes(BOOT_HASH) ? BOOT_HASH : 'runs');
+  { const h = location.hash.slice(1) || BOOT_HASH; await setView(VIEWS.includes(h) ? h : 'runs'); } // the hash may change while boot loads
   await loadModels();
   setInterval(() => { if (!S.live) { loadInbox(); checkHealth(); } }, 10000);
   setInterval(loadApprovals, 3000);

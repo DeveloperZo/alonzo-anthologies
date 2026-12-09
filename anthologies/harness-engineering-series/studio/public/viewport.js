@@ -30,7 +30,7 @@ window.Viewport = (() => {
       <div class="vp-col vp-hab"><h2 id="vp-habh">habanero</h2><div id="vp-slots"></div></div>
       <div class="vp-col vp-land"><h2>Landed</h2><div id="vp-land"></div></div>
     </div>
-    <p class="vp-legend"><span class="k pr"></span>reading prompt (1 dot = ${DOT_PROMPT} tokens) <span class="k gn"></span>writing (1 dot = ${DOT_GEN} tokens) <span class="k wt"></span>waiting <span class="vp-fps" id="vp-fps"></span></p>
+    <p class="vp-legend"><span class="k pr"></span>reading prompt (1 dot = ${DOT_PROMPT} tokens; glass: blue prompt, green written, dashed line = write limit, top label = scale) <span class="k gn"></span>writing (1 dot = ${DOT_GEN} tokens) <span class="k wt"></span>waiting <span class="vp-fps" id="vp-fps"></span></p>
     <div class="vp-row">
       <section class="vp-card"><h2>Last 2 minutes</h2><canvas id="vp-tl" class="vp-tl" aria-label="Tokens per second and slot occupancy over the last two minutes"></canvas><p class="vp-note">Top: tokens written per second, all slots. Below: one lane per slot (blue reading, green writing, empty idle).</p></section>
       <section class="vp-card"><h2>Tokens</h2><div id="vp-totals"></div></section>
@@ -95,7 +95,7 @@ window.Viewport = (() => {
       const a = $(`[data-slot="${x.id}"]`, host); const pw = Math.max(x.prompt ? 0.4 : 0, x.prompt / (x.ctx || 65536) * 100), gw = Math.max(x.decoded ? 0.4 : 0, x.decoded / (x.ctx || 65536) * 100);
       a.dataset.phase = x.phase;
       a.innerHTML = `<div class="bay" aria-hidden="true"></div><div class="sbody"><header><b>Slot ${x.id}</b><span class="ph">${PHASE[x.phase]}</span><span class="who" title="The model server does not say who asked. Likely = the only caller with fresh activity in its own records; it is checked when the request lands.">${x.phase === 'idle' ? '' : x.caller ? esc(x.caller) + ' (likely)' : x.how === 'several' ? 'several callers active' : 'caller known when it lands'}</span></header>
-        <dl><div><dt>Read</dt><dd>${n0(x.prompt)}</dd></div><div><dt>Wrote</dt><dd>${n0(x.decoded)}${x.max ? `<small>/${kfmt(x.max)}</small>` : ''}</dd></div><div><dt>Speed</dt><dd>${x.phase === 'generating' ? x.tps.toFixed(0) + '<small> tok/s</small>' : 'n/a'}</dd></div><div><dt>Context</dt><dd>${(x.fill * 100).toFixed(1)}<small> %</small></dd></div><div><dt>Age</dt><dd>${x.phase === 'idle' ? 'n/a' : x.ageS.toFixed(0) + '<small> s</small>'}</dd></div></dl></div>`;
+        <dl><div><dt>Read</dt><dd>${n0(x.prompt)}</dd></div><div><dt>Wrote</dt><dd>${n0(x.decoded)}${x.max ? `<small>/${kfmt(x.max)}</small>` : ''}</dd></div><div><dt>Speed</dt><dd>${x.phase === 'generating' ? (x.tps > 0 ? x.tps.toFixed(0) + '<small> tok/s</small>' : 'starting') : 'n/a'}</dd></div><div><dt>Context</dt><dd>${(x.fill * 100).toFixed(1)}<small> %</small></dd></div><div><dt>Age</dt><dd>${x.phase === 'idle' ? 'n/a' : x.ageS.toFixed(0) + '<small> s</small>'}</dd></div></dl></div>`;
     }
     // landed
     const rec = s.recent, cnt = (f) => rec.filter(f).length;
@@ -168,8 +168,14 @@ window.Viewport = (() => {
     cx.globalAlpha = 1; cx.translate(0, -lift); cx.fillStyle = col; cx.beginPath(); cx.roundRect(-12 * s, -6 * s, 24 * s, 13 * s, 6.5 * s); cx.fill();
     cx.fillStyle = '#fff'; cx.globalAlpha = 0.28; cx.beginPath(); cx.roundRect(-9 * s, -4.5 * s, 14 * s, 3.5 * s, 2 * s); cx.fill(); cx.restore(); cx.globalAlpha = 1;
   }
+  function glassCap() {
+    const full = snap.ctx || 65536, need = Math.max(0, ...snap.slots.filter((x) => x.phase !== 'idle').map((x) => (x.prompt || 0) + Math.max(x.decoded || 0, x.max || 0)));
+    for (const c of [8192, 16384, 32768]) if (need <= c && c < full) return c; return full;
+  }
   function vessel(v, x, ts) {   // the slot's context as a glass: bottom blue prompt, then green written, full height = 64k tokens
-    const w = 26, h = Math.max(46, v.b - v.t - 14), L = v.cx - w / 2, T = v.cy - h / 2, calm = reduce(), cap = x.ctx || 65536;
+    // All glasses share one scale: the smallest of 8k/16k/32k/64k that holds every busy slot's prompt plus its write limit,
+    // so a 3 % fill of 64k still shows. The top label always says the scale; the border colour still uses the real 64k fill.
+    const w = 26, h = Math.max(46, v.b - v.t - 14), L = v.cx - w / 2, T = v.cy - h / 2, calm = reduce(), cap = glassCap();
     cx.save(); cx.beginPath(); cx.roundRect(L, T, w, h, 9); cx.fillStyle = COL.g2; cx.fill(); cx.clip();
     const hp = Math.min(1, (x.prompt || 0) / cap) * h, hg = Math.min(1, (x.decoded || 0) / cap) * h; const minPx = x.phase === 'idle' ? 0 : 3;
     const yP = T + h - Math.max(hp, x.prompt && x.phase !== 'idle' ? minPx : 0), yG = yP - Math.max(hg, x.decoded && x.phase !== 'idle' ? minPx : 0), wob = calm || x.phase === 'idle' ? 0 : Math.sin(ts / 260 + x.id) * 1.4;
@@ -177,7 +183,7 @@ window.Viewport = (() => {
     // the dashed mark is how full the slot can get if the request writes all it may (prompt + max tokens)
     if (x.phase !== 'idle' && x.max) { const ry = T + h - Math.min(1, ((x.prompt || 0) + x.max) / cap) * h; cx.setLineDash([3, 3]); cx.strokeStyle = COL.tx; cx.globalAlpha = 0.55; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(L + 2, ry); cx.lineTo(L + w - 2, ry); cx.stroke(); cx.setLineDash([]); cx.globalAlpha = 1; }
     cx.restore(); cx.strokeStyle = x.fill > 0.8 ? COL.bad : x.fill > 0.5 ? COL.wa : COL.ln; cx.lineWidth = 1.5; cx.beginPath(); cx.roundRect(L, T, w, h, 9); cx.stroke();
-    cx.fillStyle = COL.wt; cx.font = '10px ' + COL.sans; cx.textAlign = 'left'; cx.fillText('64k', L + w + 5, T + 8); cx.fillText('0', L + w + 5, T + h);
+    cx.fillStyle = COL.wt; cx.font = '10px ' + COL.sans; cx.textAlign = 'left'; cx.fillText(Math.round(cap / 1024) + 'k', L + w + 5, T + 8); cx.fillText('0', L + w + 5, T + h);
     cx.fillStyle = COL.wt; cx.globalAlpha = 0.5; for (const f of [0.25, 0.5, 0.75]) cx.fillRect(L + w - 4, T + h * (1 - f), 4, 1); cx.globalAlpha = 1;
   }
   function frame(ts) {
