@@ -33,7 +33,7 @@
     card(c, HOMEN, C.home, true);
     T(c, 'habaneropowder', HOMEN.x + 24, HOMEN.y + 42, 22, C.ink, 'left', 800); T(c, 'home model on habanero', HOMEN.x + 24, HOMEN.y + 66, 14, C.mute);
     for (let i = 0; i < 4; i++) { const r = s.slots[i], x = HOMEN.x + 24 + i * 58, y = HOMEN.y + 92; c.fillStyle = '#e3ebf6'; RR(c, x, y, 50, 70, 10); c.fill(); if (r) { const f = r.done / r.gen; c.fillStyle = C.home; RR(c, x, y + 70 * (1 - f), 50, 70 * f, 10); c.fill(); } T(c, 'slot ' + (i + 1), x + 25, y + 90, 12, C.mute, 'center', 600); }
-    T(c, s.slotsBusy + ' of 4 slots busy', HOMEN.x + 24, HOMEN.y + 196, 16, C.ink, 'left', 700); T(c, fmt(home) + ' tokens', HOMEN.x + 24, HOMEN.y + 222, 18, C.home, 'left', 800);
+    T(c, s.slotsBusy + ' of 4 slots busy', HOMEN.x + 24, HOMEN.y + 216, 16, C.ink, 'left', 700); T(c, fmt(home) + ' tokens', HOMEN.x + 24, HOMEN.y + 244, 18, C.home, 'left', 800);
     if (s.queueLen) { for (let i = 0; i < Math.min(12, s.queueLen); i++) { c.fillStyle = C.red; c.beginPath(); c.arc(HOMEN.x + 30 + (i % 6) * 12, HOMEN.y + HOMEN.h - 44 + Math.floor(i / 6) * 12, 4, 0, 7); c.fill(); } T(c, s.queueLen + ' waiting', HOMEN.x + 112, HOMEN.y + HOMEN.h - 34, 14, C.red, 'left', 700); }
     for (const [m, b] of Object.entries(MOD)) { const info = s.models[m], act = info && t - info.last < 3; card(c, b, C.prem, act); T(c, m, b.x + 24, b.y + 36, 18, act ? C.prem : C.ink, 'left', 800); T(c, info ? fmt(info.tok) + ' tokens out' : 'no calls', b.x + 24, b.y + 62, 14, C.mute, 'left', 600); }
     T(c, 'frontier, in the cloud', 640, 555, 13, C.prem, 'left', 700);
@@ -49,7 +49,7 @@
       T(c, fmt(cl.route === 'home' ? cl.home : cl.prem) + ' tok', 430, y + 5, 14, C.mute, 'right', 600);
       if (m.on && (cl.route === 'home' ? cl.home : cl.prem) > 0 || act) {
         const tot = cl.route === 'home' ? cl.home : cl.prem, tgt = cl.route === 'home' ? [HOMEN.x, HOMEN.y + 60 + ORDER.indexOf(id) * 38] : [MOD[cl.model].x, MOD[cl.model].y + 45];
-        ribbon(c, curve([450, y], tgt), Math.max(3, Math.min(30, 4 + Math.sqrt(tot) / 28)), cl.route === 'home' ? C.homeL : C.premL, cl.route === 'home' ? C.home : C.prem, act ? .55 : .25, Math.min(30, Math.round((ema[cl.id] || 0) / 30)), t, cl.id.length);
+        ribbon(c, curve([450, y], tgt), Math.max(3, Math.min(30, 4 + Math.sqrt(tot) / 28)), cl.route === 'home' ? C.homeL : C.premL, cl.route === 'home' ? C.home : C.prem, act ? .55 : .25, Math.max(act ? 5 : 0, Math.min(30, Math.round((ema[cl.id] || 0) / 30))), t, cl.id.length);
       }
     }
     // route -> out ribbons
@@ -61,8 +61,9 @@
     T(c, s.KINDS.map(k => k + ' ' + s.kinds[k]).join(' \u00b7 '), 1560, 514, 13, C.mute, 'right');
     T(c, fmt(prem), 1560, 620, 44, C.prem, 'right', 800); T(c, 'premium tokens', 1560, 646, 16, C.mute, 'right', 600);
     const rows = []; for (const [who, o] of Object.entries(pb)) for (const [what, v] of Object.entries(o.what)) rows.push([who, what, v]); rows.sort((a, b) => b[2] - a[2]);
-    if (!rows.length) T(c, 'spent on: nothing yet', 1560, 678, 14, C.grey, 'right');
-    rows.slice(0, 4).forEach(([who, what, v], i) => { T(c, what + '  ' + fmt(v), 1560, 678 + i * 24, 14, C.ink, 'right', 600); });
+    if (!rows.length) T(c, 'spent on: nothing yet', 1560, 674, 14, C.grey, 'right');
+    if (rows.length) T(c, 'spent on', 1560, 674, 12, C.mute, 'right', 700);
+    rows.slice(0, 4).forEach(([who, what, v], i) => { T(c, who + ': ' + what + '  ' + fmt(v), 1560, 696 + i * 22, 14, C.ink, 'right', 600); });
     T(c, 'ribbon width = tokens so far \u00b7 moving dots = tokens per second', 1560, 870, 13, C.mute, 'right');
   }
   draw.pageBg = C.bg1;

@@ -37,7 +37,7 @@
   const FILES = { C1: '/poc/C1-map.html', C2: '/poc/C2-floor.html', C3: '/poc/C3-river.html' };
   const f = document.getElementById('f');
   function choose(k, push) {
-    if (!FILES[k]) k = 'C1';
+    if (!FILES[k]) k = 'C3';
     document.querySelectorAll('[data-poc]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.poc === k)));
     if (f.dataset.k !== k) { f.src = FILES[k]; f.dataset.k = k; }
     try { localStorage.setItem('viewport-poc', k); } catch (e) {}
@@ -47,8 +47,8 @@
   document.querySelector('.seg').addEventListener('click', e => { const b = e.target.closest('[data-poc]'); if (b) choose(b.dataset.poc, true); });
   addEventListener('hashchange', () => choose((location.hash.match(/poc=(C[123])/) || [])[1]));
   let start = (location.hash.match(/poc=(C[123])/) || [])[1];
-  if (!start) { try { start = localStorage.getItem('viewport-poc'); } catch (e) {} }
-  choose(start || 'C1');
+  if (!start) { try { start = localStorage.getItem('viewport-poc'); } catch (e2) {} if (!/^C[123]$/.test(start || '')) start = null; try { } catch (e) {} }
+  choose(start || 'C3');
 </script>
 </body>
 </html>

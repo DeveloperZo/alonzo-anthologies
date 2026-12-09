@@ -3,8 +3,8 @@
    origin machine -> caller -> route (home slots | named frontier model) -> tokens + items done. */
 const Sim = (() => {
   const KINDS = ['summarize', 'lintfix', 'testgen', 'docs', 'review'];
-  const SPENT_CC = [['Factory coordinator', .4], ['Serennovas API work', .3], ['Studio viewport design', .2], ['Home library board', .1]];
-  const SPENT_KIRO = [['Kiro spec tasks', .6], ['Kiro code review', .4]];
+  const SPENT_CC = [['refactor studio/server.js', .4], ['Serennovas API endpoint', .3], ['Studio viewport design', .2], ['home library board', .1]];
+  const SPENT_KIRO = [['write spec tasks', .6], ['review pull request', .4]];
   const R = (a, b) => a + Math.random() * (b - a);
   const pick = l => { let x = Math.random(), s = 0; for (const [k, w] of l) { s += w; if (x <= s) return k; } return l[l.length - 1][0]; };
   const SCENARIOS = {
@@ -38,6 +38,7 @@ const Sim = (() => {
       const sc = SCENARIOS[name]; if (!sc) return; s.scenario = name;
       s.machine('limesalt').on = sc.lime; s.machine('cinnamonsugar').on = sc.cinn; s.machine('cinnamonsugar').exists = sc.cinn;
       s.callers.forEach(c => c.rate = sc.rates[c.id] || 0);
+      if (name === 'premium') s.callers.forEach(c => { if (c.route === 'frontier' && c.rate > 0) spawn(c); });
       event('Scenario: ' + sc.label, 'info');
       if (name === 'laptop') event('limesalt came online', 'info');
       if (name === 'cinnamon') event('cinnamonsugar joined the tailnet', 'info');
@@ -45,7 +46,7 @@ const Sim = (() => {
     function spawn(c) {
       const studio = c.name === 'Studio', home = c.route === 'home';
       const r = {
-        id: s.nextId++, caller: c, route: c.route, model: c.model, phase: 'go', t: 0, dur: R(.9, 1.3), done: 0,
+        id: s.nextId++, caller: c, route: c.route, model: c.model, phase: 'go', t: 0, dur: c.route === 'frontier' ? R(.25, .45) : R(.9, 1.3), done: 0,
         prompt: home ? (studio ? R(6000, 42000) : R(1500, 6000)) : R(2000, 12000), gen: home ? (studio ? R(150, 900) : R(500, 1600)) : R(300, 2200),
         kind: studio ? 'run' : KINDS[Math.floor(Math.random() * 5)], waitT: 0, slot: -1, serveT: 0, spent: c.route === 'frontier' ? pick(c.name === 'Kiro' ? SPENT_KIRO : SPENT_CC) : null,
         pass: Math.random() < .985, vx: null, vy: null, tps: R(70, 95)
