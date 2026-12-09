@@ -122,6 +122,11 @@
   .chip.nodata{opacity:.45;border-style:dashed} .chip.nodata i{color:var(--dim)}
   .prov.nodata{opacity:.5} .r.nodata{opacity:.5}
   .chip,.prov,#rt-home,.card.res{cursor:pointer} .chip:hover,.prov:hover{filter:brightness(1.25)}
+  #iKinds[hidden],#iCount[hidden],#iReq[hidden]{display:none}
+  .rq{display:grid;grid-template-columns:78px 62px 1fr 92px 54px 62px;gap:8px;align-items:baseline;padding:6px 10px;border-radius:6px;cursor:pointer;border:1px solid transparent;width:100%;text-align:left;background:none;color:var(--mut);font:12px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+  .rq:hover,.rq:focus-visible{border-color:var(--line);background:#00000033;color:var(--ink)} .rq .r{color:var(--brass);font-weight:600} .rq .h{color:var(--home)} .rq .p{color:var(--prem)} .rq .n{text-align:right} .rq span:nth-child(3){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rqh{display:grid;grid-template-columns:78px 62px 1fr 92px 54px 62px;gap:8px;padding:2px 10px;color:var(--dim);font:600 10px "Segoe UI",sans-serif;letter-spacing:.1em;text-transform:uppercase} .rqh span:nth-child(n+4){text-align:right}
+  #iKinds button.on{color:#1a120c;background:var(--brass);border-color:var(--brass)}
   .irow{display:grid;grid-template-columns:200px 1fr;gap:10px;padding:6px 14px;border-top:1px solid #ffffff0a;color:var(--mut)} .irow b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;word-break:break-word}
   .isec{padding:10px 14px 2px;color:var(--brass);font:600 11px "Segoe UI",sans-serif;letter-spacing:.12em;text-transform:uppercase}
 </style>
@@ -172,7 +177,9 @@
 </aside>
 <aside class="drawer sans" id="info" role="dialog" aria-label="Details" hidden>
   <header><b id="iTitle">Details</b><span class="grow"></span><button type="button" id="iClose" aria-label="Close">Close</button></header>
-  <div class="dmeta" id="iNote"></div><div class="dlist" id="iBody"></div>
+  <div class="dmeta" id="iNote"></div><div class="dlist" id="iBody" style="flex:none;max-height:34%"></div>
+  <div class="dkinds" id="iKinds" role="group" aria-label="Requests: filter"><span class="isec" style="padding:0 8px 0 0">Requests</span><button type="button" data-r="all">All</button><button type="button" data-r="home">Home</button><button type="button" data-r="frontier">Frontier</button><button type="button" data-r="claude">Claude</button><button type="button" data-r="kiro">Kiro</button><input id="iQ" type="search" placeholder="filter: caller, model, slot" aria-label="Filter requests" style="flex:1;min-width:120px;background:#00000033;border:1px solid var(--line);border-radius:5px;color:var(--ink);padding:4px 8px;font:12px Segoe UI,sans-serif"></div>
+  <div class="dmeta" id="iCount" style="padding:6px 18px 0"></div><div class="dlist" id="iReq" aria-live="polite"></div>
 </aside>
 <script src="/md.js"></script>
 <script>
@@ -488,8 +495,27 @@ function infoFor(id){const j=L.data;if(!j)return null;let m;
     rows:flat(id==='res-total'?{total:r.total,home:r.home,frontier:r.frontier,by_provider:r.by_provider,by_app:r.by_app}:id==='res-home'?{home:r.home,by_app:r.by_app,items_per_million_home:r.items_per_million_home}:{frontier:r.frontier,by_provider:r.by_provider,cost:{claude_usd:(r.cost||{}).claude_usd,kiro_usd:(r.cost||{}).kiro_usd,frontier_usd:(r.cost||{}).frontier_usd,left_out:(r.cost||{}).left_out}},'',[],0)};}
   return null;}
 function openInfo(id){const x=infoFor(id);if(!x)return;el('iTitle').textContent=x.t;el('iNote').textContent=x.note||'';
-  el('iBody').innerHTML=x.rows.map(r=>`<div class="irow"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')||'<div class="irow"><span>nothing recorded yet</span></div>';el('info').hidden=false;el('iClose').focus();}
+  el('iBody').innerHTML=x.rows.map(r=>`<div class="irow"><span>${esc(r[0])}</span><b>${esc(r[1])}</b></div>`).join('')||'<div class="irow"><span>nothing recorded yet</span></div>';el('info').hidden=false;el('iClose').focus();
+  const rf=REQ_FOR(id);el('iKinds').hidden=el('iCount').hidden=el('iReq').hidden=!rf;if(rf){IR.route=rf[0];IR.q=rf[1];el('iQ').value=rf[1];el('iReq').innerHTML='';el('iCount').textContent='Loading requests...';reqLoad();}}
 el('iClose').onclick=()=>{el('info').hidden=true;};
+/* request list: every request from the recorder (home), Claude Code transcripts and Kiro Crew's ledger, newest first. Click one to put the replay cursor on it. */
+const IR={route:'all',q:'',day:null,seq:0,rows:[]};
+const REQ_FOR=id=>{let m;if(m=id.match(/^c-\w+-(\w+)$/))return{claude:['claude',''],kiro:['kiro',''],factory:['home','factory'],studio:['home','studio']}[m[1]]||null;
+  if(m=id.match(/^p-(\w+)$/))return['claude','kiro'].includes(m[1])?[m[1],'']:null;
+  return{'rt-home':['home',''],'res-total':['all',''],'res-home':['home',''],'res-prem':['frontier','']}[id]||null;};
+const tm=t=>new Date(t*1000).toLocaleTimeString('en-US'),kfmt=n=>n==null?'\u2014':n>=1e4?(n/1000).toFixed(0)+'k':n>=1e3?(n/1000).toFixed(1)+'k':String(n);
+const money=u=>u==null?'\u2014':u===0?'free':u<0.01?'<1c':'$'+u.toFixed(2);
+async function reqLoad(){const seq=++IR.seq,box=el('iReq');IR.day=HS.day||dayStr();
+  document.querySelectorAll('#iKinds [data-r]').forEach(b=>b.classList.toggle('on',b.dataset.r===IR.route));
+  try{const j=await jget(`/api/viewport/history/list?day=${IR.day}&route=${IR.route}&q=${encodeURIComponent(IR.q)}&limit=200`);if(seq!==IR.seq)return;IR.rows=j.rows;
+    const er=Object.entries(j.errors||{}).map(([k,v])=>k+': '+v).join(' \u00b7 ');
+    el('iCount').textContent=`${j.count.toLocaleString('en-US')} requests on ${j.day}`+(j.count>j.shown?`, newest ${j.shown} shown`:'')+(er?' \u00b7 '+er:'')+' \u00b7 click one to jump the replay to it';
+    box.innerHTML=j.rows.length?'<div class="rqh"><span>time</span><span>route</span><span>caller</span><span>tokens in / out</span><span>secs</span><span>cost</span></div>'+j.rows.map((r,i)=>`<button type="button" class="rq" data-i="${i}" title="${esc(r.note||'')}"><span>${tm(r.t)}</span><span class="r ${r.route==='home'?'h':'p'}">${r.route}</span><span>${esc(r.caller)}${r.note?' \u00b7 '+esc(r.note):''}</span><span class="n">${r.credits!=null?r.credits+' credits':kfmt(r.tin)+' / '+kfmt(r.tout)}</span><span class="n">${r.secs==null?'\u2014':r.secs}</span><span class="n">${money(r.usd)}</span></button>`).join(''):'<div class="irow"><span>no requests match</span></div>';
+  }catch(e){if(seq===IR.seq){el('iCount').textContent='The request list did not load: '+e.message;box.innerHTML='';}}}
+async function jumpTo(day,t){if(HS.day!==day){el('hDay').value=day;await loadStrip(day);}setAt(t);el('info').hidden=true;}
+el('iReq').onclick=e=>{const b=e.target.closest('.rq');if(b){const r=IR.rows[+b.dataset.i];if(r)jumpTo(IR.day,r.t);}};
+el('iKinds').onclick=e=>{const b=e.target.closest('[data-r]');if(b){IR.route=b.dataset.r;reqLoad();}};
+el('iQ').oninput=()=>{clearTimeout(IR.deb);IR.deb=setTimeout(()=>{IR.q=el('iQ').value.trim();reqLoad();},250);};
 /* keyboard: Tab reaches every caller, route and result; Enter opens it. On the day strip: arrows move 1 min (Shift 10 min), Home/End = start of day/now. Anywhere: Space plays or pauses, L goes live, ? lists the keys. */
 document.querySelectorAll('.chip:not(.na),.prov,#rt-home,.card.res').forEach(n=>{n.tabIndex=0;n.setAttribute('role','button');});
 const st0=el('strip');st0.tabIndex=0;st0.setAttribute('role','slider');st0.setAttribute('aria-label','Day replay cursor');

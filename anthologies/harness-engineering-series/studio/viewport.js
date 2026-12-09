@@ -293,7 +293,18 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
       minutes: minutes(reqs, d) };
     hcache.set(d, { at: Date.now(), v }); return v;
   }
-  const today = () => day();
+  // ---- per-request list for the Viewport detail panels: one row per request, from the records each source keeps ----
+  // GET /api/viewport/history/list?day=&route=all|home|frontier|claude|kiro&q=&limit=   Newest first. Nothing invented:
+  // a field the source does not keep is null (Claude and Kiro keep no duration; Kiro keeps credits, not tokens; home requests cost $0).
+  async function requestList(d, url) {
+    const [lo, hi] = dayRange(d), want = url.searchParams.get('route') || 'all', q = (url.searchParams.get('q') || '').toLowerCase(), limit = Math.min(500, Number(url.searchParams.get('limit')) || 200);
+    const rows = [], errors = {}, has = (r) => want === 'all' || want === r || (want === 'frontier' && (r === 'claude' || r === 'kiro'));
+    if (has('home')) { try { const v = await loadDay(d); for (const r of v.requests) rows.push({ t: r.t1, route: 'home', caller: r.caller === 'direct' ? 'unknown' : r.caller, tin: r.prompt, tout: r.gen, secs: r.t0 ? Math.round((r.t1 - r.t0) * 10) / 10 : null, credits: null, usd: 0, note: r.landed || (r.slot != null ? 'slot ' + r.slot : null) }); } catch (e) { errors.home = String(e.message || e); } }
+    if (has('claude')) { try { for (const r of claudeRows(lo, hi)) rows.push({ t: r[0], route: 'claude', caller: 'Claude Code', tin: r[1] + r[2] + r[3], tout: r[4], secs: null, credits: null, usd: claudeCost([r]).usd, note: r[5] }); } catch (e) { errors.claude = String(e.message || e); } }
+    if (has('kiro')) { const led = kiroLedger(d); if (!led) errors.kiro = 'no Kiro Crew usage ledger for ' + d; else for (const r of led) rows.push({ t: r[0], route: 'kiro', caller: r[2], tin: null, tout: null, secs: r[4] == null ? null : r[4], credits: Math.round(r[1] * 100) / 100, usd: kiroCost(r[1]), note: r[5] || r[3] || null }); }
+    const out = rows.filter((r) => !q || [r.route, r.caller, r.note].some((x) => String(x || '').toLowerCase().includes(q))).sort((a, b) => b.t - a.t);
+    return { day: d, count: out.length, shown: Math.min(limit, out.length), rows: out.slice(0, limit), errors };
+  }  const today = () => day();
   async function history(p, url, res, J) {
     try {
       const d = url.searchParams.get('day') || today();
@@ -306,6 +317,7 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
       if (p.endsWith('/factory/jobs')) return J(res, 200, factoryJobs(url));
       if (p.endsWith('/factory/output')) { const o = factoryOutput(url); return J(res, o.code || 200, o); }
       if (p.endsWith('/days')) return J(res, 200, { ...(await hfetch('/h/days')), today: today(), health: await hfetch('/h/health'), build: BUILD, api: API });
+      if (p.endsWith('/list')) return J(res, 200, await requestList(d, url));
       const v = await loadDay(d);
       if (p.endsWith('/day')) return J(res, 200, { ...v, samples: v.samples.map((s) => [s[0], s[3], s[4]]), samples_step_s: 10, samples_note: 'the recorder samples every 1 s; this view keeps the last sample of each 10 s', build: BUILD, api: API, now: Date.now() / 1000 });
       if (p.endsWith('/totals')) { const from = Number(url.searchParams.get('from')), to = Number(url.searchParams.get('to'));
@@ -464,7 +476,7 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
       const txt = buf.toString('utf8'), cut = txt.lastIndexOf('\n') + 1; c.size += Buffer.byteLength(txt.slice(0, cut));
       for (const l of txt.slice(0, cut).split('\n')) { if (!l.trim()) continue; let j; try { j = JSON.parse(l); } catch { continue; } if (typeof j.credits !== 'number') continue;
         const slot = String(j.slot || ''), part = j.surface === 'subagent' ? 'subagents' : /^bg:/.test(j.surface || '') ? 'background' : /^chat-/.test(slot) ? 'workers' : 'chats';
-        c.rows.push([Date.parse(j.ts) / 1000, j.credits, part, j.agent || null]); } }
+        c.rows.push([Date.parse(j.ts) / 1000, j.credits, part, j.agent || null, j.duration_ms ? Math.round(j.duration_ms / 100) / 10 : null, slot]); } }
     ledCache.set(p, c); return c.rows;
   }
   // ---- prices: data/prices.json, editable. Seeded once from the official pages; a model with no row has no cost (null).
