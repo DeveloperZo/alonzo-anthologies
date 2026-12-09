@@ -1,5 +1,33 @@
 # Viewport overnight (2026-12-08 night)
 
+## Final summary (2026-12-09 morning, no code changes in this wrap-up)
+
+**Final checks on live 4321 (run 2026-12-09 about 04:40):** `qa/syntax-check.js` pass. `qa/render-check.js` pass (scene drawn, no errors). `qa/restart-check.js` pass (A and B). Screenshot of the live page: `evidence/overnight/final-viewport.png` (populated, no error banner, 0 page errors).
+
+**What landed (latest commit e9e2a70, round 17):**
+- Fixed the blank screen: a const was reassigned on every Kiro event. Kiro orbs now fire.
+- Click a caller, route or result to see the numbers and a list of real requests.
+- One cost line per source (Claude, Kiro, Cursor, OpenAI) and a total. Cursor and OpenAI say "no data" and why.
+- Replay: day strip zoomed to recorded time, Whole day toggle, -1m/+1m, speeds, paused replay holds still.
+- Keyboard: Space, arrows, L, Esc.
+- Page survives Studio restarts (`resilient.js`, service worker, retry of failed reads).
+- Calmer motion: steady flow sparks, caller tiles light with the route, Kiro chip holds 4 s.
+- Tidier text: tooltips stay inside their column, hour labels readable, spend-trend counts whole minutes only.
+- Round 17: drawer has a dim scrim; Results cards sit tighter.
+
+**Latest fixed-axis critic scores (newest recorded: iterations 7 and 8; rounds 9 to 17 have no scores written down, and no round 18 results exist):** clarity 8.5, replay 8, motion 8.5, cost 8, drill-down 8, hover 8, polish 7, honesty 8. Nothing is at 9.
+
+**Committee verdicts (`notes/committee/claims/ROUND-STATUS.md` was not found on disk; verdicts as given by the owner's handoff):** round A true: C1, C4, C9, C11, C12. False: C6, C8, C10, C13, C14, C15. Not checkable: C5. Claims that were false are NOT proven. Tonight's checks above do not replace the committee.
+
+**Open limits:**
+- Rounds 9 to 17 were not re-scored by a critic or re-run by a committee.
+- The owner's 4,564 Kiro credits and about $54 Claude are not reproduced locally (ledger starts Dec 6).
+- Per-app tok/s is not the same unit as the header tok/s.
+- Keys do nothing in Simulated mode.
+- Contrast is estimated, not measured.
+- Stale history answers are marked in the API but not shown on screen.
+- A syntax error saved while Studio watches code can leave it down until the next save.
+
 Layout and style unchanged (Callers -> Routes -> Results, speakeasy). References: `VIEWPORT-REFERENCES.md`.
 
 ## What changed
@@ -118,7 +146,7 @@ What the critic found and what was done:
 ## Iteration 6 (critic opened all 20 frames and the reference list)
 Scores, previous to now: motion 7 to 7.5, hover 6 to 7, drill-down 8 to 8, replay 6 to 7, polish 6.5 to 7. The 8+ target is **not reached** for motion, hover, replay and polish.
 
-Built this round (d0b4f67 and after): the day strip zooms to the recorded span by default with a "Whole day" toggle; chips freeze when a replay is paused (qa/freeze-check.js: chips, headline and clock identical over 4 s after a pause, frame p-paused.png); one sparkline style (filled area with a line, fixed scale floor); a stale-history banner when the recorder's last answer is served (not yet seen live, the recorder has not failed since); dim and muted text brighter; tooltip titles share one grammar ("Kiro · on lemonpepper", "Kiro · frontier route"); home slot tiles say idle, reading or writing.
+Built this round (d0b4f67 and after): the day strip zooms to the recorded span by default with a "Whole day" toggle; chips freeze when a replay is paused (qa/freeze-check.js: chips, headline and clock identical over 4 s after a pause, frame p-paused.png); one sparkline style (filled area with a line, fixed scale floor); a stale-history banner when the recorder's last answer is served (not yet seen live, the recorder has not failed since); dim and muted text brighter; tooltip titles share one grammar ("Kiro ï¿½ on lemonpepper", "Kiro ï¿½ frontier route"); home slot tiles say idle, reading or writing.
 
 Critic's remaining asks: show a caller going from no data to active during a replay (the 8 frames only show the same two callers); drop the "no activity in the last minute" line when it repeats the headline; add a "why" line to empty-state tooltips for Tokens tonight and Home.
 Claims added: C11 the strip defaults to the recorded span and Whole day restores 24 h (HS.view in the page, toggle button); C12 a paused replay does not change any number for 4 s (qa/freeze-check.js exit 0).
