@@ -1,0 +1,58 @@
+{
+  "round": 7,
+  "method_note": "Agent critic driving Playwright (bundled Chromium), 1600x1000 plus one 1280x800 pass. Seconds are time from screenshot in hand to answer, as read by this critic; they are not human reaction times. Old page went first on tasks 1 and 3, new page went first on task 2. Numbers checked read-only against Factory/packets/*/events.jsonl and Factory/pipelines/runs/usage.jsonl. Screenshots in critic-7/.",
+  "tasks": [
+    {
+      "task": 1,
+      "old": { "seconds": 45, "actions": 1, "answer": "Crate label 'MONO-016-s1 implementation' sits over the Verify column; 'entitlements-relational implementation logic-10, try 6' sits over Execute. No reason for being stuck is shown; the stat labels under the crates overlap ('9 2 failed', '17 ...') and cannot be read.", "sure": "low. Raw data says M-MONO-016-s1 is past Verify and waiting at Accept, so the old page puts it one station too early." },
+      "new": { "seconds": 6, "actions": 0, "answer": "Headline sentence plus lanes: entitlements-relational stalled 6 days after Execute logic-10 (6 passed, 17 failed, most tries on one item 6; Factory stopped, no line since Dec 2). M-MONO-016-s1 waits on Zo at Accept after Verify failed 848/853 tests.", "sure": "high. Matches raw: entitlements execute pass 6 / fail 17 / last pass logic-10 2026-12-03T05:23:33Z = Dec 2 11:23 PM CST; M-MONO verify passed 848 failed 5 total 853, accept result 'wait'." }
+    },
+    {
+      "task": 2,
+      "old": { "seconds": 40, "actions": 0, "answer": "Station subtitles say Execute = home model, Judge and Define = frontier, others plain code, Designate/Accept = Zo. Token counts: the page says 0 from home and 0 from Anthropic (frozen data), so amounts cannot be read.", "sure": "medium on routing, none on amounts" },
+      "new": { "seconds": 10, "actions": 0, "answer": "Home: Execute 375k (story), card Worker 630k, batch Worker 5.1M, total 6.1M. Frontier: card Judge 91k; story Define and Judge are frontier but 'not logged'. 98.5% home.", "sure": "high. Raw: M-MONO execute tokens 374,674; usage.jsonl prompt+completion sum 5,054,515; 6.06M/(6.06M+91k)=98.5%. Caveat: entitlements' 46 Execute lines carry null tokens and the page does not say so on that lane." }
+    },
+    {
+      "task": 3,
+      "old": { "seconds": 30, "actions": 0, "answer": "Done 0, Stopped 0; no per-day view. Cannot answer.", "sure": "none" },
+      "new": { "seconds": 20, "actions": 1, "answer": "Dec 8: batch jobs, 1.3k passed and 20 failed (Other lines: ✓1.3k ✗20). No story moved that day. The timeline label 'Dec 8 ✓1 1.3k jobs' shows a ✓1 I could not trace and omits the 20 failures.", "sure": "medium-high. Raw usage.jsonl: 1,343 jobs all on 2026-12-08 CST, 1,323 check ok, 20 check false. The 'Dec 8 ✓1' I could not match to any event." }
+    }
+  ],
+  "understand_without_reading": {
+    "old": "no. The Factory is a faint strip at the bottom of a network map, crate labels collide, and the counts are hidden or zero. Motion is network traffic, not story progress.",
+    "new": "partly. Without the headline you can still see two belts, one grey crate with a clock (stalled) and one green crate under a 'waiting on Zo' tag, plus red and green tiles under stations. But reading what a tile means still needs ✓/✗ glyph counts, and nearly every item has a 9-11 px pill or caption. Home vs frontier is a pill colour you have to read, not a flow you see. At rest, motion carries almost no information because the Factory is stopped; in replay the crates do move and the token bar grows."
+  },
+  "scores": {
+    "glance": [7, "Headline sentence, two-belt layout and crate position answer 'where and why' in seconds; let down by about 40 tiny pills and captions competing at the same weight."],
+    "state_legibility": [7, "Grey clock crate (stalled), purple hourglass tile (waiting on Zo), red tile with 848/853 (failed) and green (passed) are distinct. But 'stalled' and 'failed' share red/amber nearby, and in replay a normal gap between steps is labelled 'stalled 1.6 h'."],
+    "token_story": [6, "Numbers are right and traceable (6.1M / 91k / 98.5%), but home vs frontier is a small pill and a number under a station. Nothing flows amber vs jade the way the house style promises, and the 'not logged' gaps only show on the frontier stations, not on entitlements' Execute."],
+    "motion_and_replay": [6, "The 10 s intro replay and the dense day strip with ✓/✗ ticks are good, in the spirit of Temporal. At rest nothing moves, and the replay card 'entitlements-relational · Dec 2 to Dec 2' covers the stage row. Timeline ticks are 1-2 px and hard to aim at."],
+    "polish": [6, "Walnut and brass palette and serif display fit the house style. Small text is everywhere (legend pills, 'not logged', LOOP 2, PLANT), Plant tiles are dim and near empty, there is a lot of dead vertical space between lanes, at 1280x800 the Batch jobs row is clipped under the footer, and inside Studio there is an empty column between the rail and the page."],
+    "honesty": [8, "All headline numbers I checked match the raw files, 'not logged' is shown rather than invented, and Simulated mode has a dashed banner. Deductions: Simulated mode shows 'no data' for frontier next to '0' for home; the Dec 8 '✓1' cannot be traced; entitlements' missing tokens are silent."]
+  },
+  "verdict": "good",
+  "fixes": [
+    "Make home vs frontier visible as flow, not pills: tint the belt segment, the station arch and the tile of each step amber (home) or jade (frontier) at full strength, and size the token number at each station by share. Where: stage row and lanes. Why: the token story is the weakest part, and it should be readable without words.",
+    "Cut small text by about half: drop the legend pill row (stations already show it), move 'not logged', LOOP n and route pills behind hover, and keep only station name, glyph counts and one state tag per lane. Where: stage row, lane labels, legend at y≈130. Why: a dozen 9-11 px captions compete with the two state tags that matter.",
+    "Give state a single strong cue per lane: a red or amber left-edge band plus the crate tag (stalled 6 days / waiting on Zo / failed Verify), and make failed (red ✗ tile) and stalled (grey clock) differ in shape as well as colour. Where: lane header and crate. Why: state legibility should survive greyscale and a glance.",
+    "Do not label ordinary gaps in replay as 'stalled': at Dec 2 10:12 PM entitlements was mid-flow (Define running), yet the crate reads 'stalled 1.6 h' and the headline says 'stalled after Designate'. Use a 'stalled' threshold or 'idle' wording in replay. Where: replay crate tag and headline.",
+    "Show missing tokens on the lane that lacks them: entitlements' 46 Execute lines have null tokens, so the Execute 375k is M-MONO alone. Add 'tokens not logged' on that tile. Where: entitlements Execute tile and the stage total. Why: honesty, since a reader assumes 375k covers both.",
+    "Fix the Dec 8 timeline label: it says '✓1 1.3k jobs' with no ✗20, while Other lines shows ✓1.3k ✗20. Use the same counts in both places. Where: day strip label.",
+    "Use the dead space: the gap between the two lanes and below Other lines is about 30% of the canvas. Tighten lanes, or move the plant row up and make it show live load (slots filling, relay pulse). Where: canvas layout.",
+    "Fix 1280x800: the Batch jobs row of Other lines is clipped under the fixed timeline footer. Make the canvas scroll or scale. Where: factory.html layout at 1280 width.",
+    "Make motion carry information at rest: when STOPPED, show a slow idle pulse on the stalled crate's clock and a faint amber drip on the Zo hourglass, so the page still says 'waiting' through movement. Why: right now a stopped Factory is a still image.",
+    "Hover and click feedback: hovers on the Verify and Accept tiles showed no tooltip within 600 ms, and one tooltip for Execute stayed up after the pointer had moved to Verify; clicking the Verify tile did not open the Details drawer. Make tooltips follow the pointer target immediately and let tile clicks open the drawer.",
+    "Simulated mode: header shows '0' home tokens and 'no data' frontier tokens in display type while stories walk the stations. Either simulate tokens or show both as '—' with one 'simulated' note. Where: header in #m-sim.",
+    "Inside Studio (/#factory) the page sits right of an empty ~270 px column; let the Factory use the full width, and dismiss the replay title card ('Dec 2 to Dec 2') off the stage row so it does not cover station counts."
+  ],
+  "bugs": [
+    "1280x800: 'Batch jobs' row in Other lines is cut off by the timeline footer (critic-7/new-1280.png).",
+    "Replay labels a normal step gap as 'stalled 1.6 h' and the headline says 'stalled after Designate' at Dec 2, 10:12 PM (critic-7/new-studio.png).",
+    "Replay title card reads 'entitlements-relational · Dec 2 to Dec 2' and covers the stage row (critic-7/new-studio.png).",
+    "Day strip 'Dec 8 ✓1 1.3k jobs' omits the 20 failed jobs shown in Other lines and the ✓1 is untraceable in raw data.",
+    "Simulated header: 'no data' for frontier tokens next to '0' for home tokens (critic-7/new-sim.png).",
+    "Tooltip stuck on previous target: Execute tooltip still shown after pointer moved to Verify tile; Verify/Accept tiles showed no tooltip; click on Verify did not open the drawer (critic-7/click-verify-drawer.png). Observed via scripted mouse moves, may be timing-related.",
+    "'Other lines' toggle is not reachable by text locator (canvas or non-text element); a keyboard or screen-reader user may not be able to open it.",
+    "Old page console errors (old page only, not NEW): 404 http://127.0.0.1:4791/favicon.ico; CORS block on http://127.0.0.1:8089/gatekeeper/hello from origin http://127.0.0.1:4791. No console errors on http://127.0.0.1:4321/factory.html."
+  ]
+}

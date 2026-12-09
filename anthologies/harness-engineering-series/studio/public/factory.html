@@ -106,7 +106,9 @@ function storyAt(s,T){const ev=s.ev.filter(e=>(e.r==='running'?e.t0:e.t1)<=T),la
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
 // a story with no line for an hour while Factory is not running is stalled, not running
 function look(s,T){const a=storyAt(s,T);const ref=T===Infinity?nowS():T;let kind=a.state;
-  if((a.state==='between'||a.state==='running'||a.state==='failed')&&a.since&&ref-a.since>3600&&!a.active){kind='stalled';
+  // in a replay, a gap that the record later closes is a pause, not a stall
+  if(T!==Infinity&&(a.state==='between'||a.state==='failed')&&a.since&&ref-a.since>3600&&!a.active&&s.ev.some(e=>e.t0>T)){kind='idle';a.why=`between lines: ${cap(a.last.step)} ${a.last.r==='fail'?'failed':'passed'}, the next line comes later`;}
+  else if((a.state==='between'||a.state==='running'||a.state==='failed')&&a.since&&ref-a.since>3600&&!a.active){kind='stalled';
     // say what the record shows: the last line, and that nothing came after it
     const l=a.last;a.why=`stalled: last line ${cap(l.step)}${l.item?' '+l.item:''} ${l.r==='fail'?'failed':l.r==='running'?'started':'passed'}${l.att?' (try '+l.att+')':''}, then no line since ${dt(a.since)}`;}
   return{...a,kind,age:a.since?ref-a.since:null};}
@@ -199,7 +201,7 @@ function frame(now){requestAnimationFrame(frame);const dts=Math.min(.1,(now-last
 /* the opening run: a soft vignette and a title plate, then the floor comes up to Now */
 function intro(L,now,S){const p=Math.min(1,(now-M.open.at)/10000),fade=Math.max(0,Math.min(1,p<.12?p/.12:p>.85?(1-p)/.15:1));
   const g=ctx.createRadialGradient(L.W/2,L.plantY*.55,L.W*.25,L.W/2,L.plantY*.55,L.W*.75);g.addColorStop(0,'#0000');g.addColorStop(1,'#000000'+Math.round(fade*120).toString(16).padStart(2,'0'));ctx.fillStyle=g;ctx.fillRect(0,0,L.W,L.H);
-  const s=S.reduce((a,b)=>b.t1>a.t1?b:a,S[0]);if(!s)return;const t1='REPLAY',t2=s.id+' \u00b7 '+new Date(s.t0*1000).toLocaleDateString('en-US',{month:'short',day:'numeric'})+' to '+new Date(s.t1*1000).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  const s=S.reduce((a,b)=>b.t1>a.t1?b:a,S[0]);if(!s)return;const t1='REPLAY',t2=s.id+' \u00b7 '+(new Date(s.t0*1000).toDateString()===new Date(s.t1*1000).toDateString()?dt(s.t0)+' to '+new Date(s.t1*1000).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):dt(s.t0)+' to '+dt(s.t1));
   ctx.globalAlpha=fade;ctx.font='600 22px Georgia,serif';const w=Math.max(ctx.measureText(t2).width,140)+44,x=L.W/2-w/2,y=L.archY+L.archH+6;rr(x,y,w,54,6,'#0d0907e8',C.brass,1.5);
   T_(t1,L.W/2,y+20,{s:11,w:700,c:C.brass});T_(t2,L.W/2,y+43,{s:20,w:600,f:'Georgia,serif',c:C.ink});ctx.fillStyle=C.brass;ctx.fillRect(R(x+8),y+50,R((w-16)*p),2);ctx.globalAlpha=1;}
 
@@ -216,7 +218,7 @@ function drawArches(L,S,looks,T,now){STEPS.forEach((k,i)=>{const x=L.sx(i),w=col
     const busy=looks.some(a=>a.active&&a.active.step===k),waitHere=looks.some(a=>a.kind==='waiting'&&a.at===k);
     const aw=Math.min(cw-14,100),ax=x-aw/2;
     // a light pool on the floor under a gate that has work, brighter while a step runs there
-    if(lines){const g=ctx.createRadialGradient(x,y+60,4,x,y+60,aw*.75);g.addColorStop(0,(busy?w:C.brass)+(busy?'40':'14'));g.addColorStop(1,'#0000');ctx.fillStyle=g;ctx.fillRect(x-aw,y+20,aw*2,aw*.9);}
+    if(lines){const g=ctx.createRadialGradient(x,y+60,4,x,y+60,aw*.75);g.addColorStop(0,(busy||WHO[k]==='home'||WHO[k]==='frontier'?w:C.brass)+(busy?'48':WHO[k]==='home'||WHO[k]==='frontier'?'26':'12'));g.addColorStop(1,'#0000');ctx.fillStyle=g;ctx.fillRect(x-aw,y+20,aw*2,aw*.9);}
     // brass gate with depth: a dark back edge, then the lit face
     ctx.lineCap='round';ctx.strokeStyle='#00000088';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(R(ax)+3,y+59);ctx.lineTo(R(ax)+3,y+19);ctx.quadraticCurveTo(x+3,y+1,R(ax+aw)+3,y+19);ctx.lineTo(R(ax+aw)+3,y+59);ctx.stroke();
     const bg=ctx.createLinearGradient(0,y,0,y+56);bg.addColorStop(0,lines?'#f1cf62':'#4a3a2c');bg.addColorStop(.5,lines?C.brass:'#3a2d22');bg.addColorStop(1,lines?'#7d6219':'#2a2019');
@@ -234,6 +236,9 @@ function drawArches(L,S,looks,T,now){STEPS.forEach((k,i)=>{const x=L.sx(i),w=col
 
 function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+rh*.5),x0=L.padL-14,x1=L.W-L.padR+6,cs=Math.round(Math.max(24,Math.min(40,rh*.19))),th=Math.round(Math.max(30,Math.min(38,rh*.22))),ty=by+14,arcY=by-Math.max(30,rh*.24);
   if(i)rr(10,y,L.W-20,0,0,null,'#ffffff08');
+  // one strong state cue per lane: an edge band in the state's colour, read before any word
+  { const sc=a.kind==='waiting'?C.zo:a.kind==='failed'?C.bad:a.kind==='stalled'?C.blk:a.kind==='done'?C.ok:a.active?C.front:'#3a2d22';ctx.fillStyle=sc;ctx.fillRect(4,R(by-44),4,88);
+    if(a.kind==='stalled'||a.kind==='waiting'){ctx.globalAlpha=.08;ctx.fillRect(8,R(by-44),L.W-16,88);ctx.globalAlpha=1;} }
   // label: the name (wrapped at a '-'), and its loop as a chip
   { ctx.font="600 15px Georgia,serif";const room=L.padL-26;let ly=by-8;if(ctx.measureText(s.id).width<=room)T_(s.id,14,ly,{s:15,w:600,f:'Georgia,serif',a:'left'});
     else{const p=s.id.split('-');let a1='';for(let k=0;k<p.length;k++){const t=p.slice(0,k+1).join('-')+'-';if(ctx.measureText(t).width>room&&a1)break;a1=t;}T_(a1,14,ly-17,{s:15,w:600,f:'Georgia,serif',a:'left',max:room});T_(s.id.slice(a1.length),14,ly,{s:15,w:600,f:'Georgia,serif',a:'left',max:room});}
@@ -260,6 +265,8 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+
     const vt=k==='verify'&&g.last&&g.last.vt;const ys=vt?ty+th/2-1:ty+th/2+5;
     ctx.font='700 14px system-ui';const ws=parts.map(q=>ctx.measureText(q[0]).width);let sx=x-(ws.reduce((p,q)=>p+q,0)+(parts.length-1)*8)/2;parts.forEach((q,m)=>{T_(q[0],sx,ys,{s:14,w:700,c:q[1],a:'left'});sx+=ws[m]+8;});
     if(vt)T_(g.last.vp+'/'+g.last.vt,x,ty+th-5,{s:11.5,c:'#d9c9ae'});
+    // a model step whose lines carry no token counts gets a hatched foot, so a station total is never read as this story's
+    if((WHO[k]==='home'||WHO[k]==='frontier')&&!g.tl)hatch(x-tw/2+4,ty+th-5,tw-8,3,col(WHO[k])+'99');else if(g.tl){ctx.fillStyle=col(WHO[k]);ctx.fillRect(R(x-tw/2+4),ty+th-4,R(tw-8),2);}
     if(k==='execute'&&g.att>1){const bx=x+tw/2-4,byy=ty-2;ctx.beginPath();ctx.arc(bx,byy,9,0,7);ctx.fillStyle='#0d0907';ctx.fill();ctx.strokeStyle=C.home;ctx.lineWidth=1.2;ctx.stroke();T_('\u21BB'+g.att,bx,byy+4,{s:10,w:700,c:C.home});}
     const labs=Object.entries(g.labels).sort((p,q)=>q[1]-p[1]);
     hit(x-tw/2,ty-8,tw,th+8,()=>`<b>${esc(s.id)} at ${cap(k)}</b> <span style="color:${col(WHO[k])}">${WHO_NAME[WHO[k]]}</span><br>${g.pass} passed, ${g.fail} failed${g.wait?', '+g.wait+' waiting':''}${g.running?', '+g.running+' start lines':''}${g.att?'<br>most tries on one item: '+g.att:''}${vt?`<br>tests: ${g.last.vp} passed, ${g.last.vf} failed of ${g.last.vt}`:''}${g.tl?`<br>${fmt(g.ti)} in / ${fmt(g.to)} out over ${g.tl} lines${g.last&&g.last.route?' on '+esc(g.last.route):''}`:''}${labs.length?'<br>failure labels: '+labs.slice(0,5).map(([l,n])=>esc(l)+' \u00d7'+n).join(', '):''}<br>last: ${esc(g.last.r)}${g.last.item?' '+esc(g.last.item):''} at ${dt(g.last.t1)}`,()=>openStory(s,k));});
@@ -272,11 +279,12 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+
     const ex=a.gates.execute.pass+a.gates.execute.fail>0,jd=a.gates.judge.pass>0;
     const parked=a.kind==='stalled';if(parked)ctx.filter='grayscale(.85) brightness(.75)';   /* a parked crate goes grey, so stalled never reads as working */
     crate3(cx,cy,cs,ex,jd);
+    if(a.kind==='failed'){ctx.strokeStyle=C.bad;ctx.lineWidth=3;ctx.lineCap='round';const q=cs*.28;ctx.beginPath();ctx.moveTo(cx-q,cy-cs/2-q);ctx.lineTo(cx+q,cy-cs/2+q);ctx.moveTo(cx+q,cy-cs/2-q);ctx.lineTo(cx-q,cy-cs/2+q);ctx.stroke();ctx.lineCap='butt';}   /* failed is a shape too, not only a colour */
     ctx.filter='none';if(parked){const r0=cs*.28,ox=cx+cs/2-2,oy=cy-cs+2;ctx.beginPath();ctx.arc(ox,oy,r0,0,7);ctx.fillStyle='#0d0907';ctx.fill();ctx.strokeStyle=C.blk;ctx.lineWidth=1.5;ctx.stroke();ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ox,oy-r0*.6);ctx.moveTo(ox,oy);ctx.lineTo(ox+r0*.5,oy);ctx.stroke();}
     hit(cx-cs/2-2,cy-cs-2,cs+4,cs+4,()=>`<b>${esc(s.id)}</b><br>${esc(a.why)}<br>${ex?'green: has been to Execute':'walnut: not yet at Execute'}${jd?'; gold band: judged':''}<br>click for its timeline`,()=>openStory(s));
     let fl=null;if(a.active)fl=[cap(a.active.step)+(a.active.item?' '+a.active.item:'')+(a.active.att?' \u00b7 try '+a.active.att:''),C.front,'\u25CF'];
     else if(a.kind==='waiting')fl=['waiting on Zo',C.zo,'\u29D7'];else if(a.kind==='failed')fl=[(a.last.label||'failed')+(a.last.att?' \u00b7 try '+a.last.att:''),C.bad,'\u2715'];
-    else if(a.kind==='stalled')fl=['stalled '+dur(a.age),C.blk,'\u25F7'];else if(a.kind==='between')fl=['next step pending',C.mut,'\u2026'];
+    else if(a.kind==='stalled')fl=['stalled '+dur(a.age),C.blk,'\u25F7'];else if(a.kind==='between'||a.kind==='idle')fl=[a.kind==='idle'?'paused '+dur(a.age):'next step pending',C.mut,'\u2026'];
     if(fl){ctx.font='700 12.5px system-ui';const fw=ctx.measureText(fl[2]+' '+fl[0]).width+16,fx=Math.min(L.W-fw-6,Math.max(L.padL-10,cx-fw/2)),fy=cy-cs-30;const pul=(a.kind==='waiting'||a.kind==='stalled')?.65+.35*Math.sin(now/500):1;
       ctx.globalAlpha=pul;rr(fx,fy,fw,21,10.5,'#0d0907',fl[1],1.5);ctx.globalAlpha=1;T_(fl[2]+' '+fl[0],fx+fw/2,fy+15,{s:12.5,w:700,c:fl[1]});
       ctx.strokeStyle=fl[1]+'88';ctx.beginPath();ctx.moveTo(h5(cx),fy+21);ctx.lineTo(h5(cx),cy-cs);ctx.stroke();
@@ -382,6 +390,8 @@ function tipUpdate(){const h=pick(),t=$('#tip');cv.style.cursor=h&&h.click?'poin
   t.style.display='block';const w=t.offsetWidth,hh=t.offsetHeight,r=cv.getBoundingClientRect(),bt=r.top+h.y+h.h+8,tp=r.top+h.y-hh-8;
   t.style.left=Math.max(8,Math.min(innerWidth-w-10,cx-w/2))+'px';t.style.top=(bt+hh<innerHeight-8?bt:Math.max(8,tp))+'px';}
 cv.addEventListener('click',()=>{const h=pick();if(h&&h.click)h.click();});
+// keyboard: o opens or folds the other lines, 1-9 open a story's timeline, e opens the evidence
+cv.addEventListener('keydown',e=>{if(e.key==='o'){M.other=!M.other;}else if(e.key==='e')openEv();else if(/^[1-9]$/.test(e.key)){const s=stories()[+e.key-1];if(s)openStory(s);}});
 
 /* ---------- scrubber ---------- */
 const sc=$('#sc'),sctx=sc.getContext('2d');
@@ -394,7 +404,7 @@ function drawScrub(){const r=$('#scr').getBoundingClientRect(),d=Math.min(2.5,de
     const px=t=>x+Math.min(1,(t-s[0])/(s[1]-s[0]||1))*w,mark=(t,c,h,yy)=>{sctx.fillStyle=c;sctx.fillRect(Math.round(px(t)),yy,1,h);};
     for(const st of S)for(const e of st.ev)if(e.t1>=s[0]&&e.t1<=s[1]&&e.r!=='running'){mark(e.t1,e.r==='fail'?C.bad:e.r==='wait'?C.zo:col(WHO[e.step]||'code'),10,top+2);const b=day(e.t1);if(e.r==='pass')b.p++;else if(e.r==='fail')b.f++;}
     for(const c of M.cards)if(c.t>=s[0]&&c.t<=s[1]){mark(c.t,c.outcome==='passed'?C.ok:c.outcome==='failed'?C.bad:C.blk,7,top+13);const b=day(c.t);if(c.outcome==='passed')b.p++;else b.f++;}
-    let lastPx=-9;for(const j of M.jobs)if(j.t1>=s[0]&&j.t1<=s[1]){const b=day(j.t1);b.j=(b.j||0)+1;const q=px(j.t1);if(q-lastPx<1)continue;lastPx=q;sctx.fillStyle=j.o==='passed'?C.home+'aa':C.bad;sctx.fillRect(Math.round(q),top+21,1,5);}
+    let lastPx=-9;for(const j of M.jobs)if(j.t1>=s[0]&&j.t1<=s[1]){const b=day(j.t1);b.j=(b.j||0)+1;if(j.o!=='passed')b.jf=(b.jf||0)+1;const q=px(j.t1);if(q-lastPx<1)continue;lastPx=q;sctx.fillStyle=j.o==='passed'?C.home+'aa':C.bad;sctx.fillRect(Math.round(q),top+21,1,5);}
     // this segment's share of its days
     for(let t=s[0];t<=s[1];){const b=day(t);const end=Math.min(s[1],new Date(new Date(t*1000).setHours(24,0,0,0))/1000);b.x0=Math.min(b.x0,px(t));b.x1=Math.max(b.x1,px(end));t=end+1;}
     if(i<M.segs.length-1){sctx.fillStyle='#5b4a3a';sctx.fillRect(x+w+GAP/2-1,top+2,2,mh-4);}x+=w+GAP;});
@@ -402,7 +412,7 @@ function drawScrub(){const r=$('#scr').getBoundingClientRect(),d=Math.min(2.5,de
   for(const b of M.dayBands){const bx=Math.max(b.x0,lx),bw=b.x1-bx;if(bw<4)continue;sctx.fillStyle='#3a2d22';sctx.fillRect(Math.round(bx),top+mh+4,Math.max(1,Math.round(bw)-2),2);
     const lab=new Date(b.k+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});sctx.font='600 11px system-ui';sctx.textAlign='left';const l1=sctx.measureText(lab).width;
     // stories and cards as \u2713/\u2715; batch jobs apart, in amber, so 1.3k jobs do not read as Factory output
-    const parts=[];if(b.p)parts.push(['\u2713'+fmt(b.p),C.ok]);if(b.f)parts.push(['\u2715'+fmt(b.f),C.bad]);if(b.j)parts.push([fmt(b.j)+' jobs',C.home]);
+    const parts=[];if(b.p)parts.push(['\u2713'+fmt(b.p),C.ok]);if(b.f)parts.push(['\u2715'+fmt(b.f),C.bad]);if(b.j)parts.push([fmt(b.j)+' jobs',C.home]);if(b.jf)parts.push(['\u2715'+fmt(b.jf),C.bad]);
     sctx.font='700 11px system-ui';const l2=parts.reduce((a,q)=>a+sctx.measureText(q[0]).width+5,0);
     if(bw>l1+l2+10){sctx.font='600 11px system-ui';sctx.fillStyle=C.mut;sctx.fillText(lab,bx+1,H-4);sctx.font='700 11px system-ui';let tx=bx+l1+7;for(const [t,c] of parts){sctx.fillStyle=c;sctx.fillText(t,tx,H-4);tx+=sctx.measureText(t).width+5;}}
     else if(bw>l1+4){sctx.font='600 11px system-ui';sctx.fillStyle=C.mut;sctx.fillText(lab,bx+1,H-4);}
