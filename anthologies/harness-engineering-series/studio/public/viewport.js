@@ -414,7 +414,7 @@ window.Viewport = (() => {
       // a request can land between the two reads (the page's copy of the day is up to 10 s old): reload once and compare again before calling it a failure
       if (!ok && (rp.retries || 0) < 2) { rp.retries = (rp.retries || 0) + 1; await rpLoad(rp.day); return rpTotals(); }
       rp.retries = 0;
-      rp.tot = { ...r, label, check: { n, p, g, ok } }; rp.totKey = key; } catch (e) { rp.tot = { error: e.message }; }
+      rp.tot = { ...r, label, check: { n, p, g, ok } }; rp.totKey = key; } catch (e) { rp.tot = { error: e.message + ' Trying again in 3 s (Studio may be restarting).' }; clearTimeout(rp.retryTimer); rp.retryTimer = setTimeout(rpTotals, 3000); }
     rpTot(); }, 150); }
   function rpTot() {
     const el = $('#rp-tot'); if (!el) return; const t = rp.tot; if (!t) { el.innerHTML = ''; return; } if (t.error) { el.innerHTML = `<p class="vp-warn">Range totals failed: ${esc(t.error)}</p>`; return; }
@@ -423,7 +423,7 @@ window.Viewport = (() => {
     el.innerHTML = `<table class="vp-mini"><caption>${esc(t.label)}: ${new Date(t.from * 1000).toLocaleTimeString('en-US')} to ${new Date(Math.min(t.to, Date.now() / 1000) * 1000).toLocaleTimeString('en-US')}</caption><thead><tr><th>Caller</th><th>Requests</th><th>Read</th><th>Wrote</th></tr></thead><tbody>${rows}
       <tr class="tot"><th scope="row">All</th><td>${n0(t.requests)}</td><td>${n0(t.prompt)}</td><td>${n0(t.gen)}</td></tr></tbody></table>
       <p class="vp-note">${t.check.ok ? 'Check passed: summed again from the recorded requests on this page, the same ' + n0(t.requests) + ' requests, ' + n0(t.prompt) + ' read, ' + n0(t.gen) + ' written.' : `<b class="vp-bad">Check failed: this page sums ${n0(t.check.n)} requests, ${n0(t.check.p)} read, ${n0(t.check.g)} written.</b>`}
-      A request counts in the range its end falls in.${t.backfilled ? ` ${n0(t.backfilled)} of these came from the Factory and Studio logs (backfill, before the recorder ran).` : ''}${wrote != null ? ` The model server's own counter moved ${n0(wrote)} written tokens in this range.` : ''}</p>`;
+      A request counts in the range its end falls in.${t.backfilled ? ` ${n0(t.backfilled)} of these came from the Factory and Studio logs (backfill, before the recorder ran).` : ''}${wrote != null ? ` For the part of this range the recorder was watching, the model server's own counter moved ${n0(wrote)} written tokens and the records for that same part add up to ${n0(t.server.recorded)}. The counter only moves when a request ends, so the two differ by the requests that straddle the edges.` : ''}</p>`;
   }
   function rpUi(force) {
     const el = $('#vp-rp'); if (!el) return;

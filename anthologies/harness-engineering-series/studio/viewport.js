@@ -293,7 +293,7 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
       if (p.endsWith('/day')) return J(res, 200, { ...v, samples: v.samples.map((s) => [s[0], s[3], s[4]]), build: BUILD, api: API, now: Date.now() / 1000 });
       if (p.endsWith('/totals')) { const from = Number(url.searchParams.get('from')), to = Number(url.searchParams.get('to'));
         if (!(from < to)) return J(res, 400, { error: 'from and to are epoch seconds, from < to' });
-        const t = sumRange(v.requests, from, to); return J(res, 200, { day: d, from, to, ...t, server: counterDelta(v.samples, from, to), coverage: v.coverage, backfilled: v.requests.filter((r) => r.how === 'backfill' && r.t1 >= from && r.t1 < to).length }); }
+        const t = sumRange(v.requests, from, to); return J(res, 200, { day: d, from, to, ...t, server: { ...counterDelta(v.samples, from, to), recorded: sumRange(v.requests.filter((r) => r.how !== 'backfill'), Math.max(from, v.coverage.from || to), to).gen }, coverage: v.coverage, backfilled: v.requests.filter((r) => r.how === 'backfill' && r.t1 >= from && r.t1 < to).length }); }
       return J(res, 404, { error: 'no such history route' });
     } catch (e) { return J(res, 502, { error: String(e.message || e), source: 'history' }); }
   }
