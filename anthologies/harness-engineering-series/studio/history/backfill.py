@@ -34,9 +34,13 @@ if os.path.exists(path):
 ids = {r.get("id") for r in have}
 
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from recorder import same_request  # one duplicate rule for the recorder, its reader and this backfill
+
+
 def dup(prompt, gen, t1):
-    return any(r["prompt"] == prompt and 0 <= r["gen"] - gen <= 40 and abs(r["t1"] - t1) < 20 for r in have if r.get("how") != "backfill") or \
-        any(r["prompt"] == prompt and r["gen"] == gen and abs(r["t1"] - t1) < 1 for r in have)
+    probe = {"prompt": prompt, "gen": gen, "t1": t1, "slot": None, "task": None}
+    return any(same_request(r, probe) for r in have)
 
 
 new = []

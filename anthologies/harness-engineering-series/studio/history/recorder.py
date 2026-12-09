@@ -26,13 +26,14 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-VERSION = "history-1"
+VERSION = "history-2"
 A = argparse.ArgumentParser()
 A.add_argument("--llama", default=os.environ.get("VP_LLAMA", "http://127.0.0.1:8080"))
 A.add_argument("--llama-key-file", default=os.environ.get("VP_LLAMA_KEY_FILE", ""))
 A.add_argument("--meter", default=os.environ.get("VP_METER", ""))
 A.add_argument("--meter-key-file", default=os.environ.get("VP_METER_KEY_FILE", ""))
-A.add_argument("--dir", default=os.environ.get("VP_DIR", os.path.join(os.path.expanduser("~"), ".studio", "history")))
+# the one place history lives is habanero (install-mac.sh passes this path); ~/.studio/history on the PC was a stale copy
+A.add_argument("--dir", default=os.environ.get("VP_DIR", os.path.join(os.path.expanduser("~"), ".arbitrage", "history", "data")))
 A.add_argument("--bind", default=os.environ.get("VP_BIND", "127.0.0.1"))
 A.add_argument("--port", type=int, default=int(os.environ.get("VP_PORT", "4390")))
 A.add_argument("--serve-key-file", default=os.environ.get("VP_SERVE_KEY_FILE", ""))
@@ -70,10 +71,78 @@ def append(kind, day, obj):
         S["wrote"] += 1
 
 
+# ---- one request, one record ----
+# Duplicates seen on 2026-12-08 (committee round, ROUND-STATUS.md K5), and the rule that catches each:
+#   a. a restart re-read the meter's last 15 rows and wrote them again (13 same-id pairs, 17 meter vs meter-only pairs)  -> rule 2
+#   b. backfill rows from Factory usage.jsonl for requests the meter rows also covered (15 pairs)                        -> rule 2
+#   c. one failed /slots poll ended every busy slot, so each request was split in two records (4 pairs)                 -> rule 1
+# A start time does not catch (c): the two halves start at different polls. The task id does.
+RANK = {"meter": 4, "direct": 3, "direct-unverified": 3, "meter-only": 2, "backfill": 1}
+
+
+def same_request(a, b):
+    """Rule 1: same slot and llama.cpp task id, ends within 10 minutes (task ids only repeat after a server restart).
+    Rule 2: same read and written counts, ends within 3 s, and at least one record has no slot (meter-only or backfill).
+    The meter's own time (mts) is used when a record has one: the meter ts is cut to whole seconds."""
+    if a.get("task") is not None and a.get("task") == b.get("task") and a.get("slot") == b.get("slot") and abs(a["t1"] - b["t1"]) < 600:
+        return True
+    if a.get("slot") is not None and b.get("slot") is not None:
+        return False
+    return a["prompt"] == b["prompt"] and a["gen"] == b["gen"] and abs((a.get("mts") or a["t1"]) - (b.get("mts") or b["t1"])) <= 3
+
+
+def better(a, b):
+    """The record to keep of two that describe one request: the best source, then the most tokens seen."""
+    return a if (RANK.get(a.get("how"), 0), a["gen"]) >= (RANK.get(b.get("how"), 0), b["gen"]) else b
+
+
+def dedupe(records):
+    """One record per request. Keeps the better record; takes the earlier start and any landing the other one had."""
+    out, by_p, by_t = [], {}, {}
+    for r in sorted(records, key=lambda x: x["t1"]):
+        cand = by_p.get(r["prompt"], []) + by_t.get((r.get("slot"), r.get("task")), [])
+        hit = next((c for c in cand if not c.get("_gone") and same_request(c, r)), None)
+        if hit is None:
+            out.append(r)
+        else:
+            keep, drop = (r, hit) if better(r, hit) is r else (hit, r)
+            keep = dict(keep)
+            keep["t0"] = min(keep["t0"], drop["t0"])
+            for k in ("landed", "item", "judged", "thread", "tf"):
+                if keep.get(k) is None and drop.get(k) is not None:
+                    keep[k] = drop[k]
+            hit["_gone"] = True
+            out[out.index(hit)] = keep
+            r = keep
+        by_p.setdefault(r["prompt"], []).append(r)
+        if r.get("task") is not None:
+            by_t.setdefault((r.get("slot"), r.get("task")), []).append(r)
+    return [{k: v for k, v in r.items() if k != "_gone"} for r in out]
+
+
+WRITTEN = {}   # (day) -> list of records already in that day's file, loaded once; makes the writer idempotent across restarts
+
+
+def written(day):
+    if day not in WRITTEN:
+        for d in [d for d in WRITTEN if d < day_of(time.time() - 86400)]:
+            del WRITTEN[d]
+        WRITTEN[day] = read_jsonl(os.path.join(ARGS.dir, "requests-%s.jsonl" % day))
+    return WRITTEN[day]
+
+
 def write_request(r):
     r["day"] = day_of(r["t1"])
     r["id"] = r.get("id") or "%s-%s-%s-%d" % (r["day"], r.get("slot"), r.get("task"), int(r["t1"] * 1000))
+    have = written(r["day"])
+    # skip a record the file already holds as well or better (same id, or the same request by the rules above)
+    for c in have[-2000:]:
+        if c.get("id") == r["id"] or (same_request(c, r) and better(c, r) is c):
+            S["skipped"] = S.get("skipped", 0) + 1
+            return False
+    have.append(r)
     append("requests", r["day"], r)
+    return True
 
 
 # ---- slots -> one record per request ----
@@ -198,13 +267,24 @@ def loop(name, fn, every):
             S[ok_key + "_ok"] = False
             S[ok_key + "_err"] = (name + ": " + str(e))[:200]
             if name == "slots":
-                # the model server went away: whatever was running ended at the last poll we saw
-                for p in list(S["slots"].values()):
-                    if p["busy"]:
-                        finish(p, S["last_slot"] or time.time())
-                S["slots"] = {}
-                S["polled"] = False
+                slots_failed(time.time())
         stop.wait(max(0.05, every - (time.time() - t0)))
+
+
+OUTAGE_S = 30
+
+
+def slots_failed(now):
+    """One failed poll is not the end of a request: keep the slots as they were, and the next good poll carries on with the
+    same task ids. Only when /slots has failed for OUTAGE_S seconds does whatever was running end, at the last poll seen.
+    (Ending everything on the first failure split 4 requests in two on 2026-12-08 20:10.)"""
+    if not S["last_slot"] or now - S["last_slot"] < OUTAGE_S:
+        return
+    for p in list(S["slots"].values()):
+        if p["busy"]:
+            finish(p, S["last_slot"])
+    S["slots"] = {}
+    S["polled"] = False
 
 
 def housekeeping():
@@ -263,12 +343,16 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, {"version": VERSION, "now": n, "started": S["started"], "llama_ok": S["llama_ok"], "llama_err": S["llama_err"],
                                    "meter_ok": S["meter_ok"], "meter_err": S["meter_err"], "meter_configured": bool(ARGS.meter),
                                    "last_slot_age": round(n - S["last_slot"], 1) if S["last_slot"] else None,
-                                   "last_sample_age": round(n - S["last_sample"], 1) if S["last_sample"] else None, "pending": len(S["pending"]), "wrote": S["wrote"]})
+                                   "last_sample_age": round(n - S["last_sample"], 1) if S["last_sample"] else None, "pending": len(S["pending"]), "wrote": S["wrote"],
+                                   "skipped_duplicates": S.get("skipped", 0), "dir": ARGS.dir})
         if u.path == "/h/days":
             days = sorted(set(re.match(r"^\w+-(.*)\.jsonl$", f).group(1) for f in os.listdir(ARGS.dir) if re.match(r"^(requests|samples)-.*\.jsonl$", f)))
             return self.send(200, {"days": days, "keepDays": ARGS.keep_days})
         if u.path == "/h/requests":
-            return self.send(200, {"day": day, "requests": read_jsonl(os.path.join(ARGS.dir, "requests-%s.jsonl" % day))})
+            # served deduplicated, so a file written before the writer was idempotent still reads one record per request
+            raw = read_jsonl(os.path.join(ARGS.dir, "requests-%s.jsonl" % day))
+            one = dedupe(raw)
+            return self.send(200, {"day": day, "requests": one, "dropped_duplicates": len(raw) - len(one)})
         if u.path == "/h/samples":
             step = max(1, int((q.get("step") or ["10"])[0]))
             rows, out, last = read_jsonl(os.path.join(ARGS.dir, "samples-%s.jsonl" % day)), [], None
