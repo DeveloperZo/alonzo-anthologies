@@ -35,7 +35,8 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
     const s = loadSettings(), base = String(s.habaneroUrl || '').replace(/\/$/, ''); if (!base) throw new Error('no home model address in Settings (habaneroUrl)');
     let key = ''; try { key = fs.readFileSync(path.join(SECRETS, s.habaneroKeyFile || 'habanero-meter-studio-key'), 'utf8').trim(); } catch { throw new Error('home model key file is missing'); }
     const known = Object.keys(TOOLS).join(', ');
-    const sys = 'You design small assistant bots. Reply with ONLY one JSON object, no prose, with keys: name (2 to 3 words), emoji (one emoji), purpose (one plain line, at most 110 characters), instructions (3 to 6 plain sentences in second person, never name any tool), tools (array chosen only from: ' + known + '; use the fewest that are needed; [] if none), examples (array of 3 short test prompts a user could type).';
+    const ex = TEMPLATES.slice(0, 2).map((t) => JSON.stringify({ name: t.name, emoji: t.emoji, purpose: t.purpose, instructions: t.instructions, tools: t.tools, examples: t.examples })).join('\n');
+    const sys = 'Two good examples of the style wanted (plain, short, second person):\n' + ex + '\nYou design small assistant bots. Pick a fitting emoji and a short, human name (never a verb phrase). Reply with ONLY one JSON object, no prose, with keys: name (2 to 3 words), emoji (one emoji), purpose (one plain line, at most 110 characters), instructions (3 to 6 plain sentences in second person, never name any tool), tools (array chosen only from: ' + known + '; use the fewest that are needed; [] if none), examples (array of 3 short test prompts a user could type).';
     const r = await fetch(base + '/chat/completions', { method: 'POST', headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json' }, body: JSON.stringify({ model: s.model || 'habaneropowder', temperature: 0.3, max_tokens: 2500, stream: false, chat_template_kwargs: { enable_thinking: false }, messages: [{ role: 'system', content: sys }, { role: 'user', content: String(description).slice(0, 600) }] }), signal: AbortSignal.timeout(120000) });
     if (!r.ok) throw new Error('home model answered ' + r.status);
     const txt = (((await r.json()).choices || [{}])[0].message || {}).content || '';
@@ -66,11 +67,12 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
       const u = usageFor(mine, days), route = routeOf(b);
       const running = mine.find((t) => live(t) && ['running', 'waiting'].includes(live(t).state));
       const last = mine[0];
+      const said = (() => { for (const t of mine.slice(0, 3)) { const m = [...(t.messages || [])].reverse().find((x) => x.role === 'assistant' && String(x.content || '').trim()); if (m) return String(m.content).replace(/[#*`>_]/g, '').replace(/\s+/g, ' ').trim().slice(0, 130); } return ''; })();
       const tk = u[6].prompt + u[6].output;
       return { id: b.id, name: b.name, emoji: b.emoji, purpose: purposeOf(b), model: b.model || loadSettings().model, route, provider: b.provider || null, engine: b.engine || 'opencode',
         tools: b.tools || [], status: running ? live(running).state : 'idle', activeThread: running ? running.id : null,
         last: last ? { thread: last.id, title: last.title, at: last.updated, state: last.state || 'idle' } : null,
-        threads: mine.length, runs: mine.reduce((s, t) => s + (t.runs || 0), 0),
+        lastSaid: said, root: b.root || null, threads: mine.length, runs: mine.reduce((s, t) => s + (t.runs || 0), 0),
         today: { calls: u[6].calls, prompt: u[6].prompt, output: u[6].output, tokens: tk, cost: costOf(route, tk) },
         week: u.map((x) => ({ day: x.day, tokens: x.prompt + x.output })), today_day: today };
     });

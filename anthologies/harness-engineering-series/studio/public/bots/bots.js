@@ -16,11 +16,15 @@ const BotsView = (() => {
     remember: { w: 'Remember things', d: 'Keeps short facts for later chats.', risk: 'safe' },
     save_artifact: { w: 'Save pages and documents', d: 'Saves to Artifacts. Does not touch your files.', risk: 'safe' },
   };
-  const capW = (n) => (CAP[n] || { w: n.replace(/_/g, ' ') }).w;
+  // OpenCode's own tool names, in plain words, for the chat's "Used:" row
+  const ALIAS = { read: 'Read files', glob: 'Search files', grep: 'Search files', list: 'Browse folders', write: 'Create and change files', edit: 'Create and change files', patch: 'Create and change files', bash: 'Run commands', webfetch: 'Fetch a web page', todowrite: 'Plan steps', todoread: 'Plan steps' };
+  const capW = (n) => (CAP[n] || { w: ALIAS[String(n).toLowerCase()] || String(n).replace(/^studio_[a-z0-9-]+_/, '').replace(/_/g, ' ') }).w;
   const medal = (b, big) => { const e = /\p{Extended_Pictographic}/u.test(b.emoji || '') ? b.emoji : initials(b.name); return `<span class="bv-medal ${big ? 'big' : ''} ${b.route || ''}" aria-hidden="true">${esc(e)}</span>`; };
   const route = (r) => `<span class="bv-route ${r}" title="${r === 'home' ? 'Runs on the home model (habaneropowder on habanero): private, no metered cost' : 'Runs on a frontier model'}">${r === 'home' ? 'Home' : 'Frontier'}</span>`;
   const status = (s) => `<span class="bv-status ${s}"><i></i>${WORD[s] || s}</span>`;
   const capSummary = (t) => !t.length ? 'Talk only' : t.some((x) => (CAP[x] || {}).risk === 'asks') ? 'Can change things, asks first' : 'Read-only helper';
+  const CANDO = { read_file: 'read files', list_dir: 'browse folders', save_artifact: 'save pages', remember: 'keep memories', write_file: 'change files', run_command: 'run commands' };
+  const capSentence = (t) => { const on = Object.keys(CANDO).filter((k) => t.includes(k)), offRisk = ['write_file', 'run_command'].filter((k) => !t.includes(k)); const list = (x) => x.length > 1 ? x.slice(0, -1).join(', ') + ' and ' + x[x.length - 1] : x[0]; return (on.length ? 'Can ' + list(on.map((k) => CANDO[k])) + '.' : 'Can only talk.') + (offRisk.length && on.length ? ' Cannot ' + list(offRisk.map((k) => CANDO[k])) + '.' : ''); };
   const costTxt = (c) => c.usd === 0 ? '$0.00' : c.usd == null ? 'no data' : '$' + c.usd.toFixed(2);
   const lastTxt = (l) => l ? `${ago(l.at)} · ${RUNWORD[l.state] || l.state}` : 'never run';
   const spark = (week) => { const mx = Math.max(1, ...week.map((w) => w.tokens)); return `<svg class="bv-spark" viewBox="0 0 70 22" role="img" aria-label="Tokens per day, last 7 days: ${week.map((w) => w.day.slice(5) + ' ' + w.tokens).join(', ')}">${week.map((w, i) => { const h = w.tokens ? Math.max(2, 20 * w.tokens / mx) : 1; return `<rect x="${i * 10 + 1}" y="${22 - h}" width="7" height="${h}" rx="1" class="${w.tokens ? 'on' : ''}"><title>${w.day}: ${fmt(w.tokens)} tokens</title></rect>`; }).join('')}</svg>`; };
@@ -52,9 +56,10 @@ const BotsView = (() => {
     return `<article class="bv-card ${b.status}" data-id="${esc(b.id)}" tabindex="0" aria-label="${esc(b.name)}: ${esc(WORD[b.status])}" title="${esc(b.purpose)}">
       <header>${medal(b)}${lamp(b.status)}<div class="bv-nm"><h3>${esc(b.name)}</h3><div class="bv-chips">${route(b.route)}<span class="bv-chip" title="Model">${esc(b.model)}</span></div></div>${glyphs(b.tools)}</header>
       <p class="bv-purpose">${esc(b.purpose)}</p>
-      ${flow(b)}
+      <p class="bv-said" title="The last thing it said">${b.lastSaid ? '“' + esc(b.lastSaid) + '”' : '<em>Has not said anything yet.</em>'}</p>
+      <p class="bv-capline">${esc(capSentence(b.tools))}</p>
       <div class="bv-viz"><div class="bv-vl"><span class="bv-k">Today</span><b title="${esc(b.today.cost.note)}">${b.today.tokens ? fmt(b.today.tokens) : '0'}<small> tok</small></b>${useBar(b, fm)}</div>
-        <div class="bv-vl"><span class="bv-k">7 days</span>${spark(b.week)}</div>
+        <div class="bv-vl"><span class="bv-k">7 days</span>${spark(b.week)}<small class="bv-wk">${fmt(b.week.reduce((x, w) => x + w.tokens, 0))} this week</small></div>
         <div class="bv-vl"><span class="bv-k">Cost</span><b class="bv-cost" title="${esc(b.today.cost.note)}">${costTxt(b.today.cost)}</b></div></div>
       <footer><button class="bv-btn primary" data-talk="${esc(b.id)}">${ic('send')}Talk</button><span class="bv-tc" title="${esc(b.last ? 'Last run ' + new Date(b.last.at).toLocaleString() + ', ' + (RUNWORD[b.last.state] || b.last.state) : 'Never run')}"><i class="bv-ldot ${b.last ? b.last.state : ''}"></i>${esc(lastTxt(b.last))}</span></footer>
     </article>`;
@@ -139,12 +144,13 @@ const BotsView = (() => {
     const d = st.detail; if (!d) { root().innerHTML = `<div class="bv"><button class="bv-link" id="bv-back">All bots</button><div class="bv-empty" role="alert"><b>Could not load this bot.</b><p>${esc(st.err || 'It may have been deleted.')}</p></div></div>`; $('#bv-back').onclick = gallery; return; }
     if (soft && $('#bv-pane') && $('.bv-hstat') && st.tab !== 'edit') { $('#bv-pane').innerHTML = pane(d); $('.bv-hstat').innerHTML = status(d.status); wirePane(d); return; }
     root().innerHTML = `<div class="bv"><button class="bv-link" id="bv-back">${ic('back')} All bots</button>
-      <header class="bv-dhead">${medal(d, true)}<div class="bv-nm"><h1>${esc(d.name)}</h1><p class="bv-purpose">${esc(d.purpose)}</p>${flow(d, true)}<div class="bv-chips">${route(d.route)}<span class="bv-chip">${esc(d.model)}</span>${capButtons(d.tools)}<span class="bv-capnote">Click an icon to change what it may do</span></div></div>
+      <header class="bv-dhead">${medal(d, true)}<div class="bv-nm"><h1>${esc(d.name)}</h1><p class="bv-purpose">${esc(d.purpose)}</p>${flow(d, true)}<div class="bv-chips">${route(d.route)}<span class="bv-chip">${esc(d.model)}</span>${capButtons(d.tools)}<span class="bv-capnote">Click an icon to change what it may do</span></div><p class="bv-capline big">${esc(capSentence(d.tools))}</p><p class="bv-work">Reads from <code>${esc(d.root || 'the Studio default folder')}</code> <button type="button" class="bv-link" id="bv-chg">change</button></p></div>
       <div class="bv-hact"><span class="bv-hstat">${status(d.status)}</span><button class="bv-btn primary" id="bv-talk">${ic('send')}Talk</button></div></header>
       <div class="bv-tabs" role="tablist">${[['usage', 'Usage'], ['threads', 'Threads · ' + d.threads], ['runs', 'Runs · ' + d.runs], ['outputs', 'Outputs'], ['edit', 'Edit']].map(([k, w]) => `<button role="tab" data-t="${k}" aria-selected="${st.tab === k}">${w}</button>`).join('')}</div>
       <div id="bv-pane" role="tabpanel"></div></div>`;
     paintIcons(root()); $('#bv-back').onclick = gallery; $('#bv-talk').onclick = () => talk(d.id);
     $$('.bv-tabs [data-t]').forEach((b) => b.onclick = () => { st.tab = b.dataset.t; if (st.tab !== 'edit') cleanupTry(); drawDetail(); });
+    const chg = $('#bv-chg'); if (chg) chg.onclick = () => { st.tab = 'edit'; drawDetail(); const w = $('.bv-adv'); if (w) { w.open = true; w.scrollIntoView({ block: 'center' }); $('#f-root').focus(); } };
     $$('.bv-dhead [data-cap]').forEach((k) => k.onclick = () => toggleCap(d, k.dataset.cap));
     if (st.tab === 'edit') editForm($('#bv-pane'), d.bot, d.id, d); else { $('#bv-pane').innerHTML = pane(d); wirePane(d); }
   }
@@ -199,10 +205,10 @@ const BotsView = (() => {
     host.innerHTML = `<div class="bv-split"><form class="bv-form" id="bv-form" novalidate>
       <div class="bv-two"><label>Name<input id="f-name" maxlength="40" required autocomplete="off" value="${esc(b.name || '')}" ${isNew ? '' : 'disabled'} placeholder="Repo summariser"></label><label>Icon <span class="d">optional</span><input id="f-emoji" maxlength="4" autocomplete="off" value="${esc(/\p{Extended_Pictographic}/u.test(b.emoji || '') ? b.emoji : '')}" placeholder="🤖"></label></div>
       <label>What is it for? <span class="d">One line. Shown on its card.</span><input id="f-purpose" maxlength="160" autocomplete="off" value="${esc(b.purpose || '')}" placeholder="Answers questions about my notes"></label>
-      <label>How should it behave? <span class="d">Tell it who it is and how to answer, in plain sentences.</span><textarea id="f-ins" rows="6">${esc(b.instructions || '')}</textarea></label>
-      ${isNew ? '' : '<details class="bv-hist"><summary>Earlier versions <span id="f-hn"></span></summary><div id="f-hist" class="bv-histlist">Loading…</div></details>'}
       <fieldset id="f-caps"><legend>What it can do</legend><div class="bv-tools-grid">${st.tools.map((t) => { const c = CAP[t.name] || { w: t.name.replace(/_/g, ' '), d: t.description, risk: t.asks ? 'asks' : 'safe' }; return `<label class="bv-tool ${c.risk}"><input type="checkbox" value="${esc(t.name)}" ${(b.tools || ['read_file', 'list_dir']).includes(t.name) ? 'checked' : ''}><span><b>${esc(c.w)}</b><em>${esc(c.d)}</em><i class="${c.risk}">${c.risk === 'asks' || t.asks ? 'Stops and asks you first' : 'Safe: no prompt needed'}</i></span></label>`; }).join('')}</div>
         <p class="bv-floor">${ic('shield')}<span><b>House rules, always on.</b> No bot can edit Studio, its harness or its memory, or read your secrets. A bot cannot loosen this. ${floorLine()}</span></p></fieldset>
+      <label>How should it behave? <span class="d">Tell it who it is and how to answer, in plain sentences.</span><textarea id="f-ins" rows="6">${esc(b.instructions || '')}</textarea></label>
+      ${isNew ? '' : '<details class="bv-hist"><summary>Earlier versions <span id="f-hn"></span></summary><div id="f-hist" class="bv-histlist">Loading…</div></details>'}
       <label>Example prompts <span class="d">One per line, up to 6. They appear as one-click tests in the preview.</span><textarea id="f-ex" rows="3" placeholder="Summarise this repo in five lines.">${esc((b.examples || []).join('\n'))}</textarea></label>
       <fieldset><legend>Where it runs</legend><div class="bv-routes" role="radiogroup" aria-label="Where it runs">
         <label class="bv-rc home on"><input type="radio" name="route" value="home" checked><b>Home</b><span>Your Mac Studio. Private. Costs nothing per message.</span></label>
@@ -211,7 +217,7 @@ const BotsView = (() => {
         <label>Creativity <span class="d" id="f-tv">${tword(temp)}</span><input id="f-temp" type="range" min="0" max="1.5" step="0.1" value="${temp}"></label></div></fieldset>
       <details class="bv-adv"${b.root ? ' open' : ''}><summary>Work folder</summary><label>Folder it works in <span class="d">Must be inside your base folders. Empty uses Studio's default.</span><input id="f-root" autocomplete="off" value="${esc(b.root || '')}" placeholder="${esc((S.settings.baseFolders || [])[0] || '')}"></label></details>
       <p class="bv-err" id="f-err" role="alert" hidden></p>
-      <div class="bv-acts"><button class="bv-btn primary" type="submit" id="f-save">${isNew ? 'Create bot' : 'Save changes'}</button>${isNew ? '<button class="bv-btn" type="button" id="f-cancel">Cancel</button>' : '<span class="grow"></span><button class="bv-btn danger" type="button" id="f-del">Delete bot</button>'}</div>
+      <div class="bv-acts"><button class="bv-btn primary" type="submit" id="f-save">${isNew ? 'Create bot' : 'Save changes'}</button>${isNew ? '<button class="bv-btn" type="button" id="f-cancel">Cancel</button>' : '<span class="grow"></span><button class="bv-btn" type="button" id="f-dup">Duplicate</button><button class="bv-btn danger" type="button" id="f-del">Delete bot</button>'}</div>
       ${isNew ? '' : '<section class="bv-mem"><p class="bv-h">Memory</p><div id="f-mem" class="bv-memlist">Loading…</div></section>'}
     </form><aside class="bv-prev" id="bv-prev" aria-label="Preview"></aside></div>`;
     paintIcons(host);
@@ -239,13 +245,14 @@ const BotsView = (() => {
       } catch (x) { err(x.message); $('#f-save').disabled = false; }
     };
     if (!isNew) {
+      $('#f-dup').onclick = async () => { try { const o = vals(); o.name = uniqueName(b.name + ' copy'); const r = await api('/api/bots', 'POST', o); S.bots = await api('/api/bots'); toast(o.name + ' created'); cleanupTry(); await load(); st.id = r.id; st.tab = 'edit'; st.detail = await api('/api/bots/' + r.id + '/detail'); drawDetail(); } catch (x) { err(x.message); } };
       $('#f-del').onclick = async () => { if (!confirm(`Delete ${b.name}? Its threads stay on disk. This cannot be undone.`)) return; try { await api('/api/bots/' + id, 'DELETE'); cleanupTry(); S.bots = await api('/api/bots'); stop(); st.id = null; st.detail = null; await load(); toast('Deleted ' + b.name); gallery(); } catch (x) { err(x.message); } };
       const mem = async () => { try { const m = await api('/api/memory/' + id); ($('#f-mem') || {}).innerHTML = b.provider === 'habanero' && !m.length ? '<p class="bv-none">This bot is pinned to the home model and keeps no memories.</p>' : m.map((x) => `<div><span>${esc(x.fact)}</span><button type="button" class="bv-link" data-f="${esc(x.id)}">Forget</button></div>`).join('') || '<p class="bv-none">Nothing remembered yet.</p>'; $$('[data-f]', host).forEach((k) => k.onclick = async () => { await api(`/api/memory/${id}?id=${k.dataset.f}`, 'DELETE'); mem(); }); } catch (x) { ($('#f-mem') || {}).innerHTML = `<p class="bv-none">Memory is unavailable: ${esc(x.message)}</p>`; } };
       mem();
       // earlier versions of what this bot is told: every save keeps the previous one (data/bot-history). Restore only fills the form; Save makes it real.
       api('/api/bots/' + id + '/history').then((h) => {
         $('#f-hn').textContent = h.length ? `(${h.length})` : '';
-        $('#f-hist').innerHTML = h.length ? h.map((v, i) => `<div class="bv-hv"><span class="bv-hvt" title="${esc(new Date(v.ts).toLocaleString())}">${ago(v.ts)}</span><span class="bv-hvs">${esc(String(v.instructions || '').slice(0, 90))}${String(v.instructions || '').length > 90 ? '…' : ''}</span><button type="button" class="bv-link" data-hv="${i}">Restore</button></div>`).join('') : '<p class="bv-none">No earlier versions yet. Each save keeps the one before it.</p>';
+        $('#f-hist').innerHTML = h.length ? h.map((v, i) => { const nx = i === 0 ? null : h[i - 1], what = (x, y) => y ? ['instructions', 'purpose', 'model'].filter((k) => String(x[k] || '') !== String(y[k] || '')).concat(JSON.stringify(x.tools || []) !== JSON.stringify(y.tools || []) ? ['abilities'] : []) : []; const ch = what(v, nx || { instructions: $('#f-ins').value, purpose: $('#f-purpose').value, model: $('#f-model').value, tools: $$('.bv-tool input:checked', host).map((c) => c.value) }); return `<div class="bv-hv"><span class="bv-hvt" title="${esc(new Date(v.ts).toLocaleString())}">${ago(v.ts)}<br><small>${ch.length ? 'then changed: ' + esc(ch.join(', ')) : 'same as next'}</small></span><span class="bv-hvs">${esc(String(v.instructions || '').slice(0, 90))}${String(v.instructions || '').length > 90 ? '…' : ''}</span><button type="button" class="bv-link" data-hv="${i}">Restore</button></div>`; }).join('') : '<p class="bv-none">No earlier versions yet. Each save keeps the one before it.</p>';
         $$('[data-hv]', host).forEach((k) => k.onclick = () => { const v = h[Number(k.dataset.hv)]; $('#f-purpose').value = v.purpose || ''; $('#f-ins').value = v.instructions || ''; $('#f-ex').value = (v.examples || []).join('\n'); $('#f-temp').value = (v.options && v.options.temperature) ?? 0.4; $$('.bv-tool input', host).forEach((c) => c.checked = (v.tools || []).includes(c.value)); host.dispatchEvent(new Event('input')); toast('Restored into the form. Press Save to keep it.'); });
       }).catch(() => { const e = $('#f-hist'); if (e) e.textContent = 'Could not load earlier versions.'; });
     }
@@ -278,7 +285,7 @@ const BotsView = (() => {
   async function say(t, el, b, text) {
     const box = $('.bv-msgs', el); $('.bv-hint', box)?.remove(); $('.bv-starters', box)?.remove(); t.busy = true; $('.bv-ts', el).hidden = true; $('.bv-tx', el).hidden = false;
     const add = (cls, html) => { const d = document.createElement('div'); d.className = 'bv-m ' + cls; d.innerHTML = html; box.append(d); box.scrollTop = box.scrollHeight; return d; };
-    add('me', esc(text)); const out = add('bot', '<span class="bv-think"><i></i><i></i><i></i></span>'); let raw = '';
+    add('me', esc(text)); const out = add('bot', '<span class="bv-think"><i></i><i></i><i></i></span>'); let raw = '', usedRow = null; const used = {}; out.insertAdjacentHTML('beforeend', ' <span class="bv-wait"></span>'); const w0 = Date.now(), wt = setInterval(() => { const w = $('.bv-wait', out); if (w) w.textContent = 'Working… ' + Math.round((Date.now() - w0) / 1000) + ' s'; }, 1000);
     t.ac = new AbortController();
     try {
       const bid = t.resolve ? await t.resolve() : b.id;
@@ -292,14 +299,14 @@ const BotsView = (() => {
           const chunk = buf.slice(0, i); buf = buf.slice(i + 2);
           const ev = (chunk.match(/^event: (.*)$/m) || [])[1]; let d = {}; try { d = JSON.parse((chunk.match(/^data: (.*)$/m) || [, '{}'])[1]); } catch {}
           if (ev === 'delta') { raw += d.text || ''; out.innerHTML = renderMarkdown(raw); box.scrollTop = box.scrollHeight; }
-          else if (ev === 'tool_call') add('step', `${ic('tool')} Used: ${esc(capW(d.name))}`);
+          else if (ev === 'tool_call') { used[capW(d.name)] = (used[capW(d.name)] || 0) + 1; const txt = Object.entries(used).map(([k, n]) => k + (n > 1 ? ' ×' + n : '')).join(', '); if (!usedRow) usedRow = add('step', ''); usedRow.innerHTML = `${ic('tool')} Used: ${esc(txt)}`; paintIcons(usedRow); box.append(out); }
           else if (ev === 'approval_request') { const a = add('ask', `${ic('shield')} Waiting on you: ${esc(capW(d.name))} <button class="bv-btn sm primary" data-d="once">Allow once</button> <button class="bv-btn sm" data-d="reject">Reject</button>`); paintIcons(a); $$('[data-d]', a).forEach((k) => k.onclick = async () => { try { await api('/api/approvals/' + d.id, 'POST', { decision: k.dataset.d }); a.innerHTML = k.dataset.d === 'reject' ? 'Rejected.' : 'Allowed once.'; } catch (x) { toast(x.message); } }); }
           else if (ev === 'error') add('err', esc(d.message || 'Run failed'));
         }
       }
       if (!raw) out.innerHTML = '<em class="dim">No text came back.</em>';
     } catch (e) { if (e.name === 'AbortError') { out.insertAdjacentHTML('beforeend', '<em class="dim"> Stopped.</em>'); } else { out.remove(); add('err', esc(e.message)); } }
-    t.busy = false; t.ac = null; const s = $('.bv-ts', el); if (s) { s.hidden = false; $('.bv-tx', el).hidden = true; $('textarea', el).focus(); }
+    clearInterval(wt); t.busy = false; t.ac = null; const s = $('.bv-ts', el); if (s) { s.hidden = false; $('.bv-tx', el).hidden = true; $('textarea', el).focus(); }
     refresh().catch(() => {}); load().then(() => { if (S.view === 'bots' && !st.creating && st.tab !== 'edit') { if (st.id) drawDetail(true); else drawCards(); } });
   }
 
