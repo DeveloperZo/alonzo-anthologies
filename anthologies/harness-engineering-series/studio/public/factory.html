@@ -48,7 +48,7 @@ pre{white-space:pre-wrap;word-break:break-word;font:12px/1.5 Consolas,monospace;
 .docs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 dialog{background:var(--s1);color:var(--ink);border:1px solid var(--brass);border-radius:10px;max-width:520px;padding:18px 20px}dialog::backdrop{background:#000a}
 dialog h3{color:var(--brass);margin-bottom:8px}dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
-@media(max-width:1440px){#head{font-size:14px}.nums{gap:14px}.num b{font-size:20px}h1{font-size:22px}header{gap:12px}}
+@media(max-width:1440px){#head{font-size:17px}.nums{gap:12px}.num b{font-size:18px}.num span{font-size:9.5px}h1{font-size:21px}header{gap:10px}.ctl button,.seg button{padding:3px 8px}#plaque{font-size:12px;padding:3px 9px}.ratio>i{width:90px!important}}
 @media(max-width:760px){h1{font-size:20px}.num b{font-size:19px}#head{font-size:14px}}
 @media(prefers-reduced-motion:reduce){#drawer{transition:none}}
 </style></head><body>
@@ -153,8 +153,8 @@ const R=v=>Math.round(v);const h5=v=>Math.round(v)+.5;
 // a slim plant room, then one strip for the other lines (expands on click). The day history lives on the replay strip.
 function layout(){const S=stories(),W=LW,padL=Math.max(150,Math.min(200,W*.14)),padR=Math.max(120,W*.1),cw=(W-padL-padR)/STEPS.length;
   const sim=M.mode==='sim',avail=Math.max(620,($('#stage').clientHeight||800)-14),n=Math.max(1,S.length);
-  const keyY=6,archY=30,archH=110,rowsY=archY+archH+2,rowH=Math.max(130,Math.min(sim?166:180,(avail-rowsY-64-(sim?0:(M.other?2*96+30:68))-24)/n)),plantY=rowsY+n*rowH+2,
-    plantH=Math.max(64,Math.min(116,avail-(plantY)-(sim?0:(M.other?2*96+30:68))-22)),
+  const keyY=6,archY=30,archH=110,rowsY=archY+archH+2,rowH=Math.max(118,Math.min(sim?166:180,(avail-rowsY-64-(sim?0:(M.other?2*96+30:68))-24)/n)),plantY=rowsY+n*rowH+2,
+    plantH=Math.max(54,Math.min(116,avail-(plantY)-(sim?0:(M.other?2*96+30:68))-22)),
     otherY=plantY+plantH+8,laneH=96,otherH=sim?0:(M.other?2*laneH+30:68),lowY=otherY+28;
   return{W,padL,padR,cw,keyY,archY,archH,rowH,rowsY,plantY,plantH,otherY,otherH,lowY,laneH,H:Math.max(otherY+otherH+6,sim?0:avail),sx:i=>padL+cw*(i+.5),endX:W-padR/2};}
 function fit(){const r=cv.getBoundingClientRect();LW=Math.max(720,r.width);const L=layout();LH=L.H;dpr=Math.min(2.5,devicePixelRatio||1);
@@ -195,7 +195,7 @@ function frame(now){requestAnimationFrame(frame);const dts=Math.min(.1,(now-last
   ctx.strokeStyle='#ffffff06';ctx.lineWidth=1;for(let y=L.rowsY;y<L.plantY;y+=28){ctx.beginPath();ctx.moveTo(0,h5(y));ctx.lineTo(L.W,h5(y));ctx.stroke();}
   const looks=S.map(s=>look(s,T));
   { const pr={waiting:3,failed:2,stalled:1};let best=null,bp=0;looks.forEach((a,i)=>{const p=pr[a.kind]||0;if(p>bp){bp=p;best=S[i].id;}});M.heroId=best; }
-  if(M.stat&&M.stat.state==='stopped'&&T===Infinity)ctx.globalAlpha=.7;drawKey(L);ctx.globalAlpha=1;drawArches(L,S,looks,T,now);
+  if(M.stat&&M.stat.state==='stopped'&&T===Infinity)ctx.globalAlpha=.7;drawKey(L);ctx.globalAlpha=1;if(M.stat&&M.stat.state==='stopped'&&T===Infinity&&!(my>=L.archY&&my<L.rowsY))ctx.globalAlpha=.72;drawArches(L,S,looks,T,now);ctx.globalAlpha=1;   /* stopped: the stations step back so the held crates lead */
   S.forEach((s,i)=>drawStory(L,s,looks[i],i,T,now,dts));
   if(!S.length)T_(M.stErr?'The story records did not load: '+M.stErr:'No story packet has an events.jsonl yet.',L.W/2,L.rowsY+40,{s:14,c:M.stErr?C.bad:C.mut});
   drawPallets(L,S,looks);
@@ -207,7 +207,7 @@ function frame(now){requestAnimationFrame(frame);const dts=Math.min(.1,(now-last
 function intro(L,now,S){const p=Math.min(1,(now-M.open.at)/10000),fade=Math.max(0,Math.min(1,p<.12?p/.12:p>.85?(1-p)/.15:1));
   const g=ctx.createRadialGradient(L.W/2,L.plantY*.55,L.W*.25,L.W/2,L.plantY*.55,L.W*.75);g.addColorStop(0,'#0000');g.addColorStop(1,'#000000'+Math.round(fade*120).toString(16).padStart(2,'0'));ctx.fillStyle=g;ctx.fillRect(0,0,L.W,L.H);
   const s=S.reduce((a,b)=>b.t1>a.t1?b:a,S[0]);if(!s)return;const t1='REPLAY',t2=s.id+' \u00b7 '+(new Date(s.t0*1000).toDateString()===new Date(s.t1*1000).toDateString()?dt(s.t0)+' to '+new Date(s.t1*1000).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):dt(s.t0)+' to '+dt(s.t1));
-  ctx.globalAlpha=fade;ctx.font='600 22px Georgia,serif';const w=Math.max(ctx.measureText(t2).width,140)+44,x=L.W/2-w/2,y=L.plantY+L.plantH/2-27;   /* over the plant row, clear of the story lanes */rr(x,y,w,54,6,'#0d0907e8',C.brass,1.5);
+  ctx.globalAlpha=fade;ctx.font='600 22px Georgia,serif';const w=Math.max(ctx.measureText(t2).width,140)+44,x=L.W-w-14,y=4;   /* top right, over the key row's empty end: clear of lanes and machines */   /* over the plant row, clear of the story lanes */rr(x,y,w,54,6,'#0d0907e8',C.brass,1.5);
   T_(t1,L.W/2,y+20,{s:11,w:700,c:C.brass});T_(t2,L.W/2,y+43,{s:20,w:600,f:'Georgia,serif',c:C.ink});ctx.fillStyle=C.brass;ctx.fillRect(R(x+8),y+50,R((w-16)*p),2);ctx.globalAlpha=1;}
 
 /* one row of key above the stations; the full key is on the "?" */
@@ -236,8 +236,11 @@ function drawArches(L,S,looks,T,now){STEPS.forEach((k,i)=>{const x=L.sx(i),w=col
       parts.forEach((q,j)=>{T_(q[1]+q[0],sx,y+78,{s:14,w:700,c:q[2],a:'left'});sx+=ws[j]+10;});}
     if((WHO[k]==='home'||WHO[k]==='frontier')&&lines){const bw=Math.min(cw-24,84),by=y+86,mx=Math.max(1,...STEPS.map(q=>looks.reduce((a,l)=>a+l.gates[q].ti+l.gates[q].to,0)));
       if(!tl)T_('not logged',x,by+21,{s:11.5,c:w+'aa'});   /* the step ran, but no token count was written: say so, never 0 */
-      rr(x-bw/2,by,bw,7,3,'#0d0907','#3a2d22');if(tl){ctx.fillStyle=w;ctx.beginPath();ctx.roundRect(R(x-bw/2+1),by+1,R(Math.max(3,(ti+to)/mx*(bw-2))),5,2);ctx.fill();T_(fmt(ti+to),x,by+21,{s:12,w:700,c:w});}else hatch(x-bw/2+1,by+1,bw-2,5,'#6b5a48');}
-    hit(x-cw/2,y,cw,L.archH,()=>`<b>${cap(k)}</b> <span style="color:${w}">${WHO_NAME[WHO[k]]}</span>: ${WHO_LONG[WHO[k]]}<br>${STN_TIP[k]}<br>${lines?`${p} passed, ${f} failed, ${wt} waiting, ${lines} line${lines===1?'':'s'} over ${looks.length} stor${looks.length===1?'y':'ies'}`:'no story has reached it yet'}${tl?`<br>${fmt(ti)} in / ${fmt(to)} out, from ${tl} lines with token counts`:(WHO[k]==='frontier'&&lines?'<br>hatched: no token counts. Define and Judge ran in Claude Code, not through the relay, so their tokens show as Claude Code minutes':'')}<br><span class="dim">${M.mode==='sim'?'simulated':'events.jsonl of each story packet'}</span>`);});}
+      rr(x-bw/2,by,bw,7,3,'#0d0907','#3a2d22');if(tl){ctx.fillStyle=w;ctx.beginPath();ctx.roundRect(R(x-bw/2+1),by+1,R(Math.max(3,(ti+to)/mx*(bw-2))),5,2);ctx.fill();T_(fmt(ti+to)+' story tok',x,by+21,{s:12,w:700,c:w});}else hatch(x-bw/2+1,by+1,bw-2,5,'#6b5a48');}
+    // the last three lines behind this station, newest first, for the hover card
+    const recent=S.flatMap(s=>s.ev.filter(e=>e.step===k&&e.r!=='running'&&e.t1<=T).map(e=>({s:s.id,e}))).sort((p,q)=>q.e.t1-p.e.t1).slice(0,3);
+    const rl=recent.map(({s,e})=>`<span class="dim">${dt(e.t1)}</span> ${esc(s)}${e.item?' '+esc(e.item):''}${e.att?' try '+e.att:''}: <b style="color:${e.r==='fail'?C.bad:e.r==='wait'?C.zo:C.ok}">${e.r}</b>${e.label?' ('+esc(e.label)+')':''}${e.ti!=null?' '+fmt(e.ti)+'/'+fmt(e.to):''} <span class="dim">line ${e.i}</span>`).join('<br>');
+    hit(x-cw/2,y,cw,L.archH,()=>`<b>${cap(k)}</b> <span style="color:${w}">${WHO_NAME[WHO[k]]}</span>: ${WHO_LONG[WHO[k]]}<br>${STN_TIP[k]}${rl?'<br><br><b>last lines</b><br>'+rl+'<br>':'<br>'}${lines?`${p} passed, ${f} failed, ${wt} waiting, ${lines} line${lines===1?'':'s'} over ${looks.length} stor${looks.length===1?'y':'ies'}`:'no story has reached it yet'}${tl?`<br>${fmt(ti)} in / ${fmt(to)} out, from ${tl} lines with token counts`:(WHO[k]==='frontier'&&lines?'<br>hatched: no token counts. Define and Judge ran in Claude Code, not through the relay, so their tokens show as Claude Code minutes':'')}<br><span class="dim">${M.mode==='sim'?'simulated':'events.jsonl of each story packet'}</span>`);});}
 
 function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+rh*.5),x0=L.padL-14,x1=L.W-L.padR+6,cs=Math.round(Math.max(24,Math.min(40,rh*.19))),th=Math.round(Math.max(30,Math.min(38,rh*.22))),ty=by+14,arcY=by-Math.max(30,rh*.24);
   if(i)rr(10,y,L.W-20,0,0,null,'#ffffff08');
@@ -357,7 +360,8 @@ function drawOther(L,T,now){const y=L.otherY;const cp=cardPk(),jp=jobPk();
     gates.forEach(([k,l,w],i)=>{const gx=x0+(bx1-x0)*((i+.5)/gates.length),c=col(w),busy=act.some(p=>p.gates.some(g=>g.k===k));let ti=0,to=0;for(const p of done)for(const g of p.gates)if(g.k===k){ti+=g.ti||0;to+=g.to||0;}
       T_(l,gx,cy+20,{s:11.5,c:'#9a8a74'});   /* name each gate so the dots read without a hover */
       if(busy)lamp(gx,cy,5,c,true);else{ctx.beginPath();ctx.arc(gx,cy,5,0,7);ctx.fillStyle='#0d0907';ctx.fill();ctx.strokeStyle=c+'aa';ctx.lineWidth=1.5;ctx.stroke();}   /* glow only while a job is in that gate */if(w!=='code'&&ti+to)T_(fmt(ti+to),gx,cy-10,{s:11.5,w:700,c});
-      hit(gx-14,cy-22,28,34,()=>`<b>${l}</b> <span style="color:${c}">${WHO_NAME[w]}</span><br>${w!=='code'?(ti+to?fmt(ti)+' in / '+fmt(to)+' out':'no token data'):'plain commands'}<br><span class="dim">${esc(src||'')}</span>`);});
+      const last3=done.filter(p=>p.gates.some(g=>g.k===k)).slice(-3).reverse().map(p=>{const g=p.gates.find(g=>g.k===k);return `<span class="dim">${dt(p.t)}</span> ${esc(p.id.length>40?p.id.slice(0,38)+'\u2026':p.id)}: <b style="color:${g.s==='pass'?C.ok:g.s==='fail'?C.bad:C.blk}">${g.s}</b>${g.ti!=null?' '+fmt(g.ti)+'/'+fmt(g.to):''}`;}).join('<br>');
+      hit(gx-30,cy-22,60,52,()=>`<b>${l}</b> <span style="color:${c}">${WHO_NAME[w]}</span><br>${w!=='code'?(ti+to?fmt(ti)+' in / '+fmt(to)+' out':'no token data'):'plain commands'}${last3?'<br><br><b>last three</b><br>'+last3:''}<br><span class="dim">${esc(src||'')}</span>`);});
     act.slice(0,6).forEach(p=>{const f=Math.min(1,(T-p.t0)/Math.max(5,p.t-p.t0));rr(x0+(bx1-x0)*f-4,cy-4,8,8,2,'#3a2b1d',C.brass);});
     const cnt={passed:0,failed:0,blocked:0};for(const p of done)cnt[p.o]=(cnt[p.o]||0)+1;let bx=bx1+14;
     [['passed','\u2713',C.ok],['failed','\u2715',C.bad],['blocked','II',C.blk]].forEach(([k,g,c])=>{if(k==='blocked'&&!cnt.blocked)return;const t=g+fmt(cnt[k]);ctx.font='700 15px Georgia,serif';const w=ctx.measureText(t).width;T_(t,bx,cy+6,{s:15,w:700,f:'Georgia,serif',c:cnt[k]?c:C.faint,a:'left'});
