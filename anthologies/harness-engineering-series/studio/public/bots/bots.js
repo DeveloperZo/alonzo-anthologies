@@ -43,6 +43,8 @@ const BotsView = (() => {
   // ---- visual parts: lamp, routing flow, capability glyphs, usage bar, run strip. Words go in tooltips. ----
   const GLYPH = { read_file: ['read', 'safe'], list_dir: ['list', 'safe'], write_file: ['write', 'asks'], run_command: ['cmd', 'asks'], remember: ['mem', 'safe'], save_artifact: ['art', 'safe'] };
   const lamp = (s) => `<span class="bv-lamp ${s}" role="img" aria-label="${WORD[s] || s}" title="${WORD[s] || s}"></span>`;
+  const ABIL = { read_file: 'Reads', list_dir: 'Browses', save_artifact: 'Saves pages', remember: 'Remembers', write_file: 'Changes files', run_command: 'Runs commands' };
+  const abilChips = (t) => t.length ? Object.keys(ABIL).filter((k) => t.includes(k)).map((k) => `<span class="bv-ab ${GLYPH[k][1]}" title="${esc(capW(k))}${GLYPH[k][1] === 'asks' ? ' (asks you first)' : ''}">${ic(GLYPH[k][0])}${ABIL[k]}</span>`).join('') : '<span class="bv-ab">Talk only</span>';
   const SLOTS = ['read_file', 'list_dir', 'save_artifact', 'remember', 'write_file', 'run_command'];
   const glyphs = (tools) => `<span class="bv-glyphs" role="img" aria-label="Capabilities: ${esc(tools.map(capW).join(', ') || 'talk only')}">${SLOTS.map((t) => { const on = tools.includes(t), g = GLYPH[t]; return `<span class="bv-gl ${on ? 'on' : 'off'} ${g[1]}" title="${esc(capW(t))}: ${on ? (g[1] === 'asks' ? 'on, asks you first' : 'on') : 'off'}">${ic(g[0])}</span>`; }).join('')}</span>`;
   // you -> bot -> model, one small picture; a dot travels while a run is live. Home = amber, frontier = jade.
@@ -54,10 +56,10 @@ const BotsView = (() => {
   function card(b, fleetMax) {
     const fm = fleetMax == null ? Math.max(1, ...st.data.map((x) => x.today.tokens)) : fleetMax;
     return `<article class="bv-card ${b.status}" data-id="${esc(b.id)}" tabindex="0" aria-label="${esc(b.name)}: ${esc(WORD[b.status])}" title="${esc(b.purpose)}">
-      <header>${medal(b)}${lamp(b.status)}<div class="bv-nm"><h3>${esc(b.name)}</h3><div class="bv-chips">${route(b.route)}<span class="bv-chip" title="Model">${esc(b.model)}</span></div></div>${glyphs(b.tools)}</header>
+      <header>${medal(b)}${lamp(b.status)}<div class="bv-nm"><h3>${esc(b.name)}</h3><div class="bv-chips">${route(b.route)}<span class="bv-chip" title="Model">${esc(b.model)}</span></div></div></header>
+      <div class="bv-abil">${abilChips(b.tools)}</div>
       <p class="bv-purpose">${esc(b.purpose)}</p>
-      <p class="bv-said" title="The last thing it said">${b.lastSaid ? '“' + esc(b.lastSaid) + '”' : '<em>Has not said anything yet.</em>'}</p>
-      <p class="bv-capline">${esc(capSentence(b.tools))}</p>
+      <p class="bv-said" title="${esc(b.lastSaid || '')}"><span>Last said${b.last ? ', ' + ago(b.last.at) : ''}</span>${b.lastSaid ? esc(b.lastSaid) : '<em>nothing yet</em>'}</p>
       <div class="bv-viz"><div class="bv-vl"><span class="bv-k">Today</span><b title="${esc(b.today.cost.note)}">${b.today.tokens ? fmt(b.today.tokens) : '0'}<small> tok</small></b>${useBar(b, fm)}</div>
         <div class="bv-vl"><span class="bv-k">7 days</span>${spark(b.week)}<small class="bv-wk">${fmt(b.week.reduce((x, w) => x + w.tokens, 0))} this week</small></div>
         <div class="bv-vl"><span class="bv-k">Cost</span><b class="bv-cost" title="${esc(b.today.cost.note)}">${costTxt(b.today.cost)}</b></div></div>
@@ -68,7 +70,7 @@ const BotsView = (() => {
   function fleet() {
     const el = $('#bv-fleet'); if (!el) return; const rows = st.data.filter((b) => b.today.tokens).sort((x, y) => y.today.tokens - x.today.tokens), tot = rows.reduce((s, b) => s + b.today.tokens, 0);
     if (!tot) { el.innerHTML = '<span class="bv-k">Tokens today</span><span class="bv-fnone">No bot has run today yet.</span>'; return; }
-    el.innerHTML = `<span class="bv-k">Tokens today, by bot</span><div class="bv-fbar" role="img" aria-label="${esc(rows.map((b) => b.name + ' ' + fmt(b.today.tokens)).join(', '))}">${rows.map((b, i) => `<i style="width:${100 * b.today.tokens / tot}%;background:${SEG[i % SEG.length]}" title="${esc(b.name)}: ${fmt(b.today.tokens)} tokens (${Math.round(100 * b.today.tokens / tot)}%)"></i>`).join('')}</div><span class="bv-ftop">Most: <b>${esc(rows[0].name)}</b> ${fmt(rows[0].today.tokens)} of ${fmt(tot)}</span>`;
+    el.innerHTML = `<span class="bv-k">Tokens today, by bot</span><div class="bv-fbar" role="img" aria-label="${esc(rows.map((b) => b.name + ' ' + fmt(b.today.tokens)).join(', '))}">${rows.map((b, i) => `<i style="width:${100 * b.today.tokens / tot}%;background:${SEG[i % SEG.length]}" title="${esc(b.name)}: ${fmt(b.today.tokens)} tokens (${Math.round(100 * b.today.tokens / tot)}%)"></i>`).join('')}</div><span class="bv-fleg">${rows.slice(0, 5).map((b, i) => `<i style="background:${SEG[i % SEG.length]}"></i>${esc(b.name)} ${fmt(b.today.tokens)}`).join(' ')}</span><span class="bv-ftop">Most: <b>${esc(rows[0].name)}</b> ${fmt(rows[0].today.tokens)} of ${fmt(tot)}</span>`;
   }
   function drawCards() {
     const g = $('#bv-grid'); if (!g) return; fleet();
@@ -133,7 +135,7 @@ const BotsView = (() => {
     if (t === 'outputs') return d.outputs.length || d.files.length ? `${d.outputs.length ? `<p class="bv-h">Artifacts</p><ul class="bv-list">${d.outputs.map((a) => `<li><button data-art="${esc(a.id)}"><span class="t">${esc(a.title)}</span><span class="s">${esc(a.type)} · v${a.current} · ${ago(a.updated)}</span></button></li>`).join('')}</ul>` : ''}${d.files.length ? `<p class="bv-h">Files written</p><ul class="bv-list">${d.files.map((f) => `<li><button data-thread="${esc(f.thread)}"><span class="t">${esc(f.path)}</span><span class="s">${f.bytes} bytes · ${ago(f.at)}</span></button></li>`).join('')}</ul>` : ''}` : '<p class="bv-none">Nothing saved yet. Artifacts and written files appear here.</p>';
     return '';
   }
-  const capButtons = (tools) => `<span class="bv-glyphs bv-capbtns" role="group" aria-label="What it may do">${SLOTS.map((t) => { const on = tools.includes(t), g = GLYPH[t]; return `<button type="button" class="bv-gl ${on ? 'on' : 'off'} ${g[1]}" data-cap="${t}" aria-pressed="${on}" title="${esc(capW(t))}: ${on ? 'on. Click to turn off' : 'off. Click to turn on'}${g[1] === 'asks' ? ' (it asks you first each time)' : ''}">${ic(g[0])}</button>`; }).join('')}</span>`;
+  const capButtons = (tools) => `<span class="bv-glyphs bv-capbtns" role="group" aria-label="What it may do">${SLOTS.map((t) => { const on = tools.includes(t), g = GLYPH[t]; return `<button type="button" class="bv-gl ${on ? 'on' : 'off'} ${g[1]}" data-cap="${t}" aria-pressed="${on}" title="${esc(capW(t))}: ${on ? 'on. Click to turn off' : 'off. Click to turn on'}${g[1] === 'asks' ? ' (it asks you first each time)' : ''}">${ic(g[0])}<span>${esc(ABIL[t])}</span></button>`; }).join('')}</span>`;
   async function toggleCap(d, t) {
     const on = d.tools.includes(t), next = on ? d.tools.filter((x) => x !== t) : [...d.tools, t];
     if (!on && GLYPH[t][1] === 'asks' && !confirm(`Let ${d.name} ${(CAP[t] || {}).w.toLowerCase()}? It will stop and ask you each time. The house rules still apply.`)) return;
@@ -192,7 +194,7 @@ const BotsView = (() => {
     $('#d-go').onclick = async () => {
       const txt = $('#d-text').value.trim(), err = $('#d-err'); err.hidden = true; if (txt.length < 5) { err.textContent = 'Say a little more about what it should do.'; err.hidden = false; return; }
       const btn = $('#d-go'); btn.disabled = true; btn.lastChild.textContent = 'Drafting…';
-      try { const d = await api('/api/bots/draft', 'POST', { description: txt }); create({ ...d, name: uniqueName(d.name || 'New bot') }); } catch (x) { err.textContent = x.message; err.hidden = false; btn.disabled = false; btn.lastChild.textContent = 'Draft it'; }
+      try { const d = await api('/api/bots/draft', 'POST', { description: txt }); create({ ...d, name: uniqueName(d.name || 'New bot'), _desc: txt }); } catch (x) { err.textContent = x.message; err.hidden = false; btn.disabled = false; btn.lastChild.textContent = 'Draft it'; }
     };
     $('#d-text').focus();
   }
@@ -203,6 +205,7 @@ const BotsView = (() => {
     const models = [...new Set([b.model || S.settings.model || 'habaneropowder', 'habaneropowder', ...(S.models || []).filter((m) => /^habaneropowder/i.test(m))])];
     const temp = (b.options && b.options.temperature) ?? 0.4, tword = (v) => v < 0.3 ? 'Precise' : v < 0.8 ? 'Balanced' : 'Loose';
     host.innerHTML = `<div class="bv-split"><form class="bv-form" id="bv-form" novalidate>
+      ${isNew && b._desc ? '<div class="bv-refine"><label for="f-chg">Not quite right? Tell it what to change</label><div><input id="f-chg" autocomplete="off" placeholder="Make it shorter, and let it save pages"><button type="button" class="bv-btn" id="f-chgo">Change it</button></div></div>' : ''}
       <div class="bv-two"><label>Name<input id="f-name" maxlength="40" required autocomplete="off" value="${esc(b.name || '')}" ${isNew ? '' : 'disabled'} placeholder="Repo summariser"></label><label>Icon <span class="d">optional</span><input id="f-emoji" maxlength="4" autocomplete="off" value="${esc(/\p{Extended_Pictographic}/u.test(b.emoji || '') ? b.emoji : '')}" placeholder="🤖"></label></div>
       <label>What is it for? <span class="d">One line. Shown on its card.</span><input id="f-purpose" maxlength="160" autocomplete="off" value="${esc(b.purpose || '')}" placeholder="Answers questions about my notes"></label>
       <fieldset id="f-caps"><legend>What it can do</legend><div class="bv-tools-grid">${st.tools.map((t) => { const c = CAP[t.name] || { w: t.name.replace(/_/g, ' '), d: t.description, risk: t.asks ? 'asks' : 'safe' }; return `<label class="bv-tool ${c.risk}"><input type="checkbox" value="${esc(t.name)}" ${(b.tools || ['read_file', 'list_dir']).includes(t.name) ? 'checked' : ''}><span><b>${esc(c.w)}</b><em>${esc(c.d)}</em><i class="${c.risk}">${c.risk === 'asks' || t.asks ? 'Stops and asks you first' : 'Safe: no prompt needed'}</i></span></label>`; }).join('')}</div>
@@ -217,7 +220,7 @@ const BotsView = (() => {
         <label>Creativity <span class="d" id="f-tv">${tword(temp)}</span><input id="f-temp" type="range" min="0" max="1.5" step="0.1" value="${temp}"></label></div></fieldset>
       <details class="bv-adv"${b.root ? ' open' : ''}><summary>Work folder</summary><label>Folder it works in <span class="d">Must be inside your base folders. Empty uses Studio's default.</span><input id="f-root" autocomplete="off" value="${esc(b.root || '')}" placeholder="${esc((S.settings.baseFolders || [])[0] || '')}"></label></details>
       <p class="bv-err" id="f-err" role="alert" hidden></p>
-      <div class="bv-acts"><button class="bv-btn primary" type="submit" id="f-save">${isNew ? 'Create bot' : 'Save changes'}</button>${isNew ? '<button class="bv-btn" type="button" id="f-cancel">Cancel</button>' : '<span class="grow"></span><button class="bv-btn" type="button" id="f-dup">Duplicate</button><button class="bv-btn danger" type="button" id="f-del">Delete bot</button>'}</div>
+      <div class="bv-acts"><span class="bv-unsaved" hidden>Unsaved changes</span><button class="bv-btn primary" type="submit" id="f-save">${isNew ? 'Create bot' : 'Save changes'}</button>${isNew ? '<button class="bv-btn" type="button" id="f-cancel">Cancel</button>' : '<span class="grow"></span><button class="bv-btn" type="button" id="f-dup">Duplicate</button><button class="bv-btn danger" type="button" id="f-del">Delete bot</button>'}</div>
       ${isNew ? '' : '<section class="bv-mem"><p class="bv-h">Memory</p><div id="f-mem" class="bv-memlist">Loading…</div></section>'}
     </form><aside class="bv-prev" id="bv-prev" aria-label="Preview"></aside></div>`;
     paintIcons(host);
@@ -231,7 +234,8 @@ const BotsView = (() => {
     const startChat = () => { cleanupTry(); st.tryId = tid; chat = mountChat($('.bv-chat', prev), { id: tid, name: vals().name }, { inline: true, starters: () => { const e = vals().examples; return e.length ? e : ['What can you do?', 'Say hello in four words.']; }, resolve: async () => { await api('/api/bots/' + (id || 'new') + '/try', 'POST', vals()); return tid; } }); };
     startChat(); $('#bv-reset').onclick = startChat;
     if (isNew) { drawDraft(); host.addEventListener('input', drawDraft); host.addEventListener('change', drawDraft); }
-    host.addEventListener('input', () => { const t = $('.bv-tabs [data-t=edit]'); if (!isNew && t && !t.querySelector('.bv-dirtydot')) t.insertAdjacentHTML('beforeend', ' <i class="bv-dirtydot" title="Unsaved changes"></i>'); });
+    host.addEventListener('input', () => { const ac = $('.bv-acts', host); if (ac) { ac.classList.add('dirty'); $('.bv-unsaved', ac).hidden = false; } const t = $('.bv-tabs [data-t=edit]'); if (!isNew && t && !t.querySelector('.bv-dirtydot')) t.insertAdjacentHTML('beforeend', ' <i class="bv-dirtydot" title="Unsaved changes"></i>'); });
+    const chgo = $('#f-chgo'); if (chgo) chgo.onclick = async () => { const w = $('#f-chg').value.trim(); if (!w) return; chgo.disabled = true; chgo.textContent = 'Changing…'; try { const cur = vals(); const d = await api('/api/bots/draft', 'POST', { description: b._desc, current: { name: cur.name, purpose: cur.purpose, instructions: cur.instructions, tools: cur.tools, examples: cur.examples }, change: w }); create({ ...d, name: cur.name, _desc: b._desc }); } catch (x) { err(x.message); chgo.disabled = false; chgo.textContent = 'Change it'; } };
     $('#f-temp').oninput = (e) => { $('#f-tv').textContent = tword(Number(e.target.value)); };
     if (isNew) $('#f-cancel').onclick = gallery;
     $('#bv-form').onsubmit = async (e) => {

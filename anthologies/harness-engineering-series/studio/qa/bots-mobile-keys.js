@@ -18,7 +18,7 @@ const tag = process.argv[2] || 'm', dir = path.join(__dirname, '..', 'evidence',
   await p.click('.bv-link'); await p.waitForSelector('.bv-card');
   await p.keyboard.press('/'); res.steps.push('"/" focuses search: ' + await p.evaluate(() => document.activeElement && document.activeElement.id === 'bv-q'));
   await p.keyboard.press('Escape'); await p.evaluate(() => document.activeElement.blur());
-  await p.keyboard.press('c'); await p.waitForSelector('#f-name'); res.steps.push('"c" opens create with name focused: ' + await p.evaluate(() => document.activeElement.id === 'f-name'));
+  await p.keyboard.press('c'); await p.waitForSelector('#d-text'); res.steps.push('"c" opens create with the describe box focused: ' + await p.evaluate(() => document.activeElement.id === 'd-text'));
   await p.click('.bv-link'); await p.waitForSelector('.bv-card');
   await p.locator('.bv-card').first().focus(); await p.keyboard.press('Enter'); await p.waitForSelector('.bv-tabs'); res.steps.push('Enter on a focused card opens its page: true');
   await p.click('.bv-link'); await p.waitForSelector('.bv-card'); await p.click('[data-talk]'); await p.waitForSelector('.bv-drawer.on'); res.steps.push('drawer textarea focused on open: ' + await p.evaluate(() => document.activeElement.tagName === 'TEXTAREA'));

@@ -31,13 +31,13 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
     { id: 'talk', name: 'Plain talker', emoji: '\u{1F4AC}', purpose: 'Just talks. No tools, nothing it can change.', tools: [],
       instructions: 'You are a friendly, plain-spoken assistant. Answer briefly and clearly. If you do not know, say so.', examples: ['Explain DNS like I am ten.', 'Give me three names for a project about bees.'] },
   ];
-  async function draftBot(description) {
+  async function draftBot(description, current, change) {
     const s = loadSettings(), base = String(s.habaneroUrl || '').replace(/\/$/, ''); if (!base) throw new Error('no home model address in Settings (habaneroUrl)');
     let key = ''; try { key = fs.readFileSync(path.join(SECRETS, s.habaneroKeyFile || 'habanero-meter-studio-key'), 'utf8').trim(); } catch { throw new Error('home model key file is missing'); }
     const known = Object.keys(TOOLS).join(', ');
     const ex = TEMPLATES.slice(0, 2).map((t) => JSON.stringify({ name: t.name, emoji: t.emoji, purpose: t.purpose, instructions: t.instructions, tools: t.tools, examples: t.examples })).join('\n');
     const sys = 'Two good examples of the style wanted (plain, short, second person):\n' + ex + '\nYou design small assistant bots. Pick a fitting emoji and a short, human name (never a verb phrase). Reply with ONLY one JSON object, no prose, with keys: name (2 to 3 words), emoji (one emoji), purpose (one plain line, at most 110 characters), instructions (3 to 6 plain sentences in second person, never name any tool), tools (array chosen only from: ' + known + '; use the fewest that are needed; [] if none), examples (array of 3 short test prompts a user could type).';
-    const r = await fetch(base + '/chat/completions', { method: 'POST', headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json' }, body: JSON.stringify({ model: s.model || 'habaneropowder', temperature: 0.3, max_tokens: 2500, stream: false, chat_template_kwargs: { enable_thinking: false }, messages: [{ role: 'system', content: sys }, { role: 'user', content: String(description).slice(0, 600) }] }), signal: AbortSignal.timeout(120000) });
+    const r = await fetch(base + '/chat/completions', { method: 'POST', headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json' }, body: JSON.stringify({ model: s.model || 'habaneropowder', temperature: 0.3, max_tokens: 2500, stream: false, chat_template_kwargs: { enable_thinking: false }, messages: [{ role: 'system', content: sys }, { role: 'user', content: current && change ? 'Current draft:\n' + JSON.stringify(current).slice(0, 4000) + '\nWhat it was for: ' + String(description).slice(0, 300) + '\nChange to make: ' + String(change).slice(0, 300) + '\nReturn the full updated JSON.' : String(description).slice(0, 600) }] }), signal: AbortSignal.timeout(120000) });
     if (!r.ok) throw new Error('home model answered ' + r.status);
     const txt = (((await r.json()).choices || [{}])[0].message || {}).content || '';
     const m = txt.replace(/<think>[\s\S]*?<\/think>/g, '').match(/\{[\s\S]*\}/); if (!m) throw new Error('the model did not return a draft');
@@ -144,7 +144,7 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
     if (p === '/api/bots/templates' && req.method === 'GET') return J(res, 200, TEMPLATES), true;
     if (p === '/api/bots/draft' && req.method === 'POST') {
       const b = await body(req); if (!b.description || typeof b.description !== 'string' || b.description.trim().length < 5) return J(res, 400, { error: 'describe the bot in a sentence or two' }), true;
-      try { return J(res, 200, await draftBot(b.description.trim())), true; } catch (e) { return J(res, 502, { error: 'Could not draft it: ' + e.message }), true; }
+      try { return J(res, 200, await draftBot(b.description.trim(), b.current && typeof b.current === 'object' ? b.current : null, typeof b.change === 'string' ? b.change.trim() : '')), true; } catch (e) { return J(res, 502, { error: 'Could not draft it: ' + e.message }), true; }
     }
     if ((m = p.match(/^\/api\/bots\/([^/]+)\/history$/)) && req.method === 'GET') return J(res, 200, readJson(histFile(m[1]), [])), true;
     if ((m = p.match(/^\/api\/bots\/([^/]+)\/try$/))) { // the preview's scratch copy: POST makes or refreshes it from the form, DELETE removes it and its threads

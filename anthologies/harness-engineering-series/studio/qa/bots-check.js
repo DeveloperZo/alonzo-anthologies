@@ -27,6 +27,8 @@ const dir = path.join(__dirname, '..', 'evidence', 'overnight', 'bots'); fs.mkdi
     // 1. describe it, the home model drafts it, the preview talks to the unsaved draft
     await p.fill('#d-text', 'A bot that summarises a code repo and writes me a one-page summary'); const t0 = Date.now(); await p.click('#d-go'); await p.waitForSelector('#f-name', { timeout: 120000 });
     res.steps.push('draft took ms: ' + (Date.now() - t0) + '; drafted name: ' + await p.inputValue('#f-name') + '; tools ticked: ' + await p.locator('.bv-tool input:checked').count());
+    const ins0 = await p.inputValue('#f-ins'); await p.fill('#f-chg', 'Make the instructions half as long'); await p.click('#f-chgo'); await p.waitForFunction((o) => document.querySelector('#f-ins') && document.querySelector('#f-ins').value !== o, ins0, { timeout: 120000 });
+    res.steps.push('refine: instructions ' + ins0.length + ' -> ' + (await p.inputValue('#f-ins')).length + ' characters');
     await p.fill('#f-name', name); await shot('6-draft-form'); const starters = await p.locator('.bv-starters button').count(); res.steps.push('example prompt chips in preview: ' + starters);
     await p.fill('.bv-chat textarea', 'Say hello in four words.'); await p.keyboard.press('Enter'); res.steps.push('unsaved-draft preview reply: ' + await reply()); await shot('7-draft-preview-reply');
     // 2. create it, then talk to the real bot
