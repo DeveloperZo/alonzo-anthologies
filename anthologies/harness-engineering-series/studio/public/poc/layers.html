@@ -3,105 +3,106 @@
 <head>
 <meta charset="utf-8"><link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Viewport - layered (SIMULATED)</title>
+<title>Viewport (SIMULATED)</title>
 <style>
-  :root{--bg:#f3f6fa;--card:#fff;--line:#dfe6ef;--ink:#16202c;--mut:#6b7a8c;--home:#2f6fd6;--homeL:#dbe7fb;--prem:#e2761b;--premL:#fbe6d3;--ok:#1f9d63}
+  :root{
+    --bg:#140f0d;--bg2:#1c1512;--card:#211915;--line:#3a2c24;--ink:#efe3c8;--mut:#a8957a;--dim:#6f5f4d;
+    --home:#e0a84e;--homeD:#e0a84e22;--prem:#6fb3a8;--premD:#6fb3a822;--warn:#c8584e;--brass:#c9a227;
+  }
   *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--ink);font:500 14px "Segoe UI",system-ui,sans-serif}
-  #wrap{position:relative;max-width:1500px;margin:0 auto;padding:14px 28px 90px}
+  html,body{margin:0;min-height:100%;color:var(--ink);font:500 14px Georgia,"Iowan Old Style","Palatino Linotype",serif;
+    background:radial-gradient(1200px 700px at 50% -10%,#3a2618 0%,transparent 60%),radial-gradient(900px 600px at 100% 110%,#1d2a28 0%,transparent 55%),var(--bg)}
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:9;opacity:.06;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+  .sans{font-family:"Segoe UI",system-ui,sans-serif}
+  #wrap{position:relative;max-width:1520px;margin:0 auto;padding:18px 30px 84px}
   #fx{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
-  .head{display:flex;align-items:baseline;gap:14px;margin:4px 0 14px}
-  .head h1{font-size:24px;margin:0;font-weight:700}
-  .badge{background:#e5484d;color:#fff;border-radius:5px;padding:3px 7px;font-size:11px;font-weight:800;letter-spacing:.06em}
-  .lab{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--mut);text-transform:uppercase;margin:0 0 8px}
-  .row{display:grid;gap:18px;position:relative;z-index:3}
-  .devs{grid-template-columns:repeat(3,1fr)}
-  .dev{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 2px 10px #16202c0d}
-  .dev.off{opacity:.55}
-  .dev h2{margin:0 0 8px;font-size:17px;display:flex;align-items:center;gap:8px}
-  .dev h2 small{font-weight:500;color:var(--mut);font-size:12px}
-  .dot{width:9px;height:9px;border-radius:50%;background:#b8c2cf}
-  .dev.on .dot{background:var(--ok)}
-  .lane{display:flex;align-items:center;gap:6px;margin:6px 0}
-  .lane .lt{width:62px;font-size:11px;font-weight:700;letter-spacing:.06em}
+  .head{display:flex;align-items:baseline;gap:16px;margin:2px 0 4px}
+  .head h1{font-size:26px;margin:0;font-weight:400;letter-spacing:.01em;font-style:italic}
+  .badge{font:700 10px "Segoe UI",sans-serif;letter-spacing:.14em;color:var(--warn);border:1px solid #c8584e66;border-radius:3px;padding:3px 6px}
+  .rule{height:1px;background:linear-gradient(90deg,transparent,var(--brass),transparent);opacity:.45;margin:10px 0 16px}
+  .cols{display:grid;grid-template-columns:1.25fr .95fr 1fr;gap:110px;position:relative;z-index:3}
+  .lab{font:700 11px "Segoe UI",sans-serif;letter-spacing:.22em;color:var(--brass);text-transform:uppercase;margin:0 0 10px;opacity:.85}
+  .card{background:linear-gradient(180deg,#261d18,#1d1612);border:1px solid var(--line);border-radius:10px;padding:12px 14px;
+    box-shadow:0 10px 30px #00000055, inset 0 1px 0 #ffffff08;margin-bottom:14px}
+  .dev h2{margin:0 0 6px;font-size:18px;font-weight:400;display:flex;align-items:center;gap:8px}
+  .dev h2 small{font:500 11px "Segoe UI",sans-serif;color:var(--mut);letter-spacing:.06em}
+  .lamp{width:8px;height:8px;border-radius:50%;background:#4a3d33}
+  .dev.on .lamp{background:var(--home);box-shadow:0 0 10px var(--home)}
+  .dev.off{opacity:.5}
+  .lane{display:grid;grid-template-columns:60px repeat(4,1fr);gap:6px;align-items:center;margin:5px 0}
+  .lt{font:700 9.5px "Segoe UI",sans-serif;letter-spacing:.16em}
   .lane.p .lt{color:var(--prem)} .lane.h .lt{color:var(--home)}
-  .chip{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;padding:5px 7px;background:#fafbfd;transition:all .3s}
-  .chip b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .chip i{font-style:normal;font-size:11px;color:var(--mut)}
+  .chip{min-width:0;border:1px solid var(--line);border-radius:6px;padding:4px 7px;background:#00000022;transition:all .4s;font-family:"Segoe UI",sans-serif}
+  .chip b{display:block;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}
+  .chip i{font-style:normal;font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums}
   .chip.na{visibility:hidden}
-  .lane.p .chip.live{border-color:var(--prem);background:var(--premL);box-shadow:0 0 0 3px #e2761b22}
-  .lane.h .chip.live{border-color:var(--home);background:var(--homeL);box-shadow:0 0 0 3px #2f6fd622}
-  .gap{height:64px}
-  .routes{grid-template-columns:1.25fr 1fr}
-  .rt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 2px 10px #16202c0d}
-  .rt h3{margin:0 0 10px;font-size:15px;display:flex;justify-content:space-between}
-  .rt h3 span{font-weight:600;color:var(--mut);font-size:12px}
+  .lane.p .chip.live{border-color:#6fb3a888;background:var(--premD);box-shadow:0 0 14px #6fb3a833}
+  .lane.h .chip.live{border-color:#e0a84e88;background:var(--homeD);box-shadow:0 0 14px #e0a84e33}
+  .chip.live b{color:var(--ink)} .chip.live i{color:var(--mut)}
+  .rt h3{margin:0 0 8px;font-size:17px;font-weight:400;display:flex;justify-content:space-between;align-items:baseline}
+  .rt h3 span{font:600 12px "Segoe UI",sans-serif;color:var(--mut);font-variant-numeric:tabular-nums}
   .rt.p h3{color:var(--prem)} .rt.h h3{color:var(--home)}
-  .provs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-  .prov{border:1px solid var(--line);border-radius:10px;padding:8px 10px;transition:all .3s}
-  .prov.live{border-color:var(--prem);background:var(--premL)}
-  .prov b{font-size:14px} .num{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
-  .sub{font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums}
-  .home{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
-  .slots{display:flex;gap:6px;align-items:flex-end;height:70px}
-  .slot{width:26px;height:100%;border-radius:6px;background:var(--homeL);position:relative;overflow:hidden}
-  .slot div{position:absolute;bottom:0;left:0;right:0;background:var(--home);transition:height .4s;border-radius:6px}
-  .queue{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px;min-height:10px}
-  .queue span{width:8px;height:8px;border-radius:2px;background:#e5484d}
-  .results{grid-template-columns:1.1fr 1fr 1fr 1.3fr}
-  .res{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:0 2px 10px #16202c0d;min-height:190px}
-  .big{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
-  .res.h .big{color:var(--home)} .res.p .big{color:var(--prem)}
-  .bars{margin-top:8px}
-  .bar{display:grid;grid-template-columns:92px 1fr 54px;gap:6px;align-items:center;font-size:11.5px;color:var(--mut);margin:3px 0}
-  .bar .tr{height:7px;background:#eef2f7;border-radius:4px;overflow:hidden}
-  .bar .tr div{height:100%;border-radius:4px;transition:width .5s}
-  .bar .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
-  .ratio{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:10px 0 4px;background:#eef2f7}
-  .ratio div{transition:width .5s}
-  canvas.spark{width:100%;height:42px;display:block;margin-top:6px}
-  .tiles{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin-top:8px}
-  .tile{aspect-ratio:1;border-radius:3px;animation:pop .45s ease-out}
-  @keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
-  .legend{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:8px;font-size:11.5px;color:var(--mut)}
-  .legend span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px;background:var(--c)}
-  #ctl{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px;background:#ffffffee;border-top:1px solid var(--line);z-index:5}
-  #ctl button{font:inherit;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}
-  #ctl button.on{background:var(--home);color:#fff;border-color:var(--home)}
-  @media (prefers-reduced-motion:reduce){.tile{animation:none}}
+  .prov{display:grid;grid-template-columns:1fr auto;align-items:baseline;padding:7px 4px;border-top:1px solid #ffffff0a;transition:all .4s}
+  .prov:first-of-type{border-top:0}
+  .prov b{font-size:15px;font-weight:400;color:var(--mut)} .prov.live b{color:var(--ink)}
+  .prov .n{font:700 16px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:var(--dim);text-align:right}
+  .prov.live .n{color:var(--prem)}
+  .prov .s{grid-column:1/3;font:500 11px "Segoe UI",sans-serif;color:var(--dim);font-variant-numeric:tabular-nums}
+  .slots{display:flex;gap:8px;align-items:flex-end;height:64px;margin:4px 0 8px}
+  .slot{flex:1;height:100%;border-radius:4px;background:#00000033;border:1px solid var(--line);position:relative;overflow:hidden}
+  .slot div{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(180deg,#f0c070,#b97a2a);transition:height .5s;box-shadow:0 0 16px #e0a84e66}
+  .kv{display:flex;justify-content:space-between;font:500 12px "Segoe UI",sans-serif;color:var(--mut);margin:3px 0;font-variant-numeric:tabular-nums}
+  .kv b{color:var(--ink);font-weight:600}
+  .queue{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px;min-height:8px}
+  .queue span{width:6px;height:6px;border-radius:50%;background:var(--warn);box-shadow:0 0 6px #c8584e88}
+  .big{font-size:40px;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .res.h .big{color:var(--home);text-shadow:0 0 24px #e0a84e44} .res.p .big{color:var(--prem);text-shadow:0 0 24px #6fb3a844}
+  .cap{font:600 11px "Segoe UI",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+  .ratio{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:10px 0 5px;background:#00000044}
+  .ratio div{transition:width .6s}
+  .rows{margin-top:8px;font:500 12px "Segoe UI",sans-serif;color:var(--mut)}
+  .r{display:grid;grid-template-columns:96px 1fr 52px;gap:8px;align-items:center;margin:4px 0}
+  .r .tr{height:4px;background:#00000044;border-radius:2px;overflow:hidden}
+  .r .tr div{height:100%;transition:width .6s}
+  .r .v{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+  canvas.spark{width:100%;height:38px;display:block;margin-top:6px}
+  .split{display:flex;gap:18px;align-items:baseline}
+  .split .big{font-size:34px}
+  #ctl{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:12px;z-index:5;
+    background:linear-gradient(0deg,#140f0df2,#140f0dcc);border-top:1px solid #3a2c2499}
+  #ctl button{font:600 13px "Segoe UI",sans-serif;color:var(--mut);border:1px solid var(--line);background:#00000033;border-radius:6px;padding:7px 14px;cursor:pointer}
+  #ctl button:hover{color:var(--ink)}
+  #ctl button.on{color:#1a120c;background:var(--home);border-color:var(--home);box-shadow:0 0 14px #e0a84e55}
+  #ctl .sep{width:18px}
 </style>
 </head>
 <body>
 <div id="wrap">
   <canvas id="fx"></canvas>
   <div class="head"><h1 id="headline">...</h1><span class="badge">SIMULATED</span></div>
-
-  <div class="lab">Callers</div>
-  <div class="row devs" id="devs"></div>
-  <div class="gap"></div>
-
-  <div class="lab">Routes</div>
-  <div class="row routes">
-    <div class="rt p" id="rt-prem"><h3>Frontier / premium <span id="premRate">0 tok/s</span></h3><div class="provs" id="provs"></div></div>
-    <div class="rt h" id="rt-home"><h3>Home: habaneropowder on habanero <span id="homeRate">0 tok/s</span></h3>
-      <div class="home">
-        <div><div class="slots" id="slots"></div><div class="sub" style="margin-top:4px">4 slots</div></div>
-        <div><div class="num" id="homeTok">0</div><div class="sub" id="homeSub">tokens · 0 requests</div>
-          <div class="sub" style="margin-top:8px">waiting for a slot: <b id="qn">0</b></div><div class="queue" id="queue"></div></div>
+  <div class="rule"></div>
+  <div class="cols">
+    <div><div class="lab">Callers</div><div id="devs"></div></div>
+    <div><div class="lab">Routes</div>
+      <div class="card rt p" id="rt-prem"><h3>Frontier <span id="premRate">0 tok/s</span></h3><div id="provs"></div></div>
+      <div class="card rt h" id="rt-home"><h3>Home · habaneropowder <span id="homeRate">0 tok/s</span></h3>
+        <div class="slots" id="slots"></div>
+        <div class="kv"><span>tokens</span><b id="homeTok">0</b></div>
+        <div class="kv"><span>requests</span><b id="homeReq">0</b></div>
+        <div class="kv"><span>waiting for a slot</span><b id="qn">0</b></div><div class="queue" id="queue"></div>
       </div>
     </div>
-  </div>
-  <div class="gap"></div>
-
-  <div class="lab">Results</div>
-  <div class="row results">
-    <div class="res" id="res-total"><div class="sub">Total tokens</div><div class="big" id="tTot">0</div><canvas class="spark" id="spark"></canvas>
-      <div class="ratio"><div id="rH" style="background:var(--home);width:50%"></div><div id="rP" style="background:var(--prem);width:50%"></div></div>
-      <div class="sub" id="ratioTxt">home 0% · premium 0%</div></div>
-    <div class="res h" id="res-home"><div class="sub">Home tokens (free)</div><div class="big" id="tHome">0</div><div class="bars" id="bHome"></div></div>
-    <div class="res p" id="res-prem"><div class="sub">Frontier tokens (premium)</div><div class="big" id="tPrem">0</div><div class="bars" id="bPrem"></div></div>
-    <div class="res" id="res-items"><div class="sub">Items done · chats had</div><div class="big"><span id="tItems">0</span> <span style="font-size:18px;color:var(--mut)">items</span> · <span id="tChats">0</span> <span style="font-size:18px;color:var(--mut)">chats</span></div>
-      <div class="sub" id="perM">home: - items per M tokens</div><div class="tiles" id="tiles"></div><div class="legend" id="legend"></div></div>
+    <div><div class="lab">Results</div>
+      <div class="card res" id="res-total"><div class="cap">Tokens tonight</div><div class="big" id="tTot">0</div>
+        <div class="ratio"><div id="rH" style="background:var(--home);width:50%"></div><div id="rP" style="background:var(--prem);width:50%"></div></div>
+        <div class="kv"><span id="ratioH">home 0%</span><span id="ratioP">frontier 0%</span></div><canvas class="spark" id="spark"></canvas></div>
+      <div class="card res h" id="res-home"><div class="cap">Home tokens · on the house</div><div class="big" id="tHome">0</div><div class="rows" id="bHome"></div></div>
+      <div class="card res p" id="res-prem"><div class="cap">Frontier tokens · on the tab</div><div class="big" id="tPrem">0</div><div class="rows" id="bPrem"></div></div>
+      <div class="card res" id="res-items"><div class="cap">Work done</div>
+        <div class="split"><div><div class="big" id="tItems">0</div><div class="kv"><span>items</span></div></div><div><div class="big" id="tChats">0</div><div class="kv"><span>chats</span></div></div></div>
+        <div class="rows" id="bKinds"></div><div class="kv" style="margin-top:6px"><span id="perM">-</span></div></div>
+    </div>
   </div>
 </div>
 <div id="ctl"></div>
@@ -110,7 +111,7 @@ const DEVS=[{id:'limesalt',name:'limesalt',kind:'laptop'},{id:'lemonpepper',name
 const PREM=[{id:'claude',name:'Claude'},{id:'cursor',name:'Cursor'},{id:'openai',name:'OpenAI'},{id:'kiro',name:'Kiro'}];
 const HOME=[{id:'factory',name:'Factory'},{id:'studio',name:'Studio'}];
 const RUNS={limesalt:['claude','cursor','openai','kiro','studio'],lemonpepper:['claude','cursor','openai','kiro','factory','studio'],cinnamonsugar:['claude','openai','studio']};
-const KINDS={review:'#2f6fd6',docs:'#5b9bf0',testgen:'#1f9d63',lintfix:'#8e6bd6',summarize:'#13a5b5',chat:'#e2761b'};
+const KINDS=['review','docs','testgen','lintfix','summarize'];
 const AVG={factory:2400,studio:900,claude:3200,cursor:2600,openai:1800,kiro:2800};
 const SC={
  barely:{label:'Barely active',r:{'lemonpepper.studio':22}},
@@ -118,113 +119,92 @@ const SC={
  firing:{label:'All firing',r:{'lemonpepper.factory':210,'lemonpepper.studio':40,'limesalt.studio':30,'cinnamonsugar.studio':18,'lemonpepper.claude':95,'limesalt.cursor':60,'cinnamonsugar.openai':26,'lemonpepper.kiro':42,'limesalt.claude':50,'cinnamonsugar.claude':20}}
 };
 const HOME_CAP=220,SLOT=55;
-const S={sc:'barely',speed:1,t:0,src:{},tot:{home:0,prem:0},byDevH:{},byDevP:{},byAppH:{},byProv:{},reqH:0,reqProv:{},items:0,chats:0,kinds:{},tiles:[],q:0,slots:[0,0,0,0],hist:[],packets:[]};
+const S={sc:'barely',speed:1,src:{},tot:{home:0,prem:0},byDevH:{},byDevP:{},byAppH:{},byProv:{},reqH:0,reqProv:{},items:0,chats:0,kinds:{},q:0,slots:[0,0,0,0],hist:[],packets:[]};
 const el=id=>document.getElementById(id), fmt=n=>n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e4?Math.round(n/1e3)+'k':n>=1e3?(n/1e3).toFixed(1)+'k':Math.round(n)+'';
-// build DOM
-el('devs').innerHTML=DEVS.map(d=>`<div class="dev" id="dev-${d.id}"><h2><span class="dot"></span>${d.name} <small>${d.kind}</small></h2>
- <div class="lane p"><span class="lt">PREMIUM</span>${PREM.map(a=>`<div class="chip${RUNS[d.id].includes(a.id)?'':' na'}" id="c-${d.id}-${a.id}"><b>${a.name}</b><i>idle</i></div>`).join('')}</div>
- <div class="lane h"><span class="lt">HOME</span>${HOME.map(a=>`<div class="chip${RUNS[d.id].includes(a.id)?'':' na'}" id="c-${d.id}-${a.id}"><b>${a.name}</b><i>idle</i></div>`).join('')}<div class="chip na"></div><div class="chip na"></div></div></div>`).join('');
-el('provs').innerHTML=PREM.map(p=>`<div class="prov" id="p-${p.id}"><b>${p.name}</b><div class="num" id="pt-${p.id}">0</div><div class="sub" id="ps-${p.id}">0 tok/s · 0 req</div></div>`).join('');
-el('slots').innerHTML=[0,1,2,3].map(i=>`<div class="slot"><div id="s${i}" style="height:0"></div></div>`).join('');
-el('legend').innerHTML=Object.entries(KINDS).map(([k,c])=>`<span style="--c:${c}" id="lg-${k}">${k} 0</span>`).join('');
-el('ctl').innerHTML=Object.entries(SC).map(([k,v])=>`<button data-sc="${k}">${v.label}</button>`).join('')+' <span style="width:16px"></span>'+[1,4,16].map(x=>`<button data-sp="${x}">${x}x</button>`).join('');
-el('ctl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.sc)setSc(b.dataset.sc);if(b.dataset.sp){S.speed=+b.dataset.sp;mark();}};
-function mark(){document.querySelectorAll('#ctl [data-sc]').forEach(b=>b.classList.toggle('on',b.dataset.sc===S.sc));document.querySelectorAll('#ctl [data-sp]').forEach(b=>b.classList.toggle('on',+b.dataset.sp===S.speed));}
-function setSc(k){if(!SC[k])return;S.sc=k;mark();}
 const isHome=a=>a==='factory'||a==='studio';
-// simulation step
+const chips=(d,list,pad)=>list.map(a=>`<div class="chip${RUNS[d.id].includes(a.id)?'':' na'}" id="c-${d.id}-${a.id}"><b>${a.name}</b><i>idle</i></div>`).join('')+'<div class="chip na"></div>'.repeat(pad);
+el('devs').innerHTML=DEVS.map(d=>`<div class="card dev" id="dev-${d.id}"><h2><span class="lamp"></span>${d.name}<small>${d.kind}</small></h2>
+ <div class="lane p"><span class="lt">FRONTIER</span>${chips(d,PREM,0)}</div>
+ <div class="lane h"><span class="lt">HOME</span>${chips(d,HOME,2)}</div></div>`).join('');
+el('provs').innerHTML=PREM.map(p=>`<div class="prov" id="p-${p.id}"><b>${p.name}</b><span class="n" id="pt-${p.id}">0</span><span class="s" id="ps-${p.id}">idle</span></div>`).join('');
+el('slots').innerHTML=[0,1,2,3].map(i=>`<div class="slot"><div id="s${i}" style="height:0"></div></div>`).join('');
+el('ctl').innerHTML=Object.entries(SC).map(([k,v])=>`<button data-sc="${k}">${v.label}</button>`).join('')+'<span class="sep"></span>'+[1,4,16].map(x=>`<button data-sp="${x}">${x}x</button>`).join('');
+el('ctl').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.sc)S.sc=b.dataset.sc;if(b.dataset.sp)S.speed=+b.dataset.sp;mark();};
+function mark(){document.querySelectorAll('#ctl [data-sc]').forEach(b=>b.classList.toggle('on',b.dataset.sc===S.sc));document.querySelectorAll('#ctl [data-sp]').forEach(b=>b.classList.toggle('on',+b.dataset.sp===S.speed));}
 function step(dt){
-  S.t+=dt; const r=SC[S.sc].r;
-  let demand=0; for(const k in r){const[,a]=k.split('.');if(isHome(a))demand+=r[k];}
+  const r=SC[S.sc].r; let demand=0; for(const k in r)if(isHome(k.split('.')[1]))demand+=r[k];
   const serve=demand>0?Math.min(1,HOME_CAP/demand):1;
-  S.q+= (demand>HOME_CAP? (demand-HOME_CAP)/SLOT*0.6 : -2)*dt; S.q=Math.max(0,Math.min(40,S.q));
-  const busy=Math.min(4,demand*serve/SLOT); for(let i=0;i<4;i++)S.slots[i]+= (Math.max(0,Math.min(1,busy-i))-S.slots[i])*Math.min(1,dt*3);
+  S.q+=(demand>HOME_CAP?(demand-HOME_CAP)/SLOT*0.6:-2)*dt; S.q=Math.max(0,Math.min(36,S.q));
+  const busy=Math.min(4,demand*serve/SLOT); for(let i=0;i<4;i++)S.slots[i]+=(Math.max(0,Math.min(1,busy-i))-S.slots[i])*Math.min(1,dt*3);
   for(const d of DEVS)for(const a of RUNS[d.id]){
-    const k=d.id+'.'+a; const want=r[k]||0; const s=S.src[k]||(S.src[k]={rate:0,acc:0});
-    const target=isHome(a)?want*serve:want; s.rate+=(target-s.rate)*Math.min(1,dt*2);
+    const k=d.id+'.'+a, s=S.src[k]||(S.src[k]={rate:0,acc:0}), want=r[k]||0;
+    s.rate+=((isHome(a)?want*serve:want)-s.rate)*Math.min(1,dt*2);
     const tok=s.rate*dt; if(tok<=0.01)continue;
     if(isHome(a)){S.tot.home+=tok;S.byDevH[d.id]=(S.byDevH[d.id]||0)+tok;S.byAppH[a]=(S.byAppH[a]||0)+tok;}
     else{S.tot.prem+=tok;S.byDevP[d.id]=(S.byDevP[d.id]||0)+tok;S.byProv[a]=(S.byProv[a]||0)+tok;}
     s.acc+=tok; const size=AVG[a]*(0.5+Math.random());
-    if(s.acc>=size){s.acc-=size; spawn(d.id,a,size);}
+    if(s.acc>=size){s.acc-=size;S.packets.push({from:'c-'+d.id+'-'+a,to:isHome(a)?'rt-home':'p-'+a,t:0,size,home:isHome(a),leg:1,app:a});}
   }
 }
-function spawn(dev,app,size){
-  const home=isHome(app);
-  S.packets.push({from:'c-'+dev+'-'+app,to:home?'rt-home':'p-'+app,t:0,size,home,leg:1,app,dev});
-}
 function land(p){
-  const home=p.home;
-  if(home){S.reqH++; const kind=p.app==='studio'?'chat':['review','docs','testgen','lintfix','summarize'][Math.floor(Math.random()*5)];
-    if(kind==='chat')S.chats++; else S.items++; S.kinds[kind]=(S.kinds[kind]||0)+1; addTile(kind);}
-  else{S.reqProv[p.app]=(S.reqProv[p.app]||0)+1; S.chats++; S.kinds.chat=(S.kinds.chat||0)+1; addTile('chat');}
-  S.packets.push({from:home?'rt-home':'p-'+p.app,to:home?'res-home':'res-prem',t:0,size:p.size,home,leg:2});
+  if(p.home){S.reqH++; if(p.app==='studio')S.chats++; else{S.items++;const k=KINDS[Math.floor(Math.random()*KINDS.length)];S.kinds[k]=(S.kinds[k]||0)+1;}}
+  else{S.reqProv[p.app]=(S.reqProv[p.app]||0)+1;S.chats++;}
+  S.packets.push({from:p.home?'rt-home':'p-'+p.app,to:p.home?'res-home':'res-prem',t:0,size:p.size,home:p.home,leg:2});
 }
-function addTile(kind){const t=document.createElement('div');t.className='tile';t.style.background=KINDS[kind];t.title=kind;const g=el('tiles');g.prepend(t);while(g.children.length>120)g.lastChild.remove();}
-// canvas streams
 const cv=el('fx'),cx=cv.getContext('2d'),wrap=el('wrap');let R={};
-function measure(){const w=wrap.getBoundingClientRect();const dpr=devicePixelRatio||1;cv.width=w.width*dpr;cv.height=wrap.scrollHeight*dpr;cv.style.width=w.width+'px';cv.style.height=wrap.scrollHeight+'px';cx.setTransform(dpr,0,0,dpr,0,0);R={};document.querySelectorAll('.chip[id],.prov,#rt-home,#res-home,#res-prem').forEach(e=>{const b=e.getBoundingClientRect();R[e.id]={x:b.left-w.left+b.width/2,top:b.top-w.top,bot:b.bottom-w.top,w:b.width};});}
+function measure(){const w=wrap.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=w.width*dpr;cv.height=wrap.scrollHeight*dpr;cv.style.width=w.width+'px';cv.style.height=wrap.scrollHeight+'px';cx.setTransform(dpr,0,0,dpr,0,0);R={};
+  document.querySelectorAll('.chip[id],.prov,#rt-home,#res-home,#res-prem').forEach(e=>{const b=e.getBoundingClientRect();R[e.id]={l:b.left-w.left,r:b.right-w.left,y:b.top-w.top+b.height/2};});}
 addEventListener('resize',measure);
-function curve(a,b,t){const x0=a.x,y0=a.bot,x1=b.x,y1=b.top,my=(y0+y1)/2;const u=1-t;return{x:u*u*u*x0+3*u*u*t*x0+3*u*t*t*x1+t*t*t*x1,y:u*u*u*y0+3*u*u*t*my+3*u*t*t*my+t*t*t*y1};}
+function pt(a,b,t){const x0=a.r,y0=a.y,x1=b.l,y1=b.y,mx=(x0+x1)/2,u=1-t;return{x:u*u*u*x0+3*u*u*t*mx+3*u*t*t*mx+t*t*t*x1,y:u*u*u*y0+3*u*u*t*y0+3*u*t*t*y1+t*t*t*y1};}
+function stream(A,B,rate,col,max){if(!A||!B||rate<1)return;const w=Math.max(1.5,Math.min(max,Math.sqrt(rate)*1.05));
+  cx.beginPath();for(let i=0;i<=28;i++){const p=pt(A,B,i/28);i?cx.lineTo(p.x,p.y):cx.moveTo(p.x,p.y);}
+  cx.lineCap='round';cx.strokeStyle=`rgba(${col},.07)`;cx.lineWidth=w+14;cx.stroke();cx.strokeStyle=`rgba(${col},.16)`;cx.lineWidth=w+5;cx.stroke();cx.strokeStyle=`rgba(${col},.42)`;cx.lineWidth=w;cx.stroke();}
+const HC='224,168,78',PC='111,179,168';
 function draw(){
   cx.clearRect(0,0,cv.width,cv.height);
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // steady streams: width by live rate
-  for(const k in S.src){const s=S.src[k];if(s.rate<1)continue;const[d,a]=k.split('.');const A=R['c-'+d+'-'+a],B=R[isHome(a)?'rt-home':'p-'+a];if(!A||!B)continue;
-    const w=Math.max(2,Math.min(16,Math.sqrt(s.rate)*1.1));const col=isHome(a)?'47,111,214':'226,118,27';
-    cx.beginPath();for(let i=0;i<=24;i++){const p=curve(A,B,i/24);i?cx.lineTo(p.x,p.y):cx.moveTo(p.x,p.y);}
-    cx.lineCap='round';cx.strokeStyle=`rgba(${col},.18)`;cx.lineWidth=w+8;cx.stroke();cx.strokeStyle=`rgba(${col},.45)`;cx.lineWidth=w;cx.stroke();}
-  // route -> results trunks
-  const hr=sumRate(true),pr=sumRate(false);
-  [['rt-home','res-home',hr,'47,111,214'],...PREM.map(p=>['p-'+p.id,'res-prem',(S.src['__p'+p.id]||0),'226,118,27'])].forEach(([f,t,rate,col])=>{
-    if(f.startsWith('p-'))rate=provRate(f.slice(2)); if(rate<1)return; const A=R[f],B=R[t];if(!A||!B)return;const w=Math.max(2,Math.min(22,Math.sqrt(rate)*1.2));
-    cx.beginPath();for(let i=0;i<=24;i++){const p=curve(A,B,i/24);i?cx.lineTo(p.x,p.y):cx.moveTo(p.x,p.y);}cx.strokeStyle=`rgba(${col},.15)`;cx.lineWidth=w+8;cx.stroke();cx.strokeStyle=`rgba(${col},.35)`;cx.lineWidth=w;cx.stroke();});
-  // packets
-  for(const p of S.packets){const A=R[p.from],B=R[p.to];if(!A||!B)continue;const q=curve(A,B,p.t);const rad=Math.max(3,Math.min(10,Math.sqrt(p.size)/7));
-    cx.save();cx.shadowColor=p.home?'#2f6fd6':'#e2761b';cx.shadowBlur=reduce?0:14;cx.fillStyle=p.home?'#2f6fd6':'#e2761b';cx.beginPath();cx.arc(q.x,q.y,rad,0,7);cx.fill();cx.restore();
-    cx.fillStyle='#fff';cx.beginPath();cx.arc(q.x,q.y,rad*.38,0,7);cx.fill();}
+  for(const k in S.src){const[d,a]=k.split('.');stream(R['c-'+d+'-'+a],R[isHome(a)?'rt-home':'p-'+a],S.src[k].rate,isHome(a)?HC:PC,12);}
+  stream(R['rt-home'],R['res-home'],sumRate(true),HC,20);
+  for(const p of PREM)stream(R['p-'+p.id],R['res-prem'],provRate(p.id),PC,14);
+  if(reduce)return;
+  for(const p of S.packets){const A=R[p.from],B=R[p.to];if(!A||!B)continue;const q=pt(A,B,p.t),rad=Math.max(2.5,Math.min(7,Math.sqrt(p.size)/9));
+    cx.save();cx.shadowColor=p.home?'#e0a84e':'#6fb3a8';cx.shadowBlur=16;cx.fillStyle=p.home?'#f2c476':'#8fd0c4';cx.beginPath();cx.arc(q.x,q.y,rad,0,7);cx.fill();cx.restore();}
 }
-function sumRate(home){let t=0;for(const k in S.src){const a=k.split('.')[1];if(isHome(a)===home)t+=S.src[k].rate;}return t;}
+function sumRate(home){let t=0;for(const k in S.src)if(isHome(k.split('.')[1])===home)t+=S.src[k].rate;return t;}
 function provRate(p){let t=0;for(const k in S.src)if(k.endsWith('.'+p))t+=S.src[k].rate;return t;}
-function appRate(d,a){return (S.src[d+'.'+a]||{rate:0}).rate;}
-// DOM update (10 Hz)
-function bars(id,obj,names,color,total){el(id).innerHTML=names.map(([k,n])=>{const v=obj[k]||0;return `<div class="bar"><span>${n}</span><div class="tr"><div style="width:${total?v/total*100:0}%;background:${color}"></div></div><span class="v">${fmt(v)}</span></div>`;}).join('');}
+const appRate=(d,a)=>(S.src[d+'.'+a]||{rate:0}).rate;
+function rows(id,groups,color){el(id).innerHTML=groups.map(([title,obj,names,total])=>(title?`<div class="cap" style="margin:8px 0 2px;font-size:9.5px;color:var(--dim)">${title}</div>`:'')+names.map(([k,n])=>{const v=obj[k]||0;return `<div class="r"><span>${n}</span><div class="tr"><div style="width:${total?v/total*100:0}%;background:${color}"></div></div><span class="v">${fmt(v)}</span></div>`;}).join('')).join('');}
 function ui(){
   const hr=sumRate(true),pr=sumRate(false),tot=S.tot.home+S.tot.prem;
-  for(const d of DEVS){let on=false;for(const a of RUNS[d.id]){const c=el('c-'+d.id+'-'+a),r=appRate(d.id,a);const live=r>=1;on=on||live;c.classList.toggle('live',live);c.querySelector('i').textContent=live?Math.round(r)+' tok/s':'idle';}el('dev-'+d.id).classList.toggle('on',on);el('dev-'+d.id).classList.toggle('off',!on);}
-  for(const p of PREM){const r=provRate(p.id);el('p-'+p.id).classList.toggle('live',r>=1);el('pt-'+p.id).textContent=fmt(S.byProv[p.id]||0);el('ps-'+p.id).textContent=Math.round(r)+' tok/s · '+(S.reqProv[p.id]||0)+' req';}
-  el('premRate').textContent=Math.round(pr)+' tok/s'; el('homeRate').textContent=Math.round(hr)+' of '+HOME_CAP+' tok/s';
+  for(const d of DEVS){let on=false;for(const a of RUNS[d.id]){const c=el('c-'+d.id+'-'+a),r=appRate(d.id,a),live=r>=1;on=on||live;c.classList.toggle('live',live);c.querySelector('i').textContent=live?Math.round(r)+' tok/s':'idle';}const e=el('dev-'+d.id);e.classList.toggle('on',on);e.classList.toggle('off',!on);}
+  for(const p of PREM){const r=provRate(p.id);el('p-'+p.id).classList.toggle('live',r>=1);el('pt-'+p.id).textContent=fmt(S.byProv[p.id]||0);el('ps-'+p.id).textContent=r>=1?Math.round(r)+' tok/s · '+(S.reqProv[p.id]||0)+' requests':'idle';}
+  el('premRate').textContent=Math.round(pr)+' tok/s'; el('homeRate').textContent=Math.round(hr)+' / '+HOME_CAP+' tok/s';
   S.slots.forEach((v,i)=>el('s'+i).style.height=(v*100)+'%');
-  el('homeTok').textContent=fmt(S.tot.home); el('homeSub').textContent='tokens · '+S.reqH+' requests';
+  el('homeTok').textContent=fmt(S.tot.home); el('homeReq').textContent=S.reqH;
   const qn=Math.round(S.q); el('qn').textContent=qn; el('queue').innerHTML='<span></span>'.repeat(qn);
   el('tTot').textContent=fmt(tot); el('tHome').textContent=fmt(S.tot.home); el('tPrem').textContent=fmt(S.tot.prem);
   const hp=tot?S.tot.home/tot*100:50; el('rH').style.width=hp+'%'; el('rP').style.width=(100-hp)+'%';
-  el('ratioTxt').textContent=`home ${tot?Math.round(hp):0}% · premium ${tot?Math.round(100-hp):0}%`;
-  bars('bHome',S.byAppH,HOME.map(a=>[a.id,a.name]),'var(--home)',S.tot.home);
-  el('bHome').innerHTML+= '<div class="sub" style="margin-top:6px">by device</div>'; bars2('bHome',S.byDevH,'var(--home)',S.tot.home);
-  bars('bPrem',S.byProv,PREM.map(a=>[a.id,a.name]),'var(--prem)',S.tot.prem);
-  el('bPrem').innerHTML+= '<div class="sub" style="margin-top:6px">by device</div>'; bars2('bPrem',S.byDevP,'var(--prem)',S.tot.prem);
+  el('ratioH').textContent='home '+(tot?Math.round(hp):0)+'%'; el('ratioP').textContent='frontier '+(tot?Math.round(100-hp):0)+'%';
+  rows('bHome',[[null,S.byAppH,HOME.map(a=>[a.id,a.name]),S.tot.home]],'var(--home)');
+  rows('bPrem',[[null,S.byProv,PREM.map(a=>[a.id,a.name]),S.tot.prem]],'var(--prem)');
   el('tItems').textContent=S.items; el('tChats').textContent=S.chats;
-  el('perM').textContent=S.tot.home>0?`home: ${Math.round(S.items/(S.tot.home/1e6))} items per M tokens · premium: ${S.tot.prem>0?Math.round(((S.kinds.chat||0))/(S.tot.prem/1e6)):0} chats per M`:'home: - items per M tokens';
-  for(const k in KINDS)el('lg-'+k).textContent=k+' '+(S.kinds[k]||0);
-  const act=[];for(const d of DEVS)for(const a of RUNS[d.id])if(appRate(d.id,a)>=1)act.push(a);
-  el('headline').textContent=!act.length?'Quiet. Nothing is running.':`${new Set(act).size} apps on ${DEVS.filter(d=>RUNS[d.id].some(a=>appRate(d.id,a)>=1)).length} devices · home ${Math.round(hr)} tok/s${qn?`, ${qn} waiting`:''} · premium ${Math.round(pr)} tok/s`;
+  rows('bKinds',[[null,S.kinds,KINDS.map(k=>[k,k]),S.items||1]],'var(--brass)');
+  el('perM').textContent=S.tot.home>0?`${Math.round(S.items/(S.tot.home/1e6))} items per million home tokens`:'no home work yet';
+  const devs=DEVS.filter(d=>RUNS[d.id].some(a=>appRate(d.id,a)>=1)).length, apps=new Set();for(const d of DEVS)for(const a of RUNS[d.id])if(appRate(d.id,a)>=1)apps.add(a);
+  el('headline').textContent=!apps.size?'A quiet room. Nothing playing.':`${apps.size} apps on ${devs} device${devs>1?'s':''} · home ${Math.round(hr)} tok/s${qn?`, ${qn} waiting`:''} · frontier ${Math.round(pr)} tok/s`;
   spark();
 }
-function bars2(id,obj,color,total){el(id).innerHTML+=DEVS.map(d=>{const v=obj[d.id]||0;return `<div class="bar"><span>${d.name}</span><div class="tr"><div style="width:${total?v/total*100:0}%;background:${color};opacity:.6"></div></div><span class="v">${fmt(v)}</span></div>`;}).join('');}
 function spark(){const c=el('spark'),g=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;c.width=w*d;c.height=h*d;g.setTransform(d,0,0,d,0,0);const H=S.hist;if(H.length<2)return;const mx=Math.max(50,...H.map(x=>x.h+x.p));
-  const path=(f)=>{g.beginPath();g.moveTo(0,h);H.forEach((x,i)=>g.lineTo(i/(H.length-1)*w,h-f(x)/mx*h));g.lineTo(w,h);g.closePath();g.fill();};
-  g.fillStyle='#e2761b55';path(x=>x.h+x.p);g.fillStyle='#2f6fd6aa';path(x=>x.h);}
-// loop
-let last=performance.now(),acc=0,uiAcc=0,histAcc=0;
+  const area=(f,col)=>{g.beginPath();g.moveTo(0,h);H.forEach((x,i)=>g.lineTo(i/(H.length-1)*w,h-f(x)/mx*h));g.lineTo(w,h);g.closePath();g.fillStyle=col;g.fill();};
+  area(x=>x.h+x.p,'#6fb3a855');area(x=>x.h,'#e0a84eaa');}
+let last=performance.now(),uiAcc=0,histAcc=0;
 function frame(now){const dt=Math.min(.1,(now-last)/1000)*S.speed;last=now;step(dt);
-  for(const p of S.packets)p.t+=dt*(p.leg===1?0.55:0.8); const done=S.packets.filter(p=>p.t>=1);S.packets=S.packets.filter(p=>p.t<1);done.forEach(p=>{if(p.leg===1)land(p);});
+  for(const p of S.packets)p.t+=dt*(p.leg===1?0.5:0.75); const done=S.packets.filter(p=>p.t>=1);S.packets=S.packets.filter(p=>p.t<1);done.forEach(p=>{if(p.leg===1)land(p);});
   histAcc+=dt;if(histAcc>=1){histAcc=0;S.hist.push({h:sumRate(true),p:sumRate(false)});if(S.hist.length>120)S.hist.shift();}
-  uiAcc+=dt/S.speed;if(uiAcc>.1){uiAcc=0;ui();}
+  uiAcc+=dt/S.speed;if(uiAcc>.12){uiAcc=0;ui();}
   draw();requestAnimationFrame(frame);}
-// start: #s=<scenario>&w=<seconds pre-run>
-const q=new URLSearchParams(location.hash.slice(1));setSc(q.get('s')||'barely');S.speed=1;mark();
-const pre=+q.get('w')||0;for(let i=0;i<pre*10;i++){step(.1);S.hist.push({h:sumRate(true),p:sumRate(false)});}
+const q=new URLSearchParams(location.hash.slice(1));if(SC[q.get('s')])S.sc=q.get('s');mark();
+const pre=+q.get('w')||0;for(let i=0;i<pre*10;i++){step(.1);for(const p of S.packets)p.t+=.05;const dn=S.packets.filter(p=>p.t>=1);S.packets=S.packets.filter(p=>p.t<1);dn.forEach(p=>{if(p.leg===1)land(p);});if(i%10===0)S.hist.push({h:sumRate(true),p:sumRate(false)});}
 S.hist=S.hist.slice(-120);
 ui();measure();setTimeout(measure,300);requestAnimationFrame(frame);
 </script>
