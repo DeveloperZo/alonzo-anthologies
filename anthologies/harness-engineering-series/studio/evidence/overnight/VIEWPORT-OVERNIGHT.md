@@ -114,3 +114,11 @@ What the critic found and what was done:
 - Strip markers too small: enlarged (spike 10 px, Kiro diamond 10 px, Factory bar 3 px). Done.
 - Found by the detail check after my edits: the hover code read a missing element and threw (3 page errors); fixed with a guard, 0 errors on `qa/detail-check.js`, `qa/req-check.js`, `qa/hover-check.js`, `qa/render-check.js`.
 - Not done: zoom the strip to the recorded span (about 75% of the day reads "not recorded"); a chip keeps easing for about a second after a replay is paused, so it can look unfrozen; the tokens sparkline switches between line and filled style as its scale changes; the Home tooltip has no sparkline when there is no history yet; "home 0 tok/s" in the header beside a Studio chip at 1,441 tok/s is a unit difference (explained in the chip tooltip).
+
+## Iteration 6 (critic opened all 20 frames and the reference list)
+Scores, previous to now: motion 7 to 7.5, hover 6 to 7, drill-down 8 to 8, replay 6 to 7, polish 6.5 to 7. The 8+ target is **not reached** for motion, hover, replay and polish.
+
+Built this round (d0b4f67 and after): the day strip zooms to the recorded span by default with a "Whole day" toggle; chips freeze when a replay is paused (qa/freeze-check.js: chips, headline and clock identical over 4 s after a pause, frame p-paused.png); one sparkline style (filled area with a line, fixed scale floor); a stale-history banner when the recorder's last answer is served (not yet seen live, the recorder has not failed since); dim and muted text brighter; tooltip titles share one grammar ("Kiro · on lemonpepper", "Kiro · frontier route"); home slot tiles say idle, reading or writing.
+
+Critic's remaining asks: show a caller going from no data to active during a replay (the 8 frames only show the same two callers); drop the "no activity in the last minute" line when it repeats the headline; add a "why" line to empty-state tooltips for Tokens tonight and Home.
+Claims added: C11 the strip defaults to the recorded span and Whole day restores 24 h (HS.view in the page, toggle button); C12 a paused replay does not change any number for 4 s (qa/freeze-check.js exit 0).
