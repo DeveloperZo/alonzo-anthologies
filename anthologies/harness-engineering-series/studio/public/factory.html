@@ -17,7 +17,7 @@ h1{font-size:26px;letter-spacing:.02em}
 #head{order:10;flex-basis:100%;font-family:Georgia,serif;font-size:21px;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis;margin-top:-2px}
 header .grow{flex:1}
 .nums{display:flex;gap:22px;flex-wrap:wrap}
-.num{line-height:1.05;cursor:default;opacity:.78}.num.zo,.num.bad{opacity:1}   /* only the numbers that ask for action stay at full strength */
+.num{line-height:1.05;cursor:default;opacity:.78}.num.zo,.num.bad,.num.stall{opacity:1}.num.stall b{color:var(--blk)}   /* only the numbers that ask for action stay at full strength */
 .num.zo{border:1px solid #c792b8;border-radius:8px;padding:4px 12px 5px;background:#2f1f2c}.num.zo b{font-size:22px}.num.zo span:last-child{font-size:13px!important;color:#efe3d0;opacity:1!important}   /* the one thing that needs the owner, as a chip that names the story */.num b{display:block;font:600 18px Georgia,serif;font-variant-numeric:tabular-nums}.num span{font-size:10.5px;letter-spacing:.11em;color:var(--mut);text-transform:uppercase}
 .num.zo b{color:var(--zo)}.num.home b{color:var(--home)}.num.front b{color:var(--front)}.num.ok b{color:var(--ok)}.num.bad b{color:var(--bad)}
 .ctl{display:flex;gap:8px;align-items:center}
@@ -202,7 +202,7 @@ function frame(now){requestAnimationFrame(frame);const dts=Math.min(.1,(now-last
   if(!S.length)T_(M.stErr?'The story records did not load: '+M.stErr:'No story packet has an events.jsonl yet.',L.W/2,L.rowsY+40,{s:14,c:M.stErr?C.bad:C.mut});
   drawPallets(L,S,looks);
   // the plant and the other lines step back until the pointer is over them, so the story belts stay the brightest thing
-  const restA=M.stat&&M.stat.state==='stopped'&&T===Infinity?.6:.8;   /* stopped: the story lanes are the only bright band */
+  const restA=M.stat&&M.stat.state==='stopped'&&T===Infinity?.72:.85;   /* stopped: the story lanes are the only bright band */
   ctx.globalAlpha=my>=L.plantY&&my<L.plantY+L.plantH?1:restA;drawPlant(L,T,looks,now);ctx.globalAlpha=1;
   if(M.mode!=='sim'){ctx.globalAlpha=my>=L.otherY?1:restA;drawOther(L,T,now);ctx.globalAlpha=1;}
   drawSparks(dts);drawFx(dts);if(M.open)intro(L,now,S);drawerFollow(now);tipUpdate();header(looks,T);drawHandle();}
@@ -288,8 +288,8 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+
     ctx.font='700 15px system-ui';const ws=parts.map(q=>ctx.measureText(q[0]).width);let sx=x-(ws.reduce((p,q)=>p+q,0)+(parts.length-1)*8)/2;parts.forEach((q,m)=>{T_(q[0],sx,ys,{s:15,w:700,c:q[1],a:'left'});sx+=ws[m]+8;});
     if(vt)T_(g.last.vp+'/'+g.last.vt,x,ty+th-5,{s:11.5,c:'#d9c9ae'});
     // a model step whose lines carry no token counts gets a hatched foot, so a station total is never read as this story's
-    if((WHO[k]==='home'||WHO[k]==='frontier')&&!g.tl)hatch(x-tw/2+4,ty+th-5,tw-8,3,col(WHO[k])+'99');else if(g.tl){ctx.fillStyle=col(WHO[k]);ctx.fillRect(R(x-tw/2+4),ty+th-4,R(tw-8),2);}
-    if(k==='execute'&&g.att>1){const bx=x+tw/2-4,byy=ty-2;ctx.beginPath();ctx.arc(bx,byy,9,0,7);ctx.fillStyle='#0d0907';ctx.fill();ctx.strokeStyle=C.home;ctx.lineWidth=1.2;ctx.stroke();T_('\u21BB'+g.att,bx,byy+4,{s:10,w:700,c:C.home});}
+    if((WHO[k]==='home'||WHO[k]==='frontier')&&!g.tl)hatch(x-tw/2+6,ty+th+2,tw-12,3,col(WHO[k])+'88');   /* hatch under the tile, never across its numbers */else if(g.tl){ctx.fillStyle=col(WHO[k]);ctx.fillRect(R(x-tw/2+4),ty+th-4,R(tw-8),2);}
+    if(k==='execute'&&g.att>1){const bx=x+tw/2-4,byy=ty-2;ctx.beginPath();ctx.arc(bx,byy,11,0,7);ctx.fillStyle='#0d0907';ctx.fill();ctx.strokeStyle=C.home;ctx.lineWidth=1.2;ctx.stroke();T_('\u21BB'+g.att,bx,byy+4,{s:11.5,w:700,c:C.home});}
     ctx.globalAlpha=1;const labs=Object.entries(g.labels).sort((p,q)=>q[1]-p[1]);
     hit(x-tw/2,ty-8,tw,th+8,()=>`<b>${esc(s.id)} at ${cap(k)}</b> <span style="color:${col(WHO[k])}">${WHO_NAME[WHO[k]]}</span><br>step lines: ${g.pass} passed, ${g.fail} failed${g.wait?', '+g.wait+' waiting':''}${g.running?', '+g.running+' start lines':''}${g.att?'<br>most tries on one item: '+g.att:''}${vt?`<br>tests: ${g.last.vp} passed, ${g.last.vf} failed of ${g.last.vt}`:''}${g.tl?`<br>${fmt(g.ti)} in / ${fmt(g.to)} out over ${g.tl} lines${g.last&&g.last.route?' on '+esc(g.last.route):''}`:''}${labs.length?'<br>failure labels: '+labs.slice(0,5).map(([l,n])=>esc(l)+' \u00d7'+n).join(', '):''}<br><span class="dim">source: line ${g.last.i||'?'} of ${esc(s.file||'simulated')}</span><br>last: ${esc(g.last.r)}${g.last.item?' '+esc(g.last.item):''} at ${dt(g.last.t1)}`,()=>openStory(s,k));});
   // crate: walnut, green once it has been to Execute, gold band once judged
@@ -328,7 +328,7 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+
       ctx.save();const bc=held?'#a89883':fl[1];rr(fx,fy,fw,21,10.5,'#0d0907',bc+(held?'99':''),1);T_(fl[2]+' '+fl[0],fx+fw/2,fy+15,{s:12.5,w:700,c:bc});ctx.restore();   /* a held story that is not the hero speaks in grey */   /* a held story that is not the hero speaks quietly */
       ctx.strokeStyle=fl[1]+'88';ctx.beginPath();ctx.moveTo(h5(cx),fy+21);ctx.lineTo(h5(cx),cy-cs);ctx.stroke();
       hit(fx,fy,fw,21,()=>`<b>${esc(s.id)}</b>: ${esc(a.why)}${a.kind==='stalled'?`<br>no line for ${dur(a.age)} and Factory is not running, so the story is parked here`:''}${a.kind==='waiting'?'<br>Zo signals in the ledger; the story waits until then':''}<br><span class="dim">line ${a.last.i||''} of ${esc(s.file||'simulated')}</span>`,()=>openStory(s));}}}
-  const seen=M.seen[s.id]??a.n;if(a.n>seen&&a.last){const e=a.last;const xi=STEPS.indexOf(e.step);if(xi>=0)M.fx.push({id:s.id,kind:e.r==='fail'?'fail':'pass',x:L.sx(xi),y:ty+th/2,c:e.r==='fail'?C.bad:col(WHO[e.step]),t:0,cy:Math.min(ty+th+16,y+rh-20),   /* inside its own lane, never on the plant row */cap:`${cap(e.step)}${e.item?' '+e.item:''}${e.att?' try '+e.att:''} \u00b7 ${e.r==='fail'?'failed'+(e.label?': '+e.label:''):e.r==='wait'?'waiting':'passed'}${e.ti||e.to?' \u00b7 '+fmt((e.ti||0)+(e.to||0))+' tok':''}`});}M.seen[s.id]=a.n;}
+  const seen=M.seen[s.id]??a.n;if(a.n>seen&&a.last){const e=a.last;const xi=STEPS.indexOf(e.step);if(xi>=0)M.fx.push({id:s.id,kind:e.r==='fail'?'fail':'pass',x:L.sx(xi),y:ty+th/2,c:e.r==='fail'?C.bad:col(WHO[e.step]),t:0,cy:ty+th+8,room:ty+th+28<=y+rh,   /* a caption only where its own lane has room under the tiles */cap:`${cap(e.step)}${e.item?' '+e.item:''}${e.att?' try '+e.att:''} \u00b7 ${e.r==='fail'?'failed'+(e.label?': '+e.label:''):e.r==='wait'?'waiting':'passed'}${e.ti||e.to?' \u00b7 '+fmt((e.ti||0)+(e.to||0))+' tok':''}`});}M.seen[s.id]=a.n;}
 
 function drawPallets(L,S,looks){const x=L.endX,y=L.rowsY+L.rowH*.5-62,w=Math.min(L.padR-24,110);const n=(k)=>looks.filter(a=>a.kind===k).length;
   [['DONE',C.ok,'done',0],['STOPPED',C.bad,'stopped',1]].forEach(([lab,c,k,j])=>{const py=y+j*60;ctx.save();if(!n(k))ctx.globalAlpha=.5;   /* an empty bay stays faint until it holds a story */rr(x-w/2,py+18,w,24,3,'#2a2019',c+'99');for(let q=0;q<4;q++){ctx.fillStyle='#3a2d22';ctx.fillRect(R(x-w/2+6+q*(w-12)/4),py+42,6,5);}
@@ -414,7 +414,7 @@ function drawPlant(L,T,looks,now){const y=L.plantY,live=T===Infinity&&M.mode==='
 
 function drawFx(dts){M.fx=M.fx.filter(f=>f.t<1.4);for(const f of M.fx){f.t+=dts;const a=Math.max(0,1-f.t/1.4);   /* no ripple: the crate's travel and the caption carry each line */
   // the event line it plays, as a caption under the tile row (never over the crate); newest per story only
-  if(f.cap&&M.fx.filter(g=>g.id===f.id&&g.cap).pop()===f){ctx.globalAlpha=Math.min(1,a*1.6);ctx.font='600 12px system-ui';const w=ctx.measureText(f.cap).width+14;const x=Math.max(20,Math.min(LW-w-20,f.x-w/2));rr(x,f.cy,w,18,9,'#0d0907e6',f.c+'aa');T_(f.cap,x+w/2,f.cy+13,{s:12,w:600,c:f.c});ctx.globalAlpha=1;}
+  if(f.cap&&f.room&&M.fx.filter(g=>g.id===f.id&&g.cap).pop()===f){ctx.globalAlpha=Math.min(1,a*1.6);ctx.font='600 12px system-ui';const w=ctx.measureText(f.cap).width+14;const x=Math.max(20,Math.min(LW-w-20,f.x-w/2));rr(x,f.cy,w,18,9,'#0d0907e6',f.c+'aa');T_(f.cap,x+w/2,f.cy+13,{s:12,w:600,c:f.c});ctx.globalAlpha=1;}
   }}   /* one clean ring on the tile and a caption below; no text over the crate */
 
 /* ---------- header: one line and a few numbers ---------- */
@@ -433,7 +433,8 @@ function header(looks,T){const st=M.stat,sim=M.mode==='sim',S=stories();const pl
   const lines=S.reduce((q,s)=>q+(s.lines||0),0),uLines=M.jobs.length;
   const n=[['zo','Waiting on Zo',wz.length,nameOf(wz),nameOf(wz)],['bad','Need attention',fl.length+wz.length,'stories not moving: waiting on Zo, failed, or no line for over an hour while nothing runs: '+nameOf([...wz,...fl]),nameOf([...wz,...fl])],
     ['home','Home tokens',fmt(hi+ho),`stories ${fmt(tk.s)}: tokens_in + tokens_out on ${lines} events.jsonl lines\ncards ${fmt(tk.c)}: worker "Tokens:" lines in each run's log\nbatch ${fmt(tk.j)}: prompt + completion on ${uLines} usage.jsonl lines`,''],['front','Frontier tokens',fi+fo?fmt(fi+fo):'\u2013','only cards record judge tokens (judge-usage.jsonl); story Define and Judge ran in Claude Code']];
-  n.splice(1,1);   /* "need attention" repeated what the lane callouts already say; the floor carries it */
+  // header counts both kinds of block: waiting on a person (the plum chip) and stalled (a quiet amber count beside it)
+  n.splice(1,1,['stall','Stalled',fl.length,fl.length?nameOf(fl)+': '+fl.map(a=>dur(a.age)+' since its last line').join(', '):'none',fl.length?nameOf(fl):'']);
   const tot=hi+ho+fi+fo,hp=tot?(hi+ho)/tot*100:0;
   const bar=`<div class="num ratio" title="home share of LOGGED tokens. Frontier tokens are logged only for card judges (judge-usage.jsonl); story Define and Judge ran in Claude Code and left no counts, so the real home share is lower than this."><i style="display:flex;width:120px;height:10px;border-radius:5px;overflow:hidden;background:#2a2019;margin:9px 0 6px">${tot?`<i style="width:${hp}%;background:${C.home}"></i><i style="width:${Math.max(fi+fo?1.5:0,100-hp)}%;background:${C.front}"></i><i style="width:12px;flex:none;background:repeating-linear-gradient(45deg,#4fb89a88 0 2px,transparent 2px 4px)"></i>`:''}</i><span>${tot?hp.toFixed(1)+'% of '+fmt(tot)+' logged tokens were home':'no tokens'}${T!==Infinity&&!sim?' \u00b7 as of '+dt(T):''}</span><span style="display:block;letter-spacing:.04em;text-transform:none;font-size:11.5px;margin-top:2px">${sim?'':`stories ${fmt(tk.s)} + cards ${fmt(tk.c)} + batch ${fmt(tk.j)}`}</span></div>`;
   // each action number names its stories under it, so the count maps to the lanes without a second read
@@ -458,7 +459,7 @@ document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('i
 const sc=$('#sc'),sctx=sc.getContext('2d');
 // the replay strip is also the day history: marks for every record above, and one band per day below with what finished that day
 function drawScrub(){const r=$('#scr').getBoundingClientRect(),d=Math.min(2.5,devicePixelRatio||1);sc.width=R(r.width*d);sc.height=R(r.height*d);sctx.setTransform(d,0,0,d,0,0);const W=r.width,H=r.height;
-  sctx.fillStyle='#100b09';sctx.fillRect(0,0,W,H);if(M.mode==='sim'){sctx.fillStyle=C.brass;sctx.font='600 12px system-ui';sctx.textAlign='center';sctx.fillText('SIMULATED: no recorded time',W/2,H/2+4);M.dayBands=[];return;}
+  sctx.fillStyle='#100b09';sctx.fillRect(0,0,W,H);if(M.mode==='sim'){sctx.fillStyle='#f1cf62';sctx.font='700 13px system-ui';sctx.textAlign='center';sctx.fillText('SIMULATED: no recorded time',W/2,H/2+4);M.dayBands=[];return;}
   const ws=segW(W);let x=GAP;const S=stories(),top=4,mh=26,dk=t=>{const q=new Date(t*1000),p=n=>String(n).padStart(2,'0');return q.getFullYear()+'-'+p(q.getMonth()+1)+'-'+p(q.getDate());};
   const days={};const day=(t)=>{const k=dk(t);return days[k]=days[k]||{k,x0:Infinity,x1:-Infinity,p:0,f:0,t0:t};};
   M.segs.forEach((s,i)=>{const w=ws[i];sctx.fillStyle='#1d1511';sctx.fillRect(x,top,w,mh);
