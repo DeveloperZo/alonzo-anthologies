@@ -323,9 +323,34 @@ async function poll(){
     let j=null;try{j=await r.json();}catch{}
     if(!r.ok)throw new Error((j&&j.error)||"Studio's server answered HTTP "+r.status);
     L.data=j;L.err='';takeEvents(j.events||[]);if(j.t)L.since=Math.max(L.since,...(j.events||[]).map(e=>e.t),j.t-15);
-  }catch(e){L.err=e.message||String(e);}
+  }catch(e){L.err=e instanceof TypeError?'Studio is restarting, back in a moment.':(e.message||String(e));}
   if(S.mode==='live'&&HS.at==null)L.timer=setTimeout(poll,1500);
 }
+/* ---------- RICH HOVER: what it is, its number now, a 60-s sparkline, and how to open it. Shows after 60 ms and follows the pointer. ---------- */
+const RB={},RICHSEL='.chip:not(.na),.prov,#rt-home,.card.res';
+setInterval(()=>{for(const k in S.src)RB[k]=(RB[k]||[]).concat(S.src[k].rate||0).slice(-60);},1000);
+document.querySelectorAll(RICHSEL).forEach(n=>Object.defineProperty(n,'title',{configurable:true,get(){return this.dataset.note||'';},set(v){this.dataset.note=v;}})); // the rich tip replaces the browser tooltip; the old title text becomes its note
+const spk=(a,col)=>{a=a.slice(-60);if(a.length<2||Math.max(...a)<=0)return'<div class="rsp0">no activity in the last minute</div>';const m=Math.max(...a),pts=a.map((v,i)=>`${(i/(a.length-1)*200).toFixed(1)},${(26-v/m*24).toFixed(1)}`).join(' ');
+  return`<svg class="rsp" viewBox="0 0 200 28" preserveAspectRatio="none"><polyline points="0,26 ${pts} 200,26" fill="${col}33" stroke="${col}" stroke-width="1.4"/></svg>`;};
+function richFor(id){const j=L.data;if(!j)return null;let m;const H=S.hist.map(x=>x.h),P=S.hist.map(x=>x.p),h=j.home||{},fr=j.frontier||{},res=j.results||{},note=el(id).dataset.note||'';
+  if(m=id.match(/^c-(\w+)-(\w+)$/)){const dd=(j.devices||[]).find(x=>x.id===m[1])||{},v=(dd.apps||{})[m[2]];if(!v||v.tok_s==null&&v.credits==null)return{t:m[2]+' on '+m[1],num:'no data yet',sub:(v&&v.reason)||dd.reason||'',svg:'',note:''};
+    const k=m[1]+'.'+m[2],cr=v.tok_s==null;return{t:m[2]+' on '+m[1],num:cr?`${v.credits_per_min??0} credits/min`:`${v.tok_s} tok/s`,sub:cr?`${v.turns_per_min??0} turns/min \u00b7 ${Math.round(v.credits)} credits today`:`${fmt((v.tokens_in||0)+(v.tokens_out||0))} tokens today`,svg:spk(RB[k]||[],cr?'#6fb3a8':(HOME.some(a=>a.id===m[2])?'#e0a84e':'#6fb3a8')),note};}
+  if(m=id.match(/^p-(\w+)$/)){const v=fr[m[1]];if(!v)return{t:m[1]+' (frontier)',num:'no data yet',sub:(j.frontier_reasons||{})[m[1]]||'',svg:'',note:''};
+    return{t:m[1]+' (frontier)',num:v.tokens==null?`${Math.round(v.credits||0).toLocaleString('en-US')} credits today`:`${fmt(v.tokens)} tokens today`,sub:v.tokens==null?`${v.turns_per_min??0} turns/min \u00b7 tokens not logged by Kiro`:`${v.requests} requests \u00b7 ${Math.round(v.tok_s||0)} tok/s now`,svg:spk(m[1]==='kiro'?Object.keys(RB).filter(k=>/\.kiro$/.test(k)).map(k=>RB[k]).sort((a,b)=>Math.max(...b)-Math.max(...a))[0]||[]:P,'#6fb3a8'),note};}
+  if(id==='rt-home')return{t:'Home \u00b7 habaneropowder',num:h.tok_s==null?'not answering':`${Math.round(h.tok_s)} tok/s \u00b7 ${h.slots_busy} of 4 busy`,sub:`${fmt(h.tokens||0)} tokens \u00b7 ${h.requests||0} requests today`,svg:spk(H,'#e0a84e'),note};
+  if(id==='res-total')return{t:'Tokens tonight',num:fmt(res.total||0),sub:`home ${fmt(res.home||0)} \u00b7 frontier ${fmt(res.frontier||0)}`,svg:spk(H.map((v,i)=>v+(P[i]||0)),'#c9a227'),note};
+  if(id==='res-home')return{t:'Home tokens',num:fmt(res.home||0),sub:`${(res.items||{}).total||0} items done`,svg:spk(H,'#e0a84e'),note};
+  if(id==='res-prem')return{t:'Frontier tokens',num:fmt(res.frontier||0),sub:res.cost&&res.cost.frontier_usd>0?'~$'+res.cost.frontier_usd.toFixed(2)+' with Kiro credits':'',svg:spk(P,'#6fb3a8'),note};
+  return null;}
+const RICH=document.createElement('div');RICH.id='rich';RICH.hidden=true;RICH.setAttribute('role','tooltip');document.body.appendChild(RICH);let richId=null,richT=0,richXY=[0,0];
+function richShow(){const r=richFor(richId);if(!r){RICH.hidden=true;return;}
+  RICH.innerHTML=`<b>${esc(r.t)}</b><div class="rn">${esc(r.num)}</div>${r.sub?`<div class="rs">${esc(r.sub)}</div>`:''}${r.svg}${r.note?`<div class="rs">${esc(r.note.slice(0,160))}</div>`:''}<div class="rk">Click for detail</div>`;RICH.hidden=false;richPos();}
+function richPos(){const w=RICH.offsetWidth,h=RICH.offsetHeight;let x=richXY[0]+16,y=richXY[1]+16;if(x+w>innerWidth-8)x=richXY[0]-w-16;if(y+h>innerHeight-8)y=innerHeight-h-8;RICH.style.left=Math.max(8,x)+'px';RICH.style.top=Math.max(8,y)+'px';}
+document.addEventListener('pointerover',e=>{const t=e.target.closest(RICHSEL);if(!t||!t.id||e.target.closest('#info,#drawer')){return;}richId=t.id;richXY=[e.clientX,e.clientY];clearTimeout(richT);richT=setTimeout(richShow,60);});
+document.addEventListener('pointermove',e=>{if(richId){richXY=[e.clientX,e.clientY];if(!RICH.hidden)richPos();}});
+document.addEventListener('pointerout',e=>{const t=e.target.closest(RICHSEL);if(t&&!t.contains(e.relatedTarget)){richId=null;clearTimeout(richT);RICH.hidden=true;}});
+setInterval(()=>{if(richId&&!RICH.hidden)richShow();},700);
+addEventListener('keydown',()=>{RICH.hidden=true;});
 /* vs yesterday at this hour: same server call one day back, refreshed at most once a minute. A part with no data yesterday is left out, never shown as zero. */
 const YD={key:'',data:null,busy:false};
 function ydUpdate(res,usd){const now=Math.floor((HS.at!=null?HS.at:Date.now()/1000)/60)*60,key=String(now);

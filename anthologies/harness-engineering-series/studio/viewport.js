@@ -643,10 +643,11 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     for (const r of v ? v.requests : []) { const i = bin(r.t1); if (i >= 0 && i < N) home[i] += r.prompt + r.gen; }
     try { for (const r of claudeRows(mid, end)) { const i = bin(r[0]); if (i >= 0 && i < N) front[i] += r[1] + r[2] + r[3] + r[4]; } } catch {}
     for (const u of jl(path.join(PIPE, 'runs', 'usage.jsonl'))) if (u.check === true && u.t1 >= mid && u.t1 < end) items[bin(u.t1)]++;
+    const kiro = new Array(N).fill(0); try { for (const r of kiroLedger(d) || []) { const i = bin(r[0]); if (i >= 0 && i < N) kiro[i] += r[1]; } } catch {}
     // coverage as runs of minutes
     const cov = []; const nowM = Math.min(N, Math.ceil((Date.now() / 1000 - mid) / 60));
     for (let i = 0; i < nowM; i++) { const k = coverageKind(v, mid + i * 60 + 30); const last = cov[cov.length - 1]; if (last && last.kind === k) last.to = mid + (i + 1) * 60; else cov.push({ from: mid + i * 60, to: mid + (i + 1) * 60, kind: k }); }
-    return { api: API, day: d, from: mid, minutes: N, home, frontier: front, items, coverage: cov, error: err };
+    return { api: API, day: d, from: mid, minutes: N, home, frontier: front, items, kiro: kiro.map((x) => Math.round(x * 100) / 100), coverage: cov, error: err };
   }
 
   // ---- Factory: status, jobs and their outputs, read-only (GET /api/viewport/factory/{status,jobs,output}) ----
