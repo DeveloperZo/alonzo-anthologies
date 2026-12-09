@@ -1,4 +1,4 @@
-﻿// Bots tab: gallery, per-bot page, create/edit, quick talk. Own file; uses Studio's globals (S, api, esc, ic, ago, toast, openRun).
+// Bots tab: gallery, per-bot page, create/edit, quick talk. Own file; uses Studio's globals (S, api, esc, ic, ago, toast, openRun).
 // Data: GET /api/bots/overview, /api/bots/:id/detail, /api/bots/tools (bots-api.js). Nothing here is invented: no data says "no data yet".
 ICON.back ||= '<path d="M15 5l-7 7 7 7"/>'; ICON.x ||= '<path d="M6 6l12 12M18 6L6 18"/>'; ICON.search ||= '<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>';
 const BotsView = (() => {
@@ -22,7 +22,7 @@ const BotsView = (() => {
   const status = (s) => `<span class="bv-status ${s}"><i></i>${WORD[s] || s}</span>`;
   const capSummary = (t) => !t.length ? 'Talk only' : t.some((x) => (CAP[x] || {}).risk === 'asks') ? 'Can change things, asks first' : 'Read-only helper';
   const costTxt = (c) => c.usd === 0 ? '$0.00' : c.usd == null ? 'no data' : '$' + c.usd.toFixed(2);
-  const lastTxt = (l) => l ? `${ago(l.at)} Â· ${RUNWORD[l.state] || l.state}` : 'never run';
+  const lastTxt = (l) => l ? `${ago(l.at)} · ${RUNWORD[l.state] || l.state}` : 'never run';
   const spark = (week) => { const mx = Math.max(1, ...week.map((w) => w.tokens)); return `<svg class="bv-spark" viewBox="0 0 70 22" role="img" aria-label="Tokens per day, last 7 days: ${week.map((w) => w.day.slice(5) + ' ' + w.tokens).join(', ')}">${week.map((w, i) => { const h = w.tokens ? Math.max(2, 20 * w.tokens / mx) : 1; return `<rect x="${i * 10 + 1}" y="${22 - h}" width="7" height="${h}" rx="1" class="${w.tokens ? 'on' : ''}"><title>${w.day}: ${fmt(w.tokens)} tokens</title></rect>`; }).join('')}</svg>`; };
 
   async function load() {
@@ -60,7 +60,7 @@ const BotsView = (() => {
   function drawCards() {
     const g = $('#bv-grid'); if (!g) return;
     const list = shown(), run = st.data.filter((b) => b.status !== 'idle').length, tok = st.data.reduce((s, b) => s + b.today.tokens, 0);
-    $('#bv-sub').textContent = st.err ? '' : `${st.data.length} bot${st.data.length === 1 ? '' : 's'} Â· ${run} running Â· ${fmt(tok)} tokens today Â· $0.00 spent (home model)`;
+    $('#bv-sub').textContent = st.err ? '' : `${st.data.length} bot${st.data.length === 1 ? '' : 's'} · ${run} running · ${fmt(tok)} tokens today · $0.00 spent (home model)`;
     $$('.bv-f').forEach((c) => c.setAttribute('aria-pressed', c.dataset.f === st.filter));
     if (st.err) g.innerHTML = `<div class="bv-empty" role="alert"><b>Could not load bots.</b><p>${esc(st.err)}</p><button class="bv-btn" id="bv-retry">Try again</button></div>`;
     else if (!st.data.length) g.innerHTML = `<div class="bv-empty"><b>No bots yet.</b><p>A bot is a name, instructions, a model and a few tools.</p><button class="bv-btn primary" data-new>New bot</button></div>`;
@@ -78,10 +78,10 @@ const BotsView = (() => {
   }
   function gallery() {
     st.id = null; st.creating = false; st.detail = null;
-    root().innerHTML = `<div class="bv wrap-bv"><header class="bv-head"><div><p class="bv-eyebrow">The bench</p><h1>Bots</h1><p class="bv-lede" id="bv-sub">Loadingâ€¦</p></div>
+    root().innerHTML = `<div class="bv wrap-bv"><header class="bv-head"><div><p class="bv-eyebrow">The bench</p><h1>Bots</h1><p class="bv-lede" id="bv-sub">Loading…</p></div>
       <div class="bv-tools"><label class="bv-search">${ic('search')}<span class="sr">Search bots</span><input id="bv-q" type="search" placeholder="Search bots" autocomplete="off" value="${esc(st.q)}"><kbd>/</kbd></label>
       <div class="bv-filters" role="group" aria-label="Filter">${[['all', 'All'], ['home', 'Home'], ['frontier', 'Frontier'], ['running', 'Running']].map(([k, w]) => `<button class="bv-f" data-f="${k}" aria-pressed="${st.filter === k}">${w}</button>`).join('')}</div>
-      <button class="bv-btn primary" id="bv-new" aria-keyshortcuts="n">${ic('plus')}New bot</button></div></header>
+      <button class="bv-btn primary" id="bv-new" aria-keyshortcuts="c" title="New bot (C)">${ic('plus')}New bot</button></div></header>
       <div class="bv-grid" id="bv-grid" aria-live="polite"></div></div>`;
     paintIcons(root());
     $('#bv-q').oninput = (e) => { st.q = e.target.value; drawCards(); };
@@ -94,7 +94,7 @@ const BotsView = (() => {
   // ---------- one bot ----------
   async function open(id, tab) {
     st.id = id; st.tab = tab || st.tab; st.creating = false; st.detail = null;
-    root().innerHTML = '<div class="bv"><p class="bv-lede">Loadingâ€¦</p></div>';
+    root().innerHTML = '<div class="bv"><p class="bv-lede">Loading…</p></div>';
     await load(); drawDetail(); poll();
   }
   function bars(u) {
@@ -109,21 +109,22 @@ const BotsView = (() => {
     if (t === 'usage') {
       const tot = d.usage.reduce((a, x) => ({ p: a.p + x.prompt, o: a.o + x.output, c: a.c + x.calls, ms: a.ms + x.ms }), { p: 0, o: 0, c: 0, ms: 0 });
       const strip = d.runList.length ? `<div class="bv-strip" role="img" aria-label="Recent runs">${d.runList.slice(0, 40).reverse().map((r) => `<i class="${r.state}" title="${esc(cleanTitle(r.title))} - ${ago(r.at)} - ${fmt(r.tokens)} tokens - ${esc(RUNWORD[r.state] || r.state)}"></i>`).join('')}<span>last ${Math.min(40, d.runList.length)} runs, oldest left</span></div>` : '';
-      return `${strip}<div class="bv-kpis"><div><dt>Tokens today</dt><dd>${fmt(d.today.tokens)}</dd></div><div><dt>Cost today</dt><dd title="${esc(d.today.cost.note)}">${costTxt(d.today.cost)}</dd><small>${esc(d.today.cost.note)}</small></div><div><dt>14 days</dt><dd>${fmt(tot.p + tot.o)}</dd><small>${fmt(tot.p)} in Â· ${fmt(tot.o)} out Â· ${tot.c} calls</small></div><div><dt>Avg answer time</dt><dd>${tot.c ? (tot.ms / tot.c / 1000).toFixed(1) + 's' : 'no data'}</dd></div></div>
-        ${tot.c ? bars(d.usage) : '<p class="bv-none">No data yet: this bot has made no model calls in the last 14 days.</p>'}<p class="bv-legend"><i class="in"></i>prompt tokens <i class="out"></i>output tokens Â· day of month along the bottom</p>`;
+      return `${strip}<div class="bv-kpis"><div><dt>Tokens today</dt><dd>${fmt(d.today.tokens)}</dd></div><div><dt>Cost today</dt><dd title="${esc(d.today.cost.note)}">${costTxt(d.today.cost)}</dd><small>${esc(d.today.cost.note)}</small></div><div><dt>14 days</dt><dd>${fmt(tot.p + tot.o)}</dd><small>${fmt(tot.p)} in · ${fmt(tot.o)} out · ${tot.c} calls</small></div><div><dt>Avg answer time</dt><dd>${tot.c ? (tot.ms / tot.c / 1000).toFixed(1) + 's' : 'no data'}</dd></div></div>
+        ${tot.c ? bars(d.usage) : '<p class="bv-none">No data yet: this bot has made no model calls in the last 14 days.</p>'}<p class="bv-legend"><i class="in"></i>prompt tokens <i class="out"></i>output tokens · day of month along the bottom</p>`;
     }
-    if (t === 'threads') return d.threadList.length ? `<ul class="bv-list">${d.threadList.map((x) => `<li><button data-thread="${esc(x.id)}"><span class="bv-dot ${x.state}"></span><span class="t">${esc(cleanTitle(x.title))}</span><span class="s">${esc(RUNWORD[x.state] || x.state)} Â· ${x.n} messages Â· ${ago(x.updated)}</span></button></li>`).join('')}</ul>` : '<p class="bv-none">No threads yet. Press Talk to start one.</p>';
-    if (t === 'runs') return d.runList.length ? `<table class="bv-table"><thead><tr><th>When</th><th>Thread</th><th>Tokens</th><th>Time</th><th>State</th></tr></thead><tbody>${d.runList.map((r) => row([ago(r.at), `<button class="bv-link" data-thread="${esc(r.thread)}">${esc(cleanTitle(r.title))}</button>`, `${fmt(r.tokens)} <small>${fmt(r.prompt)} in Â· ${fmt(r.output)} out</small>`, (r.ms / 1000).toFixed(1) + 's', `<span class="bv-pill ${r.state}">${esc(RUNWORD[r.state] || r.state)}</span>`])).join('')}</tbody></table>` : '<p class="bv-none">No runs recorded yet.</p>';
-    if (t === 'outputs') return d.outputs.length || d.files.length ? `${d.outputs.length ? `<p class="bv-h">Artifacts</p><ul class="bv-list">${d.outputs.map((a) => `<li><button data-art="${esc(a.id)}"><span class="t">${esc(a.title)}</span><span class="s">${esc(a.type)} Â· v${a.current} Â· ${ago(a.updated)}</span></button></li>`).join('')}</ul>` : ''}${d.files.length ? `<p class="bv-h">Files written</p><ul class="bv-list">${d.files.map((f) => `<li><button data-thread="${esc(f.thread)}"><span class="t">${esc(f.path)}</span><span class="s">${f.bytes} bytes Â· ${ago(f.at)}</span></button></li>`).join('')}</ul>` : ''}` : '<p class="bv-none">Nothing saved yet. Artifacts and written files appear here.</p>';
+    if (t === 'threads') return d.threadList.length ? `<ul class="bv-list">${d.threadList.map((x) => `<li><button data-thread="${esc(x.id)}"><span class="bv-dot ${x.state}"></span><span class="t">${esc(cleanTitle(x.title))}</span><span class="s">${esc(RUNWORD[x.state] || x.state)} · ${x.n} messages · ${ago(x.updated)}</span></button></li>`).join('')}</ul>` : '<p class="bv-none">No threads yet. Press Talk to start one.</p>';
+    if (t === 'runs') return d.runList.length ? `<table class="bv-table"><thead><tr><th>When</th><th>Thread</th><th>Tokens</th><th>Time</th><th>State</th></tr></thead><tbody>${d.runList.map((r) => row([ago(r.at), `<button class="bv-link" data-thread="${esc(r.thread)}">${esc(cleanTitle(r.title))}</button>`, `${fmt(r.tokens)} <small>${fmt(r.prompt)} in · ${fmt(r.output)} out</small>`, (r.ms / 1000).toFixed(1) + 's', `<span class="bv-pill ${r.state}">${esc(RUNWORD[r.state] || r.state)}</span>`])).join('')}</tbody></table>` : '<p class="bv-none">No runs recorded yet.</p>';
+    if (t === 'outputs') return d.outputs.length || d.files.length ? `${d.outputs.length ? `<p class="bv-h">Artifacts</p><ul class="bv-list">${d.outputs.map((a) => `<li><button data-art="${esc(a.id)}"><span class="t">${esc(a.title)}</span><span class="s">${esc(a.type)} · v${a.current} · ${ago(a.updated)}</span></button></li>`).join('')}</ul>` : ''}${d.files.length ? `<p class="bv-h">Files written</p><ul class="bv-list">${d.files.map((f) => `<li><button data-thread="${esc(f.thread)}"><span class="t">${esc(f.path)}</span><span class="s">${f.bytes} bytes · ${ago(f.at)}</span></button></li>`).join('')}</ul>` : ''}` : '<p class="bv-none">Nothing saved yet. Artifacts and written files appear here.</p>';
     return '';
   }
   function drawDetail(soft) {
+    if (S.view !== 'bots' || !st.id || st.creating) return; // a late poll or load must not paint over another page
     const d = st.detail; if (!d) { root().innerHTML = `<div class="bv"><button class="bv-link" id="bv-back">All bots</button><div class="bv-empty" role="alert"><b>Could not load this bot.</b><p>${esc(st.err || 'It may have been deleted.')}</p></div></div>`; $('#bv-back').onclick = gallery; return; }
-    if (soft && $('#bv-pane') && st.tab !== 'edit') { $('#bv-pane').innerHTML = pane(d); $('.bv-hstat').innerHTML = status(d.status); wirePane(d); return; }
+    if (soft && $('#bv-pane') && $('.bv-hstat') && st.tab !== 'edit') { $('#bv-pane').innerHTML = pane(d); $('.bv-hstat').innerHTML = status(d.status); wirePane(d); return; }
     root().innerHTML = `<div class="bv"><button class="bv-link" id="bv-back">${ic('back')} All bots</button>
       <header class="bv-dhead">${medal(d, true)}<div class="bv-nm"><h1>${esc(d.name)}</h1><p class="bv-purpose">${esc(d.purpose)}</p>${flow(d, true)}<div class="bv-chips">${route(d.route)}<span class="bv-chip">${esc(d.model)}</span>${d.tools.map((t) => `<span class="bv-chip tool ${(CAP[t] || {}).risk || ''}">${esc(capW(t))}</span>`).join('') || '<span class="bv-chip tool">Talk only</span>'}</div></div>
       <div class="bv-hact"><span class="bv-hstat">${status(d.status)}</span><button class="bv-btn primary" id="bv-talk">${ic('send')}Talk</button></div></header>
-      <div class="bv-tabs" role="tablist">${[['usage', 'Usage'], ['threads', 'Threads Â· ' + d.threads], ['runs', 'Runs Â· ' + d.runs], ['outputs', 'Outputs'], ['edit', 'Edit']].map(([k, w]) => `<button role="tab" data-t="${k}" aria-selected="${st.tab === k}">${w}</button>`).join('')}</div>
+      <div class="bv-tabs" role="tablist">${[['usage', 'Usage'], ['threads', 'Threads · ' + d.threads], ['runs', 'Runs · ' + d.runs], ['outputs', 'Outputs'], ['edit', 'Edit']].map(([k, w]) => `<button role="tab" data-t="${k}" aria-selected="${st.tab === k}">${w}</button>`).join('')}</div>
       <div id="bv-pane" role="tabpanel"></div></div>`;
     paintIcons(root()); $('#bv-back').onclick = gallery; $('#bv-talk').onclick = () => talk(d.id);
     $$('.bv-tabs [data-t]').forEach((b) => b.onclick = () => { st.tab = b.dataset.t; drawDetail(); });
@@ -153,7 +154,7 @@ const BotsView = (() => {
     const temp = (b.options && b.options.temperature) ?? 0.4;
     host.innerHTML = `<div class="bv-split"><form class="bv-form" id="bv-form" novalidate>
       ${isNew ? `<div><p class="bv-h" style="margin-top:0">Start from</p><div class="bv-presets" role="group" aria-label="Start from">${PRESETS.map((p) => `<button type="button" class="bv-f" data-preset="${p.k}" aria-pressed="${p.k === 'blank'}">${p.n}</button>`).join('')}</div></div>` : ''}
-      <div class="bv-two"><label>Name<input id="f-name" maxlength="40" required autocomplete="off" value="${esc(b.name || '')}" ${isNew ? '' : 'disabled'} placeholder="Reader"></label><label>Icon <span class="d">optional</span><input id="f-emoji" maxlength="4" autocomplete="off" value="${esc(/\p{Extended_Pictographic}/u.test(b.emoji || '') ? b.emoji : '')}" placeholder="ðŸ¤–"></label></div>
+      <div class="bv-two"><label>Name<input id="f-name" maxlength="40" required autocomplete="off" value="${esc(b.name || '')}" ${isNew ? '' : 'disabled'} placeholder="Reader"></label><label>Icon <span class="d">optional</span><input id="f-emoji" maxlength="4" autocomplete="off" value="${esc(/\p{Extended_Pictographic}/u.test(b.emoji || '') ? b.emoji : '')}" placeholder="🤖"></label></div>
       <label>What is it for? <span class="d">One line. Shown on its card.</span><input id="f-purpose" maxlength="160" autocomplete="off" value="${esc(b.purpose || '')}" placeholder="Answers questions about my notes"></label>
       <label>How should it behave? <span class="d">Tell it who it is and how to answer, in plain sentences.</span><textarea id="f-ins" rows="6">${esc(b.instructions || '')}</textarea></label>
       <fieldset><legend>What it can do</legend><div class="bv-tools-grid">${st.tools.map((t) => { const c = CAP[t.name] || { w: t.name.replace(/_/g, ' '), d: t.description, risk: t.asks ? 'asks' : 'safe' }; return `<label class="bv-tool ${c.risk}"><input type="checkbox" value="${esc(t.name)}" ${(b.tools || ['read_file', 'list_dir']).includes(t.name) ? 'checked' : ''}><span><b>${esc(c.w)}</b><em>${esc(c.d)}</em><i class="${c.risk}">${c.risk === 'asks' || t.asks ? 'Stops and asks you first' : 'Safe: no prompt needed'}</i></span></label>`; }).join('')}</div>
@@ -166,7 +167,7 @@ const BotsView = (() => {
       <details class="bv-adv"${b.root ? ' open' : ''}><summary>Work folder</summary><label>Folder it works in <span class="d">Must be inside your base folders. Empty uses Studio's default.</span><input id="f-root" autocomplete="off" value="${esc(b.root || '')}" placeholder="${esc((S.settings.baseFolders || [])[0] || '')}"></label></details>
       <p class="bv-err" id="f-err" role="alert" hidden></p>
       <div class="bv-acts"><button class="bv-btn primary" type="submit" id="f-save">${isNew ? 'Create bot' : 'Save changes'}</button>${isNew ? '<button class="bv-btn" type="button" id="f-cancel">Cancel</button>' : '<span class="grow"></span><button class="bv-btn danger" type="button" id="f-del">Delete bot</button>'}</div>
-      ${isNew ? '' : '<section class="bv-mem"><p class="bv-h">Memory</p><div id="f-mem" class="bv-memlist">Loadingâ€¦</div></section>'}
+      ${isNew ? '' : '<section class="bv-mem"><p class="bv-h">Memory</p><div id="f-mem" class="bv-memlist">Loading…</div></section>'}
     </form><aside class="bv-prev" id="bv-prev" aria-label="Preview"></aside></div>`;
     paintIcons(host);
     const err = (t) => { const e = $('#f-err'); e.textContent = t || ''; e.hidden = !t; };
@@ -175,7 +176,7 @@ const BotsView = (() => {
     const drawDraft = () => { if (isNew) { prev.innerHTML = `<p class="bv-h" style="margin-top:0">How it will look</p>${card(draft()).replace('<article', '<article inert')}<p class="bv-hint">Create it, then talk to it right here.</p>`; paintIcons(prev); } };
     if (isNew) { drawDraft(); host.addEventListener('input', drawDraft); host.addEventListener('change', drawDraft); }
     else {
-      prev.innerHTML = `<div class="bv-phead"><span class="bv-h" style="margin:0">Preview</span><span class="bv-pn">${esc(b.name)} Â· ${route('home')}</span><button type="button" class="bv-link" id="bv-reset">Reset</button></div><p class="bv-dirty" id="bv-dirty" hidden>Unsaved changes. The preview answers with the saved version until you press Save.</p><div class="bv-chat"></div>`;
+      prev.innerHTML = `<div class="bv-phead"><span class="bv-h" style="margin:0">Preview</span><span class="bv-pn">${esc(b.name)} · ${route('home')}</span><button type="button" class="bv-link" id="bv-reset">Reset</button></div><p class="bv-dirty" id="bv-dirty" hidden>Unsaved changes. The preview answers with the saved version until you press Save.</p><div class="bv-chat"></div>`;
       const startChat = () => mountChat($('.bv-chat', prev), st.data.find((x) => x.id === id) || draft(), { inline: true, starters: ['What can you do?', 'Say hello in four words.', 'What would you refuse to do?'] });
       startChat(); $('#bv-reset').onclick = startChat;
       host.addEventListener('input', () => { $('#bv-dirty').hidden = false; });
@@ -186,7 +187,7 @@ const BotsView = (() => {
     $('#bv-form').onsubmit = async (e) => {
       e.preventDefault(); err('');
       const name = $('#f-name').value.trim(); if (!name) return err('Give the bot a name.');
-      const o = { name, emoji: $('#f-emoji').value.trim() || 'ðŸ¤–', purpose: $('#f-purpose').value.trim(), instructions: $('#f-ins').value, route: 'home', model: $('#f-model').value, options: { temperature: Number($('#f-temp').value) }, tools: $$('.bv-tool input:checked', host).map((c) => c.value), root: $('#f-root').value.trim() };
+      const o = { name, emoji: $('#f-emoji').value.trim() || '🤖', purpose: $('#f-purpose').value.trim(), instructions: $('#f-ins').value, route: 'home', model: $('#f-model').value, options: { temperature: Number($('#f-temp').value) }, tools: $$('.bv-tool input:checked', host).map((c) => c.value), root: $('#f-root').value.trim() };
       $('#f-save').disabled = true;
       try {
         const r = isNew ? await api('/api/bots', 'POST', o) : await api('/api/bots/' + id, 'PUT', o);
@@ -196,7 +197,7 @@ const BotsView = (() => {
     };
     if (!isNew) {
       $('#f-del').onclick = async () => { if (!confirm(`Delete ${b.name}? Its threads stay on disk. This cannot be undone.`)) return; try { await api('/api/bots/' + id, 'DELETE'); stop(); st.id = null; st.detail = null; S.bots = await api('/api/bots'); await load(); toast('Deleted ' + b.name); gallery(); } catch (x) { err(x.message); } };
-      const mem = async () => { try { const m = await api('/api/memory/' + id); $('#f-mem').innerHTML = b.provider === 'habanero' && !m.length ? '<p class="bv-none">This bot is pinned to the home model and keeps no memories.</p>' : m.map((x) => `<div><span>${esc(x.fact)}</span><button type="button" class="bv-link" data-f="${esc(x.id)}">Forget</button></div>`).join('') || '<p class="bv-none">Nothing remembered yet.</p>'; $$('[data-f]', host).forEach((k) => k.onclick = async () => { await api(`/api/memory/${id}?id=${k.dataset.f}`, 'DELETE'); mem(); }); } catch (x) { $('#f-mem').innerHTML = `<p class="bv-none">Memory is unavailable: ${esc(x.message)}</p>`; } };
+      const mem = async () => { try { const m = await api('/api/memory/' + id); ($('#f-mem') || {}).innerHTML = b.provider === 'habanero' && !m.length ? '<p class="bv-none">This bot is pinned to the home model and keeps no memories.</p>' : m.map((x) => `<div><span>${esc(x.fact)}</span><button type="button" class="bv-link" data-f="${esc(x.id)}">Forget</button></div>`).join('') || '<p class="bv-none">Nothing remembered yet.</p>'; $$('[data-f]', host).forEach((k) => k.onclick = async () => { await api(`/api/memory/${id}?id=${k.dataset.f}`, 'DELETE'); mem(); }); } catch (x) { ($('#f-mem') || {}).innerHTML = `<p class="bv-none">Memory is unavailable: ${esc(x.message)}</p>`; } };
       mem();
     }
   }
@@ -262,7 +263,7 @@ const BotsView = (() => {
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName);
     if (e.key === 'Escape' && st.talk) return closeTalk();
     if (typing || st.talk) return;
-    if (e.key === '/' && $('#bv-q')) { e.preventDefault(); $('#bv-q').focus(); } else if (e.key === 'n' && !st.creating) { e.preventDefault(); create(); }
+    if (e.key === '/' && $('#bv-q')) { e.preventDefault(); $('#bv-q').focus(); } else if (e.key === 'c' && !st.creating) { e.preventDefault(); create(); }
   });
 
   return { render: async ({ id, create: c } = {}) => { if (c) return create(); if (id) return open(id); return gallery(); }, stop };
