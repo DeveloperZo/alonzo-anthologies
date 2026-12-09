@@ -286,6 +286,14 @@ function turnHTML(t, b) {
   const body = t.blocks.map((k) => k.type === 'text' ? `<div class="prose">${you ? esc(k.text) : renderMarkdown(k.text)}</div>` : stepsHTML(k.items || k.steps)).join('');
   return `<article class="turn ${you ? 'you' : 'bot'}">${you ? `<span class="av you" aria-hidden="true">${ic('you')}</span>` : av(b)}<div>${head}${body}</div></article>`;
 }
+// what memory gave the last turn: thread.recalled is { store, answer } or { store, error }, never a list
+const memUsed = (rec) => { if (!rec) return 'none'; if (rec.error) return 'lookup skipped'; const t = String(rec.answer || ''); const n = (t.match(/^- /gm) || []).length + (/^Answer from memory:/m.test(t) ? 1 : 0); return n ? `${n} note${n === 1 ? '' : 's'}` : 'none'; };
+// the file an approval card asks about (OpenCode sends filepath; Studio's own tools send path)
+const apprFile = (a) => { const x = a.arguments || {}; return String(x.filepath || x.filePath || x.path || ''); };
+// a step still without a result whose file has an open approval is waiting on the owner, not running
+const waitingFor = (s) => !s.res && S.approvals.some((a) => { const f = apprFile(a), p = s.d && s.d.path; return f && p && base(f).toLowerCase() === base(p).toLowerCase(); });
+// writes and edits waiting for the owner: listed in Changes as pending, with a link to the approval
+const pendingRows = () => S.approvals.filter((a) => S.run && a.run === S.run.id && apprFile(a)).map((a) => `<div class="irow">${ic('edit')}<span class="n">${esc(base(apprFile(a)))}<small class="warnt">pending: waiting for you</small></span><button class="btn sm" data-tabgo="approvals">Review</button></div>`).join('');
 function stepsHTML(items) { return `<div class="steps" data-job="J1">${items.map(stepHTML).join('')}</div>`; }
 function stepHTML(s) {
   if (s.group) {
@@ -299,7 +307,7 @@ function stepHTML(s) {
   const fileLink = d.path && (d.kind === 'write' || d.kind === 'edit' || d.kind === 'read') ? `<a class="ide" href="${esc(ideHref(d.path))}" title="Open ${esc(d.path)} in ${ideName()}">${ic('ext')}<span>Open in ${ideName()}</span></a>` : '';
   const artLink = d.artifact ? `<button class="ide btn ghost sm" data-openart="${esc(d.artifact.id)}">${ic('box')}<span>View</span></button>` : '';
   return `<details class="step ${cls}" data-step="${esc(s.id)}" ${S.expand && !d.live ? 'open' : ''}><summary><span class="sic">${ic(d.kind)}</span>
-    <span class="say">${esc(d.verb)}${tgt}</span><span class="out ${d.bad ? 'bad' : ''}">${d.live ? 'running…' : esc(d.out)}</span>${fileLink}${artLink}<span class="chev">${ic('chev')}</span></summary>
+    <span class="say">${esc(d.verb)}${tgt}</span><span class="out ${d.bad ? 'bad' : waitingFor(s) ? 'warnt' : ''}">${waitingFor(s) ? 'waiting for you' : d.live ? 'running…' : esc(d.out)}</span>${fileLink}${artLink}<span class="chev">${ic('chev')}</span></summary>
     <div class="raw"><div><h4>Tool</h4><pre>${esc(s.name)}</pre></div><div><h4>Arguments</h4><pre>${esc(JSON.stringify(s.args, null, 2))}</pre></div>
     ${res ? `<div><h4>Result</h4><pre>${esc(JSON.stringify(res, null, 2))}</pre></div>` : ''}
     ${s.res && s.res.diff ? `<div><h4>Change</h4><pre class="diff">${String(s.res.diff).split('\n').map((l) => `<span class="${l[0] === '+' && !l.startsWith('+++') ? 'a' : l[0] === '-' && !l.startsWith('---') ? 'd' : 'h'}">${esc(l)}</span>`).join('')}</pre></div>` : ''}</div></details>`;
@@ -324,7 +332,7 @@ function renderInsp(M) {
   if (S.tab === 'changes') {
     if (!M) { B.innerHTML = `<p class="note">When a run writes or edits files, they are listed here with a link into ${ideName()}.</p>`; return; }
     B.innerHTML = `<div class="ihead">FILES THIS RUN CHANGED <span class="grow"></span><span class="dim" title="Derived from tool results; the engine sends no file-change events yet">derived</span></div>
-      ${M.changes.map((c) => `<div class="irow">${ic(c.verb === 'Created' ? 'write' : 'edit')}<span class="n">${esc(base(c.path))}<small>${esc(c.verb)} · ${esc(c.out)}</small></span><a class="btn sm" href="${esc(ideHref(c.path))}" title="Open ${esc(c.path)} in ${ideName()}">${ic('ext')}Open</a></div>`).join('') || '<p class="note">This run changed no files.</p>'}
+      ${pendingRows()}${M.changes.map((c) => `<div class="irow">${ic(c.verb === 'Created' ? 'write' : 'edit')}<span class="n">${esc(base(c.path))}<small>${esc(c.verb)} · ${esc(c.out)}</small></span><a class="btn sm" href="${esc(ideHref(c.path))}" title="Open ${esc(c.path)} in ${ideName()}">${ic('ext')}Open</a></div>`).join('') || (pendingRows() ? '' : '<p class="note">This run changed no files.</p>')}
       <div class="ihead">COMMANDS AND TESTS</div>
       ${M.commands.map((c) => `<div class="irow">${ic('cmd')}<span class="n">${esc(c.cmd)}<small class="${c.bad ? 'del' : ''}">${esc(c.out || '')}</small></span></div>`).join('') || '<p class="note">No commands ran.</p>'}
       <div class="ihead">REPO</div><div class="irow">${ic('folder')}<span class="n">${esc(base(rootOf(b)))}<small>${esc(rootOf(b))}</small></span><a class="btn sm" href="${esc(ideLink(rootOf(b), 0, ide()))}">${ic('ext')}Open</a></div>
@@ -335,7 +343,7 @@ function renderInsp(M) {
         <dt>Model calls</dt><dd>${r.usageSum ? r.usageSum.calls : '—'}</dd>
         <dt>Tokens in / out</dt><dd>${r.usageSum && r.usageSum.calls ? `${fmtK(r.usageSum.prompt)} / ${fmtK(r.usageSum.output)}` : 'none recorded'}</dd>
         <dt>Model time</dt><dd>${r.usageSum && r.usageSum.ms ? dur(r.usageSum.ms) : '—'}</dd>
-        <dt>Memory used</dt><dd>${(r.recalled || []).length} facts</dd></dl>` : ''}
+        <dt>Memory used</dt><dd>${memUsed(r.recalled)}</dd></dl>` : ''}
       <p class="note">Undo for a whole run: ${NA}</p>`;
   } else if (S.tab === 'approvals') {
     const runName = (id) => { const t = S.threads.find((x) => x.id === id); return t ? (cleanTitle(t.title)) : 'a run'; };
@@ -381,6 +389,7 @@ function wireAppr(root) {
     if (S.tab === 'approvals') renderInsp(S.run ? RunModel.deriveRun(S.run.messages) : null);
   }));
 }
+document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest('[data-tabgo]'); if (t) { S.tab = t.dataset.tabgo; renderInsp(S.run ? RunModel.deriveRun(S.run.messages) : null); } });
 $$('.tabs [role=tab]').forEach((t) => t.onclick = () => { S.tab = t.dataset.tab; renderInsp(S.run ? RunModel.deriveRun(S.run.messages) : null); });
 $('.tabs').onkeydown = (e) => {
   const tabs = $$('.tabs [role=tab]'), i = tabs.findIndex((t) => t.dataset.tab === S.tab);
@@ -433,6 +442,8 @@ async function send(text, attach) { // attach: join the run the server already h
   turn.innerHTML = `${av(b)}<div><div class="who"><b>${esc(b.name)}</b><time>${clock(new Date())}</time></div><div class="flow"><div class="thinking" role="status"><i></i><i></i><i></i><span>Thinking…</span></div></div></div>`;
   el.append(turn); const flow = $('.flow', turn);
   let prose = null, raw = '', steps = null; const open = [];
+  // redraw the steps still open and the side panel when an approval opens or closes, so "running" turns into "waiting for you" and back
+  const refreshOpen = () => { for (const o of open) if (!o.s.res) { const w = document.createElement('div'); w.innerHTML = stepHTML(o.s); const n = w.firstElementChild; o.node.replaceWith(n); o.node = n; } renderInsp(RunModel.deriveRun(S.run.messages)); };
   const follow = () => { if (st.scrollHeight - st.scrollTop - st.clientHeight < 160) st.scrollTop = st.scrollHeight; };
   const clearThinking = () => { const t = $('.thinking[role=status]', flow); if (t) t.remove(); };
   let usageTotal = 0;
@@ -460,7 +471,7 @@ async function send(text, attach) { // attach: join the run the server already h
             S.run.messages.push({ role: 'tool', tool_name: o.s.name, content: JSON.stringify(o.s.res), ts: new Date().toISOString() }); renderInsp(RunModel.deriveRun(S.run.messages)); }
         }
         else if (ev === 'approval_request') {
-          clearThinking(); const a = { id: d.id, name: d.name, arguments: d.arguments, run: id, bot: b.id }; if (!S.approvals.some((x) => x.id === d.id)) S.approvals.push(a); badgeInbox(); drawRuns();
+          clearThinking(); const a = { id: d.id, name: d.name, arguments: d.arguments, run: id, bot: b.id }; if (!S.approvals.some((x) => x.id === d.id)) S.approvals.push(a); badgeInbox(); drawRuns(); refreshOpen();
           const box = document.createElement('div'); box.className = 'approval'; box.setAttribute('role', 'alert');
           box.innerHTML = apprBody(b, d) + apprButtons(d.id);
           flow.append(box); wireAppr(box); $('.btn.warn', box).focus({ preventScroll: true });
@@ -468,7 +479,7 @@ async function send(text, attach) { // attach: join the run the server already h
         }
         else if (ev === 'run.state') { S.live.state = d.state; const pl = $('#runhead .pill'); if (pl) { pl.className = 'pill ' + (STATE_PILL[d.state] || ''); pl.textContent = STATE_WORD[d.state] || d.state; } drawRuns(); }
         else if (ev === 'approval.resolved') { // answered here, from the queue, another tab, or timed out
-          S.approvals = S.approvals.filter((x) => x.id !== d.id); badgeInbox();
+          S.approvals = S.approvals.filter((x) => x.id !== d.id); badgeInbox(); refreshOpen();
           $$(`[data-appr="${d.id}"]`).forEach((x) => { x.outerHTML = `<div class="dim">${d.decision === 'reject' ? 'Rejected' : 'Approved'}${d.by && d.by !== 'user' ? ' (' + esc(d.by) + ')' : ''}</div>`; });
         }
         else if (ev === 'suggestions') {

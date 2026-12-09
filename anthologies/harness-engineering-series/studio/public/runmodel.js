@@ -21,7 +21,7 @@
     const k = kindOf(name); args = args || {}; const path = args.path || args.filePath || args.file_path || (res && res.path) || '';
     const d = { kind: k, name, path, verb: '', target: '', out: '', bad: false, live: !res };
     const fail = res && res.ok === false;
-    if (k === 'write') { const c = res && res.diff ? diffCount(res.diff) : null; d.verb = c && c.r ? 'Updated' : 'Created'; d.target = base(path);
+    if (k === 'write') { const c = res && res.diff ? diffCount(res.diff) : null; d.verb = !res ? 'Writing' : c && c.r ? 'Updated' : 'Created'; d.target = base(path);
       if (res && !fail) d.out = c && c.r ? `+${c.a} −${c.r}` : bytes(res.bytes != null ? res.bytes : String(args.content || '').length); }
     else if (k === 'read') { d.verb = 'Read'; d.target = base(path); if (res && !fail) d.out = res.content != null ? `${lines(res.content)} lines` : res.bytes != null ? bytes(res.bytes) : ''; }
     else if (k === 'list') { d.verb = 'Listed'; d.target = base(path) || '.'; if (res && !fail) { const e = res.entries || res.files; d.out = e ? `${e.length} entries` : res.output ? `${lines(res.output)} entries` : ''; } }
@@ -29,7 +29,7 @@
       if (res) { const o = String(res.output || res.stdout || '') + String(res.stderr || ''); const p = o.match(/(\d+)\s+(passed|passing)/i), f = o.match(/(\d+)\s+(failed|failing)/i);
         d.out = p || f ? [p && `${p[1]} passed`, f && `${f[1]} failed`].filter(Boolean).join(', ') : res.exit != null ? `exit ${res.exit}` : fail ? '' : 'done';
         if (f && +f[1] > 0) d.bad = true; } }
-    else if (k === 'edit') { d.verb = 'Edited'; d.target = base(path); if (res && !fail) { const c = diffCount(res.diff || res.output); d.out = c.a || c.r ? `+${c.a} −${c.r}` : 'saved'; } }
+    else if (k === 'edit') { d.verb = res ? 'Edited' : 'Editing'; d.target = base(path); if (res && !fail) { const c = diffCount(res.diff || res.output); d.out = c.a || c.r ? `+${c.a} −${c.r}` : 'saved'; } }
     else if (k === 'search') { d.verb = 'Searched for'; d.target = clip(String(args.pattern || args.query || ''), 60); }
     else if (k === 'mem') { d.verb = 'Remembered'; d.target = clip(String(args.fact || ''), 90); d.quote = true; }
     else if (k === 'art') { d.verb = 'Saved artifact'; d.target = String(args.title || (res && res.id) || ''); d.quote = true; if (res && res.version) d.out = `v${res.version}`; d.artifact = res && res.id ? { id: res.id, version: res.version } : null; }
