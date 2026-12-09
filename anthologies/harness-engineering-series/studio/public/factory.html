@@ -18,7 +18,7 @@ h1{font-size:26px;letter-spacing:.02em}
 header .grow{flex:1}
 .nums{display:flex;gap:22px;flex-wrap:wrap}
 .num{line-height:1.05;cursor:default;opacity:.78}.num.zo,.num.bad{opacity:1}   /* only the numbers that ask for action stay at full strength */
-.num.zo{border:1px solid #c792b8;border-radius:8px;padding:4px 12px 5px;background:#2f1f2c;box-shadow:0 0 14px #c792b844}.num.zo b{font-size:22px}.num.zo span:last-child{font-size:13px!important;color:#efe3d0;opacity:1!important}   /* the one thing that needs the owner, as a chip that names the story */.num b{display:block;font:600 18px Georgia,serif;font-variant-numeric:tabular-nums}.num span{font-size:10.5px;letter-spacing:.11em;color:var(--mut);text-transform:uppercase}
+.num.zo{border:1px solid #c792b8;border-radius:8px;padding:4px 12px 5px;background:#2f1f2c}.num.zo b{font-size:22px}.num.zo span:last-child{font-size:13px!important;color:#efe3d0;opacity:1!important}   /* the one thing that needs the owner, as a chip that names the story */.num b{display:block;font:600 18px Georgia,serif;font-variant-numeric:tabular-nums}.num span{font-size:10.5px;letter-spacing:.11em;color:var(--mut);text-transform:uppercase}
 .num.zo b{color:var(--zo)}.num.home b{color:var(--home)}.num.front b{color:var(--front)}.num.ok b{color:var(--ok)}.num.bad b{color:var(--bad)}
 .ctl{display:flex;gap:8px;align-items:center}
 .seg{display:inline-flex;border:1px solid var(--bd);border-radius:6px;overflow:hidden}.seg button{border:0;border-radius:0}.seg button+button{border-left:1px solid var(--bd)}
@@ -37,7 +37,7 @@ body.sim #simbar{display:block}
 #clock{font:600 15px Georgia,serif;min-width:150px;font-variant-numeric:tabular-nums}
 #drawer{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);background:var(--s1);border-left:1px solid var(--brass);transform:translateX(102%);transition:transform .22s ease;z-index:20;display:flex;flex-direction:column;box-shadow:-20px 0 40px #0008}
 #drawer.open{transform:none}
-@media(min-width:1100px){body.dopen #stage{margin-right:480px}#stage{transition:margin-right .22s ease}}
+@media(min-width:1500px){body.dopen #stage{margin-right:480px}#stage{transition:margin-right .22s ease}}
 #drawer>header{padding:12px 16px;border-bottom:1px solid var(--bd)}
 #dtabs{display:flex;gap:6px;padding:8px 16px}
 #dbody{overflow:auto;padding:4px 16px 30px;flex:1}
@@ -244,7 +244,7 @@ function drawArches(L,S,looks,T,now){STEPS.forEach((k,i)=>{const x=L.sx(i),w=col
     // the last three lines behind this station, newest first, for the hover card
     const recent=S.flatMap(s=>s.ev.filter(e=>e.step===k&&e.r!=='running'&&e.t1<=T).map(e=>({s:s.id,e}))).sort((p,q)=>q.e.t1-p.e.t1).slice(0,3);
     const rl=recent.map(({s,e})=>`<span class="dim">${dt(e.t1)}</span> ${esc(s)}${e.item?' '+esc(e.item):''}${e.att?' try '+e.att:''}: <b style="color:${e.r==='fail'?C.bad:e.r==='wait'?C.zo:C.ok}">${e.r}</b>${e.label?' ('+esc(e.label)+')':''}${e.ti!=null?' '+fmt(e.ti)+'/'+fmt(e.to):''} <span class="dim">line ${e.i}</span>`).join('<br>');
-    hit(x-cw/2,y,cw,L.archH,()=>`<b>${cap(k)}</b> <span style="color:${w}">${WHO_NAME[WHO[k]]}</span>: ${WHO_LONG[WHO[k]]}<br>${STN_TIP[k]}${rl?'<br><br><b>last lines</b><br>'+rl+'<br>':'<br>'}${lines?`${p} passed, ${f} failed, ${wt} waiting, ${lines} line${lines===1?'':'s'} over ${looks.length} stor${looks.length===1?'y':'ies'}`:'no story has reached it yet'}${tl?`<br>${fmt(ti)} in / ${fmt(to)} out, from ${tl} lines with token counts`:(WHO[k]==='frontier'&&lines?'<br>hatched: no token counts. Define and Judge ran in Claude Code, not through the relay, so their tokens show as Claude Code minutes':'')}<br><span class="dim">${M.mode==='sim'?'simulated':'events.jsonl of each story packet'}</span>`);});}
+    hit(x-cw/2,y,cw,L.archH,()=>`<b>${cap(k)}</b> <span style="color:${w}">${WHO_NAME[WHO[k]]}</span>: ${WHO_LONG[WHO[k]]}<br>${STN_TIP[k]}${lines?'<br><br><b>how the counts add up</b><br>'+S.map((s,i)=>{const g=looks[i].gates[k];return g.pass+g.fail+g.wait?`${esc(s.id)}: \u2713${g.pass} \u2715${g.fail}${g.wait?' \u29D7'+g.wait:''}`:'';}).filter(Boolean).join('<br>'):''}${rl?'<br><br><b>last lines</b><br>'+rl+'<br>':'<br>'}${lines?`${p} passed, ${f} failed, ${wt} waiting, ${lines} line${lines===1?'':'s'} over ${looks.length} stor${looks.length===1?'y':'ies'}`:'no story has reached it yet'}${tl?`<br>${fmt(ti)} in / ${fmt(to)} out, from ${tl} lines with token counts`:(WHO[k]==='frontier'&&lines?'<br>hatched: no token counts. Define and Judge ran in Claude Code, not through the relay, so their tokens show as Claude Code minutes':'')}<br><span class="dim">${M.mode==='sim'?'simulated':'events.jsonl of each story packet'}</span>`);});}
 
 function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+rh*.56),x0=L.padL-14,x1=L.W-L.padR+6,cs=Math.round(Math.max(24,Math.min(40,rh*.19))),th=Math.round(Math.max(30,Math.min(38,rh*.22))),ty=by+14,arcY=by-Math.max(30,rh*.24);
   if(i)rr(10,y,L.W-20,0,0,null,'#ffffff08');
@@ -278,7 +278,7 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+
     if(holds){ctx.save();ctx.shadowColor=sc2;ctx.shadowBlur=16+6*Math.sin(now/500);rr(x-tw/2,ty,tw,th,6,fill,sc2,2);ctx.restore();}else{if(lr==='pass')ctx.globalAlpha=.62;rr(x-tw/2,ty,tw,th,6,fill,c+'aa');}
     const parts=[];if(g.pass)parts.push(['\u2713'+g.pass,C.ok]);if(g.fail)parts.push(['\u2715'+g.fail,C.bad]);if(g.wait)parts.push(['\u29D7',C.zo]);
     const vt=k==='verify'&&g.last&&g.last.vt;const ys=vt?ty+th/2-1:ty+th/2+5;
-    ctx.font='700 14px system-ui';const ws=parts.map(q=>ctx.measureText(q[0]).width);let sx=x-(ws.reduce((p,q)=>p+q,0)+(parts.length-1)*8)/2;parts.forEach((q,m)=>{T_(q[0],sx,ys,{s:14,w:700,c:q[1],a:'left'});sx+=ws[m]+8;});
+    ctx.font='700 15px system-ui';const ws=parts.map(q=>ctx.measureText(q[0]).width);let sx=x-(ws.reduce((p,q)=>p+q,0)+(parts.length-1)*8)/2;parts.forEach((q,m)=>{T_(q[0],sx,ys,{s:15,w:700,c:q[1],a:'left'});sx+=ws[m]+8;});
     if(vt)T_(g.last.vp+'/'+g.last.vt,x,ty+th-5,{s:11.5,c:'#d9c9ae'});
     // a model step whose lines carry no token counts gets a hatched foot, so a station total is never read as this story's
     if((WHO[k]==='home'||WHO[k]==='frontier')&&!g.tl)hatch(x-tw/2+4,ty+th-5,tw-8,3,col(WHO[k])+'99');else if(g.tl){ctx.fillStyle=col(WHO[k]);ctx.fillRect(R(x-tw/2+4),ty+th-4,R(tw-8),2);}
@@ -295,8 +295,8 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+
     const parked=a.kind==='stalled';if(parked)ctx.filter='grayscale(.85) brightness(.75)';   /* a parked crate goes grey, so stalled never reads as working */
     crate3(cx,cy,cs,ex,jd);
     if(a.kind==='failed'){ctx.strokeStyle=C.bad;ctx.lineWidth=3;ctx.lineCap='round';const q=cs*.28;ctx.beginPath();ctx.moveTo(cx-q,cy-cs/2-q);ctx.lineTo(cx+q,cy-cs/2+q);ctx.moveTo(cx+q,cy-cs/2-q);ctx.lineTo(cx-q,cy-cs/2+q);ctx.stroke();ctx.lineCap='butt';}   /* failed is a shape too, not only a colour */
-    ctx.filter='none';if(parked){ctx.save();ctx.shadowColor=C.blk;ctx.shadowBlur=6+10*(.5+.5*Math.sin(now/1500));   /* a slow breath: parked, not working */ctx.strokeStyle=C.blk;ctx.lineWidth=2;ctx.strokeRect(R(cx-cs/2)-2.5,R(cy-cs)-2.5,cs+5,cs+5);ctx.restore();}
-    if(parked){const r0=cs*.28,ox=cx+cs/2-2,oy=cy-cs+2;ctx.beginPath();ctx.arc(ox,oy,r0,0,7);ctx.fillStyle='#0d0907';ctx.fill();ctx.strokeStyle=C.blk;ctx.lineWidth=1.5;ctx.stroke();ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ox,oy-r0*.6);ctx.moveTo(ox,oy);ctx.lineTo(ox+r0*.5,oy);ctx.stroke();}
+    ctx.filter='none';if(parked){ctx.save();ctx.shadowColor=C.blk;ctx.shadowBlur=8;   /* steady outline; the clock badge alone breathes */ctx.strokeStyle=C.blk;ctx.lineWidth=2;ctx.strokeRect(R(cx-cs/2)-2.5,R(cy-cs)-2.5,cs+5,cs+5);ctx.restore();}
+    if(parked){const r0=cs*.28,ox=cx+cs/2-2,oy=cy-cs+2,br=.5+.5*Math.sin(now/1400);ctx.save();ctx.shadowColor=C.blk;ctx.shadowBlur=4+12*br;ctx.beginPath();ctx.arc(ox,oy,r0+br*1.5,0,7);ctx.fillStyle='#0d0907';ctx.fill();ctx.restore();ctx.beginPath();ctx.arc(ox,oy,r0,0,7);ctx.strokeStyle=C.blk;ctx.lineWidth=1.5;ctx.stroke();   /* the clock badge breathes: idle time, not work */ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ox,oy-r0*.6);ctx.moveTo(ox,oy);ctx.lineTo(ox+r0*.5,oy);ctx.stroke();}
     hit(cx-cs/2-2,cy-cs-2,cs+4,cs+4,()=>`<b>${esc(s.id)}</b><br>${esc(a.why)}<br>${ex?'green: has been to Execute':'walnut: not yet at Execute'}${jd?'; gold band: judged':''}<br>click for its timeline`,()=>openStory(s));
     let fl=null;if(a.active)fl=[cap(a.active.step)+(a.active.item?' '+a.active.item:'')+(a.active.att?' \u00b7 try '+a.active.att:''),C.front,'\u25CF'];
     else if(a.kind==='waiting')fl=['waiting on Zo',C.zo,'\u29D7'];else if(a.kind==='failed')fl=[(a.last.label||'failed')+(a.last.att?' \u00b7 try '+a.last.att:''),C.bad,'\u2715'];
@@ -397,7 +397,8 @@ function drawPlant(L,T,looks,now){const y=L.plantY,live=T===Infinity&&M.mode==='
   const sw=Math.min(26,(hw-120)/4-5);slots.forEach((on,i)=>{const sx=x+hw-12-(4-i)*(sw+5);rr(sx,yy+8,sw,h-16,3,'#0f0a07',on?C.home:'#3a2d22');if(on){ctx.fillStyle=C.home+'cc';ctx.fillRect(R(sx+2),R(yy+10),R(sw-3),R(h-19));}
     hit(sx,yy,sw,h,()=>`<b>habanero slot ${i}</b>: ${on?'busy':'idle'}<br><span class="dim">${live?'llama-server /slots through the Viewport, live':'batch job worker slot at the replay time'}</span>`);});
   if(homeOther){ctx.fillStyle=C.home+'cc';ctx.fillRect(R(x+3),R(yy+h-5),R(hw-6),2);}
-  if(live&&slots.some(Boolean)&&!runOn)T_('busy for another caller',x+12,yy+h-10,{s:12,c:C.home+'cc',a:'left'});   /* habanero serves others too; lit slots while Factory is stopped are not Factory */
+  if(live&&slots.some(Boolean)&&!runOn)T_('busy for another caller',x+12,yy+h-10,{s:12,c:C.home+'cc',a:'left'});
+  else if(h>=60)T_(slots.some(Boolean)||homeOther?slots.filter(Boolean).length+' of 4 slots busy':'idle \u00b7 0 of 4 slots',x+12,yy+h/2+20,{s:12,w:600,c:slots.some(Boolean)||homeOther?C.home:'#9a8a74',a:'left'});   /* habanero serves others too; lit slots while Factory is stopped are not Factory */
   hit(x,yy,hw-4*(sw+5)-12,h,()=>`<b>Home model</b><br>batch jobs: habanero, 4 slots (lit = busy).${live&&slots.some(Boolean)&&!runOn?' Busy now for another caller (Studio or the Viewport), not Factory.':''}`+` Stories in Nov used local-think on lemonpepper.${homeOther?'<br>a story or card step is on the home model now':''}`);x+=hw+gap;
   mach(x,mw,'Frontier',front,C.front,false,()=>`<b>Frontier</b> (paid)<br>${live?'no frontier call can run while Factory is stopped':front?'a Define or Judge step is open at this time':'idle at this time'}`);}
 
@@ -515,7 +516,7 @@ function openEv(){tabs(TABS(M.sel&&M.drawerStory?M.sel:null),'ev');$('#dt').text
   const rows=s.checks.map(c=>[esc(c.what),`<span class="${c.ok?'':'no'}">${esc(c.result)}</span>`,tm(Date.parse(c.at)/1000),c.evidence?`<code>${esc(c.evidence.path||c.evidence.url||c.evidence.query||c.evidence.folder||'')}</code>`:'no data']);
   rows.push(['Queue now',`${s.now.queue.pending} waiting, ${s.now.queue.running} running`,tm(s.at),`<code>${esc(s.now.queue.source.path)}</code>`]);
   if(M.st)rows.push(['Story packets',`${M.st.stories.length} with events.jsonl`,tm(M.st.at),M.st.roots.map(r=>`<code>${esc(r)}</code>`).join('<br>')]);
-  $('#dbody').innerHTML=`<p><b>${esc(s.state.toUpperCase())}</b>: ${esc(s.why)}</p><table><thead><tr><th>Question</th><th>Answer</th><th>At</th><th>Source</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="dim">${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table>`;}
+  $('#dbody').innerHTML=`${M.mode==='sim'?'<p style="color:#c9a227">This is the real Factory\'s status, not the simulation.</p>':''}<p><b>${esc(s.state.toUpperCase())}</b>: ${esc(s.why)}</p><table><thead><tr><th>Question</th><th>Answer</th><th>At</th><th>Source</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="dim">${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table>`;}
 function openList(kind,filter){tabs(TABS(null),kind);$('#dt').textContent=(kind==='jobs'?'Batch jobs':'Cards')+(filter?': '+filter:'');drawer(true);const T=M.T;
   const ps=kind==='jobs'?M.jobs.filter(p=>p.t1<=T&&(!filter||p.o===filter)).slice(-300).reverse():M.cards.filter(p=>p.t<=T&&(!filter||p.outcome===filter)).sort((a,b)=>b.t-a.t);
   $('#dbody').innerHTML=(ps.length?`<p class="dim">${ps.length} newest, up to the replay time.</p>`:'<p class="dim">None up to this time.</p>')+ps.map((p,i)=>{const o=p.o||p.outcome,h=kind==='jobs'?p.g[0]:(p.gates.find(g=>g.lane==='home')||{});return `<button type="button" class="job" data-i="${i}"><span class="dim">${new Date((p.t1||p.t)*1000).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</span><span style="color:${o==='passed'?C.ok:o==='failed'?C.bad:C.blk}">${o}</span><span>${esc(p.kind||'')} ${esc(p.id.slice(0,64))}</span><span class="dim">${fmt(h.ti??h.tokens_in)} / ${fmt(h.to??h.tokens_out)}</span></button>`;}).join('')+'<div id="jo"></div>';
