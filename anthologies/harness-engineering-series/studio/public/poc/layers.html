@@ -123,6 +123,7 @@
   .prov.nodata{opacity:.5} .r.nodata{opacity:.5}
   .chip,.prov,#rt-home,.card.res{cursor:pointer} .chip:hover,.prov:hover{filter:brightness(1.25)}
   #iKinds[hidden],#iCount[hidden],#iReq[hidden]{display:none}
+  .dev.off .lane{display:none} .dev.off{padding-bottom:10px;opacity:.75} .dev.off h2{margin-bottom:0}
   .rq{display:grid;grid-template-columns:78px 62px 1fr 92px 54px 62px;gap:8px;align-items:baseline;padding:6px 10px;border-radius:6px;cursor:pointer;border:1px solid transparent;width:100%;text-align:left;background:none;color:var(--mut);font:12px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
   .rq:hover,.rq:focus-visible{border-color:var(--line);background:#00000033;color:var(--ink)} .rq .r{color:var(--brass);font-weight:600} .rq .h{color:var(--home)} .rq .p{color:var(--prem)} .rq .n{text-align:right} .rq span:nth-child(3){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .rqh{display:grid;grid-template-columns:78px 62px 1fr 92px 54px 62px;gap:8px;padding:2px 10px;color:var(--dim);font:600 10px "Segoe UI",sans-serif;letter-spacing:.1em;text-transform:uppercase} .rqh span:nth-child(n+4){text-align:right}
@@ -158,7 +159,7 @@
     <div><div class="lab">Results</div>
       <div class="card res" id="res-total"><div class="cap">Tokens tonight</div><div class="big" id="tTot">0</div>
         <div class="ratio"><div id="rH" style="background:var(--home);width:50%"></div><div id="rP" style="background:var(--prem);width:50%"></div></div>
-        <div class="kv"><span id="ratioH">home 0%</span><span id="ratioP">frontier 0%</span></div><div class="kv" id="spend" style="margin-top:4px"></div><canvas class="spark" id="spark"></canvas></div>
+        <div class="kv"><span id="ratioH">home 0%</span><span id="ratioP">frontier 0%</span></div><div class="kv" id="spend" style="margin-top:4px"></div><div class="kv" id="ydelta" style="margin-top:4px;color:var(--dim);font-size:11.5px;line-height:1.5"></div><canvas class="spark" id="spark"></canvas></div>
       <div class="card res h" id="res-home"><div class="cap">Home tokens · on the house</div><div class="big" id="tHome">0</div><div class="trend" id="trH"></div><div class="kv val" id="hVal"></div><div class="rows" id="bHome"></div></div>
       <div class="card res p" id="res-prem"><div class="cap">Frontier tokens · on the tab</div><div class="big" id="tPrem">0</div><div class="trend" id="trP"></div><div class="rows" id="bPrem"></div></div>
       <div class="card res" id="res-items"><div class="cap">Work done</div>
@@ -324,6 +325,15 @@ async function poll(){
   }catch(e){L.err=e.message||String(e);}
   if(S.mode==='live'&&HS.at==null)L.timer=setTimeout(poll,1500);
 }
+/* vs yesterday at this hour: same server call one day back, refreshed at most once a minute. A part with no data yesterday is left out, never shown as zero. */
+const YD={key:'',data:null,busy:false};
+function ydUpdate(res,usd){const now=Math.floor((HS.at!=null?HS.at:Date.now()/1000)/60)*60,key=String(now);
+  if(YD.key!==key&&!YD.busy){YD.busy=true;jget('/api/viewport/live?at='+(now-86400)).then(j=>{YD.data=j;YD.key=key;}).catch(()=>{YD.data=null;YD.key=key;}).finally(()=>{YD.busy=false;});}
+  const y=YD.data&&YD.data.results,parts=[];
+  if(y){const home=YD.data.coverage_at!=='not recorded'&&y.total>0&&res.total!=null;
+    if(home)parts.push(`tokens ${res.total>=y.total?'+':'\u2212'}${Math.round(Math.abs(res.total-y.total)/y.total*100)}% (${fmt(y.total)} then)`);
+    const yu=y.cost&&y.cost.frontier_usd,tu=res.cost&&res.cost.frontier_usd;if(yu>0&&tu!=null)parts.push(`spend ${usd(tu)} against ${usd(yu)}`);}
+  el('ydelta').textContent=parts.length?'vs yesterday at this hour: '+parts.join(' \u00b7 '):(y?'vs yesterday at this hour: nothing recorded yet':'');}
 const KLOG=[]; // Kiro turns seen since this page opened (time, credits), shown in the Kiro panels
 function takeEvents(evs){
   for(let e of evs){if(e.tokens==null&&e.credits!=null)e={...e,tokens:Math.max(400,e.credits*400)}; // orb size only
@@ -353,7 +363,7 @@ function liveUi(){
   const h=j.home||{},fr=j.frontier||{},res=j.results||{};
   for(const d of DEVS){const dd=(j.devices||[]).find(x=>x.id===d.id)||{},e=el('dev-'+d.id);
     e.querySelector('small').textContent=d.kind+(dd.online===true?' \u00b7 online':dd.online===false?' \u00b7 offline':dd.in_tailnet===false?' \u00b7 not on the tailnet':'');
-    e.title=dd.reason||'';
+    e.title=dd.reason||'';const off=dd.online===false||dd.in_tailnet===false;if(e.classList.contains('off')!==off){e.classList.toggle('off',off);setTimeout(measure,60);}
     for(const a of RUNS[d.id]){const c=el('c-'+d.id+'-'+a),v=dd.apps&&dd.apps[a];const nod=!v||v.tok_s==null&&v.credits==null;
       c.classList.toggle('nodata',nod);if(nod){c.classList.remove('live');c.querySelector('i').textContent='no data yet';c.title=(v&&v.reason)||dd.reason||'';}
       else if(v.tok_s==null){c.classList.toggle('live',!!v.active);c.querySelector('i').textContent=v.turns_per_min!=null?`${v.turns_per_min} turns/min \u00b7 ${v.credits_per_min} credits/min`:Math.round(v.credits).toLocaleString('en-US')+' credits';c.title='Click for details. '+(v.reason||'')+(v.credits!=null?` \u00b7 ${v.credits} credits so far today`:'');}
@@ -380,6 +390,7 @@ function liveUi(){
   el('bPrem').innerHTML=lines.join('');
   el('tTot').textContent=res.total==null?'\u2014':fmt(res.total);
   el('spend').innerHTML=res.cost&&res.cost.frontier_usd>0?`<span title="Claude at list price plus Kiro credits at the plan rate. Tokens above do not include Kiro (it logs credits, not tokens)."><b style="color:var(--ink)">${usd(res.cost.frontier_usd)}</b> frontier spend (Claude + Kiro credits)</span>`:'';
+  ydUpdate(res,usd);
   el('perM').textContent=res.items_per_million_home!=null?Math.round(res.items_per_million_home)+' items per million home tokens':'no home work yet';
   el('chatNote').textContent=res.chats?`${res.chats.studio_runs} Studio runs \u00b7 ${res.chats.claude_code_turns??0} Claude Code prompts`:'';
   const act=[];for(const d of j.devices||[])for(const [a,v] of Object.entries(d.apps||{}))if(v&&v.active)act.push(a);
@@ -418,7 +429,7 @@ function drawStrip(){const c=el('strip'),w=c.clientWidth,h=c.clientHeight,d=devi
 function stripT(ev){const r=el('strip').getBoundingClientRect(),D=HS.strip;if(!D)return null;const f=Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width));return D.from+f*86400;}
 function tipAt(ev){const D=HS.strip,t=stripT(ev),tip=el('tip');if(!D||t==null){tip.hidden=true;return;}const i=Math.min(D.minutes-1,Math.floor((t-D.from)/60)),s=D.coverage.find(x=>t>=x.from&&t<x.to);
   tip.hidden=false;tip.style.left=(ev.clientX-el('hist').getBoundingClientRect().left)+'px';
-  tip.textContent=`${clk(D.from+i*60)} \u00b7 ${fmt(D.home[i]+D.frontier[i])} tokens (home ${fmt(D.home[i])}, frontier ${fmt(D.frontier[i])})${D.items[i]?` \u00b7 ${D.items[i]} items`:''}${s&&s.kind!=='recorded'?(s.kind==='partial'?' \u00b7 meter log only':' \u00b7 not recorded'):''}`;}
+  tip.textContent=`${clk(D.from+i*60)} \u00b7 ${fmt(D.home[i]+D.frontier[i])} tokens (home ${fmt(D.home[i])}, frontier ${fmt(D.frontier[i])})${D.items[i]?` \u00b7 ${D.items[i]} items`:''}${s&&s.kind!=='recorded'?(s.kind==='partial'?' \u00b7 meter log only: requests come from the 8081 meter log, the live slot trace was not recorded':' \u00b7 not recorded: the history recorder was not watching then, so this is unknown, not zero'):''}`;}
 async function fetchAt(since){if(HS.busy)return;HS.busy=true;const T=HS.at;
   try{const j=await jget('/api/viewport/live?at='+T+(since!=null?'&since='+since:''));if(HS.at!=null){L.data=j;L.err='';if(since!=null)takeEvents(j.events||[]);}}catch(e){L.err=e.message;}
   HS.busy=false;}
