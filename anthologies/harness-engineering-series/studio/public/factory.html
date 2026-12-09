@@ -17,7 +17,7 @@ h1{font-size:26px;letter-spacing:.02em}
 #head{order:10;flex-basis:100%;font-family:Georgia,serif;font-size:16px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-2px}
 header .grow{flex:1}
 .nums{display:flex;gap:22px;flex-wrap:wrap}
-.num{line-height:1.05;cursor:default}.num b{display:block;font:600 24px Georgia,serif;font-variant-numeric:tabular-nums}.num span{font-size:10.5px;letter-spacing:.11em;color:var(--mut);text-transform:uppercase}
+.num{line-height:1.05;cursor:default}.num b{display:block;font:600 21px Georgia,serif;font-variant-numeric:tabular-nums}.num span{font-size:10.5px;letter-spacing:.11em;color:var(--mut);text-transform:uppercase}
 .num.zo b{color:var(--zo)}.num.home b{color:var(--home)}.num.front b{color:var(--front)}.num.ok b{color:var(--ok)}.num.bad b{color:var(--bad)}
 .ctl{display:flex;gap:8px;align-items:center}
 .seg{display:inline-flex;border:1px solid var(--bd);border-radius:6px;overflow:hidden}.seg button{border:0;border-radius:0}.seg button+button{border-left:1px solid var(--bd)}
@@ -106,7 +106,9 @@ function storyAt(s,T){const ev=s.ev.filter(e=>(e.r==='running'?e.t0:e.t1)<=T),la
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
 // a story with no line for an hour while Factory is not running is stalled, not running
 function look(s,T){const a=storyAt(s,T);const ref=T===Infinity?nowS():T;let kind=a.state;
-  if((a.state==='between'||a.state==='running'||a.state==='failed')&&a.since&&ref-a.since>3600&&!a.active){kind='stalled';}
+  if((a.state==='between'||a.state==='running'||a.state==='failed')&&a.since&&ref-a.since>3600&&!a.active){kind='stalled';
+    // say what the record shows: the last line, and that nothing came after it
+    const l=a.last;a.why=`stalled: last line ${cap(l.step)}${l.item?' '+l.item:''} ${l.r==='fail'?'failed':l.r==='running'?'started':'passed'}${l.att?' (try '+l.att+')':''}, then no line since ${dt(a.since)}`;}
   return{...a,kind,age:a.since?ref-a.since:null};}
 
 /* ---------- data ---------- */
@@ -164,6 +166,7 @@ const chip=(t,x,y,c,o={})=>{ctx.font=`700 ${o.s||10}px system-ui`;const tw=ctx.m
 let last=performance.now(),beltOff=0;
 function frame(now){requestAnimationFrame(frame);const dts=Math.min(.1,(now-last)/1000);last=now;
   if(M.mode==='sim'){M.T=nowS()-M.sim.t0+M.sim.base;if(M.T>M.sim.end+5){simReset();}}
+  else if(M.play&&M.open){const p=Math.min(1,(now-M.open.at)/10000);M.T=x2t(M.open.x0+(M.open.x1-M.open.x0)*p,1000);$('#p-play').textContent='Skip intro';if(p>=1){M.open=null;M.toNow=false;stopPlay();M.T=Infinity;}}   /* the opening run is driven by wall clock: exactly 10 s */
   else if(M.play){M.T=nextT(M.T,dts*M.speed);if(M.T>=M.end){stopPlay();M.T=M.end>=M.tMax||M.toNow?Infinity:M.end;if(M.toNow){M.toNow=false;M.speed=M.userSpeed||600;}}}   /* a replay that reaches the last record, or the opening run, lands on Now */
   fit();ctx.setTransform(dpr,0,0,dpr,0,0);M.hits=[];const L=layout(),T=M.T,S=stories();
   ctx.fillStyle='#160f0c';ctx.fillRect(0,0,L.W,L.H);
@@ -196,6 +199,7 @@ function drawArches(L,S,looks,T,now){STEPS.forEach((k,i)=>{const x=L.sx(i),w=col
     if(lines){const parts=[[p,'\u2713',C.ok],[f,'\u2715',C.bad],[wt,'\u29D7',C.zo]].filter(q=>q[0]);ctx.font='700 14px system-ui';const ws=parts.map(q=>ctx.measureText(q[1]+q[0]).width);let sx=x-(ws.reduce((a,b)=>a+b,0)+(parts.length-1)*10)/2;
       parts.forEach((q,j)=>{T_(q[1]+q[0],sx,y+78,{s:14,w:700,c:q[2],a:'left'});sx+=ws[j]+10;});}
     if((WHO[k]==='home'||WHO[k]==='frontier')&&lines){const bw=Math.min(cw-24,84),by=y+86,mx=Math.max(1,...STEPS.map(q=>looks.reduce((a,l)=>a+l.gates[q].ti+l.gates[q].to,0)));
+      if(!tl)T_('not logged',x,by+21,{s:11.5,c:w+'aa'});   /* the step ran, but no token count was written: say so, never 0 */
       rr(x-bw/2,by,bw,7,3,'#0d0907','#3a2d22');if(tl){ctx.fillStyle=w;ctx.beginPath();ctx.roundRect(R(x-bw/2+1),by+1,R(Math.max(3,(ti+to)/mx*(bw-2))),5,2);ctx.fill();T_(fmt(ti+to),x,by+21,{s:12,w:700,c:w});}else hatch(x-bw/2+1,by+1,bw-2,5,'#6b5a48');}
     hit(x-cw/2,y,cw,L.archH,()=>`<b>${cap(k)}</b> <span style="color:${w}">${WHO_NAME[WHO[k]]}</span>: ${WHO_LONG[WHO[k]]}<br>${STN_TIP[k]}<br>${lines?`${p} passed, ${f} failed, ${wt} waiting, ${lines} line${lines===1?'':'s'} over ${looks.length} stor${looks.length===1?'y':'ies'}`:'no story has reached it yet'}${tl?`<br>${fmt(ti)} in / ${fmt(to)} out, from ${tl} lines with token counts`:(WHO[k]==='frontier'&&lines?'<br>hatched: no token counts. Define and Judge ran in Claude Code, not through the relay, so their tokens show as Claude Code minutes':'')}<br><span class="dim">${M.mode==='sim'?'simulated':'events.jsonl of each story packet'}</span>`);});}
 
@@ -233,13 +237,15 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+
   if(ix>=0||ix===-3){if(a.n){
     const shake=M.fx.some(f=>f.id===s.id&&f.kind==='fail'&&f.t<.5)?Math.sin(now/25)*3:0,cx=c.x+shake,cy=c.y;
     const ex=a.gates.execute.pass+a.gates.execute.fail>0,jd=a.gates.judge.pass>0;
+    const parked=a.kind==='stalled';if(parked)ctx.filter='grayscale(.85) brightness(.75)';   /* a parked crate goes grey, so stalled never reads as working */
     ctx.fillStyle='#0009';ctx.fillRect(R(cx-cs/2)+3,R(cy-cs)+4,cs,cs);rr(cx-cs/2,cy-cs,cs,cs,4,ex?'#3f7a47':C.walnut,ex?'#7fd087':'#8a6a48',1.5);
     ctx.strokeStyle='#0003';ctx.beginPath();ctx.moveTo(R(cx-cs/2)+4,R(cy-cs/2)+.5);ctx.lineTo(R(cx+cs/2)-4,R(cy-cs/2)+.5);ctx.stroke();
     if(jd){ctx.fillStyle=C.brass;ctx.fillRect(R(cx-cs/2)+1,R(cy-cs*.55),cs-1,5);}
+    ctx.filter='none';if(parked){const r0=cs*.28,ox=cx+cs/2-2,oy=cy-cs+2;ctx.beginPath();ctx.arc(ox,oy,r0,0,7);ctx.fillStyle='#0d0907';ctx.fill();ctx.strokeStyle=C.blk;ctx.lineWidth=1.5;ctx.stroke();ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ox,oy-r0*.6);ctx.moveTo(ox,oy);ctx.lineTo(ox+r0*.5,oy);ctx.stroke();}
     hit(cx-cs/2-2,cy-cs-2,cs+4,cs+4,()=>`<b>${esc(s.id)}</b><br>${esc(a.why)}<br>${ex?'green: has been to Execute':'walnut: not yet at Execute'}${jd?'; gold band: judged':''}<br>click for its timeline`,()=>openStory(s));
     let fl=null;if(a.active)fl=[cap(a.active.step)+(a.active.item?' '+a.active.item:'')+(a.active.att?' \u00b7 try '+a.active.att:''),C.front,'\u25CF'];
     else if(a.kind==='waiting')fl=['waiting on Zo',C.zo,'\u29D7'];else if(a.kind==='failed')fl=[(a.last.label||'failed')+(a.last.att?' \u00b7 try '+a.last.att:''),C.bad,'\u2715'];
-    else if(a.kind==='stalled')fl=['stalled since '+new Date(a.since*1000).toLocaleDateString('en-US',{month:'short',day:'numeric'}),C.blk,'\u23F8'];else if(a.kind==='between')fl=['next step pending',C.mut,'\u2026'];
+    else if(a.kind==='stalled')fl=['stalled '+dur(a.age),C.blk,'\u25F7'];else if(a.kind==='between')fl=['next step pending',C.mut,'\u2026'];
     if(fl){ctx.font='700 12.5px system-ui';const fw=ctx.measureText(fl[2]+' '+fl[0]).width+16,fx=Math.min(L.W-fw-6,Math.max(L.padL-10,cx-fw/2)),fy=cy-cs-30;const pul=(a.kind==='waiting'||a.kind==='stalled')?.65+.35*Math.sin(now/500):1;
       ctx.globalAlpha=pul;rr(fx,fy,fw,21,10.5,'#0d0907',fl[1],1.5);ctx.globalAlpha=1;T_(fl[2]+' '+fl[0],fx+fw/2,fy+15,{s:12.5,w:700,c:fl[1]});
       ctx.strokeStyle=fl[1]+'88';ctx.beginPath();ctx.moveTo(h5(cx),fy+21);ctx.lineTo(h5(cx),cy-cs);ctx.stroke();
@@ -248,7 +254,7 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+
 
 function drawPallets(L,S,looks){const x=L.endX,y=L.rowsY+L.rowH*.5-62,w=Math.min(L.padR-24,110);const n=(k)=>looks.filter(a=>a.kind===k).length;
   [['DONE',C.ok,'done',0],['STOPPED',C.bad,'stopped',1]].forEach(([lab,c,k,j])=>{const py=y+j*60;rr(x-w/2,py+18,w,24,3,'#2a2019',c+'99');for(let q=0;q<4;q++){ctx.fillStyle='#3a2d22';ctx.fillRect(R(x-w/2+6+q*(w-12)/4),py+42,6,5);}
-    T_(lab,x,py+12,{s:10.5,w:700,c:C.mut});const m=n(k);T_(m?String(m):'\u2013',x,py+36,{s:m?16:14,w:700,f:'Georgia,serif',c:m?c:'#6b5a48'});
+    T_(lab,x,py+12,{s:10.5,w:700,c:C.mut});const m=n(k);T_(String(m),x,py+36,{s:16,w:700,f:'Georgia,serif',c:m?c:'#8a7a66'});
     hit(x-w/2,py,w,50,()=>`<b>${lab}</b>: ${m} stor${m===1?'y':'ies'}<br>${k==='done'?'observed working in use after the implementation loop':'rolled back or stopped'}${m?'<br>'+S.filter((s,i)=>looks[i].kind===k).map(s=>esc(s.id)).join(', '):''}`);});}
 
 /* cards: runner.py, its own short belt. Prep (worktree, setup, baseline) -> Worker (home) -> Gate (typecheck, lint) -> Judge (frontier) */
@@ -308,7 +314,7 @@ function drawPlant(L,T,looks,now){const y=L.plantY,live=T===Infinity&&M.mode==='
   const mach=(x,w,name,on,c,red,tip)=>{rr(x,yy,w,h,8,on?'#2a1f16':'#150e0b',on?c:red?'#6a2a24':'#2e241b',1.5);lamp(x+14,yy+h/2,5,red?C.bad:c,on||red);T_(name,x+28,yy+h/2+4.5,{s:12.5,w:600,c:on?C.ink:red?'#e8a49c':'#8a7a66',a:'left',max:w-36});hit(x,yy,w,h,tip,()=>openEv());};
   let x=L.padL-14;const W=L.W-L.padR-x,gap=12,mw=(W-3*gap)/4.6;
   mach(x,mw,'Runner',runOn,C.ok,false,()=>live?`<b>Runner</b>: ${runOn?'working':'dark'}<br>${proc?esc(proc.result):'no data'}<br><span class="dim">Win32_Process at ${proc?tm(Date.parse(proc.at)/1000):'-'}</span>`:`<b>Runner</b> (at the replay time)<br>${runOn?'a step or job was in flight':'nothing in flight'}`);x+=mw+gap;
-  mach(x,mw,'Relay :4000',relayOn,C.front,relayDown,()=>live?`<b>Relay</b>: ${relayOn?'up':'down'}<br>${relay?esc(relay.result):'no data'}<br><span class="dim">GET /health/liveliness at ${relay?tm(Date.parse(relay.at)/1000):'-'}</span>`:'<b>Relay</b> (replay)<br>assumed up while work was in flight');x+=mw+gap;
+  mach(x,mw,relayDown?'Relay :4000 down':'Relay :4000',relayOn,C.front,relayDown,()=>live?`<b>Relay</b>: ${relayOn?'up':'down'}<br>${relay?esc(relay.result):'no data'}<br><span class="dim">GET /health/liveliness at ${relay?tm(Date.parse(relay.at)/1000):'-'}</span>`:'<b>Relay</b> (replay)<br>assumed up while work was in flight');x+=mw+gap;
   const hw=mw*1.6,anyH=slots.some(Boolean)||homeOther;rr(x,yy,hw,h,8,anyH?'#2a1f16':'#150e0b',anyH?C.home:'#2e241b',1.5);T_('Home model',x+12,yy+h/2+4.5,{s:12.5,w:600,c:anyH?C.ink:'#8a7a66',a:'left'});
   const sw=Math.min(26,(hw-120)/4-5);slots.forEach((on,i)=>{const sx=x+hw-12-(4-i)*(sw+5);rr(sx,yy+8,sw,h-16,3,'#0f0a07',on?C.home:'#3a2d22');if(on){ctx.fillStyle=C.home+'cc';ctx.fillRect(R(sx+2),R(yy+10),R(sw-3),R(h-19));}
     hit(sx,yy,sw,h,()=>`<b>habanero slot ${i}</b>: ${on?'busy':'idle'}<br><span class="dim">${live?'llama-server /slots through the Viewport, live':'batch job worker slot at the replay time'}</span>`);});
@@ -326,7 +332,7 @@ function header(looks,T){const st=M.stat,sim=M.mode==='sim',S=stories();const pl
   const wz=looks.filter(a=>a.kind==='waiting'),fl=looks.filter(a=>a.kind==='failed'||a.kind==='stalled');
   let h;if(sim)h='Invented stories walking every station.';
   else if(!S.length)h=M.stErr?'Story records did not load.':'No story on the line.';
-  else{const parts=S.map((s,i)=>{const a=looks[i];return a.kind==='waiting'?`${s.id} ${a.why.replace(/^waiting/,'waits')}`:a.kind==='stalled'?`${s.id} stalled after ${cap(a.at)}`:a.kind==='done'?`${s.id} done`:a.active?`${s.id} at ${cap(a.active.step)}`:`${s.id} at ${cap(a.at||'start')}`;});h=(T===Infinity?'':'At '+dt(T)+': ')+parts.join('. ')+'.';}
+  else{const parts=S.map((s,i)=>{const a=looks[i];return a.kind==='waiting'?`${s.id} ${a.why.replace(/^waiting/,'waits')}`:a.kind==='stalled'?`${s.id} stalled after ${cap(a.at)}${a.last&&a.last.item?' '+a.last.item:''}, no line since ${new Date(a.since*1000).toLocaleDateString('en-US',{month:'short',day:'numeric'})}${M.stat&&M.stat.state!=='running'?' (Factory stopped)':''}`:a.kind==='done'?`${s.id} done`:a.active?`${s.id} at ${cap(a.active.step)}`:`${s.id} at ${cap(a.at||'start')}`;});h=(T===Infinity?'':'At '+dt(T)+': ')+parts.join('. ')+'.';}
   if($('#head').textContent!==h)$('#head').textContent=h;
   let hi=0,ho=0,fi=0,fo=0;const tk={s:0,c:0,j:0};for(const a of looks)for(const q of STEPS){const g=a.gates[q];if(WHO[q]==='home'){hi+=g.ti;ho+=g.to;tk.s+=g.ti+g.to;}else if(WHO[q]==='frontier'){fi+=g.ti;fo+=g.to;}}
   if(!sim){for(const c of M.cards)if(c.t<=T)for(const g of c.gates){if(g.lane==='home'){hi+=g.tokens_in||0;ho+=g.tokens_out||0;tk.c+=(g.tokens_in||0)+(g.tokens_out||0);}else if(g.lane==='frontier'){fi+=g.tokens_in||0;fo+=g.tokens_out||0;}}for(const j of M.jobs)if(j.t1<=T){hi+=j.g[0].ti||0;ho+=j.g[0].to||0;tk.j+=(j.g[0].ti||0)+(j.g[0].to||0);}}
@@ -357,15 +363,17 @@ function drawScrub(){const r=$('#scr').getBoundingClientRect(),d=Math.min(2.5,de
     const px=t=>x+Math.min(1,(t-s[0])/(s[1]-s[0]||1))*w,mark=(t,c,h,yy)=>{sctx.fillStyle=c;sctx.fillRect(Math.round(px(t)),yy,1,h);};
     for(const st of S)for(const e of st.ev)if(e.t1>=s[0]&&e.t1<=s[1]&&e.r!=='running'){mark(e.t1,e.r==='fail'?C.bad:e.r==='wait'?C.zo:col(WHO[e.step]||'code'),10,top+2);const b=day(e.t1);if(e.r==='pass')b.p++;else if(e.r==='fail')b.f++;}
     for(const c of M.cards)if(c.t>=s[0]&&c.t<=s[1]){mark(c.t,c.outcome==='passed'?C.ok:c.outcome==='failed'?C.bad:C.blk,7,top+13);const b=day(c.t);if(c.outcome==='passed')b.p++;else b.f++;}
-    let lastPx=-9;for(const j of M.jobs)if(j.t1>=s[0]&&j.t1<=s[1]){const b=day(j.t1);if(j.o==='passed')b.p++;else b.f++;const q=px(j.t1);if(q-lastPx<1)continue;lastPx=q;sctx.fillStyle=j.o==='passed'?C.home+'aa':C.bad;sctx.fillRect(Math.round(q),top+21,1,5);}
+    let lastPx=-9;for(const j of M.jobs)if(j.t1>=s[0]&&j.t1<=s[1]){const b=day(j.t1);b.j=(b.j||0)+1;const q=px(j.t1);if(q-lastPx<1)continue;lastPx=q;sctx.fillStyle=j.o==='passed'?C.home+'aa':C.bad;sctx.fillRect(Math.round(q),top+21,1,5);}
     // this segment's share of its days
     for(let t=s[0];t<=s[1];){const b=day(t);const end=Math.min(s[1],new Date(new Date(t*1000).setHours(24,0,0,0))/1000);b.x0=Math.min(b.x0,px(t));b.x1=Math.max(b.x1,px(end));t=end+1;}
     if(i<M.segs.length-1){sctx.fillStyle='#5b4a3a';sctx.fillRect(x+w+GAP/2-1,top+2,2,mh-4);}x+=w+GAP;});
   M.dayBands=Object.values(days).filter(b=>b.x1>b.x0).sort((a,b)=>a.x0-b.x0);let lx=0;
   for(const b of M.dayBands){const bx=Math.max(b.x0,lx),bw=b.x1-bx;if(bw<4)continue;sctx.fillStyle='#3a2d22';sctx.fillRect(Math.round(bx),top+mh+4,Math.max(1,Math.round(bw)-2),2);
     const lab=new Date(b.k+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});sctx.font='600 11px system-ui';sctx.textAlign='left';const l1=sctx.measureText(lab).width;
-    sctx.font='700 11px system-ui';const pt='\u2713'+fmt(b.p),ft=b.f?' \u2715'+fmt(b.f):'',l2=sctx.measureText(pt+ft).width;
-    if(bw>l1+l2+10){sctx.font='600 11px system-ui';sctx.fillStyle=C.mut;sctx.fillText(lab,bx+1,H-4);sctx.font='700 11px system-ui';sctx.fillStyle=C.ok;sctx.fillText(pt,bx+l1+7,H-4);if(ft){sctx.fillStyle=C.bad;sctx.fillText(ft,bx+l1+7+sctx.measureText(pt).width,H-4);}}
+    // stories and cards as \u2713/\u2715; batch jobs apart, in amber, so 1.3k jobs do not read as Factory output
+    const parts=[];if(b.p)parts.push(['\u2713'+fmt(b.p),C.ok]);if(b.f)parts.push(['\u2715'+fmt(b.f),C.bad]);if(b.j)parts.push([fmt(b.j)+' jobs',C.home]);
+    sctx.font='700 11px system-ui';const l2=parts.reduce((a,q)=>a+sctx.measureText(q[0]).width+5,0);
+    if(bw>l1+l2+10){sctx.font='600 11px system-ui';sctx.fillStyle=C.mut;sctx.fillText(lab,bx+1,H-4);sctx.font='700 11px system-ui';let tx=bx+l1+7;for(const [t,c] of parts){sctx.fillStyle=c;sctx.fillText(t,tx,H-4);tx+=sctx.measureText(t).width+5;}}
     else if(bw>l1+4){sctx.font='600 11px system-ui';sctx.fillStyle=C.mut;sctx.fillText(lab,bx+1,H-4);}
     lx=b.x1+2;}}
 function drawHandle(){const r=$('#scr').getBoundingClientRect();const x=M.T===Infinity?r.width-2:t2x(M.T,r.width);$('#hd').style.left=x+'px';$('#hd').style.display=M.mode==='sim'?'none':'block';}
@@ -376,7 +384,7 @@ $('#scr').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowR
 addEventListener('resize',drawScrub);
 $('#spd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;M.speed=M.userSpeed=+b.dataset.s;$('#spd').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));});
 function startPlay(from,to){M.T=from;M.end=to;M.play=true;M.seen={};$('#p-play').textContent='Pause';}
-function stopPlay(){if(M.toNow&&M.T<M.end){M.toNow=false;M.speed=M.userSpeed||600;}M.play=false;$('#p-play').textContent='Replay';}
+function stopPlay(){if(M.open){M.open=null;M.T=Infinity;}M.toNow=false;M.play=false;$('#p-play').textContent='Replay';}
 $('#p-play').onclick=()=>{if(M.mode==='sim')setMode('live');if(M.play)return stopPlay();
   // replay from where the scrubber is, or from the start of the last story's run when at "now"
   if(M.T===Infinity||M.T>=M.tMax-1){startPlay(M.tMin,M.tMax);}   /* from the first record; idle gaps are folded, so it does not drag */else startPlay(M.T,M.tMax);};
@@ -441,7 +449,7 @@ $('#m-rec').onclick=()=>setMode('live');$('#m-sim').onclick=()=>setMode('sim');
 // on first open, replay the latest story's run once in about 10 s (folded time), then rest on Now. Skipped with #still, in Simulated, or while Factory runs.
 function openingRun(){const S=stories();if(!S.length||location.hash==='#still'||(M.stat&&M.stat.state==='running'))return;const s=S.reduce((a,b)=>b.t1>a.t1?b:a);
   let busy=0;for(const g of M.segs)busy+=Math.max(0,Math.min(g[1],s.t1)-Math.max(g[0],s.t0));if(busy<=0)return;
-  M.userSpeed=M.speed;M.speed=busy/10;M.toNow=true;startPlay(s.t0-1,s.t1+1);}
+  startPlay(s.t0-1,s.t1+1);M.open={at:performance.now(),x0:t2x(s.t0-1,1000),x1:t2x(s.t1+1,1000)};}
 (async()=>{await Promise.all([loadAll(),status()]);if(location.hash==='#sim')setMode('sim');fit();drawScrub();requestAnimationFrame(frame);if(M.mode==='live')openingRun();
   setInterval(status,8000);setInterval(async()=>{if(M.mode==='live'&&!M.play){await loadAll();drawScrub();}},30000);})();
 </script></body></html>

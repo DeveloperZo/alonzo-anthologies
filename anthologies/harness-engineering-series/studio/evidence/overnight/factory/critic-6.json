@@ -1,0 +1,101 @@
+﻿{
+    "round":  6,
+    "note":  "Seconds are agent-measured and approximate (scripted page load to answer); actions counted from what I needed. Raw checks: events.jsonl execute pass/fail 6/17 (entitlements) and 11/21 (M-MONO), verify 848/853, judge 9/2 match the page; usage.jsonl 3.49M prompt + 1.56M completion = 5.05M matches batch 5.1M and 1343 batch rows match 1.3k.",
+    "tasks":  [
+                  {
+                      "new":  {
+                                  "seconds":  6,
+                                  "actions":  1,
+                                  "sure":  "high for M-MONO, medium for entitlements (cause missing)",
+                                  "answer":  "M-MONO-016-s1 sits at Accept waiting on Zo after Verify failed 848/853 (the plum hourglass + headline). entitlements-relational: stalled after Execute, crate parked at Execute with dashed \"stalled since Dec 2\" tag; the page gives NO reason why it stalled (last event: logic-10 passed attempt 6, no next line)."
+                              },
+                      "old":  {
+                                  "seconds":  60,
+                                  "actions":  3,
+                                  "sure":  "low",
+                                  "answer":  "Two tiny crates near Execute/Verify with micro-text; could not tell why either is stuck without zooming. Banner says NO DATA."
+                              },
+                      "task":  1
+                  },
+                  {
+                      "new":  {
+                                  "seconds":  15,
+                                  "actions":  3,
+                                  "sure":  "medium",
+                                  "answer":  "Stations tagged HOME (Execute, 375k) vs FRONTIER (Define, Judge, hatched bar with no number). Header: 6.1M home, 91k frontier, 98.5% home. Cards: 630k home vs 91k frontier at Judge. Batch 5.1M home. Per-step frontier tokens for stories are not shown (hatched, unlabeled)."
+                              },
+                      "old":  {
+                                  "seconds":  60,
+                                  "actions":  3,
+                                  "sure":  "low",
+                                  "answer":  "Station labels list home model / frontier / plain code under tiny names; no counts per route visible."
+                              },
+                      "task":  2
+                  },
+                  {
+                      "new":  {
+                                  "seconds":  20,
+                                  "actions":  2,
+                                  "sure":  "medium",
+                                  "answer":  "Nothing finished on the story lines (Done and Stopped bins show a dash). Timeline last day Dec 8 reads 1.3k pass / 20 fail, but those are batch jobs, not stories; Dec 2 shows 21/30. Nothing says which kind of thing the day totals count."
+                              },
+                      "old":  {
+                                  "seconds":  60,
+                                  "actions":  2,
+                                  "sure":  "low",
+                                  "answer":  "Done: 0, Stopped: 0; no day history found."
+                              },
+                      "task":  3
+                  }
+              ],
+    "understand_without_reading":  {
+                                       "old":  "no: dark, dim, tiny labels, needs the side panel text; the Factory belt is a thin strip under a busy house map.",
+                                       "new":  "partly: the stations, crates, red/green/plum boxes and the headline sentence tell the stuck-story story in seconds, but the sentence does the real work, the legend is 8 tiny chips, and why entitlements stalled and what the day totals count are not visible."
+                                   },
+    "scores":  {
+                   "glance":  [
+                                  7,
+                                  "Two lanes, one headline, plum hourglass reads; but eye splits between the top metrics, the gold arches and the lanes, no single hero."
+                              ],
+                   "state":  [
+                                 7,
+                                 "Plum waiting, red failed, green passed are distinct; \"stalled\" is only a dashed tag and a still-green crate, so stalled looks like running/OK."
+                             ],
+                   "token":  [
+                                 6,
+                                 "Amber/jade tags and 98.5% bar are good; frontier use per step is unlabeled hatching, and 91k vs 6.1M is invisible in the lanes."
+                             ],
+                   "motion":  [
+                                  6,
+                                  "Replay with timeline scrub is a strong idea; first-open replay runs beyond 10 s in my run and lamps/crate move calmly, but little motion explains tokens or failures."
+                              ],
+                   "polish":  [
+                                  7,
+                                  "Serif headers and brass arches match the house style; count text under 12 px, legend chips tiny, empty lower third at 1600x1000, Other lines hidden below fold at 1280."
+                              ],
+                   "honesty":  [
+                                   8,
+                                   "Counts verified against events.jsonl and usage.jsonl; \"stalled since Dec 2\" fits last event 2026-12-03T05:23Z; one 404 console error."
+                               ]
+               },
+    "verdict":  "good",
+    "fixes":  [
+                  "Say why entitlements-relational is stalled in the headline and tag (e.g. runner stopped after attempt 6, no next line), not only \"stalled after Execute\".",
+                  "Make one hero: enlarge the waiting-on-Zo story (or the lane with the needed action) and quiet the other header numbers.",
+                  "Show frontier token use per station as a number (Define, Judge) and a home-vs-frontier split bar on each lane.",
+                  "Label timeline day totals by what they count (stories / cards / batch) or restrict to stories; Dec 8 1.3k pass is batch noise.",
+                  "Make stalled visually distinct from running: grey/desaturate the parked crate and lane, add a clock icon with time stalled.",
+                  "Raise small text to at least 12 px: legend chips, station counts, timeline day labels; cut the legend to the states actually shown.",
+                  "Fix first-open replay to end at about 10 s and show a skip control and progress; verify it rests on Now.",
+                  "Fill the empty band at 1600x1000 or let lanes and Other lines scale up; at 1280x800 Other lines is cut off under the timeline.",
+                  "Done/Stopped bins show only a dash; show a count of 0 and \"none finished yet\".",
+                  "Plant row: label what Runner/Relay/Home model/Frontier lamps mean; Relay red dot has no explanation.",
+                  "Remove the 404 resource request on load.",
+                  "In Studio embed the Start/Stop row drops below the headline, differing from the standalone layout; align them."
+              ],
+    "bugs":  [
+                 "Console error: 404 (File not found) resource on factory.html load.",
+                 "First-open replay still running (Dec 2, 10:17 PM) at about 13 s after load; brief says it rests on Now after about 10 s. Standalone replay screenshot at 2 s showed STOPPED/Now state, so order of replay vs rest looked inverted; could not confirm.",
+                 "Header counts in replay vs now differ (1 vs 2 need attention) with no explanation; acceptable but unlabeled."
+             ]
+}
