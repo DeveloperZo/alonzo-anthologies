@@ -28,7 +28,7 @@ function raw(T) {
   const p = await (await b.newContext({ storageState: state, viewport: { width: 1600, height: 1000 } })).newPage();
   p.on('console', (m) => m.type() === 'error' && res.console.push(m.text())); p.on('pageerror', (e) => res.console.push('pageerror: ' + e.message));
   await p.goto('http://127.0.0.1:4321/'); await p.waitForTimeout(7000); const fr = p.frame({ url: /layers\.html/ });
-  const lines = () => fr.evaluate(() => [...document.querySelectorAll('#bPrem .cl')].map((x) => ({ name: x.querySelector('span').textContent, value: x.querySelector('b').textContent, hover: x.title })));
+  const lines = () => fr.evaluate(() => [...document.querySelectorAll('#bPrem .cl')].map((x) => ({ name: x.querySelector('span').childNodes[0].textContent.trim(), value: x.querySelector('b').textContent, hover: x.title })));
   const now = Date.now() / 1000; res.live = { screen: await lines(), raw: raw(now + 2) };
   await p.screenshot({ path: path.join(out, 'cost-live.png') });
   const strip = await fr.$('#strip'), bx = await strip.boundingBox(), T = lo + 20.5 * 3600;

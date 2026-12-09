@@ -128,6 +128,7 @@
   #rich{position:fixed;z-index:30;pointer-events:none;width:250px;background:linear-gradient(180deg,#2b2019,#1d1511);border:1px solid var(--brass);border-radius:8px;padding:9px 12px 8px;box-shadow:0 10px 30px #000b;font:12px 'Segoe UI',sans-serif;color:var(--mut)} #rich[hidden]{display:none}
   #rich b{font:400 16px Georgia,serif;font-style:italic;color:var(--ink)} #rich .rn{font:700 18px 'Segoe UI',sans-serif;color:var(--ink);margin:2px 0;font-variant-numeric:tabular-nums} #rich .rs{margin:2px 0;line-height:1.4} #rich .rk{margin-top:5px;color:var(--brass);font-size:11px} .rsp{display:block;width:100%;height:30px;margin:5px 0} .rsp0{margin:5px 0;color:var(--dim);font-size:11px}
   #info.drawer{top:150px;border-top:1px solid var(--brass)} .rq.cur{background:#c9a22722;border-color:#c9a22755}
+  .cl[data-open]{cursor:pointer} .cl[data-open]:hover b{color:var(--brass)} .cl .rate{font-style:normal;color:var(--dim);font-size:11px;margin-left:6px}
   .bump{animation:bump .5s ease-out} @keyframes bump{from{color:#fff;text-shadow:0 0 14px #e0a84e}to{text-shadow:0 0 0 transparent}}
   .rq{display:grid;grid-template-columns:78px 62px 1fr 92px 54px 62px;gap:8px;align-items:baseline;padding:6px 10px;border-radius:6px;cursor:pointer;border:1px solid transparent;width:100%;text-align:left;background:none;color:var(--mut);font:12px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
   .rq:hover,.rq:focus-visible{border-color:var(--line);background:#00000033;color:var(--ink)} .rq .r{color:var(--brass);font-weight:600} .rq .h{color:var(--home)} .rq .p{color:var(--prem)} .rq .n{text-align:right} .rq span:nth-child(3){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -419,9 +420,9 @@ function liveUi(){
   const usd=m=>m==null?'no rate set':'~$'+(m>=10?Math.round(m).toLocaleString('en-US'):m.toFixed(2)), pi=(res.cost&&res.cost.prices)||{models:{},credits:{}};
   const ph=(o,extra)=>o?`${o.billing==='subscription (flat)'?'API-equivalent (flat subscription). ':''}Price: ${o.source}, as of ${o.as_of}${extra||''}`:'no rate set';
   const lines=[];
-  if(fr.claude){const mods=fr.claude.models||[];lines.push(`<div class="cl" title="${esc(mods.map(m=>m+': '+ph(pi.models[m])).join('\n'))}"><span>Claude</span><b>${fmt(fr.claude.tokens)} / ${usd(fr.claude.usd)}</b></div>`);}
+  if(fr.claude){const mods=fr.claude.models||[];lines.push(`<div class="cl" data-open="p-claude" title="${esc(mods.map(m=>m+': '+ph(pi.models[m])).join('\n'))}"><span>Claude <em class="rate">at list price</em></span><b>${fmt(fr.claude.tokens)} / ${usd(fr.claude.usd)}</b></div>`);}
   if(fr.kiro&&fr.kiro.credits!=null){const p=fr.kiro.credits_parts||{},k=pi.credits.kiro;
-    lines.push(`<div class="cl" title="${esc(`chats ${p.chats} \u00b7 workers ${p.workers} \u00b7 subagents ${p.subagents} \u00b7 background ${p.background} credits\n`+ph(k,k?` ($${k.per_credit} per credit)`:''))}"><span>Kiro</span><b>${Math.round(fr.kiro.credits).toLocaleString('en-US')} credits / ${usd(fr.kiro.usd)}</b></div>`);}
+    lines.push(`<div class="cl" data-open="p-kiro" title="${esc(`chats ${p.chats} \u00b7 workers ${p.workers} \u00b7 subagents ${p.subagents} \u00b7 background ${p.background} credits\n`+ph(k,k?` ($${k.per_credit} per credit)`:''))}"><span>Kiro <em class="rate">at ${k?"$"+k.per_credit:"?"} per credit</em></span><b>${Math.round(fr.kiro.credits).toLocaleString('en-US')} credits / ${usd(fr.kiro.usd)}</b></div>`);}
   {const fr0=j.frontier_reasons||{};for(const [id,nm] of [['cursor','Cursor'],['openai','OpenAI']])lines.push(`<div class="cl nodata" title="${esc(fr0[id]||'')}"><span>${nm}</span><b>no data: ${esc(({cursor:'usage stays on Cursor servers',openai:'no client logs or API key on this PC'})[id])}</b></div>`);}
   if(res.cost&&res.cost.frontier_usd>0)lines.push(`<div class="cl" style="border-top:1px solid var(--line);padding-top:5px" title="Claude at list price plus Kiro credits at the plan rate. Rates: data/prices.json (hover each line for source and date)."><span>Total on the tab</span><b>${usd(res.cost.frontier_usd)}</b></div>`);
   el('bPrem').innerHTML=lines.join('');
@@ -554,15 +555,15 @@ setMode(q.get('m')==='sim'?'sim':'live');
 const pre=S.mode==='sim'?+q.get('w')||0:0;for(let i=0;i<pre*10;i++){step(.1);for(const p of S.packets)p.t+=.05;const dn=S.packets.filter(p=>p.t>=1);S.packets=S.packets.filter(p=>p.t<1);dn.forEach(p=>{if(p.leg===1)land(p);});if(i%10===0)S.hist.push({h:sumRate(true),p:sumRate(false)});}
 S.hist=S.hist.slice(-120);
 /* ---------- DETAIL PANEL: click a caller, route or result to see the numbers behind it (read-only, from the same live data) ---------- */
-const NICE=k=>({tok_s:'tok/s',usd:'cost',turns_per_min:'turns per min',credits_per_min:'credits per min'}[k]||String(k).replace(/_/g,' '));
+const NICE=k=>({tok_s:'tok/s',usd:'cost',turns_per_min:'turns per min',credits_per_min:'credits per min',turns:'prompts typed',requests:'API requests'}[k]||String(k).replace(/_/g,' '));
 function flat(o,pre,out,d){for(const [k,v] of Object.entries(o||{})){if(v==null||typeof v==='function')continue;
   if(typeof v==='object'&&d<2&&!Array.isArray(v))flat(v,pre+NICE(k)+' \u203a ',out,d+1);
   else out.push([pre+NICE(k),Array.isArray(v)?v.map(x=>typeof x==='object'?JSON.stringify(x):x).join(', ')||'none':typeof v==='number'?(v>1e9&&v<4e9?new Date(v*1000).toLocaleTimeString():/usd$/.test(k)?'~$'+v.toFixed(2):v.toLocaleString('en-US',{maximumFractionDigits:2})):String(v)]);}return out;}
 function infoFor(id){const j=L.data;if(!j)return null;let m;
-  if(m=id.match(/^c-(\w+)-(\w+)$/)){const dd=(j.devices||[]).find(x=>x.id===m[1])||{},v=(dd.apps||{})[m[2]];return{t:m[2]+' on '+m[1],note:(v&&v.reason)||dd.reason||'',rows:v?flat(v,'',[],0):[['state','no data yet']]};}
+  if(m=id.match(/^c-(\w+)-(\w+)$/)){const dd=(j.devices||[]).find(x=>x.id===m[1])||{},v=(dd.apps||{})[m[2]];return{t:cap(m[2])+' \u00b7 on '+m[1],note:(v&&v.reason)||dd.reason||'',rows:v?flat(v,'',[],0):[['state','no data yet']]};}
   if(m=id.match(/^p-(\w+)$/)){const v=(j.frontier||{})[m[1]],r=v?flat(v,'',[],0):[['state','no data yet']];
     if(m[1]==='kiro')KLOG.forEach(k=>r.push(['turn at '+new Date(k[0]*1000).toLocaleTimeString('en-US'),k[1].toFixed(2)+' credits']));
-    return{t:m[1]+' (frontier route)',note:((j.frontier_reasons||{})[m[1]]||(v&&v.reason)||'')+(m[1]==='kiro'?' \u00b7 recent turns listed are those seen since this page opened':''),rows:r};}
+    return{t:cap(m[1])+' \u00b7 frontier route',note:((j.frontier_reasons||{})[m[1]]||(v&&v.reason)||'')+(m[1]==='kiro'?' \u00b7 recent turns listed are those seen since this page opened':''),rows:r};}
   if(id==='rt-home'){const h=j.home||{},r=flat({tokens:h.tokens,requests:h.requests,tok_s:h.tok_s,slots_busy:h.slots_busy,queue:h.queue,by_app:h.by_app},'',[],0);
     (h.slots||[]).forEach(s=>r.push(['slot '+s.id,s.phase==='idle'?'idle':`${s.phase} \u00b7 ${s.decoded} written \u00b7 ${s.tps} tok/s \u00b7 caller ${s.caller||'unknown'}`]));return{t:'Home \u00b7 habaneropowder',note:h.unattributed_reason||'',rows:r};}
   if(id==='res-total'||id==='res-home'||id==='res-prem'){const r=j.results||{};return{t:{ 'res-total':'Tokens tonight','res-home':'Home tokens','res-prem':'Frontier tokens'}[id],note:'Cost uses the editable table in data/prices.json (source and date on hover in the card).',
@@ -599,7 +600,7 @@ addEventListener('keydown',e=>{const tg=e.target,inField=/^(INPUT|SELECT|TEXTARE
   if(tg===st0&&['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const D=HS.strip;if(!D)return;const now=Date.now()/1000,cur=HS.at==null?now:HS.at;
     setAt(e.key==='Home'?D.from:e.key==='End'?now:cur+(e.key==='ArrowRight'?1:-1)*(e.shiftKey?600:60));return;}
   if(e.key===' '){e.preventDefault();HS.playing?stopPlay():play();}else if(e.key==='l'||e.key==='L')goLive();});
-document.addEventListener('click',e=>{if(e.target.closest('#drawer,#info,.hist,.mode'))return;if(e.target.closest('#c-lemonpepper-factory,#res-items'))return;
+document.addEventListener('click',e=>{const cl=e.target.closest('.cl[data-open]');if(cl&&!e.target.closest('#info')){openInfo(cl.dataset.open);return;}if(e.target.closest('#drawer,#info,.hist,.mode'))return;if(e.target.closest('#c-lemonpepper-factory,#res-items'))return;
   const t=e.target.closest('.chip,.prov,#rt-home,.card.res');if(!t||!t.id)return;if(t.classList.contains('card')&&t.id==='res-items')return;openInfo(t.id);});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!el('info').hidden)el('info').hidden=true;});
 ui();measure();setTimeout(measure,300);requestAnimationFrame(frame);

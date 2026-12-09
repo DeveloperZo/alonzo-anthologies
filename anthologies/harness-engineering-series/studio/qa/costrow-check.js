@@ -1,0 +1,5 @@
+const fs=require('fs'),os=require('os'),path=require('path');process.env.PLAYWRIGHT_BROWSERS_PATH=path.join(__dirname,'..','.browsers');
+const {chromium}=require(path.join(__dirname,'..','node_modules','playwright'));const rd=f=>fs.readFileSync(path.join(os.homedir(),'.studio','secrets',f),'utf8').trim();
+(async()=>{const errs=[],b=await chromium.launch(),c0=await b.newContext();await (await c0.newPage()).goto(rd('studio-login-4321.url'));const st=await c0.storageState();await c0.close();
+const p=await (await b.newContext({storageState:st,viewport:{width:1600,height:1000}})).newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto('http://127.0.0.1:4321/');await p.waitForTimeout(5000);const f=p.frames().find(x=>/layers\.html/.test(x.url()));
+await f.click('#bPrem .cl[data-open="p-kiro"]');await p.waitForTimeout(1500);console.log(JSON.stringify({title:await f.textContent('#iTitle'),rows:await f.evaluate(()=>document.querySelectorAll('#iReq .rq').length),errs}));await b.close();})();
