@@ -6,7 +6,7 @@
 <title>Viewport (SIMULATED)</title>
 <style>
   :root{
-    --bg:#140f0d;--bg2:#1c1512;--card:#211915;--line:#3a2c24;--ink:#efe3c8;--mut:#b9a78c;--dim:#8a7a64;
+    --bg:#140f0d;--bg2:#1c1512;--card:#211915;--line:#3a2c24;--ink:#efe3c8;--mut:#c0af94;--dim:#998970;
     --home:#e0a84e;--homeD:#e0a84e22;--prem:#6fb3a8;--premD:#6fb3a822;--warn:#c8584e;--brass:#c9a227;
   }
   *{box-sizing:border-box}
@@ -119,7 +119,7 @@
   .md{color:var(--ink);line-height:1.55;font-size:13px} .md pre{background:#00000055;border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;font-size:12px} .md code{font-size:12px} .md h1,.md h2,.md h3{font-family:Georgia,serif;font-weight:400;color:var(--home)}
   .cl{display:flex;justify-content:space-between;gap:10px;margin:4px 0;font:500 13px "Segoe UI",sans-serif;color:var(--mut);cursor:help}
   .cl b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums} .cl.nodata{opacity:.5;cursor:default}
-  .chip.nodata{opacity:.45;border-style:dashed} .chip.nodata i{color:var(--dim)}
+  .chip.nodata{opacity:.62;border-style:dashed} .chip.nodata i{color:var(--dim)}
   .prov.nodata{opacity:.5} .r.nodata{opacity:.5}
   .chip,.prov,#rt-home,.card.res{cursor:pointer} .chip:hover,.prov:hover{filter:brightness(1.25)}
   #iKinds[hidden],#iCount[hidden],#iReq[hidden]{display:none}
@@ -165,8 +165,8 @@
       <div class="card res" id="res-total"><div class="cap">Tokens tonight</div><div class="big" id="tTot">0</div>
         <div class="ratio"><div id="rH" style="background:var(--home);width:50%"></div><div id="rP" style="background:var(--prem);width:50%"></div></div>
         <div class="kv"><span id="ratioH">home 0%</span><span id="ratioP">frontier 0%</span></div><div class="kv" id="spend" style="margin-top:4px"></div><div class="kv" id="ydelta" style="margin-top:4px;color:var(--dim);font-size:11.5px;line-height:1.5"></div><canvas class="spark" id="spark"></canvas></div>
-      <div class="card res h" id="res-home"><div class="cap">Home tokens · on the house</div><div class="big" id="tHome">0</div><div class="trend" id="trH"></div><div class="kv val" id="hVal"></div><div class="rows" id="bHome"></div></div>
-      <div class="card res p" id="res-prem"><div class="cap">Frontier tokens · on the tab</div><div class="big" id="tPrem">0</div><div class="trend" id="trP"></div><div class="rows" id="bPrem"></div></div>
+      <div class="card res h" id="res-home"><div class="cap">Home tokens · on the house</div><div class="big" id="tHome">0</div><div class="trend" id="trH"></div><div class="kv val" id="hVal"></div><div class="kv" id="hNote" style="color:var(--dim);font-size:11px;line-height:1.4"></div><div class="rows" id="bHome"></div></div>
+      <div class="card res p" id="res-prem"><div class="cap" id="capPrem">Frontier tokens · on the tab</div><div class="big" id="tPrem">0</div><div class="trend" id="trP"></div><div class="rows" id="bPrem"></div></div>
       <div class="card res" id="res-items"><div class="cap">Work done</div>
         <div class="split"><div><div class="big" id="tItems">0</div><div class="kv"><span>items</span></div></div><div><div class="big" id="tChats">0</div><div class="kv"><span>chats</span></div></div></div>
         <div class="rows" id="bKinds"></div><div class="kv" style="margin-top:6px"><span id="perM">-</span></div><div class="kv"><span id="chatNote"></span></div></div>
@@ -351,7 +351,7 @@ function richFor(id){const j=L.data;if(!j||!el(id))return null;let m;const H=S.h
 const RICH=document.createElement('div');RICH.id='rich';RICH.hidden=true;RICH.setAttribute('role','tooltip');document.body.appendChild(RICH);let richId=null,richT=0,richXY=[0,0];
 function richShow(){const r=richFor(richId);if(!r){RICH.hidden=true;return;}
   RICH.innerHTML=`<b>${esc(r.t)}</b><div class="rn">${esc(r.num)}</div>${r.sub?`<div class="rs">${esc(r.sub)}</div>`:''}${r.svg}${r.note?`<div class="rs">${esc(r.note.slice(0,160))}</div>`:''}<div class="rk">Click for detail</div>`;RICH.hidden=false;richPos();}
-function richPos(){const n=richId&&el(richId);const w=RICH.offsetWidth,h=RICH.offsetHeight,fr=window.frameElement?window.frameElement.getBoundingClientRect():{left:0,top:0};if(!n)return;const r=n.getBoundingClientRect();let x,y=r.top;if(r.right+12+w<=innerWidth-8)x=r.right+12;else if(r.left-12-w>=8)x=r.left-12-w;else{x=Math.max(8,Math.min(innerWidth-w-8,r.left));y=r.bottom+8;if(y+h>innerHeight-8)y=r.top-h-8;}if(y+h>innerHeight-8)y=innerHeight-h-8;RICH.style.left=Math.max(8,x)+'px';RICH.style.top=Math.max(8,y)+'px';}
+function richPos(){const n=richId&&el(richId);const w=RICH.offsetWidth,h=RICH.offsetHeight,fr=window.frameElement?window.frameElement.getBoundingClientRect():{left:0,top:0};if(!n)return;const r=n.getBoundingClientRect();let x,y=r.top;const leftFirst=/^(res-|p-|rt-)/.test(richId);if(leftFirst&&r.left-12-w>=8)x=r.left-12-w;else if(r.right+12+w<=innerWidth-8)x=r.right+12;else if(r.left-12-w>=8)x=r.left-12-w;else{x=Math.max(8,Math.min(innerWidth-w-8,r.left));y=r.bottom+8;if(y+h>innerHeight-8)y=r.top-h-8;}if(y+h>innerHeight-8)y=innerHeight-h-8;RICH.style.left=Math.max(8,x)+'px';RICH.style.top=Math.max(8,y)+'px';}
 document.addEventListener('pointerover',e=>{const t=e.target.closest(RICHSEL);if(!t||!t.id||e.target.closest('#info,#drawer')){return;}richId=t.id;richXY=[e.clientX,e.clientY];clearTimeout(richT);richT=setTimeout(richShow,60);});
 document.addEventListener('pointermove',e=>{if(richId){richXY=[e.clientX,e.clientY];if(!RICH.hidden)richPos();}});
 document.addEventListener('pointerout',e=>{const t=e.target.closest(RICHSEL);if(t&&!t.contains(e.relatedTarget)){richId=null;clearTimeout(richT);RICH.hidden=true;}});
@@ -426,6 +426,7 @@ function liveUi(){
   el('bPrem').innerHTML=lines.join('');
   el('tTot').textContent=res.total==null?'\u2014':fmt(HS.at!=null?S.tt:res.total);
   el('spend').innerHTML=res.cost&&res.cost.frontier_usd>0?`<span title="Claude at list price plus Kiro credits at the plan rate. Tokens above do not include Kiro (it logs credits, not tokens)."><b style="color:var(--ink)">${usd(res.cost.frontier_usd)}</b> frontier spend (Claude + Kiro credits)</span>`:'';
+  {const fu=res.cost&&res.cost.frontier_usd,tk=res.frontier||0;el('capPrem').textContent=fu>0?'Frontier spend \u00b7 on the tab':'Frontier tokens \u00b7 on the tab';if(fu>0){el('tPrem').textContent=usd(fu);el('trP').textContent=fmt(tk)+' Claude tokens \u00b7 Kiro is billed in credits, not tokens';}el('hNote').textContent=h.tokens_reason?'Counted from recorded requests: '+h.tokens_reason.replace(/^summed from the recorded requests \(|\)$/g,''):'';}
   ydUpdate(res,usd);
   el('perM').textContent=res.items_per_million_home!=null?Math.round(res.items_per_million_home)+' items per million home tokens':'no home work yet';
   el('chatNote').textContent=res.chats?`${res.chats.studio_runs} Studio runs \u00b7 ${res.chats.claude_code_turns??0} Claude Code prompts`:'';

@@ -122,3 +122,10 @@ Built this round (d0b4f67 and after): the day strip zooms to the recorded span b
 
 Critic's remaining asks: show a caller going from no data to active during a replay (the 8 frames only show the same two callers); drop the "no activity in the last minute" line when it repeats the headline; add a "why" line to empty-state tooltips for Tokens tonight and Home.
 Claims added: C11 the strip defaults to the recorded span and Whole day restores 24 h (HS.view in the page, toggle button); C12 a paused replay does not change any number for 4 s (qa/freeze-check.js exit 0).
+
+## Iterations 7 and 8 (two critics each, the frame set split so each could open every image)
+Fixed axes, previous to now: clarity 8 to 8.5, replay usability 7.5 to 8, motion 8 to 8.5, cost 8 to 8, drill-down 8 to 8, hover 8 to 8, polish 7 to 7, honesty 7 to 8. Nothing is at 9 yet. Each critic named one change per axis under 9; done after the second critic: caller tiles light at the same moment as the route (fast attack, slow decay), clicking a strip marker jumps to it, Kiro shows per-minute rates in replay, tooltips anchor beside the hovered item (left of the route and result cards), the Frontier card leads with spend (~dollars) and states that Kiro is billed in credits, a note under Home tokens says they are counted from recorded requests when the server counter spans midnight, muted text raised again.
+Not done: a flow line from an active Kiro or Claude tile to its Frontier row in a paused frame; labels printed on the strip diamonds (tooltip only); a Claude panel row explaining turns with no request trace; pixel-measured contrast.
+
+Claims added: C13 the Frontier card's large figure equals the Total on the tab row (qa/cost-check.js); C14 home tokens equal the sum of recorded requests when the counter spans midnight, and the card says so (GET /api/viewport/live: home.tokens equals esults.home, home.tokens_reason starts "summed from the recorded requests"); C15 
+ode qa/syntax-check.js passes before every save (a syntax error in my own edit blanked the live Viewport for about 3 minutes tonight at about 00:20).
