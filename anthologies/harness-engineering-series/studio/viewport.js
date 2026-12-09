@@ -310,7 +310,7 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     if (has('home')) { try { const v = await loadDay(d); for (const r of v.requests) rows.push({ t: r.t1, route: 'home', caller: r.caller === 'direct' ? 'unknown' : r.caller, tin: r.prompt, tout: r.gen, secs: r.t0 ? Math.round((r.t1 - r.t0) * 10) / 10 : null, credits: null, usd: 0, note: r.landed || (r.slot != null ? 'slot ' + r.slot : null) }); } catch (e) { errors.home = String(e.message || e); } }
     if (has('claude')) { try { for (const r of claudeRows(lo, hi)) rows.push({ t: r[0], route: 'claude', caller: 'Claude Code', tin: r[1] + r[2] + r[3], tout: r[4], secs: null, credits: null, usd: claudeCost([r]).usd, note: r[5] }); } catch (e) { errors.claude = String(e.message || e); } }
     if (has('kiro')) { const led = kiroLedger(d); if (!led) errors.kiro = 'no Kiro Crew usage ledger for ' + d; else for (const r of led) rows.push({ t: r[0], route: 'kiro', caller: r[2], tin: null, tout: null, secs: r[4] == null ? null : r[4], credits: Math.round(r[1] * 100) / 100, usd: kiroCost(r[1]), note: r[5] || r[3] || null }); }
-    const out = rows.filter((r) => !q || [r.route, r.caller, r.note].some((x) => String(x || '').toLowerCase().includes(q))).sort((a, b) => b.t - a.t);
+    const to = Number(url.searchParams.get('to')) || Infinity, out = rows.filter((r) => r.t <= to && (!q || [r.route, r.caller, r.note].some((x) => String(x || '').toLowerCase().includes(q)))).sort((a, b) => b.t - a.t);
     return { day: d, count: out.length, shown: Math.min(limit, out.length), rows: out.slice(0, limit), errors };
   }  const today = () => day();
   async function history(p, url, res, J) {

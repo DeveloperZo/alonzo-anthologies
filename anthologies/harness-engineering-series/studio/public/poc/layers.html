@@ -281,7 +281,7 @@ function ui(){
   el('homeTok').textContent=fmt(S.tot.home); el('homeReq').textContent=S.reqH;
   const qn=Math.round(S.q); el('qn').textContent=qn; el('queue').innerHTML='<span></span>'.repeat(Math.ceil(qn/10));el('queue').title='1 dot = 10 waiting';
   el('tTot').textContent=fmt(tot); el('tHome').textContent=fmt(S.tot.home); el('tPrem').textContent=fmt(S.tot.prem);
-  const hp=tot?S.tot.home/tot*100:50; el('rH').style.width=hp+'%'; el('rP').style.width=(100-hp)+'%';
+  const hp=tot?S.tot.home/tot*100:0; el('rH').style.width=hp+'%'; el('rP').style.width=(tot?100-hp:0)+'%';
   el('ratioH').textContent='home '+(tot?Math.round(hp):0)+'%'; el('ratioP').textContent='frontier '+(tot?Math.round(100-hp):0)+'%';
   rows('bHome',[[null,S.byAppH,HOME.map(a=>[a.id,a.name]),S.tot.home]],'var(--home)');
   rows('bPrem',[[null,S.byProv,PREM.map(a=>[a.id,a.name]),S.tot.prem]],'var(--prem)');
@@ -351,7 +351,7 @@ function richFor(id){const j=L.data;if(!j||!el(id))return null;let m;const H=S.h
 const RICH=document.createElement('div');RICH.id='rich';RICH.hidden=true;RICH.setAttribute('role','tooltip');document.body.appendChild(RICH);let richId=null,richT=0,richXY=[0,0];
 function richShow(){const r=richFor(richId);if(!r){RICH.hidden=true;return;}
   RICH.innerHTML=`<b>${esc(r.t)}</b><div class="rn">${esc(r.num)}</div>${r.sub?`<div class="rs">${esc(r.sub)}</div>`:''}${r.svg}${r.note?`<div class="rs">${esc(r.note.slice(0,160))}</div>`:''}<div class="rk">Click for detail</div>`;RICH.hidden=false;richPos();}
-function richPos(){const w=RICH.offsetWidth,h=RICH.offsetHeight;let x=richXY[0]+16,y=richXY[1]+16;if(x+w>innerWidth-8)x=richXY[0]-w-16;if(y+h>innerHeight-8)y=innerHeight-h-8;RICH.style.left=Math.max(8,x)+'px';RICH.style.top=Math.max(8,y)+'px';}
+function richPos(){const n=richId&&el(richId);const w=RICH.offsetWidth,h=RICH.offsetHeight,fr=window.frameElement?window.frameElement.getBoundingClientRect():{left:0,top:0};if(!n)return;const r=n.getBoundingClientRect();let x,y=r.top;if(r.right+12+w<=innerWidth-8)x=r.right+12;else if(r.left-12-w>=8)x=r.left-12-w;else{x=Math.max(8,Math.min(innerWidth-w-8,r.left));y=r.bottom+8;if(y+h>innerHeight-8)y=r.top-h-8;}if(y+h>innerHeight-8)y=innerHeight-h-8;RICH.style.left=Math.max(8,x)+'px';RICH.style.top=Math.max(8,y)+'px';}
 document.addEventListener('pointerover',e=>{const t=e.target.closest(RICHSEL);if(!t||!t.id||e.target.closest('#info,#drawer')){return;}richId=t.id;richXY=[e.clientX,e.clientY];clearTimeout(richT);richT=setTimeout(richShow,60);});
 document.addEventListener('pointermove',e=>{if(richId){richXY=[e.clientX,e.clientY];if(!RICH.hidden)richPos();}});
 document.addEventListener('pointerout',e=>{const t=e.target.closest(RICHSEL);if(t&&!t.contains(e.relatedTarget)){richId=null;clearTimeout(richT);RICH.hidden=true;}});
@@ -408,6 +408,7 @@ function liveUi(){
       el('ps-'+p.id).textContent=(on?`${v.turns_per_min} turns/min \u00b7 ${v.credits_per_min} credits/min \u00b7 `:'')+(v.requests||0)+' turns today \u00b7 tokens: not logged by Kiro';row.title='Click for details. '+(v.reason||'')+(v.source?' \u00b7 '+v.source:'');}
     else{el('ps-'+p.id).textContent=(v.tok_s>=1?Math.round(v.tok_s)+' tok/s \u00b7 ':'')+v.requests+' requests today';row.title=v.source||'';}}
   [0,1,2,3].forEach(i=>{const s=(h.slots||[])[i],em=el('s'+i).parentNode.querySelector('em');if(em)em.textContent='slot '+(i+1)+' \u00b7 '+(s?(s.phase==='idle'?'idle':s.phase==='prompt'||s.phase==='reading'?'reading':'writing'):'no data');});
+  {const cs=res.cost||{},fu=cs.frontier_usd;if(fu>0)for(const id of ['claude','kiro']){const u=cs[id+'_usd'],n=el('ps-'+id);if(u!=null&&n)n.textContent+=' \u00b7 '+Math.round(u/fu*100)+'% of spend';}}
   el('homeRate').textContent=h.tok_s==null?'not answering':Math.round(h.tok_s)+' tok/s \u00b7 '+h.slots_busy+' of 4 busy';
   el('premRate').textContent=fr.claude?Math.round(fr.claude.tok_s)+' tok/s':'\u2014';
   el('homeTok').textContent=h.tokens==null?'\u2014':fmt(h.tokens);
@@ -464,7 +465,7 @@ function drawStrip(){const c=el('strip'),w=c.clientWidth,h=c.clientHeight,d=devi
   const area=(f,col)=>{g.beginPath();g.moveTo(0,base);for(let i=v0;i<v1;i++)g.lineTo(I(i),base-f(i)/mx*(base-top));g.lineTo(w,base);g.closePath();g.fillStyle=col;g.fill();};
   area(i=>sm(D.home,i)+sm(D.frontier,i),'#6fb3a8aa');area(i=>sm(D.home,i),'#e0a84ecc');
   g.fillStyle='#c9a227';for(let i=v0;i<v1;i++)if(D.items[i])g.fillRect(I(i),1,Math.max(1,per),Math.min(5,1+D.items[i]/3));
-  const step=span<=6*3600?1:span<=14*3600?2:3;g.fillStyle='#8a7a64';g.textAlign='center';for(let hr=Math.ceil(vf/3600);hr*3600<vf+span;hr++){if(new Date(hr*3600e3).getHours()%step)continue;const x=X(hr*3600);g.fillRect(x,base-3,1,3);if(step===1&&per*60>26||step>1||span<=6*3600){const lb=new Date(hr*3600e3).toLocaleTimeString('en-US',{hour:'numeric'}).replace(' ','');g.lineWidth=3;g.strokeStyle='#140f0d';g.strokeText(lb,x,h-6);g.fillText(lb,x,h-6);}}g.textAlign='left';
+  const step=span<=6*3600?1:span<=14*3600?2:3;g.fillStyle='#8a7a64';g.textAlign='center';for(let hr=Math.ceil(vf/3600);hr*3600<vf+span;hr++){if(new Date(hr*3600e3).getHours()%step)continue;const x=X(hr*3600);g.fillRect(x,base-3,1,3);if(step===1&&per*60>26||step>1||span<=6*3600){const lb=new Date(hr*3600e3).toLocaleTimeString('en-US',{hour:'numeric'}).replace(' ','');if(x<16||x>w-16)continue;g.lineWidth=3;g.strokeStyle='#140f0d';g.strokeText(lb,x,h-6);g.fillText(lb,x,h-6);}}g.textAlign='left';
   drawMarks(g,D,X,h,per,I);
   const cur=HS.at!=null?HS.at:(HS.day===dayStr()?Date.now()/1000:null);
   if(cur!=null&&cur>=vf&&cur<=vf+span){const x=X(cur);g.fillStyle=HS.at!=null?'#efe3c8':'#6fb3a8';g.fillRect(x-1,0,2,h);g.beginPath();g.arc(x,5,6,0,7);g.fill();if(HS.at!=null){const lab=clk(cur),tw=g.measureText(lab).width+10,lx=Math.max(2,Math.min(w-tw-2,x+9));g.fillStyle='#241b16';g.fillRect(lx,h-18,tw,15);g.fillStyle='#efe3c8';g.fillText(lab,lx+5,h-7);}}
@@ -578,7 +579,7 @@ const tm=t=>new Date(t*1000).toLocaleTimeString('en-US'),kfmt=n=>n==null?'\u2014
 const money=u=>u==null?'\u2014':u===0?'free':u<0.01?'<1c':'$'+u.toFixed(2);
 async function reqLoad(){const seq=++IR.seq,box=el('iReq');IR.day=HS.day||dayStr();
   document.querySelectorAll('#iKinds [data-r]').forEach(b=>b.classList.toggle('on',b.dataset.r===IR.route));
-  try{const j=await jget(`/api/viewport/history/list?day=${IR.day}&route=${IR.route}&q=${encodeURIComponent(IR.q)}&limit=${IR.limit}`);if(seq!==IR.seq)return;IR.rows=j.rows;
+  try{const j=await jget(`/api/viewport/history/list?day=${IR.day}&route=${IR.route}&q=${encodeURIComponent(IR.q)}&limit=${IR.limit}`+(HS.at!=null&&HS.day===IR.day?'&to='+Math.floor(HS.at):''));if(seq!==IR.seq)return;IR.rows=j.rows;
     const er=Object.entries(j.errors||{}).map(([k,v])=>k+': '+v).join(' \u00b7 ');
     el('iCount').textContent=`${j.count.toLocaleString('en-US')} requests on ${j.day}`+(j.count>j.shown?`, newest ${j.shown} shown`:'')+(er?' \u00b7 '+er:'')+' \u00b7 click one to jump the replay to it';
     box.classList.toggle('nosec',j.rows.length>0&&j.rows.every(r=>r.secs==null));box.innerHTML=j.rows.length?'<div class="rqh"><span>time</span><span>route</span><span>caller</span><span>tokens in / out</span><span>secs</span><span>cost</span></div>'+j.rows.map((r,i)=>`<button type="button" class="rq" data-i="${i}" title="${esc(r.note||'')}"><span>${tm(r.t)}</span><span class="r ${r.route==='home'?'h':'p'}">${r.route}</span><span>${esc(r.caller)}${r.note?' \u00b7 '+esc(r.note):''}</span><span class="n">${r.credits!=null?r.credits+' credits':kfmt(r.tin)+' / '+kfmt(r.tout)}</span><span class="n">${r.secs==null?'\u2014':r.secs}</span><span class="n">${money(r.usd)}</span></button>`).join('')+(j.count>j.shown&&IR.limit<500?'<button type="button" class="more" style="margin:8px 10px">Show 200 more</button>':j.count>j.shown?'<div class="irow"><span>showing the newest 500; narrow it with the filter</span></div>':''):'<div class="irow"><span>no requests match</span></div>';
