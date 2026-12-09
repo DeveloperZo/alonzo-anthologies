@@ -23,8 +23,8 @@
   .rule{height:1px;background:linear-gradient(90deg,transparent,var(--brass),transparent);opacity:.45;margin:10px 0 16px}
   .cols{display:grid;grid-template-columns:1.25fr .95fr 1fr;gap:110px;position:relative;z-index:3}
   .lab{font:700 11px "Segoe UI",sans-serif;letter-spacing:.22em;color:var(--brass);text-transform:uppercase;margin:0 0 10px;opacity:.85}
-  .card{background:linear-gradient(180deg,#261d18,#1d1612);border:1px solid var(--line);border-radius:10px;padding:12px 14px;
-    box-shadow:0 10px 30px #00000055, inset 0 1px 0 #ffffff08;margin-bottom:14px}
+  .card{background:linear-gradient(180deg,#261d18,#1d1612);border:1px solid var(--line);border-radius:10px;padding:10px 14px;
+    box-shadow:0 10px 30px #00000055, inset 0 1px 0 #ffffff08;margin-bottom:10px}
   .dev h2{margin:0 0 6px;font-size:18px;font-weight:400;display:flex;align-items:center;gap:8px}
   .dev h2 small{font:500 11px "Segoe UI",sans-serif;color:var(--mut);letter-spacing:.06em}
   .lamp{width:8px;height:8px;border-radius:50%;background:#4a3d33}
@@ -40,6 +40,11 @@
   .lane.p .chip.live{border-color:#6fb3a888;background:var(--premD);box-shadow:0 0 14px #6fb3a833}
   .lane.h .chip.live{border-color:#e0a84e88;background:var(--homeD);box-shadow:0 0 14px #e0a84e33}
   .chip.live b{color:var(--ink)} .chip.live i{color:var(--mut)}
+  .lane.p .chip.live{border-color:#6fb3a8;box-shadow:0 0 18px #6fb3a855,inset 0 0 12px #6fb3a822}
+  .lane.h .chip.live{border-color:#e0a84e;box-shadow:0 0 18px #e0a84e55,inset 0 0 12px #e0a84e22}
+  .chip.send{animation:send .6s ease-out}
+  @keyframes send{0%{transform:scale(1.06);filter:brightness(1.6)}100%{transform:scale(1);filter:none}}
+  @media (prefers-reduced-motion:reduce){.chip.send{animation:none}}
   .rt h3{margin:0 0 8px;font-size:17px;font-weight:400;display:flex;justify-content:space-between;align-items:baseline}
   .rt h3 span{font:600 12px "Segoe UI",sans-serif;color:var(--mut);font-variant-numeric:tabular-nums}
   .rt.p h3{color:var(--prem)} .rt.h h3{color:var(--home)}
@@ -55,20 +60,23 @@
   .kv{display:flex;justify-content:space-between;font:500 12px "Segoe UI",sans-serif;color:var(--mut);margin:3px 0;font-variant-numeric:tabular-nums}
   .kv b{color:var(--ink);font-weight:600}
   .queue{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px;min-height:8px}
-  .queue span{width:6px;height:6px;border-radius:50%;background:var(--warn);box-shadow:0 0 6px #c8584e88}
-  .big{font-size:40px;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .queue span{width:5px;height:5px;border-radius:50%;background:#c8584e99}
+  .big{font-size:34px;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
   .res.h .big{color:var(--home);text-shadow:0 0 24px #e0a84e44} .res.p .big{color:var(--prem);text-shadow:0 0 24px #6fb3a844}
   .cap{font:600 11px "Segoe UI",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
   .ratio{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:10px 0 5px;background:#00000044}
   .ratio div{transition:width .6s}
   .rows{margin-top:8px;font:500 12px "Segoe UI",sans-serif;color:var(--mut)}
-  .r{display:grid;grid-template-columns:96px 1fr 52px;gap:8px;align-items:center;margin:4px 0}
+  .r{display:grid;grid-template-columns:96px 1fr 52px;gap:8px;align-items:center;margin:2px 0}
   .r .tr{height:4px;background:#00000044;border-radius:2px;overflow:hidden}
   .r .tr div{height:100%;transition:width .6s}
   .r .v{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
-  canvas.spark{width:100%;height:38px;display:block;margin-top:6px}
+  .trend{font:600 11.5px "Segoe UI",sans-serif;color:var(--mut);min-height:15px;margin-top:2px}
+  .trend .up{color:#9fcf8a} .trend .dn{color:#d48a7a}
+  .val{margin-top:4px;font-size:12px} .val b{color:var(--home)}
+  canvas.spark{width:100%;height:30px;display:block;margin-top:6px}
   .split{display:flex;gap:18px;align-items:baseline}
-  .split .big{font-size:34px}
+  .split .big{font-size:30px}
   #ctl{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:12px;z-index:5;
     background:linear-gradient(0deg,#140f0df2,#140f0dcc);border-top:1px solid #3a2c2499}
   #ctl button{font:600 13px "Segoe UI",sans-serif;color:var(--mut);border:1px solid var(--line);background:#00000033;border-radius:6px;padding:7px 14px;cursor:pointer}
@@ -90,15 +98,15 @@
         <div class="slots" id="slots"></div>
         <div class="kv"><span>tokens</span><b id="homeTok">0</b></div>
         <div class="kv"><span>requests</span><b id="homeReq">0</b></div>
-        <div class="kv"><span>waiting for a slot</span><b id="qn">0</b></div><div class="queue" id="queue"></div>
+        <div class="kv"><span>waiting for a slot <span style="color:var(--dim)">(1 dot = 10)</span></span><b id="qn" style="color:var(--mut)">0</b></div><div class="queue" id="queue"></div>
       </div>
     </div>
     <div><div class="lab">Results</div>
       <div class="card res" id="res-total"><div class="cap">Tokens tonight</div><div class="big" id="tTot">0</div>
         <div class="ratio"><div id="rH" style="background:var(--home);width:50%"></div><div id="rP" style="background:var(--prem);width:50%"></div></div>
         <div class="kv"><span id="ratioH">home 0%</span><span id="ratioP">frontier 0%</span></div><canvas class="spark" id="spark"></canvas></div>
-      <div class="card res h" id="res-home"><div class="cap">Home tokens · on the house</div><div class="big" id="tHome">0</div><div class="rows" id="bHome"></div></div>
-      <div class="card res p" id="res-prem"><div class="cap">Frontier tokens · on the tab</div><div class="big" id="tPrem">0</div><div class="rows" id="bPrem"></div></div>
+      <div class="card res h" id="res-home"><div class="cap">Home tokens · on the house</div><div class="big" id="tHome">0</div><div class="trend" id="trH"></div><div class="kv val" id="hVal"></div><div class="rows" id="bHome"></div></div>
+      <div class="card res p" id="res-prem"><div class="cap">Frontier tokens · on the tab</div><div class="big" id="tPrem">0</div><div class="trend" id="trP"></div><div class="rows" id="bPrem"></div></div>
       <div class="card res" id="res-items"><div class="cap">Work done</div>
         <div class="split"><div><div class="big" id="tItems">0</div><div class="kv"><span>items</span></div></div><div><div class="big" id="tChats">0</div><div class="kv"><span>chats</span></div></div></div>
         <div class="rows" id="bKinds"></div><div class="kv" style="margin-top:6px"><span id="perM">-</span></div></div>
@@ -143,9 +151,10 @@ function step(dt){
     if(isHome(a)){S.tot.home+=tok;S.byDevH[d.id]=(S.byDevH[d.id]||0)+tok;S.byAppH[a]=(S.byAppH[a]||0)+tok;}
     else{S.tot.prem+=tok;S.byDevP[d.id]=(S.byDevP[d.id]||0)+tok;S.byProv[a]=(S.byProv[a]||0)+tok;}
     s.acc+=tok; const size=AVG[a]*(0.5+Math.random());
-    if(s.acc>=size){s.acc-=size;S.packets.push({from:'c-'+d.id+'-'+a,to:isHome(a)?'rt-home':'p-'+a,t:0,size,home:isHome(a),leg:1,app:a});}
+    if(s.acc>=size){s.acc-=size;S.packets.push({from:'c-'+d.id+'-'+a,to:isHome(a)?'rt-home':'p-'+a,t:0,size,home:isHome(a),leg:1,app:a});flash('c-'+d.id+'-'+a);}
   }
 }
+function flash(id){const c=document.getElementById(id);if(!c||!c.isConnected)return;c.classList.remove('send');void c.offsetWidth;c.classList.add('send');}
 function land(p){
   if(p.home){S.reqH++; if(p.app==='studio')S.chats++; else{S.items++;const k=KINDS[Math.floor(Math.random()*KINDS.length)];S.kinds[k]=(S.kinds[k]||0)+1;}}
   else{S.reqProv[p.app]=(S.reqProv[p.app]||0)+1;S.chats++;}
@@ -153,7 +162,7 @@ function land(p){
 }
 const cv=el('fx'),cx=cv.getContext('2d'),wrap=el('wrap');let R={};
 function measure(){const w=wrap.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=w.width*dpr;cv.height=wrap.scrollHeight*dpr;cv.style.width=w.width+'px';cv.style.height=wrap.scrollHeight+'px';cx.setTransform(dpr,0,0,dpr,0,0);R={};
-  document.querySelectorAll('.chip[id],.prov,#rt-home,#res-home,#res-prem').forEach(e=>{const b=e.getBoundingClientRect();R[e.id]={l:b.left-w.left,r:b.right-w.left,y:b.top-w.top+b.height/2};});}
+  document.querySelectorAll('.chip[id],.prov,#rt-home,#res-home,#res-prem').forEach(e=>{const b=e.getBoundingClientRect();let r=b.right-w.left;const card=e.closest('.dev');if(card)r=card.getBoundingClientRect().right-w.left;R[e.id]={l:b.left-w.left,r,y:b.top-w.top+b.height/2};});}
 addEventListener('resize',measure);
 function pt(a,b,t){const x0=a.r,y0=a.y,x1=b.l,y1=b.y,mx=(x0+x1)/2,u=1-t;return{x:u*u*u*x0+3*u*u*t*mx+3*u*t*t*mx+t*t*t*x1,y:u*u*u*y0+3*u*u*t*y0+3*u*t*t*y1+t*t*t*y1};}
 function stream(A,B,rate,col,max){if(!A||!B||rate<1)return;const w=Math.max(1.5,Math.min(max,Math.sqrt(rate)*1.05));
@@ -181,7 +190,7 @@ function ui(){
   el('premRate').textContent=Math.round(pr)+' tok/s'; el('homeRate').textContent=Math.round(hr)+' / '+HOME_CAP+' tok/s';
   S.slots.forEach((v,i)=>el('s'+i).style.height=(v*100)+'%');
   el('homeTok').textContent=fmt(S.tot.home); el('homeReq').textContent=S.reqH;
-  const qn=Math.round(S.q); el('qn').textContent=qn; el('queue').innerHTML='<span></span>'.repeat(qn);
+  const qn=Math.round(S.q); el('qn').textContent=qn; el('queue').innerHTML='<span></span>'.repeat(Math.ceil(qn/10));el('queue').title='1 dot = 10 waiting';
   el('tTot').textContent=fmt(tot); el('tHome').textContent=fmt(S.tot.home); el('tPrem').textContent=fmt(S.tot.prem);
   const hp=tot?S.tot.home/tot*100:50; el('rH').style.width=hp+'%'; el('rP').style.width=(100-hp)+'%';
   el('ratioH').textContent='home '+(tot?Math.round(hp):0)+'%'; el('ratioP').textContent='frontier '+(tot?Math.round(100-hp):0)+'%';
@@ -192,8 +201,18 @@ function ui(){
   el('perM').textContent=S.tot.home>0?`${Math.round(S.items/(S.tot.home/1e6))} items per million home tokens`:'no home work yet';
   const devs=DEVS.filter(d=>RUNS[d.id].some(a=>appRate(d.id,a)>=1)).length, apps=new Set();for(const d of DEVS)for(const a of RUNS[d.id])if(appRate(d.id,a)>=1)apps.add(a);
   el('headline').textContent=!apps.size?'A quiet room. Nothing playing.':`${apps.size} apps on ${devs} device${devs>1?'s':''} · home ${Math.round(hr)} tok/s${qn?`, ${qn} waiting`:''} · frontier ${Math.round(pr)} tok/s`;
-  spark();
+  trends(); spark();
 }
+/* Trends: only when 60 s of history exist, comparing the last 30 s with the 30 s before. Changes under 10% read as steady. */
+function trend(id,f){const H=S.hist,e=el(id);if(H.length<60){e.textContent="";return;}
+  const a=H.slice(-60,-30).reduce((s,x)=>s+f(x),0)/30,b=H.slice(-30).reduce((s,x)=>s+f(x),0)/30;
+  if(a<5&&b<5){e.textContent="";return;} if(a<5){e.innerHTML="<span class=up>just started</span>";return;}
+  const ch=(b-a)/a*100; e.innerHTML=Math.abs(ch)<10?"steady over the last minute":`<span class=${ch>0?"up":"dn"}>${ch>0?"\u2191":"\u2193"} ${Math.round(Math.abs(ch))}%</span> vs 30 s before`;}
+/* Value: home tokens priced at a modest frontier rate. Shown only past 10k tokens. */
+const FRONTIER_RATE=3; // USD per million tokens, a deliberately modest blended rate
+function trends(){trend("trH",x=>x.h);trend("trP",x=>x.p);
+  const v=S.tot.home/1e6*FRONTIER_RATE,e=el("hVal");
+  e.innerHTML=S.tot.home<1e4?"":`<span>worth about <b>$${v<10?v.toFixed(2):Math.round(v)}</b> at a modest $${FRONTIER_RATE} per million frontier rate</span>`;}
 function spark(){const c=el('spark'),g=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;c.width=w*d;c.height=h*d;g.setTransform(d,0,0,d,0,0);const H=S.hist;if(H.length<2)return;const mx=Math.max(50,...H.map(x=>x.h+x.p));
   const area=(f,col)=>{g.beginPath();g.moveTo(0,h);H.forEach((x,i)=>g.lineTo(i/(H.length-1)*w,h-f(x)/mx*h));g.lineTo(w,h);g.closePath();g.fillStyle=col;g.fill();};
   area(x=>x.h+x.p,'#6fb3a855');area(x=>x.h,'#e0a84eaa');}
