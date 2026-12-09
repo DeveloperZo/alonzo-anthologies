@@ -14,7 +14,7 @@ h1{font-size:26px;letter-spacing:.02em}
 #plaque{display:flex;align-items:center;gap:8px;font:700 14px Georgia,serif;letter-spacing:.16em;padding:4px 12px;border:1px solid var(--mut);border-radius:4px;color:var(--mut);background:#0d0907;cursor:pointer}
 #plaque i{width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
 #plaque.stopped{color:var(--bad);border-color:#7a3a30}#plaque.running{color:var(--ok);border-color:#4a6a3a}#plaque.replay,#plaque.sim{color:var(--brass);border-color:var(--brass)}
-#head{order:10;flex-basis:100%;font-family:Georgia,serif;font-size:19px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-2px}
+#head{order:10;flex-basis:100%;font-family:Georgia,serif;font-size:21px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-2px}
 header .grow{flex:1}
 .nums{display:flex;gap:22px;flex-wrap:wrap}
 .num{line-height:1.05;cursor:default;opacity:.78}.num.zo,.num.bad{opacity:1}   /* only the numbers that ask for action stay at full strength */.num b{display:block;font:600 21px Georgia,serif;font-variant-numeric:tabular-nums}.num span{font-size:10.5px;letter-spacing:.11em;color:var(--mut);text-transform:uppercase}
@@ -153,7 +153,7 @@ const R=v=>Math.round(v);const h5=v=>Math.round(v)+.5;
 // a slim plant room, then one strip for the other lines (expands on click). The day history lives on the replay strip.
 function layout(){const S=stories(),W=LW,padL=Math.max(150,Math.min(200,W*.14)),padR=Math.max(120,W*.1),cw=(W-padL-padR)/STEPS.length;
   const sim=M.mode==='sim',avail=Math.max(620,($('#stage').clientHeight||800)-14),n=Math.max(1,S.length);
-  const keyY=6,archY=30,archH=110,rowsY=archY+archH+2,rowH=Math.max(130,Math.min(sim?166:196,(avail-rowsY-64-(sim?0:(M.other?2*96+30:68))-24)/n)),plantY=rowsY+n*rowH+2,
+  const keyY=6,archY=30,archH=110,rowsY=archY+archH+2,rowH=Math.max(130,Math.min(sim?166:180,(avail-rowsY-64-(sim?0:(M.other?2*96+30:68))-24)/n)),plantY=rowsY+n*rowH+2,
     plantH=Math.max(64,Math.min(96,avail-(plantY)-(sim?0:(M.other?2*96+30:68))-22)),
     otherY=plantY+plantH+8,laneH=96,otherH=sim?0:(M.other?2*laneH+30:68),lowY=otherY+28;
   return{W,padL,padR,cw,keyY,archY,archH,rowH,rowsY,plantY,plantH,otherY,otherH,lowY,laneH,H:Math.max(otherY+otherH+6,sim?0:avail),sx:i=>padL+cw*(i+.5),endX:W-padR/2};}
@@ -161,7 +161,7 @@ function fit(){const r=cv.getBoundingClientRect();LW=Math.max(720,r.width);const
   if(cv.width!==R(LW*dpr)||cv.height!==R(LH*dpr)){cv.width=R(LW*dpr);cv.height=R(LH*dpr);cv.style.height=LH+'px';}}
 new ResizeObserver(()=>{fit();drawScrub();}).observe($('#stage'));
 const rr=(x,y,w,h,r,fill,stroke,lw=1)=>{ctx.beginPath();ctx.roundRect(R(x)+.5,R(y)+.5,R(w),R(h),r);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();}};
-const T_=(s,x,y,o={})=>{if((o.w||400)<700&&(o.s||12)<11.5)o={...o,s:11.5};   /* plain text never below 11.5 px; bold chip labels may be smaller */
+const T_=(s,x,y,o={})=>{if((o.w||400)<700&&(o.s||12)<12)o={...o,s:12};   /* plain text never below 12 px; bold chip labels may be smaller */
   ctx.font=`${o.w||400} ${o.s||12}px ${o.f||"system-ui,'Segoe UI',sans-serif"}`;ctx.fillStyle=o.c||C.ink;ctx.textAlign=o.a||'center';ctx.textBaseline=o.b||'alphabetic';if(o.max){let t=String(s);while(t.length>3&&ctx.measureText(t).width>o.max)t=t.slice(0,-2);if(t!==String(s))t=t.slice(0,-1)+'\u2026';s=t;}ctx.fillText(s,R(x),R(y));return ctx.measureText(s).width;};
 const lamp=(x,y,r,c,on)=>{if(on){const g=ctx.createRadialGradient(x,y,0,x,y,r*4);g.addColorStop(0,c+'88');g.addColorStop(1,c+'00');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*4,0,7);ctx.fill();}ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=on?c:'#2d231b';ctx.fill();ctx.strokeStyle='#000a';ctx.lineWidth=1;ctx.stroke();};
 const hit=(x,y,w,h,tip,click)=>M.hits.push({x,y,w,h,tip,click});
@@ -194,7 +194,8 @@ function frame(now){requestAnimationFrame(frame);const dts=Math.min(.1,(now-last
   const hg=ctx.createLinearGradient(0,L.archY,0,L.plantY);hg.addColorStop(0,'#1d140f');hg.addColorStop(1,'#170f0c');ctx.fillStyle=hg;ctx.fillRect(0,L.archY-6,L.W,L.plantY-L.archY+6);
   ctx.strokeStyle='#ffffff06';ctx.lineWidth=1;for(let y=L.rowsY;y<L.plantY;y+=28){ctx.beginPath();ctx.moveTo(0,h5(y));ctx.lineTo(L.W,h5(y));ctx.stroke();}
   const looks=S.map(s=>look(s,T));
-  drawKey(L);drawArches(L,S,looks,T,now);
+  { const pr={waiting:3,failed:2,stalled:1};let best=null,bp=0;looks.forEach((a,i)=>{const p=pr[a.kind]||0;if(p>bp){bp=p;best=S[i].id;}});M.heroId=best; }
+  if(M.stat&&M.stat.state==='stopped'&&T===Infinity)ctx.globalAlpha=.7;drawKey(L);ctx.globalAlpha=1;drawArches(L,S,looks,T,now);
   S.forEach((s,i)=>drawStory(L,s,looks[i],i,T,now,dts));
   if(!S.length)T_(M.stErr?'The story records did not load: '+M.stErr:'No story packet has an events.jsonl yet.',L.W/2,L.rowsY+40,{s:14,c:M.stErr?C.bad:C.mut});
   drawPallets(L,S,looks);
@@ -206,7 +207,7 @@ function frame(now){requestAnimationFrame(frame);const dts=Math.min(.1,(now-last
 function intro(L,now,S){const p=Math.min(1,(now-M.open.at)/10000),fade=Math.max(0,Math.min(1,p<.12?p/.12:p>.85?(1-p)/.15:1));
   const g=ctx.createRadialGradient(L.W/2,L.plantY*.55,L.W*.25,L.W/2,L.plantY*.55,L.W*.75);g.addColorStop(0,'#0000');g.addColorStop(1,'#000000'+Math.round(fade*120).toString(16).padStart(2,'0'));ctx.fillStyle=g;ctx.fillRect(0,0,L.W,L.H);
   const s=S.reduce((a,b)=>b.t1>a.t1?b:a,S[0]);if(!s)return;const t1='REPLAY',t2=s.id+' \u00b7 '+(new Date(s.t0*1000).toDateString()===new Date(s.t1*1000).toDateString()?dt(s.t0)+' to '+new Date(s.t1*1000).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):dt(s.t0)+' to '+dt(s.t1));
-  ctx.globalAlpha=fade;ctx.font='600 22px Georgia,serif';const w=Math.max(ctx.measureText(t2).width,140)+44,x=L.W/2-w/2,y=L.archY+L.archH+6;rr(x,y,w,54,6,'#0d0907e8',C.brass,1.5);
+  ctx.globalAlpha=fade;ctx.font='600 22px Georgia,serif';const w=Math.max(ctx.measureText(t2).width,140)+44,x=L.W/2-w/2,y=L.plantY+L.plantH/2-27;   /* over the plant row, clear of the story lanes */rr(x,y,w,54,6,'#0d0907e8',C.brass,1.5);
   T_(t1,L.W/2,y+20,{s:11,w:700,c:C.brass});T_(t2,L.W/2,y+43,{s:20,w:600,f:'Georgia,serif',c:C.ink});ctx.fillStyle=C.brass;ctx.fillRect(R(x+8),y+50,R((w-16)*p),2);ctx.globalAlpha=1;}
 
 /* one row of key above the stations; the full key is on the "?" */
@@ -266,7 +267,7 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+
     if(!n){ctx.save();ctx.setLineDash([3,4]);rr(x-tw/2,ty,tw,th,6,null,'#2e241b');ctx.restore();return;}
     const lr=g.last&&g.last.r,c=lr==='fail'?C.bad:lr==='wait'?C.zo:lr==='running'?C.front:C.ok;const fill=lr==='fail'?'#3a1a16':lr==='wait'?'#2f1f2c':lr==='running'?'#12302a':'#1b2e1d';
     // hierarchy: the tile where the story is held glows; passed tiles behind it step back
-    const holds=k===a.at&&(a.kind==='waiting'||a.kind==='failed'||a.kind==='stalled'),sc2=a.kind==='waiting'?C.zo:a.kind==='failed'?C.bad:C.blk;
+    const holds=k===a.at&&s.id===M.heroId&&(a.kind==='waiting'||a.kind==='failed'||a.kind==='stalled'),sc2=a.kind==='waiting'?C.zo:a.kind==='failed'?C.bad:C.blk;
     if(holds){ctx.save();ctx.shadowColor=sc2;ctx.shadowBlur=16+6*Math.sin(now/500);rr(x-tw/2,ty,tw,th,6,fill,sc2,2);ctx.restore();}else{if(lr==='pass')ctx.globalAlpha=.62;rr(x-tw/2,ty,tw,th,6,fill,c+'aa');}
     const parts=[];if(g.pass)parts.push(['\u2713'+g.pass,C.ok]);if(g.fail)parts.push(['\u2715'+g.fail,C.bad]);if(g.wait)parts.push(['\u29D7',C.zo]);
     const vt=k==='verify'&&g.last&&g.last.vt;const ys=vt?ty+th/2-1:ty+th/2+5;
@@ -300,8 +301,9 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+
       ctx.font='700 14px Georgia,serif';const w1=ctx.measureText(title).width;ctx.font='12px system-ui';const w2=ctx.measureText(cause).width;const fw=Math.max(w1,w2)+24,fh=42;let fx=Math.min(L.W-L.padR-fw+60,Math.max(L.padL-10,cx-fw/2)),fy=cy-cs-fh-14;
       // no room above inside this lane (it would touch the station row): sit beside the crate instead
       const side=fy<y+2;if(side){fy=R(cy-cs/2-fh/2-cs*.2);fx=cx+cs/2+cs*.3+16;if(fx+fw>L.W-L.padR+40)fx=cx-cs/2-16-fw;}
-      ctx.save();ctx.shadowColor=fl[1];ctx.shadowBlur=10+5*Math.sin(now/500);rr(fx,fy,fw,fh,6,'#0d0907f2',fl[1],1.5);ctx.restore();
-      T_(title,fx+12,fy+18,{s:14,w:700,f:'Georgia,serif',c:fl[1],a:'left'});T_(cause,fx+12,fy+34,{s:12,c:'#d9c9ae',a:'left'});
+      // one hero: only the story that most needs a person glows; any other held story's callout stays quieter
+      const hero=s.id===M.heroId;ctx.save();if(hero){ctx.shadowColor=fl[1];ctx.shadowBlur=12+6*Math.sin(now/500);}else ctx.globalAlpha=.78;rr(fx,fy,fw,fh,6,'#0d0907f2',fl[1],hero?2:1);ctx.restore();
+      if(!hero)ctx.globalAlpha=.78;T_(title,fx+12,fy+18,{s:14,w:700,f:'Georgia,serif',c:fl[1],a:'left'});T_(cause,fx+12,fy+34,{s:12,c:'#d9c9ae',a:'left'});ctx.globalAlpha=1;
       ctx.fillStyle='#0d0907';ctx.strokeStyle=fl[1];ctx.lineWidth=1.5;ctx.beginPath();
       if(!side){ctx.moveTo(cx-6,fy+fh-.5);ctx.lineTo(cx,fy+fh+7);ctx.lineTo(cx+6,fy+fh-.5);}else if(fx>cx){ctx.moveTo(fx+.5,fy+fh/2-6);ctx.lineTo(fx-7,fy+fh/2);ctx.lineTo(fx+.5,fy+fh/2+6);}else{ctx.moveTo(fx+fw-.5,fy+fh/2-6);ctx.lineTo(fx+fw+7,fy+fh/2);ctx.lineTo(fx+fw-.5,fy+fh/2+6);}
       ctx.fill();ctx.stroke();
@@ -386,11 +388,12 @@ function drawPlant(L,T,looks,now){const y=L.plantY,live=T===Infinity&&M.mode==='
   const sw=Math.min(26,(hw-120)/4-5);slots.forEach((on,i)=>{const sx=x+hw-12-(4-i)*(sw+5);rr(sx,yy+8,sw,h-16,3,'#0f0a07',on?C.home:'#3a2d22');if(on){ctx.fillStyle=C.home+'cc';ctx.fillRect(R(sx+2),R(yy+10),R(sw-3),R(h-19));}
     hit(sx,yy,sw,h,()=>`<b>habanero slot ${i}</b>: ${on?'busy':'idle'}<br><span class="dim">${live?'llama-server /slots through the Viewport, live':'batch job worker slot at the replay time'}</span>`);});
   if(homeOther){ctx.fillStyle=C.home+'cc';ctx.fillRect(R(x+3),R(yy+h-5),R(hw-6),2);}
-  hit(x,yy,hw-4*(sw+5)-12,h,()=>`<b>Home model</b><br>batch jobs: habanero, 4 slots (lit = busy). Stories in Nov used local-think on lemonpepper.${homeOther?'<br>a story or card step is on the home model now':''}`);x+=hw+gap;
+  if(live&&slots.some(Boolean)&&!runOn)T_('busy for another caller',x+12,yy+h-10,{s:12,c:C.home+'cc',a:'left'});   /* habanero serves others too; lit slots while Factory is stopped are not Factory */
+  hit(x,yy,hw-4*(sw+5)-12,h,()=>`<b>Home model</b><br>batch jobs: habanero, 4 slots (lit = busy).${live&&slots.some(Boolean)&&!runOn?' Busy now for another caller (Studio or the Viewport), not Factory.':''}`+` Stories in Nov used local-think on lemonpepper.${homeOther?'<br>a story or card step is on the home model now':''}`);x+=hw+gap;
   mach(x,mw,'Frontier',front,C.front,false,()=>`<b>Frontier</b> (paid)<br>${live?'no frontier call can run while Factory is stopped':front?'a Define or Judge step is open at this time':'idle at this time'}`);}
 
 function drawFx(dts){M.fx=M.fx.filter(f=>f.t<1.4);for(const f of M.fx){f.t+=dts;const a=Math.max(0,1-f.t/1.4);ctx.strokeStyle=f.c+Math.round(a*200).toString(16).padStart(2,'0');ctx.lineWidth=2;ctx.beginPath();ctx.arc(f.x,f.y,10+f.t*26,0,7);ctx.stroke();
-  if(f.txt){ctx.globalAlpha=a;T_(f.txt,f.x,f.y-22-f.t*14,{s:11.5,w:700,c:f.c});ctx.globalAlpha=1;}}}
+  }}   /* one clean ring on the tile; no floating text, so a burst never garbles the crate or its label */
 
 /* ---------- header: one line and a few numbers ---------- */
 function header(looks,T){const st=M.stat,sim=M.mode==='sim',S=stories();const pl=$('#plaque');
