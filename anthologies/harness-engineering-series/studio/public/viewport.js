@@ -35,6 +35,9 @@ window.Viewport = (() => {
       <div class="vp-col vp-land"><h2>Landed</h2><div id="vp-land"></div></div>
     </div>
     <p class="vp-legend"><span class="k pr"></span>reading prompt (1 dot = ${DOT_PROMPT} tokens; glass: blue prompt, green written, dashed line = write limit, top label = scale) <span class="k gn"></span>writing (1 dot = ${DOT_GEN} tokens) <span class="k wt"></span>waiting <span class="vp-fps" id="vp-fps"></span></p>
+    <!-- The lower panels (last 2 minutes, token totals, landed table, waiting, services, alerts, stories) are off: they did not add
+         clarity. Their elements stay in a hidden block only so the render code has somewhere to write until the new design replaces it. -->
+    <div class="vp-off" hidden aria-hidden="true">
     <div class="vp-row">
       <section class="vp-card"><h2>Last 2 minutes</h2><canvas id="vp-tl" class="vp-tl" aria-label="Tokens per second and slot occupancy over the last two minutes"></canvas><p class="vp-note">Top: tokens written per second, all slots. Below: one lane per slot (blue reading, green writing, empty idle).</p></section>
       <section class="vp-card"><h2>Tokens</h2><div id="vp-totals"></div></section>
@@ -47,6 +50,7 @@ window.Viewport = (() => {
       <section class="vp-card"><h2>Services</h2><div id="vp-svc"></div></section>
       <section class="vp-card"><h2>Alerts</h2><div id="vp-alerts"></div></section>
       <section class="vp-card"><h2>Factory stories and machines</h2><div id="vp-fac"></div></section>
+    </div>
     </div>
     <p class="vp-note" id="vp-build"></p>
   </section>`;
