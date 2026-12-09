@@ -89,6 +89,17 @@
   .mode button.on{color:#1a120c;background:var(--home)}
   .fault{margin:4px 0 0;padding:6px 10px;border:1px solid #c8584e88;border-radius:6px;color:var(--ink);font-size:12.5px;background:#c8584e1a}
   .fault[hidden]{display:none}
+  .hist{position:relative;margin:8px 0 2px}
+  .hist[hidden]{display:none}
+  #strip{display:block;width:100%;height:44px;cursor:crosshair;border-radius:6px;background:#00000033;border:1px solid #3a2c2466;touch-action:none}
+  .tip{position:absolute;top:-30px;transform:translateX(-50%);white-space:nowrap;font-size:11.5px;color:var(--ink);background:#261d18;border:1px solid var(--line);border-radius:5px;padding:3px 8px;pointer-events:none;z-index:6}
+  .tip[hidden]{display:none}
+  .hbar{display:flex;gap:6px;align-items:center;margin-top:5px;font-size:11.5px;color:var(--mut)}
+  .hbar .grow{flex:1}
+  .hbar button,.hbar select{font:600 11.5px "Segoe UI",sans-serif;color:var(--mut);background:#00000033;border:1px solid var(--line);border-radius:5px;padding:3px 9px;cursor:pointer;min-height:24px}
+  .hbar button.on{color:#1a120c;background:var(--brass);border-color:var(--brass)}
+  .hbar button:hover,.hbar select:hover{color:var(--ink)}
+  #hClock{font-variant-numeric:tabular-nums;color:var(--ink)}
   .chip.nodata{opacity:.45;border-style:dashed} .chip.nodata i{color:var(--dim)}
   .prov.nodata{opacity:.5} .r.nodata{opacity:.5}
 </style>
@@ -99,6 +110,12 @@
   <div class="head"><h1 id="headline">...</h1><span class="badge" id="badge">LIVE</span>
     <span class="mode" role="group" aria-label="Data"><button type="button" id="modeLive">Live</button><button type="button" id="modeSim">Simulated</button></span></div>
   <p class="fault sans" id="fault" role="alert" hidden></p>
+  <div class="hist sans" id="hist">
+    <canvas id="strip" aria-label="The day: tokens per minute, home and frontier. Click or drag to see a moment."></canvas><div class="tip" id="tip" hidden></div>
+    <div class="hbar"><span id="hClock"></span><span class="grow"></span>
+      <button type="button" id="hPlay" title="Replay from the cursor">Play</button><button type="button" data-hs="1">1x</button><button type="button" data-hs="10">10x</button><button type="button" data-hs="60" class="on">60x</button><button type="button" data-hs="600">600x</button>
+      <button type="button" id="hLive">Live</button><select id="hDay" aria-label="Day"></select></div>
+  </div>
   <div class="rule"></div>
   <div class="cols">
     <div><div class="lab">Callers</div><div id="devs"></div></div>
@@ -252,9 +269,10 @@ function setMode(m){S.mode=m;document.title=m==='live'?'Viewport':'Viewport (SIM
   S.speed=1;S.packets=[];S.src={};S.tot={home:0,prem:0};S.byAppH={};S.byProv={};S.reqH=0;S.reqProv={};S.items=0;S.chats=0;S.kinds={};S.q=0;S.hist=[];
   clearTimeout(L.timer);el('fault').hidden=true;
   const h=new URLSearchParams(location.hash.slice(1));if(m==='sim')h.set('m','sim');else h.delete('m');history.replaceState(null,'','#'+h.toString());
-  if(m==='live')poll();mark();}
+  el('hist').hidden=m!=='live';stopPlay();HS.at=null;
+  if(m==='live'){if(!HS.strip){loadDays();loadStrip(dayStr());}else drawStrip();hbar();poll();}mark();}
 async function poll(){
-  if(S.mode!=='live')return;
+  if(S.mode!=='live'||HS.at!=null)return;
   try{const r=await fetch('/api/viewport/live?since='+L.since,{cache:'no-store'});
     if(r.status===401||r.status===403)throw new Error("Studio did not accept this browser's key. Open Studio's login link again.");
     if(r.status===404)throw new Error("Studio's server is older than this page. It restarts itself on a code change; reload in a moment.");
@@ -262,7 +280,7 @@ async function poll(){
     if(!r.ok)throw new Error((j&&j.error)||"Studio's server answered HTTP "+r.status);
     L.data=j;L.err='';takeEvents(j.events||[]);if(j.t)L.since=Math.max(L.since,...(j.events||[]).map(e=>e.t),j.t-15);
   }catch(e){L.err=e.message||String(e);}
-  if(S.mode==='live')L.timer=setTimeout(poll,1500);
+  if(S.mode==='live'&&HS.at==null)L.timer=setTimeout(poll,1500);
 }
 function takeEvents(evs){
   for(const e of evs){const key=e.route+':'+e.t+':'+e.tokens;if(L.seen.has(key))continue;L.seen.add(key);if(L.seen.size>4000)L.seen=new Set([...L.seen].slice(-2000));
@@ -309,8 +327,63 @@ function liveUi(){
   el('perM').textContent=res.items_per_million_home!=null?Math.round(res.items_per_million_home)+' items per million home tokens':'no home work yet';
   el('chatNote').textContent=res.chats?`${res.chats.studio_runs} Studio runs \u00b7 ${res.chats.claude_code_turns??0} Claude Code prompts`:'';
   const act=[];for(const d of j.devices||[])for(const [a,v] of Object.entries(d.apps||{}))if(v&&v.active)act.push(a);
+  el('badge').textContent=j.replay?'REPLAY':'LIVE';
+  if(j.replay)for(const p of PREM){const s=el('ps-'+p.id);s.textContent=s.textContent.replace(/ today/g,' by '+clk(j.at));}
+  el('res-total').querySelector('.cap').textContent=j.replay?'Tokens, midnight to '+clk(j.at):'Tokens tonight';
+  if(j.replay){const NM={factory:'Factory',studio:'Studio',claude:'Claude',kiro:'Kiro'},on=act.filter(a=>NM[a]).map(a=>NM[a]+' on lemonpepper');
+    el('headline').textContent=`At ${clk(j.at)}: `+(j.coverage_at==='not recorded'&&!on.length?'not recorded':on.length?on.join(', ')+`, home ${Math.round(h.tok_s||0)} tok/s`:`nothing running, home ${Math.round(h.tok_s||0)} tok/s`);return;}
   el('headline').textContent=!act.length&&!h.slots_busy?'A quiet room. Nothing playing.':`${act.length} app${act.length===1?'':'s'} active on lemonpepper \u00b7 home ${h.tok_s==null?'?':Math.round(h.tok_s)} tok/s${S.q?`, ${S.q} waiting`:''} \u00b7 frontier ${fr.claude?Math.round(fr.claude.tok_s):0} tok/s`;
 }
+/* ---------- DAY HISTORY: the strip under the headline replays the whole view from the recorder ----------
+   Same controls as the old Viewport replay (day picker, drag line, Play, 1x/10x/60x/600x, Live) on the same history APIs.
+   The strip: tokens per minute (home amber, frontier jade, by end time), brass ticks where items were done, and shading where
+   history is thin ('only the 8081 meter's log') or empty ('not recorded'). At a cursor the server answers the same shape as
+   live (GET /api/viewport/live?at=), with totals summed from midnight to the cursor. */
+const HS={day:null,strip:null,at:null,playing:false,speed:60,timer:0,busy:false,drag:false};
+const pad2=n=>String(n).padStart(2,'0'),dayStr=(d=new Date())=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+const clk=t=>new Date(t*1000).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+async function jget(u){const r=await fetch(u,{cache:'no-store'});let j=null;try{j=await r.json();}catch{}if(!r.ok)throw new Error((j&&j.error)||'HTTP '+r.status);return j;}
+async function loadStrip(d){try{HS.strip=await jget('/api/viewport/live/day?day='+d);HS.day=d;HS.err='';}catch(e){HS.err='The day history did not load: '+e.message;}drawStrip();}
+async function loadDays(){try{const j=await jget('/api/viewport/history/days');const ds=[...new Set([...(j.days||[]),j.today])].sort().reverse();
+  el('hDay').innerHTML=ds.map(d=>`<option${d===HS.day?' selected':''}>${d}</option>`).join('');}catch(e){HS.err='History is not available: '+e.message;}}
+function drawStrip(){const c=el('strip'),w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;if(!w)return;c.width=w*d;c.height=h*d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
+  const D=HS.strip;g.font='11px "Segoe UI",sans-serif';
+  if(!D){g.fillStyle='#a8957a';g.fillText(HS.err||'Loading the day...',8,26);return;}
+  const N=D.minutes,X=t=>(t-D.from)/86400*w,per=w/N,top=8,base=h-4;
+  for(const s of D.coverage)if(s.kind!=='recorded'){g.fillStyle=s.kind==='partial'?'#ffffff08':'#00000055';g.fillRect(X(s.from),0,X(s.to)-X(s.from),h);
+    if(X(s.to)-X(s.from)>110){g.fillStyle='#6f5f4d';g.textAlign='center';g.fillText(s.kind==='partial'?'meter log only':'not recorded',(X(s.from)+X(s.to))/2,h/2+4);g.textAlign='left';}}
+  const sm=(a,i)=>{let s=0;for(let j=i-2;j<=i+2;j++)s+=a[j]||0;return s/5;}; let mx=1;for(let i=0;i<N;i++)mx=Math.max(mx,sm(D.home,i)+sm(D.frontier,i));
+  const area=(f,col)=>{g.beginPath();g.moveTo(0,base);for(let i=0;i<N;i++)g.lineTo(i*per,base-f(i)/mx*(base-top));g.lineTo(w,base);g.closePath();g.fillStyle=col;g.fill();};
+  area(i=>sm(D.home,i)+sm(D.frontier,i),'#6fb3a8aa');area(i=>sm(D.home,i),'#e0a84ecc');
+  g.fillStyle='#c9a227';for(let i=0;i<N;i++)if(D.items[i])g.fillRect(i*per,1,Math.max(1,per),Math.min(5,1+D.items[i]/3));
+  g.fillStyle='#6f5f4d';for(let hr=3;hr<24;hr+=3){g.fillRect(hr/24*w,base-3,1,3);}
+  const cur=HS.at!=null?HS.at:(HS.day===dayStr()?Date.now()/1000:null);
+  if(cur!=null){const x=X(cur);g.fillStyle=HS.at!=null?'#efe3c8':'#6fb3a8';g.fillRect(x-1,0,2,h);g.beginPath();g.arc(x,3,4,0,7);g.fill();}}
+function stripT(ev){const r=el('strip').getBoundingClientRect(),D=HS.strip;if(!D)return null;const f=Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width));return D.from+f*86400;}
+function tipAt(ev){const D=HS.strip,t=stripT(ev),tip=el('tip');if(!D||t==null){tip.hidden=true;return;}const i=Math.min(D.minutes-1,Math.floor((t-D.from)/60)),s=D.coverage.find(x=>t>=x.from&&t<x.to);
+  tip.hidden=false;tip.style.left=(ev.clientX-el('hist').getBoundingClientRect().left)+'px';
+  tip.textContent=`${clk(D.from+i*60)} \u00b7 ${fmt(D.home[i]+D.frontier[i])} tokens (home ${fmt(D.home[i])}, frontier ${fmt(D.frontier[i])})${D.items[i]?` \u00b7 ${D.items[i]} items`:''}${s&&s.kind!=='recorded'?(s.kind==='partial'?' \u00b7 meter log only':' \u00b7 not recorded'):''}`;}
+async function fetchAt(since){if(HS.busy)return;HS.busy=true;const T=HS.at;
+  try{const j=await jget('/api/viewport/live?at='+T+(since!=null?'&since='+since:''));if(HS.at!=null){L.data=j;L.err='';if(since!=null)takeEvents(j.events||[]);}}catch(e){L.err=e.message;}
+  HS.busy=false;}
+function setAt(t,keepPlay){const D=HS.strip;if(!D)return;const end=Math.min(D.from+86400,Date.now()/1000);t=Math.max(D.from,Math.min(end,t));
+  if(!keepPlay)stopPlay();clearTimeout(L.timer);L.timer=0;HS.at=t;S.packets=[];drawStrip();clearTimeout(HS.deb);HS.deb=setTimeout(()=>fetchAt(null),60);hbar();}
+function stopPlay(){HS.playing=false;clearInterval(HS.timer);HS.timer=0;hbar();}
+function play(){if(HS.at==null)setAt(Date.now()/1000-3600);HS.playing=true;let prev=HS.at;
+  HS.timer=setInterval(async()=>{if(HS.busy)return;const end=Math.min(HS.strip.from+86400,Date.now()/1000);HS.at=Math.min(end,HS.at+0.5*HS.speed);drawStrip();hbar();
+    await fetchAt(prev);prev=HS.at;if(HS.at>=end-1){stopPlay();if(HS.day===dayStr())goLive();}},500);hbar();}
+function goLive(){stopPlay();HS.at=null;S.packets=[];if(HS.day!==dayStr()){el('hDay').value=dayStr();loadStrip(dayStr());}L.since=Date.now()/1000-5;L.data=null;poll();drawStrip();hbar();}
+function hbar(){el('hClock').textContent=HS.at!=null?'Replay \u00b7 '+new Date(HS.at*1000).toLocaleTimeString('en-US')+' on '+HS.day:'Live';
+  el('hPlay').textContent=HS.playing?'Pause':'Play';el('hLive').classList.toggle('on',HS.at==null);
+  document.querySelectorAll('[data-hs]').forEach(b=>b.classList.toggle('on',+b.dataset.hs===HS.speed));}
+el('strip').addEventListener('pointerdown',e=>{HS.drag=true;el('strip').setPointerCapture(e.pointerId);setAt(stripT(e));});
+el('strip').addEventListener('pointermove',e=>{tipAt(e);if(HS.drag)setAt(stripT(e));});
+el('strip').addEventListener('pointerup',()=>{HS.drag=false;});el('strip').addEventListener('pointerleave',()=>{el('tip').hidden=true;});
+el('hPlay').onclick=()=>HS.playing?stopPlay():play(); el('hLive').onclick=goLive;
+document.querySelectorAll('[data-hs]').forEach(b=>b.onclick=()=>{HS.speed=+b.dataset.hs;hbar();});
+el('hDay').onchange=async e=>{const d=e.target.value;await loadStrip(d);if(d===dayStr())goLive();else setAt(HS.strip.from+86399);};
+addEventListener('resize',drawStrip);
+setInterval(()=>{if(S.mode==='live'&&HS.day===dayStr()&&!document.hidden)loadStrip(HS.day);},30000);
 let last=performance.now(),uiAcc=0,histAcc=0;
 function frame(now){const dt=Math.min(.1,(now-last)/1000)*S.speed;last=now;step(dt);
   for(const p of S.packets)p.t+=dt*(p.leg===1?0.5:0.75); const done=S.packets.filter(p=>p.t>=1);S.packets=S.packets.filter(p=>p.t<1);done.forEach(p=>{ring(p.to,p.home);if(p.leg===1)land(p);});

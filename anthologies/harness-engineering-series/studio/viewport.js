@@ -299,7 +299,9 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
       const d = url.searchParams.get('day') || today();
       if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return J(res, 400, { error: 'day must be YYYY-MM-DD' });
       if (p.endsWith('/flows')) return J(res, 200, await flows(url));
-      if (p.endsWith('/live')) return J(res, 200, await live(url));
+      if (p.endsWith('/live')) { const at = Number(url.searchParams.get('at')); if (at) { if (!(at > 0 && at <= Date.now() / 1000 + 1)) return J(res, 400, { error: 'at is epoch seconds, not in the future' });
+        return J(res, 200, await liveAt(at, url.searchParams.has('since') ? Number(url.searchParams.get('since')) : null)); } return J(res, 200, await live(url)); }
+      if (p.endsWith('/live/day')) return J(res, 200, await liveDay(d));
       if (p.endsWith('/days')) return J(res, 200, { ...(await hfetch('/h/days')), today: today(), health: await hfetch('/h/health'), build: BUILD, api: API });
       const v = await loadDay(d);
       if (p.endsWith('/day')) return J(res, 200, { ...v, samples: v.samples.map((s) => [s[0], s[3], s[4]]), samples_step_s: 10, samples_note: 'the recorder samples every 1 s; this view keeps the last sample of each 10 s', build: BUILD, api: API, now: Date.now() / 1000 });
@@ -508,6 +510,71 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     events.sort((a, b) => a.t - b.t);
     liveTick();
     return { api: API, build: BUILD, t: now, day: today(), devices, frontier, frontier_reasons: reasons, home, results, history: liveHist.slice(-120), events, sources: srcs, day_total: dt };
+  }
+
+  // ---- the same view at a past moment, from history only (GET /api/viewport/live?at=<epoch s>[&since=<epoch s>]) ----
+  // Totals are the recorded requests summed from midnight to the cursor, so they equal the records exactly. Rates at the cursor:
+  // home = each running request's written tokens over its writing time; an app = its requests that ended in the 30 s before; a slot
+  // is busy when a request with that slot (or, for log rows without a slot, any free lane) was running. Device online state and
+  // the Factory queue are not kept in history, so they are null.
+  async function liveAt(T, since) {
+    const d = day(new Date(T * 1000)), [mid] = dayRange(d), srcs = {};
+    let v = null; try { v = await loadDay(d); srcs.history = { ok: true }; } catch (e) { srcs.history = { ok: false, error: String(e.message || e) }; }
+    const recs = v ? v.requests.filter((r) => r.t1 <= T) : [], running = v ? v.requests.filter((r) => r.t0 <= T && r.t1 > T) : [];
+    const apps = { factory: { tokens_in: 0, tokens_out: 0, requests: 0, r30: 0 }, studio: { tokens_in: 0, tokens_out: 0, requests: 0, r30: 0 } };
+    let hin = 0, hout = 0, other = 0;
+    for (const r of recs) { hin += r.prompt; hout += r.gen; const a = HOME_APP[r.caller]; if (!a) { other += r.prompt + r.gen; continue; } const x = apps[a]; x.tokens_in += r.prompt; x.tokens_out += r.gen; x.requests++; if (r.t1 > T - 30) x.r30 += r.prompt + r.gen; }
+    const rate = (r) => { const s = r.tf && r.tf < r.t1 ? r.tf : r.t0; return T >= s && r.t1 > s ? r.gen / (r.t1 - s) : 0; };
+    const lanes = [0, 1, 2, 3].map((i) => running.find((r) => r.slot === i) || null); for (const r of running) if (r.slot == null) { const k = lanes.indexOf(null); if (k >= 0) lanes[k] = r; }
+    const slots = lanes.map((r, i) => ({ slot: i, phase: !r ? 'idle' : r.tf && T < r.tf ? 'reading' : 'writing', tok_s: r ? Math.round(rate(r) * 10) / 10 : 0, fill: null, recorded_slot: r ? r.slot != null : null }));
+    const S0 = v ? v.samples.filter((s) => Math.abs(s[0] - T) <= 15).pop() : null;
+    let cl = null; try { cl = claudeRows(mid, T + 0.001); srcs.claude = { ok: true }; } catch (e) { srcs.claude = { ok: false, error: String(e.message || e) }; }
+    const sum = (rows, f) => rows.reduce((a, r) => a + f(r), 0), hTok = hin + hout;
+    const claude = cl && { tokens: sum(cl, (r) => r[1] + r[2] + r[3] + r[4]), tokens_in: sum(cl, (r) => r[1] + r[2] + r[3]), tokens_out: sum(cl, (r) => r[4]), requests: cl.length,
+      tok_s: Math.round(sum(cl.filter((r) => r[0] > T - 60), (r) => r[1] + r[2] + r[3] + r[4]) / 60 * 10) / 10, turns: cl.turns.length };
+    const kt = kiroTurns(mid) || [], ktT = kt.filter((t) => t[0] <= T);
+    const home = { tokens: hTok, tokens_reason: 'recorded requests from midnight to the cursor', requests: recs.length, tok_s: Math.round(sum(running, rate) * 10) / 10, slots,
+      slots_busy: slots.filter((s) => s.phase !== 'idle').length, queue: { length: S0 && S0[4] != null ? S0[4] : 0, at_model: S0 ? S0[4] : null, factory_pending: null },
+      by_app: { factory: apps.factory.tokens_in + apps.factory.tokens_out, studio: apps.studio.tokens_in + apps.studio.tokens_out, unattributed: other }, unattributed_reason: 'recorded requests with no named caller (sent straight to 8080)' };
+    const app = (a) => a === 'factory' || a === 'studio' ? { tokens_in: apps[a].tokens_in, tokens_out: apps[a].tokens_out, tok_s: Math.round(apps[a].r30 / 30 * 10) / 10, active: apps[a].r30 > 0 || running.some((r) => HOME_APP[r.caller] === a) }
+      : a === 'claude' && claude ? { tokens_in: claude.tokens_in, tokens_out: claude.tokens_out, tok_s: claude.tok_s, active: claude.tok_s > 0 }
+      : a === 'kiro' ? { tokens_in: null, tokens_out: null, tok_s: null, credits: Math.round(sum(ktT, (t) => t[1]) * 100) / 100, active: ktT.some((t) => t[0] > T - 60), reason: 'Kiro Crew logs credits per turn, not tokens' }
+      : { tokens_in: null, tokens_out: null, tok_s: null, active: false, reason: 'no data yet' };
+    const devices = LIVE_DEVICES.map((x) => ({ id: x.id, kind: x.kind, online: null, in_tailnet: null, apps: x.id === THIS_DEVICE ? Object.fromEntries(['claude', 'cursor', 'openai', 'kiro', 'factory', 'studio'].map((a) => [a, app(a)])) : null,
+      reason: x.id === THIS_DEVICE ? null : 'no usage records from this device' }));
+    const fac = jl(path.join(PIPE, 'runs', 'usage.jsonl')).filter((u) => u.t1 >= mid && u.t1 <= T && u.check === true), kinds = {}; for (const u of fac) kinds[u.kind] = (kinds[u.kind] || 0) + 1;
+    const sruns = jl(path.join(DATA, 'runs.jsonl')).filter((r) => r.state === 'finished' && Date.parse(r.ts) / 1000 >= mid && Date.parse(r.ts) / 1000 <= T).length;
+    const results = { total: hTok + (claude ? claude.tokens : 0), home: hTok, frontier: claude ? claude.tokens : null, by_app: home.by_app, by_provider: { claude: claude ? claude.tokens : null, cursor: null, openai: null, kiro: null },
+      items: { total: fac.length, by_kind: kinds }, chats: { total: sruns + (claude ? claude.turns : 0), studio_runs: sruns, claude_code_turns: claude ? claude.turns : null },
+      items_per_million_home: hTok ? Math.round(fac.length / (hTok / 1e6) * 10) / 10 : null };
+    // 120 s before the cursor, one point a second, for the sparkline and trends
+    const hist = []; for (let t = Math.floor(T) - 119; t <= T; t++) { let h = 0; for (const r of v ? v.requests : []) if (r.t0 <= t && r.t1 > t) { const s = r.tf && r.tf < r.t1 ? r.tf : r.t0; if (t >= s) h += r.gen / (r.t1 - s); }
+      hist.push([t, Math.round(h * 10) / 10, cl ? Math.round(sum(cl.filter((r) => r[0] > t - 60 && r[0] <= t), (r) => r[1] + r[2] + r[3] + r[4]) / 60 * 10) / 10 : 0]); }
+    const events = []; if (since != null && since < T) { for (const r of v ? v.requests : []) if (r.t1 > since && r.t1 <= T) { const a = HOME_APP[r.caller] || null; events.push({ t: r.t1, device: a ? THIS_DEVICE : null, app: a, route: 'home', tokens: r.prompt + r.gen }); }
+      if (cl) for (const r of cl) if (r[0] > since) events.push({ t: r[0], device: THIS_DEVICE, app: 'claude', route: 'claude', tokens: r[1] + r[2] + r[3] + r[4] }); events.sort((a, b) => a.t - b.t); }
+    return { api: API, build: BUILD, at: T, t: T, day: d, replay: true, devices, frontier: { claude, cursor: null, openai: null, kiro: { tokens: null, requests: ktT.length, credits: app('kiro').credits, tok_s: null, reason: 'Kiro Crew logs credits per turn, not tokens' } },
+      frontier_reasons: {}, home, results, history: hist, events: events.slice(-60), sources: srcs, coverage_at: coverageKind(v, T) };
+  }
+  // what history holds for a moment: 'recorded' (the recorder was watching every request), 'partial' (only the meter's own log:
+  // named callers through 8081), 'not recorded' (nothing watched; only a few rows from the Studio and Factory logs may exist)
+  function coverageKind(v, T) {
+    if (!v) return 'not recorded'; const c = v.coverage;
+    if (c.from != null && T >= c.from - 5 && T <= c.to + 5 && !c.gaps.some((g) => T > g[0] && T < g[1])) return 'recorded';
+    if (v._mlStart === undefined) v._mlStart = v.requests.reduce((m, r) => r.how === 'meter-log' && (m == null || r.t0 < m) ? r.t0 : m, null);
+    if (v._mlStart != null && T >= v._mlStart && (c.from == null || T < c.from)) return 'partial';
+    return 'not recorded';
+  }
+  // the strip: per minute of a day, home and frontier tokens (by end time), items done, and what was recorded
+  async function liveDay(d) {
+    const [mid, end] = dayRange(d); let v = null, err = null; try { v = await loadDay(d); } catch (e) { err = String(e.message || e); }
+    const N = Math.round((end - mid) / 60), home = new Array(N).fill(0), front = new Array(N).fill(0), items = new Array(N).fill(0), bin = (t) => Math.floor((t - mid) / 60);
+    for (const r of v ? v.requests : []) { const i = bin(r.t1); if (i >= 0 && i < N) home[i] += r.prompt + r.gen; }
+    try { for (const r of claudeRows(mid, end)) { const i = bin(r[0]); if (i >= 0 && i < N) front[i] += r[1] + r[2] + r[3] + r[4]; } } catch {}
+    for (const u of jl(path.join(PIPE, 'runs', 'usage.jsonl'))) if (u.check === true && u.t1 >= mid && u.t1 < end) items[bin(u.t1)]++;
+    // coverage as runs of minutes
+    const cov = []; const nowM = Math.min(N, Math.ceil((Date.now() / 1000 - mid) / 60));
+    for (let i = 0; i < nowM; i++) { const k = coverageKind(v, mid + i * 60 + 30); const last = cov[cov.length - 1]; if (last && last.kind === k) last.to = mid + (i + 1) * 60; else cov.push({ from: mid + i * 60, to: mid + (i + 1) * 60, kind: k }); }
+    return { api: API, day: d, from: mid, minutes: N, home, frontier: front, items, coverage: cov, error: err };
   }
 
   let timers = [], subs = new Set();
