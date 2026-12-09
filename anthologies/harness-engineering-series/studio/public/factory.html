@@ -14,7 +14,8 @@ h1{font-size:26px;letter-spacing:.02em}
 #plaque{display:flex;align-items:center;gap:8px;font:700 14px Georgia,serif;letter-spacing:.16em;padding:4px 12px;border:1px solid var(--mut);border-radius:4px;color:var(--mut);background:#0d0907;cursor:pointer}
 #plaque i{width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
 #plaque.stopped{color:var(--bad);border-color:#7a3a30}#plaque.running{color:var(--ok);border-color:#4a6a3a}#plaque.replay,#plaque.sim{color:var(--brass);border-color:var(--brass)}
-#head{flex:1;min-width:260px;font-family:Georgia,serif;font-size:16px;color:var(--ink)}
+#head{order:10;flex-basis:100%;font-family:Georgia,serif;font-size:16px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:-2px}
+header .grow{flex:1}
 .nums{display:flex;gap:22px;flex-wrap:wrap}
 .num{line-height:1.05;cursor:default}.num b{display:block;font:600 24px Georgia,serif;font-variant-numeric:tabular-nums}.num span{font-size:10.5px;letter-spacing:.11em;color:var(--mut);text-transform:uppercase}
 .num.zo b{color:var(--zo)}.num.home b{color:var(--home)}.num.front b{color:var(--front)}.num.ok b{color:var(--ok)}.num.bad b{color:var(--bad)}
@@ -51,7 +52,7 @@ dialog h3{color:var(--brass);margin-bottom:8px}dialog .row{display:flex;gap:8px;
 @media(prefers-reduced-motion:reduce){#drawer{transition:none}}
 </style></head><body>
 <header><h1>Factory</h1><span id="plaque" role="status" tabindex="0" title="Factory state, from the process check. Click for the evidence."><i></i><span id="plw">...</span></span>
- <div id="head" aria-live="polite"></div><div class="nums" id="nums"></div>
+ <div id="head" aria-live="polite"></div><span class="grow"></span><div class="nums" id="nums"></div>
  <div class="ctl"><span class="seg" role="group" aria-label="Data"><button type="button" id="m-rec" class="on">Recorded</button><button type="button" id="m-sim">Simulated</button></span>
  <button type="button" id="b-start" class="go">Start</button><button type="button" id="b-stop" class="halt">Stop</button></div></header>
 <div id="stage"><div id="simbar" role="note">SIMULATED: INVENTED STORIES AND NUMBERS, TO SHOW THE WHOLE FLOW. NOTHING IS RUNNING.</div>
@@ -243,7 +244,7 @@ function drawLegend(L){const x=14,y=L.archY+6;T_('WHO WORKS IT',x,y+8,{s:9.5,w:7
   [['zo','ZO','a person'],['frontier','FRONTIER','paid model'],['home','HOME','home model'],['code','CODE','plain code']].forEach(([w,t,d],i)=>{const yy=y+18+i*17;ctx.font='700 9px system-ui';const tw=ctx.measureText(t).width+10;rr(x,yy,tw,12,6,'#0d0907',col(w));T_(t,x+tw/2,yy+9,{s:9,w:700,c:col(w)});T_(d,x+tw+6,yy+9.5,{s:10.5,c:C.mut,a:'left'});});
   const yy=y+88;rr(x,yy,12,11,2,C.walnut,'#8a6a48');rr(x+16,yy,12,11,2,'#3f7a47','#6fbf77');rr(x+32,yy,12,11,2,'#3f7a47','#6fbf77');ctx.fillStyle=C.brass;ctx.fillRect(x+33,yy+5,11,2);T_('crate: built \u2192 judged',x+50,yy+9.5,{s:10.5,c:C.mut,a:'left'});
   // state flags, the same pills the crates wear
-  [['\u29D7 Zo',C.zo],['\u2715 failed',C.bad],['\u23F8 stalled',C.blk]].forEach(([t,c],i)=>{ctx.font='600 10px system-ui';const tw=ctx.measureText(t).width+10,px=x+[0,44,102][i];rr(px,yy+16,tw,13,6,'#0d0907',c);T_(t,px+tw/2,yy+26,{s:10,w:600,c});});
+  let px=x;[['\u29D7 Zo',C.zo],['\u2715 failed',C.bad],['\u23F8 stalled',C.blk]].forEach(([t,c])=>{ctx.font='700 10px system-ui';const tw=ctx.measureText(t).width+10;rr(px,yy+16,tw,14,7,'#0d0907',c);T_(t,px+tw/2,yy+26.5,{s:10,w:700,c});px+=tw+5;});
   hit(0,L.archY,L.padL-14,L.archH,()=>'<b>Key</b><br>The chip under a station says who does the work there.<br>A crate is one story. It turns green once it has been to Execute and gets a gold band once it has been judged.<br>The dashed track over each belt is the return from Observe to Compile for the second loop.<br>Tiles under the belt: \u2713 passed lines, \u2715 failed lines, \u29D7 waiting; "max try" is the most attempts any one item took.');}
 
 /* production by day (Factorio's production window): one column per recorded day, passed above the line, failed below */
