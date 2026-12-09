@@ -2,6 +2,14 @@
 
 Written 2026-12-09, Studio branch `mac-studio-split`, live at http://127.0.0.1:4321 (rail: Factory). Factory stayed STOPPED all night; nothing here started it.
 
+## Final summary (editing stopped 2026-12-09 about 04:00 local; last build commit listed in the change table)
+
+- Shipped: the rail lamp, the story-belt floor (`public/factory.html`), five read-only routes plus `/api/factory/status`, all free of absolute paths, and the claims C1-C16 below.
+- Quality: 32 blind critic rounds. Best: round 29 (9 on five axes, motion 8). Last: round 32 (8, 8, 8, 8, 8, 9). The all-9 "excellent" bar was never met.
+- Final checks: `qa/factory-check.js` at 1600x1000 and 1280x800 against live 4321, signed in: console errors 0, HTTP errors 0, plaque STOPPED, rail badge "Factory stopped". Screenshots `factory/it37-*.png`.
+- Factory stayed STOPPED. Start and Stop were never pressed with a confirm. Nothing was pushed.
+- Committee: X1, W13, W14 (with the status route), W10, W11, W2/W5 fixed; see the change table at the end.
+
 ## What the owner asked for, and where it is
 
 | Ask | Where it is now |
@@ -58,7 +66,29 @@ Rounds 1-7 used one brief (6 axes named per round), rounds 8+ the fixed axes the
 | 9 | not yet | 8, 8, 7, 8, 9, 9 |
 | 10 | not yet | 8, 8, 8, 8, 7, 9 |
 | 11 | good | 8, 8, 8, 8, 9, 9 |
-| 12 | (see below) | |
+| 12 | good | 8, 8, 8, 8, 8, 8 |
+| 13 | good | 9, 8, 8, 9, 8, 8 |
+| 14 | not yet | 8, 8, 8, 8, 9, 8 |
+| 15 | good | 8, 8, 8, 8, 9, 9 |
+| 16 | good | 8, 8, 8, 8, 8, 9 |
+| 17 | good | 8, 8, 8, 8, 8, 9 |
+| 18 | good | 9, 8, 8, 8, 9, 8 |
+| 19 | good | 8, 8, 8, 8, 8, 8 |
+| 20 | good | 8, 8, 8, 8, 9, 9 |
+| 21 | good | 8, 8, 9, 8, 9, 9 |
+| 22 | good | 9, 8, 8, 9, 8, 9 |
+| 23 | good | 8, 8, 8, 9, 8, 9 |
+| 24 | good | 8, 8, 8, 8, 9, 8 |
+| 25 | good | 8, 8, 8, 9, 8, 9 |
+| 26 | good | 8, 8, 8, 8, 9, 9 |
+| 27 | good | 8, 8, 8, 8, 9, 8 |
+| 28 | good | 8, 8, 8, 8, 9, 8 |
+| 29 | good | 9, 9, 8, 9, 9, 9 (best round: five axes at 9, motion 8) |
+| 30 | not yet | 8, 8, 7, 8, 8, 8 (found the STARTING flicker, fixed in `565c246`) |
+| 31 | good | 9, 9, 8, 9, 8, 8 |
+| 32 | good | 8, 8, 8, 8, 8, 9 (a short pass, 1m 25s: it did not trace numbers or capture hovers on the canvas) |
+
+No round reached 9 on all six axes, so the "excellent" bar was not met.
 
 Every round's JSON and screenshots: `factory/critic-<n>.json`, `factory/critic-<n>/`. My own live checks per iteration: `factory/it<n>-*.png` (rail, floor, drawer, replay frames, simulated, opening), from `qa/factory-check.js` against live 4321, signed in; console errors 0 and HTTP errors 0 on every committed iteration.
 
@@ -66,7 +96,7 @@ Every round's JSON and screenshots: `factory/critic-<n>.json`, `factory/critic-<
 
 - Before: `factory/it0-page.png` (a table of evidence rows and a job list).
 - First belt: `factory/it1-floor.png`.
-- After: `factory/it13-floor.png` (now), `factory/it8-opening.png` (intro replay), `factory/it10-rail.png` (inside Studio).
+- After: `factory/it37-floor.png` and `factory/it37-1280x800-floor.png` (final), `factory/it13-floor.png` (round 13), `factory/it8-opening.png` (intro replay), `factory/it10-rail.png` (inside Studio).
 
 ## Known gaps
 
@@ -76,7 +106,7 @@ Every round's JSON and screenshots: `factory/critic-<n>.json`, `factory/critic-<
 - Keyboard: `o`, `e`, `1`-`9` and the drawer; individual tiles are not tab stops (hover and click only).
 - No critic has yet scored every axis 9 or more.
 
-## Claims list for the committee (first written for build `0bc4723`; current build `81436cf`, branch `mac-studio-split`)
+## Claims list for the committee (first written for build `0bc4723`; later builds in the change table, branch `mac-studio-split`)
 
 Each claim is falsifiable; the check says how to break it. Live page: http://127.0.0.1:4321/factory.html (sign in with `qa/auth.js` `studioAuth(...).login(page, '/factory.html')`), and in Studio at http://127.0.0.1:4321/#factory. Use `#still` to skip the once-per-session intro. Read-only throughout: never press Start or Stop.
 
@@ -105,6 +135,7 @@ Changes after `0bc4723` that alter a claim (claims above marked "rev." carry the
 |---|---|---|
 | `87a5d9a` | The crate rides back on the return track over about 1.6 s; plant states shown at every size (so "down (expected: stopped)" shows at 1280x800 too); brass-rimmed cabinets; the Zo header chip is outlined, not filled. | C10, C12 |
 | `565c246` | Status: a shell that only mentions `supervisor.ps1` / `pipeline.py run` no longer reads as STARTING (the committee's round-30 flicker). | C2 |
+| (this commit) | Header counters carry the floor's icons: "⧗ Waiting on Zo" and "◷ Stalled" (critic 32 clarity: the two read alike). Labels only. | C1 unchanged |
 | `d2613cd` | Simulation lights a home slot per story at Execute; plant says "a story step is on the home model" instead of a slot count it cannot know; Home tokens hover counts the token-bearing events.jsonl lines separately from all lines; opening the drawer hides the hover card until the pointer moves; share caption "logged: home". | C7, C10 |
 | `1eb446d` + `1bfb649` + `87d179c` | `/api/factory/status` runs its response through the same `pub()` (format only; the server.js line was committed inside the Bots helper's 1eb446d); `pub()` no longer mistakes the `p:` in `http://` for a drive letter. | C14 |
 | `26a10cc` | W14 re-check: no absolute paths in belt/floor/stories/packet/card responses; packet without path, with lines; card judge = {verdict, reasons}. | C14 |
