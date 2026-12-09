@@ -525,11 +525,11 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     // the recorder writes a record only after the meter match (up to 25 s); Studio's own poll sees a request end at once
     for (const r of st.recent) { const a = HOME_APP[r.caller], t1 = Date.parse(r.end) / 1000; if (a && t1 >= now - 30 && !recs.some((x) => x.task === r.task && x.slot === r.slot)) apps[a].r30 += r.prompt + r.gen; }
     const pipe = st.pipeline || {}, busyRun = activeRuns ? activeRuns() : 0;
-    const homeTok = dt && dt.tokens != null ? dt.tokens : null, attributed = apps.factory.tokens_in + apps.factory.tokens_out + apps.studio.tokens_in + apps.studio.tokens_out;
+    const fromRecs = !(dt && dt.tokens != null) && recs.length > 0, homeTok = dt && dt.tokens != null ? dt.tokens : fromRecs ? recs.reduce((a, r) => a + r.prompt + r.gen, 0) : null, attributed = apps.factory.tokens_in + apps.factory.tokens_out + apps.studio.tokens_in + apps.studio.tokens_out;
     const slots = [...st.slots.values()].sort((a, b) => a.id - b.id).map((s) => ({ slot: s.id, phase: !s.busy ? 'idle' : s.decoded > 0 ? 'writing' : 'reading', tok_s: s.busy ? Math.round((s.tps || 0) * 10) / 10 : 0,
       fill: s.busy ? Math.round((s.prompt + s.decoded) / (s.ctx || 65536) * 1000) / 1000 : 0 }));
     srcs.habanero = st.src.habanero || { ok: false, error: 'not polled yet' };
-    const home = { tokens: homeTok, tokens_reason: homeTok == null ? dt && dt.reason : null, requests: recs.length, tok_s: srcs.habanero.ok ? Math.round(st.tps * 10) / 10 : null,
+    const home = { tokens: homeTok, tokens_reason: homeTok == null ? dt && dt.reason : fromRecs ? 'summed from the recorded requests (' + (dt && dt.reason || 'the server counter is not usable today') + ')' : null, requests: recs.length, tok_s: srcs.habanero.ok ? Math.round(st.tps * 10) / 10 : null,
       slots, slots_busy: slots.filter((s) => s.phase !== 'idle').length, queue: { length: (st.counters && st.counters['llamacpp:requests_deferred'] || 0) + (pipe.pending || 0), at_model: st.counters ? st.counters['llamacpp:requests_deferred'] ?? null : null, factory_pending: pipe.pending ?? null },
       by_app: { factory: apps.factory.tokens_in + apps.factory.tokens_out, studio: apps.studio.tokens_in + apps.studio.tokens_out, unattributed: homeTok == null ? null : homeTok - attributed },
       unattributed_reason: 'sent straight to 8080, or before the recorder started at 20:09 and not in the meter or Factory logs' };

@@ -240,7 +240,7 @@ function land(p){
 }
 const cv=el('fx'),cx=cv.getContext('2d'),wrap=el('wrap');let R={};
 function measure(){const w=wrap.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=w.width*dpr;cv.height=wrap.scrollHeight*dpr;cv.style.width=w.width+'px';cv.style.height=wrap.scrollHeight+'px';cx.setTransform(dpr,0,0,dpr,0,0);R={};
-  document.querySelectorAll('.chip[id],.prov,#rt-home,#res-home,#res-prem').forEach(e=>{const b=e.getBoundingClientRect();let r=b.right-w.left;const card=e.closest('.dev');if(card)r=card.getBoundingClientRect().right-w.left;R[e.id]={l:b.left-w.left,r,y:b.top-w.top+b.height/2};});}
+  document.querySelectorAll('.chip[id],.prov,#rt-home,#res-home,#res-prem').forEach(e=>{if(!e.getClientRects().length)return;const b=e.getBoundingClientRect();let r=b.right-w.left;const card=e.closest('.dev');if(card)r=card.getBoundingClientRect().right-w.left;R[e.id]={l:b.left-w.left,r,y:b.top-w.top+b.height/2};});}
 addEventListener('resize',measure);
 function pt(a,b,t){const x0=a.r,y0=a.y,x1=b.l,y1=b.y,mx=(x0+x1)/2,u=1-t;return{x:u*u*u*x0+3*u*u*t*mx+3*u*t*t*mx+t*t*t*x1,y:u*u*u*y0+3*u*u*t*y0+3*u*t*t*y1+t*t*t*y1};}
 function stream(A,B,rate,col,max){if(!A||!B||rate<1)return;const w=Math.max(1.5,Math.min(max,Math.sqrt(rate)*1.05));
@@ -344,7 +344,7 @@ function richFor(id){const j=L.data;if(!j||!el(id))return null;let m;const H=S.h
   if(m=id.match(/^p-(\w+)$/)){const v=fr[m[1]];if(!v)return{t:cap(m[1])+' \u00b7 frontier route',num:'no data yet',sub:(j.frontier_reasons||{})[m[1]]||'',svg:'',note:''};
     return{t:cap(m[1])+' \u00b7 frontier route',num:v.tokens==null?`${Math.round(v.credits||0).toLocaleString('en-US')} credits today`:`${fmt(v.tokens)} tokens today`,sub:v.tokens==null?`${v.turns_per_min??0} turns/min \u00b7 tokens not logged by Kiro`:`${v.requests} requests \u00b7 ${Math.round(v.tok_s||0)} tok/s now`,svg:spk(m[1]==='kiro'?Object.keys(RB).filter(k=>/\.kiro$/.test(k)).map(k=>RB[k]).sort((a,b)=>Math.max(...b)-Math.max(...a))[0]||[]:P,'#6fb3a8'),note};}
   if(id==='rt-home')return{t:'Home \u00b7 habaneropowder',num:h.tok_s==null?'not answering':`${Math.round(h.tok_s)} tok/s \u00b7 ${h.slots_busy} of 4 busy`,sub:`${h.tokens==null?'tokens: \u2014':fmt(h.tokens)+' tokens'} \u00b7 ${h.requests||0} requests today`,svg:spk(H,'#e0a84e'),note};
-  if(id==='res-total')return{t:'Tokens tonight',num:fmt(res.total||0),sub:`home ${fmt(res.home||0)} \u00b7 frontier ${fmt(res.frontier||0)}`,svg:spk(H.map((v,i)=>v+(P[i]||0)),'#c9a227'),note};
+  if(id==='res-total')return{t:'Tokens tonight',num:fmt(res.total||0),sub:`home ${fmt(res.home||0)} \u00b7 frontier ${fmt(res.frontier||0)}`,svg:spk(H.map((v,i)=>v+(P[i]||0)),'#c9a227'),note:h.tokens_reason||note};
   if(id==='res-home')return{t:'Home tokens',num:fmt(res.home||0),sub:`${(res.items||{}).total||0} items done`,svg:spk(H,'#e0a84e'),note};
   if(id==='res-prem')return{t:'Frontier tokens',num:fmt(res.frontier||0),sub:res.cost&&res.cost.frontier_usd>0?'~$'+res.cost.frontier_usd.toFixed(2)+' with Kiro credits':'',svg:spk(P,'#6fb3a8'),note};
   return null;}
