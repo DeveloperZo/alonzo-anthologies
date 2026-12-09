@@ -67,7 +67,8 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
       const u = usageFor(mine, days), route = routeOf(b);
       const running = mine.find((t) => live(t) && ['running', 'waiting'].includes(live(t).state));
       const last = mine[0];
-      const said = (() => { for (const t of mine.slice(0, 3)) { const m = [...(t.messages || [])].reverse().find((x) => x.role === 'assistant' && String(x.content || '').trim()); if (m) return String(m.content).replace(/[#*`>_]/g, '').replace(/\s+/g, ' ').trim().slice(0, 130); } return ''; })();
+      const tidy = (c) => { let t = String(c).replace(/^\s*(?:\d+[.)]|[-*•])\s+/, '').replace(/[#*`>_]/g, '').replace(/\s+/g, ' ').trim(); if (t.length <= 120) return t; const cut = t.slice(0, 120), sp = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! ')); return (sp > 50 ? cut.slice(0, sp + 1) : cut.slice(0, cut.lastIndexOf(' ')) + '…'); };
+      const said = (() => { for (const t of mine.slice(0, 3)) { const m = [...(t.messages || [])].reverse().find((x) => x.role === 'assistant' && String(x.content || '').trim().length >= 12); if (m) return tidy(m.content); } return ''; })();
       const tk = u[6].prompt + u[6].output;
       return { id: b.id, name: b.name, emoji: b.emoji, purpose: purposeOf(b), model: b.model || loadSettings().model, route, provider: b.provider || null, engine: b.engine || 'opencode',
         tools: b.tools || [], status: running ? live(running).state : 'idle', activeThread: running ? running.id : null,

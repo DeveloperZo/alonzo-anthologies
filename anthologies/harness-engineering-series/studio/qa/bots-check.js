@@ -43,6 +43,8 @@ const dir = path.join(__dirname, '..', 'evidence', 'overnight', 'bots'); fs.mkdi
     await p.click('[data-t=edit]'); await p.waitForSelector('.bv-hist'); await p.fill('#f-ins', 'You are a test bot. Answer in one short sentence, always.'); await p.click('#f-save'); await p.waitForSelector('.bv-tabs'); await p.waitForTimeout(500);
     await p.click('[data-t=edit]'); await p.waitForSelector('.bv-hist'); await p.waitForTimeout(500); res.steps.push('earlier versions text: ' + await p.locator('#f-hn').innerText()); await shot('9-edit-history');
     await p.click('.bv-link'); await p.waitForSelector('.bv-card'); await p.waitForTimeout(300);
+    res.steps.push('test bot hidden from the default gallery: ' + (await p.locator('.bv-card', { hasText: name }).count() === 0) + '; "Show test bot" link: ' + await p.locator('#bv-tt').count());
+    await p.click('#bv-tt'); await p.waitForTimeout(200);
     await p.locator('.bv-card', { hasText: name }).click(); await p.waitForSelector('.bv-tabs'); await p.click('[data-t=edit]'); await p.waitForSelector('#f-del'); await p.click('#f-del'); await p.waitForSelector('.bv-card'); await p.waitForTimeout(500);
     const list = await (await p.request.get('http://127.0.0.1:4321/api/bots')).json();
     res.steps.push('after delete, test bot cards: ' + await p.locator('.bv-card', { hasText: name }).count()); res.steps.push('bots json has test bot or scratch copy: ' + list.some((x) => x.name === name || x.id.startsWith('zz-try-')));

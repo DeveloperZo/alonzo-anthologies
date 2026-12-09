@@ -38,7 +38,8 @@ const BotsView = (() => {
 
   // ---------- gallery ----------
   const sorters = { recent: (x, y) => String((y.last || {}).at || '').localeCompare(String((x.last || {}).at || '')), tokens: (x, y) => y.today.tokens - x.today.tokens, name: (x, y) => x.name.localeCompare(y.name) };
-  const shown = () => st.data.slice().sort(sorters[st.sort] || sorters.recent).filter((b) => (st.filter === 'all' || (st.filter === 'running' ? b.status !== 'idle' : b.route === st.filter))
+  const isTest = (b) => /^(qa-|zz-|test)/i.test(b.id);
+  const shown = () => st.data.slice().sort(sorters[st.sort] || sorters.recent).filter((b) => !isTest(b) || st.tests || st.q).filter((b) => (st.filter === 'all' || (st.filter === 'running' ? b.status !== 'idle' : b.route === st.filter))
     && (!st.q || (b.name + ' ' + b.purpose + ' ' + b.model).toLowerCase().includes(st.q.toLowerCase())));
   // ---- visual parts: lamp, routing flow, capability glyphs, usage bar, run strip. Words go in tooltips. ----
   const GLYPH = { read_file: ['read', 'safe'], list_dir: ['list', 'safe'], write_file: ['write', 'asks'], run_command: ['cmd', 'asks'], remember: ['mem', 'safe'], save_artifact: ['art', 'safe'] };
@@ -74,6 +75,7 @@ const BotsView = (() => {
   }
   function drawCards() {
     const g = $('#bv-grid'); if (!g) return; fleet();
+    const nt = st.data.filter(isTest).length, tr = $('#bv-tests'); if (tr) { tr.hidden = !nt; tr.innerHTML = nt ? `<button type="button" class="bv-link" id="bv-tt">${st.tests ? 'Hide' : 'Show'} ${nt} test bot${nt === 1 ? '' : 's'}</button>` : ''; const tt = $('#bv-tt'); if (tt) tt.onclick = () => { st.tests = !st.tests; drawCards(); }; }
     const list = shown(), run = st.data.filter((b) => b.status !== 'idle').length, tok = st.data.reduce((s, b) => s + b.today.tokens, 0);
     $('#bv-sub').textContent = st.err ? '' : `${st.data.length} bot${st.data.length === 1 ? '' : 's'} · ${run} running · ${fmt(tok)} tokens today · $0.00 spent (home model)`;
     $$('.bv-f').forEach((c) => c.setAttribute('aria-pressed', c.dataset.f === st.filter));
@@ -98,7 +100,7 @@ const BotsView = (() => {
       <div class="bv-tools"><label class="bv-search">${ic('search')}<span class="sr">Search bots</span><input id="bv-q" type="search" placeholder="Search bots" autocomplete="off" value="${esc(st.q)}"><kbd>/</kbd></label>
       <div class="bv-filters" role="group" aria-label="Filter">${[['all', 'All'], ['home', 'Home'], ['frontier', 'Frontier'], ['running', 'Running']].map(([k, w]) => `<button class="bv-f" data-f="${k}" aria-pressed="${st.filter === k}">${w}</button>`).join('')}</div>
       <label class="bv-sort"><span class="sr">Sort</span><select id="bv-sort"><option value="recent">Recent</option><option value="tokens">Most tokens today</option><option value="name">Name</option></select></label><button class="bv-btn primary" id="bv-new" aria-keyshortcuts="c" title="New bot (C)">${ic('plus')}New bot</button></div></header>
-      <div class="bv-fleet" id="bv-fleet"></div><div class="bv-grid" id="bv-grid" aria-live="polite"></div></div>`;
+      <div class="bv-fleet" id="bv-fleet"></div><p class="bv-testsrow" id="bv-tests" hidden></p><div class="bv-grid" id="bv-grid" aria-live="polite"></div></div>`;
     paintIcons(root());
     $('#bv-q').oninput = (e) => { st.q = e.target.value; drawCards(); };
     $$('.bv-f').forEach((c) => c.onclick = () => { st.filter = c.dataset.f; drawCards(); });
@@ -146,7 +148,7 @@ const BotsView = (() => {
     const d = st.detail; if (!d) { root().innerHTML = `<div class="bv"><button class="bv-link" id="bv-back">All bots</button><div class="bv-empty" role="alert"><b>Could not load this bot.</b><p>${esc(st.err || 'It may have been deleted.')}</p></div></div>`; $('#bv-back').onclick = gallery; return; }
     if (soft && $('#bv-pane') && $('.bv-hstat') && st.tab !== 'edit') { $('#bv-pane').innerHTML = pane(d); $('.bv-hstat').innerHTML = status(d.status); wirePane(d); return; }
     root().innerHTML = `<div class="bv"><button class="bv-link" id="bv-back">${ic('back')} All bots</button>
-      <header class="bv-dhead">${medal(d, true)}<div class="bv-nm"><h1>${esc(d.name)}</h1><p class="bv-purpose">${esc(d.purpose)}</p>${flow(d, true)}<div class="bv-chips">${route(d.route)}<span class="bv-chip">${esc(d.model)}</span>${capButtons(d.tools)}<span class="bv-capnote">Click an icon to change what it may do</span></div><p class="bv-capline big">${esc(capSentence(d.tools))}</p><p class="bv-work">Reads from <code>${esc(d.root || 'the Studio default folder')}</code> <button type="button" class="bv-link" id="bv-chg">change</button></p></div>
+      <header class="bv-dhead">${medal(d, true)}<div class="bv-nm"><h1>${esc(d.name)}</h1><p class="bv-purpose">${esc(d.purpose)}</p>${flow(d, true)}<div class="bv-chips">${route(d.route)}<span class="bv-chip">${esc(d.model)}</span>${capButtons(d.tools)}</div></div>
       <div class="bv-hact"><span class="bv-hstat">${status(d.status)}</span><button class="bv-btn primary" id="bv-talk">${ic('send')}Talk</button></div></header>
       <div class="bv-tabs" role="tablist">${[['usage', 'Usage'], ['threads', 'Threads · ' + d.threads], ['runs', 'Runs · ' + d.runs], ['outputs', 'Outputs'], ['edit', 'Edit']].map(([k, w]) => `<button role="tab" data-t="${k}" aria-selected="${st.tab === k}">${w}</button>`).join('')}</div>
       <div id="bv-pane" role="tabpanel"></div></div>`;
@@ -218,12 +220,21 @@ const BotsView = (() => {
         <label class="bv-rc off" title="No frontier model is connected yet"><input type="radio" name="route" value="frontier" disabled><b>Frontier</b><span>Not connected yet.</span></label></div>
         <div class="bv-two"><label>Model<select id="f-model">${models.map((m) => `<option ${m === b.model ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></label>
         <label>Creativity <span class="d" id="f-tv">${tword(temp)}</span><input id="f-temp" type="range" min="0" max="1.5" step="0.1" value="${temp}"></label></div></fieldset>
-      <details class="bv-adv"${b.root ? ' open' : ''}><summary>Work folder</summary><label>Folder it works in <span class="d">Must be inside your base folders. Empty uses Studio's default.</span><input id="f-root" autocomplete="off" value="${esc(b.root || '')}" placeholder="${esc((S.settings.baseFolders || [])[0] || '')}"></label></details>
+      <fieldset id="f-files"><legend>Files it knows</legend><p class="bv-fd">The folder this bot reads from. It can only look inside this folder, never outside it.</p><select id="f-rootsel" aria-label="Folder it reads from"><option value="">Loading your projects…</option></select><input id="f-root" autocomplete="off" hidden value="${esc(b.root || '')}" placeholder="${esc((S.settings.baseFolders || [])[0] || '')}" aria-label="Other folder path"></fieldset>
       <p class="bv-err" id="f-err" role="alert" hidden></p>
       <div class="bv-acts"><span class="bv-unsaved" hidden>Unsaved changes</span><button class="bv-btn primary" type="submit" id="f-save">${isNew ? 'Create bot' : 'Save changes'}</button>${isNew ? '<button class="bv-btn" type="button" id="f-cancel">Cancel</button>' : '<span class="grow"></span><button class="bv-btn" type="button" id="f-dup">Duplicate</button><button class="bv-btn danger" type="button" id="f-del">Delete bot</button>'}</div>
       ${isNew ? '' : '<section class="bv-mem"><p class="bv-h">Memory</p><div id="f-mem" class="bv-memlist">Loading…</div></section>'}
     </form><aside class="bv-prev" id="bv-prev" aria-label="Preview"></aside></div>`;
     paintIcons(host);
+    const fillRoots = async () => {
+      const sel = $('#f-rootsel'), inp = $('#f-root'); let favs = [], git = [];
+      try { const p = await api('/api/projects'); favs = p.favourites || []; git = p.git || []; } catch {}
+      const seen = new Set(), items = [...favs, ...git].filter((x) => x && x.path && !seen.has(x.path) && seen.add(x.path)).slice(0, 40), cur = inp.value.trim();
+      sel.innerHTML = '<option value="">Studio default folder</option>' + items.map((x) => `<option value="${esc(x.path)}" title="${esc(x.path)}">${esc(x.name || base(x.path))}</option>`).join('') + (cur && !seen.has(cur) ? `<option value="${esc(cur)}">${esc(base(cur))}</option>` : '') + '<option value="__other">Another folder…</option>';
+      sel.value = cur ? cur : ''; if (sel.value !== (cur || '')) sel.value = '__other';
+      sel.onchange = () => { if (sel.value === '__other') { inp.hidden = false; inp.focus(); } else { inp.hidden = true; inp.value = sel.value; } host.dispatchEvent(new Event('input')); };
+    };
+    fillRoots();
     const err = (t) => { const e = $('#f-err'); e.textContent = t || ''; e.hidden = !t; };
     const vals = () => ({ name: $('#f-name').value.trim() || 'Draft', emoji: $('#f-emoji').value.trim() || '🤖', purpose: $('#f-purpose').value.trim(), instructions: $('#f-ins').value, route: 'home', model: $('#f-model').value, options: { temperature: Number($('#f-temp').value) }, tools: $$('.bv-tool input:checked', host).map((c) => c.value), root: $('#f-root').value.trim(), examples: $('#f-ex').value.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 6) });
     const prev = $('#bv-prev'), tid = 'zz-try-' + (id || 'new');
