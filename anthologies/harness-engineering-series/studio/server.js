@@ -362,6 +362,7 @@ async function suggest(thread, bot, send, signal) {
 // ---------- normalised run events (same for every engine; the UI's RunModel reads these) ----------
 // Engines keep sending their raw events (delta, tool_call, tool_result, approval_request, usage, error); this wrapper
 // adds run.state, step.start, step.end, file.change and stores usage on the thread. Raw events stay for old clients.
+const LIVE = new Map(); // thread id -> { ac, buf: SSE strings so far, subs: open pages }
 const RUNS = new Map(); // thread id -> { run, state, started }
 // Viewport: live token lifecycle from habanero and the callers' own records (viewport.js). Reads only; the key stays here.
 const FACTORY_BELT = require('./factory-belt');
@@ -681,12 +682,26 @@ async function handler(req, res) {
       const t = getThread(m[1]); if (!t) return J(res, 404, { error: 'no thread' });
       const bot = getBot(t.bot); if (!bot) return J(res, 404, { error: 'bot deleted' });
       const b = await body(req); if (!b.message) return J(res, 400, { error: 'message required' });
+      if (LIVE.has(t.id)) return J(res, 409, { error: 'a run is already active on this thread' });
       res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive' });
-      const ac = new AbortController();
-      res.on('close', () => ac.abort());
-      const send = (ev, d) => { if (!res.writableEnded) res.write(`event: ${ev}\ndata: ${JSON.stringify(d)}\n\n`); };
-      await chat(t, bot, b.message, send, ac.signal).catch(e => send('error', { message: String(e.message) }));
-      return res.end();
+      // the server owns the run: closing or reloading the page only detaches that page; Stop (POST .../stop) aborts it
+      // shortcut: the replay buffer is in memory (5000 events per run), so a server restart ends a live run; upgrade: rebuild from the OpenCode session
+      const L = { ac: new AbortController(), buf: [], subs: new Set() }; LIVE.set(t.id, L);
+      L.subs.add(res); res.on('close', () => L.subs.delete(res));
+      const send = (ev, d) => { const s = `event: ${ev}\ndata: ${JSON.stringify(d)}\n\n`; if (L.buf.length < 5000) L.buf.push(s); for (const r of L.subs) if (!r.writableEnded) r.write(s); };
+      try { await chat(t, bot, b.message, send, L.ac.signal); } catch (e) { send('error', { message: String(e.message) }); }
+      LIVE.delete(t.id); for (const r of L.subs) r.end();
+      return;
+    }
+    if ((m = p.match(/^\/api\/threads\/([^/]+)\/attach$/)) && req.method === 'GET') { // a page that (re)opens joins the live run: replay so far, then live
+      const L = LIVE.get(m[1]); if (!L) return J(res, 404, { error: 'no live run on this thread' });
+      res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive' });
+      for (const s of L.buf) res.write(s);
+      L.subs.add(res); res.on('close', () => L.subs.delete(res)); return;
+    }
+    if ((m = p.match(/^\/api\/threads\/([^/]+)\/stop$/)) && req.method === 'POST') {
+      const L = LIVE.get(m[1]); if (!L) return J(res, 404, { error: 'no live run on this thread' });
+      L.ac.abort(); return J(res, 200, { ok: true });
     }
     // System tab: read-only probes of every service (system-probe.js); GPU lanes and queue come from the Viewport reader
     if (p === '/api/system/probe') { try { return J(res, 200, await SYSTEM.probe(VIEWPORT.snapshot())); } catch (e) { return J(res, 500, { error: String(e.message || e) }); } }

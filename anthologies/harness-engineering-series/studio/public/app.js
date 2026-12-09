@@ -171,7 +171,10 @@ async function openRun(id) {
   history.replaceState(null, '', location.pathname + location.search + '#runs');
   sessionStorage.setItem('studio.run', id);
   if (S.view !== 'runs') await setView('runs'); else { drawRuns(); renderRun(); }
+  maybeAttach();
 }
+// a thread the server is still running (this page was reloaded or opened elsewhere): join its stream
+function maybeAttach() { const t = S.run && S.threads.find((x) => x.id === S.run.id); if (!S.live && t && (t.state === 'running' || t.state === 'waiting') && S.view === 'runs') send(null, true).catch(() => {}); }
 function newRun(botId) {
   S.run = null; if (botId) S.bot = botOf(botId); if (S.view !== 'runs') setView('runs'); else { drawRuns(); renderRun(); }
   $('#input').focus();
@@ -404,19 +407,22 @@ async function loadModels() {
 $('#model-pick').onchange = async (e) => { if (S.run) { S.run = await api('/api/threads/' + S.run.id, 'PUT', { model: e.target.value }); toast('This run now uses ' + e.target.value); } else toast('The run will start on the bot’s model; change it after the first message.'); };
 const grow = () => { const t = $('#input'); t.style.height = 'auto'; t.style.height = Math.min(220, t.scrollHeight) + 'px'; };
 $('#input').oninput = grow;
-$('#input').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#composer').requestSubmit(); } else if (e.key === 'Escape' && S.live) S.live.ac.abort(); };
+$('#input').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#composer').requestSubmit(); } else if (e.key === 'Escape' && S.live) stopRun(); };
 $('#composer').onsubmit = (e) => { e.preventDefault(); const t = $('#input').value.trim(); if (!t || S.live) return; $('#input').value = ''; grow(); send(t); };
-$('#stop').onclick = () => S.live && S.live.ac.abort();
+// Stop tells the server to end the run (the server owns it); closing the page only detaches
+const stopRun = () => { if (!S.live) return; api(`/api/threads/${S.live.id}/stop`, 'POST', {}).catch(() => S.live && S.live.ac.abort()); };
+$('#stop').onclick = stopRun;
 
-async function send(text) {
+async function send(text, attach) { // attach: join the run the server already has going on this thread (after a reload) instead of starting one
+  if (attach) text = '';
   // "@<bot> message" sends the message to that bot: in a new thread unless the open thread already belongs to it
-  const at = text.match(/^@([\w-]+)\s+([\s\S]+)/), ab = at && S.bots.find((x) => x.id === at[1].toLowerCase() || String(x.name).toLowerCase() === at[1].toLowerCase());
+  const at = !attach && text.match(/^@([\w-]+)\s+([\s\S]+)/), ab = at && S.bots.find((x) => x.id === at[1].toLowerCase() || String(x.name).toLowerCase() === at[1].toLowerCase());
   if (ab) { text = at[2]; if (!S.run || S.run.bot !== ab.id) { S.run = null; S.bot = ab; } }
   const b = S.bot || S.bots[0]; if (!b) return toast('Make a bot first');
   if (!S.run) { S.run = await api('/api/threads', 'POST', { bot: b.id }); S.bot = b; await refresh(); }
   const id = S.run.id;
-  S.run.messages.push({ role: 'user', content: text, ts: new Date().toISOString() });
-  if (S.run.title === 'New thread') S.run.title = text.slice(0, 48); // the server names it the same way
+  if (!attach) S.run.messages.push({ role: 'user', content: text, ts: new Date().toISOString() });
+  if (!attach && S.run.title === 'New thread') S.run.title = text.slice(0, 48); // the server names it the same way
   const el = document.createElement('div'); el.className = 'livebox';
   const ac = new AbortController(); S.live = { id, el, ac, t0: Date.now() };
   renderRun(); drawRuns(); $('#around').innerHTML = ''; // the live run owns the space
@@ -431,7 +437,7 @@ async function send(text) {
   const clearThinking = () => { const t = $('.thinking[role=status]', flow); if (t) t.remove(); };
   let usageTotal = 0;
   try {
-    const r = await fetch(`/api/threads/${id}/chat`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message: text }), signal: ac.signal });
+    const r = attach ? await fetch(`/api/threads/${id}/attach`, { signal: ac.signal }) : await fetch(`/api/threads/${id}/chat`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message: text }), signal: ac.signal });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
     for (;;) {
@@ -651,7 +657,7 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
   const t = S.threads.find((x) => x.id === last) || S.threads[0];
   if (t) { S.run = await loadRun(t.id); S.bot = botOf(t.bot); } else S.bot = S.bots[0] || null;
   { const h = location.hash.slice(1) || BOOT_HASH; await setView(VIEWS.includes(h) ? h : 'viewport'); } // the hash may change while boot loads
-  await loadModels();
+  await loadModels(); maybeAttach();
   setInterval(() => { if (!S.live) { loadInbox(); checkHealth(); } }, 10000);
   setInterval(loadApprovals, 3000);
   // Factory rail badge: the state word from /api/factory/status (processes, relay, files), nothing else
