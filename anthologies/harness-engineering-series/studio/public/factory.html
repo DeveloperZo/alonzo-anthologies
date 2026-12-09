@@ -26,7 +26,7 @@ header .grow{flex:1}
 #stage{position:relative;flex:1;min-height:0;overflow:auto;padding:8px 12px 0}   /* min-height:0 so the stage is the viewport's height, not its content's (no clipping behind the bar) */
 #cv{display:block;width:100%;border-radius:12px;border:1px solid var(--bd)}
 #cv:focus-visible{outline:1px solid #c9a22755;outline-offset:1px}   /* focused on load for the keys; a quiet ring, not a frame */
-#tip{position:fixed;pointer-events:none;background:#0d0907f4;border:1px solid var(--brass);border-radius:6px;padding:7px 10px;font-size:12.5px;max-width:380px;z-index:30;display:none;word-break:break-word;line-height:1.45}
+#tip{position:fixed;pointer-events:none;background:#0d0907;box-shadow:0 6px 18px #000a;border:1px solid var(--brass);border-radius:6px;padding:7px 10px;font-size:12.5px;max-width:380px;z-index:30;display:none;word-break:break-word;line-height:1.45}
 #tip b{color:var(--brass)}#tip .dim{color:var(--mut)}#tip code{font:11.5px Consolas,monospace;color:#d9c9ae}
 #simbar{display:none;position:sticky;top:0;z-index:4;margin:0 0 6px;text-align:center;font-weight:700;letter-spacing:.14em;font-size:12.5px;padding:5px;border:1px dashed var(--brass);color:var(--brass);background:#140f0de0;border-radius:4px}
 body.sim #simbar{display:block}
@@ -155,7 +155,7 @@ const R=v=>Math.round(v);const h5=v=>Math.round(v)+.5;
 // a slim plant room, then one strip for the other lines (expands on click). The day history lives on the replay strip.
 function layout(){const S=stories(),W=LW,padL=Math.max(150,Math.min(200,W*.14)),padR=Math.max(120,W*.1),cw=(W-padL-padR)/STEPS.length;
   const sim=M.mode==='sim',avail=Math.max(440,($('#stage').clientHeight||800)-14),n=Math.max(1,S.length);
-  const keyY=6,archY=30,archH=110,rowsY=archY+archH+2,rowH=Math.max(106,Math.min(sim?166:186,(avail-rowsY-64-(sim?0:(M.other?2*96+30:68))-24)/n)),plantY=rowsY+n*rowH+2,
+  const keyY=6,archY=30,archH=110,rowsY=archY+archH+2,rowH=Math.max(106,Math.min(sim?166:168,(avail-rowsY-64-(sim?0:(M.other?2*96+30:68))-24)/n)),plantY=rowsY+n*rowH+2,
     plantH=Math.max(54,Math.min(116,avail-(plantY)-(sim?0:(M.other?2*96+30:68))-22)),
     otherY=plantY+plantH+8,laneH=96,otherH=sim?0:(M.other?2*laneH+30:68),lowY=otherY+28;
   return{W,padL,padR,cw,keyY,archY,archH,rowH,rowsY,plantY,plantH,otherY,otherH,lowY,laneH,H:Math.max(otherY+otherH+6,sim?0:avail),sx:i=>padL+cw*(i+.5),endX:W-padR/2};}
@@ -259,6 +259,9 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+
     ctx.font=`600 ${fs}px Georgia,serif`;let ly=by-8;if(ctx.measureText(s.id).width<=room)T_(s.id,14,ly,{s:fs,w:600,f:'Georgia,serif',a:'left'});
     else{const p=s.id.split('-');let a1='';for(let k=0;k<p.length;k++){const t=p.slice(0,k+1).join('-')+'-';if(ctx.measureText(t).width>room&&a1)break;a1=t;}T_(a1,14,ly-fs-2,{s:fs,w:600,f:'Georgia,serif',a:'left',max:room});T_(s.id.slice(a1.length),14,ly,{s:fs,w:600,f:'Georgia,serif',a:'left',max:room});}
     if(a.loop)chip(a.loop==='skeleton'?'LOOP 1':'LOOP 2',14,by+4,C.brass,{a:'left'});
+    // the one-line why, under the name, for a held story
+    { let why='';if(a.kind==='stalled'){const g=a.gates[a.at];why=`${g.fail} failed at ${cap(a.at)}, then silence`;}else if(a.kind==='waiting'){const m=/after (.*)$/.exec(a.why);why=m?m[1]:'needs Zo';}else if(a.kind==='failed')why=a.why;
+      if(why)T_(why,14,by+34,{s:12,w:600,c:a.kind==='waiting'?C.zo:a.kind==='stalled'?C.blk:C.bad,a:'left',max:L.padL-22}); }
     if(i<9){const kx=L.padL-36,ky=by+4;rr(kx,ky,16,16,3,'#0d0907','#5b4a3a');T_(String(i+1),kx+8,ky+12,{s:11,w:700,c:C.mut});} }   /* keycap: press the number to open this story */
   hit(0,by-44,L.padL-14,66,()=>`<b>${esc(s.id)}</b><br>${esc(a.why||a.state)}<br>${a.loop?(a.loop==='skeleton'?'loop 1, skeleton':'loop 2, implementation'):'before the loops'}<br>${a.n} of ${s.lines} lines up to this time${a.last?', last '+dt(a.since):''}<br><span class="dim">${esc(s.file||'simulated')}</span><br>click for its timeline and files`,()=>openStory(s));
   // return track, Observe back to Compile, over the belt; lit once the story has made the return
@@ -409,7 +412,7 @@ function drawPlant(L,T,looks,now){const y=L.plantY,live=T===Infinity&&M.mode==='
   hit(x,yy,hw-4*(sw+5)-12,h,()=>`<b>Home model</b><br>batch jobs: habanero, 4 slots (lit = busy).${live&&slots.some(Boolean)&&!runOn?' Busy now for another caller (Studio or the Viewport), not Factory.':''}`+` Stories in Nov used local-think on lemonpepper.${homeOther?'<br>a story or card step is on the home model now':''}`);x+=hw+gap;
   mach(x,mw,'Frontier',front,C.front,false,()=>`<b>Frontier</b> (paid)<br>${live?'no frontier call can run while Factory is stopped':front?'a Define or Judge step is open at this time':'idle at this time'}`);}
 
-function drawFx(dts){M.fx=M.fx.filter(f=>f.t<1.4);for(const f of M.fx){f.t+=dts;const a=Math.max(0,1-f.t/1.4);ctx.strokeStyle=f.c+Math.round(a*200).toString(16).padStart(2,'0');ctx.lineWidth=2;ctx.beginPath();ctx.arc(f.x,f.y,8+f.t*10,0,7);ctx.stroke();   /* small: it marks the one tile that changed, not its neighbours */
+function drawFx(dts){M.fx=M.fx.filter(f=>f.t<1.4);for(const f of M.fx){f.t+=dts;const a=Math.max(0,1-f.t/1.4);   /* no ripple: the crate's travel and the caption carry each line */
   // the event line it plays, as a caption under the tile row (never over the crate); newest per story only
   if(f.cap&&M.fx.filter(g=>g.id===f.id&&g.cap).pop()===f){ctx.globalAlpha=Math.min(1,a*1.6);ctx.font='600 12px system-ui';const w=ctx.measureText(f.cap).width+14;const x=Math.max(20,Math.min(LW-w-20,f.x-w/2));rr(x,f.cy,w,18,9,'#0d0907e6',f.c+'aa');T_(f.cap,x+w/2,f.cy+13,{s:12,w:600,c:f.c});ctx.globalAlpha=1;}
   }}   /* one clean ring on the tile and a caption below; no text over the crate */
@@ -441,7 +444,7 @@ function header(looks,T){const st=M.stat,sim=M.mode==='sim',S=stories();const pl
 /* ---------- tooltips ---------- */
 let mx=-1,my=-1,cx=0,cy=0;cv.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;cx=e.clientX;cy=e.clientY;});cv.addEventListener('mouseleave',()=>{mx=my=-1;});
 function pick(){for(let i=M.hits.length-1;i>=0;i--){const h=M.hits[i];if(mx>=h.x&&mx<=h.x+h.w&&my>=h.y&&my<=h.y+h.h)return h;}return null;}
-function tipUpdate(){const h=pick(),t=$('#tip');cv.style.cursor=h&&h.click?'pointer':'default';if(!h){t.style.display='none';M.hover=null;return;}if(M.hover!==h.tip.toString()||t.style.display==='none'){t.innerHTML=h.tip();M.hover=h.tip.toString();}else t.innerHTML=h.tip();
+function tipUpdate(){if(M.htip)return;const h=pick(),t=$('#tip');   /* the header's own card is showing */cv.style.cursor=h&&h.click?'pointer':'default';if(!h){t.style.display='none';M.hover=null;return;}if(M.hover!==h.tip.toString()||t.style.display==='none'){t.innerHTML=h.tip();M.hover=h.tip.toString();}else t.innerHTML=h.tip();
   // place the tip clear of the thing it describes: under its box, or above it when there is no room
   t.style.display='block';const w=t.offsetWidth,hh=t.offsetHeight,r=cv.getBoundingClientRect(),bt=r.top+h.y+h.h+8,tp=r.top+h.y-hh-8;
   // a station's card opens beside the station, so it never covers the lanes and their callouts below
@@ -545,14 +548,14 @@ $('#dyes').onclick=async()=>{$('#dyes').disabled=true;$('#dr').textContent='Runn
 
 /* ---------- modes ---------- */
 function simReset(){M.sim={st:simStories(),t0:nowS(),base:nowS()};M.sim.end=Math.max(...M.sim.st.map(s=>s.t1));M.seen={};M.crate={};}
-function setMode(m){drawer(false);M.sel=null;M.mode=m;   /* a drawer never carries real records into Simulated, or invented ones back */document.body.classList.toggle('sim',m==='sim');$('#m-rec').className=m==='live'?'on':'';$('#m-sim').className=m==='sim'?'on':'';stopPlay();M.seen={};M.crate={};
+function setMode(m){drawer(false);M.sel=null;M.mode=m;['#p-now','#spd button'].forEach(q=>document.querySelectorAll(q).forEach(b=>b.disabled=m==='sim'));   /* no recorded time in Simulated, so its time controls rest */   /* a drawer never carries real records into Simulated, or invented ones back */document.body.classList.toggle('sim',m==='sim');$('#m-rec').className=m==='live'?'on':'';$('#m-sim').className=m==='sim'?'on':'';stopPlay();M.seen={};M.crate={};
   if(m==='sim')simReset();else M.T=Infinity;history.replaceState(null,'',m==='sim'?'#sim':location.pathname);drawScrub();}
 $('#m-rec').onclick=()=>setMode('live');$('#m-sim').onclick=()=>setMode('sim');
 // opening the other lines scrolls them into view, so the batch lane is never left under the bar
 function toggleOther(){M.other=!M.other;if(M.other)setTimeout(()=>{fit();$('#stage').scrollTo({top:$('#stage').scrollHeight,behavior:'smooth'});},60);}
 // header numbers get the same hover card as the floor (their sources), not only a slow native tooltip
-$('#nums').addEventListener('mousemove',e=>{const d=e.target.closest('.num');const t=$('#tip');if(!d||!d.title){t.style.display='none';return;}t.innerHTML=esc(d.title).replace(/\n/g,'<br>');t.style.display='block';t.style.left=Math.min(innerWidth-t.offsetWidth-10,e.clientX+12)+'px';t.style.top=(e.clientY+18)+'px';});
-$('#nums').addEventListener('mouseleave',()=>{$('#tip').style.display='none';});
+$('#nums').addEventListener('mousemove',e=>{const d=e.target.closest('.num');const t=$('#tip');M.htip=!!(d&&d.title);if(!M.htip){t.style.display='none';return;}t.innerHTML=esc(d.title).replace(/\n/g,'<br>');t.style.display='block';t.style.left=Math.min(innerWidth-t.offsetWidth-10,e.clientX+12)+'px';t.style.top=(e.clientY+18)+'px';});
+$('#nums').addEventListener('mouseleave',()=>{M.htip=false;$('#tip').style.display='none';});
 
 // on first open, replay the latest story's run once in about 10 s (folded time), then rest on Now. Skipped with #still, in Simulated, or while Factory runs.
 function openingRun(){const S=stories();if(!S.length||location.hash==='#still'||(M.stat&&M.stat.state==='running'))return;const s=S.reduce((a,b)=>b.t1>a.t1?b:a);
