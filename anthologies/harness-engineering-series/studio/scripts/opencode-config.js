@@ -33,7 +33,7 @@ function floorPermission() {
   const edit = { '*': 'ask' }; for (const d of [...PROTECTED, SECRETS_DIR]) for (const p of pats(d)) edit[p] = 'deny';
   // every .env* file (including .env.example, which once held the memory key) and the secrets folder: deny
   const read = { '*': 'allow', '*.env': 'deny', '*.env.*': 'deny', '*.env*': 'deny' };
-  for (const p of pats(SECRETS_DIR)) read[p] = 'deny';
+  for (const d of [...PROTECTED, SECRETS_DIR]) for (const p of pats(d)) read[p] = 'deny'; // OpenCode may not read Studio, the harness, memory or secrets either (a bot root may contain them)
   const external_directory = { '*': 'ask' }; for (const p of pats(SECRETS_DIR)) external_directory[p] = 'deny';
   // bash: best effort, by command text. Any command naming the secrets folder, or the protected folders, is refused.
   const bash = { '*': 'ask' };

@@ -3,7 +3,9 @@
 // Usage: node qa/bots-server-test.js   (exit code 1 on any failure)
 const fs = require('fs'), os = require('os'), path = require('path'), http = require('http'), assert = require('assert');
 const tmp = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'bots-server-test-')));
-const BASE = path.join(tmp, 'base'), WORK = path.join(BASE, 'work'), OUT = path.join(tmp, 'outside'), SEC = path.join(tmp, 'secrets');
+const BASE = path.join(tmp, 'base'), WORK = path.join(BASE, 'work'), OUT = path.join(tmp, 'outside'), SEC = path.join(BASE, 'secrets'); // the secrets folder sits INSIDE a default root on purpose
+const STUDIO = path.resolve(__dirname, '..'), SERIES = path.resolve(STUDIO, '..');
+const REPOROOT = (() => { let d = STUDIO; for (;;) { if (fs.existsSync(path.join(d, '.git'))) return d; const up = path.dirname(d); if (up === d) return path.resolve(STUDIO, '..', '..'); d = up; } })();
 for (const d of [BASE, WORK, OUT, SEC, path.join(WORK, 'sub'), path.join(tmp, 'data'), path.join(tmp, 'bots'), path.join(tmp, 'mem')]) fs.mkdirSync(d, { recursive: true });
 fs.writeFileSync(path.join(WORK, 'a.txt'), 'inside'); fs.writeFileSync(path.join(OUT, 'secret.txt'), 'outside secret');
 const KEY = 'ab12'.repeat(12), PORT = 49000 + Math.floor(Math.random() * 900);
@@ -22,7 +24,7 @@ let junctionOk = true;
   try {
     const c = await call('POST', '/api/bots', { id: 'work-bot', name: 'Work bot', root: WORK, tools: ['read_file'] });
     await t('create a bot with a work folder', () => assert.strictEqual(c.status, 201, 'status ' + c.status));
-    await t('/api/file serves a file inside the folder', async () => { const r = await file('work-bot', 'a.txt'); assert.strictEqual(r.status, 200); });
+    await t('/api/file serves a file inside the folder', async () => { const r = await file('work-bot', 'a.txt'); assert.strictEqual(r.status, 200, r.status + ' ' + (r.status === 200 ? '' : await r.text())); });
     await t('/api/file refuses ".."', async () => { const r = await file('work-bot', '../outside/secret.txt'); assert.strictEqual(r.status, 403); });
     await t('/api/file refuses an absolute path outside', async () => { const r = await file('work-bot', path.join(OUT, 'secret.txt')); assert.strictEqual(r.status, 403); });
     try { fs.symlinkSync(OUT, path.join(WORK, 'link'), 'junction'); } catch { junctionOk = false; }
@@ -53,6 +55,18 @@ let junctionOk = true;
       fs.rmdirSync(DEF);
     }
     delete process.env.STUDIO_ROOT;
+    // The default folder may CONTAIN Studio (it is the repo), but a served path inside Studio, the harness, memory or secrets is refused.
+    const SET = path.join(tmp, 'settings.json');
+    const rel = (p) => path.relative(REPOROOT, p).replace(/\\/g, '/');
+    try {
+      fs.writeFileSync(SET, JSON.stringify({ baseFolders: [BASE, REPOROOT], port: PORT, host: '127.0.0.1' })); process.env.STUDIO_ROOT = REPOROOT;
+      for (const [what, p] of [['Studio code', rel(path.join(STUDIO, 'package.json'))], ['Studio server.js', rel(path.join(STUDIO, 'server.js'))], ['Studio bots folder', rel(path.join(STUDIO, 'bots', 'habanero.json'))],
+        ['the harness folder', rel(path.join(SERIES, 'harness', 'x.md'))], ['the memory folder', rel(path.join(SERIES, 'memory', 'x.md'))], ['Studio with odd case', rel(path.join(STUDIO, 'package.json')).toUpperCase()], ['Studio through ./ and ..', rel(STUDIO) + '/../studio/package.json']])
+        await t('default bot, root contains Studio: /api/file into ' + what + ' is refused', async () => { const r = await file('plain-bot', p); assert.strictEqual(r.status, 403, 'status ' + r.status + ' for ' + p); });
+      fs.writeFileSync(SET, JSON.stringify({ baseFolders: [BASE], port: PORT, host: '127.0.0.1' })); process.env.STUDIO_ROOT = BASE; fs.mkdirSync(path.join(BASE, 'def'), { recursive: true }); fs.writeFileSync(path.join(BASE, 'def', 'ok.txt'), 'fine');
+      await t('default bot, root contains the secrets folder: /api/file into secrets is refused', async () => { const r = await file('plain-bot', 'secrets/studio-key-' + PORT); assert.strictEqual(r.status, 403, 'status ' + r.status); });
+      await t('default bot: an allowed path next to them still works', async () => { const r = await file('plain-bot', 'def/ok.txt'); assert.strictEqual(r.status, 200, 'status ' + r.status); });
+    } finally { fs.writeFileSync(SET, JSON.stringify({ baseFolders: [BASE], port: PORT, host: '127.0.0.1' })); delete process.env.STUDIO_ROOT; }
     for (const id of ['zz_try_abc', 'zz.try.abc', 'zz--try-abc', 'zz%20try%20abc', 'ZZ-try-abc']) {
       await t('GET /api/bots/' + id + ' is 400', async () => { const r = await call('GET', '/api/bots/' + id); assert.strictEqual(r.status, 400, 'status ' + r.status); });
     }

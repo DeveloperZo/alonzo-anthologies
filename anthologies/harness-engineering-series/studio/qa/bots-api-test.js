@@ -71,7 +71,23 @@ if (symlinkOk) {
   t('RUN TIME: symlink swapped in after save is refused', () => { const b = swap('swap-sym', O, 'dir'); const p = api.rootProblem(b); assert(p && /no longer allowed/.test(p), String(p)); });
 }
 // 2c. safeBotRoot (the one door) and tools/_safe.js (the one path rule)
-const { safe } = require('../tools/_safe');
+const { safe, setFloors } = require('../tools/_safe');
+t('_safe fails closed: every path refused until the forbidden folders are set', () => assert.throws(() => safe(path.join(B, 'ok'), 'a.txt'), /not configured/));
+setFloors([F, SEC]);
+// a root that CONTAINS a forbidden folder (the default folder contains Studio): the folder itself stays refused, the rest works
+fs.mkdirSync(path.join(B, 'ok', 'studio-in'), { recursive: true }); fs.writeFileSync(path.join(B, 'ok', 'studio-in', 'x.txt'), 'x');
+{ const saved = [F, SEC]; setFloors([path.join(B, 'ok', 'studio-in'), path.join(B, 'ok', 'sub', 'mem'), SEC]);
+  t('_safe: a file inside a forbidden folder under the root is refused', () => assert.throws(() => safe(path.join(B, 'ok'), 'studio-in/x.txt'), /forbidden folder/));
+  t('_safe: the forbidden folder itself is refused', () => assert.throws(() => safe(path.join(B, 'ok'), 'studio-in'), /forbidden folder/));
+  t('_safe: a forbidden folder that does not exist yet is still refused (write)', () => assert.throws(() => safe(path.join(B, 'ok'), 'sub/mem/new.txt'), /forbidden folder/));
+  t('_safe: case does not matter on Windows', () => { if (process.platform === 'win32') assert.throws(() => safe(path.join(B, 'ok'), 'STUDIO-IN/x.txt'), /forbidden folder/); });
+  if (junction) { try { fs.symlinkSync(path.join(B, 'ok', 'studio-in'), path.join(B, 'ok', 'via-link'), 'junction'); } catch {}
+    t('_safe: a junction INSIDE the root that points at a forbidden folder is refused', () => assert.throws(() => safe(path.join(B, 'ok'), 'via-link/x.txt'), /forbidden folder/)); }
+  t('_safe: a path next to the forbidden folder still works', () => assert(safe(path.join(B, 'ok'), 'a.txt')));
+  const rc = require('../tools/run_command');
+  t('run_command: a command that names a forbidden folder under the root is denied', () => { assert(rc.check('Get-Content studio-in\\x.txt', path.join(B, 'ok'))); assert(rc.check('cat ./STUDIO-IN/x.txt', path.join(B, 'ok'))); });
+  t('run_command: a command that does not is not denied by that rule', () => assert(!rc.check('Get-Content a.txt', path.join(B, 'ok'))));
+  setFloors(saved); }
 t('safeBotRoot: no folder of its own gives the default, as a real path', () => assert(api.safeBotRoot({ name: 'x' }, path.join(B, 'ok')) === fs.realpathSync.native(path.join(B, 'ok'))));
 t('safeBotRoot: an allowed folder gives its real path', () => { const r = mk({ root: path.join(B, 'ok') }); assert(api.safeBotRoot(r.bot, 'D') === fs.realpathSync.native(path.join(B, 'ok'))); });
 t('safeBotRoot: a folder that is gone throws ROOT_REFUSED', () => { const d = path.join(B, 'gone2'); fs.mkdirSync(d); const r = mk({ root: d }); fs.rmdirSync(d); assert.throws(() => api.safeBotRoot(r.bot, 'D'), (e) => e.code === 'ROOT_REFUSED'); });

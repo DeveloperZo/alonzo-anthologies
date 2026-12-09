@@ -77,6 +77,7 @@ const STUDIO_KEY = (() => { try { const v = fs.readFileSync(secretFile(`studio-k
 // config (GET /config) lacks them.
 const SERIES_DIR = path.resolve(HERE, '..');
 const FLOOR_DIRS = [HERE, path.join(SERIES_DIR, 'harness'), path.join(SERIES_DIR, 'memory'), SECRETS];
+require('./tools/_safe').setFloors(FLOOR_DIRS); // every path a bot's file tools or /api/file serve is refused inside these, whatever the root
 function floorMissing(perm) {
   const miss = []; const fw = (p) => p.replace(/\\/g, '/');
   const has = (rules, dir) => rules && typeof rules === 'object' && [fw(path.relative(REPO, dir)) + '/*', fw(dir) + '/*'].every(p => rules[p] === 'deny');
@@ -594,7 +595,7 @@ async function handler(req, res) {
     if (p === '/api/file') {
       const bot = getBot(url.searchParams.get('bot')); let root, f;
       try { root = botRoot(bot); } catch (e) { return J(res, e.code === 'ROOT_REFUSED' ? 403 : 500, { error: e.message }); }
-      try { f = require('./tools/_safe').safe(root, url.searchParams.get('path') || ''); } catch (e) { return J(res, e.code === 'ENOENT' ? 404 : 403, { error: e.code === 'ENOENT' ? 'no such file' : 'outside the bot work root' }); }
+      try { f = require('./tools/_safe').safe(root, url.searchParams.get('path') || ''); } catch (e) { return J(res, e.code === 'ENOENT' ? 404 : 403, { error: e.code === 'ENOENT' ? 'no such file' : String(e.message).slice(0, 200) }); }
       const rel = path.relative(fs.realpathSync.native(root), f);
       if (!fs.existsSync(f) || !fs.statSync(f).isFile()) return J(res, 404, { error: 'no such file' });
       const buf = fs.readFileSync(f); if (buf.length > 400000) return J(res, 200, { path: rel, size: buf.length, content: buf.slice(0, 400000).toString('utf8'), truncated: true });

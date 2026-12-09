@@ -20,6 +20,10 @@ function check(cmd, root) {
   if (root) {
     if (/(^|[\s"'`=\\\/])\.\.([\\\/]|$|\s|["'])/.test(cmd)) return 'path with .. leaves the work root (best effort)';
     for (const m of cmd.matchAll(/[A-Za-z]:[\\\/][^\s"'|;&<>`]*/g)) if (!inside(root, m[0])) return 'absolute path outside work root: ' + m[0];
+    // forbidden folders (Studio, harness, memory, secrets) may sit inside a root that contains them: refuse a command that names one
+    // shortcut: text match only (a command can build the path in pieces); the approval prompt and OpenCode's read/edit deny rules are the real gates.
+    const norm = (x) => String(x).replace(/\\/g, '/').toLowerCase(), nc = norm(cmd);
+    for (const f of require('./_safe').floors()) { const rel = path.relative(root, f); if (rel && !rel.startsWith('..') && !path.isAbsolute(rel) && nc.includes(norm(rel))) return 'names a forbidden folder (Studio, harness, memory or secrets): ' + norm(rel); }
     if (/\\\\[\w.$-]+\\/.test(cmd)) return 'UNC path outside work root';
     if (/(^|[\s"'])(~|\$home|\$env:userprofile|%userprofile%)([\\\/\s"']|$)/i.test(cmd)) return 'home directory is outside work root';
   }
