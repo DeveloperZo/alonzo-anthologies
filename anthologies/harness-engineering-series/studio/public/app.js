@@ -647,7 +647,7 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
   setInterval(() => { if (!S.live) { loadInbox(); checkHealth(); } }, 10000);
   setInterval(loadApprovals, 3000);
   // Factory rail badge: the state word from /api/factory/status (processes, relay, files), nothing else
-  const factoryBadge = async () => { const b = $('#n-factory'); try { const s = await api('/api/factory/status'); b.textContent = s.state === 'running' ? 'RUN' : s.state === 'stopped' ? 'STOP' : s.state === 'starting' ? '...' : '!';   // short form of the page's plaque (the rail is 64 px wide) b.title = 'Factory ' + s.state + ': ' + s.why; b.className = 'badge' + (s.state === 'error' ? ' warn' : ''); } catch { b.textContent = '?'; b.title = 'Factory status did not load'; } };
+  const factoryBadge = async () => { const b = $('#n-factory'); try { const s = await api('/api/factory/status'); b.textContent = s.state === 'running' ? 'RUN' : s.state === 'stopped' ? 'STOP' : s.state === 'starting' ? '...' : '!'; /* short form of the page's plaque: the rail is 64 px wide */ b.title = 'Factory ' + s.state + ': ' + s.why; b.className = 'badge' + (s.state === 'error' ? ' warn' : ''); } catch { b.textContent = '?'; b.title = 'Factory status did not load'; } };
   factoryBadge(); setInterval(() => { if (!document.hidden) factoryBadge(); }, 15000);
   // run states change in other tabs and in Schedule: refresh the list every 5 s, redraw only on change
   setInterval(async () => { if (document.hidden) return; const before = S.threads.map((t) => t.id + t.state + t.updated).join(); await refresh().catch(() => {}); if (S.view === 'runs' && S.threads.map((t) => t.id + t.state + t.updated).join() !== before) { drawRuns(); if (!S.live) renderAround(); } }, 5000);
