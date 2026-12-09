@@ -11,6 +11,8 @@
   const html = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   const NODE = {}; M.nodes.forEach((n) => (NODE[n.id] = n));
+// node -> its doc page (docs/system, rendered by /docs/docs.html). 200 pages until the 300 page of a node exists.
+const DOC_OF = { owner: '100-system/100-system.md', lemonpepper: '270-network/270-network.md', macstudio: '270-network/270-network.md', phone: '270-network/270-network.md', limesalt: '270-network/270-network.md', tailscale: '270-network/270-network.md', studio: '240-pane-of-glass/240-pane-of-glass.md', board: '240-pane-of-glass/240-pane-of-glass.md', discord: '220-agents/220-agents.md', hermes: '220-agents/220-agents.md', opencode: '220-agents/220-agents.md', kirocrew: '220-agents/220-agents.md', relay: '260-routing/260-routing.md', inkling: '260-routing/260-routing.md', ollama: '210-models/210-models.md', lmstudio: '210-models/210-models.md', habanero: '210-models/210-models.md', splash: '210-models/210-models.md', claude: '210-models/210-models.md', cognee: '230-memory-data/230-memory-data.md', logs: '230-memory-data/230-memory-data.md', langfuse: '230-memory-data/230-memory-data.md', factory: '250-jobs/250-jobs.md', replay: '250-jobs/250-jobs.md' };
   const LAYER = {}; M.layers.forEach((l, i) => { l.i = i; LAYER[l.id] = l; });
   const EDGES = M.edges.map((e, i) => Object.assign(e, { i, step: Math.max(NODE[e.a].step, NODE[e.b].step) }));
   // ---- dependency model (what needs what). alt = any one of the group is enough. rev = dependency runs b -> a.
@@ -348,7 +350,7 @@
         <dl><dt>Status</dt><dd>${html(s.text)}${s.ms ? ', ' + s.ms + ' ms' : ''}</dd><dt>Probe</dt><dd class="mono">${html(String(s.detail || 'none').slice(0, 160))}</dd>${(s.extra || []).map((x) => '<dt>' + lampHtml(x.up) + ' ' + html(x.name.replace(/ :\d+$/, '')) + '</dt><dd class="mono">' + html(String(x.detail).slice(0, 150)) + '</dd>').join('')}${s.last ? '<dt>Last activity</dt><dd>' + html(new Date(s.last).toLocaleString()) + '</dd>' : ''}<dt>Joined</dt><dd>${html(ev ? ev.label + ' (' + ev.date + ')' : '')}</dd>
         ${STORES[id] ? '<dt>State lives in</dt><dd>' + html(STORES[id]) + '</dd>' : ''}${needs.length ? '<dt>Needs</dt><dd>' + needs.filter((v, i, a) => a.indexOf(v) === i).map(chip).join('') + '</dd>' : ''}${users.length ? '<dt>Used by</dt><dd>' + users.map(chip).join('') + '</dd>' : ''}</dl>
         <p class="cap"><b>If it stops:</b> ${b.dead.size ? [...b.dead].filter((x) => NODE[x].layer !== 'people').map(nm).join(', ') + ' stop' : 'nothing else stops'}${b.deg.size ? '; ' + [...b.deg].map(nm).join(', ') + ' run worse' : ''}.</p>
-        <a class="open" href="${html(n.settings.href)}" target="_blank" rel="noopener">${html(n.settings.label)} &#8599;</a> ${ST.lens !== 'blast' ? '<button class="mini" data-lens-go="blast">Show blast radius</button>' : ''}`;
+        <a class="open" href="/docs/docs.html#${DOC_OF[id] || '100-system/100-system.md'}">Read the doc</a> <a class="open" href="${html(n.settings.href)}" target="_blank" rel="noopener">${html(n.settings.label)} &#8599;</a> ${ST.lens !== 'blast' ? '<button class="mini" data-lens-go="blast">Show blast radius</button>' : ''}`;
       } else if (!h) {
         const ev = M.events.reduce((a, x) => (x.step <= Math.round(ST.target) ? x : a), M.events[0]);
         h = `<h3>${html(ev.label)}</h3><p class="cap">${html(ev.date)}</p><p>${html(ev.adds)}</p>${Math.round(ST.target) === 8 ? beforeAfter() : '<p class="cap">Click a part for detail, a link for what flows over it.</p>'}`;

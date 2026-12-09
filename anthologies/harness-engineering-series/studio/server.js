@@ -823,6 +823,13 @@ async function handler(req, res) {
     }
     // System tab: read-only probes of every service (system-probe.js); GPU lanes and queue come from the Viewport reader
     if (p === '/api/system/probe') { try { return J(res, 200, await SYSTEM.probe(VIEWPORT.snapshot())); } catch (e) { return J(res, 500, { error: String(e.message || e) }); } }
+    // System docs: read-only. Only .md and .svg files under the docs root; anything that resolves outside it is a 404.
+    if (p.startsWith('/api/docs/') && req.method === 'GET') {
+      const DOCS = 'F:\\Programming\\williams-home-library\\docs\\system', f = path.resolve(DOCS, p.slice(10));
+      if (!f.startsWith(DOCS + path.sep) || !/\.(md|svg)$/.test(f) || !fs.existsSync(f)) return J(res, 404, { error: 'no such doc' });
+      res.writeHead(200, { 'content-type': f.endsWith('.svg') ? 'image/svg+xml' : 'text/plain; charset=utf-8', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'" });
+      return res.end(fs.readFileSync(f));
+    }
     if (p === '/api/viewport') return J(res, 200, VIEWPORT.snapshot());
     if (p === '/api/viewport/stream') return VIEWPORT.stream(req, res);
     if (p.startsWith('/api/viewport/history/')) return VIEWPORT.history(p, url, res, J);
