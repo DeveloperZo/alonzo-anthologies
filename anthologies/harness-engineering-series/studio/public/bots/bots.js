@@ -60,8 +60,8 @@ const BotsView = (() => {
       <header>${medal(b)}${lamp(b.status)}<div class="bv-nm"><h3>${esc(b.name)}</h3><div class="bv-chips">${route(b.route)}<span class="bv-chip" title="Model">${esc(b.model)}</span></div></div></header>
       <div class="bv-abil">${abilChips(b.tools)}</div>
       <p class="bv-purpose">${esc(b.purpose)}</p>
-      <p class="bv-said" title="${esc(b.lastSaid || '')}"><span>Last said${b.last ? ', ' + ago(b.last.at) : ''}</span>${b.lastSaid ? esc(b.lastSaid) : '<em>nothing yet</em>'}</p>
-      <div class="bv-viz"><div class="bv-vl"><span class="bv-k">Today</span><b title="${esc(b.today.cost.note)}">${b.today.tokens ? fmt(b.today.tokens) : '0'}<small> tok</small></b>${useBar(b, fm)}</div>
+      <p class="bv-said" title="${esc(b.lastSaid ? 'It answered: ' + b.lastSaid : '')}"><span>You last asked${b.last ? ', ' + ago(b.last.at) : ''}</span>${b.lastAsked ? '“' + esc(b.lastAsked) + '”' : '<em>No chats yet</em>'}</p>
+      <div class="bv-viz"><div class="bv-vl"><span class="bv-k">Today</span><b title="${esc(b.today.cost.note)}">${b.today.tokens ? fmt(b.today.tokens) : '0'}<small> tokens</small></b>${useBar(b, fm)}</div>
         <div class="bv-vl"><span class="bv-k">7 days</span>${spark(b.week)}<small class="bv-wk">${fmt(b.week.reduce((x, w) => x + w.tokens, 0))} this week</small></div>
         <div class="bv-vl"><span class="bv-k">Cost</span><b class="bv-cost" title="${esc(b.today.cost.note)}">${costTxt(b.today.cost)}</b></div></div>
       <footer><button class="bv-btn primary" data-talk="${esc(b.id)}">${ic('send')}Talk</button><span class="bv-tc" title="${esc(b.last ? 'Last run ' + new Date(b.last.at).toLocaleString() + ', ' + (RUNWORD[b.last.state] || b.last.state) : 'Never run')}"><i class="bv-ldot ${b.last ? b.last.state : ''}"></i>${esc(lastTxt(b.last))}</span></footer>
@@ -130,7 +130,7 @@ const BotsView = (() => {
       const tot = d.usage.reduce((a, x) => ({ p: a.p + x.prompt, o: a.o + x.output, c: a.c + x.calls, ms: a.ms + x.ms }), { p: 0, o: 0, c: 0, ms: 0 });
       const strip = d.runList.length ? `<div class="bv-strip" role="img" aria-label="Recent runs">${d.runList.slice(0, 40).reverse().map((r) => `<i class="${r.state}" title="${esc(cleanTitle(r.title))} - ${ago(r.at)} - ${fmt(r.tokens)} tokens - ${esc(RUNWORD[r.state] || r.state)}"></i>`).join('')}<span>last ${Math.min(40, d.runList.length)} runs, oldest left</span></div>` : '';
       return `${strip}<div class="bv-kpis"><div><dt>Tokens today</dt><dd>${fmt(d.today.tokens)}</dd></div><div><dt>Cost today</dt><dd title="${esc(d.today.cost.note)}">${costTxt(d.today.cost)}</dd><small>${esc(d.today.cost.note)}</small></div><div><dt>14 days</dt><dd>${fmt(tot.p + tot.o)}</dd><small>${fmt(tot.p)} in · ${fmt(tot.o)} out · ${tot.c} calls</small></div><div><dt>Avg answer time</dt><dd>${tot.c ? (tot.ms / tot.c / 1000).toFixed(1) + 's' : 'no data'}</dd></div></div>
-        ${tot.c ? bars(d.usage) : '<p class="bv-none">No data yet: this bot has made no model calls in the last 14 days.</p>'}<p class="bv-legend"><i class="in"></i>prompt tokens <i class="out"></i>output tokens · day of month along the bottom · square-root scale so small days stay visible</p>`;
+        ${tot.c ? bars(d.usage) : '<p class="bv-none">No data yet: this bot has made no model calls in the last 14 days.</p>'}<p class="bv-legend"><i class="in"></i>prompt tokens <i class="out"></i>output tokens · day of month along the bottom · tall days are squeezed so small days still show</p>`;
     }
     if (t === 'threads') return d.threadList.length ? `<ul class="bv-list">${d.threadList.map((x) => `<li><button data-thread="${esc(x.id)}"><span class="bv-dot ${x.state}"></span><span class="t">${esc(cleanTitle(x.title))}</span><span class="s">${esc(RUNWORD[x.state] || x.state)} · ${x.n} messages · ${ago(x.updated)}</span></button></li>`).join('')}</ul>` : '<p class="bv-none">No threads yet. Press Talk to start one.</p>';
     if (t === 'runs') return d.runList.length ? `<table class="bv-table"><thead><tr><th>When</th><th>Thread</th><th>Tokens</th><th>Time</th><th>State</th></tr></thead><tbody>${d.runList.map((r) => row([ago(r.at), `<button class="bv-link bv-ell" data-thread="${esc(r.thread)}" title="${esc(cleanTitle(r.title))}">${esc(cleanTitle(r.title))}</button>`, `${fmt(r.tokens)} <small>${fmt(r.prompt)} in · ${fmt(r.output)} out</small>`, `<span class="bv-dur" title="${(r.ms / 1000).toFixed(1)} s"><i style="width:${Math.max(3, Math.min(100, 100 * r.ms / Math.max(1, ...d.runList.map((x) => x.ms))))}%"></i></span> ${(r.ms / 1000).toFixed(1)}s`, `<span class="bv-pill ${r.state}">${esc(RUNWORD[r.state] || r.state)}</span>`])).join('')}</tbody></table>` : '<p class="bv-none">No runs recorded yet.</p>';
@@ -148,7 +148,7 @@ const BotsView = (() => {
     const d = st.detail; if (!d) { root().innerHTML = `<div class="bv"><button class="bv-link" id="bv-back">All bots</button><div class="bv-empty" role="alert"><b>Could not load this bot.</b><p>${esc(st.err || 'It may have been deleted.')}</p></div></div>`; $('#bv-back').onclick = gallery; return; }
     if (soft && $('#bv-pane') && $('.bv-hstat') && st.tab !== 'edit') { $('#bv-pane').innerHTML = pane(d); $('.bv-hstat').innerHTML = status(d.status); wirePane(d); return; }
     root().innerHTML = `<div class="bv"><button class="bv-link" id="bv-back">${ic('back')} All bots</button>
-      <header class="bv-dhead">${medal(d, true)}<div class="bv-nm"><h1>${esc(d.name)}</h1><p class="bv-purpose">${esc(d.purpose)}</p>${flow(d, true)}<div class="bv-chips">${route(d.route)}<span class="bv-chip">${esc(d.model)}</span>${capButtons(d.tools)}</div></div>
+      <header class="bv-dhead">${medal(d, true)}<div class="bv-nm"><h1>${esc(d.name)}</h1><p class="bv-purpose">${esc(d.purpose)}</p>${flow(d, true)}<p class="bv-runson">Runs on: ${d.route === 'home' ? 'the home model on your Mac Studio' : 'a frontier model'}</p><div class="bv-chips">${route(d.route)}<span class="bv-chip">${esc(d.model)}</span>${capButtons(d.tools)}</div></div>
       <div class="bv-hact"><span class="bv-hstat">${status(d.status)}</span><button class="bv-btn primary" id="bv-talk">${ic('send')}Talk</button></div></header>
       <div class="bv-tabs" role="tablist">${[['usage', 'Usage'], ['threads', 'Threads · ' + d.threads], ['runs', 'Runs · ' + d.runs], ['outputs', 'Outputs'], ['edit', 'Edit']].map(([k, w]) => `<button role="tab" data-t="${k}" aria-selected="${st.tab === k}">${w}</button>`).join('')}</div>
       <div id="bv-pane" role="tabpanel"></div></div>`;
@@ -172,7 +172,7 @@ const BotsView = (() => {
   }
   const cleanupTry = () => { const id = st.tryId; st.tryId = null; if (id) fetch('/api/bots/' + encodeURIComponent(id) + '/try', { method: 'DELETE' }).catch(() => {}); };
   const uniqueName = (n) => { const have = new Set(S.bots.map((x) => String(x.name).toLowerCase())); let k = n, i = 2; while (have.has(k.toLowerCase())) k = n + ' ' + i++; return k; };
-  const tplCard = (t) => `<button class="bv-tpl" data-tpl="${esc(t.id)}"><span class="bv-tplh">${medal({ ...t, route: 'home' })}<span class="bv-nm"><b>${esc(t.name)}</b></span></span><span class="bv-tplp">${esc(t.purpose)}</span>${glyphs(t.tools)}<span class="bv-tplgo">Use this ${ic('send')}</span></button>`;
+  const tplCard = (t) => `<button class="bv-tpl" data-tpl="${esc(t.id)}"><span class="bv-tplh">${medal({ ...t, route: 'home' })}<span class="bv-nm"><b>${esc(t.name)}</b></span></span><span class="bv-tplp">${esc(t.purpose)}</span><span class="bv-abil">${abilChips(t.tools)}</span><span class="bv-tplgo">Use this ${ic('send')}</span></button>`;
   async function fromTemplate(t) {
     try {
       const r = await api('/api/bots', 'POST', { name: uniqueName(t.name), emoji: t.emoji, purpose: t.purpose, instructions: t.instructions, tools: t.tools, examples: t.examples, route: 'home', options: { temperature: 0.4 } });
@@ -237,15 +237,15 @@ const BotsView = (() => {
     fillRoots();
     const err = (t) => { const e = $('#f-err'); e.textContent = t || ''; e.hidden = !t; };
     const vals = () => ({ name: $('#f-name').value.trim() || 'Draft', emoji: $('#f-emoji').value.trim() || '🤖', purpose: $('#f-purpose').value.trim(), instructions: $('#f-ins').value, route: 'home', model: $('#f-model').value, options: { temperature: Number($('#f-temp').value) }, tools: $$('.bv-tool input:checked', host).map((c) => c.value), root: $('#f-root').value.trim(), examples: $('#f-ex').value.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 6) });
-    const prev = $('#bv-prev'), tid = 'zz-try-' + (id || 'new');
+    const prev = $('#bv-prev'), tid = 'zz-try-' + (id || 'new'); let dirty = false;
     const drawDraft = () => { const el = $('#bv-miniccard'); if (!el) return; const v = vals(); el.innerHTML = card({ id: 'draft', ...v, name: $('#f-name').value.trim() || 'Your bot', purpose: v.purpose || 'What it is for shows here.', route: 'home', status: 'idle', last: null, today: { tokens: 0, calls: 0, cost: { usd: 0, note: 'home model: no metered cost' } }, week: Array.from({ length: 7 }, () => ({ day: '', tokens: 0 })), threads: 0 }, 1).replace('<article', '<article inert'); paintIcons(el); };
     prev.innerHTML = `<div class="bv-phead"><span class="bv-h" style="margin:0">Preview</span><span class="bv-pn">${esc(b.name || 'Your bot')} · ${route('home')}</span><button type="button" class="bv-link" id="bv-reset">Reset</button></div>
-      <p class="bv-live"><i></i>Talks to what you typed, saved or not.</p>${isNew ? '<div id="bv-miniccard" class="bv-mini"></div>' : ''}<div class="bv-chat"></div>`;
+      <p class="bv-live"><i></i>${isNew ? 'Preview of your draft. Nothing is saved until you press Create bot.' : 'Talks to the saved bot. Once you change something, it talks to your unsaved version.'}</p>${isNew ? '<div id="bv-miniccard" class="bv-mini"></div>' : ''}<div class="bv-chat"></div>`;
     let chat = null;
-    const startChat = () => { cleanupTry(); st.tryId = tid; chat = mountChat($('.bv-chat', prev), { id: tid, name: vals().name }, { inline: true, starters: () => { const e = vals().examples; return e.length ? e : ['What can you do?', 'Say hello in four words.']; }, resolve: async () => { await api('/api/bots/' + (id || 'new') + '/try', 'POST', vals()); return tid; } }); };
+    const startChat = () => { cleanupTry(); st.tryId = tid; chat = mountChat($('.bv-chat', prev), { id: tid, name: vals().name }, { inline: true, starters: () => { const e = vals().examples; return e.length ? e : ['What can you do?', 'Say hello in four words.']; }, resolve: async () => { if (id && !dirty) return id; /* saved and unchanged: talk to the real bot, so the chat counts in its threads and usage */ await api('/api/bots/' + (id || 'new') + '/try', 'POST', vals()); return tid; } }); };
     startChat(); $('#bv-reset').onclick = startChat;
     if (isNew) { drawDraft(); host.addEventListener('input', drawDraft); host.addEventListener('change', drawDraft); }
-    host.addEventListener('input', () => { const ac = $('.bv-acts', host); if (ac) { ac.classList.add('dirty'); $('.bv-unsaved', ac).hidden = false; } const t = $('.bv-tabs [data-t=edit]'); if (!isNew && t && !t.querySelector('.bv-dirtydot')) t.insertAdjacentHTML('beforeend', ' <i class="bv-dirtydot" title="Unsaved changes"></i>'); });
+    host.addEventListener('input', () => { if (!dirty && id) { dirty = true; startChat(); } dirty = true; const ac = $('.bv-acts', host); if (ac) { ac.classList.add('dirty'); $('.bv-unsaved', ac).hidden = false; } const t = $('.bv-tabs [data-t=edit]'); if (!isNew && t && !t.querySelector('.bv-dirtydot')) t.insertAdjacentHTML('beforeend', ' <i class="bv-dirtydot" title="Unsaved changes"></i>'); });
     const chgo = $('#f-chgo'); if (chgo) chgo.onclick = async () => { const w = $('#f-chg').value.trim(); if (!w) return; chgo.disabled = true; chgo.textContent = 'Changing…'; try { const cur = vals(); const d = await api('/api/bots/draft', 'POST', { description: b._desc, current: { name: cur.name, purpose: cur.purpose, instructions: cur.instructions, tools: cur.tools, examples: cur.examples }, change: w }); create({ ...d, name: cur.name, _desc: b._desc }); } catch (x) { err(x.message); chgo.disabled = false; chgo.textContent = 'Change it'; } };
     $('#f-temp').oninput = (e) => { $('#f-tv').textContent = tword(Number(e.target.value)); };
     if (isNew) $('#f-cancel').onclick = gallery;
@@ -320,7 +320,7 @@ const BotsView = (() => {
         }
       }
       if (!raw) out.innerHTML = '<em class="dim">No text came back.</em>';
-    } catch (e) { if (e.name === 'AbortError') { out.insertAdjacentHTML('beforeend', '<em class="dim"> Stopped.</em>'); } else { out.remove(); add('err', esc(e.message)); } }
+    } catch (e) { if (e.name === 'AbortError') { out.insertAdjacentHTML('beforeend', '<em class="dim"> Stopped.</em>'); } else { out.remove(); add('err', /network|fetch|failed|load failed/i.test(e.message) ? 'The connection to Studio dropped, most likely because the server restarted. Press Send to try again.' : esc(e.message)); } }
     clearInterval(wt); t.busy = false; t.ac = null; const s = $('.bv-ts', el); if (s) { s.hidden = false; $('.bv-tx', el).hidden = true; $('textarea', el).focus(); }
     refresh().catch(() => {}); load().then(() => { if (S.view === 'bots' && !st.creating && st.tab !== 'edit') { if (st.id) drawDetail(true); else drawCards(); } });
   }
