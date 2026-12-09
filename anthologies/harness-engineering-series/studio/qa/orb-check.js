@@ -1,4 +1,4 @@
-// Kiro orbs + replay on live 4321, signed in. Counts kiro packets seen over 40 s and compares with kiro events from the API.
+// Kiro orbs + replay on live 4321, signed in. Counts kiro packets seen over 100 s and compares with kiro events from the API.
 const fs = require('fs'), os = require('os'), path = require('path');
 process.env.PLAYWRIGHT_BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH || path.join(__dirname, '..', '.browsers');
 const { chromium } = require(path.join(__dirname, '..', 'node_modules', 'playwright'));
