@@ -52,7 +52,7 @@ dialog h3{color:var(--brass);margin-bottom:8px}dialog .row{display:flex;gap:8px;
 </style></head><body>
 <header><h1>Factory</h1><span id="plaque" role="status" tabindex="0" title="Factory state, from the process check. Click for the evidence."><i></i><span id="plw">...</span></span>
  <div id="head" aria-live="polite"></div><div class="nums" id="nums"></div>
- <div class="ctl"><span class="seg" role="group" aria-label="Data"><button type="button" id="m-live" class="on">Recorded</button><button type="button" id="m-sim">Simulated</button></span>
+ <div class="ctl"><span class="seg" role="group" aria-label="Data"><button type="button" id="m-rec" class="on">Recorded</button><button type="button" id="m-sim">Simulated</button></span>
  <button type="button" id="b-start" class="go">Start</button><button type="button" id="b-stop" class="halt">Stop</button></div></header>
 <div id="stage"><div id="simbar" role="note">SIMULATED: INVENTED STORIES AND NUMBERS, TO SHOW THE WHOLE FLOW. NOTHING IS RUNNING.</div>
  <canvas id="cv" tabindex="0" aria-label="Factory floor. Each story rides its own belt through nine stations. Hover anything for its record; click a story for its timeline."></canvas></div>
@@ -93,7 +93,9 @@ function storyAt(s,T){const ev=s.ev.filter(e=>(e.r==='running'?e.t0:e.t1)<=T),la
   if(last){at=last.step;since=last.r==='running'?last.t0:last.t1;
     if(last.step==='stop'){state='stopped';why='stopped'+(last.label?': '+last.label:'');}
     else if(last.step==='observe'&&last.r==='pass'&&last.loop!=='skeleton'){state='done';why='observed working';}
-    else if(last.r==='wait'){state='waiting';why=(WHO[last.step]==='zo'||last.step==='define'?'waiting on Zo':'waiting')+' at '+cap(last.step);}
+    else if(last.r==='wait'){state='waiting';why=(WHO[last.step]==='zo'||last.step==='define'?'waiting on Zo':'waiting')+' at '+cap(last.step);
+      // what put it there: the last failed line of the same loop, if any (e.g. Verify 848/853 tests)
+      const fails=[...ev].reverse().filter(e=>e.r==='fail'&&e.loop===last.loop&&e.step!==last.step),pf=fails.find(e=>e.step==='verify')||fails[0];   /* Verify is the gate Accept reads */if(pf)why+=', after '+cap(pf.step)+' failed'+(pf.vt?' ('+pf.vp+'/'+pf.vt+' tests)':pf.label?' ('+pf.label+')':'');}
     else if(last.r==='running'){state='running';why=cap(last.step)+(last.item?' '+last.item:'')+' started, no finish line';}
     else if(last.r==='fail'){state='failed';why=cap(last.step)+(last.item?' '+last.item:'')+' failed'+(last.label?': '+last.label:'')+(last.att?', try '+last.att:'');}
     else{state='between';why=cap(last.step)+(last.item?' '+last.item:'')+' passed; no next line';}}
@@ -148,14 +150,15 @@ function fit(){const r=cv.getBoundingClientRect();LW=Math.max(720,r.width);const
   if(cv.width!==R(LW*dpr)||cv.height!==R(LH*dpr)){cv.width=R(LW*dpr);cv.height=R(LH*dpr);cv.style.height=LH+'px';}}
 new ResizeObserver(()=>{fit();drawScrub();}).observe($('#stage'));
 const rr=(x,y,w,h,r,fill,stroke,lw=1)=>{ctx.beginPath();ctx.roundRect(R(x)+.5,R(y)+.5,R(w),R(h),r);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();}};
-const T_=(s,x,y,o={})=>{ctx.font=`${o.w||400} ${o.s||12}px ${o.f||"system-ui,'Segoe UI',sans-serif"}`;ctx.fillStyle=o.c||C.ink;ctx.textAlign=o.a||'center';ctx.textBaseline=o.b||'alphabetic';if(o.max){let t=String(s);while(t.length>3&&ctx.measureText(t).width>o.max)t=t.slice(0,-2);if(t!==String(s))t=t.slice(0,-1)+'\u2026';s=t;}ctx.fillText(s,R(x),R(y));return ctx.measureText(s).width;};
+const T_=(s,x,y,o={})=>{if((o.w||400)<700&&(o.s||12)<11.5)o={...o,s:11.5};   /* plain text never below 11.5 px; bold chip labels may be smaller */
+  ctx.font=`${o.w||400} ${o.s||12}px ${o.f||"system-ui,'Segoe UI',sans-serif"}`;ctx.fillStyle=o.c||C.ink;ctx.textAlign=o.a||'center';ctx.textBaseline=o.b||'alphabetic';if(o.max){let t=String(s);while(t.length>3&&ctx.measureText(t).width>o.max)t=t.slice(0,-2);if(t!==String(s))t=t.slice(0,-1)+'\u2026';s=t;}ctx.fillText(s,R(x),R(y));return ctx.measureText(s).width;};
 const lamp=(x,y,r,c,on)=>{if(on){const g=ctx.createRadialGradient(x,y,0,x,y,r*4);g.addColorStop(0,c+'88');g.addColorStop(1,c+'00');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*4,0,7);ctx.fill();}ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=on?c:'#2d231b';ctx.fill();ctx.strokeStyle='#000a';ctx.lineWidth=1;ctx.stroke();};
 const hit=(x,y,w,h,tip,click)=>M.hits.push({x,y,w,h,tip,click});
 const hatch=(x,y,w,h,c)=>{ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();ctx.strokeStyle=c;ctx.lineWidth=1;for(let i=-h;i<w;i+=5){ctx.beginPath();ctx.moveTo(x+i,y+h);ctx.lineTo(x+i+h,y);ctx.stroke();}ctx.restore();};
 let last=performance.now(),beltOff=0;
 function frame(now){requestAnimationFrame(frame);const dts=Math.min(.1,(now-last)/1000);last=now;
   if(M.mode==='sim'){M.T=nowS()-M.sim.t0+M.sim.base;if(M.T>M.sim.end+5){simReset();}}
-  else if(M.play){M.T=nextT(M.T,dts*M.speed);if(M.T>=M.end){M.T=M.end;stopPlay();}}
+  else if(M.play){M.T=nextT(M.T,dts*M.speed);if(M.T>=M.end){stopPlay();M.T=M.end>=M.tMax?Infinity:M.end;}   /* a replay that reaches the last record lands on Now, so the two agree */}
   fit();ctx.setTransform(dpr,0,0,dpr,0,0);M.hits=[];const L=layout(),T=M.T,S=stories();
   ctx.fillStyle='#160f0c';ctx.fillRect(0,0,L.W,L.H);
   // floor boards
@@ -233,7 +236,7 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,by=y+46,x0=L.padL
       ctx.strokeStyle=fl[1]+'88';ctx.beginPath();ctx.moveTo(h5(cx),fy+18);ctx.lineTo(h5(cx),cy-22);ctx.stroke();
       hit(fx,fy,fw,18,()=>`<b>${esc(s.id)}</b>: ${esc(a.why)}${a.kind==='stalled'?`<br>no line for ${dur(a.age)} and Factory is not running, so the story is parked here`:''}${a.kind==='waiting'?'<br>Zo signals in the ledger; the story waits until then':''}<br><span class="dim">line ${a.last.i||''} of ${esc(s.file||'simulated')}</span>`,()=>openStory(s));}}
   // effects when a new line lands during replay
-  const seen=M.seen[s.id]??a.n;if(a.n>seen&&a.last){const e=a.last;const xi=STEPS.indexOf(e.step);if(xi>=0)M.fx.push({id:s.id,kind:e.r==='fail'?'fail':'pass',x:L.sx(xi),y:by-14,c:e.r==='fail'?C.bad:col(WHO[e.step]),t:0,txt:e.r==='fail'?(e.label||'fail'):e.ti||e.to?'+'+fmt((e.ti||0)+(e.to||0))+' tokens':''});}M.seen[s.id]=a.n;}
+  const seen=M.seen[s.id]??a.n;if(a.n>seen&&a.last){const e=a.last;const xi=STEPS.indexOf(e.step);if(xi>=0)M.fx.push({id:s.id,kind:e.r==='fail'?'fail':'pass',x:L.sx(xi),y:by+31,c:e.r==='fail'?C.bad:col(WHO[e.step]),t:0,txt:e.r==='fail'?(e.label||'fail'):e.ti||e.to?'+'+fmt((e.ti||0)+(e.to||0))+' tokens':''});}M.seen[s.id]=a.n;}
 
 /* key, drawn in the empty corner left of the arches: who works each station, what a crate's colours mean */
 function drawLegend(L){const x=14,y=L.archY+6;T_('WHO WORKS IT',x,y+8,{s:9.5,w:700,c:C.mut,a:'left'});
@@ -244,7 +247,7 @@ function drawLegend(L){const x=14,y=L.archY+6;T_('WHO WORKS IT',x,y+8,{s:9.5,w:7
   hit(0,L.archY,L.padL-14,L.archH,()=>'<b>Key</b><br>The chip under a station says who does the work there.<br>A crate is one story. It turns green once it has been to Execute and gets a gold band once it has been judged.<br>The dashed track over each belt is the return from Observe to Compile for the second loop.<br>Tiles under the belt: \u2713 passed lines, \u2715 failed lines, \u29D7 waiting; "max try" is the most attempts any one item took.');}
 
 /* production by day (Factorio's production window): one column per recorded day, passed above the line, failed below */
-function drawProd(L,T,S){const y=L.prodY,h=L.prodH-10;rr(6,y,L.W-12,h,8,'#120c0a','#2a2019');T_('Production by day',14,y+24,{s:14,w:600,f:'Georgia,serif',a:'left'});T_('\u2713 passed  \u2715 failed  II blocked \u00b7 click a day to replay it',L.padL-14,y+24,{s:11,c:C.mut,a:'left'});
+function drawProd(L,T,S){const y=L.prodY,h=L.prodH-10;rr(6,y,L.W-12,h,8,'#120c0a','#2a2019');T_('Production by day',14,y+24,{s:14,w:600,f:'Georgia,serif',a:'left'});T_('\u2713 passed  \u2715 failed  II blocked \u00b7 each row scaled to its own busiest day \u00b7 click a day to replay it',L.padL-14,y+24,{s:11,c:C.mut,a:'left'});
   const ref=T===Infinity?Infinity:T,dk=t=>{const d=new Date(t*1000),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());};
   const days={};const add=(t,k,v=1)=>{if(t>ref)return;const d=dk(t);(days[d]=days[d]||{day:d,sp:0,sf:0,cp:0,cf:0,cb:0,jp:0,jf:0})[k]+=v;};
   for(const s of S)for(const e of s.ev){if(e.r==='pass')add(e.t1,'sp');else if(e.r==='fail')add(e.t1,'sf');}
@@ -262,7 +265,7 @@ function drawProd(L,T,S){const y=L.prodY,h=L.prodH-10;rr(6,y,L.W-12,h,8,'#120c0a
   KINDS.forEach(([name,unit,c,get],r)=>{const ry=top+r*rowH,mx=Math.max(1,...list.map(d=>{const v=get(d);return v[0]+v[1]+v[2];}));
     ctx.fillStyle=c;ctx.fillRect(14,R(ry+rowH/2-1),10,3);T_(name+' ('+unit+')',30,ry+rowH/2+4,{s:11,c:C.mut,a:'left'});
     list.forEach((d,i)=>{const [p,f,b]=get(d),n=p+f+b,cx=x0+cw*(i+.5),bw=cw-30,bh=Math.min(14,rowH-14),by=R(ry+(rowH-bh)/2);
-      rr(cx-bw/2,by,bw,bh,3,'#0d0907','#2a2019');if(!n){T_('-',cx,by+bh-3,{s:10,c:C.faint});return;}
+      if(!n){ctx.fillStyle='#2a2019';ctx.fillRect(R(cx-6),R(by+bh/2),12,1);return;}rr(cx-bw/2,by,bw,bh,3,'#0d0907','#2a2019');
       const w=Math.max(4,n/mx*(bw-2));let xx=cx-bw/2+1;[[p,C.ok],[f,C.bad],[b,C.blk]].forEach(([v,cc])=>{if(!v)return;const ww=Math.max(2,v/n*w);ctx.fillStyle=cc+'cc';ctx.fillRect(R(xx),by+1,R(ww),bh-2);xx+=ww;});
       ctx.font='700 11px system-ui';const t=(p?'\u2713'+fmt(p):'')+(f?' \u2715'+fmt(f):'')+(b?' II'+fmt(b):'');const tw=ctx.measureText(t).width;const inside=w>tw+8;
       T_(t,inside?cx-bw/2+5:Math.min(cx+bw/2-2,cx-bw/2+w+5),by+bh-3,{s:11,w:700,c:inside?'#140f0d':C.ink,a:inside?'left':(cx-bw/2+w+5+tw>cx+bw/2?'right':'left')});});});
@@ -337,13 +340,13 @@ function header(looks,T){const st=M.stat,sim=M.mode==='sim',S=stories();const pl
   const wz=looks.filter(a=>a.kind==='waiting'),fl=looks.filter(a=>a.kind==='failed'||a.kind==='stalled');
   let h;if(sim)h='Invented stories walking every station.';
   else if(!S.length)h=M.stErr?'Story records did not load.':'No story on the line.';
-  else{const parts=S.map((s,i)=>{const a=looks[i];return a.kind==='waiting'?`${s.id} waits on Zo at ${cap(a.at)}`:a.kind==='stalled'?`${s.id} stalled after ${cap(a.at)}`:a.kind==='done'?`${s.id} done`:a.active?`${s.id} at ${cap(a.active.step)}`:`${s.id} at ${cap(a.at||'start')}`;});h=(T===Infinity?'':'At '+dt(T)+': ')+parts.join('. ')+'.';}
+  else{const parts=S.map((s,i)=>{const a=looks[i];return a.kind==='waiting'?`${s.id} ${a.why.replace(/^waiting/,'waits')}`:a.kind==='stalled'?`${s.id} stalled after ${cap(a.at)}`:a.kind==='done'?`${s.id} done`:a.active?`${s.id} at ${cap(a.active.step)}`:`${s.id} at ${cap(a.at||'start')}`;});h=(T===Infinity?'':'At '+dt(T)+': ')+parts.join('. ')+'.';}
   if($('#head').textContent!==h)$('#head').textContent=h;
-  let hi=0,ho=0,fi=0,fo=0;for(const a of looks)for(const q of STEPS){const g=a.gates[q];if(WHO[q]==='home'){hi+=g.ti;ho+=g.to;}else if(WHO[q]==='frontier'){fi+=g.ti;fo+=g.to;}}
-  if(!sim){for(const c of M.cards)if(c.t<=T)for(const g of c.gates){if(g.lane==='home'){hi+=g.tokens_in||0;ho+=g.tokens_out||0;}else if(g.lane==='frontier'){fi+=g.tokens_in||0;fo+=g.tokens_out||0;}}for(const j of M.jobs)if(j.t1<=T){hi+=j.g[0].ti||0;ho+=j.g[0].to||0;}}
-  const n=[['zo','Waiting on Zo',wz.length,wz.map((a,i)=>S[looks.indexOf(a)].id).join(', ')||'none'],['bad','Stalled or failed',fl.length,'stories whose last line failed, or with no line for over an hour while nothing runs (waiting on Zo is counted on its own)'],['home','Home tokens',fmt(hi+ho),'stories + cards + batch, from their own records'],['front','Frontier tokens',fi+fo?fmt(fi+fo):'no data','only cards record judge tokens (judge-usage.jsonl); story Define and Judge ran in Claude Code']];
+  let hi=0,ho=0,fi=0,fo=0;const tk={s:0,c:0,j:0};for(const a of looks)for(const q of STEPS){const g=a.gates[q];if(WHO[q]==='home'){hi+=g.ti;ho+=g.to;tk.s+=g.ti+g.to;}else if(WHO[q]==='frontier'){fi+=g.ti;fo+=g.to;}}
+  if(!sim){for(const c of M.cards)if(c.t<=T)for(const g of c.gates){if(g.lane==='home'){hi+=g.tokens_in||0;ho+=g.tokens_out||0;tk.c+=(g.tokens_in||0)+(g.tokens_out||0);}else if(g.lane==='frontier'){fi+=g.tokens_in||0;fo+=g.tokens_out||0;}}for(const j of M.jobs)if(j.t1<=T){hi+=j.g[0].ti||0;ho+=j.g[0].to||0;tk.j+=(j.g[0].ti||0)+(j.g[0].to||0);}}
+  const n=[['zo','Waiting on Zo',wz.length,wz.map((a,i)=>S[looks.indexOf(a)].id).join(', ')||'none'],['bad','Need attention',fl.length+wz.length,'stories not moving: waiting on Zo, failed, or no line for over an hour while nothing runs'],['home','Home tokens',fmt(hi+ho),'stories + cards + batch, from their own records'],['front','Frontier tokens',fi+fo?fmt(fi+fo):'no data','only cards record judge tokens (judge-usage.jsonl); story Define and Judge ran in Claude Code']];
   const tot=hi+ho+fi+fo,hp=tot?(hi+ho)/tot*100:0;
-  const bar=`<div class="num ratio" title="home vs frontier tokens: ${tot?hp.toFixed(1)+'% home':'no tokens yet'}"><i style="display:flex;width:120px;height:10px;border-radius:5px;overflow:hidden;background:#2a2019;margin:9px 0 6px">${tot?`<i style="width:${hp}%;background:${C.home}"></i><i style="width:${Math.max(fi+fo?1.5:0,100-hp)}%;background:${C.front}"></i>`:''}</i><span>${tot?hp.toFixed(1)+'% home':'no tokens'}</span></div>`;
+  const bar=`<div class="num ratio" title="home vs frontier tokens: ${tot?hp.toFixed(1)+'% home':'no tokens yet'}"><i style="display:flex;width:120px;height:10px;border-radius:5px;overflow:hidden;background:#2a2019;margin:9px 0 6px">${tot?`<i style="width:${hp}%;background:${C.home}"></i><i style="width:${Math.max(fi+fo?1.5:0,100-hp)}%;background:${C.front}"></i>`:''}</i><span>${tot?hp.toFixed(1)+'% home':'no tokens'}</span><span style="display:block;letter-spacing:.04em;text-transform:none;font-size:11.5px;margin-top:2px">${sim?'':`stories ${fmt(tk.s)} + cards ${fmt(tk.c)} + batch ${fmt(tk.j)}`}</span></div>`;
   const html=n.map(([c,l,v,t])=>`<div class="num ${c}" title="${esc(t)}"><b>${v}</b><span>${l}</span></div>`).join('')+bar;
   $('#p-now').classList.toggle('on',T!==Infinity&&!sim);if($('#nums').innerHTML!==html)$('#nums').innerHTML=html;
   $('#clock').textContent=sim?'SIMULATED':T===Infinity?'now':dt(T);}
@@ -352,7 +355,9 @@ function header(looks,T){const st=M.stat,sim=M.mode==='sim',S=stories();const pl
 let mx=-1,my=-1,cx=0,cy=0;cv.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;cx=e.clientX;cy=e.clientY;});cv.addEventListener('mouseleave',()=>{mx=my=-1;});
 function pick(){for(let i=M.hits.length-1;i>=0;i--){const h=M.hits[i];if(mx>=h.x&&mx<=h.x+h.w&&my>=h.y&&my<=h.y+h.h)return h;}return null;}
 function tipUpdate(){const h=pick(),t=$('#tip');cv.style.cursor=h&&h.click?'pointer':'default';if(!h){t.style.display='none';M.hover=null;return;}if(M.hover!==h.tip.toString()||t.style.display==='none'){t.innerHTML=h.tip();M.hover=h.tip.toString();}else t.innerHTML=h.tip();
-  t.style.display='block';const w=t.offsetWidth,hh=t.offsetHeight;t.style.left=Math.min(innerWidth-w-10,cx+16)+'px';t.style.top=(cy+hh+20>innerHeight?cy-hh-12:cy+18)+'px';}
+  // place the tip clear of the thing it describes: under its box, or above it when there is no room
+  t.style.display='block';const w=t.offsetWidth,hh=t.offsetHeight,r=cv.getBoundingClientRect(),bt=r.top+h.y+h.h+8,tp=r.top+h.y-hh-8;
+  t.style.left=Math.max(8,Math.min(innerWidth-w-10,cx-w/2))+'px';t.style.top=(bt+hh<innerHeight-8?bt:Math.max(8,tp))+'px';}
 cv.addEventListener('click',()=>{const h=pick();if(h&&h.click)h.click();});
 
 /* ---------- scrubber ---------- */
@@ -435,9 +440,9 @@ $('#dyes').onclick=async()=>{$('#dyes').disabled=true;$('#dr').textContent='Runn
 
 /* ---------- modes ---------- */
 function simReset(){M.sim={st:simStories(),t0:nowS(),base:nowS()};M.sim.end=Math.max(...M.sim.st.map(s=>s.t1));M.seen={};M.crate={};}
-function setMode(m){M.mode=m;document.body.classList.toggle('sim',m==='sim');$('#m-live').className=m==='live'?'on':'';$('#m-sim').className=m==='sim'?'on':'';stopPlay();M.seen={};M.crate={};
+function setMode(m){M.mode=m;document.body.classList.toggle('sim',m==='sim');$('#m-rec').className=m==='live'?'on':'';$('#m-sim').className=m==='sim'?'on':'';stopPlay();M.seen={};M.crate={};
   if(m==='sim')simReset();else M.T=Infinity;history.replaceState(null,'',m==='sim'?'#sim':location.pathname);drawScrub();}
-$('#m-live').onclick=()=>setMode('live');$('#m-sim').onclick=()=>setMode('sim');
+$('#m-rec').onclick=()=>setMode('live');$('#m-sim').onclick=()=>setMode('sim');
 
 (async()=>{await Promise.all([loadAll(),status()]);if(location.hash==='#sim')setMode('sim');fit();drawScrub();requestAnimationFrame(frame);
   setInterval(status,8000);setInterval(async()=>{if(M.mode==='live'&&!M.play){await loadAll();drawScrub();}},30000);})();
