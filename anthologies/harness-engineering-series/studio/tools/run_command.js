@@ -24,6 +24,7 @@ function check(cmd, root) {
     // shortcut: text match only (a command can build the path in pieces); the approval prompt and OpenCode's read/edit deny rules are the real gates.
     const norm = (x) => String(x).replace(/\\/g, '/').toLowerCase(), nc = norm(cmd);
     for (const f of require('./_safe').floors()) { const rel = path.relative(root, f); if (rel && !rel.startsWith('..') && !path.isAbsolute(rel) && nc.includes(norm(rel))) return 'names a forbidden folder (Studio, harness, memory or secrets): ' + norm(rel); }
+    if (/(^|[\s"'`=\\\/])\.git([\\\/]|$|\s|["'])/i.test(cmd)) return 'names a .git folder (best effort)';
     if (/\\\\[\w.$-]+\\/.test(cmd)) return 'UNC path outside work root';
     if (/(^|[\s"'])(~|\$home|\$env:userprofile|%userprofile%)([\\\/\s"']|$)/i.test(cmd)) return 'home directory is outside work root';
   }

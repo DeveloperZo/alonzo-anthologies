@@ -84,6 +84,18 @@ fs.mkdirSync(path.join(B, 'ok', 'studio-in'), { recursive: true }); fs.writeFile
   if (junction) { try { fs.symlinkSync(path.join(B, 'ok', 'studio-in'), path.join(B, 'ok', 'via-link'), 'junction'); } catch {}
     t('_safe: a junction INSIDE the root that points at a forbidden folder is refused', () => assert.throws(() => safe(path.join(B, 'ok'), 'via-link/x.txt'), /forbidden folder/)); }
   t('_safe: a path next to the forbidden folder still works', () => assert(safe(path.join(B, 'ok'), 'a.txt')));
+  fs.mkdirSync(path.join(B, 'ok', 'sub', '.git'), { recursive: true }); fs.writeFileSync(path.join(B, 'ok', 'sub', '.git', 'config'), '[remote]'); fs.writeFileSync(path.join(B, 'ok', '.gitignore'), 'x');
+  t('_safe: .git/config at the root of the work folder is refused', () => { fs.mkdirSync(path.join(B, 'ok', '.git'), { recursive: true }); fs.writeFileSync(path.join(B, 'ok', '.git', 'config'), '[x]'); assert.throws(() => safe(path.join(B, 'ok'), '.git/config'), /\.git/); });
+  t('_safe: .git/config at any depth is refused', () => assert.throws(() => safe(path.join(B, 'ok'), 'sub/.git/config'), /\.git/));
+  t('_safe: .GIT in other case is refused', () => assert.throws(() => safe(path.join(B, 'ok'), 'sub/.GIT/config'), /\.git/));
+  t('_safe: a new file under a .git folder is refused (write)', () => assert.throws(() => safe(path.join(B, 'ok'), 'sub/.git/hooks/pre-commit'), /\.git/));
+  t('_safe: a root that sits inside a .git folder is refused', () => assert.throws(() => safe(path.join(B, 'ok', 'sub', '.git'), '.'), /\.git/));
+  t('_safe: .gitignore is not a .git folder', () => assert(safe(path.join(B, 'ok'), '.gitignore')));
+  { const home = path.join(B, 'fake-home-studio'); fs.mkdirSync(path.join(home, 'history'), { recursive: true }); fs.writeFileSync(path.join(home, 'history', 'h.jsonl'), '{}');
+    setFloors([home]);
+    t('_safe: everything under a forbidden home folder (like ~/.studio) is refused', () => { assert.throws(() => safe(B, 'fake-home-studio/history/h.jsonl'), /forbidden folder/); assert.throws(() => safe(B, 'fake-home-studio/secrets/k'), /forbidden folder/); });
+    setFloors([path.join(B, 'ok', 'studio-in'), path.join(B, 'ok', 'sub', 'mem'), SEC]); }
+  t('run_command: a command naming a .git folder is denied; .gitignore and plain git are not', () => { const R = path.join(B, 'ok'); const rc2 = require('../tools/run_command'); assert(rc2.check('type .git/config', R)); assert(rc2.check('Get-Content sub\\.git\\config', R)); assert(!rc2.check('git status', R)); assert(!rc2.check('type .gitignore', R)); });
   const rc = require('../tools/run_command');
   t('run_command: a command that names a forbidden folder under the root is denied', () => { assert(rc.check('Get-Content studio-in\\x.txt', path.join(B, 'ok'))); assert(rc.check('cat ./STUDIO-IN/x.txt', path.join(B, 'ok'))); });
   t('run_command: a command that does not is not denied by that rule', () => assert(!rc.check('Get-Content a.txt', path.join(B, 'ok'))));

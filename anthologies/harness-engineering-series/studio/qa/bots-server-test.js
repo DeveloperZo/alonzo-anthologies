@@ -70,6 +70,14 @@ let junctionOk = true;
         await t('default bot, root contains Studio: /api/file into ' + what + ' is refused', async () => { const r = await file('plain-bot', p); assert.strictEqual(r.status, 403, 'status ' + r.status + ' for ' + p); });
       fs.writeFileSync(SET, JSON.stringify({ baseFolders: [BASE], port: PORT, host: '127.0.0.1' })); process.env.STUDIO_ROOT = BASE; fs.mkdirSync(path.join(BASE, 'def'), { recursive: true }); fs.writeFileSync(path.join(BASE, 'def', 'ok.txt'), 'fine');
       await t('default bot, root contains the secrets folder: /api/file into secrets is refused', async () => { const r = await file('plain-bot', 'secrets/studio-key-' + PORT); assert.strictEqual(r.status, 403, 'status ' + r.status); });
+      fs.mkdirSync(path.join(BASE, '.git'), { recursive: true }); fs.writeFileSync(path.join(BASE, '.git', 'config'), '[remote "origin"]'); fs.mkdirSync(path.join(BASE, 'def', 'deep', '.git'), { recursive: true }); fs.writeFileSync(path.join(BASE, 'def', 'deep', '.git', 'config'), '[x]');
+      for (const p of ['.git/config', 'def/deep/.git/config', 'def/deep/.GIT/config']) await t('default bot: /api/file ' + p + ' is refused', async () => { const r = await file('plain-bot', p); assert.strictEqual(r.status, 403, 'status ' + r.status); });
+      // a stored thread folder is never trusted: inside .git, or outside the base folders, the run is refused before anything starts
+      for (const [what, dir] of [['inside a .git folder', path.join(BASE, 'def', 'deep', '.git')], ['outside the base folders', OUT]]) await t('chat on a thread whose stored folder is ' + what + ' is refused', async () => {
+        const th = await (await call('POST', '/api/threads', { bot: 'plain-bot' })).json(); const tf = path.join(tmp, 'data', 'threads', th.id + '.json');
+        const o = JSON.parse(fs.readFileSync(tf, 'utf8')); o.ocDir = dir; fs.writeFileSync(tf, JSON.stringify(o));
+        const txt = await (await call('POST', '/api/threads/' + th.id + '/chat', { message: 'hi' })).text();
+        assert(/event: error/.test(txt) && /Run refused/.test(txt), txt.slice(0, 200)); });
       await t('default bot: an allowed path next to them still works', async () => { const r = await file('plain-bot', 'def/ok.txt'); assert.strictEqual(r.status, 200, 'status ' + r.status); });
     } finally { fs.writeFileSync(SET, JSON.stringify({ baseFolders: [BASE], port: PORT, host: '127.0.0.1' })); delete process.env.STUDIO_ROOT; }
     // ---- malformed URL: 400 before any route or auth logic, and the server keeps answering (no key sent on purpose)

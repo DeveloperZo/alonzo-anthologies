@@ -18,6 +18,8 @@ module.exports.safe = (root, p) => {
   if (!inside(f, R0)) throw new Error('path escapes work root: ' + p);
   const R = real(R0), rf = realOrParent(f);
   if (!inside(rf, R)) throw new Error('path escapes work root through a link: ' + p);
+  // a .git folder (or worktree .git file) at any depth, in the path as written or after following links: it holds config, remotes and history
+  for (const x of [f, rf]) if (x.split(/[\\/]/).some((seg) => seg.toLowerCase() === '.git')) throw new Error('path is inside a .git folder: ' + p);
   for (const d of FLOORS) if (inside(rf, d) || inside(rf, realOrParent(d)) || inside(f, d)) throw new Error('path is inside a forbidden folder (Studio, harness, memory or secrets): ' + p);
   return rf;
 };

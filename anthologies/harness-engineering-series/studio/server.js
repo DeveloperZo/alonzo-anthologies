@@ -36,8 +36,11 @@ const rootDir = () => {
   return p;
 };
 
-const safeDir = (d) => BOTSAPI.safeStoredDir(d, rootDir()); // a stored folder (thread.ocDir) is checked again each time it is used
-const botRoot = (bot) => BOTSAPI.safeBotRoot(bot, rootDir()); // bots-api.js: real path, base/forbidden rules, throws ROOT_REFUSED when the folder is no longer allowed
+// Every folder that is used (system prompt, tool root, OpenCode directory, steer, /api/file) passes the bots-api rules AND tools/_safe.js
+// (not inside a forbidden folder or a .git folder). The default root may contain Studio; it may not BE inside it.
+const viaSafe = (r) => { try { return require('./tools/_safe').safe(r, '.'); } catch (e) { const x = new Error('folder ' + r + ' is not allowed: ' + String(e.message).slice(0, 160)); x.code = 'ROOT_REFUSED'; throw x; } };
+const safeDir = (d) => viaSafe(BOTSAPI.safeStoredDir(d, rootDir())); // a stored folder (thread.ocDir) is checked again each time it is used
+const botRoot = (bot) => viaSafe(BOTSAPI.safeBotRoot(bot, rootDir())); // bots-api.js: real path, base/forbidden rules, throws ROOT_REFUSED when the folder is no longer allowed
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const rid = (n = 6) => crypto.randomBytes(n).toString('hex');
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'item';
@@ -77,7 +80,7 @@ const STUDIO_KEY = (() => { try { const v = fs.readFileSync(secretFile(`studio-k
 // config (GET /config) lacks them.
 const SERIES_DIR = path.resolve(HERE, '..');
 const FLOOR_DIRS = [HERE, path.join(SERIES_DIR, 'harness'), path.join(SERIES_DIR, 'memory'), SECRETS];
-require('./tools/_safe').setFloors(FLOOR_DIRS); // every path a bot's file tools or /api/file serve is refused inside these, whatever the root
+require('./tools/_safe').setFloors([...FLOOR_DIRS, path.join(require('os').homedir(), '.studio')]); // also all of ~/.studio (history, the secrets parent) // every path a bot's file tools or /api/file serve is refused inside these, whatever the root
 function floorMissing(perm) {
   const miss = []; const fw = (p) => p.replace(/\\/g, '/');
   const has = (rules, dir) => rules && typeof rules === 'object' && [fw(path.relative(REPO, dir)) + '/*', fw(dir) + '/*'].every(p => rules[p] === 'deny');
@@ -395,7 +398,8 @@ function runEvents(thread, run, send) {
 const pickEngine = (bot) => (loadSettings().allowDirectEngine && bot.engine === 'direct') ? ENGINES.direct : ENGINES.opencode;
 
 async function chat(thread, bot, userText, send, signal, interactive = true) {
-  const rootProblem = BOTSAPI.rootProblem(bot, thread, rootDir()); if (rootProblem) throw new Error(rootProblem); // the work folder is re-checked on its real path before every run (bots-api.js)
+  const rootProblem = BOTSAPI.rootProblem(bot, thread, rootDir()); if (rootProblem) throw new Error(rootProblem);
+  try { botRoot(bot); if (thread.ocDir) safeDir(thread.ocDir); } catch (e) { if (e.code === 'ROOT_REFUSED') throw new Error('Run refused: ' + e.message); throw e; } // the work folder is re-checked on its real path before every run (bots-api.js)
   const now = () => new Date().toISOString();
   thread.runs = (thread.runs || 0) + 1; const run = thread.runs;
   thread.messages.push({ role: 'user', content: userText, ts: now(), run });
