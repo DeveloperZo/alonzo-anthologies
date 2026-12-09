@@ -1,0 +1,28 @@
+{
+  "round": 27,
+  "scores": {
+    "clarity": [8, "Stopped rest state reads in 5 s: red STOPPED plaque, plum 'WAITING ON ZO M-MONO-016-s1' card, 'STALLED entitlements-relational', and the sentence under the title. Zo's crate carries a glowing callout. Loses a point because the stalled story's label is clipped at 1280 ('17 failed at Execute, then si...') and the reason for the stall ('then silence') is not visible at 1280, and a red 'Relay :4000 down' machine competes with the hero while the Factory is merely stopped."],
+    "hierarchy": [8, "Eye lands on the plum Zo card, then the glowing WAITING ON ZO callout and Accept tile; the stalled row is dimmer with an amber clock chip, as intended. Weaker: the red Relay-down plant machine and the 6.1M number are as loud as the hero, and the gates row is brighter than either story."],
+    "motion": [8, "Stopped rest state is still (no belts crawling, fans idle), replay frames 3.5 s apart show the crate moving Define to Execute with the clock and counts changing (Nov 27 2:26 PM then Dec 2 10:22 PM at 10 min/s), and gate lamps pulse at the active station. Loses a point: the stage is blank for the first ~0.5 s with the plaque showing '...', and Simulated crates all sit at stations 1-2 with no sign of the invented load beyond that."],
+    "beauty": [8, "Walnut, brass arches, serif display, jade/amber/plum chips and the 3D crates hold together and look crafted at both 1280x800 and 1600x1000. Points lost for the header layout moving between states at 1280 (mode buttons sit right of the numbers at rest, under the title during replay and intro) and for clipped text in tight spots."],
+    "detail": [9, "Hover on gates lists how the counts add up per story, last 3 lines of events.jsonl, token source and the path; crates, story names, stripes, plant machines and every header number each give a plain-language record. Click and keys 1, 2, e, o, Escape all work and open the matching drawer (timeline, Evidence with question/answer/time/source)."],
+    "honesty": [8, "Checked against records: entitlements-relational 64 events and M-MONO-016-s1 47 events match 'line 64 of 64' and 'line 47'; last event 2026-12-03T05:23:33Z = Dec 2 11:23 PM CST matches 'stalled 6 days'; 1343 usage.jsonl rows matches '1.3k jobs'; Execute 17/38 equals the per-story 6+11 and 17+21. Simulated is labelled in the plaque, banner and scrubber. Not-logged hatching is honest. Loss: the headline '6.1M HOME TOKENS / 98.5% home' is mostly unrelated batch jobs (5.1M) and only the small sub-line and a hover say so; the percent is explicitly an upper bound only in the tooltip."]
+  },
+  "one_change": {
+    "clarity": "At 1280 never truncate the stalled story's reason: wrap it to two lines (or widen the label column) so it reads '17 failed at Execute, then silence', and show Relay down in a neutral muted state when the Factory is stopped, since down is expected.",
+    "hierarchy": "Mute the 'Relay :4000 down' plant machine to the same dim tone as the other idle machines when the plaque says STOPPED, so the Zo card is the only saturated element besides the story crate.",
+    "motion": "Draw the floor frame immediately on load (static gates and rows at once) instead of an empty dark stage with a '...' plaque for the first ~0.5 s, so the first frame already shows the stopped factory.",
+    "beauty": "Keep the header controls (Recorded/Simulated/Start/Stop) in one fixed position in every state; today they jump from under the title (replay, intro) to the right (rest) at 1280.",
+    "honesty": "Split the headline token numbers into 'stories' and 'batch jobs' (375k story + 630k cards at the top level; 5.1M batch jobs separate) so 6.1M and 98.5% are not dominated by batch jobs on the face of the page."
+  },
+  "bugs": [
+    "1280x800, any view after opening 'Other lines' (key o or click): floor content is taller than the stage; the Batch jobs row is clipped by the bottom bar (labels 'Worker'/'Check' and the gates cut off) in replay-b.png and the legend row is scrolled out of view in recorded rest with Other lines open. URL: http://127.0.0.1:4321/factory.html",
+    "1280x800 recorded rest: the stalled story's reason is clipped with an ellipsis ('17 failed at Execute, then si...'); at 1600x1000 it reads in full.",
+    "Layout shift: at 1280 the mode/Start/Stop buttons sit right of the numbers at rest but drop below the title during replay and the intro.",
+    "First paint at http://127.0.0.1:4321/factory.html: ~0.5 s of an empty stage with plaque '...' before data renders (intro-500.png).",
+    "Hover at plain track areas of the 'Done' bin and the loop-count badge returned no tooltip in my probe (coordinates (1200,335) and (160,388)); may be my coordinates, not verified.",
+    "No console errors, page errors or HTTP >= 400 responses seen across factory.html, replay, Simulated, drawers and http://127.0.0.1:4321/#factory.",
+    "Observed: on a fresh browser context the intro played with 'Skip intro' and the Studio view at #factory showed REPLAY . INTRO in the same session after a #still visit; I did not time the intro."
+  ],
+  "verdict": "good"
+}
