@@ -17,7 +17,7 @@ const DEFAULTS = {
   root: '', // default work root for tools; '' = the git repo Studio lives in. A bot's picked project (bot.root) wins.
   theme: 'dark', accent: '#2b7fff', baseFolders: ['F:\\Programming'], font: 'system-ui, Segoe UI, sans-serif', fontSize: 15,
   host: '127.0.0.1', port: 7800, lanPassword: '',
-  maxToolRounds: 8, engine: 'opencode', allowDirectEngine: false, memoryUrl: 'http://127.0.0.1:4477', memoryCognifyDelayMs: 5000, numCtx: 32768, suggestions: true, approvals: {}, alwaysAllow: [],
+  maxToolRounds: 8, engine: 'opencode', allowDirectEngine: false, memoryUrl: 'http://127.0.0.1:4477', memoryCognifyDelayMs: 5000, memoryShared: ['serennovas', 'homelab'], numCtx: 32768, suggestions: true, approvals: {}, alwaysAllow: [],
 };
 const loadSettings = () => {
   let s = {};
@@ -150,14 +150,19 @@ const memory = {
   // plus the nearest stored passages (CHUNKS, no LLM, ~0.2 s), so a weak graph answer does not hide a stored fact.
   // shortcut: CHUNKS always returns the nearest top_k even when none is relevant; fine for a short fact list per bot.
   async recall(bot, query) {
-    const [g, c] = await Promise.all([
+    // shared datasets (settings.memoryShared, e.g. serennovas, homelab) are read by every bot: top 3 passages each, no LLM
+    const shared = (Array.isArray(loadSettings().memoryShared) ? loadSettings().memoryShared : []).map(memBot).filter(d => d && d !== memBot(bot));
+    const [g, c, ...sh] = await Promise.all([
       memory.call('POST', '/v1/search', { bot: memBot(bot), query, type: 'GRAPH_COMPLETION' }, 120000),
       memory.call('POST', '/v1/search', { bot: memBot(bot), query, type: 'CHUNKS', top_k: 3 }, 30000).catch(() => ({ results: [] })),
+      ...shared.map(d => memory.call('POST', '/v1/search', { bot: d, query, type: 'CHUNKS', top_k: 3 }, 30000).catch(() => ({ results: [] }))),
     ]);
     let ans = (g.results || []).map(x => x.answer || x.text || '').filter(Boolean).join('\n').trim();
     if (/^not mentioned\.?$/i.test(ans)) ans = '';
     const notes = (c.results || []).map(x => x.text).filter(Boolean);
-    return [ans && 'Answer from memory: ' + ans, notes.length && 'Stored notes:\n' + notes.map(t => '- ' + t).join('\n')].filter(Boolean).join('\n');
+    const sharedNotes = sh.flatMap(r => (r.results || []).map(x => x.text).filter(Boolean));
+    return [ans && 'Answer from memory: ' + ans, notes.length && 'Stored notes:\n' + notes.map(t => '- ' + t).join('\n'),
+      sharedNotes.length && 'Shared knowledge (all bots):\n' + sharedNotes.map(t => '- ' + t).join('\n')].filter(Boolean).join('\n');
   },
 };
 
@@ -411,7 +416,8 @@ async function chat(thread, bot, userText, send, signal, interactive = true) {
   // memory: search Cognee for this message before the turn; fall back to the flat list only when the service is down
   const runBot = { ...bot };
   // a bot pinned to one provider skips Cognee recall: Cognee answers with its own model (Ollama on lemonpepper)
-  const mh = bot.provider ? { ok: false, error: `${bot.name} uses no memory service: it runs only on ${bot.provider}` } : await memory.health();
+  // bots on the habanero provider use memory: Cognee now extracts with the same home model
+  const mh = (bot.provider && bot.provider !== 'habanero') ? { ok: false, error: `${bot.name} uses no memory service: it runs only on ${bot.provider}` } : await memory.health();
   if (mh.ok) {
     runBot._memStore = 'cognee';
     try { runBot._recall = await memory.recall(bot.id, userText); thread.recalled = { store: 'cognee', query: userText, answer: runBot._recall }; }

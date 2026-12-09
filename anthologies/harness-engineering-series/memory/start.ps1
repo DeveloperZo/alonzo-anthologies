@@ -15,5 +15,17 @@ if (-not (Test-Path $keyFile) -or -not (Get-Content -Raw $keyFile).Trim()) {
 }
 $env:MEMORY_API_KEY = (Get-Content -Raw $keyFile).Trim()
 if ($env:MEMORY_API_KEY.Length -lt 32) { throw "memory key in $keyFile is too short" }
+# Extraction LLM = the home model habaneropowder on habanero (key in the secrets folder). Embeddings stay local (Ollama).
+# Set MEMORY_USE_LOCAL_LLM=1 to fall back to the local Ollama models.
+$hk = Join-Path $secrets 'habanero-api-key'
+if (-not $env:MEMORY_USE_LOCAL_LLM -and (Test-Path $hk)) {
+  $env:MEMORY_LLM_ENDPOINT = 'http://100.99.221.23:8080/v1'
+  $env:MEMORY_LLM_MODEL = 'habaneropowder'
+  $env:MEMORY_EXTRACT_MODEL = 'habaneropowder'
+  $env:MEMORY_LLM_API_KEY = (Get-Content -Raw $hk).Trim()
+  # Qwen3.6 thinks by default; during extraction that ran away (45k tokens, 4 slots busy, no result). Switch thinking off and cap output.
+  $env:LLM_ARGS = '{"extra_body":{"chat_template_kwargs":{"enable_thinking":false}}}'
+  $env:LLM_MAX_COMPLETION_TOKENS = '8192'
+}
 Set-Location $here
 & $py service.py
