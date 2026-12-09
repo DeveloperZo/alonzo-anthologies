@@ -299,6 +299,7 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
       const d = url.searchParams.get('day') || today();
       if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return J(res, 400, { error: 'day must be YYYY-MM-DD' });
       if (p.endsWith('/flows')) return J(res, 200, await flows(url));
+      if (p.endsWith('/live')) return J(res, 200, await live(url));
       if (p.endsWith('/days')) return J(res, 200, { ...(await hfetch('/h/days')), today: today(), health: await hfetch('/h/health'), build: BUILD, api: API });
       const v = await loadDay(d);
       if (p.endsWith('/day')) return J(res, 200, { ...v, samples: v.samples.map((s) => [s[0], s[3], s[4]]), samples_step_s: 10, samples_note: 'the recorder samples every 1 s; this view keeps the last sample of each 10 s', build: BUILD, api: API, now: Date.now() / 1000 });
@@ -322,14 +323,18 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     const walk = (d, depth) => { let es = []; try { es = fs.readdirSync(d, { withFileTypes: true }); } catch { return; } for (const e of es) { const p = path.join(d, e.name); if (e.isDirectory()) { if (depth < 3) walk(p, depth + 1); } else if (e.name.endsWith('.jsonl')) file(p, e.name); } };
     const file = (p) => { let s; try { s = fs.statSync(p); } catch { return; } if (s.mtimeMs / 1000 < from) return;   // a file last written before the range has nothing in it
       let c = ccCache.get(p);
-      if (!c || c.mtime !== s.mtimeMs || c.size !== s.size) { c = { mtime: s.mtimeMs, size: s.size, rows: [] };
-        for (const l of fs.readFileSync(p, 'utf8').split('\n')) { if (!l.includes('"usage"')) continue; let j; try { j = JSON.parse(l); } catch { continue; }
+      if (!c || c.mtime !== s.mtimeMs || c.size !== s.size) { c = { mtime: s.mtimeMs, size: s.size, rows: [], turns: [] };
+        for (const l of fs.readFileSync(p, 'utf8').split('\n')) {
+          // a turn = a prompt the person typed (a user line whose content is text, not a tool result)
+          if (l.includes('"type":"user"')) { let j; try { j = JSON.parse(l); } catch { continue; } const m = j.message; if (j.timestamp && m && typeof m.content === 'string' && !j.isMeta) c.turns.push(Date.parse(j.timestamp) / 1000); continue; }
+          if (!l.includes('"usage"')) continue; let j; try { j = JSON.parse(l); } catch { continue; }
           const m = j.message, u = m && m.usage; if (!u || !j.timestamp || !m.model || m.model === '<synthetic>') continue;
           c.rows.push([Date.parse(j.timestamp) / 1000, u.input_tokens || 0, u.cache_read_input_tokens || 0, u.cache_creation_input_tokens || 0, u.output_tokens || 0, m.model, (m.id || '') + (j.requestId || '')]); }
         ccCache.set(p, c); }
       // one message is written as several lines (one per content block) with the same id; the usage grows, so keep the largest
-      for (const r of c.rows) if (r[0] >= from && r[0] < to) { const k = r[6] || out.length + ':' + r[0], o = seen.get(k); if (!o) { const n = r.slice(); seen.set(k, n); out.push(n); } else for (let i = 1; i <= 4; i++) o[i] = Math.max(o[i], r[i]); } };
-    walk(root, 0); return out;
+      for (const r of c.rows) if (r[0] >= from && r[0] < to) { const k = r[6] || out.length + ':' + r[0], o = seen.get(k); if (!o) { const n = r.slice(); seen.set(k, n); out.push(n); } else for (let i = 1; i <= 4; i++) o[i] = Math.max(o[i], r[i]); }
+      for (const t of c.turns || []) if (t >= from && t < to) out.turns.push(t); };
+    out.turns = []; walk(root, 0); return out;
   }
   // Minimal v1 shape: one row per origin machine x route, plus one reconciled total and the live speed per route.
   //   route 'habaneropowder' = the home model (history recorder records); route '<model name>' = a frontier model (Claude Code transcripts).
@@ -377,6 +382,14 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     hp.live_slots = hp.live_tok_s == null ? null : [...st.slots.values()].sort((a, b) => a.id - b.id).map((s) => ({ slot: s.id, phase: !s.busy ? 'idle' : s.decoded > 0 ? 'writing' : 'reading', task: s.busy ? s.task : null, tok_s: s.busy ? Math.round((s.tps || 0) * 10) / 10 : 0 }));
     // one day total for habanero: llama-server's own counters (prompt incl. cached + written) since it started today, plus the recorded
     // requests that ended earlier today on the server it replaced. The records say who; this says how much.
+    const dayTotal = await habDayTotal();
+    for (const r of Object.values(routes)) if (r.kind === 'frontier') r.live_reason = 'transcripts are written after each message; no live rate';
+    return { api: API, from, to, rule: 'a request counts in the range its end falls in; tokens_in counts cached prompt tokens too',
+      rows: out, routes: Object.values(routes), recorder_from: covFrom, habanero_day_total: dayTotal,
+      unmeasured: [{ route: 'frontier models through the Factory relay (claude-fable, claude-opus, claude-sonnet, claude-haiku)', reason: 'the relay (LiteLLM) runs without a database and logs request lines only, no model or tokens' },
+        { route: 'Kiro', reason: 'no readable usage file on this PC' }, { origin: 'limesalt', reason: 'no records from it reach this PC yet' }], notes };
+  }
+  async function habDayTotal() {
     let dayTotal = null;
     try { const v = await loadDay(today()), ls = v.health && v.health.llama_started, mid = dayRange(today())[0], s = v.samples[v.samples.length - 1];
       const drop = v.samples.some((x, i) => i && x[2] != null && v.samples[i - 1][2] != null && x[2] < v.samples[i - 1][2]);
@@ -390,11 +403,108 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
           records: { requests: recs.length, tokens: rin + rout }, not_in_records: cin + cout + pin + pout - rin - rout,
           not_in_records_reason: 'traffic sent straight to 8080 before the recorder started (20:09), and requests still running at this time' }; } }
     catch (e) { dayTotal = { tokens: null, reason: 'history: ' + (e.message || e) }; }
-    for (const r of Object.values(routes)) if (r.kind === 'frontier') r.live_reason = 'transcripts are written after each message; no live rate';
-    return { api: API, from, to, rule: 'a request counts in the range its end falls in; tokens_in counts cached prompt tokens too',
-      rows: out, routes: Object.values(routes), recorder_from: covFrom, habanero_day_total: dayTotal,
-      unmeasured: [{ route: 'frontier models through the Factory relay (claude-fable, claude-opus, claude-sonnet, claude-haiku)', reason: 'the relay (LiteLLM) runs without a database and logs request lines only, no model or tokens' },
-        { route: 'Kiro', reason: 'no readable usage file on this PC' }, { origin: 'limesalt', reason: 'no records from it reach this PC yet' }], notes };
+    return dayTotal;
+  }
+
+  // ---- GET /api/viewport/live: exactly what the layers view (public/poc/layers.html) draws, in one call ----
+  // Devices come from `tailscale status`; this PC is lemonpepper. Apps on the HOME lane are named by the 8081 meter key that sent the
+  // request (factory, studio); those programs run here, so their device is lemonpepper. Apps on the FRONTIER lane: Claude from Claude
+  // Code's transcripts on this PC; Kiro from Kiro Crew's own turn log (credits, no tokens); Cursor and OpenAI have no local usage source.
+  // Rates: home route = live, the sum of each slot's own decode speed; per app = tokens of requests that ended in the last 30 s / 30.
+  const THIS_DEVICE = 'lemonpepper';   // shortcut: the PC's Tailscale name; its Windows hostname differs
+  const LIVE_DEVICES = [{ id: 'limesalt', kind: 'laptop' }, { id: 'lemonpepper', kind: 'desktop' }, { id: 'cinnamonsugar', kind: 'phone' }];
+  const HOME_APP = { factory: 'factory', studio: 'studio', 'Factory pipeline': 'factory', 'Studio bot': 'studio' };
+  const TS_EXE = process.platform === 'win32' ? 'C:\\Program Files\\Tailscale\\tailscale.exe' : 'tailscale';
+  const tsState = { at: 0, peers: null, err: 'not read yet' };
+  function tailscale() {
+    if (Date.now() - tsState.at < 30000) return tsState; tsState.at = Date.now();
+    require('child_process').execFile(TS_EXE, ['status', '--json'], { timeout: 5000, windowsHide: true }, (e, out) => {
+      if (e) { tsState.err = 'tailscale status: ' + String(e.message).slice(0, 120); return; }
+      try { const j = JSON.parse(out), all = [{ ...j.Self, Online: true }, ...Object.values(j.Peer || {})];
+        tsState.peers = Object.fromEntries(all.map((p) => [String(p.DNSName || p.HostName || '').split('.')[0].toLowerCase(), { online: !!p.Online, ip: (p.TailscaleIPs || [])[0] || null, lastSeen: p.LastSeen || null }]));
+        tsState.err = null; } catch (x) { tsState.err = 'tailscale status: ' + x.message; } });
+    return tsState;
+  }
+  const kiroCache = new Map();   // crew-log file -> { mtime, size, turns: [[t, credits]] }
+  function kiroTurns(from) {
+    const root = path.join(os.homedir(), '.kiro', 'crew', 'crew-log', 'sessions'), out = [];
+    let ds = []; try { ds = fs.readdirSync(root); } catch { return null; }
+    for (const d of ds) { const p = path.join(root, d, 'log.jsonl'); let s; try { s = fs.statSync(p); } catch { continue; } if (s.mtimeMs / 1000 < from) continue;
+      let c = kiroCache.get(p);
+      if (!c || c.mtime !== s.mtimeMs || c.size !== s.size) { c = { mtime: s.mtimeMs, size: s.size, turns: [] };
+        for (const l of fs.readFileSync(p, 'utf8').split('\n')) { if (!l.includes('"type":"turn/completed"')) continue; let j; try { j = JSON.parse(l); } catch { continue; }
+          if (j.data && typeof j.data.credits === 'number') c.turns.push([j.time / 1000, j.data.credits]); }
+        kiroCache.set(p, c); }
+      for (const t of c.turns) if (t[0] >= from) out.push(t); }
+    return out;
+  }
+  const liveHist = [];   // [t, home written tok/s, frontier tok/s], one per second, last 180 s
+  function liveTick() {
+    const now = Date.now() / 1000; if (liveHist.length && now - liveHist[liveHist.length - 1][0] < 0.95) return;
+    let fr = 0; try { for (const r of claudeRows(now - 60, now)) fr += r[1] + r[2] + r[3] + r[4]; } catch {}
+    liveHist.push([Math.round(now), st.src.habanero && st.src.habanero.ok ? Math.round(st.tps * 10) / 10 : null, Math.round(fr / 60 * 10) / 10]);
+    if (liveHist.length > 180) liveHist.shift();
+  }
+  async function live(url) {
+    const now = Date.now() / 1000, mid = dayRange(today())[0], since = Number(url.searchParams.get('since')) || now - 10, srcs = {};
+    for (const r of st.recent) if (!(r.caller && r.how === 'matched') && Date.now() - Date.parse(r.end) < 90000) attribute(r);
+    // home: one day total (counters), split by app from the recorder's records; what no record covers is 'unattributed'
+    const dt = await habDayTotal(); let recs = [];
+    try { recs = (await loadDay(today())).requests; srcs.history = { ok: true }; } catch (e) { srcs.history = { ok: false, error: String(e.message || e) }; }
+    const apps = { factory: { tokens_in: 0, tokens_out: 0, requests: 0, r30: 0 }, studio: { tokens_in: 0, tokens_out: 0, requests: 0, r30: 0 } };
+    for (const r of recs) { const a = HOME_APP[r.caller]; if (!a) continue; const x = apps[a]; x.tokens_in += r.prompt; x.tokens_out += r.gen; x.requests++; if (r.t1 >= now - 30) x.r30 += r.prompt + r.gen; }
+    // the recorder writes a record only after the meter match (up to 25 s); Studio's own poll sees a request end at once
+    for (const r of st.recent) { const a = HOME_APP[r.caller], t1 = Date.parse(r.end) / 1000; if (a && t1 >= now - 30 && !recs.some((x) => x.task === r.task && x.slot === r.slot)) apps[a].r30 += r.prompt + r.gen; }
+    const pipe = st.pipeline || {}, busyRun = activeRuns ? activeRuns() : 0;
+    const homeTok = dt && dt.tokens != null ? dt.tokens : null, attributed = apps.factory.tokens_in + apps.factory.tokens_out + apps.studio.tokens_in + apps.studio.tokens_out;
+    const slots = [...st.slots.values()].sort((a, b) => a.id - b.id).map((s) => ({ slot: s.id, phase: !s.busy ? 'idle' : s.decoded > 0 ? 'writing' : 'reading', tok_s: s.busy ? Math.round((s.tps || 0) * 10) / 10 : 0,
+      fill: s.busy ? Math.round((s.prompt + s.decoded) / (s.ctx || 65536) * 1000) / 1000 : 0 }));
+    srcs.habanero = st.src.habanero || { ok: false, error: 'not polled yet' };
+    const home = { tokens: homeTok, tokens_reason: homeTok == null ? dt && dt.reason : null, requests: recs.length, tok_s: srcs.habanero.ok ? Math.round(st.tps * 10) / 10 : null,
+      slots, slots_busy: slots.filter((s) => s.phase !== 'idle').length, queue: { length: (st.counters && st.counters['llamacpp:requests_deferred'] || 0) + (pipe.pending || 0), at_model: st.counters ? st.counters['llamacpp:requests_deferred'] ?? null : null, factory_pending: pipe.pending ?? null },
+      by_app: { factory: apps.factory.tokens_in + apps.factory.tokens_out, studio: apps.studio.tokens_in + apps.studio.tokens_out, unattributed: homeTok == null ? null : homeTok - attributed },
+      unattributed_reason: 'sent straight to 8080, or before the recorder started at 20:09 and not in the meter or Factory logs' };
+    // frontier
+    let cl = null; try { cl = claudeRows(mid, now + 1); srcs.claude = { ok: true }; } catch (e) { srcs.claude = { ok: false, error: String(e.message || e) }; }
+    const sum = (rows, f) => rows.reduce((a, r) => a + f(r), 0);
+    const claude = cl && { tokens: sum(cl, (r) => r[1] + r[2] + r[3] + r[4]), tokens_in: sum(cl, (r) => r[1] + r[2] + r[3]), tokens_out: sum(cl, (r) => r[4]), requests: cl.length,
+      tok_s: Math.round(sum(cl.filter((r) => r[0] >= now - 60), (r) => r[1] + r[2] + r[3] + r[4]) / 60 * 10) / 10, models: [...new Set(cl.map((r) => r[5]))], turns: cl.turns.length,
+      source: '~/.claude/projects/**/*.jsonl on ' + THIS_DEVICE + ' (usage per message)' };
+    const kt = kiroTurns(mid); srcs.kiro = kt ? { ok: true } : { ok: false, error: 'no Kiro Crew turn log' };
+    const frontier = { claude, cursor: null, openai: null, kiro: { tokens: null, requests: kt ? kt.length : null, credits: kt ? Math.round(sum(kt, (t) => t[1]) * 100) / 100 : null, tok_s: null,
+      reason: 'Kiro Crew logs credits per turn, not tokens (~/.kiro/crew/crew-log/sessions/*/log.jsonl)' } };
+    const reasons = { cursor: 'no token counts in Cursor\'s local files on ' + THIS_DEVICE + ' (globalStorage, ~/.cursor); its usage stays on Cursor\'s servers',
+      openai: 'no OpenAI client logs (no ~/.codex sessions) and no OPENAI_API_KEY on ' + THIS_DEVICE };
+    // devices x apps
+    const ts = tailscale(); srcs.tailscale = ts.err ? { ok: false, error: ts.err } : { ok: true };
+    const appLive = (a) => a === 'factory' ? { tokens_in: apps.factory.tokens_in, tokens_out: apps.factory.tokens_out, tok_s: Math.round(apps.factory.r30 / 30 * 10) / 10, active: apps.factory.r30 > 0 || (pipe.running || 0) > 0 }
+      : a === 'studio' ? { tokens_in: apps.studio.tokens_in, tokens_out: apps.studio.tokens_out, tok_s: Math.round(apps.studio.r30 / 30 * 10) / 10, active: apps.studio.r30 > 0 || busyRun > 0 }
+      : a === 'claude' && claude ? { tokens_in: claude.tokens_in, tokens_out: claude.tokens_out, tok_s: claude.tok_s, active: claude.tok_s > 0 }
+      : a === 'kiro' && kt ? { tokens_in: null, tokens_out: null, tok_s: null, credits: frontier.kiro.credits, active: kt.some((t) => t[0] >= now - 60), reason: frontier.kiro.reason }
+      : { tokens_in: null, tokens_out: null, tok_s: null, active: false, reason: reasons[a] || 'no data yet' };
+    const devices = LIVE_DEVICES.map((d) => { const p = ts.peers && ts.peers[d.id];
+      const here = d.id === THIS_DEVICE;
+      return { id: d.id, kind: d.kind, online: p ? p.online : null, last_seen: p ? p.lastSeen : null, in_tailnet: ts.peers ? !!p : null,
+        apps: here ? Object.fromEntries(['claude', 'cursor', 'openai', 'kiro', 'factory', 'studio'].map((a) => [a, appLive(a)]))
+          : null, reason: here ? null : !ts.peers ? 'tailscale status not read' : !p ? 'not in the tailnet yet' : 'no usage records from this device reach ' + THIS_DEVICE + ' yet' }; });
+    // results
+    const fac = jl(path.join(PIPE, 'runs', 'usage.jsonl')).filter((u) => u.t1 >= mid && u.check === true), kinds = {};
+    for (const u of fac) kinds[u.kind] = (kinds[u.kind] || 0) + 1;
+    const runs = jl(path.join(DATA, 'runs.jsonl')), sruns = runs.filter((r) => r.state === 'finished' && Date.parse(r.ts) / 1000 >= mid).length;
+    const front = claude ? claude.tokens : 0;
+    const results = { total: homeTok == null ? null : homeTok + front, home: homeTok, frontier: claude ? front : null, frontier_known: claude ? ['claude'] : [],
+      by_app: home.by_app, by_provider: { claude: claude ? claude.tokens : null, cursor: null, openai: null, kiro: null },
+      items: { total: fac.length, by_kind: kinds, source: 'Factory jobs whose check passed today' },
+      chats: { total: sruns + (claude ? claude.turns : 0), studio_runs: sruns, claude_code_turns: claude ? claude.turns : null,
+        note: runs.length ? 'Studio runs are logged since ' + runs[0].ts : 'no Studio run has finished since the run log began' },
+      items_per_million_home: homeTok ? Math.round(fac.length / (homeTok / 1e6) * 10) / 10 : null };
+    // completions since the last poll, for the request orbs
+    const events = [];
+    for (const r of st.recent) { const t1 = Date.parse(r.end) / 1000; if (t1 > since) events.push({ t: t1, device: HOME_APP[r.caller] ? THIS_DEVICE : null, app: HOME_APP[r.caller] || null, route: 'home', tokens: r.prompt + r.gen }); }
+    if (cl) for (const r of cl) if (r[0] > since) events.push({ t: r[0], device: THIS_DEVICE, app: 'claude', route: 'claude', tokens: r[1] + r[2] + r[3] + r[4] });
+    events.sort((a, b) => a.t - b.t);
+    liveTick();
+    return { api: API, build: BUILD, t: now, day: today(), devices, frontier, frontier_reasons: reasons, home, results, history: liveHist.slice(-120), events, sources: srcs, day_total: dt };
   }
 
   let timers = [], subs = new Set();
@@ -403,6 +513,7 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     pollSlow();
     timers.push(setInterval(() => { pollSlots().then(() => { if (subs.size) { const d = `event: snap\ndata: ${JSON.stringify(snapshot())}\n\n`; for (const r of subs) r.write(d); } }); }, 500));
     timers.push(setInterval(pollSlow, 5000));
+    timers.push(setInterval(liveTick, 1000)); tailscale();   // the 1-s history for the sparkline and trends, kept whether or not a page is open
     for (const t of timers) t.unref();
   }
   function stream(req, res) {
