@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Viewport POCs (SIMULATED)</title>
+<style>
+  html,body{margin:0;height:100%;background:#0f141b;font:600 15px "Segoe UI",system-ui,sans-serif;color:#e8edf4}
+  header{height:56px;display:flex;align-items:center;gap:16px;padding:0 18px;background:#141b24;border-bottom:1px solid #263243;box-sizing:border-box}
+  h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.01em}
+  .sim{background:#e5484d;color:#fff;border-radius:6px;padding:4px 8px;font-size:12px;font-weight:800;letter-spacing:.06em}
+  .seg{display:flex;background:#0f141b;border:1px solid #263243;border-radius:10px;padding:3px;gap:3px}
+  .seg button{font:inherit;color:#b9c4d3;background:transparent;border:0;border-radius:7px;padding:8px 16px;cursor:pointer;min-height:36px}
+  .seg button:hover{color:#fff;background:#1d2633}
+  .seg button[aria-selected=true]{background:#2f6fd6;color:#fff}
+  .seg small{opacity:.75;font-weight:500;margin-left:6px}
+  .grow{flex:1}
+  a.studio{color:#b9c4d3;text-decoration:none;border:1px solid #263243;border-radius:8px;padding:8px 14px}
+  a.studio:hover{color:#fff;background:#1d2633}
+  iframe{position:absolute;top:56px;left:0;width:100%;height:calc(100% - 56px);border:0;background:#000}
+</style>
+</head>
+<body>
+<header>
+  <h1>Viewport  -  pick a direction</h1>
+  <span class="sim">SIMULATED</span>
+  <div class="seg" role="tablist" aria-label="Proof of concept">
+    <button role="tab" data-poc="C1">C1 Map<small>calm topology</small></button>
+    <button role="tab" data-poc="C2">C2 Floor plan<small>machines first</small></button>
+    <button role="tab" data-poc="C3">C3 River<small>flow first</small></button>
+  </div>
+  <span class="grow"></span>
+  <a class="studio" href="/studio">Studio</a>
+</header>
+<iframe id="f" title="Selected proof of concept"></iframe>
+<script>
+  const FILES = { C1: '/poc/C1-map.html', C2: '/poc/C2-floor.html', C3: '/poc/C3-river.html' };
+  const f = document.getElementById('f');
+  function choose(k, push) {
+    if (!FILES[k]) k = 'C1';
+    document.querySelectorAll('[data-poc]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.poc === k)));
+    if (f.dataset.k !== k) { f.src = FILES[k]; f.dataset.k = k; }
+    try { localStorage.setItem('viewport-poc', k); } catch (e) {}
+    const h = '#poc=' + k; if (location.hash !== h) history[push ? 'pushState' : 'replaceState'](null, '', h);
+    setTimeout(() => f.focus(), 50);
+  }
+  document.querySelector('.seg').addEventListener('click', e => { const b = e.target.closest('[data-poc]'); if (b) choose(b.dataset.poc, true); });
+  addEventListener('hashchange', () => choose((location.hash.match(/poc=(C[123])/) || [])[1]));
+  let start = (location.hash.match(/poc=(C[123])/) || [])[1];
+  if (!start) { try { start = localStorage.getItem('viewport-poc'); } catch (e) {} }
+  choose(start || 'C1');
+</script>
+</body>
+</html>

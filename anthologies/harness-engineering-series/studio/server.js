@@ -491,7 +491,7 @@ async function handler(req, res) {
   if (p.startsWith('/mcp/')) { if (!safeEq((String(req.headers.authorization || '').match(/^Bearer (\S+)$/) || [])[1], MCP_TOKEN)) return J(res, 401, { error: 'MCP token required' }); }
   // every /api route needs the key (reads too: threads, approvals and settings are private); only /api/health is open
   else if (p.startsWith('/api/') && p !== '/api/health' && req.method !== 'OPTIONS' && !hasKey) return J(res, 401, { error: 'Studio key required: open the login link start.ps1 printed' });
-  if (req.method === 'GET' && (p === '/' || p === '/index.html') && !hasKey) {
+  if (req.method === 'GET' && (p === '/' || p === '/index.html' || p === '/studio' || p === '/studio/') && !hasKey) {
     res.writeHead(401, { 'content-type': 'text/html; charset=utf-8' });
     return res.end(`<!doctype html><meta charset=utf-8><title>Studio</title><body style="font-family:system-ui;max-width:40em;margin:3em auto"><h1>Studio needs its login link</h1><p>Open the link that <code>start.ps1</code> printed. It is also in <code>%USERPROFILE%\\.studio\\secrets\\studio-login.url</code>. The key stays the same across restarts (file <code>studio-key-${KEYPORT}</code> in the same folder), and the login lasts a year in this browser.</p>`);
   }
@@ -693,7 +693,8 @@ async function handler(req, res) {
     }
     if (p === '/vendor/mermaid.min.js') { res.writeHead(200, { 'content-type': 'text/javascript' }); return fs.createReadStream(path.join(HERE, 'node_modules/mermaid/dist/mermaid.min.js')).pipe(res); }
     if (p.startsWith('/api/')) return J(res, 404, { error: 'not found' });
-    const f = path.join(PUBLIC, p === '/' ? 'index.html' : p);
+    // root = Viewport POC selector (public/poc/index.html); the Studio chat UI lives at /studio
+    const f = path.join(PUBLIC, p === '/' ? 'poc/index.html' : (p === '/studio' || p === '/studio/') ? 'index.html' : p);
     if (!f.startsWith(PUBLIC) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('not found'); }
     res.writeHead(200, { 'content-type': (MIME[path.extname(f)] || 'application/octet-stream') + '; charset=utf-8' });
     fs.createReadStream(f).pipe(res);
