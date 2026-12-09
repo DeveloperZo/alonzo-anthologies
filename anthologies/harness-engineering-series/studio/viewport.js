@@ -195,7 +195,7 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     // Meter (named key): same prompt and completion counts, ended within seconds
     // the meter counts prompt tokens the same way (prompt incl. cache); its ts is when the reply finished at the caller
     for (const m of ((st.meter || {}).recent || [])) if (m.prompt === r.prompt && near(m.completion, r) && Math.abs(Date.parse(m.ts) - end) < 20000 && !used.has('m' + m.ts + m.prompt + m.completion)) {
-      used.add('m' + m.ts + m.prompt + m.completion); fix(r, m.completion); r.caller = m.caller === 'factory' ? 'Factory pipeline' : m.caller === 'studio' ? 'Studio bot' : 'meter: ' + m.caller; r.how = 'matched'; r.landed = `reply to ${m.caller} (meter)`; return; }
+      used.add('m' + m.ts + m.prompt + m.completion); fix(r, m.completion); r.caller = meterName(m.caller); r.how = 'matched'; r.landed = `reply to ${m.caller} (meter)`; return; }
     // Studio: a logged round with the same output count (OpenCode reports step tokens) inside the window
     for (const s of st.studioRows) if (near(s.eval_count, r) && s.prompt_eval_count === r.prompt && Math.abs(Date.parse(s.ts) - end) < 20000 && !used.has('s' + s.ts + s.thread)) {
       used.add('s' + s.ts + s.thread); fix(r, s.eval_count);
@@ -204,12 +204,14 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
   // llama.cpp does not say who sent a running request. A caller is named live only when it is the ONE source that showed
   // fresh activity in the last 90 s (its own record, not a guess from a folder): Factory usage rows without errors, a Studio
   // run in progress, or a meter caller that finished a request. Otherwise the slot says unknown until the request lands.
+  // meter caller key name -> the name the Viewport shows ('hermes' is the Hermes agents' own meter key, added 2026-12-09)
+  function meterName(c) { return c === 'factory' ? 'Factory pipeline' : c === 'studio' ? 'Studio bot' : c === 'hermes' ? 'Hermes' : 'meter: ' + c; }
   function liveCaller() {
     const now = Date.now(), c = new Set();
     const lastPipe = st.pipeRows[st.pipeRows.length - 1];
     if (lastPipe && !lastPipe.error && now - lastPipe.t1 * 1000 < 90000) c.add('Factory pipeline');
     if (activeRuns && activeRuns() > 0) c.add('Studio bot');
-    for (const m of ((st.meter || {}).recent || [])) if (now - Date.parse(m.ts) < 90000) c.add(m.caller === 'factory' ? 'Factory pipeline' : m.caller === 'studio' ? 'Studio bot' : 'meter: ' + m.caller);
+    for (const m of ((st.meter || {}).recent || [])) if (now - Date.parse(m.ts) < 90000) c.add(meterName(m.caller));
     return c.size === 1 ? { name: [...c][0], how: 'likely' } : { name: null, how: c.size ? 'several' : 'unknown' };
   }
 
