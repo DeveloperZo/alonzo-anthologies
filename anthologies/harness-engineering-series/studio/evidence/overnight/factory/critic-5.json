@@ -1,0 +1,48 @@
+{
+ "round": 5,
+ "method_note": "Seconds for OLD are my estimates from reading the 1600x1000 screenshots (not stopwatch); NEW seconds/actions are from scripted hovers/clicks plus screenshot reading, also approximate. Raw checks done against events.jsonl, usage.jsonl, runs/*/result.json.",
+ "tasks": [
+  {"task": 1,
+   "old": {"seconds": 60, "actions": 2, "answer": "Tiny crates labelled MONO-016-s1 and entitlements-relational sit on the belt near Execute/Verify at the bottom of the canvas; cause is not stated. Text is ~7px and has to be zoomed. Footer text says labels were dropped and 'board does not know'.", "sure": "low"},
+   "new": {"seconds": 8, "actions": 0, "answer": "Headline states it: entitlements-relational stalled after Execute (loop 2, 6 passed / 17 failed, most tries 6, 'stalled since Dec 2'); M-MONO-016-s1 waits on Zo at Accept after Verify failed 848/853 tests. Matches events.jsonl (64 and 47 lines; last event accept=wait).", "sure": "high"}},
+  {"task": 2,
+   "old": {"seconds": 45, "actions": 1, "answer": "Station tags say Execute = home model, Judge = frontier; no counts on the belt. Side panel shows 0 everywhere (frozen copy). Cannot give numbers.", "sure": "low"},
+   "new": {"seconds": 10, "actions": 0, "answer": "Home about 6.1M (stories 375k + cards 630k + batch 5.1M); frontier 91k (card Judge). Matches raw: story tokens 249,052 in + 125,622 out = 375k; usage.jsonl 5,054,515 = 5.1M. Frontier 91k and cards 630k not re-derived (result.json has no obvious token field I could sum).", "sure": "medium-high"}},
+  {"task": 3,
+   "old": {"seconds": 40, "actions": 1, "answer": "Replay the day is for requests, not Factory output; 'Just finished' says nothing has finished. Could not answer.", "sure": "low"},
+   "new": {"seconds": 12, "actions": 1, "answer": "Most recent recorded day Dec 8: batch 1.3k passed, 20 failed (raw usage.jsonl: check=true 1323, false 20; exact). Last story day Dec 2: 21 passed, 17 failed (raw events: 21 pass, 17 fail; exact). Clicking Dec 2 replays it from 10:34 PM.", "sure": "high"}}
+ ],
+ "understand_without_reading": {
+  "old": "no: dense dark isometric canvas with 7px labels, a red wall of X marks and a red 'DOWN' banner that hides the Factory belt; the belt is a minor strip at the bottom.",
+  "new": "partly: stations, crate colours and the green/red/plum tiles read at a glance, and amber vs jade labels hint at home vs frontier, but the key (WHO WORKS IT) is tiny, the headline is a sentence, and 'loop 2 returns to Compile' needs reading."
+ },
+ "scores": {
+  "glance": [7, "One sentence plus 4 big numbers plus station arches. Two stories and 9 stations are legible in under 10s. Dense lower half (cards, batch, production by day) competes for attention."],
+  "state_legibility": [7, "Failed (red, X), waiting on Zo (plum, hourglass), stalled (pill) and done are distinct. But stalled vs failed tile are close in tone, and the headline says 'STOPPED' while a story is stalled and another waits, which reads as one state."],
+  "token_story": [7, "Amber home / jade frontier is consistent and the 98.5% bar and per-station token counts are good. Frontier appears only in cards (Judge) while story Judge says 'no token lines', which is honest but leaves the viewer asking where story frontier cost went. Bar has no units/legend."],
+  "motion_replay": [6, "Replay works: 1 h/s ran Nov 22 to Now in about 10-15s and ended on the same state as Now (same headline and 6.1M). Replay start shows 'no data' frontier and zeros, and I could not verify that motion carries meaning from two stills. Day click jumps to the day's start, not obviously to its end."],
+  "polish": [6, "Crisp serif and brass look right. Defects: Simulated mode plant room overlaps text ('Home modeltory or card step on the home model'); Studio embed clips the Production by day footer and the 'loop 2 returns to Compile' label collides with the 'waiting on Zo' pill; sim says '1 lines'; tiny 8-9px keys and tile text."],
+  "honesty": [8, "Tooltips cite counts and last event; headline totals trace to raw files (21/17 on Dec 2, 22/24 on Nov 27, 1323/20 batch, 375k, 5.05M). Simulated is clearly bannered. Gaps: Cards says '65 runs' but I found 62 result.json files under Factory/runs; Simulated shows real current dates ('last Dec 9') on invented stories."]
+ },
+ "verdict": "good",
+ "fixes": [
+  "Simulated mode, plant room 'Home model' card: the caption text overlaps the title. Fix width/wrap so they cannot collide.",
+  "Studio embed (#factory): Production by day footer is clipped below the fold and day labels hidden for the last row; make the page scroll or shrink the lower panels.",
+  "Headline: show STOPPED separately from 'stalled'/'waiting' (two stories need attention while the badge says only STOPPED).",
+  "Reconcile 'runner.py 65 runs' with the 62 result.json files I counted, or state which other source supplies the other 3.",
+  "Replay: start state shows 'no data' and zero counts for a long idle stretch; skip to the first event, and on a day click land at the day's first line and play to its end.",
+  "Raise the key (WHO WORKS IT) and tile text above 11px; 8-9px type will not survive a Buildkite comparison.",
+  "Move the 'loop 2 returns to Compile' label away from the 'waiting on Zo' pill (they collide in the Studio embed).",
+  "Add a legend or units on the 98.5% HOME bar and label what 'NEED ATTENTION 2' counts (both stories?).",
+  "Show frontier story tokens or say 'no frontier lines' near Judge consistently with the top 91k so the totals are explainable at a glance.",
+  "Simulated: use sim dates not real ones, and fix '1 lines' pluralisation."
+ ],
+ "bugs": [
+  "Simulated plant room 'Home model' card text overlap (new-sim.png).",
+  "Studio embed: footer 'Production by day' cut off and label/pill collision (new-in-studio.png).",
+  "'1 lines' pluralisation in Station header and sim stories.",
+  "Cards 65 runs vs 62 result.json counted (unreconciled).",
+  "No console errors and no HTTP >=400 seen on NEW across load, drawer, replay, sim; no sideways scroll at 1280 (scrollWidth 1280 = viewport)."
+ ],
+ "not_checked": "Old page alternating order and true stopwatch timing; 1280 screenshot not visually reviewed; Evidence/Cards/Batch drawer tabs not opened; Start/Stop never clicked."
+}

@@ -135,7 +135,7 @@ function simStories(){const t0=nowS(),mk=(id,plan,start)=>{let t=start;const ev=
     add('designate','pass',{d:1});add('define','pass',{d:3});
     for(const loop of ['skeleton','implementation']){add('compile','pass',{loop,item:'S1'});
       for(let k=1;k<=plan.tries;k++){const ok=k===plan.tries;add('execute',ok?'pass':'fail',{loop,item:'S1',att:k,label:ok?null:['tests red','compile','token limit'][k%3],ti:3000+k*900,to:700+k*200,d:3});}
-      add('judge','pass',{loop,item:'S1',d:2});if(plan.stopAt==='verify'&&loop==='implementation'){add('verify','fail',{loop,label:'tests red'});break;}
+      add('judge','pass',{loop,item:'S1',d:2,ti:900+plan.tries*120,to:220});if(plan.stopAt==='verify'&&loop==='implementation'){add('verify','fail',{loop,label:'tests red'});break;}
       add('verify','pass',{loop});if(plan.stopAt==='accept'&&loop==='implementation'){add('accept','wait',{loop,d:.1});break;}add('accept','pass',{loop,d:1.2});add('deploy','pass',{loop});add('observe','pass',{loop});}
     return{id,ev,lines:ev.length,docs:[],t0:start,t1:t};};
   return[mk('sim-story-A',{tries:1},t0),mk('sim-story-B',{tries:3,stopAt:'accept'},t0+6),mk('sim-story-C',{tries:2,stopAt:'verify'},t0+12)];}
@@ -197,7 +197,7 @@ function drawArches(L,S,looks,T,now){STEPS.forEach((k,i)=>{const x=L.sx(i),w=col
       parts.forEach((q,j)=>{T_(q[1]+q[0],sx,y+78,{s:14,w:700,c:q[2],a:'left'});sx+=ws[j]+10;});}
     if((WHO[k]==='home'||WHO[k]==='frontier')&&lines){const bw=Math.min(cw-24,84),by=y+86,mx=Math.max(1,...STEPS.map(q=>looks.reduce((a,l)=>a+l.gates[q].ti+l.gates[q].to,0)));
       rr(x-bw/2,by,bw,7,3,'#0d0907','#3a2d22');if(tl){ctx.fillStyle=w;ctx.beginPath();ctx.roundRect(R(x-bw/2+1),by+1,R(Math.max(3,(ti+to)/mx*(bw-2))),5,2);ctx.fill();T_(fmt(ti+to),x,by+21,{s:12,w:700,c:w});}else hatch(x-bw/2+1,by+1,bw-2,5,'#6b5a48');}
-    hit(x-cw/2,y,cw,L.archH,()=>`<b>${cap(k)}</b> <span style="color:${w}">${WHO_NAME[WHO[k]]}</span>: ${WHO_LONG[WHO[k]]}<br>${STN_TIP[k]}<br>${lines?`${p} passed, ${f} failed, ${wt} waiting, ${lines} lines over ${looks.length} stor${looks.length===1?'y':'ies'}`:'no story has reached it yet'}${tl?`<br>${fmt(ti)} in / ${fmt(to)} out, from ${tl} lines with token counts`:(WHO[k]==='frontier'&&lines?'<br>hatched: no token counts. Define and Judge ran in Claude Code, not through the relay, so their tokens show as Claude Code minutes':'')}<br><span class="dim">${M.mode==='sim'?'simulated':'events.jsonl of each story packet'}</span>`);});}
+    hit(x-cw/2,y,cw,L.archH,()=>`<b>${cap(k)}</b> <span style="color:${w}">${WHO_NAME[WHO[k]]}</span>: ${WHO_LONG[WHO[k]]}<br>${STN_TIP[k]}<br>${lines?`${p} passed, ${f} failed, ${wt} waiting, ${lines} line${lines===1?'':'s'} over ${looks.length} stor${looks.length===1?'y':'ies'}`:'no story has reached it yet'}${tl?`<br>${fmt(ti)} in / ${fmt(to)} out, from ${tl} lines with token counts`:(WHO[k]==='frontier'&&lines?'<br>hatched: no token counts. Define and Judge ran in Claude Code, not through the relay, so their tokens show as Claude Code minutes':'')}<br><span class="dim">${M.mode==='sim'?'simulated':'events.jsonl of each story packet'}</span>`);});}
 
 function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,rh=L.rowH,by=R(y+rh*.5),x0=L.padL-14,x1=L.W-L.padR+6,cs=Math.round(Math.max(22,Math.min(34,rh*.16))),th=Math.round(Math.max(30,Math.min(38,rh*.22))),ty=by+14,arcY=by-Math.max(30,rh*.24);
   if(i)rr(10,y,L.W-20,0,0,null,'#ffffff08');
@@ -294,7 +294,7 @@ function drawOther(L,T,now){const y=L.otherY;const cp=cardPk(),jp=jobPk();
     [['passed','\u2713',C.ok],['failed','\u2715',C.bad],['blocked','II',C.blk]].forEach(([k,g,c])=>{if(k==='blocked'&&!cnt.blocked)return;const t=g+fmt(cnt[k]);ctx.font='700 15px Georgia,serif';const w=ctx.measureText(t).width;T_(t,bx,cy+6,{s:15,w:700,f:'Georgia,serif',c:cnt[k]?c:C.faint,a:'left'});
       hit(bx-2,cy-12,w+4,22,()=>`<b>${cap(k)}</b> ${kind}: ${cnt[k]} up to this time<br>click to list them`,()=>openList(kind,k));bx+=w+12;});};
   const mid=L.padL-14+(L.W-L.padL-10)/2;
-  mini(L.padL-14,mid-20,'Cards',CG,cp,'cards',M.cardSrc&&M.cardSrc[0]);mini(mid+20,L.W-20,'Batch jobs',[['worker','Worker','home'],['check','Check','code']],jp,'jobs',M.jobSrc&&M.jobSrc.jobs);}
+  mini(L.padL-14,mid-20,'Cards',CG,cp,'cards',M.cardSrc?M.cardSrc.slice(0,2).map(r=>r+' ('+cp.filter(p=>p.root===r).length+' runs)').join(' + '):'');mini(mid+20,L.W-20,'Batch jobs',[['worker','Worker','home'],['check','Check','code']],jp,'jobs',M.jobSrc&&M.jobSrc.jobs);}
 
 function drawPlant(L,T,looks,now){const y=L.plantY,live=T===Infinity&&M.mode==='live',st=M.stat,h=L.plantH-12,yy=y+6;
   T_('PLANT',14,yy+h/2+4,{s:10.5,w:700,c:C.mut,a:'left'});
