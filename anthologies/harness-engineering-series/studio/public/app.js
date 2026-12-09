@@ -216,7 +216,7 @@ function renderRun() {
   else {
     // approvals waiting on this run from another tab or a reload: shown inline where the run stopped (GET /api/approvals)
     const waitHere = live ? [] : S.approvals.filter((a) => a.run === r.id);
-    fl.innerHTML = `<div class="col">${M.turns.map((t) => turnHTML(t, b)).join('')}${waitHere.map((a) => `<div class="approval" role="alert">${apprBody(b, a)}${apprButtons(a.id)}</div>`).join('')}${!live && !waitHere.length && M.steps.length ? summaryHTML(M, state, started, ended) : ''}</div>`;
+    fl.innerHTML = `<div class="col">${M.turns.map((t) => turnHTML(t, b)).join('')}${live ? '' : (r.changes || []).map(changeCardHTML).join('')}${waitHere.map((a) => `<div class="approval" role="alert">${apprBody(b, a)}${apprButtons(a.id)}</div>`).join('')}${!live && !waitHere.length && M.steps.length ? summaryHTML(M, state, started, ended) : ''}</div>`;
     wireAppr(fl);
     wireStream(st);
     if (live) st.querySelector('.col').append(S.live.el);
@@ -288,6 +288,23 @@ function turnHTML(t, b) {
 }
 // what memory gave the last turn: thread.recalled is { store, answer } or { store, error }, never a list
 const memUsed = (rec) => { if (!rec) return 'none'; if (rec.error) return 'lookup skipped'; const t = String(rec.answer || ''); const n = (t.match(/^- /gm) || []).length + (/^Answer from memory:/m.test(t) ? 1 : 0); return n ? `${n} note${n === 1 ? '' : 's'}` : 'none'; };
+// a change card: one file a bot changed, its diff, and Keep / Undo (Undo puts the old text back on disk)
+function changeCardHTML(c) {
+  const lines = String(c.diff || '').split('\n').filter((l) => !/^(---|\+\+\+)/.test(l));
+  const st = c.state === 'kept' ? '<span class="chg-st ok">Kept</span>' : c.state === 'undone' ? '<span class="chg-st">Undone, file put back</span>'
+    : `<span class="acts" data-chg="${esc(c.id)}"><button class="btn sm" data-act="keep">Keep</button>${c.undoable ? '<button class="btn sm danger" data-act="undo">Undo</button>' : '<span class="dim">too big to undo</span>'}</span>`;
+  return `<details class="chg ${esc(c.state)}" data-card="${esc(c.id)}"><summary>${ic(c.created ? 'write' : 'edit')}<b>${esc(c.name)}</b><span class="dim">${c.created ? 'new file' : 'changed'}</span><span class="cnt"><b class="plus">+${c.a}</b> <b class="minus">-${c.r}</b></span><span class="grow"></span>${st}</summary>`
+    + (lines.length ? `<pre class="diff">${lines.map((l) => `<span class="${l[0] === '+' ? 'a' : l[0] === '-' ? 'd' : 'h'}">${esc(l)}</span>`).join('')}</pre>` : '') + '</details>';
+}
+document.addEventListener('click', async (e) => {
+  const bt = e.target.closest && e.target.closest('[data-chg] button'); if (!bt || !S.run) return; e.preventDefault();
+  const id = bt.closest('[data-chg]').dataset.chg; bt.parentElement.querySelectorAll('button').forEach((x) => x.disabled = true);
+  try {
+    const c = await api(`/api/threads/${S.run.id}/changes/${id}`, 'POST', { action: bt.dataset.act });
+    S.run.changes = (S.run.changes || []).map((x) => x.id === id ? c : x);
+    $$(`[data-card="${id}"]`).forEach((x) => { x.outerHTML = changeCardHTML(c); }); toast(c.state === 'undone' ? 'Undone: ' + c.name + ' put back' : 'Kept ' + c.name);
+  } catch (x) { toast(x.message); bt.parentElement.querySelectorAll('button').forEach((y) => y.disabled = false); }
+});
 // the file an approval card asks about (OpenCode sends filepath; Studio's own tools send path)
 const apprFile = (a) => { const x = a.arguments || {}; return String(x.filepath || x.filePath || x.path || ''); };
 // a step still without a result whose file has an open approval is waiting on the owner, not running
@@ -470,6 +487,7 @@ async function send(text, attach) { // attach: join the run the server already h
           const o = open.find((x) => !x.s.res) || open[open.length - 1]; if (o) { o.s.res = d.result || {}; o.s.d = RunModel.describe(o.s.name, o.s.args, o.s.res); const w = document.createElement('div'); w.innerHTML = stepHTML(o.s); const n = w.firstElementChild; o.node.replaceWith(n); o.node = n; wireStream(n.parentElement);
             S.run.messages.push({ role: 'tool', tool_name: o.s.name, content: JSON.stringify(o.s.res), ts: new Date().toISOString() }); renderInsp(RunModel.deriveRun(S.run.messages)); }
         }
+        else if (ev === 'change.card') { (S.run.changes = S.run.changes || []).push(d); if (prose) { prose.classList.remove('caret'); prose = null; raw = ''; } const w = document.createElement('div'); w.innerHTML = changeCardHTML(d); flow.append(w.firstElementChild); }
         else if (ev === 'approval_request') {
           clearThinking(); const a = { id: d.id, name: d.name, arguments: d.arguments, run: id, bot: b.id }; if (!S.approvals.some((x) => x.id === d.id)) S.approvals.push(a); badgeInbox(); drawRuns(); refreshOpen();
           const box = document.createElement('div'); box.className = 'approval'; box.setAttribute('role', 'alert');

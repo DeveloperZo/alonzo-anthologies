@@ -370,8 +370,20 @@ const SYSTEM = require('./system-probe');
 const VIEWPORT = require('./viewport')({ DATA, loadSettings, activeRuns: () => [...RUNS.values()].filter(r => r.state === 'running').length });
 const BOTSAPI = require('./bots-api')({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, loadTools, loadSettings, listBots, getBot, botFile, slug, readJson, writeJson, RUNS, artifactApi });
 const diffCount = (d) => { let added = 0, removed = 0; for (const l of String(d || '').split('\n')) { if (l[0] === '+' && !l.startsWith('+++')) added++; else if (l[0] === '-' && !l.startsWith('---')) removed++; } return { added, removed }; };
+// ---------- change cards: before a write/edit tool runs, keep the file's old text so Undo can really put it back ----------
+// shortcut: text files up to 1 MB; a bigger file or a binary one gets a card with no Undo. The old text is taken when the tool_call event
+// arrives; if that event comes after the tool already ran, the old and new text match and no card is made (nothing wrong is ever restored).
+const EDIT_TOOL = /^(write|edit|multiedit|patch|apply_patch)$/i, UNDO_MAX = 1 << 20;
+const argPath = (a) => String((a && (a.filePath || a.filepath || a.file_path || a.path)) || '');
+const undoFile = (tid, cid) => path.join(DATA, 'undo', slug(tid), slug(cid) + '.json');
+function snapFile(p) { try { const st = fs.statSync(p); if (!st.isFile()) return { text: null }; if (st.size > UNDO_MAX) return { big: true }; return { text: fs.readFileSync(p, 'utf8') }; } catch { return { text: null }; } }
+// a path Undo may touch: inside the folder the run used, outside the security floor, no .git, no .env
+function undoPathOk(p, root) {
+  const lo = (x) => path.resolve(x).toLowerCase(), f = lo(p), r = lo(root) + path.sep;
+  return f.startsWith(r) && !FLOOR_DIRS.some((d) => f === lo(d) || f.startsWith(lo(d) + path.sep)) && !f.split(path.sep).includes('.git') && !/^\.env/i.test(path.basename(f));
+}
 function runEvents(thread, run, send) {
-  let n = 0, failed = false; const open = [], queue = [];
+  let n = 0, failed = false; const open = [], queue = [], pre = new Map();
   // steer messages that arrive while a tool step is open wait until its result is in the thread, so the model
   // never sees a user message between a tool call and its result
   const flush = () => { if (!queue.length) return; thread.messages.push(...queue.splice(0)); saveThread(thread); };
@@ -382,9 +394,21 @@ function runEvents(thread, run, send) {
     if (ev === 'tool_call') {
       const id = `${run}.${++n}`; open.push({ id, tool: d.name, t0: Date.now() });
       send('step.start', { id, tool: d.name, args: d.arguments, ts: new Date().toISOString() });
+      if (EDIT_TOOL.test(d.name) && argPath(d.arguments)) pre.set(id, { path: argPath(d.arguments), snap: snapFile(argPath(d.arguments)) });
     } else if (ev === 'tool_result') {
       const k = open.findIndex(s => s.tool === d.name); const s = k >= 0 ? open.splice(k, 1)[0] : { id: `${run}.${++n}`, tool: d.name, t0: Date.now() };
       send('step.end', { id: s.id, tool: d.name, result: d.result, ms: Date.now() - s.t0 });
+      const pr = pre.get(s.id); pre.delete(s.id);
+      if (pr && d.result && d.result.ok !== false) { // a finished write/edit that really changed the file -> a card the owner can Keep or Undo
+        const after = snapFile(pr.path), b4 = pr.snap;
+        if (after.big || b4.big || b4.text !== after.text) {
+          const cid = `c${run}-${s.id.split('.').pop()}`, name = path.basename(pr.path), undoable = !after.big && !b4.big && after.text != null;
+          const diff = undoable ? lineDiff(b4.text, after.text, name) : '', dc = diffCount(diff);
+          const card = { id: cid, run, path: pr.path, name, a: dc.added, r: dc.removed, created: b4.text == null, undoable, state: 'pending', root: thread.ocDir || '', diff: diff.slice(0, 20000) };
+          try { fs.mkdirSync(path.dirname(undoFile(thread.id, cid)), { recursive: true }); fs.writeFileSync(undoFile(thread.id, cid), JSON.stringify({ before: b4.text, after: after.text })); } catch { card.undoable = false; }
+          (thread.changes = thread.changes || []).push(card); saveThread(thread); send('change.card', card);
+        }
+      }
       const r = d.result || {};
       if (r.ok && r.path && (r.diff || r.bytes != null)) send('file.change', { step: s.id, path: r.path, ...diffCount(r.diff), created: !!r.created });
       // engines push the tool message right after sending tool_result: hook that one push, then add the queued steer
@@ -698,6 +722,21 @@ async function handler(req, res) {
       res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive' });
       for (const s of L.buf) res.write(s);
       L.subs.add(res); res.on('close', () => L.subs.delete(res)); return;
+    }
+    if ((m = p.match(/^\/api\/threads\/([^/]+)\/changes\/([^/]+)$/)) && req.method === 'POST') { // Keep or Undo one change card
+      const t = getThread(m[1]); if (!t) return J(res, 404, { error: 'no thread' });
+      const c = (t.changes || []).find((x) => x.id === m[2]); if (!c) return J(res, 404, { error: 'no such change' });
+      const b = await body(req);
+      if (b.action === 'keep') { c.state = 'kept'; saveThread(t); return J(res, 200, c); }
+      if (b.action !== 'undo') return J(res, 400, { error: 'action must be keep or undo' });
+      if (c.state === 'undone') return J(res, 409, { error: 'already undone' });
+      if (!c.undoable) return J(res, 409, { error: 'this change is too big or not text, so Studio cannot undo it' });
+      if (!undoPathOk(c.path, c.root)) return J(res, 403, { error: 'Undo refused: the file is outside the run folder or inside the security floor' });
+      let u; try { u = JSON.parse(fs.readFileSync(undoFile(t.id, c.id), 'utf8')); } catch { return J(res, 410, { error: 'the saved old text is gone' }); }
+      const now = snapFile(c.path);
+      if (now.text !== u.after) return J(res, 409, { error: 'the file changed after this edit, so Undo would lose newer work. Nothing was changed.' });
+      try { if (u.before == null) fs.unlinkSync(c.path); else fs.writeFileSync(c.path, u.before); } catch (e) { return J(res, 500, { error: 'Undo failed: ' + e.message }); }
+      c.state = 'undone'; saveThread(t); return J(res, 200, c);
     }
     if ((m = p.match(/^\/api\/threads\/([^/]+)\/stop$/)) && req.method === 'POST') {
       const L = LIVE.get(m[1]); if (!L) return J(res, 404, { error: 'no live run on this thread' });
