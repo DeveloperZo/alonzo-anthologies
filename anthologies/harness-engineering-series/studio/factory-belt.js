@@ -11,7 +11,7 @@ const rj = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch
 const jl = (f) => { try { return fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean); } catch { return []; } };
 const num = (s) => { const m = /^([\d.]+)(k?)$/i.exec(String(s)); return m ? Math.round(parseFloat(m[1]) * (m[2] ? 1000 : 1)) : null; };
 const toS = (iso) => { const t = Date.parse(iso); return Number.isFinite(t) ? t / 1000 : null; };
-const ID = /^[A-Za-z0-9._-]{1,120}$/;
+const ID = /^(?!.*\.\.)[A-Za-z0-9_][A-Za-z0-9._-]{0,119}$/;   // starts with a letter, digit or '_', no '..' anywhere: '..' and '.x' are refused (400)
 
 // ---- cards: the runner's own result.json ----
 function cardPackage(dir, id, root) {
@@ -114,7 +114,8 @@ function card(id, root) {
   const rt = CARD_ROOTS.find((r) => r === root) || CARD_ROOTS[0], dir = path.resolve(rt, id); if (path.dirname(dir) !== rt) return { code: 400, error: 'outside the runs folder' };
   const r = rj(path.join(dir, 'result.json')); if (!r) return { code: 404, error: 'no result.json for this card' };
   let diff = null; try { const b = fs.readFileSync(path.join(dir, 'diff.patch'), 'utf8'); diff = b.slice(0, 60000); } catch {}
-  return { id, diff, reason: r.reason || '', judge: r.stages && r.stages.judge || null, files: path.join(dir) };
+  // only the documented parts: diff.patch, and the reason and judge verdict from result.json
+  return { id, diff, reason: r.reason || '', judge: r.stages && r.stages.judge || null };
 }
 // ---- the floor: one day of packages, compact, with start and finish times for the replay scrubber ----
 const dayKey = (t) => { const d = new Date(t * 1000), p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; };

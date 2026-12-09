@@ -681,8 +681,12 @@ async function handler(req, res) {
     if (p === '/api/factory/packet' && req.method === 'GET') { const d = FACTORY_BELT.packetDoc(url.searchParams.get('id'), url.searchParams.get('name')); return J(res, d.code || 200, d); }
     if (p === '/api/factory/card' && req.method === 'GET') { const c = FACTORY_BELT.card(url.searchParams.get('id'), url.searchParams.get('root')); return J(res, c.code || 200, c); }
     // Start and Stop run Factory's own start.ps1 / stop.ps1; the page asks the user first, and the body must say which, so a stray POST does nothing
-    if ((p === '/api/factory/start' || p === '/api/factory/stop') && req.method === 'POST') { const which = p.endsWith('start') ? 'start' : 'stop', b = await body(req);
-      if (b.confirm !== which) return J(res, 400, { error: `send {"confirm":"${which}"} to ${which} Factory` }); return J(res, 200, await VIEWPORT.factoryControl(which)); }
+    // Every press is logged (data\factory-control.jsonl: time, which, result); bad or missing JSON is a 400, never a 500
+    if ((p === '/api/factory/start' || p === '/api/factory/stop') && req.method === 'POST') { const which = p.endsWith('start') ? 'start' : 'stop';
+      const log = (o) => { try { fs.appendFileSync(path.join(DATA, 'factory-control.jsonl'), JSON.stringify({ at: new Date().toISOString(), which, ...o }) + '\n'); } catch {} };
+      let b; try { b = await body(req); } catch (e) { log({ result: 'refused', why: 'body is not JSON' }); return J(res, 400, { error: `send {"confirm":"${which}"} as JSON to ${which} Factory` }); }
+      if (!b || typeof b !== 'object' || b.confirm !== which) { log({ result: 'refused', why: 'no confirm' }); return J(res, 400, { error: `send {"confirm":"${which}"} to ${which} Factory` }); }
+      const r = await VIEWPORT.factoryControl(which); log({ result: r.ok ? 'ran' : 'script failed', script: r.ran, output: String(r.output || r.error || '').slice(0, 200) }); return J(res, 200, r); }
     if (p === '/api/artifacts') return J(res, 200, artifactApi.list());
     if ((m = p.match(/^\/api\/artifacts\/([^/]+)$/))) {
       const a = artifactApi.get(m[1]); if (!a) return J(res, 404, { error: 'no artifact' });

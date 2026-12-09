@@ -715,7 +715,9 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     const pr = await procs(), list = pr.v || [];
     // only processes that RUN the scripts count: a shell that merely searches for "supervisor.ps1" (a check, a grep) must not read as STARTING
     const probe = (c) => /Get-CimInstance|Get-Process|Select-String|Where-Object|findstr|-match\b/i.test(c);
-    const sup = list.filter((p) => !probe(p.cmd) && /-File\s+"?[^"]*supervisor\.ps1/i.test(p.cmd)), run = list.filter((p) => !probe(p.cmd) && /pipeline\.py"?\s+run\b/.test(p.cmd));
+    // and only Factory's own scripts, by their exact path
+    const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), SUP = new RegExp('-File\\s+"?' + esc(path.join(PIPE, 'supervisor.ps1')) + '"?(\\s|$)', 'i'), RUN = new RegExp('"?' + esc(path.join(PIPE, 'pipeline.py')) + '"?\\s+run\\b', 'i');
+    const sup = list.filter((p) => !probe(p.cmd) && SUP.test(p.cmd)), run = list.filter((p) => !probe(p.cmd) && RUN.test(p.cmd));
     checks.push({ id: 'processes', what: 'Is a supervisor or runner process present?', ok: !pr.err, at: new Date(pr.at).toISOString(),
       result: pr.err ? pr.err : `${sup.length} supervisor, ${run.length} runner`, evidence: pr.err ? null : { query: "Get-CimInstance Win32_Process (powershell/python whose command line names supervisor.ps1 or pipeline.py)", supervisor: sup, runner: run } });
     let pid = null; try { pid = Number(fs.readFileSync(path.join(P, 'runs', 'pid'), 'utf8').trim()) || null; } catch {}
@@ -734,10 +736,18 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     checks.push({ id: 'stopfile', what: 'Is a STOP file present?', ok: true, at: at(), result: stopAt ? 'yes, since ' + new Date(stopAt * 1000).toISOString() : 'no', evidence: { path: stopF } });
     const startup = path.join(os.homedir(), 'AppData', 'Roaming', 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup'); let auto = null;
     try { const fsx = fs.readdirSync(startup).filter((f) => /factory/i.test(f)); auto = { files: fsx, enabled: fsx.some((f) => !/\.disabled$/i.test(f)) }; } catch {}
+    // the last Start or Stop press from Studio (server.js logs every press, refused ones too)
+    { const cf = path.join(DATA, 'factory-control.jsonl'), cl = jl(cf), lc = cl[cl.length - 1];
+      checks.push({ id: 'control', what: 'Last Start or Stop press from Studio', ok: true, at: at(), result: lc ? `${lc.which} at ${lc.at}: ${lc.result}${lc.why ? ' (' + lc.why + ')' : ''}` : 'none recorded', evidence: { path: cf, presses: cl.length } }); }
     checks.push({ id: 'autostart', what: 'Does Factory start at logon?', ok: true, at: at(), result: auto ? (auto.enabled ? 'yes' : 'no (disabled)') : 'unknown', evidence: { folder: startup, files: auto && auto.files } });
     const supAge = sup.length ? Math.min(...sup.map((p) => now - Date.parse(p.started) / 1000)) : 0;
-    const state = pr.err ? 'error' : run.length ? (relay.up ? 'running' : 'error') : sup.length ? (supAge > 60 ? 'error' : 'starting') : 'stopped';
-    const why = pr.err ? 'the process list could not be read, so Studio cannot tell' : run.length ? (relay.up ? `runner PID ${run[0].pid} is present` : `runner PID ${run[0].pid} is present but the relay does not answer`)
+    // running needs all three: a runner process of pipeline.py, the PID in runs\pid alive and among those runners (py.exe may wrap python.exe, so a
+    // runner's parent-or-self match is accepted through the pid file being alive), and the relay answering. Anything less is 'error' with the reason.
+    const pidOk = !!(pid && alive(pid)), pidIsRunner = pidOk && run.some((p) => p.pid === pid);   /* pipeline.py writes os.getpid(): the python.exe runner itself */
+    const runOk = run.length && pidIsRunner && relay.up;
+    const state = pr.err ? 'error' : runOk ? 'running' : run.length ? 'error' : sup.length ? (supAge > 60 ? 'error' : 'starting') : 'stopped';
+    const why = pr.err ? 'the process list could not be read, so Studio cannot tell' : run.length ? (runOk ? `runner PID ${pid} (runs\\pid) is alive and running pipeline.py, and the relay answers`
+      : !pidIsRunner ? `a pipeline.py runner is present but runs\\pid ${pid || '(none)'} is not that runner or not alive` : `runner PID ${pid} is present but the relay does not answer`)
       : sup.length ? `supervisor PID ${sup[0].pid} is present without a runner (${Math.round(supAge)} s)` : 'no supervisor and no runner process';
     // now
     const q = path.join(P, 'queue'), dirN = (d) => { try { return fs.readdirSync(path.join(q, d)).filter((f) => f.endsWith('.json')); } catch { return null; } };
