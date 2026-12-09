@@ -15,6 +15,7 @@ const ICON = {
   runs: '<path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/>',
   bot: '<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/>',
   viewport: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h3l2-4 3 8 2-5 1.5 1H20.5"/>',
+  factory: '<path d="M3.5 20.5v-9l5 3v-3l5 3v-3l5 3v-9h2v15z"/><path d="M3.5 20.5h17"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   box: '<path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/>',
   folder: '<path d="M3.5 6.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
@@ -47,7 +48,7 @@ const S = { settings: {}, health: {}, bots: [], tools: [], engines: [], threads:
   live: null, approvals: [], usage: null, tab: 'changes', models: [], notes: [] };
 const BOOT = new URLSearchParams(location.search);
 const BOOT_HASH = location.hash.slice(1);
-const VIEWS = ['runs', 'viewport', 'bots', 'schedule', 'artifacts', 'repos', 'settings'];
+const VIEWS = ['runs', 'viewport', 'factory', 'bots', 'schedule', 'artifacts', 'repos', 'settings'];
 // Run states from the server (API.md: thread.state, run.state event) plus derived fallbacks; always shown as a word.
 const STATE_WORD = { running: 'Running', waiting: 'Waiting for you', finished: 'Finished', failed: 'Failed', stopped: 'Stopped', interrupted: 'Stopped', idle: 'Idle', new: 'New run' };
 const STATE_PILL = { running: 'run', waiting: 'ask', finished: 'ok', failed: 'bad' };
@@ -542,7 +543,9 @@ $('#scrim').onclick = () => { closeInbox(); $('#app').classList.remove('list-ope
 const page = (html) => { const p = $('#page'); p.innerHTML = `<div class="wrap">${html}</div>`; paintIcons(p); return p; };
 const PAGES = {
   // the Viewport is its own page (public/poc/layers.html, the approved design) shown in Studio's frame; it reads /api/viewport/live
-  async viewport() { if (!$('#page iframe.vpf')) $('#page').innerHTML = '<iframe class="vpf" src="/poc/layers.html" title="Viewport: who is using which model, live"></iframe>'; },
+  // the Factory tab is its own page (public/factory.html); its rail badge is set by factoryBadge()
+  async factory() { if (!$('#page iframe.vpf[src="/factory.html"]')) $('#page').innerHTML = '<iframe class="vpf" src="/factory.html" title="Factory: state, evidence, jobs and outputs"></iframe>'; },
+  async viewport() { if (!$('#page iframe.vpf[src="/poc/layers.html"]')) $('#page').innerHTML = '<iframe class="vpf" src="/poc/layers.html" title="Viewport: who is using which model, live"></iframe>'; },
   // the Bots tab lives in public/bots/bots.js (gallery, per-bot page, create/edit, quick talk)
   async bots(o = {}) { return BotsView.render(o); },
   async schedule() {
@@ -643,6 +646,9 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
   await loadModels();
   setInterval(() => { if (!S.live) { loadInbox(); checkHealth(); } }, 10000);
   setInterval(loadApprovals, 3000);
+  // Factory rail badge: the state word from /api/factory/status (processes, relay, files), nothing else
+  const factoryBadge = async () => { const b = $('#n-factory'); try { const s = await api('/api/factory/status'); b.textContent = s.state === 'running' ? 'RUN' : s.state === 'stopped' ? 'STOP' : s.state === 'starting' ? '...' : '!';   // short form of the page's plaque (the rail is 64 px wide) b.title = 'Factory ' + s.state + ': ' + s.why; b.className = 'badge' + (s.state === 'error' ? ' warn' : ''); } catch { b.textContent = '?'; b.title = 'Factory status did not load'; } };
+  factoryBadge(); setInterval(() => { if (!document.hidden) factoryBadge(); }, 15000);
   // run states change in other tabs and in Schedule: refresh the list every 5 s, redraw only on change
   setInterval(async () => { if (document.hidden) return; const before = S.threads.map((t) => t.id + t.state + t.updated).join(); await refresh().catch(() => {}); if (S.view === 'runs' && S.threads.map((t) => t.id + t.state + t.updated).join() !== before) { drawRuns(); if (!S.live) renderAround(); } }, 5000);
   window.addEventListener('resize', () => { if (!S.live) renderAround(); });

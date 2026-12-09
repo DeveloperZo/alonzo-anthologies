@@ -354,6 +354,7 @@ async function suggest(thread, bot, send, signal) {
 // adds run.state, step.start, step.end, file.change and stores usage on the thread. Raw events stay for old clients.
 const RUNS = new Map(); // thread id -> { run, state, started }
 // Viewport: live token lifecycle from habanero and the callers' own records (viewport.js). Reads only; the key stays here.
+const FACTORY_BELT = require('./factory-belt');
 const VIEWPORT = require('./viewport')({ DATA, loadSettings, activeRuns: () => [...RUNS.values()].filter(r => r.state === 'running').length });
 const BOTSAPI = require('./bots-api')({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, loadTools, loadSettings, listBots, getBot, botFile, slug, readJson, writeJson, RUNS, artifactApi });
 const diffCount = (d) => { let added = 0, removed = 0; for (const l of String(d || '').split('\n')) { if (l[0] === '+' && !l.startsWith('+++')) added++; else if (l[0] === '-' && !l.startsWith('---')) removed++; } return { added, removed }; };
@@ -674,6 +675,11 @@ async function handler(req, res) {
     if (p === '/api/viewport/live/day') return VIEWPORT.history('/live/day', url, res, J);
     if (['/api/viewport/factory/status', '/api/viewport/factory/jobs', '/api/viewport/factory/output'].includes(p)) return VIEWPORT.history(p, url, res, J);
     if (p === '/api/factory/status' && req.method === 'GET') return J(res, 200, await VIEWPORT.factoryTab());
+    if (p === '/api/factory/belt' && req.method === 'GET') return J(res, 200, { state: (await VIEWPORT.factoryTab()).state, ...FACTORY_BELT.belt({ stopped: (await VIEWPORT.factoryTab()).state !== 'running' }) });   // factory-belt.js: read-only records
+    if (p === '/api/factory/floor' && req.method === 'GET') return J(res, 200, FACTORY_BELT.floor(url.searchParams.get('day')));
+    if (p === '/api/factory/stories' && req.method === 'GET') return J(res, 200, FACTORY_BELT.stories());
+    if (p === '/api/factory/packet' && req.method === 'GET') { const d = FACTORY_BELT.packetDoc(url.searchParams.get('id'), url.searchParams.get('name')); return J(res, d.code || 200, d); }
+    if (p === '/api/factory/card' && req.method === 'GET') { const c = FACTORY_BELT.card(url.searchParams.get('id'), url.searchParams.get('root')); return J(res, c.code || 200, c); }
     // Start and Stop run Factory's own start.ps1 / stop.ps1; the page asks the user first, and the body must say which, so a stray POST does nothing
     if ((p === '/api/factory/start' || p === '/api/factory/stop') && req.method === 'POST') { const which = p.endsWith('start') ? 'start' : 'stop', b = await body(req);
       if (b.confirm !== which) return J(res, 400, { error: `send {"confirm":"${which}"} to ${which} Factory` }); return J(res, 200, await VIEWPORT.factoryControl(which)); }

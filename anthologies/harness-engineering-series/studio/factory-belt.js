@@ -121,8 +121,9 @@ const dayKey = (t) => { const d = new Date(t * 1000), p = (n) => String(n).padSt
 const GMAP = { worktree: 'prep', setup: 'prep', baseline: 'prep', worker: 'worker', gate: 'check', check: 'check', judge: 'judge' };
 function floor(day) {
   const rows = jl(path.join(PIPE, 'runs', 'usage.jsonl')), cs = cards().filter((c) => c.t && c.source === 'card' && c.gates);
-  const days = {}; const bump = (t, k) => { const d = dayKey(t); (days[d] = days[d] || { day: d, jobs: 0, cards: 0 })[k]++; };
-  for (const u of rows) bump(u.t1, 'jobs'); for (const c of cs) if (c.outcome !== 'blocked' || c.gates.length) bump(c.t, 'cards');
+  const days = {}; const bump = (t, k) => { const d = dayKey(t); (days[d] = days[d] || { day: d, jobs: 0, jobs_passed: 0, jobs_failed: 0, cards: 0, cards_passed: 0, cards_failed: 0, cards_blocked: 0 })[k]++; return days[d]; };
+  for (const u of rows) { const d = bump(u.t1, 'jobs'); d[u.check === true ? 'jobs_passed' : 'jobs_failed']++; }
+  for (const c of cs) { const d = bump(c.t, 'cards'); d['cards_' + c.outcome]++; }
   const list = Object.values(days).sort((a, b) => a.day.localeCompare(b.day)), want = /^\d{4}-\d{2}-\d{2}$/.test(day || '') ? day : (list.length ? list[list.length - 1].day : dayKey(Date.now() / 1000));
   const pk = [];
   for (const u of rows) if (dayKey(u.t1) === want) pk.push({ id: u.id, s: 'job', kind: u.kind, w: u.worker, t0: u.t0, t1: u.t1, o: u.check === true ? 'passed' : 'failed', why: u.check === true ? '' : (u.why || ''), out: fs.existsSync(path.join(PIPE, 'out', u.kind, u.id + '.md')),
