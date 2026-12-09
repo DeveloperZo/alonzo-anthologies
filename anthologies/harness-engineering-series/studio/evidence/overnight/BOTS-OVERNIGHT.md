@@ -3,6 +3,15 @@
 Live at http://127.0.0.1:4321 (Bots in the rail). Branch `mac-studio-split`, nothing pushed.
 Status: built, used on the live server, checked by my own scripts and by independent single critics. **Not verified by the three-checker committee with planted defects**, so everything below is "checked", not "verified".
 
+## Summary (final wrap-up, 2026-12-09 morning)
+- **Landed.** Bots tab on live 4321: gallery (cards, list, filters, ranking), bot page (ask box, story timeline, Usage, Threads, Runs, Rules), editor with live preview chat, describe-it drafting, six templates, history, backups, test-run tagging, QA fixture flag. Last commit `fec8883` on `mac-studio-split`, nothing pushed.
+- **Security fixes after the committee (rounds 1 to 7).** One door for work folders (`safeBotRoot`, `safeStoredDir`), real-path checks on every served or used path, forbidden folders (Studio, harness, memory, secrets, `~/.studio`, any `.git`) refused whatever the root, strict ids on every `/api/bots/:id` route, bad URL gives 400 instead of a crash, Factory start/stop need JSON and same-origin. Commits `ff41568`, `0c17314`, `5a70746`, `1eb446d`, `3dbbab5`, `c5c07e0`, `d7a14be`, `fec8883`.
+- **Tests.** `qa/bots-api-test.js` 173 pass, `qa/bots-server-test.js` 50 pass (lab copies only), `qa/bots-check.js --talk` green, `qa/floor-coverage.js` 0 gaps. Each new test fails on the code before its fix.
+- **Critic scores.** Single blind critics: 8 out of 10 on all six axes, held across about ten rounds; a 9 only once or twice on create flow and per-bot insight. Free-form overall score went 5, then 7 to 7.5. These are single critics, not the three-checker committee.
+- **Not verified.** The three-checker committee had not passed it at the time of writing (fec8883 was under re-check). Treat everything as unverified until it does.
+- **Open limits.** (1) **OpenCode must be restarted** to load the new read and edit deny rules for Studio, harness, memory, `~/.studio` and `.git`; until then it runs on the old rules. I did not restart it. (2) Real symlink tests are skipped (no permission on this account); junctions are tested. (3) `run_command` checks command text only and can be dodged by building a path in pieces; the approval prompt is the real gate. (4) The steer test uses a fake `fetch`, not a live OpenCode. (5) An empty `F:\Programming\_bots_rt_test\work` folder is left over, held open by OpenCode. (6) Factory was never started; `Factory\pipelines\STOP` exists.
+- **Screenshots (live 4321).** `evidence/overnight/final-bots-gallery.png`, `final-bot-page.png`, `final-bot-editor.png`.
+
 ## What it is now
 | Part | Where |
 |---|---|
