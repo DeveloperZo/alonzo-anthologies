@@ -13,6 +13,9 @@ const fs = require('fs'), path = require('path'), os = require('os');
 
 module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
   const S = () => loadSettings();
+  // Version stamp: API is the contract number the page checks (public/viewport.js NEEDS_API); BUILD is a hash of this file as it
+  // was when the server started, so a page and a server that disagree can be seen on screen.
+  const API = 2, BUILD = require('crypto').createHash('sha1').update(fs.readFileSync(__filename)).digest('hex').slice(0, 8);
   // The Viewport reads llama-server itself (/slots, /metrics, /props), not the chat URL: habaneroUrl may point at the meter
   // proxy (:8081, which forwards /v1 only). shortcut: llama-server is assumed on port 8080 of the same host; set
   // settings.habaneroServer (e.g. http://100.99.221.23:8080) if it ever moves.
@@ -213,7 +216,7 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     });
     const m = st.meter, paid = st.claude || { input: 0, output: 0 };
     const localToday = st.ledgerToday.prompt + st.ledgerToday.gen, paidToday = paid.input + paid.output;
-    return { t: Date.now(), up: !!(st.src.habanero && st.src.habanero.ok), model: st.props && st.props.model_alias, nSlots: (st.props && st.props.total_slots) || slots.length, ctx: nctx,
+    return { api: API, build: BUILD, started: st.startedAt, t: Date.now(), up: !!(st.src.habanero && st.src.habanero.ok), model: st.props && st.props.model_alias, nSlots: (st.props && st.props.total_slots) || slots.length, ctx: nctx,
       tps: Math.round(st.tps * 10) / 10, pps: Math.round(st.pps), slots, hist: st.hist.slice(-240), recent: st.recent.slice(-30).reverse(),
       queue: { deferred: c['llamacpp:requests_deferred'] ?? null, processing: c['llamacpp:requests_processing'] ?? null, pipeline: st.pipeline, factory: st.factory },
       totals: { server: { prompt: c['llamacpp:prompt_tokens_total'] ?? null, gen: c['llamacpp:tokens_predicted_total'] ?? null, note: 'since habanero last restarted; moves only when a request ends' },
@@ -222,6 +225,77 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
         paid: { ...paid, note: 'Claude Code on this PC, input+output tokens, no cache reads' },
         share: localToday + paidToday > 0 ? { local: localToday, paid: paidToday, pct: Math.round(localToday / (localToday + paidToday) * 1000) / 10 } : null },
       sources: st.src };
+  }
+
+  // ---- history: read from the recorder (history/recorder.py) through this server; the key never reaches the browser ----
+  // The recorder writes one record per request (slot, start, first token, end, tokens, caller). Totals for any range are summed here
+  // from those records, one function for the timeline, the range totals and the evidence, so they cannot disagree.
+  // A request counts in the range its END falls in: [from, to). shortcut: no pro-rating of a request across a range edge.
+  const hURL = () => String(S().historyUrl || 'http://127.0.0.1:4390').replace(/\/$/, '');
+  const hKey = () => { try { return fs.readFileSync(path.join(path.dirname(keyFile), 'viewport-history-key'), 'utf8').trim(); } catch { return ''; } };
+  async function hfetch(p) {
+    const k = hKey(); if (!k) throw new Error(`the history key file is missing (${path.join(path.dirname(keyFile), 'viewport-history-key')})`);
+    let r; try { r = await fetch(hURL() + p, { headers: { authorization: 'Bearer ' + k }, signal: AbortSignal.timeout(8000) }); } catch (e) { throw new Error(`history recorder not reachable at ${hURL()}: ${e.cause && e.cause.code || e.message}`); }
+    if (!r.ok) throw new Error(`history recorder answered HTTP ${r.status} for ${p.split('?')[0]}`);
+    return r.json();
+  }
+  const dayRange = (d) => { const [y, m, dd] = d.split('-').map(Number); const a = new Date(y, m - 1, dd).getTime() / 1000; return [a, new Date(y, m - 1, dd + 1).getTime() / 1000]; };
+  const jl = (f) => { try { return fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean); } catch { return []; } };
+  function enrich(reqs) {   // landing, from the callers' own records, same match rule as the live view
+    const [lo, hi] = reqs.length ? [Math.min(...reqs.map((r) => r.t1)) - 60, Math.max(...reqs.map((r) => r.t1)) + 60] : [0, 0];
+    const fac = jl(path.join(PIPE, 'runs', 'usage.jsonl')).filter((u) => u.t1 >= lo && u.t1 <= hi), stu = jl(path.join(DATA, 'ollama-log.jsonl')).map((s) => ({ ...s, t1: Date.parse(s.ts) / 1000 })).filter((s) => s.t1 >= lo && s.t1 <= hi);
+    const usedF = new Set(), usedS = new Set();
+    for (const r of reqs) {
+      if (r.landed) continue;
+      if (r.caller === 'factory' || r.caller === 'direct') { const u = fac.find((x) => !usedF.has(x) && x.prompt === r.prompt && x.completion === r.gen && Math.abs(x.t1 - r.t1) < 20);
+        if (u) { usedF.add(u); r.landed = 'out\\' + u.kind; r.judged = u.check ? 'check passed (mechanical)' : 'check failed: ' + u.why; r.item = u.id; if (r.caller === 'direct') r.caller = 'factory'; continue; } }
+      if (r.caller === 'studio' || r.caller === 'direct') { const s = stu.find((x) => !usedS.has(x) && x.prompt_eval_count === r.prompt && x.eval_count === r.gen && Math.abs(x.t1 - r.t1) < 20);
+        if (s) { usedS.add(s); r.landed = 'chat thread ' + s.thread; r.thread = s.thread; if (r.caller === 'direct') r.caller = 'studio'; } }
+    }
+    return reqs;
+  }
+  const emptyT = () => ({ requests: 0, prompt: 0, gen: 0, byCaller: {} });
+  function sumRange(reqs, from, to) {
+    const t = emptyT();
+    for (const r of reqs) if (r.t1 >= from && r.t1 < to) { const c = r.caller || 'unknown'; const b = t.byCaller[c] || (t.byCaller[c] = { requests: 0, prompt: 0, gen: 0 });
+      t.requests++; t.prompt += r.prompt; t.gen += r.gen; b.requests++; b.prompt += r.prompt; b.gen += r.gen; }
+    return t;
+  }
+  function minutes(reqs, d) {
+    const [lo, hi] = dayRange(d), out = new Array(Math.ceil((hi - lo) / 60)).fill(null);
+    for (const r of reqs) { if (r.t1 < lo || r.t1 >= hi) continue; const i = Math.floor((r.t1 - lo) / 60), m = out[i] || (out[i] = {}); const c = r.caller || 'unknown'; m[c] = (m[c] || 0) + r.gen; }
+    return out.map((m) => m || 0);
+  }
+  function counterDelta(samples, from, to) {   // server's own tokens-written counter between two times; a drop means the server restarted
+    let gen = 0, prev = null, n = 0;
+    for (const s of samples) { if (s[0] < from || s[0] > to || s[2] == null) { continue; } if (prev != null) { const d = s[2] - prev; gen += d < 0 ? s[2] : d; } prev = s[2]; n++; }
+    return { gen, samples: n };
+  }
+  const hcache = new Map();
+  async function loadDay(d) {
+    const c = hcache.get(d); if (c && Date.now() - c.at < 2500) return c.v;
+    const [rq, sm, hl] = await Promise.all([hfetch('/h/requests?day=' + d), hfetch('/h/samples?day=' + d + '&step=10'), hfetch('/h/health')]);
+    const reqs = enrich(rq.requests.slice().sort((a, b) => a.t1 - b.t1)), samples = sm.samples;
+    // coverage: the recorder samples the model's counters every second; a gap of more than 20 s is a time it was not watching
+    const gaps = []; for (let i = 1; i < samples.length; i++) if (samples[i][0] - samples[i - 1][0] > 20) gaps.push([samples[i - 1][0], samples[i][0]]);
+    const v = { day: d, requests: reqs, samples, health: hl, coverage: { from: samples.length ? samples[0][0] : null, to: samples.length ? samples[samples.length - 1][0] : null, gaps,
+      backfilled: reqs.filter((r) => r.how === 'backfill').length },
+      minutes: minutes(reqs, d) };
+    hcache.set(d, { at: Date.now(), v }); return v;
+  }
+  const today = () => day();
+  async function history(p, url, res, J) {
+    try {
+      const d = url.searchParams.get('day') || today();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return J(res, 400, { error: 'day must be YYYY-MM-DD' });
+      if (p.endsWith('/days')) return J(res, 200, { ...(await hfetch('/h/days')), today: today(), health: await hfetch('/h/health'), build: BUILD, api: API });
+      const v = await loadDay(d);
+      if (p.endsWith('/day')) return J(res, 200, { ...v, samples: v.samples.map((s) => [s[0], s[3], s[4]]), build: BUILD, api: API, now: Date.now() / 1000 });
+      if (p.endsWith('/totals')) { const from = Number(url.searchParams.get('from')), to = Number(url.searchParams.get('to'));
+        if (!(from < to)) return J(res, 400, { error: 'from and to are epoch seconds, from < to' });
+        const t = sumRange(v.requests, from, to); return J(res, 200, { day: d, from, to, ...t, server: counterDelta(v.samples, from, to), coverage: v.coverage, backfilled: v.requests.filter((r) => r.how === 'backfill' && r.t1 >= from && r.t1 < to).length }); }
+      return J(res, 404, { error: 'no such history route' });
+    } catch (e) { return J(res, 502, { error: String(e.message || e), source: 'history' }); }
   }
 
   let timers = [], subs = new Set();
@@ -236,5 +310,6 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive' });
     res.write(`event: snap\ndata: ${JSON.stringify(snapshot())}\n\n`); subs.add(res); req.on('close', () => subs.delete(res));
   }
-  return { start, snapshot, stream, _state: st };
+  st.startedAt = Date.now();
+  return { start, snapshot, stream, history, _state: st, _sumRange: sumRange };
 };
