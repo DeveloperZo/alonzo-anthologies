@@ -124,6 +124,7 @@
   .chip,.prov,#rt-home,.card.res{cursor:pointer} .chip:hover,.prov:hover{filter:brightness(1.25)}
   #iKinds[hidden],#iCount[hidden],#iReq[hidden]{display:none}
   .dev.off .lane{display:none} .dev.off{padding-bottom:10px;opacity:.75} .dev.off h2{margin-bottom:0}
+  #info.drawer{top:150px;border-top:1px solid var(--brass)} .rq.cur{background:#c9a22722;border-color:#c9a22755}
   .rq{display:grid;grid-template-columns:78px 62px 1fr 92px 54px 62px;gap:8px;align-items:baseline;padding:6px 10px;border-radius:6px;cursor:pointer;border:1px solid transparent;width:100%;text-align:left;background:none;color:var(--mut);font:12px "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
   .rq:hover,.rq:focus-visible{border-color:var(--line);background:#00000033;color:var(--ink)} .rq .r{color:var(--brass);font-weight:600} .rq .h{color:var(--home)} .rq .p{color:var(--prem)} .rq .n{text-align:right} .rq span:nth-child(3){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .rqh{display:grid;grid-template-columns:78px 62px 1fr 92px 54px 62px;gap:8px;padding:2px 10px;color:var(--dim);font:600 10px "Segoe UI",sans-serif;letter-spacing:.1em;text-transform:uppercase} .rqh span:nth-child(n+4){text-align:right}
@@ -367,7 +368,7 @@ function liveUi(){
     for(const a of RUNS[d.id]){const c=el('c-'+d.id+'-'+a),v=dd.apps&&dd.apps[a];const nod=!v||v.tok_s==null&&v.credits==null;
       c.classList.toggle('nodata',nod);if(nod){c.classList.remove('live');c.querySelector('i').textContent='no data yet';c.title=(v&&v.reason)||dd.reason||'';}
       else if(v.tok_s==null){c.classList.toggle('live',!!v.active);c.querySelector('i').textContent=v.turns_per_min!=null?`${v.turns_per_min} turns/min \u00b7 ${v.credits_per_min} credits/min`:Math.round(v.credits).toLocaleString('en-US')+' credits';c.title='Click for details. '+(v.reason||'')+(v.credits!=null?` \u00b7 ${v.credits} credits so far today`:'');}
-      else c.title='';}}
+      else c.title='Click for details. This rate counts prompt and written tokens of requests that ended in the last 30 s, so it can be higher than the home model\u2019s writing speed in the headline.';}}
   for(const p of PREM){const v=fr[p.id],row=el('p-'+p.id);row.classList.toggle('nodata',!v||v.tokens==null&&v.credits==null);
     if(!v){el('pt-'+p.id).textContent='\u2014';el('ps-'+p.id).textContent='no data yet';row.title=(j.frontier_reasons||{})[p.id]||'';}
     else if(v.tokens==null){el('pt-'+p.id).textContent=v.credits!=null?Math.round(v.credits).toLocaleString('en-US')+' cr today':'\u2014';const on=v.turns_per_min>0;row.classList.toggle('live',on);
@@ -428,8 +429,9 @@ function drawStrip(){const c=el('strip'),w=c.clientWidth,h=c.clientHeight,d=devi
   if(cur!=null){const x=X(cur);g.fillStyle=HS.at!=null?'#efe3c8':'#6fb3a8';g.fillRect(x-1,0,2,h);g.beginPath();g.arc(x,3,4,0,7);g.fill();}}
 function stripT(ev){const r=el('strip').getBoundingClientRect(),D=HS.strip;if(!D)return null;const f=Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width));return D.from+f*86400;}
 function tipAt(ev){const D=HS.strip,t=stripT(ev),tip=el('tip');if(!D||t==null){tip.hidden=true;return;}const i=Math.min(D.minutes-1,Math.floor((t-D.from)/60)),s=D.coverage.find(x=>t>=x.from&&t<x.to);
-  tip.hidden=false;tip.style.left=(ev.clientX-el('hist').getBoundingClientRect().left)+'px';
-  tip.textContent=`${clk(D.from+i*60)} \u00b7 ${fmt(D.home[i]+D.frontier[i])} tokens (home ${fmt(D.home[i])}, frontier ${fmt(D.frontier[i])})${D.items[i]?` \u00b7 ${D.items[i]} items`:''}${s&&s.kind!=='recorded'?(s.kind==='partial'?' \u00b7 meter log only: requests come from the 8081 meter log, the live slot trace was not recorded':' \u00b7 not recorded: the history recorder was not watching then, so this is unknown, not zero'):''}`;}
+  tip.hidden=false;tip.style.top=el('strip').offsetHeight+4+'px';
+  tip.textContent=`${clk(D.from+i*60)} \u00b7 ${fmt(D.home[i]+D.frontier[i])} tokens (home ${fmt(D.home[i])}, frontier ${fmt(D.frontier[i])})${D.items[i]?` \u00b7 ${D.items[i]} items`:''}${s&&s.kind!=='recorded'?(s.kind==='partial'?' \u00b7 meter log only (no slot trace)':' \u00b7 not recorded (unknown, not zero)'):''}`;
+  const hb=el('hist').getBoundingClientRect(),w=tip.offsetWidth;tip.style.left=Math.max(w/2+8,Math.min(hb.width-w/2-8,ev.clientX-hb.left))+'px';}
 async function fetchAt(since){if(HS.busy)return;HS.busy=true;const T=HS.at;
   try{const j=await jget('/api/viewport/live?at='+T+(since!=null?'&since='+since:''));if(HS.at!=null){L.data=j;L.err='';if(since!=null)takeEvents(j.events||[]);}}catch(e){L.err=e.message;}
   HS.busy=false;}
@@ -491,7 +493,7 @@ setMode(q.get('m')==='sim'?'sim':'live');
 const pre=S.mode==='sim'?+q.get('w')||0:0;for(let i=0;i<pre*10;i++){step(.1);for(const p of S.packets)p.t+=.05;const dn=S.packets.filter(p=>p.t>=1);S.packets=S.packets.filter(p=>p.t<1);dn.forEach(p=>{if(p.leg===1)land(p);});if(i%10===0)S.hist.push({h:sumRate(true),p:sumRate(false)});}
 S.hist=S.hist.slice(-120);
 /* ---------- DETAIL PANEL: click a caller, route or result to see the numbers behind it (read-only, from the same live data) ---------- */
-const NICE=k=>String(k).replace(/_/g,' ');
+const NICE=k=>({tok_s:'tok/s',usd:'cost',turns_per_min:'turns per min',credits_per_min:'credits per min'}[k]||String(k).replace(/_/g,' '));
 function flat(o,pre,out,d){for(const [k,v] of Object.entries(o||{})){if(v==null||typeof v==='function')continue;
   if(typeof v==='object'&&d<2&&!Array.isArray(v))flat(v,pre+NICE(k)+' \u203a ',out,d+1);
   else out.push([pre+NICE(k),Array.isArray(v)?v.map(x=>typeof x==='object'?JSON.stringify(x):x).join(', ')||'none':typeof v==='number'?(v>1e9&&v<4e9?new Date(v*1000).toLocaleTimeString():/usd$/.test(k)?'~$'+v.toFixed(2):v.toLocaleString('en-US',{maximumFractionDigits:2})):String(v)]);}return out;}

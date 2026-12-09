@@ -43,3 +43,31 @@ Scores are clarity / cost / drill-down / replay / polish / honesty.
 Added this round: keyboard (Tab reaches every caller, route, result; Enter opens; Esc closes; on the strip Left/Right step 1 min, Shift 10 min, Home/End; Space play/pause; L live), replay clock shows "N min ago", Play reads "Replay last hour" while live. `qa/kbd-check.js` at 1280 px: no sideways scroll, Enter opens, Esc closes, arrows give "11 min ago", L returns "Live". render-check, detail-check, orb-check all 0 errors after the last save.
 
 Not done (critic asks, left): empty offline cards collapsed to one line, hero-card dead space, "yesterday at this hour" delta, per-request lists beyond Kiro turns seen this page, hover explanation on "not recorded". Drill-down stays at 5/10; the main gap versus Honeycomb and LangSmith is a real per-request list. Critics judged static screenshots only; they did not test motion. No tri-validation committee was run, so claims stay unverified by that standard.
+
+## Round 3: per-request list, critic asks, motion pass
+**Added**
+- Detail panels (click a caller, route or result) now hold a per-request list: time, route, caller, tokens in / out (Kiro: credits), seconds, cost. Filter buttons (All, Home, Frontier, Claude, Kiro) and a text filter. Click a row: the replay cursor jumps to it and the panel closes. Server: `GET /api/viewport/history/list?day=&route=&q=&limit=` in `viewport.js` (`requestList`), from the recorder's records (home, cost "free"), Claude Code transcripts (cost at `data/prices.json`), and Kiro Crew's usage ledger (credits, seconds). A field a source does not keep is null and shows a dash. Screenshot `vp-requests-kiro.png`.
+- Offline callers collapse to one line; "vs yesterday at this hour" line in the hero card (spend always when yesterday has any; tokens only when the recorder covered yesterday); hover note on the strip for "not recorded" and "meter log only".
+- Critic 4 (motion and hover) fixes: strip tooltip clamped inside the page and shorter; panel docked below the strip so the strip and transport stay visible; "tok/s" and "cost" labels; chip title explains that app rates count prompt + written tokens.
+
+**Critic 4 (frames in `evidence/overnight/motion/`)**: motion 7, hover 5, drill-down 7, replay usability 6, polish 7. The critic read 3 of 8 motion frames, so motion verdicts are partial. Not fixed: smoothing the per-app tok/s, fixed 60-minute sparkline window, a 2 s hold on the "steady / +14%" wording.
+
+## Claims for the committee
+| # | Claim | How to check |
+|---|---|---|
+| C1 | Landing `/` signed in renders the scene, no fault banner, 0 console errors, 0 4xx/5xx | `node qa/render-check.js out.png` (exit 0) |
+| C2 | A Kiro turn makes an orb fire (the const bug is gone) | `node qa/orb-check.js`: kiroEventsDelivered >= 1 and maxKiroPacketsOnScreen >= 1 (needs a Kiro turn in the 40 s window) |
+| C3 | Kiro credits cover chats, workers, subagents and background, from `~/.kiro/crew/usage/tokens/<day>.jsonl` | Sum the day file; compare to the Results card "Kiro N credits" (the parts are in the Kiro hover) |
+| C4 | One cost line per source; Claude and Kiro lines equal the raw records x `data/prices.json`, live and at a replay time | `node qa/cost-check.js out.json` (`equal` true) |
+| C5 | The owner's 4,564 credits and ~$54 Claude are NOT reproduced locally; nothing was forced | Ledger starts 2026-12-06 (about 2,940 credits Dec 6 to 8); Claude 629k tokens is ~$0.46 at list price |
+| C6 | Detail panels list real requests; counts equal the sources | `qa/req-check.js`; compare the panel's "N requests" with `GET /api/viewport/history/list?day=<today>&route=kiro` and the day file line count (Kiro), `history/day` requests (home) |
+| C7 | Clicking a request row moves the replay cursor to its time | `qa/req-check.js` afterJump clock is near the clicked row's time, panel closed |
+| C8 | Keyboard: Tab+Enter opens, Esc closes, strip arrows step, Space plays, L goes live; no sideways scroll at 1280 px | `node qa/kbd-check.js 1280 out.png` |
+| C9 | Offline callers collapse; vs-yesterday line shows only parts with data | Screenshot `vp-render-11.png`; `GET /api/viewport/live?at=<now-86400>` has `coverage_at` and `results.cost` |
+| C10 | Nothing is invented: unmeasured shows "no data yet" or a dash with a reason | Inspect Cursor, OpenAI, limesalt, cinnamonsugar in the Live view |
+
+**Known gaps and risks**
+- Per-app chip rates (for example Factory 904 tok/s) count prompt + written tokens and can exceed the headline home tok/s (writing only). Explained in the chip title; not unified.
+- The list shows the newest 200 rows of a day. Claude and Kiro keep no per-request tokens in/out or seconds respectively (dashes). Recent Kiro turns in the route panel are those seen since the page opened.
+- After any save, `node --watch` restarts Studio; for a few seconds `/` can answer 500 or the iframe is missing. Two of my own check runs hit this and passed on retry. This is the likeliest cause of the owner's blank screenshot at 23:10, but it is unproven.
+- No tri-validation committee has run. Critics saw screenshots and some frames, not the live page. Contrast of dim labels is unmeasured.
