@@ -671,6 +671,10 @@ async function handler(req, res) {
     if (p === '/api/viewport/live') return VIEWPORT.history('/live', url, res, J);
     if (p === '/api/viewport/live/day') return VIEWPORT.history('/live/day', url, res, J);
     if (['/api/viewport/factory/status', '/api/viewport/factory/jobs', '/api/viewport/factory/output'].includes(p)) return VIEWPORT.history(p, url, res, J);
+    if (p === '/api/factory/status' && req.method === 'GET') return J(res, 200, await VIEWPORT.factoryTab());
+    // Start and Stop run Factory's own start.ps1 / stop.ps1; the page asks the user first, and the body must say which, so a stray POST does nothing
+    if ((p === '/api/factory/start' || p === '/api/factory/stop') && req.method === 'POST') { const which = p.endsWith('start') ? 'start' : 'stop', b = await body(req);
+      if (b.confirm !== which) return J(res, 400, { error: `send {"confirm":"${which}"} to ${which} Factory` }); return J(res, 200, await VIEWPORT.factoryControl(which)); }
     if (p === '/api/artifacts') return J(res, 200, artifactApi.list());
     if ((m = p.match(/^\/api\/artifacts\/([^/]+)$/))) {
       const a = artifactApi.get(m[1]); if (!a) return J(res, 404, { error: 'no artifact' });

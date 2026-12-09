@@ -117,6 +117,8 @@
   .job .ok{color:#9fcf8a} .job .no{color:var(--warn)}
   .dout{overflow:auto;flex:1;padding:8px 18px 24px} .dhead{color:var(--mut);margin:10px 0}
   .md{color:var(--ink);line-height:1.55;font-size:13px} .md pre{background:#00000055;border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;font-size:12px} .md code{font-size:12px} .md h1,.md h2,.md h3{font-family:Georgia,serif;font-weight:400;color:var(--home)}
+  .cl{display:flex;justify-content:space-between;gap:10px;margin:4px 0;font:500 13px "Segoe UI",sans-serif;color:var(--mut);cursor:help}
+  .cl b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums} .cl.nodata{opacity:.5;cursor:default}
   .chip.nodata{opacity:.45;border-style:dashed} .chip.nodata i{color:var(--dim)}
   .prov.nodata{opacity:.5} .r.nodata{opacity:.5}
 </style>
@@ -288,6 +290,7 @@ function spark(){const c=el('spark'),g=c.getContext('2d'),w=c.clientWidth,h=c.cl
    decode speed. Request orbs start only when a real request ends (the server lists completions since the last poll). Totals,
    trends and the sparkline come from the server's numbers and its 1-s history. A source with no data shows its chip dim. */
 const L={data:null,err:'',since:Date.now()/1000-10,timer:0,seen:new Set()};
+const CREDIT_W=8; // stream width units per Kiro credit/min (display scale only; no tokens are made up)
 function setMode(m){S.mode=m;document.title=m==='live'?'Viewport':'Viewport (SIMULATED)';
   el('modeLive').classList.toggle('on',m==='live');el('modeSim').classList.toggle('on',m==='sim');
   el('badge').textContent=m==='live'?'LIVE':'SIMULATED';el('badge').classList.toggle('live',m==='live');el('ctl').style.display=m==='sim'?'':'none';
@@ -308,14 +311,17 @@ async function poll(){
   if(S.mode==='live'&&HS.at==null)L.timer=setTimeout(poll,1500);
 }
 function takeEvents(evs){
-  for(const e of evs){const key=e.route+':'+e.t+':'+e.tokens;if(L.seen.has(key))continue;L.seen.add(key);if(L.seen.size>4000)L.seen=new Set([...L.seen].slice(-2000));
+  for(const e of evs){if(e.tokens==null&&e.credits!=null)e={...e,tokens:Math.max(400,e.credits*400)}; // orb size only
+    const key=e.route+':'+e.t+':'+e.tokens;if(L.seen.has(key))continue;L.seen.add(key);if(L.seen.size>4000)L.seen=new Set([...L.seen].slice(-2000));
     const home=e.route==='home';
     if(e.device&&e.app){const id='c-'+e.device+'-'+e.app;S.packets.push({from:id,to:home?'rt-home':'p-'+e.app,t:0,size:e.tokens,home,leg:1,app:e.app});flash(id);}
     else S.packets.push({from:home?'rt-home':'p-'+e.app,to:home?'res-home':'res-prem',t:0,size:e.tokens,home,leg:2});}
 }
 function liveStep(dt){
   const j=L.data;if(!j)return;const k=Math.min(1,dt*2);
-  for(const d of j.devices||[])for(const a of Object.keys(d.apps||{})){const v=d.apps[a],s=S.src[d.id+'.'+a]||(S.src[d.id+'.'+a]={rate:0,acc:0});s.rate+=(((v&&v.tok_s)||0)-s.rate)*k;}
+  // a credit-only source (Kiro) drives its stream from credits/min x CREDIT_W, so it is visible next to token streams; it is labelled credits, never tokens
+  for(const d of j.devices||[])for(const a of Object.keys(d.apps||{})){const v=d.apps[a],s=S.src[d.id+'.'+a]||(S.src[d.id+'.'+a]={rate:0,acc:0});
+    const want=!v?0:v.tok_s!=null?v.tok_s:v.credits_per_min!=null&&v.active?Math.max(2,v.credits_per_min*CREDIT_W):0;s.rate+=(want-s.rate)*k;}
   const sl=(j.home&&j.home.slots)||[];for(let i=0;i<4;i++){const want=sl[i]&&sl[i].phase!=='idle'?1:0;S.slots[i]+=(want-S.slots[i])*Math.min(1,dt*3);}
   const h=j.home||{},res=j.results||{},fr=j.frontier||{};
   S.tot.home=res.home||0;S.tot.prem=res.frontier||0;S.byAppH={factory:(h.by_app||{}).factory||0,studio:(h.by_app||{}).studio||0};
@@ -335,20 +341,29 @@ function liveUi(){
     e.title=dd.reason||'';
     for(const a of RUNS[d.id]){const c=el('c-'+d.id+'-'+a),v=dd.apps&&dd.apps[a];const nod=!v||v.tok_s==null&&v.credits==null;
       c.classList.toggle('nodata',nod);if(nod){c.classList.remove('live');c.querySelector('i').textContent='no data yet';c.title=(v&&v.reason)||dd.reason||'';}
-      else if(v.tok_s==null){c.classList.toggle('live',!!v.active);c.querySelector('i').textContent=v.credits+' credits today';c.title=v.reason||'';}
+      else if(v.tok_s==null){c.classList.toggle('live',!!v.active);c.querySelector('i').textContent=v.turns_per_min!=null?`${v.turns_per_min} turns/min \u00b7 ${v.credits_per_min} credits/min`:v.credits+' credits';c.title=(v.reason||'')+(v.credits!=null?` \u00b7 ${v.credits} credits today`:'');}
       else c.title='';}}
   for(const p of PREM){const v=fr[p.id],row=el('p-'+p.id);row.classList.toggle('nodata',!v||v.tokens==null&&v.credits==null);
     if(!v){el('pt-'+p.id).textContent='\u2014';el('ps-'+p.id).textContent='no data yet';row.title=(j.frontier_reasons||{})[p.id]||'';}
-    else if(v.tokens==null){el('pt-'+p.id).textContent=v.credits!=null?v.credits+' cr':'\u2014';el('ps-'+p.id).textContent=(v.requests||0)+' turns today \u00b7 tokens not logged';row.title=v.reason||'';}
+    else if(v.tokens==null){el('pt-'+p.id).textContent=v.credits!=null?v.credits+' cr':'\u2014';const on=v.turns_per_min>0;row.classList.toggle('live',on);
+      el('ps-'+p.id).textContent=(on?`${v.turns_per_min} turns/min \u00b7 ${v.credits_per_min} credits/min \u00b7 `:'')+(v.requests||0)+' turns today \u00b7 tokens not logged';row.title=(v.reason||'')+(v.source?' \u00b7 '+v.source:'');}
     else{el('ps-'+p.id).textContent=(v.tok_s>=1?Math.round(v.tok_s)+' tok/s \u00b7 ':'')+v.requests+' requests today';row.title=v.source||'';}}
   el('homeRate').textContent=h.tok_s==null?'not answering':Math.round(h.tok_s)+' tok/s \u00b7 '+h.slots_busy+' of 4 busy';
   el('premRate').textContent=fr.claude?Math.round(fr.claude.tok_s)+' tok/s':'\u2014';
   el('homeTok').textContent=h.tokens==null?'\u2014':fmt(h.tokens);
   rows('bHome',[[null,{factory:h.by_app&&h.by_app.factory,studio:h.by_app&&h.by_app.studio,un:h.by_app&&h.by_app.unattributed},[['factory','Factory'],['studio','Studio'],['un','unattributed']],res.home||0]],'var(--home)');
   el('bHome').title=h.unattributed_reason||'';
-  rows('bPrem',[[null,{claude:fr.claude&&fr.claude.tokens},[['claude','Claude']],res.frontier||0]],'var(--prem)');
-  el('bPrem').insertAdjacentHTML('beforeend','<div class="r nodata"><span>Cursor, OpenAI, Kiro</span><div></div><span class="v">no data</span></div>');
+  // one line per frontier source: amount / ~cost. Prices stay behind the scenes (data/prices.json), source and date on hover.
+  const usd=m=>m==null?'no rate set':'~$'+(m>=10?Math.round(m).toLocaleString('en-US'):m.toFixed(2)), pi=(res.cost&&res.cost.prices)||{models:{},credits:{}};
+  const ph=(o,extra)=>o?`${o.billing==='subscription (flat)'?'API-equivalent (flat subscription). ':''}Price: ${o.source}, as of ${o.as_of}${extra||''}`:'no rate set';
+  const lines=[];
+  if(fr.claude){const mods=fr.claude.models||[];lines.push(`<div class="cl" title="${esc(mods.map(m=>m+': '+ph(pi.models[m])).join('\n'))}"><span>Claude</span><b>${fmt(fr.claude.tokens)} / ${usd(fr.claude.usd)}</b></div>`);}
+  if(fr.kiro&&fr.kiro.credits!=null){const p=fr.kiro.credits_parts||{},k=pi.credits.kiro;
+    lines.push(`<div class="cl" title="${esc(`chats ${p.chats} \u00b7 workers ${p.workers} \u00b7 subagents ${p.subagents} \u00b7 background ${p.background} credits\n`+ph(k,k?` ($${k.per_credit} per credit)`:''))}"><span>Kiro</span><b>${Math.round(fr.kiro.credits).toLocaleString('en-US')} credits / ${usd(fr.kiro.usd)}</b></div>`);}
+  lines.push('<div class="cl nodata"><span>Cursor, OpenAI</span><b>no data</b></div>');
+  el('bPrem').innerHTML=lines.join('');
   el('tTot').textContent=res.total==null?'\u2014':fmt(res.total);
+  el('ratioP').textContent=el('ratioP').textContent+' \u00b7 tokens only, Kiro credits not included';
   el('perM').textContent=res.items_per_million_home!=null?Math.round(res.items_per_million_home)+' items per million home tokens':'no home work yet';
   el('chatNote').textContent=res.chats?`${res.chats.studio_runs} Studio runs \u00b7 ${res.chats.claude_code_turns??0} Claude Code prompts`:'';
   const act=[];for(const d of j.devices||[])for(const [a,v] of Object.entries(d.apps||{}))if(v&&v.active)act.push(a);

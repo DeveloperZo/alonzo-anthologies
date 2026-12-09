@@ -334,10 +334,12 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
           if (l.includes('"type":"user"')) { let j; try { j = JSON.parse(l); } catch { continue; } const m = j.message; if (j.timestamp && m && typeof m.content === 'string' && !j.isMeta) c.turns.push(Date.parse(j.timestamp) / 1000); continue; }
           if (!l.includes('"usage"')) continue; let j; try { j = JSON.parse(l); } catch { continue; }
           const m = j.message, u = m && m.usage; if (!u || !j.timestamp || !m.model || m.model === '<synthetic>') continue;
-          c.rows.push([Date.parse(j.timestamp) / 1000, u.input_tokens || 0, u.cache_read_input_tokens || 0, u.cache_creation_input_tokens || 0, u.output_tokens || 0, m.model, (m.id || '') + (j.requestId || '')]); }
+          const cw = u.cache_creation || {};   // Claude Code splits cache writes into 1-hour and 5-minute ones; they are priced differently
+          c.rows.push([Date.parse(j.timestamp) / 1000, u.input_tokens || 0, u.cache_read_input_tokens || 0, u.cache_creation_input_tokens || 0, u.output_tokens || 0, m.model, (m.id || '') + (j.requestId || ''),
+            cw.ephemeral_1h_input_tokens || 0, cw.ephemeral_5m_input_tokens || 0]); }
         ccCache.set(p, c); }
       // one message is written as several lines (one per content block) with the same id; the usage grows, so keep the largest
-      for (const r of c.rows) if (r[0] >= from && r[0] < to) { const k = r[6] || out.length + ':' + r[0], o = seen.get(k); if (!o) { const n = r.slice(); seen.set(k, n); out.push(n); } else for (let i = 1; i <= 4; i++) o[i] = Math.max(o[i], r[i]); }
+      for (const r of c.rows) if (r[0] >= from && r[0] < to) { const k = r[6] || out.length + ':' + r[0], o = seen.get(k); if (!o) { const n = r.slice(); seen.set(k, n); out.push(n); } else for (const i of [1, 2, 3, 4, 7, 8]) o[i] = Math.max(o[i] || 0, r[i] || 0); }
       for (const t of c.turns || []) if (t >= from && t < to) out.turns.push(t); };
     out.turns = []; walk(root, 0); return out;
   }
@@ -432,17 +434,59 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
   }
   const kiroCache = new Map();   // crew-log file -> { mtime, size, turns: [[t, credits]] }
   function kiroTurns(from) {
-    const root = path.join(os.homedir(), '.kiro', 'crew', 'crew-log', 'sessions'), out = [];
+    const root = path.join(os.homedir(), '.kiro', 'crew', 'crew-log', 'sessions'), out = []; out.starts = [];
     let ds = []; try { ds = fs.readdirSync(root); } catch { return null; }
     for (const d of ds) { const p = path.join(root, d, 'log.jsonl'); let s; try { s = fs.statSync(p); } catch { continue; } if (s.mtimeMs / 1000 < from) continue;
       let c = kiroCache.get(p);
-      if (!c || c.mtime !== s.mtimeMs || c.size !== s.size) { c = { mtime: s.mtimeMs, size: s.size, turns: [] };
-        for (const l of fs.readFileSync(p, 'utf8').split('\n')) { if (!l.includes('"type":"turn/completed"')) continue; let j; try { j = JSON.parse(l); } catch { continue; }
+      if (!c || c.mtime !== s.mtimeMs || c.size !== s.size) {
+        // the log only grows: read just the new bytes (from the last complete line), or all of it if it shrank
+        let from0 = 0; if (c && s.size > c.size) from0 = c.size; else c = null;
+        c = c || { turns: [], starts: [] }; c.mtime = s.mtimeMs;
+        const fd = fs.openSync(p, 'r'), buf = Buffer.alloc(s.size - from0); fs.readSync(fd, buf, 0, buf.length, from0); fs.closeSync(fd);
+        const txt = buf.toString('utf8'), cut = txt.lastIndexOf('\n') + 1; c.size = from0 + Buffer.byteLength(txt.slice(0, cut));
+        for (const l of txt.slice(0, cut).split('\n')) {
+          // activity: a turn starting, or a model step starting or ending inside a turn (one turn can run many minutes)
+          if (/"type":"(turn\/started|step\/started|step\/completed)"/.test(l)) { const m = l.match(/"time":(\d+)/); if (m) c.starts.push(Number(m[1]) / 1000); continue; }
+          if (!l.includes('"type":"turn/completed"')) continue; let j; try { j = JSON.parse(l); } catch { continue; }
           if (j.data && typeof j.data.credits === 'number') c.turns.push([j.time / 1000, j.data.credits]); }
         kiroCache.set(p, c); }
-      for (const t of c.turns) if (t[0] >= from) out.push(t); }
+      for (const t of c.turns) if (t[0] >= from) out.push(t);
+      for (const t of c.starts) if (t >= from) out.starts.push(t); }
     return out;
   }
+  // ---- Kiro credits: Kiro Crew's own usage ledger, one row per model turn of every session on this PC (chats, workers, subagents,
+  // background jobs): ~/.kiro/crew/usage/tokens/<day>.jsonl. Read only the bytes added since the last read.
+  const ledCache = new Map();
+  function kiroLedger(d) {
+    const p = path.join(os.homedir(), '.kiro', 'crew', 'usage', 'tokens', d + '.jsonl'); let s; try { s = fs.statSync(p); } catch { return null; }
+    let c = ledCache.get(p); if (!c || s.size < c.size) c = { size: 0, rows: [] };
+    if (s.size > c.size) { const fd = fs.openSync(p, 'r'), buf = Buffer.alloc(s.size - c.size); fs.readSync(fd, buf, 0, buf.length, c.size); fs.closeSync(fd);
+      const txt = buf.toString('utf8'), cut = txt.lastIndexOf('\n') + 1; c.size += Buffer.byteLength(txt.slice(0, cut));
+      for (const l of txt.slice(0, cut).split('\n')) { if (!l.trim()) continue; let j; try { j = JSON.parse(l); } catch { continue; } if (typeof j.credits !== 'number') continue;
+        const slot = String(j.slot || ''), part = j.surface === 'subagent' ? 'subagents' : /^bg:/.test(j.surface || '') ? 'background' : /^chat-/.test(slot) ? 'workers' : 'chats';
+        c.rows.push([Date.parse(j.ts) / 1000, j.credits, part, j.agent || null]); } }
+    ledCache.set(p, c); return c.rows;
+  }
+  // ---- prices: data/prices.json, editable. Seeded once from the official pages; a model with no row has no cost (null).
+  const PRICES_FILE = path.join(DATA, 'prices.json');
+  const PRICES_SEED = { note: 'USD. Token prices per million tokens. Edit freely; each row says where its numbers came from and when.',
+    models: { 'claude-opus-5-5': { in: 4, cache_write_5m: 5, cache_write_1h: 8, cache_read: 0.20, out: 20, billing: 'subscription (flat)', source: 'https://platform.claude.com/docs/en/about-claude/pricing', as_of: '2026-12-08' } },
+    credits: { kiro: { per_credit: 0.02, billing: 'subscription (flat)', source: 'https://kiro.dev/pricing/ (every paid plan: $20 for 1,000 included credits; add-on credits are $0.04)', as_of: '2026-12-08' } } };
+  function prices() { try { return JSON.parse(fs.readFileSync(PRICES_FILE, 'utf8')); } catch { try { fs.writeFileSync(PRICES_FILE, JSON.stringify(PRICES_SEED, null, 1)); } catch {} return PRICES_SEED; } }
+  function claudeCost(rows) {   // rows from claudeRows; per model, at that model's row in prices.json
+    const P = prices().models || {}, by = {}; let usd = 0, unpriced = [];
+    for (const r of rows) { const p = P[r[5]]; if (!p) { if (!unpriced.includes(r[5])) unpriced.push(r[5]); continue; }
+      const w1h = r[7] || 0, w5m = r[8] || Math.max(0, (r[3] || 0) - w1h);
+      const c = (r[1] * p.in + r[2] * (p.cache_read ?? p.in) + w5m * (p.cache_write_5m ?? p.in) + w1h * (p.cache_write_1h ?? p.cache_write_5m ?? p.in) + r[4] * p.out) / 1e6;
+      by[r[5]] = (by[r[5]] || 0) + c; usd += c; }
+    return { usd: rows.length && !Object.keys(by).length ? null : usd, by_model: by, unpriced };
+  }
+  function kiroCost(credits) { const k = (prices().credits || {}).kiro; return k && credits != null ? credits * k.per_credit : null; }
+  const priceInfo = () => { const p = prices(); return { models: Object.fromEntries(Object.entries(p.models || {}).map(([k, v]) => [k, { billing: v.billing, source: v.source, as_of: v.as_of }])),
+    credits: Object.fromEntries(Object.entries(p.credits || {}).map(([k, v]) => [k, { per_credit: v.per_credit, billing: v.billing, source: v.source, as_of: v.as_of }])), file: PRICES_FILE }; };
+  const costBlock = (claude, kiro) => ({ claude_usd: claude ? claude.usd ?? null : null, kiro_usd: kiro ? kiro.usd ?? null : null,
+    frontier_usd: (claude && claude.usd || 0) + (kiro && kiro.usd || 0), left_out: [...(claude && claude.unpriced || []).map((m) => m + ': no rate set')], prices: priceInfo() });
+  const parts = (rows) => { const o = { chats: 0, workers: 0, subagents: 0, background: 0 }; for (const r of rows) o[r[2]] += r[1]; for (const k in o) o[k] = Math.round(o[k] * 100) / 100; return o; };
   const liveHist = [];   // [t, home written tok/s, frontier tok/s], one per second, last 180 s
   function liveTick() {
     const now = Date.now() / 1000; if (liveHist.length && now - liveHist[liveHist.length - 1][0] < 0.95) return;
@@ -475,9 +519,16 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     const claude = cl && { tokens: sum(cl, (r) => r[1] + r[2] + r[3] + r[4]), tokens_in: sum(cl, (r) => r[1] + r[2] + r[3]), tokens_out: sum(cl, (r) => r[4]), requests: cl.length,
       tok_s: Math.round(sum(cl.filter((r) => r[0] >= now - 60), (r) => r[1] + r[2] + r[3] + r[4]) / 60 * 10) / 10, models: [...new Set(cl.map((r) => r[5]))], turns: cl.turns.length,
       source: '~/.claude/projects/**/*.jsonl on ' + THIS_DEVICE + ' (usage per message)' };
-    const kt = kiroTurns(mid); srcs.kiro = kt ? { ok: true } : { ok: false, error: 'no Kiro Crew turn log' };
-    const frontier = { claude, cursor: null, openai: null, kiro: { tokens: null, requests: kt ? kt.length : null, credits: kt ? Math.round(sum(kt, (t) => t[1]) * 100) / 100 : null, tok_s: null,
-      reason: 'Kiro Crew logs credits per turn, not tokens (~/.kiro/crew/crew-log/sessions/*/log.jsonl)' } };
+    // Kiro: credits from Kiro Crew's usage ledger (every session, worker, subagent and background job on this PC); activity also
+    // from the session logs' step events, because one turn can run for many minutes. No tokens exist in either.
+    const kact = kiroTurns(mid), led = kiroLedger(today()), kt = led ? led.filter((r) => r[0] >= mid && r[0] <= now + 1) : null;
+    if (kt) kt.starts = kact ? kact.starts : [];
+    srcs.kiro = kt ? { ok: true } : { ok: false, error: 'no Kiro Crew usage ledger for today (~/.kiro/crew/usage/tokens/' + today() + '.jsonl)' };
+    const k60 = kt ? kt.filter((t) => t[0] >= now - 60) : [], kcred = kt ? Math.round(sum(kt, (t) => t[1]) * 100) / 100 : null;
+    const frontier = { claude, cursor: null, openai: null, kiro: { tokens: null, requests: kt ? kt.length : null, credits: kcred, credits_parts: kt ? parts(kt) : null, tok_s: null,
+      turns_per_min: kt ? k60.length : null, credits_per_min: kt ? Math.round(sum(k60, (t) => t[1]) * 100) / 100 : null, last_turn_t: kt && kt.length ? Math.max(...kt.map((t) => t[0])) : null,
+      usd: kiroCost(kcred), reason: 'Kiro Crew records credits per model turn, not tokens', source: '~/.kiro/crew/usage/tokens/' + today() + '.jsonl (credits); crew-log/sessions/*/log.jsonl (activity)' } };
+    if (claude) { const cc = claudeCost(cl); claude.usd = cc.usd; claude.unpriced = cc.unpriced; }
     const reasons = { cursor: 'no token counts in Cursor\'s local files on ' + THIS_DEVICE + ' (globalStorage, ~/.cursor); its usage stays on Cursor\'s servers',
       openai: 'no OpenAI client logs (no ~/.codex sessions) and no OPENAI_API_KEY on ' + THIS_DEVICE };
     // devices x apps
@@ -485,7 +536,8 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     const appLive = (a) => a === 'factory' ? { tokens_in: apps.factory.tokens_in, tokens_out: apps.factory.tokens_out, tok_s: Math.round(apps.factory.r30 / 30 * 10) / 10, active: apps.factory.r30 > 0 || (pipe.running || 0) > 0 }
       : a === 'studio' ? { tokens_in: apps.studio.tokens_in, tokens_out: apps.studio.tokens_out, tok_s: Math.round(apps.studio.r30 / 30 * 10) / 10, active: apps.studio.r30 > 0 || busyRun > 0 }
       : a === 'claude' && claude ? { tokens_in: claude.tokens_in, tokens_out: claude.tokens_out, tok_s: claude.tok_s, active: claude.tok_s > 0 }
-      : a === 'kiro' && kt ? { tokens_in: null, tokens_out: null, tok_s: null, credits: frontier.kiro.credits, active: kt.some((t) => t[0] >= now - 60), reason: frontier.kiro.reason }
+      : a === 'kiro' && kt ? { tokens_in: null, tokens_out: null, tok_s: null, credits: frontier.kiro.credits, turns_per_min: frontier.kiro.turns_per_min, credits_per_min: frontier.kiro.credits_per_min,
+        active: kt.some((t) => t[0] >= now - 30) || kt.starts.some((t) => t >= now - 30), reason: frontier.kiro.reason }
       : { tokens_in: null, tokens_out: null, tok_s: null, active: false, reason: reasons[a] || 'no data yet' };
     const devices = LIVE_DEVICES.map((d) => { const p = ts.peers && ts.peers[d.id];
       const here = d.id === THIS_DEVICE;
@@ -502,7 +554,8 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
       items: { total: fac.length, by_kind: kinds, source: 'Factory jobs whose check passed today' },
       chats: { total: sruns + (claude ? claude.turns : 0), studio_runs: sruns, claude_code_turns: claude ? claude.turns : null,
         note: runs.length ? 'Studio runs are logged since ' + runs[0].ts : 'no Studio run has finished since the run log began' },
-      items_per_million_home: homeTok ? Math.round(fac.length / (homeTok / 1e6) * 10) / 10 : null };
+      items_per_million_home: homeTok ? Math.round(fac.length / (homeTok / 1e6) * 10) / 10 : null,
+      cost: costBlock(claude, frontier.kiro) };
     // completions since the last poll, for the request orbs
     const events = [];
     // the caller is known exactly once the meter row matches (seconds later); until then the one program with fresh activity in
@@ -510,6 +563,7 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     for (const r of st.recent) { const t1 = Date.parse(r.end) / 1000; if (t1 <= since) continue; const a = HOME_APP[r.caller] || HOME_APP[r.likely] || null;
       events.push({ t: t1, device: a ? THIS_DEVICE : null, app: a, likely: !HOME_APP[r.caller] && !!a, route: 'home', tokens: r.prompt + r.gen }); }
     if (cl) for (const r of cl) if (r[0] > since) events.push({ t: r[0], device: THIS_DEVICE, app: 'claude', route: 'claude', tokens: r[1] + r[2] + r[3] + r[4] });
+    if (kt) for (const t of kt) if (t[0] > since) events.push({ t: t[0], device: THIS_DEVICE, app: 'kiro', route: 'kiro', tokens: null, credits: Math.round(t[1] * 100) / 100 });   // this gateway runs on lemonpepper
     events.sort((a, b) => a.t - b.t);
     liveTick();
     return { api: API, build: BUILD, t: now, day: today(), devices, frontier, frontier_reasons: reasons, home, results, history: liveHist.slice(-120), events, sources: srcs, day_total: dt };
@@ -535,7 +589,8 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     const sum = (rows, f) => rows.reduce((a, r) => a + f(r), 0), hTok = hin + hout;
     const claude = cl && { tokens: sum(cl, (r) => r[1] + r[2] + r[3] + r[4]), tokens_in: sum(cl, (r) => r[1] + r[2] + r[3]), tokens_out: sum(cl, (r) => r[4]), requests: cl.length,
       tok_s: Math.round(sum(cl.filter((r) => r[0] > T - 60), (r) => r[1] + r[2] + r[3] + r[4]) / 60 * 10) / 10, turns: cl.turns.length };
-    const kt = kiroTurns(mid) || [], ktT = kt.filter((t) => t[0] <= T);
+    const ktT = (kiroLedger(d) || []).filter((t) => t[0] <= T);
+    if (claude) { const cc = claudeCost(cl); claude.usd = cc.usd; claude.unpriced = cc.unpriced; }
     const home = { tokens: hTok, tokens_reason: 'recorded requests from midnight to the cursor', requests: recs.length, tok_s: Math.round(sum(running, rate) * 10) / 10, slots,
       slots_busy: slots.filter((s) => s.phase !== 'idle').length, queue: { length: S0 && S0[4] != null ? S0[4] : 0, at_model: S0 ? S0[4] : null, factory_pending: null },
       by_app: { factory: apps.factory.tokens_in + apps.factory.tokens_out, studio: apps.studio.tokens_in + apps.studio.tokens_out, unattributed: other }, unattributed_reason: 'recorded requests with no named caller (sent straight to 8080)' };
@@ -550,12 +605,14 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     const results = { total: hTok + (claude ? claude.tokens : 0), home: hTok, frontier: claude ? claude.tokens : null, by_app: home.by_app, by_provider: { claude: claude ? claude.tokens : null, cursor: null, openai: null, kiro: null },
       items: { total: fac.length, by_kind: kinds }, chats: { total: sruns + (claude ? claude.turns : 0), studio_runs: sruns, claude_code_turns: claude ? claude.turns : null },
       items_per_million_home: hTok ? Math.round(fac.length / (hTok / 1e6) * 10) / 10 : null };
+    const kcr = Math.round(sum(ktT, (t) => t[1]) * 100) / 100, kiroAt = { tokens: null, requests: ktT.length, credits: kcr, credits_parts: parts(ktT), usd: kiroCost(kcr), tok_s: null, reason: 'Kiro Crew records credits per model turn, not tokens' };
+    results.cost = costBlock(claude, kiroAt);
     // 120 s before the cursor, one point a second, for the sparkline and trends
     const hist = []; for (let t = Math.floor(T) - 119; t <= T; t++) { let h = 0; for (const r of v ? v.requests : []) if (r.t0 <= t && r.t1 > t) { const s = r.tf && r.tf < r.t1 ? r.tf : r.t0; if (t >= s) h += r.gen / (r.t1 - s); }
       hist.push([t, Math.round(h * 10) / 10, cl ? Math.round(sum(cl.filter((r) => r[0] > t - 60 && r[0] <= t), (r) => r[1] + r[2] + r[3] + r[4]) / 60 * 10) / 10 : 0]); }
     const events = []; if (since != null && since < T) { for (const r of v ? v.requests : []) if (r.t1 > since && r.t1 <= T) { const a = HOME_APP[r.caller] || null; events.push({ t: r.t1, device: a ? THIS_DEVICE : null, app: a, route: 'home', tokens: r.prompt + r.gen }); }
       if (cl) for (const r of cl) if (r[0] > since) events.push({ t: r[0], device: THIS_DEVICE, app: 'claude', route: 'claude', tokens: r[1] + r[2] + r[3] + r[4] }); events.sort((a, b) => a.t - b.t); }
-    return { api: API, build: BUILD, at: T, t: T, day: d, replay: true, devices, frontier: { claude, cursor: null, openai: null, kiro: { tokens: null, requests: ktT.length, credits: app('kiro').credits, tok_s: null, reason: 'Kiro Crew logs credits per turn, not tokens' } },
+    return { api: API, build: BUILD, at: T, t: T, day: d, replay: true, devices, frontier: { claude, cursor: null, openai: null, kiro: kiroAt },
       frontier_reasons: {}, home, results, history: hist, events: events.slice(-60), sources: srcs, coverage_at: coverageKind(v, T) };
   }
   // what history holds for a moment: 'recorded' (the recorder was watching every request), 'partial' (only the meter's own log:
@@ -613,6 +670,78 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     return { kind, id, bytes: st0.size, modified: st0.mtimeMs / 1000, text: fs.readFileSync(f, 'utf8') };
   }
 
+  // ---- Factory tab: state from live checks, each with its evidence (GET /api/factory/status, POST /api/factory/{start,stop}) ----
+  // running = a pipeline.py runner process exists right now (process list). Nothing else can make the page say running.
+  // error = the supervisor is up without a runner for over a minute (it restarts a crashed runner after 20 s), or a runner is up
+  // while the relay it needs does not answer. stopped = no supervisor and no runner.
+  const procCache = { at: 0, v: null, err: null };
+  function procs() {
+    return new Promise((resolve) => {
+      if (Date.now() - procCache.at < 4000 && procCache.v) return resolve(procCache);
+      const cmd = "Get-CimInstance Win32_Process -Filter \"Name='powershell.exe' or Name='python.exe' or Name='py.exe' or Name='pythonw.exe'\" | Where-Object { $_.CommandLine -match 'supervisor\\.ps1|pipeline\\.py' } | ForEach-Object { [pscustomobject]@{ pid=$_.ProcessId; started=$_.CreationDate.ToString('o'); cmd=$_.CommandLine } } | ConvertTo-Json -Compress";
+      require('child_process').execFile('powershell', ['-NoProfile', '-NonInteractive', '-Command', cmd], { timeout: 8000, windowsHide: true }, (e, out) => {
+        procCache.at = Date.now();
+        if (e) { procCache.err = 'process list: ' + String(e.message).slice(0, 120); procCache.v = null; return resolve(procCache); }
+        try { const j = out.trim() ? JSON.parse(out) : []; procCache.v = [].concat(j).map((p) => ({ pid: p.pid, started: p.started, cmd: String(p.cmd).replace(/\s+/g, ' ').slice(0, 160) })); procCache.err = null; }
+        catch (x) { procCache.err = 'process list: ' + x.message; procCache.v = null; }
+        resolve(procCache); }); });
+  }
+  const lineCount = (f) => { try { const b = fs.readFileSync(f); let n = 0; for (const c of b) if (c === 10) n++; return n; } catch { return null; } };
+  async function factoryTab() {
+    const now = Date.now() / 1000, checks = [], P = path.join(PIPE), at = () => new Date().toISOString();
+    // 1. processes
+    const pr = await procs(), list = pr.v || [];
+    const sup = list.filter((p) => /supervisor\.ps1/.test(p.cmd)), run = list.filter((p) => /pipeline\.py"?\s+run\b/.test(p.cmd));
+    checks.push({ id: 'processes', what: 'Is a supervisor or runner process present?', ok: !pr.err, at: new Date(pr.at).toISOString(),
+      result: pr.err ? pr.err : `${sup.length} supervisor, ${run.length} runner`, evidence: pr.err ? null : { query: "Get-CimInstance Win32_Process (powershell/python whose command line names supervisor.ps1 or pipeline.py)", supervisor: sup, runner: run } });
+    let pid = null; try { pid = Number(fs.readFileSync(path.join(P, 'runs', 'pid'), 'utf8').trim()) || null; } catch {}
+    checks.push({ id: 'pidfile', what: 'Is the PID in runs\\pid alive?', ok: true, at: at(), result: pid ? (alive(pid) ? `PID ${pid} is alive` : `PID ${pid} is not running`) : 'no pid file', evidence: { path: path.join(P, 'runs', 'pid'), pid } });
+    // 2. relay
+    let relay; const t0 = Date.now();
+    try { const r = await fetch('http://127.0.0.1:4000/health/liveliness', { signal: AbortSignal.timeout(3000) }); relay = { up: r.ok, result: `HTTP ${r.status} in ${Date.now() - t0} ms` }; }
+    catch (e) { relay = { up: false, result: 'no answer: ' + String(e.cause && e.cause.code || e.message) }; }
+    checks.push({ id: 'relay', what: 'Does the relay answer /health/liveliness?', ok: relay.up, at: at(), result: relay.result, evidence: { url: 'http://127.0.0.1:4000/health/liveliness' } });
+    // 3. usage log
+    const U = path.join(P, 'runs', 'usage.jsonl'); let us = null; try { us = fs.statSync(U); } catch {}
+    const rows = jl(U), last = rows[rows.length - 1];
+    checks.push({ id: 'usage', what: 'When was usage.jsonl last written?', ok: !!us, at: at(), result: us ? `${new Date(us.mtimeMs).toISOString()} (${Math.round(now - us.mtimeMs / 1000)} s ago)` : 'missing',
+      evidence: { path: U, lines: lineCount(U), bytes: us ? us.size : null, last_job: last ? { id: last.id, t1: last.t1 } : null } });
+    const stopF = path.join(P, 'STOP'); let stopAt = null; try { stopAt = fs.statSync(stopF).mtimeMs / 1000; } catch {}
+    checks.push({ id: 'stopfile', what: 'Is a STOP file present?', ok: true, at: at(), result: stopAt ? 'yes, since ' + new Date(stopAt * 1000).toISOString() : 'no', evidence: { path: stopF } });
+    const startup = path.join(os.homedir(), 'AppData', 'Roaming', 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup'); let auto = null;
+    try { const fsx = fs.readdirSync(startup).filter((f) => /factory/i.test(f)); auto = { files: fsx, enabled: fsx.some((f) => !/\.disabled$/i.test(f)) }; } catch {}
+    checks.push({ id: 'autostart', what: 'Does Factory start at logon?', ok: true, at: at(), result: auto ? (auto.enabled ? 'yes' : 'no (disabled)') : 'unknown', evidence: { folder: startup, files: auto && auto.files } });
+    const supAge = sup.length ? Math.min(...sup.map((p) => now - Date.parse(p.started) / 1000)) : 0;
+    const state = pr.err ? 'error' : run.length ? (relay.up ? 'running' : 'error') : sup.length ? (supAge > 60 ? 'error' : 'starting') : 'stopped';
+    const why = pr.err ? 'the process list could not be read, so Studio cannot tell' : run.length ? (relay.up ? `runner PID ${run[0].pid} is present` : `runner PID ${run[0].pid} is present but the relay does not answer`)
+      : sup.length ? `supervisor PID ${sup[0].pid} is present without a runner (${Math.round(supAge)} s)` : 'no supervisor and no runner process';
+    // now
+    const q = path.join(P, 'queue'), dirN = (d) => { try { return fs.readdirSync(path.join(q, d)).filter((f) => f.endsWith('.json')); } catch { return null; } };
+    const inflight = (dirN('running') || []).map((f) => { let j = {}; try { j = JSON.parse(fs.readFileSync(path.join(q, 'running', f), 'utf8')); } catch {} let m = null; try { m = fs.statSync(path.join(q, 'running', f)).mtimeMs / 1000; } catch {}
+      return { id: f.replace(/\.json$/, ''), kind: j.kind, repo: j.repo ? path.basename(j.repo) : null, file: j.path || null, ref: j.ref || null, started: m }; });
+    const r60 = rows.filter((u) => u.t1 > now - 60), tps = Math.round(r60.reduce((a, u) => a + (u.completion || 0), 0) / 60 * 10) / 10;
+    // totals
+    const [mid] = dayRange(today()), td = rows.filter((u) => u.t1 >= mid);
+    const tot = (rs) => ({ calls: rs.length, passed: rs.filter((u) => u.check === true).length, failed: rs.filter((u) => u.check !== true).length, tokens: rs.reduce((a, u) => a + (u.prompt || 0) + (u.completion || 0), 0),
+      pass_rate: rs.length ? Math.round(rs.filter((u) => u.check === true).length / rs.length * 1000) / 10 : null });
+    const doneF = dirN('done') || [], failF = dirN('failed') || [], mt = (d, f) => { try { return fs.statSync(path.join(q, d, f)).mtimeMs / 1000; } catch { return 0; } };
+    const src = (s) => ({ ...s });
+    return { api: API, at: now, state, why, checks,
+      now: { inflight, queue: { pending: (dirN('pending') || []).length, running: inflight.length, source: src({ path: path.join(q, 'pending') + ' and \\running', query: 'count of *.json' }) },
+        tok_s: tps, tok_s_source: src({ path: U, query: 'completion tokens of rows with t1 in the last 60 s, / 60', rows: r60.length }) },
+      totals: { today: { ...tot(td), jobs_done: doneF.filter((f) => mt('done', f) >= mid).length, jobs_failed: failF.filter((f) => mt('failed', f) >= mid).length },
+        all_time: { ...tot(rows), jobs_done: doneF.length, jobs_failed: failF.length },
+        sources: { calls: src({ path: U, lines: lineCount(U), query: 'one row per model call; passed = check true; today = t1 since local midnight' }),
+          jobs: src({ path: path.join(q, 'done') + ' and \\failed', query: 'count of *.json; today = files written since local midnight' }) } },
+      controls: { start: F_START, stop: 'powershell -NoProfile -File F:\\Programming\\williams-home-library\\Factory\\pipelines\\stop.ps1', autostart: auto } };
+  }
+  function factoryControl(which) {
+    return new Promise((resolve) => {
+      const f = path.join(PIPE, which === 'start' ? 'start.ps1' : 'stop.ps1');
+      require('child_process').execFile('powershell', ['-NoProfile', '-NonInteractive', '-File', f], { timeout: 20000, windowsHide: true }, (e, out, err) =>
+        resolve({ ran: f, ok: !e, output: String(out || '').trim().slice(0, 400), error: e ? String(err || e.message).slice(0, 400) : null, at: new Date().toISOString() })); });
+  }
+
   let timers = [], subs = new Set();
   function start() {
     if (timers.length) return; loadLedger();
@@ -627,5 +756,5 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     res.write(`event: snap\ndata: ${JSON.stringify(snapshot())}\n\n`); subs.add(res); req.on('close', () => subs.delete(res));
   }
   st.startedAt = Date.now();
-  return { start, snapshot, stream, history, _state: st, _sumRange: sumRange };
+  return { start, snapshot, stream, history, factoryTab, factoryControl, _state: st, _sumRange: sumRange };
 };
