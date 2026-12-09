@@ -1,0 +1,45 @@
+﻿{
+ "round": 4,
+ "note": "Seconds are estimates (page-load to answer, read from screenshots by a scripted headless run, not a human stopwatch). Replay ran headless; motion was judged from two frames and the end-state, not watched live.",
+ "tasks": [
+  {"task":1,
+   "old":{"seconds":45,"actions":3,"answer":"Both crates sit on the small isometric belt at the bottom of a dark canvas; labels are ~8px and overlap ('MONO-016-s1 implementation', 'entitlements-relational implementation logic-10, try 6'). Cannot tell from the page why either is stuck beyond a 'Verify/Accept' glyph and '9 2 failed'. Page also shows NO DATA / Relay DOWN banners.","sure":"low"},
+   "new":{"seconds":8,"actions":0,"answer":"Headline sentence: entitlements-relational stalled after Execute (6 passed, 17 failed, max try 6, stalled 6 days, last line Dec 2 11:23 PM); M-MONO-016-s1 waits on Zo at Accept after Verify failed 848/853 tests. Matches events.jsonl (64 and 47 lines; last M-MONO line is accept/wait).","sure":"high"}},
+  {"task":2,
+   "old":{"seconds":40,"actions":2,"answer":"Station tags (home model / frontier / plain code) are tiny under the belt; the side panel shows Home model 0 tokens, Paid 0 (NO DATA). No usable token counts.","sure":"low"},
+   "new":{"seconds":10,"actions":0,"answer":"Home 6.1M (stories 375k + cards 630k + batch 5.1M), frontier 91k (cards Judge), 98.5% home. Execute and Worker steps are home (amber), Define/Judge stations are frontier but show 'no token lines' for stories. Batch 5.1M checks against usage.jsonl: 1343 rows, prompt+completion = 5,054,515.","sure":"high"}},
+  {"task":3,
+   "old":{"seconds":50,"actions":3,"answer":"Not answerable: 'Factory stories done 0 done, 0 stopped, 2 on the line' is the only summary, nothing by day.","sure":"low"},
+   "new":{"seconds":15,"actions":1,"answer":"Click Dec 8 in Production by day: cards 1 passed, 0 failed; batch jobs 1.3k passed, 20 failed over the day (usage.jsonl: 1343 rows, check true 1323, false 20, all dated Dec 8 local); stories none. During the day-replay the drawer text said 'batch jobs: 52 passed, 0 failed' at 7:29 PM, which is up to that time.","sure":"high"}}
+ ],
+ "understand_without_reading": {
+  "old": "no. The isometric belt is atmospheric but labels are tiny, the banner says NO DATA, and the Factory is one corner of a house-wide canvas.",
+  "new": "partly. The arch row, crates in lanes, red/plum/green cells and the amber/jade labels read without text, and the two stories are findable in a glance. Meaning of the dashed return loop, 'max try 6', the Cards/Batch lanes and the Production-by-day rows still needs the legend or the headline sentence."},
+ "scores": {
+  "glance": [7, "One top line, KPI row and two story lanes carry the answer in seconds; the lower half (Cards, Batch, Production, Plant room) is dense, and Plant room is below the fold at 1600x1000."],
+  "state_legibility": [8, "Fail (red), Zo wait (plum hourglass), stalled (brass pill 'stalled 6 days') and done are distinct in colour AND glyph; 'waiting' vs 'stalled' pills sit well. Small 9px legend and tiny glyph counts."],
+  "token_story": [7, "Amber/jade split and 98.5% bar are clear and sum correctly. But the 91k frontier appears only under Cards/Judge; story Define and Judge stations say 'no token lines', so the frontier lane looks empty on the main belt. Counts sit in micro text."],
+  "motion_replay": [6, "Replay jumps in at Dec 2 10:24 PM (not the earliest data), counters advance and the end state equals Now (98.5%, 375k+630k+5.1M). Day click starts a replay from that day. Small clock readout; the Dec 8 batch burst is a single huge day, so replay is mostly idle then bursts. Not seen live."],
+  "polish": [7, "Serif display, brass arches and dark walnut fit the house style; alignment is tidy at 1600 and 1280. Tiny type (~8-10px) in legend, lane captions and the timeline axis; right-hand column at 1280 slightly clipped; the drawer covers the Accept/Observe arches."],
+  "honesty": [8, "Counts trace: 64 and 47 lines, 5,054,515 batch tokens as 5.1M, 1323/20 pass/fail. Hover tooltip lists real failure labels. Weak spots: 'stalled 6 days' is relative to a fixed date (Dec 8) rather than the page clock, and Files tab only lists names."]
+ },
+ "verdict": "good",
+ "fixes": [
+  "Raise minimum type to 11-12px for legend, station counts, lane captions and timeline axis (factory.html canvas text): the biggest gap to Buildkite/Factorio crispness.",
+  "Show frontier tokens on the main story belt (Define/Judge stations): the 91k currently appears only in Cards, so 'no token lines' undercuts the home vs frontier story.",
+  "Make the Replay start at the first recorded event or label the start ('from Dec 2, last story activity'); today it silently starts at Dec 2 10:24 PM.",
+  "Put Plant room within the first screen at 1600x1000 or collapse Production by day; the page needs a scroll for the live-health row.",
+  "Add a one-line caption on the dashed return loop and 'max try N' (attempt limit) so a first-time reader does not need the legend.",
+  "Drawer should not cover the Accept/Observe arches; shift the canvas or make the drawer a bottom sheet so the selected crate stays visible.",
+  "Files tab: show size, modified time and a preview on click; names alone do not help with 'why stuck'.",
+  "'Stalled 6 days': compute from the page clock and say the reference date so it does not read as stale in replay.",
+  "Replay clock: bigger readout and a scrub tooltip in the lower timeline; make the Dec 8 batch burst readable by log-scaling the batch lane.",
+  "Production by day: dim empty days (Nov 27 stories-only gap) and label the scale max per row, since 'each row scaled to its own busiest day' hides magnitude."
+ ],
+ "bugs": [
+  "Day-click on Dec 8 started replay at Dec 8 7:29 PM, but the headline kept 'stalled 6 days' (relative to Dec 8) in a replay of Dec 8.",
+  "Opening a story drawer in replay hides the right-hand KPI (frontier tokens clipped at 'FRONTI...').",
+  "At 1280x800 the Production-by-day section is cut off by the fixed replay bar (rows not visible without scroll)."
+ ],
+ "evidence": "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\studio\\evidence\\overnight\\factory\\critic-4\\"
+}

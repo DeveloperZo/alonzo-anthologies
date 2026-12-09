@@ -145,8 +145,9 @@ const stories=()=>M.mode==='sim'?M.sim.st:(M.st?M.st.stories:[]);
 const cv=$('#cv'),ctx=cv.getContext('2d');let dpr=1,LW=900,LH=600;
 const R=v=>Math.round(v);const h5=v=>Math.round(v)+.5;
 function layout(){const S=stories(),W=LW,padL=Math.max(150,Math.min(210,W*.15)),padR=Math.max(120,W*.11),cw=(W-padL-padR)/STEPS.length;
-  const archY=14,archH=122,rowH=112,rows=S.length,rowsY=archY+archH+8,lowY=rowsY+rows*rowH+18,laneH=96,prodY=lowY+(M.mode==='sim'?0:2*laneH+10),prodH=M.mode==='sim'?0:168,plantY=prodY+prodH;
-  return{W,padL,padR,cw,archY,archH,rowH,rowsY,lowY,laneH,prodY,prodH,plantY,H:plantY+(M.mode==='sim'?20:104),sx:i=>padL+cw*(i+.5),endX:W-padR/2};}
+  // order, top to bottom: stations, story belts, the plant room that powers them, then the side lanes and the day history
+  const sim=M.mode==='sim',archY=14,archH=122,rowH=112,rows=S.length,rowsY=archY+archH+8,plantY=rowsY+rows*rowH-6,plantH=92,lowY=plantY+plantH+6,laneH=96,prodY=lowY+(sim?0:2*laneH+10),prodH=sim?0:168;
+  return{W,padL,padR,cw,archY,archH,rowH,rowsY,lowY,laneH,prodY,prodH,plantY,H:prodY+prodH+6,sx:i=>padL+cw*(i+.5),endX:W-padR/2};}
 function fit(){const r=cv.getBoundingClientRect();LW=Math.max(720,r.width);const L=layout();LH=L.H;dpr=Math.min(2.5,devicePixelRatio||1);
   if(cv.width!==R(LW*dpr)||cv.height!==R(LH*dpr)){cv.width=R(LW*dpr);cv.height=R(LH*dpr);cv.style.height=LH+'px';}}
 new ResizeObserver(()=>{fit();drawScrub();}).observe($('#stage'));
@@ -170,7 +171,8 @@ function frame(now){requestAnimationFrame(frame);const dts=Math.min(.1,(now-last
   if(!S.length)T_(M.stErr?'The story records did not load: '+M.stErr:'No story packet has an events.jsonl yet.',L.W/2,L.rowsY+40,{s:14,c:M.stErr?C.bad:C.mut});
   drawPallets(L,S,looks);
   drawLegend(L);
-  if(M.mode!=='sim'){drawCards(L,T,now);drawBatch(L,T,now);drawProd(L,T,S);drawPlant(L,T,looks,now);}
+  drawPlant(L,T,looks,now);
+  if(M.mode!=='sim'){drawCards(L,T,now);drawBatch(L,T,now);drawProd(L,T,S);}
   drawFx(dts);tipUpdate();header(looks,T);drawHandle();}
 
 function drawArches(L,S,looks,T,now){STEPS.forEach((k,i)=>{const x=L.sx(k==='x'?0:i),w=col(WHO[k]),y=L.archY,cw=L.cw;
@@ -180,7 +182,7 @@ function drawArches(L,S,looks,T,now){STEPS.forEach((k,i)=>{const x=L.sx(k==='x'?
     const aw=Math.min(cw-14,96),ax=x-aw/2;ctx.strokeStyle=lines?C.brass:'#4a3a2c';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(R(ax),y+54);ctx.lineTo(R(ax),y+16);ctx.quadraticCurveTo(x,y-2,R(ax+aw),y+16);ctx.lineTo(R(ax+aw),y+54);ctx.stroke();
     lamp(x,y+15,4.5,waitHere?C.zo:w,busy||(waitHere&&Math.sin(now/400)>-.2));
     T_(cap(k),x,y+38,{s:13.5,w:600,f:'Georgia,serif',c:lines?C.ink:C.mut});
-    const tag=WHO_NAME[WHO[k]];ctx.font='700 9.5px system-ui';const tw=ctx.measureText(tag).width+12;rr(x-tw/2,y+45,tw,14,7,'#0d0907',w);T_(tag,x,y+55.5,{s:9.5,w:700,c:w});
+    const tag=WHO_NAME[WHO[k]];ctx.font='700 10.5px system-ui';const tw=ctx.measureText(tag).width+12;rr(x-tw/2,y+44,tw,15,7,'#0d0907',w);T_(tag,x,y+55.5,{s:10.5,w:700,c:w});
     // tokens: a bar that grows with tokens, or a hatched "no data" plate for a model step without token lines
     const by=y+66,bw=Math.min(cw-18,90);
     if(WHO[k]==='home'||WHO[k]==='frontier'){const mx=Math.max(1,...STEPS.map(q=>looks.reduce((a,l)=>a+l.gates[q].ti+l.gates[q].to,0)));
@@ -203,6 +205,7 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,by=y+46,x0=L.padL
   // return track: Observe back to Compile, over the belt. Lit once the story has made the return.
   const xc=L.sx(2),xo=L.sx(8),back=a.loops.includes('implementation');ctx.save();ctx.setLineDash([5,5]);ctx.strokeStyle=back?C.brass+'cc':'#3a2d22';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(xo,by-8);ctx.bezierCurveTo(xo,by-30,xo-10,by-30,xo-30,by-30);ctx.lineTo(xc+30,by-30);ctx.bezierCurveTo(xc+10,by-30,xc,by-30,xc,by-10);ctx.stroke();ctx.restore();
   ctx.fillStyle=back?C.brass:'#3a2d22';ctx.beginPath();ctx.moveTo(xc-4,by-14);ctx.lineTo(xc+4,by-14);ctx.lineTo(xc,by-8);ctx.fill();
+  { const lx=(xc+xo)/2,lab='\u21B6 loop 2 returns to Compile';ctx.font='11.5px system-ui';const lw=ctx.measureText(lab).width+12;ctx.fillStyle='#160f0c';ctx.fillRect(R(lx-lw/2),by-37,R(lw),14);T_(lab,lx,by-26,{s:11.5,c:back?C.brass:'#7a6650'}); }
   hit(xc+30,by-36,xo-xc-60,12,()=>`<b>Return track</b><br>After Observe in the skeleton loop the story goes back to Compile for the implementation loop.<br>${back?'this story has made the return':'not taken yet'}`);
   // belt
   const moving=!!a.active;if(moving)beltOff=(beltOff+dts*30)%16;
@@ -215,7 +218,7 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,by=y+46,x0=L.padL
     rr(x-tw/2,ty,tw,th,5,fill,c+'aa');
     const parts=[];if(g.pass)parts.push(['\u2713'+g.pass,C.ok]);if(g.fail)parts.push(['\u2715'+g.fail,C.bad]);if(g.wait)parts.push(['\u29D7',C.zo]);
     ctx.font='600 12px system-ui';const ws=parts.map(q=>ctx.measureText(q[0]).width);let sx=x-(ws.reduce((p,q)=>p+q,0)+(parts.length-1)*7)/2;parts.forEach((q,m)=>{T_(q[0],sx,ty+14,{s:12,w:600,c:q[1],a:'left'});sx+=ws[m]+7;});
-    const sub=k==='execute'&&g.att?'max try '+g.att:k==='verify'&&g.last&&g.last.vt?g.last.vp+'/'+g.last.vt+' tests':g.tl?fmt(g.ti+g.to)+' tok':'';if(sub)T_(sub,x,ty+27,{s:11,c:'#c9b99f'});
+    const sub=k==='execute'&&g.att?'most tries: '+g.att:k==='verify'&&g.last&&g.last.vt?g.last.vp+'/'+g.last.vt+' tests':g.tl?fmt(g.ti+g.to)+' tok':'';if(sub)T_(sub,x,ty+27,{s:11,c:'#c9b99f'});
     const labs=Object.entries(g.labels).sort((p,q)=>q[1]-p[1]);
     hit(x-tw/2,ty,tw,th,()=>`<b>${esc(s.id)} at ${cap(k)}</b> <span style="color:${col(WHO[k])}">${WHO_NAME[WHO[k]]}</span><br>${g.pass} passed, ${g.fail} failed${g.wait?', '+g.wait+' waiting':''}${g.running?', '+g.running+' start lines':''}${g.att?'<br>most tries on one item: '+g.att:''}${g.tl?`<br>${fmt(g.ti)} in / ${fmt(g.to)} out over ${g.tl} lines${g.last&&g.last.route?' on '+esc(g.last.route):''}`:''}${labs.length?'<br>failure labels: '+labs.slice(0,5).map(([l,n])=>esc(l)+' \u00d7'+n).join(', '):''}<br>last: ${esc(g.last.r)}${g.last.item?' '+esc(g.last.item):''} at ${dt(g.last.t1)}`,()=>openStory(s,k));});
   // crate: walnut, green once it has been to Execute, gold band once judged
@@ -231,7 +234,7 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,by=y+46,x0=L.padL
     // state flag above the crate
     let fl=null;if(a.active)fl=[cap(a.active.step)+(a.active.item?' '+a.active.item:'')+(a.active.att?' \u00b7 try '+a.active.att:''),C.front,'\u25CF'];
     else if(a.kind==='waiting')fl=['waiting on Zo',C.zo,'\u29D7'];else if(a.kind==='failed')fl=[(a.last.label||'failed')+(a.last.att?' \u00b7 try '+a.last.att:''),C.bad,'\u2715'];
-    else if(a.kind==='stalled')fl=['stalled '+dur(a.age),C.blk,'\u23F8'];else if(a.kind==='between')fl=['next step pending',C.mut,'\u2026'];
+    else if(a.kind==='stalled')fl=['stalled since '+new Date(a.since*1000).toLocaleDateString('en-US',{month:'short',day:'numeric'}),C.blk,'\u23F8'];else if(a.kind==='between')fl=['next step pending',C.mut,'\u2026'];
     if(fl){ctx.font='600 11.5px system-ui';const fw=ctx.measureText(fl[2]+' '+fl[0]).width+14,fx=Math.min(L.W-fw-6,Math.max(L.padL-10,cx-fw/2)),fy=cy-46;const pul=(a.kind==='waiting'||a.kind==='stalled')?.6+.4*Math.sin(now/450):1;
       ctx.globalAlpha=pul;rr(fx,fy,fw,18,9,'#0d0907',fl[1],1.5);ctx.globalAlpha=1;T_(fl[2]+' '+fl[0],fx+fw/2,fy+13,{s:11.5,w:600,c:fl[1]});
       ctx.strokeStyle=fl[1]+'88';ctx.beginPath();ctx.moveTo(h5(cx),fy+18);ctx.lineTo(h5(cx),cy-22);ctx.stroke();
@@ -241,7 +244,7 @@ function drawStory(L,s,a,i,T,now,dts){const y=L.rowsY+i*L.rowH,by=y+46,x0=L.padL
 
 /* key, drawn in the empty corner left of the arches: who works each station, what a crate's colours mean */
 function drawLegend(L){const x=14,y=L.archY+6;T_('WHO WORKS IT',x,y+8,{s:9.5,w:700,c:C.mut,a:'left'});
-  [['zo','ZO','a person'],['frontier','FRONTIER','paid model'],['home','HOME','home model'],['code','CODE','plain code']].forEach(([w,t,d],i)=>{const yy=y+18+i*17;ctx.font='700 9px system-ui';const tw=ctx.measureText(t).width+10;rr(x,yy,tw,12,6,'#0d0907',col(w));T_(t,x+tw/2,yy+9,{s:9,w:700,c:col(w)});T_(d,x+tw+6,yy+9.5,{s:10.5,c:C.mut,a:'left'});});
+  [['zo','ZO','a person'],['frontier','FRONTIER','paid model'],['home','HOME','home model'],['code','CODE','plain code']].forEach(([w,t,d],i)=>{const yy=y+18+i*17;ctx.font='700 10px system-ui';const tw=ctx.measureText(t).width+10;rr(x,yy,tw,13,6,'#0d0907',col(w));T_(t,x+tw/2,yy+10,{s:10,w:700,c:col(w)});T_(d,x+tw+6,yy+9.5,{s:10.5,c:C.mut,a:'left'});});
   const yy=y+88;rr(x,yy,12,11,2,C.walnut,'#8a6a48');rr(x+16,yy,12,11,2,'#3f7a47','#6fbf77');rr(x+32,yy,12,11,2,'#3f7a47','#6fbf77');ctx.fillStyle=C.brass;ctx.fillRect(x+33,yy+5,11,2);T_('crate: built \u2192 judged',x+50,yy+9.5,{s:10.5,c:C.mut,a:'left'});
   // state flags, the same pills the crates wear
   let px=x;[['\u29D7 Zo',C.zo],['\u2715 failed',C.bad],['\u23F8 stalled',C.blk]].forEach(([t,c])=>{ctx.font='700 10px system-ui';const tw=ctx.measureText(t).width+10;rr(px,yy+16,tw,14,7,'#0d0907',c);T_(t,px+tw/2,yy+26.5,{s:10,w:700,c});px+=tw+5;});
@@ -386,11 +389,11 @@ function startPlay(from,to){M.T=from;M.end=to;M.play=true;M.seen={};$('#p-play')
 function stopPlay(){M.play=false;$('#p-play').textContent='Replay';}
 $('#p-play').onclick=()=>{if(M.mode==='sim')setMode('live');if(M.play)return stopPlay();
   // replay from where the scrubber is, or from the start of the last story's run when at "now"
-  if(M.T===Infinity||M.T>=M.tMax-1){const S=stories();const st=S.length?S.reduce((a,b)=>b.t1>a.t1?b:a):null;startPlay(st?st.t0-60:M.tMin,M.tMax);}else startPlay(M.T,M.tMax);};
+  if(M.T===Infinity||M.T>=M.tMax-1){startPlay(M.tMin,M.tMax);}   /* from the first record; idle gaps are folded, so it does not drag */else startPlay(M.T,M.tMax);};
 $('#p-now').onclick=()=>{stopPlay();M.T=Infinity;};
 
 /* ---------- drawer ---------- */
-function drawer(open){$('#drawer').classList.toggle('open',open);$('#drawer').setAttribute('aria-hidden',!open);if(open)$('#dx').focus();}
+function drawer(open){$('#drawer').style.top=document.querySelector('body>header').offsetHeight+'px';$('#drawer').classList.toggle('open',open);$('#drawer').setAttribute('aria-hidden',!open);if(open)$('#dx').focus();}
 $('#dx').onclick=()=>drawer(false);document.addEventListener('keydown',e=>{if(e.key==='Escape'){drawer(false);if($('#dlg').open)$('#dlg').close();}});
 $('#plaque').onclick=()=>openEv();$('#plaque').onkeydown=e=>{if(e.key==='Enter')openEv();};
 function tabs(list,on){$('#dtabs').innerHTML=list.map(([k,l])=>`<button type="button" data-t="${k}" class="${k===on?'on':''}">${l}</button>`).join('');}
