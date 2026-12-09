@@ -86,3 +86,11 @@ Left over: an empty folder `F:\Programming\_bots_rt_test\work` that OpenCode sti
 
 ## Commits (branch mac-studio-split, not pushed)
 `git log --oneline -- public/bots bots-api.js` lists them (first `f8c1656`, last `03b08ac`). Only Bots hunks of `app.js`, `index.html` and `server.js` were committed.
+
+### Third committee round (R2, R3 at the root)
+
+- **One door for the work folder.** `safeBotRoot(bot)` in `bots-api.js` resolves the real path and applies the base and forbidden rules. It throws `ROOT_REFUSED` otherwise. `botRoot` in `server.js` calls it, so tools, system prompt, OpenCode directory and `/api/file` all pass through it. `chat()` refuses a run first (`rootProblem`), and also rechecks the thread's OpenCode directory.
+- **Served paths are realpath-checked.** `tools/_safe.js` `safe(root, p)` returns the real path and refuses any path that reaches outside the real root, including through a junction inside the folder.
+- **Routing layer.** Every `/api/bots/:id` route (except the fixed names overview, tools, templates, draft, test-threads) decodes the id and needs `^[a-z0-9]+(-[a-z0-9]+)*$` (400 otherwise, never slugged). Then the scratch block applies. Lookup is exact. `zz_try_abc`, `zz.try.abc`, `zz--try-abc`, `zz%20try%20abc` and capitals all give 400.
+- **Tests.** `node qa/bots-api-test.js`: 146 pass. `node qa/bots-server-test.js` loads server.js on a private temp folder: 13 pass, including `/api/file` after the work folder is swapped for a junction (403), a junction inside the folder (403), a chat after the swap (refused) and the four bypass ids. On the previous commit's code 7 of the 13 fail.
+- **Limits.** Real symlink tests are skipped on this Windows account (EPERM, no Developer Mode). Junctions are tested; the same realpath check covers both. These fixes rest on my own tests. A committee re-check is still needed.

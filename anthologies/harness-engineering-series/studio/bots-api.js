@@ -125,12 +125,20 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
     if (floors.some((f) => inside(R, f) || inside(f, R) || inside(r, f) || inside(f, r))) return { error: 'work folder may not be, contain or sit inside Studio, the harness, memory or the secrets folder (checked after following links)' };
     return { real: R };
   }
+  // THE function for a bot's work folder. Returns its real path when it is allowed right now, otherwise throws an error with
+  // code ROOT_REFUSED and a plain sentence. A bot without a folder of its own gets defaultRoot (Studio's default). Used by botRoot()
+  // in server.js, so every run, tool, system prompt, OpenCode directory and /api/file goes through it.
+  function safeBotRoot(bot, defaultRoot) {
+    if (!bot || !bot.root) return defaultRoot;
+    const c = checkRoot(bot.root, loadSettings());
+    if (c.error) { const e = new Error(`${bot.name || bot.id}'s work folder (${bot.root}) is no longer allowed. ${c.error}. Open the bot, choose another folder, and save.`); e.code = 'ROOT_REFUSED'; throw e; }
+    return c.real;
+  }
   // Called by server.js before each run starts. Returns a plain error sentence when the bot's work folder is no longer allowed
   // (for example a junction was swapped in after the bot was saved), otherwise null. A bot without its own folder uses Studio's default.
-  function rootProblem(bot) {
-    if (!bot || !bot.root) return null;
-    const c = checkRoot(bot.root, loadSettings());
-    return c.error ? `Run refused: ${bot.name || bot.id}'s work folder (${bot.root}) is no longer allowed. ${c.error}. Open the bot, choose another folder, and save.` : null;
+  function rootProblem(bot, thread) {
+    try { const R = safeBotRoot(bot, null); if (R && thread && thread.ocDir && path.resolve(thread.ocDir) !== path.resolve(R)) { const c = checkRoot(thread.ocDir, loadSettings()); if (c.error) return `Run refused: this thread was started in ${thread.ocDir}, which is no longer allowed. ${c.error}. Start a new thread.`; } return null; }
+    catch (e) { return e.code === 'ROOT_REFUSED' ? 'Run refused: ' + e.message : (() => { throw e; })(); }
   }
 
   // everything a client may set; anything else is dropped. Returns { bot } or { error }.
@@ -166,43 +174,52 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
   const backup = (id, why) => { if (/^(test-|zz-)/.test(id)) return null; const src = botFile(id); if (!fs.existsSync(src)) return null; const dir = path.join(DATA, 'backup', new Date().toISOString().replace(/[:.]/g, '-')); fs.mkdirSync(dir, { recursive: true }); const to = path.join(dir, slug(id) + '.json'); fs.copyFileSync(src, to); fs.appendFileSync(path.join(DATA, 'backup', 'log.jsonl'), JSON.stringify({ ts: new Date().toISOString(), id, why, file: path.relative(DATA, to) }) + '\n'); return to; };
   async function handle(p, req, url, res, J, body) {
     let m;
-    // a scratch copy exists only for the preview: it cannot be read, listed, saved or deleted by id (only through its /try route)
-    if (/^\/api\/bots\/zz-try-[^/]+(\/(?!try$).*)?$/i.test(p)) return J(res, 404, { error: 'no bot' }), true;
+    // Every /api/bots/:id route: the id must be strictly lowercase letters and digits joined by single hyphens (anything else is a 400,
+    // never slugged into a different id), and lookups below are exact matches on that id. A scratch copy (zz-try-...) exists only for the
+    // preview: it cannot be read, listed, saved or deleted by id, only through its own /try route.
+    const OPEN = new Set(['overview', 'tools', 'templates', 'draft', 'test-threads']);
+    const am = p.match(/^\/api\/bots\/([^/]+)(\/.*)?$/); let id = null, rest = '';
+    if (am && !OPEN.has(am[1])) {
+      id = am[1]; rest = am[2] || '';
+      if (id.length > 64 || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) return J(res, 400, { error: 'bot id: lowercase letters and digits, joined by single hyphens' }), true;
+      if (/^zz-try(-|$)/.test(id) && rest !== '/try') return J(res, 404, { error: 'no bot' }), true;
+      if (!rest && req.method === 'GET') { const one = getBot(id); return one ? J(res, 200, one) : J(res, 404, { error: 'no bot' }), true; }
+    }
     if (p === '/api/bots/overview' && req.method === 'GET') return J(res, 200, overview(url.searchParams.get('tests') === '1')), true;
     if (p === '/api/bots/test-threads' && req.method === 'POST') { // test scripts tag the threads they made; this only adds tags, it never deletes a thread
       const b = await body(req); const list = Array.isArray(b.threads) ? b.threads.filter((x) => typeof x === 'string' && /^[a-z0-9]{4,32}$/i.test(x)).slice(0, 200) : []; if (!list.length) return J(res, 400, { error: 'threads: a list of thread ids' }), true;
       const cur = readJson(TESTF, { ids: {} }); cur.ids = cur.ids || {}; for (const x of list) if (!cur.ids[x]) cur.ids[x] = { why: String(b.why || 'tagged by a test script').slice(0, 120), tagged: new Date().toISOString() }; writeJson(TESTF, cur); return J(res, 200, { ok: true, tagged: list.length }), true; }
     if (p === '/api/bots/tools' && req.method === 'GET') return J(res, 200, toolList()), true;
-    if ((m = p.match(/^\/api\/bots\/([^/]+)\/detail$/)) && req.method === 'GET') { const d = detail(slug(m[1]), url.searchParams.get('tests') === '1'); return d ? J(res, 200, d) : J(res, 404, { error: 'no bot' }), true; }
+    if (id && rest === '/detail' && req.method === 'GET') { const d = detail(id, url.searchParams.get('tests') === '1'); return d ? J(res, 200, d) : J(res, 404, { error: 'no bot' }), true; }
     if (p === '/api/bots' && req.method === 'GET') return J(res, 200, listBots().filter((b) => !b.id.startsWith(TRY))), true; // scratch copies stay out of every list
     if (p === '/api/bots/templates' && req.method === 'GET') return J(res, 200, TEMPLATES), true;
     if (p === '/api/bots/draft' && req.method === 'POST') {
       const b = await body(req); if (!b.description || typeof b.description !== 'string' || b.description.trim().length < 5) return J(res, 400, { error: 'describe the bot in a sentence or two' }), true;
       try { return J(res, 200, await draftBot(b.description.trim(), b.current && typeof b.current === 'object' ? b.current : null, typeof b.change === 'string' ? b.change.trim() : '')), true; } catch (e) { return J(res, 502, { error: 'Could not draft it: ' + e.message }), true; }
     }
-    if ((m = p.match(/^\/api\/bots\/([^/]+)\/history$/)) && req.method === 'GET') return J(res, 200, readJson(histFile(m[1]), [])), true;
-    if ((m = p.match(/^\/api\/bots\/([^/]+)\/try$/))) { // the preview's scratch copy: POST makes or refreshes it from the form, DELETE removes it and its threads
-      const base = slug(m[1]), tid = (base.startsWith(TRY) ? base : TRY + base).slice(0, 48);
+    if (id && rest === '/history' && req.method === 'GET') return J(res, 200, readJson(histFile(id), [])), true;
+    if (id && rest === '/try') { // the preview's scratch copy: POST makes or refreshes it from the form, DELETE removes it and its threads
+      const tid = (/^zz-try(-|$)/.test(id) ? id : TRY + id).slice(0, 64);
       if (req.method === 'DELETE') { try { fs.unlinkSync(botFile(tid)); } catch {} dropTryThreads(tid); return J(res, 200, { ok: true }), true; }
-      if (req.method === 'POST') { const real = getBot(slug(m[1])); const c = clean({ name: 'Draft', ...(await body(req)) }, real || null); if (c.error) return J(res, 400, { error: c.error }), true; writeJson(botFile(tid), c.bot); return J(res, 200, { id: tid }), true; }
+      if (req.method === 'POST') { const real = getBot(id); const c = clean({ name: 'Draft', ...(await body(req)) }, real || null); if (c.error) return J(res, 400, { error: c.error }), true; writeJson(botFile(tid), c.bot); return J(res, 200, { id: tid }), true; }
     }
     if (p === '/api/bots' && req.method === 'POST') {
       const b = await body(req); if (!b.name) return J(res, 400, { error: 'name required' }), true;
-      if (b.id !== undefined && !/^[a-z0-9-]{1,48}$/.test(String(b.id))) return J(res, 400, { error: 'bot id: lowercase letters, digits and hyphens only' }), true;
-      const id = slug(b.id || b.name || ''); if (/^zz-try-/i.test(id)) return J(res, 400, { error: 'that id is reserved for previews' }), true;
+      if (b.id !== undefined && (typeof b.id !== 'string' || b.id.length > 64 || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(b.id))) return J(res, 400, { error: 'bot id: lowercase letters and digits, joined by single hyphens' }), true;
+      const nid = b.id !== undefined ? b.id : slug(b.name || ''); if (/^zz-try(-|$)/.test(nid) || OPEN.has(nid) || nid.length > 64) return J(res, 400, { error: 'that id is reserved' }), true; const id = nid;
       if (fs.existsSync(botFile(id))) return J(res, 409, { error: 'a bot with that name exists' }), true;
       const c = clean(b, null); if (c.error) return J(res, 400, { error: c.error }), true;
       writeJson(botFile(id), c.bot); return J(res, 201, getBot(id)), true;
     }
-    if ((m = p.match(/^\/api\/bots\/([^/]+)$/)) && req.method === 'PUT') {
-      const id = slug(m[1]); const prev = getBot(id); if (!prev) return J(res, 404, { error: 'no bot' }), true;
+    if (id && !rest && req.method === 'PUT') {
+      const prev = getBot(id); if (!prev) return J(res, 404, { error: 'no bot' }), true;
       const { id: _i, ...old } = prev; const b = await body(req);
       const c = clean({ ...old, ...b }, prev); if (c.error) return J(res, 400, { error: c.error }), true;
       try { if (JSON.stringify(snap(c.bot)) !== JSON.stringify(snap(prev))) { const h = readJson(histFile(id), []); h.unshift({ ts: new Date().toISOString(), ...snap(prev) }); fs.mkdirSync(HIST, { recursive: true }); writeJson(histFile(id), h.slice(0, 25)); } } catch {}
       backup(id, 'save'); writeJson(botFile(id), c.bot); return J(res, 200, getBot(id)), true;
     }
-    if ((m = p.match(/^\/api\/bots\/([^/]+)$/)) && req.method === 'DELETE') { const id = slug(m[1]); if (!getBot(id)) return J(res, 404, { error: 'no bot' }), true; const kept = backup(id, 'delete'); fs.unlinkSync(botFile(id)); return J(res, 200, { ok: true, backup: kept ? path.relative(DATA, kept) : null }), true; }
+    if (id && !rest && req.method === 'DELETE') { if (!getBot(id)) return J(res, 404, { error: 'no bot' }), true; const kept = backup(id, 'delete'); fs.unlinkSync(botFile(id)); return J(res, 200, { ok: true, backup: kept ? path.relative(DATA, kept) : null }), true; }
     return false;
   }
-  return { handle, overview, detail, clean, checkRoot, rootProblem };
+  return { handle, overview, detail, clean, checkRoot, rootProblem, safeBotRoot };
 };

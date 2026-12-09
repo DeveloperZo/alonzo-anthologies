@@ -36,7 +36,7 @@ const rootDir = () => {
   return p;
 };
 
-const botRoot = (bot) => { if (bot && bot.root && fs.existsSync(bot.root)) return path.resolve(bot.root); return rootDir(); };
+const botRoot = (bot) => BOTSAPI.safeBotRoot(bot, rootDir()); // bots-api.js: real path, base/forbidden rules, throws ROOT_REFUSED when the folder is no longer allowed
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const rid = (n = 6) => crypto.randomBytes(n).toString('hex');
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'item';
@@ -393,7 +393,7 @@ function runEvents(thread, run, send) {
 const pickEngine = (bot) => (loadSettings().allowDirectEngine && bot.engine === 'direct') ? ENGINES.direct : ENGINES.opencode;
 
 async function chat(thread, bot, userText, send, signal, interactive = true) {
-  const rootProblem = BOTSAPI.rootProblem(bot); if (rootProblem) throw new Error(rootProblem); // the work folder is re-checked on its real path before every run (bots-api.js)
+  const rootProblem = BOTSAPI.rootProblem(bot, thread); if (rootProblem) throw new Error(rootProblem); // the work folder is re-checked on its real path before every run (bots-api.js)
   const now = () => new Date().toISOString();
   thread.runs = (thread.runs || 0) + 1; const run = thread.runs;
   thread.messages.push({ role: 'user', content: userText, ts: now(), run });
@@ -591,9 +591,10 @@ async function handler(req, res) {
       return J(res, 200, hits.slice(0, 50));
     }
     if (p === '/api/file') {
-      const bot = getBot(url.searchParams.get('bot')); const f = path.resolve(botRoot(bot), url.searchParams.get('path') || '');
-      const rel = path.relative(botRoot(bot), f);
-      if (rel.startsWith('..') || path.isAbsolute(rel)) return J(res, 403, { error: 'outside the bot work root' });
+      const bot = getBot(url.searchParams.get('bot')); let root, f;
+      try { root = botRoot(bot); } catch (e) { return J(res, e.code === 'ROOT_REFUSED' ? 403 : 500, { error: e.message }); }
+      try { f = require('./tools/_safe').safe(root, url.searchParams.get('path') || ''); } catch (e) { return J(res, e.code === 'ENOENT' ? 404 : 403, { error: e.code === 'ENOENT' ? 'no such file' : 'outside the bot work root' }); }
+      const rel = path.relative(fs.realpathSync.native(root), f);
       if (!fs.existsSync(f) || !fs.statSync(f).isFile()) return J(res, 404, { error: 'no such file' });
       const buf = fs.readFileSync(f); if (buf.length > 400000) return J(res, 200, { path: rel, size: buf.length, content: buf.slice(0, 400000).toString('utf8'), truncated: true });
       return J(res, 200, { path: rel, size: buf.length, sha256: sha(buf), content: buf.toString('utf8') });
@@ -675,7 +676,7 @@ async function handler(req, res) {
     if (p === '/api/viewport/live') return VIEWPORT.history('/live', url, res, J);
     if (p === '/api/viewport/live/day') return VIEWPORT.history('/live/day', url, res, J);
     if (['/api/viewport/factory/status', '/api/viewport/factory/jobs', '/api/viewport/factory/output'].includes(p)) return VIEWPORT.history(p, url, res, J);
-    if (p === '/api/factory/status' && req.method === 'GET') return J(res, 200, await VIEWPORT.factoryTab());
+    if (p === '/api/factory/status' && req.method === 'GET') return J(res, 200, FACTORY_BELT.pub(await VIEWPORT.factoryTab()));   // same status; absolute paths shown relative to F:\Programming (repo-relative)
     if (p === '/api/factory/belt' && req.method === 'GET') return J(res, 200, { state: (await VIEWPORT.factoryTab()).state, ...FACTORY_BELT.belt({ stopped: (await VIEWPORT.factoryTab()).state !== 'running' }) });   // factory-belt.js: read-only records
     if (p === '/api/factory/floor' && req.method === 'GET') return J(res, 200, FACTORY_BELT.floor(url.searchParams.get('day')));
     if (p === '/api/factory/stories' && req.method === 'GET') return J(res, 200, FACTORY_BELT.stories());

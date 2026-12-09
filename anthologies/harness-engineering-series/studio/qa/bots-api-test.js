@@ -50,6 +50,22 @@ if (symlinkOk) {
   t('symlink inside the base pointing outside is refused at save', () => { fs.symlinkSync(O, path.join(B, 'sym-out'), 'dir'); assert(mk({ root: path.join(B, 'sym-out') }).error); });
   t('RUN TIME: symlink swapped in after save is refused', () => { const b = swap('swap-sym', O, 'dir'); const p = api.rootProblem(b); assert(p && /no longer allowed/.test(p), String(p)); });
 }
+// 2c. safeBotRoot (the one door) and tools/_safe.js (the one path rule)
+const { safe } = require('../tools/_safe');
+t('safeBotRoot: no folder of its own gives the default', () => assert(api.safeBotRoot({ name: 'x' }, 'DEFAULT') === 'DEFAULT'));
+t('safeBotRoot: an allowed folder gives its real path', () => { const r = mk({ root: path.join(B, 'ok') }); assert(api.safeBotRoot(r.bot, 'D') === fs.realpathSync.native(path.join(B, 'ok'))); });
+t('safeBotRoot: a folder that is gone throws ROOT_REFUSED', () => { const d = path.join(B, 'gone2'); fs.mkdirSync(d); const r = mk({ root: d }); fs.rmdirSync(d); assert.throws(() => api.safeBotRoot(r.bot, 'D'), (e) => e.code === 'ROOT_REFUSED'); });
+if (junction) {
+  t('safeBotRoot: a folder swapped for a junction outside the base throws ROOT_REFUSED', () => { const d = path.join(B, 'swap-b'); fs.mkdirSync(d); const r = mk({ root: d }); fs.rmdirSync(d); fs.symlinkSync(O, d, 'junction'); assert.throws(() => api.safeBotRoot(r.bot, 'D'), (e) => e.code === 'ROOT_REFUSED' && /no longer allowed/.test(e.message)); });
+  t('a thread started in a folder that is now a junction to a floor folder is refused', () => { const d = path.join(B, 'swap-t'); const r = mk({ root: path.join(B, 'ok') }); fs.symlinkSync(F, d, 'junction'); const p = api.rootProblem(r.bot, { ocDir: d }); assert(p && /no longer allowed/.test(p), String(p)); });
+  fs.writeFileSync(path.join(O, 'secret.txt'), 'outside secret'); fs.mkdirSync(path.join(B, 'ok', 'sub'), { recursive: true }); fs.writeFileSync(path.join(B, 'ok', 'a.txt'), 'inside');
+  try { fs.symlinkSync(O, path.join(B, 'ok', 'inner-link'), 'junction'); } catch {}
+  t('_safe: a normal file inside the root is allowed (and returned as its real path)', () => assert(safe(path.join(B, 'ok'), 'a.txt') === fs.realpathSync.native(path.join(B, 'ok', 'a.txt'))));
+  t('_safe: a not-yet-existing file under the root is allowed (a write)', () => assert(safe(path.join(B, 'ok'), 'sub/new.txt')));
+  t('_safe: a junction INSIDE the folder pointing outside is refused for a read', () => assert.throws(() => safe(path.join(B, 'ok'), 'inner-link/secret.txt'), /through a link/));
+  t('_safe: ... and for a write of a new file below it', () => assert.throws(() => safe(path.join(B, 'ok'), 'inner-link/new.txt'), /through a link/));
+  t('_safe: ".." and absolute paths are refused', () => { assert.throws(() => safe(path.join(B, 'ok'), '../outside/secret.txt')); assert.throws(() => safe(path.join(B, 'ok'), path.join(O, 'secret.txt'))); });
+}
 t('fixture must be a boolean', () => assert(mk({ fixture: 'yes' }).error));
 t('fixture true is kept, false is dropped', () => { assert(mk({ fixture: true }).bot.fixture === true); assert(!('fixture' in mk({ fixture: false }).bot)); });
 
@@ -59,9 +75,16 @@ const call = async (method, p, bodyObj) => { let out = null; const req = { metho
   for (const [m, p] of [['GET', '/api/bots/zz-try-abc'], ['GET', '/api/bots/zz-try-abc/detail'], ['GET', '/api/bots/zz-try-abc/history'], ['PUT', '/api/bots/zz-try-abc'], ['DELETE', '/api/bots/zz-try-abc']]) {
     try { const r = await call(m, p); assert(r.handled && r.out && r.out.code === 404, m + ' ' + p + ' -> ' + JSON.stringify(r.out)); pass++; console.log('ok   ', m, p, 'is 404'); } catch (e) { fail++; console.log('FAIL ', m, p, '-', e.message); }
   }
+  // routing layer: every /api/bots/:id route needs a strict id; the scratch names that used to slip through are all refused
+  for (const bad of ['zz_try_abc', 'zz.try.abc', 'zz--try-abc', 'zz try abc', 'zz%20try%20abc', 'zz%2520try', 'ZZ-TRY-ABC', 'zz-try-abc ', '-zz-try-abc', 'zz-try-abc-', 'zz\u2013try\u2013abc', 'zz-try-abc%00', 'a..b', 'Builder', 'builder_x']) {
+    for (const [m, suffix] of [['GET', ''], ['GET', '/detail'], ['GET', '/history'], ['PUT', ''], ['DELETE', ''], ['POST', '/try']]) {
+      try { const r = await call(m, '/api/bots/' + bad + suffix); assert(r.handled && r.out && r.out.code === 400, m + ' ' + bad + suffix + ' -> ' + JSON.stringify(r.out)); pass++; } catch (e) { fail++; console.log('FAIL ', m, JSON.stringify(bad) + suffix, '-', e.message); }
+    }
+  }
+  console.log('ok    15 invalid ids x 6 routes are all 400');
   // ids: case-insensitive block of scratch paths, strict ids at create, reserved prefix
   for (const [m, p] of [['GET', '/api/bots/ZZ-TRY-ABC'], ['GET', '/api/bots/Zz-Try-abc/detail'], ['GET', '/api/bots/zz-TRY-abc/history'], ['PUT', '/api/bots/ZZ-try-abc'], ['DELETE', '/api/bots/ZZ-TRY-abc']]) {
-    try { const r = await call(m, p); assert(r.handled && r.out && r.out.code === 404, m + ' ' + p + ' -> ' + JSON.stringify(r.out)); pass++; console.log('ok   ', m, p, 'is 404 (case-insensitive)'); } catch (e) { fail++; console.log('FAIL ', m, p, '-', e.message); }
+    try { const r = await call(m, p); assert(r.handled && r.out && r.out.code === 400, m + ' ' + p + ' -> ' + JSON.stringify(r.out)); pass++; console.log('ok   ', m, p, 'is 400 (not a valid id)'); } catch (e) { fail++; console.log('FAIL ', m, p, '-', e.message); }
   }
   for (const [label, body, want] of [['id with capitals', { name: 'A', id: 'ZZ-TRY-X' }, 400], ['id with underscore', { name: 'A', id: 'bad_id' }, 400], ['id with space', { name: 'A', id: 'bad id' }, 400], ['name that would become the reserved prefix', { name: 'zz-try-pwn' }, 400], ['id zz-try- in lower case', { name: 'A', id: 'zz-try-x' }, 400], ['a normal id', { name: 'A good bot', id: 'a-good-bot' }, 201]]) {
     try { const r = await call('POST', '/api/bots', body); assert(r.handled && r.out && r.out.code === want, label + ' -> ' + JSON.stringify(r.out)); pass++; console.log('ok   ', 'create: ' + label, '->', want); } catch (e) { fail++; console.log('FAIL ', 'create: ' + label, '-', e.message); }
