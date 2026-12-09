@@ -10,6 +10,7 @@ const { execFile } = require('child_process');
 
 const WHL = 'F:\\Programming\\williams-home-library';
 const MAC = '100.99.221.23';      // zos-mac-studio, target of relay model habanero-worker
+const OPS = 'F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\ops';
 const T = 2500;
 
 const run = (cmd, args, ms = 8000) => new Promise(res =>
@@ -51,6 +52,21 @@ const probeStudio = () => httpSvc('studio', 'Studio :4321', 'http://127.0.0.1:43
 const probeOpenCode = () => httpSvc('opencode', 'OpenCode :4400', 'http://127.0.0.1:4400/global/health', b => (b && b.version) ? 'version ' + b.version : JSON.stringify(b).slice(0, 80), {});
 const probeCognee = () => httpSvc('cognee', 'Cognee :4477', 'http://127.0.0.1:4477/health', b => JSON.stringify(b).slice(0, 100));
 const probeRelay = () => httpSvc('relay', 'Relay (litellm) :4000', 'http://127.0.0.1:4000/health/liveliness', b => String(typeof b === 'string' ? b : JSON.stringify(b)).slice(0, 60), { open: 'http://127.0.0.1:4000/ui' });
+// Meter page on this PC (task MeterView). It reads habanero's meter :8081, so up here means the page and its feed both work.
+const probeMeterView = () => httpSvc('meter-view', 'Meter page :8099 (this PC)', 'http://127.0.0.1:8099/api', b => (b && b.server_up) ? 'feed ok, ' + b.slots_in_use + '/' + b.slots_total + ' slots busy' : 'page up, feed says server down', { open: 'http://127.0.0.1:8099/' });
+// Watchdog: ops\watchdog.ps1 every minute (task HomeWatchdog). Fresh state file = it ran in the last 3 min.
+async function probeWatchdog() {
+  const t = mtime(OPS + '\\logs\\watchdog-state.json'), age = t ? (Date.now() - Date.parse(t)) / 60000 : null;
+  return mk({ id: 'watchdog', machine: 'lemonpepper', name: 'Watchdog (restarts dead services)', kind: 'task', up: age !== null && age < 3, ms: 0, last: t,
+    detail: age === null ? 'never ran' : `last check ${age.toFixed(1)} min ago${age < 3 ? '' : ' (STALE: task HomeWatchdog not running)'}` });
+}
+// Restarts the watchdog made in the last 24 h, per service (ops\logs\restarts.jsonl). Added to each probe as restarts24h.
+function restartCounts() {
+  const c = {};
+  try { for (const l of fs.readFileSync(OPS + '\\logs\\restarts.jsonl', 'utf8').split('\n')) { if (!l) continue; try { const r = JSON.parse(l); if (Date.now() - Date.parse(r.t) < 864e5) c[r.service] = (c[r.service] || 0) + 1; } catch { /* partial line */ } } } catch { /* no restarts yet */ }
+  return c;
+}
+const RESTART_ID = { studio: 'studio', opencode: 'opencode', cognee: 'cognee', relay: 'relay', 'meter-view': 'meter-view', hermes: 'hermes-gateway', 'hermes-web': 'hermes-gateway', 'inkling-shadow': 'inkling-shadow' };
 const probeBoard = () => httpSvc('board', 'Board gatekeeper :8089', 'http://127.0.0.1:8089/', () => 'responds');
 const probeOllama = async () => {
   const v = await get('http://127.0.0.1:11434/api/version');
@@ -83,7 +99,8 @@ async function probeHermes() {
   if (h.ok && h.body && h.body.gateway) {
     const b = h.body, up = !!b.gateway.running;
     return mk({ id: 'hermes', machine: 'lemonpepper', name: 'Hermes gateway', kind: 'http', up, ms: h.ms,
-      detail: `gateway ${up ? 'running' : 'NOT running'}; task ${st}; model ${b.model && b.model.name}`, last: b.checked_at, task_state: st });
+      detail: `gateway ${up ? 'running' : 'NOT running'}; task ${st}; model ${b.model && b.model.name}` + (b.reply_latency && b.reply_latency.last ? `; last reply ${b.reply_latency.last.seconds}s (median ${b.reply_latency.median_s}s, max ${b.reply_latency.max_s}s of ${b.reply_latency.count})` : ''),
+      last: b.checked_at, task_state: st, reply_latency: b.reply_latency });
   }
   return probeHermesByProcess(st, h);
 }
@@ -181,7 +198,9 @@ function peerProbe(ts, host, machine) {
 }
 async function remoteTcp(id, machine, name, host, port, httpPath) {
   if (httpPath) {
-    const r = await get(`http://${host}:${port}${httpPath}`);
+    // Refused means the process is dead (hand-started servers); a timeout means the host or its GPU is busy. 4 s, since a
+    // busy model server can take longer than the 2.5 s default to accept (get() already retries a timeout once).
+    const r = await get(`http://${host}:${port}${httpPath}`, 'json', 4000);
     const n = r.ok && r.body && r.body.data ? r.body.data.map(m => m.id).join(', ') : '';
     return mk({ id, machine, name, kind: 'http', up: r.alive, ms: r.ms, detail: r.alive && !r.ok ? 'alive, HTTP ' + r.status + ' (needs auth)' : r.ok ? 'model ' + (n || 'ok') : (r.err || 'HTTP ' + r.status), model: n || undefined });
   }
@@ -194,12 +213,11 @@ async function main() {
   const ts = await tailnet();
   const lp = peer(ts, 'lemonpepper');
   const probes = await Promise.all([
-    probeLogs(), probeHermesWeb(), probeInklingShadow(), probeStudio(), probeStudioTask(), probeOpenCode(), probeCognee(), probeRelay(), probeBoard(), probeBoardTasks(),
+    probeLogs(), probeHermesWeb(), probeInklingShadow(), probeStudio(), probeStudioTask(), probeOpenCode(), probeCognee(), probeRelay(), probeMeterView(), probeWatchdog(), probeBoard(), probeBoardTasks(),
     probeOllama(), probeLmStudio(), probeLlamaLocal(), probeKiroCrew(), probeHermes(), probeDiscordPresence(), probeFactory(), probeReplay(),
     // habanero (llama.cpp) and its siblings. Target is the Mac that the relay model "habanero-worker" points at.
     remoteTcp('habanero-llama', 'habanero', 'habanero llama.cpp :8080 (habaneropowder)', MAC, 8080, '/v1/models'),
     remoteTcp('habanero-meter', 'habanero', 'habanero meter/worker :8081 (relay habanero-worker)', MAC, 8081, '/v1/models'),
-    remoteTcp('habanero-meter2', 'habanero', 'meter :8099', MAC, 8099),
     remoteTcp('splash', 'habanero', 'Splash model :8082', MAC, 8082, '/v1/models'),
     remoteTcp('inkling', 'habanero', 'Inkling model :8084', MAC, 8084, '/v1/models'),
     // limesalt and Langfuse sit on the tailnet only
@@ -210,6 +228,16 @@ async function main() {
   probes.push(peerProbe(ts, 'habanero', 'habanero'));
   probes.push(peerProbe(ts, 'limesalt', 'limesalt'));
   probes.push(peerProbe(ts, 'alonzos-s24-ultra', 'phone'));
+  // habanero memory: declared sizes of the servers that answer (Mac is not readable from here, so this is a budget, not a measurement).
+  const GB = { 'habanero-llama': 50, splash: 24, inkling: 25 }, LIMIT = 95, byId = Object.fromEntries(probes.map(p => [p.id, p]));
+  const onMac = Object.keys(GB).filter(k => byId[k] && byId[k].up);
+  const used = onMac.reduce((a, k) => a + GB[k], 0);
+  if (byId['habanero-llama']) {
+    Object.assign(byId['habanero-llama'], { memory: { simulated: false, measured: false, declared_gb: used, limit_gb: LIMIT, servers: onMac.map(k => ({ id: k, gb: GB[k] })), over: used > LIMIT } });
+    byId['habanero-llama'].detail += `; memory ${used}/${LIMIT} GB declared${used > LIMIT ? ' OVER BUDGET' : ''} (${onMac.join(' + ') || 'none'})`;
+  }
+  const rc = restartCounts();
+  for (const p of probes) if (RESTART_ID[p.id]) p.restarts24h = rc[RESTART_ID[p.id]] || 0;
   const out = { snapshot_at: new Date().toISOString(), host: process.env.COMPUTERNAME, probes };
   return out;
 }
