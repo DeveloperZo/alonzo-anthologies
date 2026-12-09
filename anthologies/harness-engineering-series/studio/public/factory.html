@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Factory</title>
+<style>
+:root{--bg:#140f0d;--s1:#1d1612;--s2:#271d17;--bd:#3d2e24;--ink:#efe3d0;--mut:#a89883;--brass:#c9a227;--home:#e0a13a;--front:#4fb89a;--bad:#e0675a;--ok:#7bc47f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif}
+h1,h2{font-family:Georgia,'Times New Roman',serif;font-weight:600;margin:0}
+main{max-width:1100px;margin:0 auto;padding:20px 22px 40px}
+header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+h1{font-size:28px;letter-spacing:.02em}
+.state{font-weight:700;letter-spacing:.12em;padding:3px 12px;border-radius:99px;border:1px solid var(--bd2,#5b4a3a);font-size:13px}
+.state.stopped{color:var(--mut);border-color:var(--mut)}.state.running{color:var(--ok);border-color:var(--ok)}.state.starting{color:var(--home);border-color:var(--home)}.state.error{color:var(--bad);border-color:var(--bad)}
+.why{color:var(--mut)}
+section{margin-top:22px}
+h2{font-size:18px;color:var(--brass);margin-bottom:8px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:6px 9px;text-align:left;border-bottom:1px solid var(--bd);vertical-align:top}
+th{color:var(--mut);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+code,.mono{font-family:Consolas,monospace;font-size:12.5px;color:#d9c9ae;word-break:break-all}
+.ok{color:var(--ok)}.no{color:var(--bad)}.dim{color:var(--mut)}
+.kinds{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+button{font:inherit;color:var(--ink);background:var(--s2);border:1px solid var(--bd);border-radius:6px;padding:4px 11px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--brass)}button.on{border-color:var(--brass);color:var(--brass)}button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.job{display:grid;grid-template-columns:70px 80px 1fr auto;gap:10px;width:100%;text-align:left;border-radius:0;border:0;border-bottom:1px solid var(--bd);background:transparent;padding:7px 4px}
+.job .k{color:var(--home)}.job .n{white-space:nowrap}
+#out{background:var(--s1);border:1px solid var(--bd);border-radius:8px;padding:14px;margin-top:10px}
+#out pre{white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 Consolas,monospace;margin:10px 0 0;max-height:60vh;overflow:auto}
+.err{color:var(--bad)}
+</style></head><body><main>
+<header class="top"><h1>Factory</h1><span id="state" class="state">...</span><span id="why" class="why"></span></header>
+<p class="dim" id="note">Read-only view. Every line below shows how it was checked.</p>
+<section aria-labelledby="h-ev"><h2 id="h-ev">Status, with evidence</h2><table id="ev"><thead><tr><th>Question</th><th>Answer</th><th>Checked</th><th>Evidence</th></tr></thead><tbody></tbody></table></section>
+<section aria-labelledby="h-jobs"><h2 id="h-jobs">Jobs</h2><div class="dim" id="jmeta"></div><div class="kinds" id="kinds" role="group" aria-label="Filter by kind"></div><div id="jobs"></div>
+<div id="out" hidden><button type="button" id="back">Back to the jobs</button><div id="ohead" class="dim"></div><pre id="obody"></pre></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const jget=async u=>{const r=await fetch(u,{credentials:'same-origin'});if(!r.ok)throw new Error(u+' answered '+r.status);return r.json()};
+const fmt=n=>n==null?'-':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'k':String(n);
+const when=t=>new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit'});
+let kind=null,jobs=[];
+async function status(){
+  try{const s=await jget('/api/factory/status');
+    const st=$('#state');st.textContent=s.state.toUpperCase();st.className='state '+s.state;$('#why').textContent=s.why;
+    const q=s.now.queue,t=s.totals;
+    const rows=s.checks.map(c=>[c.what,`<span class="${c.ok?'':'no'}">${esc(c.result)}</span>`,when(c.at),c.evidence?`<code>${esc(c.evidence.path||c.evidence.url||c.evidence.query||'')}</code>`:'<span class="dim">no data: '+esc(c.result)+'</span>']);
+    rows.push(['Queue now',`${q.pending} waiting, ${q.running} running`,when(s.at*1000),`<code>${esc(q.source.path)}</code> (${esc(q.source.query)})`]);
+    rows.push(['Calls today / all time',`${t.today.calls} (${t.today.passed} passed) / ${t.all_time.calls} (${t.all_time.passed} passed)`,when(s.at*1000),`<code>${esc(t.sources.calls.path)}</code>, ${t.sources.calls.lines} lines`]);
+    rows.push(['Tokens today / all time',fmt(t.today.tokens)+' / '+fmt(t.all_time.tokens),when(s.at*1000),'sum of prompt + completion in the same file']);
+    $('#ev tbody').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="dim">${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+  }catch(e){$('#state').textContent='UNKNOWN';$('#state').className='state error';$('#why').textContent='Factory status did not load: '+e.message;}
+}
+async function list(){
+  try{const j=await jget('/api/viewport/factory/jobs?limit=200'+(kind?'&kind='+kind:''));jobs=j.jobs;
+    $('#jmeta').textContent=`${jobs.length} newest jobs shown, from runs\\usage.jsonl. Outputs are read-only files from out\\<kind>.`;
+    $('#kinds').innerHTML=`<button type="button" data-k=""${!kind?' class="on"':''}>all</button>`+j.kinds.map(k=>`<button type="button" data-k="${k}"${kind===k?' class="on"':''}>${k} ${j.counts[k]||0}</button>`).join('');
+    $('#jobs').innerHTML=jobs.length?jobs.map((x,i)=>`<button type="button" class="job" data-i="${i}" ${x.has_output?'':'disabled'} title="${esc(x.id)}"><span class="dim">${new Date(x.t1*1000).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</span><span class="k">${esc(x.kind)}</span><span>${esc(x.repo||'')}${x.file?' &middot; '+esc(x.file.split('/').slice(-2).join('/')):x.ref?' &middot; commit '+esc(x.ref.slice(0,7)):''}</span><span class="n">${fmt(x.tokens_in)} / ${fmt(x.tokens_out)} <span class="${x.check?'ok':'no'}">${x.check?'pass':'fail: '+esc(x.why||'')}</span></span></button>`).join(''):'<p class="dim">No jobs of this kind.</p>';
+  }catch(e){$('#jobs').innerHTML='<p class="err">The job list did not load: '+esc(e.message)+'</p>';}
+}
+$('#kinds').addEventListener('click',e=>{const b=e.target.closest('button');if(b){kind=b.dataset.k||null;list();}});
+$('#jobs').addEventListener('click',async e=>{const b=e.target.closest('.job');if(!b)return;const x=jobs[+b.dataset.i];
+  $('#jobs').hidden=$('#kinds').hidden=true;$('#out').hidden=false;$('#ohead').textContent='Loading...';$('#obody').textContent='';
+  try{const o=await jget(`/api/viewport/factory/output?kind=${encodeURIComponent(x.kind)}&id=${encodeURIComponent(x.id)}`);
+    $('#ohead').textContent=`${x.kind} - ${x.repo||''} ${x.file||''} - ${when(x.t1*1000)} - ${fmt(x.tokens_in)} in / ${fmt(x.tokens_out)} out - ${x.check?'mechanical check passed':'check failed: '+x.why} - file ${o.bytes} bytes`;
+    $('#obody').textContent=o.text;}catch(err){$('#ohead').textContent='The output did not load: '+err.message;}});
+$('#back').addEventListener('click',()=>{$('#out').hidden=true;$('#jobs').hidden=$('#kinds').hidden=false;});
+status();list();setInterval(status,10000);
+</script></body></html>
