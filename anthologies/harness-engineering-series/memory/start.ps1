@@ -24,7 +24,9 @@ if (-not $env:MEMORY_USE_LOCAL_LLM -and (Test-Path $hk)) {
   $env:MEMORY_EXTRACT_MODEL = 'habaneropowder'
   $env:MEMORY_LLM_API_KEY = (Get-Content -Raw $hk).Trim()
   # Qwen3.6 thinks by default; during extraction that ran away (45k tokens, 4 slots busy, no result). Switch thinking off and cap output.
-  $env:LLM_ARGS = '{"extra_body":{"chat_template_kwargs":{"enable_thinking":false}}}'
+  # habanero's GPU is shared (Hermes, Factory): one extraction call at a time, 240 s timeout, 4 retries with backoff (litellm).
+  $env:LLM_MAX_CONCURRENT_REQUESTS = '1'
+  $env:LLM_ARGS = '{"timeout":240,"num_retries":4,"extra_body":{"chat_template_kwargs":{"enable_thinking":false}}}'
   $env:LLM_MAX_COMPLETION_TOKENS = '8192'
 }
 Set-Location $here

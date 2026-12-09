@@ -7,7 +7,7 @@ from pathlib import Path
 URL = os.environ.get("MEMORY_URL", "http://127.0.0.1:4477")
 KEY = (Path.home() / ".studio/secrets/memory-api-key").read_text().strip()
 CHUNK = 3500
-SECRET = re.compile(r"(password|passwd|secret|api[_-]?key|token|connection[_ ]?string|AccountKey|Bearer\s|sk-[A-Za-z0-9]|Server=.*;|postgres(ql)?://)", re.I)
+SECRET = re.compile(r"(sk-[A-Za-z0-9]{10,}|Bearer\s+[A-Za-z0-9._-]{20,}|AccountKey=|postgres(ql)?://\S+:\S+@|(Server|Host)=[^;]+;.*(Password|Pwd)=|(api[_-]?key|secret|token|passwd|password)\s*[:=]\s*['""`]?[A-Za-z0-9+/_-]{16,})", re.I)  # values only; a line that names a variable (VITE_DEMO_PASSWORD) is fine
 
 
 def post(path, body, timeout=900):
