@@ -1,0 +1,230 @@
+'use strict';
+// Viewport data: follows requests through habanero (llama.cpp) and reports what really happened.
+// Real sources only. Nothing here invents a number; a source that is down is reported as down.
+//   habanero  GET /health /props /slots /metrics   (key from %USERPROFILE%\.studio\secrets\habanero-api-key, never sent to the browser)
+//   meter     GET http://127.0.0.1:8099/api         (mac-studio meter: named callers that use :8081; not built here)
+//   pipeline  Factory\pipelines\{queue,runs\usage.jsonl}   (queue depth, finished jobs, checks, where outputs landed)
+//   studio    data\ollama-log.jsonl                 (Studio's own usage per round, with thread id)
+//   claude    ~\.claude\projects\**\*.jsonl         (paid tokens from Claude Code on this PC, today)
+//   factory   board\status.json                     (Factory stories)
+// shortcut: llama.cpp's own counters only move when a request ends, so live tokens/s is the change in /slots n_decoded
+// between two polls; a request shorter than one poll (0.5 s) is not seen live and is counted only by the meter.
+const fs = require('fs'), path = require('path'), os = require('os');
+
+module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
+  const S = () => loadSettings();
+  const habUrl = () => String(S().habaneroServer || (S().habaneroUrl || 'http://100.99.221.23:8080/v1').replace(/\/v1\/?$/, '')).replace(/\/$/, '');
+  const keyFile = path.join(process.env.STUDIO_SECRETS_DIR || path.join(os.homedir(), '.studio', 'secrets'), 'habanero-api-key');
+  const readKey = () => { try { return fs.readFileSync(keyFile, 'utf8').trim(); } catch { return ''; } };
+  const LEDGER = path.join(DATA, 'viewport-ledger.jsonl');
+  const WHL = S().whlDir || 'F:\\Programming\\williams-home-library';
+  const PIPE = path.join(WHL, 'Factory', 'pipelines');
+  const MAXH = 360; // samples kept (3 min at 2 Hz)
+
+  const st = {
+    props: null, slots: new Map(), hist: [], recent: [], src: {}, counters: null, prevCounters: null,
+    meter: null, pipeline: null, factory: null, claude: null, studioRows: [], pipeRows: [], tps: 0, pps: 0,
+    lastTick: 0, ledgerToday: { req: 0, prompt: 0, gen: 0, day: '' }, ledgerAll: { req: 0, prompt: 0, gen: 0, since: null },
+  };
+  const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+  // ---- ledger: every request this process saw finish, kept on disk so all-time survives restarts ----
+  function loadLedger() {
+    try {
+      for (const l of fs.readFileSync(LEDGER, 'utf8').split('\n')) {
+        if (!l) continue; let r; try { r = JSON.parse(l); } catch { continue; }
+        if (r.fix) { st.ledgerAll.gen += r.gen; if (r.day === day()) st.ledgerToday.gen += r.gen; const o = st.recent.find((x) => x.slot === r.slot && x.task === r.task && x.end === r.end); if (o) o.gen += r.gen; continue; }
+        st.ledgerAll.req++; st.ledgerAll.prompt += r.prompt || 0; st.ledgerAll.gen += r.gen || 0; st.ledgerAll.since = st.ledgerAll.since || r.end;
+        if (r.day === day()) { st.ledgerToday.req++; st.ledgerToday.prompt += r.prompt || 0; st.ledgerToday.gen += r.gen || 0; }
+        st.recent.push(r);
+      }
+      st.recent = st.recent.slice(-60);
+    } catch {}
+    st.ledgerToday.day = day();
+  }
+  function record(r) {
+    if (st.ledgerToday.day !== day()) st.ledgerToday = { req: 0, prompt: 0, gen: 0, day: day() };
+    st.ledgerAll.req++; st.ledgerAll.prompt += r.prompt; st.ledgerAll.gen += r.gen; st.ledgerAll.since = st.ledgerAll.since || r.end;
+    st.ledgerToday.req++; st.ledgerToday.prompt += r.prompt; st.ledgerToday.gen += r.gen;
+    st.recent.push(r); if (st.recent.length > 60) st.recent.shift();
+    try { fs.appendFileSync(LEDGER, JSON.stringify(r) + '\n'); } catch {}
+  }
+
+  async function hget(p, text) {
+    const k = readKey();
+    const r = await fetch(habUrl() + p, { headers: k ? { authorization: 'Bearer ' + k } : {}, signal: AbortSignal.timeout(2500) });
+    if (!r.ok) throw new Error(`${p} HTTP ${r.status}`);
+    return text ? r.text() : r.json();
+  }
+  const parseProm = (t) => { const o = {}; for (const l of t.split('\n')) { const m = l.match(/^([a-zA-Z_:][\w:]*)\s+([-+0-9.eE]+|NaN)\s*$/); if (m) o[m[1]] = Number(m[2]); } return o; };
+  const ok = (n, extra = {}) => { st.src[n] = { ok: true, t: Date.now(), ...extra }; };
+  const bad = (n, e) => { st.src[n] = { ok: false, t: Date.now(), error: String(e && e.message || e).slice(0, 160) }; };
+
+  // ---- habanero poll: the fast loop ----
+  let polling = false;
+  async function pollSlots() {
+    if (polling) return; polling = true;
+    try {
+      if (!st.props) { try { st.props = await hget('/props'); } catch (e) { bad('habanero', e); } }
+      const arr = await hget('/slots');
+      const now = Date.now(), dt = st.lastTick ? (now - st.lastTick) / 1000 : 0; st.lastTick = now;
+      let dDec = 0, dPro = 0;
+      const seen = new Set();
+      for (const s of arr) {
+        const nt = Array.isArray(s.next_token) ? s.next_token[0] || {} : s.next_token || {};
+        // Measured on habanero's build: while the prompt is read, n_prompt_tokens is the prompt size and n_prompt_tokens_processed
+        // counts up to it; once writing starts, n_prompt_tokens = processed + decoded (the whole slot). So the prompt is
+        // processed + cache once decoded > 0. This matches the Factory's own usage rows (1830 and 9712 prompt tokens, 2026-12-08).
+        const dec0 = nt.n_decoded || 0, proc = s.n_prompt_tokens_processed || 0, cache = s.n_prompt_tokens_cache || 0;
+        const cur = { id: s.id, busy: !!s.is_processing, task: s.id_task, prompt: dec0 > 0 ? proc + cache : (s.n_prompt_tokens || 0), processed: proc,
+          decoded: dec0, remain: nt.n_remain, max: s.params && s.params.n_predict > 0 ? s.params.n_predict : null, ctx: s.n_ctx };
+        seen.add(s.id);
+        const prev = st.slots.get(s.id) || { busy: false };
+        // a request ends when the slot goes idle or starts another task
+        if (prev.busy && (!cur.busy || cur.task !== prev.task)) finish(prev, now);
+        // partial = first seen after it had already started (viewport just started, or a short gap): no start time, no TTFT
+        if (cur.busy && (!prev.busy || cur.task !== prev.task)) { cur.t0 = now; cur.partial = !st.polled || cur.decoded > 0; cur.tFirst = cur.decoded > 0 ? now : null; cur.tps = 0; cur.hist = []; cur.all = []; }
+        else if (cur.busy) {
+          cur.t0 = prev.t0; cur.partial = prev.partial; cur.tFirst = prev.tFirst || (cur.decoded > 0 ? now : null); cur.hist = prev.hist || []; cur.all = prev.all || [];
+          const d1 = cur.decoded - prev.decoded, p1 = cur.processed - prev.processed;
+          if (dt > 0 && d1 >= 0) { dDec += d1; cur.hist.push(d1 / dt); if (cur.hist.length > 6) cur.hist.shift(); if (cur.decoded > 0 && prev.decoded > 0) { cur.all.push([d1, dt]); } }
+          if (dt > 0 && p1 >= 0 && cur.decoded === 0) dPro += p1;
+          cur.tps = cur.hist.length ? cur.hist.reduce((a, b) => a + b, 0) / cur.hist.length : 0;
+        }
+        st.slots.set(s.id, cur);
+      }
+      if (dt > 0) {
+        st.tps = st.tps * 0.4 + (dDec / dt) * 0.6; st.pps = st.pps * 0.4 + (dPro / dt) * 0.6;
+        st.hist.push({ t: now, tps: Math.round(dDec / dt * 10) / 10, pps: Math.round(dPro / dt), busy: arr.filter((x) => x.is_processing).length,
+          ph: [...st.slots.values()].sort((a, b) => a.id - b.id).map((s) => !s.busy ? 'i' : s.decoded > 0 ? 'g' : 'p').join('') });
+        if (st.hist.length > MAXH) st.hist.shift();
+      }
+      ok('habanero'); st.polled = true;
+    } catch (e) { bad('habanero', e); st.tps = 0; st.pps = 0; }
+    polling = false;
+  }
+  function finish(p, now) {
+    const gen = p.decoded, all = p.all || [], tk = all.reduce((a, x) => a + x[0], 0), ts = all.reduce((a, x) => a + x[1], 0);
+    if (!p.prompt && !gen) return;
+    // speed = tokens written / seconds, over the polls where this slot was writing (measured, not end-to-end)
+    record({ day: day(), end: new Date(now).toISOString(), start: new Date(p.t0).toISOString(), partial: !!p.partial, slot: p.id, task: p.task, prompt: p.prompt, gen,
+      secs: Math.round((now - p.t0) / 100) / 10, ttft: p.tFirst && !p.partial ? Math.round((p.tFirst - p.t0) / 100) / 10 : null, tps: ts > 1 ? Math.round(tk / ts * 10) / 10 : null,
+      caller: null, how: null, landed: null, judged: null, cut: p.max && gen >= p.max ? 'length' : null });
+  }
+
+  // ---- slower sources ----
+  async function pollSlow() {
+    try { st.counters = parseProm(await hget('/metrics', true)); ok('metrics'); } catch (e) { bad('metrics', e); }
+    try { const r = await fetch('http://127.0.0.1:8099/api', { signal: AbortSignal.timeout(2000) }); st.meter = await r.json(); ok('meter'); } catch (e) { st.meter = null; bad('meter', e); }
+    try { readPipeline(); ok('pipeline'); } catch (e) { bad('pipeline', e); }
+    try { const f = JSON.parse(fs.readFileSync(path.join(WHL, 'board', 'status.json'), 'utf8')); st.factory = { at: f.generated_at, stories: (f.factory || []).length, active: (f.factory || []).filter((x) => !x.ending).length,
+      alerts: ((f.alerts || {}).active || []).length }; ok('factory'); } catch (e) { bad('factory', e); }
+    try { readStudio(); ok('studio'); } catch (e) { bad('studio', e); }
+    try { readClaude(); ok('claude'); } catch (e) { bad('claude', e); }
+  }
+  const count = (d) => { try { return fs.readdirSync(d).length; } catch { return 0; } };
+  const tailJsonl = (f, n) => { try { return fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).slice(-n).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean); } catch { return []; } };
+  function readPipeline() {
+    const q = path.join(PIPE, 'queue');
+    const rows = tailJsonl(path.join(PIPE, 'runs', 'usage.jsonl'), 200);
+    st.pipeRows = rows;
+    const waiting = []; try { for (const f of fs.readdirSync(path.join(q, 'pending')).slice(0, 6)) { const j = JSON.parse(fs.readFileSync(path.join(q, 'pending', f), 'utf8')); waiting.push({ kind: j.kind, name: String(j.path || j.id || f).split(/[\\/]/).slice(-2).join('/') }); } } catch {}
+    const running = []; try { for (const f of fs.readdirSync(path.join(q, 'running'))) { const j = JSON.parse(fs.readFileSync(path.join(q, 'running', f), 'utf8')); running.push({ kind: j.kind, name: String(j.path || j.id || f).split(/[\\/]/).slice(-2).join('/') }); } } catch {}
+    st.pipeline = { pending: count(path.join(q, 'pending')), running: running.length, runningJobs: running, done: count(path.join(q, 'done')), failed: count(path.join(q, 'failed')), next: waiting,
+      stopped: fs.existsSync(path.join(PIPE, 'STOP')) };
+  }
+  function readStudio() { st.studioRows = tailJsonl(path.join(DATA, 'ollama-log.jsonl'), 200); }
+  const claudeCache = new Map(); // file -> {mtime,size,today}
+  function readClaude() {
+    const root = path.join(os.homedir(), '.claude', 'projects'); const today = day(); let inp = 0, out = 0, calls = 0;
+    const midnight = new Date(); midnight.setHours(0, 0, 0, 0);
+    const walk = (d, depth) => { let es = []; try { es = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
+      for (const e of es) { const p = path.join(d, e.name); if (e.isDirectory()) { if (depth < 3) walk(p, depth + 1); } else if (e.name.endsWith('.jsonl')) file(p); } };
+    const file = (p) => {
+      let s; try { s = fs.statSync(p); } catch { return; } if (s.mtimeMs < midnight.getTime()) return;
+      let c = claudeCache.get(p);
+      if (!c || c.mtime !== s.mtimeMs || c.size !== s.size || c.day !== today) {
+        c = { mtime: s.mtimeMs, size: s.size, day: today, inp: 0, out: 0, calls: 0 };
+        const seen = new Set();
+        for (const l of fs.readFileSync(p, 'utf8').split('\n')) { if (!l.includes('"usage"')) continue; let j; try { j = JSON.parse(l); } catch { continue; }
+          const u = j.message && j.message.usage; if (!u || !j.timestamp || new Date(j.timestamp) < midnight) continue;
+          const id = (j.message.id || '') + (j.requestId || ''); if (id && seen.has(id)) continue; seen.add(id);
+          c.inp += (u.input_tokens || 0); c.out += (u.output_tokens || 0); c.calls++; }
+        claudeCache.set(p, c);
+      }
+      inp += c.inp; out += c.out; calls += c.calls;
+    };
+    walk(root, 0); st.claude = { day: today, input: inp, output: out, calls };
+  }
+
+  // ---- who made a request, and where it landed: matched against records the callers wrote ----
+  // The last poll before a request ends can miss up to half a second of tokens (measured: 591 seen vs 600 sent,
+  // 1487 vs 1500). So a caller's own count is allowed to be ahead by one poll's worth, and when it matches it replaces ours.
+  const used = new Set();
+  const near = (c, r) => c != null && c >= r.gen && c - r.gen <= Math.max(40, (r.tps || 60) * 0.8);
+  function fix(r, c) { if (c !== r.gen) { const d = c - r.gen; r.genSeen = r.gen; r.gen = c; st.ledgerAll.gen += d; if (r.day === st.ledgerToday.day) st.ledgerToday.gen += d; try { fs.appendFileSync(LEDGER, JSON.stringify({ fix: true, day: r.day, end: r.end, slot: r.slot, task: r.task, gen: d }) + '\n'); } catch {} } }
+  function attribute(r) {
+    if (r.caller && r.how === 'matched') return;
+    const end = Date.parse(r.end);
+    // Factory pipeline: its usage row has the same prompt token count and finished within seconds of the slot going idle
+    for (const p of st.pipeRows) if (!used.has('p' + p.id + p.t1) && p.prompt === r.prompt && near(p.completion, r) && Math.abs(p.t1 * 1000 - end) < 20000) {
+      used.add('p' + p.id + p.t1); fix(r, p.completion); r.caller = 'Factory pipeline'; r.how = 'matched'; r.landed = `out\\${p.kind}`; r.judged = p.check ? 'check passed (mechanical)' : `check failed: ${p.why}`; r.item = p.id; r.cut = p.finish === 'length' ? 'length' : r.cut; return; }
+    // Meter (named key): same prompt and completion counts, ended within seconds
+    // the meter counts prompt tokens the same way (prompt incl. cache); its ts is when the reply finished at the caller
+    for (const m of ((st.meter || {}).recent || [])) if (m.prompt === r.prompt && near(m.completion, r) && Math.abs(Date.parse(m.ts) - end) < 20000 && !used.has('m' + m.ts + m.prompt + m.completion)) {
+      used.add('m' + m.ts + m.prompt + m.completion); fix(r, m.completion); r.caller = m.caller === 'factory' ? 'Factory pipeline' : m.caller === 'studio' ? 'Studio bot' : 'meter: ' + m.caller; r.how = 'matched'; r.landed = `reply to ${m.caller} (meter)`; return; }
+    // Studio: a logged round with the same output count (OpenCode reports step tokens) inside the window
+    for (const s of st.studioRows) if (near(s.eval_count, r) && s.prompt_eval_count === r.prompt && Math.abs(Date.parse(s.ts) - end) < 20000 && !used.has('s' + s.ts + s.thread)) {
+      used.add('s' + s.ts + s.thread); fix(r, s.eval_count);
+      r.caller = 'Studio bot'; r.how = 'matched'; r.landed = `chat thread ${s.thread}`; r.thread = s.thread; r.judged = null; return; }
+  }
+  // llama.cpp does not say who sent a running request. A caller is named live only when it is the ONE source that showed
+  // fresh activity in the last 90 s (its own record, not a guess from a folder): Factory usage rows without errors, a Studio
+  // run in progress, or a meter caller that finished a request. Otherwise the slot says unknown until the request lands.
+  function liveCaller() {
+    const now = Date.now(), c = new Set();
+    const lastPipe = st.pipeRows[st.pipeRows.length - 1];
+    if (lastPipe && !lastPipe.error && now - lastPipe.t1 * 1000 < 90000) c.add('Factory pipeline');
+    if (activeRuns && activeRuns() > 0) c.add('Studio bot');
+    for (const m of ((st.meter || {}).recent || [])) if (now - Date.parse(m.ts) < 90000) c.add(m.caller === 'factory' ? 'Factory pipeline' : m.caller === 'studio' ? 'Studio bot' : 'meter: ' + m.caller);
+    return c.size === 1 ? { name: [...c][0], how: 'likely' } : { name: null, how: c.size ? 'several' : 'unknown' };
+  }
+
+  function snapshot() {
+    for (const r of st.recent) if (!(r.caller && r.how === 'matched') && Date.now() - Date.parse(r.end) < 90000) attribute(r);
+    const live = liveCaller(), c = st.counters || {}, nctx = st.props && st.props.default_generation_settings && st.props.default_generation_settings.n_ctx;
+    const slots = [...st.slots.values()].sort((a, b) => a.id - b.id).map((s) => {
+      const phase = !s.busy ? 'idle' : s.decoded > 0 ? 'generating' : 'prompt';
+      // an idle slot still reports its last request; show nothing rather than numbers that look live
+      if (!s.busy) return { id: s.id, phase, task: null, prompt: 0, processed: 0, decoded: 0, max: null, ctx: s.ctx || nctx, fill: 0, tps: 0, ageS: 0, caller: null, how: null };
+      return { id: s.id, phase, task: s.task, prompt: s.prompt, processed: s.processed, decoded: s.decoded, max: s.max, ctx: s.ctx || nctx,
+        fill: s.busy ? (s.prompt + s.decoded) / (s.ctx || nctx || 65536) : 0, tps: Math.round((s.tps || 0) * 10) / 10, ageS: s.busy ? Math.round((Date.now() - s.t0) / 100) / 10 : 0,
+        caller: s.busy ? live.name : null, how: s.busy ? live.how : null };
+    });
+    const m = st.meter, paid = st.claude || { input: 0, output: 0 };
+    const localToday = st.ledgerToday.prompt + st.ledgerToday.gen, paidToday = paid.input + paid.output;
+    return { t: Date.now(), up: !!(st.src.habanero && st.src.habanero.ok), model: st.props && st.props.model_alias, nSlots: (st.props && st.props.total_slots) || slots.length, ctx: nctx,
+      tps: Math.round(st.tps * 10) / 10, pps: Math.round(st.pps), slots, hist: st.hist.slice(-240), recent: st.recent.slice(-30).reverse(),
+      queue: { deferred: c['llamacpp:requests_deferred'] ?? null, processing: c['llamacpp:requests_processing'] ?? null, pipeline: st.pipeline, factory: st.factory },
+      totals: { server: { prompt: c['llamacpp:prompt_tokens_total'] ?? null, gen: c['llamacpp:tokens_predicted_total'] ?? null, note: 'since habanero last restarted; moves only when a request ends' },
+        observed: { today: st.ledgerToday, all: st.ledgerAll, note: 'requests this viewport saw finish; counting since ' + (st.ledgerAll.since || 'now') },
+        meter: m ? { today: m.today, all: m.all_time, byCaller: m.by_caller_today, busy5: m.busy_pct_last_5min } : null,
+        paid: { ...paid, note: 'Claude Code on this PC, input+output tokens, no cache reads' },
+        share: localToday + paidToday > 0 ? { local: localToday, paid: paidToday, pct: Math.round(localToday / (localToday + paidToday) * 1000) / 10 } : null },
+      sources: st.src };
+  }
+
+  let timers = [], subs = new Set();
+  function start() {
+    if (timers.length) return; loadLedger();
+    pollSlow();
+    timers.push(setInterval(() => { pollSlots().then(() => { if (subs.size) { const d = `event: snap\ndata: ${JSON.stringify(snapshot())}\n\n`; for (const r of subs) r.write(d); } }); }, 500));
+    timers.push(setInterval(pollSlow, 5000));
+    for (const t of timers) t.unref();
+  }
+  function stream(req, res) {
+    res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive' });
+    res.write(`event: snap\ndata: ${JSON.stringify(snapshot())}\n\n`); subs.add(res); req.on('close', () => subs.delete(res));
+  }
+  return { start, snapshot, stream, _state: st };
+};

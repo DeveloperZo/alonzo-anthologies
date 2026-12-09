@@ -349,6 +349,8 @@ async function suggest(thread, bot, send, signal) {
 // Engines keep sending their raw events (delta, tool_call, tool_result, approval_request, usage, error); this wrapper
 // adds run.state, step.start, step.end, file.change and stores usage on the thread. Raw events stay for old clients.
 const RUNS = new Map(); // thread id -> { run, state, started }
+// Viewport: live token lifecycle from habanero and the callers' own records (viewport.js). Reads only; the key stays here.
+const VIEWPORT = require('./viewport')({ DATA, loadSettings, activeRuns: () => [...RUNS.values()].filter(r => r.state === 'running').length });
 const diffCount = (d) => { let added = 0, removed = 0; for (const l of String(d || '').split('\n')) { if (l[0] === '+' && !l.startsWith('+++')) added++; else if (l[0] === '-' && !l.startsWith('---')) removed++; } return { added, removed }; };
 function runEvents(thread, run, send) {
   let n = 0, failed = false; const open = [], queue = [];
@@ -655,6 +657,8 @@ async function handler(req, res) {
       await chat(t, bot, b.message, send, ac.signal).catch(e => send('error', { message: String(e.message) }));
       return res.end();
     }
+    if (p === '/api/viewport') return J(res, 200, VIEWPORT.snapshot());
+    if (p === '/api/viewport/stream') return VIEWPORT.stream(req, res);
     if (p === '/api/artifacts') return J(res, 200, artifactApi.list());
     if ((m = p.match(/^\/api\/artifacts\/([^/]+)$/))) {
       const a = artifactApi.get(m[1]); if (!a) return J(res, 404, { error: 'no artifact' });
@@ -697,6 +701,7 @@ if (require.main === module) {
   if (genMiss.length) { console.error('Refusing to start: the OpenCode config generator does not emit the security floor: ' + genMiss.join('; ')); process.exit(3); }
   setInterval(schedTick, 15000);
   http.createServer(handler).listen(port, host, () => {
+  VIEWPORT.start();
     // the per-boot key goes only to the secrets folder (outside the repo), never to stdout or logs
     fs.writeFileSync(secretFile(`studio-key-${port}`), STUDIO_KEY);
     fs.writeFileSync(secretFile(`studio-login-${port}.url`), `http://127.0.0.1:${port}/login?k=${STUDIO_KEY}\n`);

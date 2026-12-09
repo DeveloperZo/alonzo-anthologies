@@ -14,6 +14,7 @@ const NA = '<span class="nb" title="The backend does not supply this yet (UI-NEE
 const ICON = {
   runs: '<path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/>',
   bot: '<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/>',
+  viewport: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h3l2-4 3 8 2-5 1.5 1H20.5"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   box: '<path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/>',
   folder: '<path d="M3.5 6.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>',
@@ -46,7 +47,7 @@ const S = { settings: {}, health: {}, bots: [], tools: [], engines: [], threads:
   live: null, approvals: [], usage: null, tab: 'changes', models: [], notes: [] };
 const BOOT = new URLSearchParams(location.search);
 const BOOT_HASH = location.hash.slice(1);
-const VIEWS = ['runs', 'bots', 'schedule', 'artifacts', 'repos', 'settings'];
+const VIEWS = ['runs', 'viewport', 'bots', 'schedule', 'artifacts', 'repos', 'settings'];
 // Run states from the server (API.md: thread.state, run.state event) plus derived fallbacks; always shown as a word.
 const STATE_WORD = { running: 'Running', waiting: 'Waiting for you', finished: 'Finished', failed: 'Failed', stopped: 'Stopped', interrupted: 'Stopped', idle: 'Idle', new: 'New run' };
 const STATE_PILL = { running: 'run', waiting: 'ask', finished: 'ok', failed: 'bad' };
@@ -81,6 +82,7 @@ function applyTheme() {
 // ---------- navigation ----------
 async function setView(v, opts = {}) {
   if (!VIEWS.includes(v)) v = 'runs';
+  if (S.view === 'viewport' && v !== 'viewport' && window.Viewport) window.Viewport.unmount();
   S.view = v; $('#app').dataset.view = v; $('#app').classList.remove('list-open');
   if (location.hash.slice(1) !== v) history.replaceState(null, '', location.pathname + location.search + '#' + v);
   $$('#rail .rl[data-view]').forEach((b) => b.toggleAttribute('aria-current', b.dataset.view === v) || (b.dataset.view === v && b.setAttribute('aria-current', 'page')));
@@ -537,6 +539,7 @@ $('#scrim').onclick = () => { closeInbox(); $('#app').classList.remove('list-ope
 // ---------- pages ----------
 const page = (html) => { const p = $('#page'); p.innerHTML = `<div class="wrap">${html}</div>`; paintIcons(p); return p; };
 const PAGES = {
+  async viewport() { $('#page').innerHTML = ''; window.Viewport.mount($('#page')); },
   async bots({ id } = {}) {
     if (id === undefined) id = (S.bot && S.bot.id) || (S.bots[0] && S.bots[0].id) || null;
     const b = id ? S.bots.find((x) => x.id === id) : { name: '', model: S.settings.model, tools: ['remember'], instructions: '' };
