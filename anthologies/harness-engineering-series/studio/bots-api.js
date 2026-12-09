@@ -15,7 +15,7 @@ module.exports = function ({ DATA, BOTS_DIR, HERE, SECRETS, FLOOR_DIRS, TOOLS, l
   const HIST = path.join(DATA, 'bot-history'), histFile = (id) => path.join(HIST, slug(id) + '.json');
   const snap = (b) => ({ name: b.name, purpose: b.purpose, instructions: b.instructions, tools: b.tools, model: b.model, options: b.options, examples: b.examples });
   const dropTryThreads = (only) => { const td = path.join(DATA, 'threads'); for (const x of fs.existsSync(td) ? fs.readdirSync(td) : []) { const t = readJson(path.join(td, x)); if (t && String(t.bot).startsWith(TRY) && (!only || t.bot === only)) try { fs.unlinkSync(path.join(td, x)); } catch {} } };
-  try { for (const x of fs.readdirSync(BOTS_DIR)) if (x.startsWith(TRY)) fs.unlinkSync(path.join(BOTS_DIR, x)); dropTryThreads(); } catch {}
+  try { for (const x of fs.readdirSync(BOTS_DIR)) { const p = path.join(BOTS_DIR, x); if (x.startsWith(TRY) && Date.now() - fs.statSync(p).mtimeMs > 3600000) { fs.unlinkSync(p); dropTryThreads(x.slice(0, -5)); } } } catch {}
   // starter bots: one click makes a working bot. Plain words only; tools are checked by clean() like any other save.
   const TEMPLATES = [
     { id: 'repo', name: 'Repo summariser', emoji: '\u{1F5C2}\uFE0F', purpose: 'Reads a code folder and tells you what it is, in plain words.', tools: ['read_file', 'list_dir', 'save_artifact'],
