@@ -82,8 +82,12 @@ function applyTheme() {
 }
 
 // ---------- navigation ----------
+// Chat and Bots retired to Hermes: hidden unless settings.showChatBots is true (PUT /api/settings {"showChatBots": true} brings them back). Code kept.
+const chatBotsOn = () => !!(S.settings && S.settings.showChatBots);
+function applyChatBots() { $$('#rail .rl[data-view="runs"], #rail .rl[data-view="bots"]').forEach((b) => { b.hidden = !chatBotsOn(); }); }
 async function setView(v, opts = {}) {
   if (!VIEWS.includes(v)) v = 'runs';
+  if (!chatBotsOn() && (v === 'runs' || v === 'bots')) v = 'viewport'; // chat and agents moved to Hermes (owner, 2026-12-09)
   S.view = v; $('#app').dataset.view = v; $('#app').classList.remove('list-open');
   if (location.hash.slice(1) !== v) history.replaceState(null, '', location.pathname + location.search + '#' + v);
   $$('#rail .rl[data-view]').forEach((b) => b.toggleAttribute('aria-current', b.dataset.view === v) || (b.dataset.view === v && b.setAttribute('aria-current', 'page')));
@@ -755,7 +759,7 @@ window.addEventListener('hashchange', () => { const h = location.hash.slice(1); 
   try {
     [S.settings, S.tools, S.engines, S.bots] = await Promise.all([api('/api/settings'), api('/api/tools'), api('/api/engines'), api('/api/bots')]);
   } catch (e) { $('#runhead').innerHTML = `<div class="err">Studio server not reachable: ${esc(e.message)}</div>`; return; }
-  applyTheme(); await Promise.all([refresh(), checkHealth(), loadModels(), loadInbox(), loadApprovals()]);
+  applyTheme(); applyChatBots(); await Promise.all([refresh(), checkHealth(), loadModels(), loadInbox(), loadApprovals()]);
   const last = sessionStorage.getItem('studio.run');
   try { S.main = await api('/api/main'); } catch { S.main = { entries: [] }; }
   const mainIds = new Set(mainEntries().map((e) => e.thread));
