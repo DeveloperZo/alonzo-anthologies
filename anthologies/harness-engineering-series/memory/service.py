@@ -152,7 +152,22 @@ async def cognify(r: BotReq):
         if dataset is None:
             return {"ok": True, "bot": r.bot, "note": "nothing to cognify"}
         t = time.time()
-        res = await cognee.cognify(datasets=[ds], user=user)
+        # GPU queue (ops\gpuq.py): cognify makes many home-model calls, so it takes one heavy ticket for the whole run.
+        # shortcut: per cognify, not per call (the calls are inside Cognee). Fails open if gpuq is missing.
+        gate = None
+        try:
+            import sys
+            from pathlib import Path
+            sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "ops"))
+            import gpuq
+            gate = await asyncio.to_thread(gpuq.acquire, "cognee-cognify", True)
+        except Exception:
+            gate = None
+        try:
+            res = await cognee.cognify(datasets=[ds], user=user)
+        finally:
+            if gate:
+                gpuq.release(gate)
         status = {str(k): type(v).__name__ for k, v in (res or {}).items()}
         counts = await graph_counts(user, dataset)
     failed = [v for v in status.values() if "Completed" not in v]

@@ -67,7 +67,7 @@ const cfg = {
     // habanero: llama-server on the Mac Studio over Tailscale (settings.habaneroUrl, ends in /v1). One model is loaded,
     // so both names reach it; each of its 4 slots holds 65536 tokens. The key lives only in
     // %USERPROFILE%\.studio\secrets\habanero-api-key (the security floor denies agents that folder).
-    ...(s.habaneroUrl ? { habanero: { npm: '@ai-sdk/openai-compatible', name: 'habanero (Mac Studio)', options: { baseURL: s.habaneroUrl.replace(/\/$/, ''), apiKey: secretVal('habanero-api-key') },
+    ...(s.habaneroUrl ? { habanero: { npm: '@ai-sdk/openai-compatible', name: 'habanero (Mac Studio)', options: { baseURL: s.habaneroUrl.replace(/\/$/, ''), apiKey: secretVal(s.habaneroKeyFile || 'habanero-api-key') },
       models: Object.fromEntries(['habaneropowder', 'habaneropowder-64k'].map(m => [m, { name: m, tool_call: true, limit: { context: 65536, output: 4096 } }])) } } : {}) },
   permission: floorPermission(),
   plugin: ['file:///' + path.join(STUDIO, 'scripts', 'opencode-scrub-plugin.mjs').replace(/\\/g, '/')],
