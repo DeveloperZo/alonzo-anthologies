@@ -9,6 +9,9 @@ Update trigger: when the purpose statement is affirmed or changed, or a project 
 Last updated: 2026-11-17
 -->
 
+Moved on 2026-12-06 into the harness engineering series as a chapter
+(see `../README.md`). Paths below are relative to this folder.
+
 Status: planning only. No code lives here yet. This series is a
 distillation of the private `GatekeeperProtocol` repository (last
 commit 2026-04-18), rewritten around one job instead of ported.
