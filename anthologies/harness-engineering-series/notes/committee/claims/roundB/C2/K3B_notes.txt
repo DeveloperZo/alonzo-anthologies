@@ -1,7 +1,0 @@
-K3B evidence
-meter 20:44:45: all_time prompt 2827933 completion 1445363, counting_server_since 2026-12-08T18:20:40-06:00.
-habanero /metrics same time: prompt_tokens_total 2212480 + cached 656675 = 2869155; tokens_predicted_total 1512720. Gap 41222 prompt / 67357 completion identical at the 20:41:38 and 20:44:45 reads => meter = server counters minus baseline at 18:20:40; tokens before that are not counted.
-Factory window 20:42:30-20:44:00 (90 s): meter factory delta req 14 prompt 24803 comp 16516; usage.jsonl rows with t1 in window n=14 prompt 24803 comp 16516 => exact match.
-Window 18:20:40-20:44:45: meter factory prompt 2170566 comp 1191775 (859 req) vs usage.jsonl+run1 (1612 rows): prompt 2003640 comp 891208 => gap 166926 prompt, 300567 completion. usage.jsonl begins 19:23:18; run1 ends 18:30:04; nothing logged 18:30-19:23.
-by_caller_today keys: factory, studio, 'direct (unattributed)' (requests null). No 'manual' key (zero use today; secrets\habanero-meter-manual-key exists).
-Repro: curl.exe -s http://127.0.0.1:8099/api ; curl.exe -s -H "authorization: Bearer <habanero-api-key>" http://100.99.221.23:8080/metrics

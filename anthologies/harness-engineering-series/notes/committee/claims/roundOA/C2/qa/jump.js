@@ -1,7 +1,0 @@
-const fs=require('fs'),os=require('os'),path=require('path');process.env.PLAYWRIGHT_BROWSERS_PATH='F:/Programming/alonzo-anthologies/anthologies/harness-engineering-series/studio/.browsers';
-const {chromium}=require('F:/Programming/alonzo-anthologies/anthologies/harness-engineering-series/studio/node_modules/playwright');const rd=f=>fs.readFileSync(path.join(os.homedir(),'.studio','secrets',f),'utf8').trim();
-(async()=>{const b=await chromium.launch(),c0=await b.newContext();await (await c0.newPage()).goto(rd('studio-login-4321.url'));const st=await c0.storageState();await c0.close();
-const p=await (await b.newContext({storageState:st,viewport:{width:1600,height:1000}})).newPage();
-await p.goto('http://127.0.0.1:4321/');await p.waitForTimeout(9000);const f=p.frames().find(x=>/layers\.html/.test(x.url()));const o=[];
-for(const [id,n] of [['p-kiro',3],['p-kiro',150],['rt-home',10],['p-claude',2]]){await f.click('#'+id);await p.waitForTimeout(1200);const row=await f.evaluate((n)=>document.querySelectorAll('#iReq .rq')[n].innerText.split('\n')[0],n);await f.click('#iReq .rq >> nth='+n);await p.waitForTimeout(1500);o.push({id,n,rowTime:row,clock:await f.textContent('#hClock'),closed:await f.evaluate(()=>document.getElementById('info').hidden)});}
-fs.writeFileSync('F:/Programming/alonzo-anthologies/anthologies/harness-engineering-series/notes/committee/claims/roundOA/C2/V7-jump.json',JSON.stringify(o,null,1));console.log(JSON.stringify(o,null,1));await b.close();})();

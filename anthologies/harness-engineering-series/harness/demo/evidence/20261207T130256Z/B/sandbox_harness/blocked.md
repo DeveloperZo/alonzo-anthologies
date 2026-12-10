@@ -1,1 +1,0 @@
-- 2026-12-07 07:27 [demo-fail] 01-impossible: reply was cut off at max_tokens (512)

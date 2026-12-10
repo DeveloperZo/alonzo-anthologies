@@ -1,7 +1,0 @@
-const fs=require('fs'),os=require('os'),path=require('path');process.env.PLAYWRIGHT_BROWSERS_PATH='F:/Programming/alonzo-anthologies/anthologies/harness-engineering-series/studio/.browsers';
-const {chromium}=require('F:/Programming/alonzo-anthologies/anthologies/harness-engineering-series/studio/node_modules/playwright');const rd=f=>fs.readFileSync(path.join(os.homedir(),'.studio','secrets',f),'utf8').trim();
-(async()=>{const b=await chromium.launch(),c0=await b.newContext();await (await c0.newPage()).goto(rd('studio-login-4321.url'));const st=await c0.storageState();await c0.close();
-const p=await (await b.newContext({storageState:st,viewport:{width:1600,height:1000}})).newPage();
-await p.goto('http://127.0.0.1:4321/');await p.waitForTimeout(9000);const f=p.frames().find(x=>/layers\.html/.test(x.url()));
-const o=await f.evaluate(()=>{const r={};r.text=document.body.innerText;r.titles=[...document.querySelectorAll('[title]')].map(n=>({id:n.id,cls:n.className&&n.className.toString().slice(0,30),text:n.innerText.slice(0,120),title:n.title.slice(0,400)}));return r});
-o.time=new Date().toISOString();fs.writeFileSync('F:/Programming/alonzo-anthologies/anthologies/harness-engineering-series/notes/committee/claims/roundOA/C2/V10-live-ui.json',JSON.stringify(o,null,1));await p.screenshot({path:'F:/Programming/alonzo-anthologies/anthologies/harness-engineering-series/notes/committee/claims/roundOA/C2/live-ui.png'});console.log(o.text);await b.close();})();

@@ -1,6 +1,0 @@
-const fs=require('fs'),os=require('os'),path=require('path');const P={in:4,cr:.2,w5:5,w1:8,out:20};const msgs=new Map();
-const walk=d=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory()){walk(p);continue}if(!e.name.endsWith('.jsonl'))continue;
-for(const l of fs.readFileSync(p,'utf8').split('\n')){if(!l.includes('"usage"'))continue;let j;try{j=JSON.parse(l)}catch{continue}const m=j.message,u=m&&m.usage;if(!u||m.model!=='claude-opus-5-5')continue;if(new Date(j.timestamp).toLocaleDateString('sv-SE')!=='2026-12-08')continue;const cw=u.cache_creation||{};
-const v=[u.input_tokens||0,u.cache_read_input_tokens||0,u.cache_creation_input_tokens||0,u.output_tokens||0,cw.ephemeral_1h_input_tokens||0,cw.ephemeral_5m_input_tokens||0];const k=(m.id||'')+(j.requestId||'');const o=msgs.get(k);msgs.set(k,o?o.map((x,i)=>Math.max(x,v[i])):v)}}};
-walk(path.join(os.homedir(),'.claude','projects'));let c=0,t=0,s=[0,0,0,0];for(const v of msgs.values()){t+=v[0]+v[1]+v[2]+v[3];for(let i=0;i<4;i++)s[i]+=v[i];const w1=v[4],w5=v[5]||Math.max(0,v[2]-w1);c+=(v[0]*P.in+v[1]*P.cr+w5*P.w5+w1*P.w1+v[3]*P.out)/1e6}
-console.log({msgs:msgs.size,tokens:t,in_cr_cw_out:s,usd:c.toFixed(3)});
