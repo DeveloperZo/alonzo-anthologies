@@ -443,7 +443,7 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
   // Rates: home route = live, the sum of each slot's own decode speed; per app = tokens of requests that ended in the last 30 s / 30.
   const THIS_DEVICE = 'lemonpepper';   // shortcut: the PC's Tailscale name; its Windows hostname differs
   const LIVE_DEVICES = [{ id: 'limesalt', kind: 'laptop' }, { id: 'lemonpepper', kind: 'desktop' }, { id: 'cinnamonsugar', kind: 'phone' }];
-  const HOME_APP = { factory: 'factory', studio: 'studio', 'Factory pipeline': 'factory', 'Studio bot': 'studio' };
+  const HOME_APP = { factory: 'factory', studio: 'studio', hermes: 'hermes', 'Factory pipeline': 'factory', 'Studio bot': 'studio', Hermes: 'hermes' };
   const TS_EXE = process.platform === 'win32' ? 'C:\\Program Files\\Tailscale\\tailscale.exe' : 'tailscale';
   const tsState = { at: 0, peers: null, err: 'not read yet' };
   function tailscale() {
@@ -523,18 +523,18 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     // home: one day total (counters), split by app from the recorder's records; what no record covers is 'unattributed'
     const dt = await habDayTotal(); let recs = [];
     try { const v0 = await loadDay(today()); recs = v0.requests; srcs.history = { ok: true, stale: v0.stale }; } catch (e) { srcs.history = { ok: false, error: String(e.message || e) }; }
-    const apps = { factory: { tokens_in: 0, tokens_out: 0, requests: 0, r30: 0 }, studio: { tokens_in: 0, tokens_out: 0, requests: 0, r30: 0 } };
+    const apps = { factory: { tokens_in: 0, tokens_out: 0, requests: 0, r30: 0 }, studio: { tokens_in: 0, tokens_out: 0, requests: 0, r30: 0 }, hermes: { tokens_in: 0, tokens_out: 0, requests: 0, r30: 0 } };
     for (const r of recs) { const a = HOME_APP[r.caller]; if (!a) continue; const x = apps[a]; x.tokens_in += r.prompt; x.tokens_out += r.gen; x.requests++; if (r.t1 >= now - 30) x.r30 += r.gen; }
     // the recorder writes a record only after the meter match (up to 25 s); Studio's own poll sees a request end at once
     for (const r of st.recent) { const a = HOME_APP[r.caller], t1 = Date.parse(r.end) / 1000; if (a && t1 >= now - 30 && !recs.some((x) => x.task === r.task && x.slot === r.slot)) apps[a].r30 += r.gen; }
     const pipe = st.pipeline || {}, busyRun = activeRuns ? activeRuns() : 0;
-    const fromRecs = !(dt && dt.tokens != null) && recs.length > 0, homeTok = dt && dt.tokens != null ? dt.tokens : fromRecs ? recs.reduce((a, r) => a + r.prompt + r.gen, 0) : null, attributed = apps.factory.tokens_in + apps.factory.tokens_out + apps.studio.tokens_in + apps.studio.tokens_out;
+    const fromRecs = !(dt && dt.tokens != null) && recs.length > 0, homeTok = dt && dt.tokens != null ? dt.tokens : fromRecs ? recs.reduce((a, r) => a + r.prompt + r.gen, 0) : null, attributed = apps.factory.tokens_in + apps.factory.tokens_out + apps.studio.tokens_in + apps.studio.tokens_out + apps.hermes.tokens_in + apps.hermes.tokens_out;
     const slots = [...st.slots.values()].sort((a, b) => a.id - b.id).map((s) => ({ slot: s.id, phase: !s.busy ? 'idle' : s.decoded > 0 ? 'writing' : 'reading', tok_s: s.busy ? Math.round((s.tps || 0) * 10) / 10 : 0,
       fill: s.busy ? Math.round((s.prompt + s.decoded) / (s.ctx || 65536) * 1000) / 1000 : 0 }));
     srcs.habanero = st.src.habanero || { ok: false, error: 'not polled yet' };
     const home = { tokens: homeTok, tokens_reason: homeTok == null ? dt && dt.reason : fromRecs ? 'summed from the recorded requests (' + (dt && dt.reason || 'the server counter is not usable today') + ')' : null, requests: recs.length, tok_s: srcs.habanero.ok ? Math.round(st.tps * 10) / 10 : null,
       slots, slots_busy: slots.filter((s) => s.phase !== 'idle').length, queue: { length: (st.counters && st.counters['llamacpp:requests_deferred'] || 0) + (pipe.pending || 0), at_model: st.counters ? st.counters['llamacpp:requests_deferred'] ?? null : null, factory_pending: pipe.pending ?? null },
-      by_app: { factory: apps.factory.tokens_in + apps.factory.tokens_out, studio: apps.studio.tokens_in + apps.studio.tokens_out, unattributed: homeTok == null ? null : homeTok - attributed },
+      by_app: { factory: apps.factory.tokens_in + apps.factory.tokens_out, studio: apps.studio.tokens_in + apps.studio.tokens_out, hermes: apps.hermes.tokens_in + apps.hermes.tokens_out, unattributed: homeTok == null ? null : homeTok - attributed },
       unattributed_reason: 'sent straight to 8080, or before the recorder started at 20:09 and not in the meter or Factory logs' };
     // frontier
     let cl = null; try { cl = claudeRows(mid, now + 1); srcs.claude = { ok: true }; } catch (e) { srcs.claude = { ok: false, error: String(e.message || e) }; }
@@ -558,6 +558,7 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     const ts = tailscale(); srcs.tailscale = ts.err ? { ok: false, error: ts.err } : { ok: true };
     const appLive = (a) => a === 'factory' ? { tokens_in: apps.factory.tokens_in, tokens_out: apps.factory.tokens_out, tok_s: Math.round(apps.factory.r30 / 30 * 10) / 10, active: apps.factory.r30 > 0 || (pipe.running || 0) > 0 }
       : a === 'studio' ? { tokens_in: apps.studio.tokens_in, tokens_out: apps.studio.tokens_out, tok_s: Math.round(apps.studio.r30 / 30 * 10) / 10, active: apps.studio.r30 > 0 || busyRun > 0 }
+      : a === 'hermes' ? { tokens_in: apps.hermes.tokens_in, tokens_out: apps.hermes.tokens_out, tok_s: Math.round(apps.hermes.r30 / 30 * 10) / 10, active: apps.hermes.r30 > 0 }
       : a === 'claude' && claude ? { tokens_in: claude.tokens_in, tokens_out: claude.tokens_out, tok_s: claude.tok_s, active: claude.tok_s > 0 }
       : a === 'kiro' && kt ? { tokens_in: null, tokens_out: null, tok_s: null, credits: frontier.kiro.credits, turns_per_min: frontier.kiro.turns_per_min, credits_per_min: frontier.kiro.credits_per_min,
         active: kt.some((t) => t[0] >= now - 30) || kt.starts.some((t) => t >= now - 30), reason: frontier.kiro.reason }
@@ -565,7 +566,7 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     const devices = LIVE_DEVICES.map((d) => { const p = ts.peers && ts.peers[d.id];
       const here = d.id === THIS_DEVICE;
       return { id: d.id, kind: d.kind, online: p ? p.online : null, last_seen: p ? p.lastSeen : null, in_tailnet: ts.peers ? !!p : null,
-        apps: here ? Object.fromEntries(['claude', 'cursor', 'openai', 'kiro', 'factory', 'studio'].map((a) => [a, appLive(a)]))
+        apps: here ? Object.fromEntries(['claude', 'cursor', 'openai', 'kiro', 'factory', 'studio', 'hermes'].map((a) => [a, appLive(a)]))
           : null, reason: here ? null : !ts.peers ? 'tailscale status not read' : !p ? 'not in the tailnet yet' : 'no usage records from this device reach ' + THIS_DEVICE + ' yet' }; });
     // results
     const fac = jl(path.join(PIPE, 'runs', 'usage.jsonl')).filter((u) => u.t1 >= mid && u.check === true), kinds = {};
@@ -601,7 +602,7 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     const d = day(new Date(T * 1000)), [mid] = dayRange(d), srcs = {};
     let v = null; try { v = await loadDay(d); srcs.history = { ok: true, stale: v.stale }; } catch (e) { srcs.history = { ok: false, error: String(e.message || e) }; }
     const recs = v ? v.requests.filter((r) => r.t1 <= T) : [], running = v ? v.requests.filter((r) => r.t0 <= T && r.t1 > T) : [];
-    const apps = { factory: { tokens_in: 0, tokens_out: 0, requests: 0, r30: 0 }, studio: { tokens_in: 0, tokens_out: 0, requests: 0, r30: 0 } };
+    const apps = { factory: { tokens_in: 0, tokens_out: 0, requests: 0, r30: 0 }, studio: { tokens_in: 0, tokens_out: 0, requests: 0, r30: 0 }, hermes: { tokens_in: 0, tokens_out: 0, requests: 0, r30: 0 } };
     let hin = 0, hout = 0, other = 0;
     for (const r of recs) { hin += r.prompt; hout += r.gen; const a = HOME_APP[r.caller]; if (!a) { other += r.prompt + r.gen; continue; } const x = apps[a]; x.tokens_in += r.prompt; x.tokens_out += r.gen; x.requests++; if (r.t1 > T - 30) x.r30 += r.gen; }
     const rate = (r) => { const s = r.tf && r.tf < r.t1 ? r.tf : r.t0; return T >= s && r.t1 > s ? r.gen / (r.t1 - s) : 0; };
@@ -616,12 +617,12 @@ module.exports = function makeViewport({ DATA, loadSettings, activeRuns }) {
     if (claude) { const cc = claudeCost(cl); claude.usd = cc.usd; claude.unpriced = cc.unpriced; }
     const home = { tokens: hTok, tokens_reason: 'recorded requests from midnight to the cursor', requests: recs.length, tok_s: Math.round(sum(running, rate) * 10) / 10, slots,
       slots_busy: slots.filter((s) => s.phase !== 'idle').length, queue: { length: S0 && S0[4] != null ? S0[4] : 0, at_model: S0 ? S0[4] : null, factory_pending: null },
-      by_app: { factory: apps.factory.tokens_in + apps.factory.tokens_out, studio: apps.studio.tokens_in + apps.studio.tokens_out, unattributed: other }, unattributed_reason: 'recorded requests with no named caller (sent straight to 8080)' };
-    const app = (a) => a === 'factory' || a === 'studio' ? { tokens_in: apps[a].tokens_in, tokens_out: apps[a].tokens_out, tok_s: Math.round(apps[a].r30 / 30 * 10) / 10, active: apps[a].r30 > 0 || running.some((r) => HOME_APP[r.caller] === a) }
+      by_app: { factory: apps.factory.tokens_in + apps.factory.tokens_out, studio: apps.studio.tokens_in + apps.studio.tokens_out, hermes: apps.hermes.tokens_in + apps.hermes.tokens_out, unattributed: other }, unattributed_reason: 'recorded requests with no named caller (sent straight to 8080)' };
+    const app = (a) => a === 'factory' || a === 'studio' || a === 'hermes' ? { tokens_in: apps[a].tokens_in, tokens_out: apps[a].tokens_out, tok_s: Math.round(apps[a].r30 / 30 * 10) / 10, active: apps[a].r30 > 0 || running.some((r) => HOME_APP[r.caller] === a) }
       : a === 'claude' && claude ? { tokens_in: claude.tokens_in, tokens_out: claude.tokens_out, tok_s: claude.tok_s, active: claude.tok_s > 0 }
       : a === 'kiro' ? { tokens_in: null, tokens_out: null, tok_s: null, credits: Math.round(sum(ktT, (t) => t[1]) * 100) / 100, turns_per_min: ktT.filter((t) => t[0] > T - 60).length, credits_per_min: Math.round(sum(ktT.filter((t) => t[0] > T - 60), (t) => t[1]) * 100) / 100, active: ktT.some((t) => t[0] > T - 60), reason: 'Kiro Crew logs credits per turn, not tokens' }
       : { tokens_in: null, tokens_out: null, tok_s: null, active: false, reason: 'no data yet' };
-    const devices = LIVE_DEVICES.map((x) => ({ id: x.id, kind: x.kind, online: null, in_tailnet: null, apps: x.id === THIS_DEVICE ? Object.fromEntries(['claude', 'cursor', 'openai', 'kiro', 'factory', 'studio'].map((a) => [a, app(a)])) : null,
+    const devices = LIVE_DEVICES.map((x) => ({ id: x.id, kind: x.kind, online: null, in_tailnet: null, apps: x.id === THIS_DEVICE ? Object.fromEntries(['claude', 'cursor', 'openai', 'kiro', 'factory', 'studio', 'hermes'].map((a) => [a, app(a)])) : null,
       reason: x.id === THIS_DEVICE ? null : 'no usage records from this device' }));
     const fac = jl(path.join(PIPE, 'runs', 'usage.jsonl')).filter((u) => u.t1 >= mid && u.t1 <= T && u.check === true), kinds = {}; for (const u of fac) kinds[u.kind] = (kinds[u.kind] || 0) + 1;
     const sruns = jl(path.join(DATA, 'runs.jsonl')).filter((r) => r.state === 'finished' && Date.parse(r.ts) / 1000 >= mid && Date.parse(r.ts) / 1000 <= T).length;

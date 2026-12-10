@@ -197,10 +197,10 @@
 <script>
 const DEVS=[{id:'limesalt',name:'limesalt',kind:'laptop'},{id:'lemonpepper',name:'lemonpepper',kind:'desktop'},{id:'cinnamonsugar',name:'cinnamonsugar',kind:'phone'}];
 const PREM=[{id:'claude',name:'Claude'},{id:'cursor',name:'Cursor'},{id:'openai',name:'OpenAI'},{id:'kiro',name:'Kiro'}];
-const HOME=[{id:'factory',name:'Factory'},{id:'studio',name:'Studio'}];
-const RUNS={limesalt:['claude','cursor','openai','kiro','studio'],lemonpepper:['claude','cursor','openai','kiro','factory','studio'],cinnamonsugar:['claude','openai','studio']};
+const HOME=[{id:'factory',name:'Factory'},{id:'studio',name:'Studio'},{id:'hermes',name:'Hermes'}];
+const RUNS={limesalt:['claude','cursor','openai','kiro','studio'],lemonpepper:['claude','cursor','openai','kiro','factory','studio','hermes'],cinnamonsugar:['claude','openai','studio']};
 const KINDS=['review','docs','testgen','lintfix','summarize'];
-const AVG={factory:2400,studio:900,claude:3200,cursor:2600,openai:1800,kiro:2800};
+const AVG={factory:2400,studio:900,hermes:1500,claude:3200,cursor:2600,openai:1800,kiro:2800};
 const SC={
  barely:{label:'Barely active',r:{'lemonpepper.studio':22}},
  moderate:{label:'Moderate',r:{'lemonpepper.factory':120,'lemonpepper.studio':30,'limesalt.claude':45,'cinnamonsugar.openai':12}},
@@ -209,7 +209,7 @@ const SC={
 const HOME_CAP=220,SLOT=55;
 const S={sc:'barely',speed:1,src:{},tot:{home:0,prem:0},byDevH:{},byDevP:{},byAppH:{},byProv:{},reqH:0,reqProv:{},items:0,chats:0,kinds:{},q:0,slots:[0,0,0,0],hist:[],packets:[]};
 const el=id=>document.getElementById(id), fmt=n=>n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e4?Math.round(n/1e3)+'k':n>=1e3?(n/1e3).toFixed(1)+'k':Math.round(n)+'';
-const isHome=a=>a==='factory'||a==='studio';
+const isHome=a=>a==='factory'||a==='studio'||a==='hermes';
 const chips=(d,list,pad)=>list.map(a=>`<div class="chip${RUNS[d.id].includes(a.id)?'':' na'}" id="c-${d.id}-${a.id}"><b>${a.name}</b><i>idle</i></div>`).join('')+'<div class="chip na"></div>'.repeat(pad);
 el('devs').innerHTML=DEVS.map(d=>`<div class="card dev" id="dev-${d.id}"><h2><span class="lamp"></span>${d.name}<small>${d.kind}</small></h2>
  <div class="lane p"><span class="lt">FRONTIER</span>${chips(d,PREM,0)}</div>
@@ -422,7 +422,7 @@ function liveUi(){
   el('homeRate').textContent=h.tok_s==null?'not answering':Math.round(h.tok_s)+' tok/s \u00b7 '+h.slots_busy+' of 4 busy';
   el('premRate').textContent=(fr.claude?Math.round(fr.claude.tok_s)+' tok/s':'\u2014')+(fr.kiro?' \u00b7 '+(fr.kiro.credits_per_min>=10?Math.round(fr.kiro.credits_per_min):fr.kiro.credits_per_min||0)+' cr/min':'');
   el('homeTok').textContent=h.tokens==null?'\u2014':fmt(h.tokens);
-  rows('bHome',[[null,{factory:h.by_app&&h.by_app.factory,studio:h.by_app&&h.by_app.studio,un:h.by_app&&h.by_app.unattributed},[['factory','Factory'],['studio','Studio'],['un','unattributed']],res.home||0]],'var(--home)');
+  rows('bHome',[[null,{factory:h.by_app&&h.by_app.factory,studio:h.by_app&&h.by_app.studio,hermes:h.by_app&&h.by_app.hermes,un:h.by_app&&h.by_app.unattributed},[['factory','Factory'],['studio','Studio'],['hermes','Hermes'],['un','unattributed']],res.home||0]],'var(--home)');
   el('bHome').title=h.unattributed_reason||'';
   // one line per frontier source: amount / ~cost. Prices stay behind the scenes (data/prices.json), source and date on hover.
   const usd=m=>m==null?'no rate set':'~$'+(m>=10?Math.round(m).toLocaleString('en-US'):m.toFixed(2)), pi=(res.cost&&res.cost.prices)||{models:{},credits:{}};
@@ -584,7 +584,7 @@ el('iClose').onclick=()=>{el('info').hidden=true;el('infoScrim').hidden=true;};
 el('infoScrim').onclick=()=>{el('info').hidden=true;el('infoScrim').hidden=true;};
 /* request list: every request from the recorder (home), Claude Code transcripts and Kiro Crew's ledger, newest first. Click one to put the replay cursor on it. */
 const IR={route:'all',q:'',day:null,seq:0,rows:[],limit:200,sort:'newest'};
-const REQ_FOR=id=>{let m;if(m=id.match(/^c-\w+-(\w+)$/))return{claude:['claude',''],kiro:['kiro',''],factory:['home','factory'],studio:['home','studio']}[m[1]]||null;
+const REQ_FOR=id=>{let m;if(m=id.match(/^c-\w+-(\w+)$/))return{claude:['claude',''],kiro:['kiro',''],factory:['home','factory'],studio:['home','studio'],hermes:['home','hermes']}[m[1]]||null;
   if(m=id.match(/^p-(\w+)$/))return['claude','kiro'].includes(m[1])?[m[1],'']:null;
   return{'rt-home':['home',''],'res-total':['all',''],'res-home':['home',''],'res-prem':['frontier','']}[id]||null;};
 const tm=t=>new Date(t*1000).toLocaleTimeString('en-US'),kfmt=n=>n==null?'\u2014':n>=1e4?(n/1000).toFixed(0)+'k':n>=1e3?(n/1000).toFixed(1)+'k':String(n);
