@@ -1,0 +1,76 @@
+{
+  "role": "C3",
+  "verdict": "REJECT",
+  "scores": {
+    "F2-quiet": {"clear": 5, "engaging": 3, "flow": 3, "topology": 4, "volume": 4, "minimalism": 5, "enjoyable": 4},
+    "F4-cinnamonsugar": {"clear": 4, "engaging": 4, "flow": 4, "topology": 3, "volume": 4, "minimalism": 3, "enjoyable": 4},
+    "F1-busy": {"clear": 2, "engaging": 4, "flow": 4, "topology": 4, "volume": 4, "minimalism": 4, "enjoyable": 3},
+    "F3-limesalt-online": {"clear": 3, "engaging": 4, "flow": 4, "topology": 3, "volume": 4, "minimalism": 4, "enjoyable": 4}
+  },
+  "blockers": [
+    {
+      "id": "B1",
+      "severity": "BLOCKER",
+      "claim": "F1-busy headline says 178 items per million home tokens, but the habaneropowder panel in the same frame shows 187. 842 items / 4.51 M tokens = 186.7, so 187 is right and the headline is wrong (digits transposed). F4 and F3 headlines say 187.",
+      "evidence": "F1-busy.png headline '842 items done since 18:20, 178 per million home tokens.' vs panel big number '187 items per million tokens, since 18:20'. F3 and F4 show the same moment (as of 20:56) with 187 in both places.",
+      "reproduce": "Open F1-busy.png, compare the headline number with the large blue number in the habaneropowder card; then compare with F3 and F4 headlines."
+    },
+    {
+      "id": "B2",
+      "severity": "MAJOR",
+      "claim": "F1, F3 and F4 show the same moment (as of 20:56), but F3 shows limesalt as 'online' while F1 and F4 show it 'offline since 14:27'. F3 carries an ILLUSTRATIVE tag in small orange text, but the frame still states a machine state that is false for that moment.",
+      "evidence": "F3-limesalt-online.png: green dot, 'online', 'no reporter yet' with a dashed green border. F1 and F4: grey dot, 'offline since 14:27'. The F3 footnote says 'It was online for parts of today'.",
+      "reproduce": "Compare the limesalt card across F1, F3 and F4."
+    },
+    {
+      "id": "B3",
+      "severity": "MAJOR",
+      "claim": "In F3, limesalt is shown 'online' but has no ribbon and no tokens, so the topology cannot say whether it is idle or unmeasured. In F4, cinnamonsugar says 'first request seen' and shows a green dot, but nothing flows from it and its counts are absent. The text implies activity that the picture does not show.",
+      "evidence": "F3 and F4 left column below lemonpepper; no ribbon leaves either card.",
+      "reproduce": "Look for a ribbon or token count from limesalt in F3 or from cinnamonsugar in F4."
+    },
+    {
+      "id": "B4",
+      "severity": "MINOR",
+      "claim": "Ribbon width is not proportional across callers. Factory (3.69 M) is about 65 px wide, Studio (823 k) about 50 px, Claude Code (41 k) about 4 px. The footer says 'one scale for all frames', but Studio looks too wide next to Factory. Only the Factory ribbon carries moving dots.",
+      "evidence": "F1, F3 and F4 ribbons between the lemonpepper and habaneropowder cards.",
+      "reproduce": "Compare ribbon thicknesses against the token labels."
+    },
+    {
+      "id": "B5",
+      "severity": "MINOR",
+      "claim": "The orange Claude Code curve crosses the lemonpepper border and passes against the corner of the limesalt card, so it reads as touching limesalt. The footer text is about 12 px and the ILLUSTRATIVE note is very small, so a viewer can easily miss that these frames are mock-ups.",
+      "evidence": "F1, F3 and F4 around x=520-600, y=400-460; footer line at y=857-881.",
+      "reproduce": "Look at the area between the lemonpepper and limesalt cards."
+    },
+    {
+      "id": "B6",
+      "severity": "MINOR",
+      "claim": "F2 headline 'Quiet now' sits next to a live moving dot on the Studio ribbon and 59 k tokens spent. A reader may not know whether the dot means activity. F2 also leaves the right panel mostly empty, with 'no items yet' in large grey type, which spends space on a non-answer.",
+      "evidence": "F2-quiet.png, dot at about (650, 263) and the lower half of the habaneropowder card.",
+      "reproduce": "Open F2."
+    }
+  ],
+  "criteria_checked": [
+    "Headline numbers against panels: F2 passes (59 k in the headline, the Studio chip and the habanero card; 0 items). F4 and F3 pass (842 items, 4.51 M = 3.69 M + 823 k, 187 per million). F1 fails (178 vs 187).",
+    "Where tokens go: Studio and Factory go to habaneropowder, Claude Code goes to claude-opus-5-5, and frontier 41 k matches the Claude Code chip in all frames. Studio sits inside lemonpepper as a consumer, not a lane, as the user asked.",
+    "Offline machine: limesalt is offline since 14:27 (F2, F1, F4). F3 contradicts this and is marked illustrative.",
+    "Value per token: 187 items per million home tokens is shown only on the habanero card. The frontier card says 'not measured yet', which is honest. F2 says 'value appears with the first item'.",
+    "Minimalism: nearly every element answers a user question (who calls, which route, tokens, items, value, which machine is offline). The footer definitions are small but earn their place. The 221 tok/s chip is not something the user asked for; I rate it a mild taste issue, not a blocker.",
+    "Style: the light, soft look matches the reference and is pleasant. Spacing and fonts are consistent and I saw no clipped text in any frame."
+  ],
+  "not_checked": [
+    "Animation or motion; only static PNGs were provided.",
+    "Source data accuracy (actual token counts, 14:27 time).",
+    "Anything outside the four PNGs and words.txt, as instructed."
+  ],
+  "tried_to_break": [
+    "Recomputed 842 / 4.51 M = 186.7 to see which of 178 and 187 is right.",
+    "Added the Factory and Studio chips (3.69 M + 823 k = 4.513 M) and compared them with 4.51 M.",
+    "Compared F2's 59 k across the headline, Studio chip and habanero card.",
+    "Compared the 41 k Claude Code chip with the frontier card.",
+    "Compared F1, F3 and F4 (same 20:56 moment) element by element for differences.",
+    "Looked for cut-off or overlapping text and found none, apart from the curve touching the limesalt corner."
+  ],
+  "controls_run": 6
+}

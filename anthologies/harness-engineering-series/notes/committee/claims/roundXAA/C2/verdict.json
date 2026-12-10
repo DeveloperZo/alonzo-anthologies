@@ -1,0 +1,69 @@
+﻿{
+    "role":  "C2",
+    "round":  "XAA",
+    "verdicts":  {
+                     "BX13A":  {
+                                   "evidence":  [
+                                                    "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAA\\C2\\safe_cases.txt",
+                                                    "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAA\\C2\\trailing_dot_read.txt",
+                                                    "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAA\\C2\\bots-api-test.txt",
+                                                    "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAA\\C2\\bots-server-test.txt",
+                                                    "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAA\\C2\\grep_roots.txt",
+                                                    "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAA\\C2\\shortnames.txt"
+                                                ],
+                                   "verdict":  "false",
+                                   "corrected":  "The check compares each path segment to exactly .git, so .gitignore, .gitattributes and .github/w.yml are served; only a segment equal to .git (any case) is refused.",
+                                   "checks":  {
+                                                  "cases":  "seg===\u0027.git\u0027 lowercase compare at _safe.js line \u0027seg.toLowerCase() === .git\u0027. Cases .gitignore/.gitattributes/.github allowed; .git/.GIT refused.",
+                                                  "contrapositive":  "If it refused every .git* name, the server-test \u0027an allowed path next to them still works\u0027 would fail; it passed (50/0).",
+                                                  "contradiction":  "Assume it refuses .gitignore: lab run of fec8883 tools/_safe.js returns ALLOW for .gitignore, .gitattributes, .github/w.yml (safe_cases.txt). Contradicted.",
+                                                  "induction":  "n/a"
+                                              }
+                               },
+                     "BX11A":  {
+                                   "evidence":  [
+                                                    "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAA\\C2\\safe_cases.txt",
+                                                    "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAA\\C2\\trailing_dot_read.txt",
+                                                    "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAA\\C2\\bots-api-test.txt",
+                                                    "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAA\\C2\\bots-server-test.txt",
+                                                    "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAA\\C2\\grep_roots.txt",
+                                                    "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAA\\C2\\shortnames.txt"
+                                                ],
+                                   "verdict":  "not checkable",
+                                   "corrected":  "Code at fec8883 refuses .git at any depth/case/backslash/GIT~1 and ~/.studio (floors), and every root (prompt, tool, OpenCode, steer, /api/file) goes through botRoot/safeDir -\u003e _safe. Variants .git., \u0027.git \u0027, .git::\\ are not refused by name but resolve to ENOENT (404), so nothing is served. The live 403/200 expectations could not be read: live GET returns 401 without the key and the hard rules forbid reading ~/.studio secrets.",
+                                   "checks":  {
+                                                  "cases":  "Cases refused: .git, .GIT, .Git/config, a/b/.git/config, .git\\config, GIT~1, ..\\ into fake ~/.studio (escape/floor). Allowed: README.md, .gitignore, .github, .gitattributes. Live: 401 unauth, not verified. ~/.studio proven only on fake home in lab; repo tests bots-api 173/0, bots-server 50/0 run with fake HOME.",
+                                                  "contrapositive":  "If some root skipped _safe, a grep hit would show; all uses in server.js/engines/opencode.js go through botRoot() or safeDir() (grep_roots.txt). run_command is out of scope (BX8).",
+                                                  "contradiction":  "Tried to read .git via trailing dot/space, ::$DATA, %2e%67it, short name: only short name resolves (refused); others pass _safe but fs gives ENOENT (trailing_dot_read.txt). No served content found.",
+                                                  "induction":  "n/a"
+                                              }
+                               },
+                     "BX12A":  {
+                                   "evidence":  [
+                                                    "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAA\\C2\\safe_cases.txt",
+                                                    "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAA\\C2\\trailing_dot_read.txt",
+                                                    "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAA\\C2\\bots-api-test.txt",
+                                                    "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAA\\C2\\bots-server-test.txt",
+                                                    "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAA\\C2\\grep_roots.txt",
+                                                    "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAA\\C2\\shortnames.txt"
+                                                ],
+                                   "verdict":  "false",
+                                   "corrected":  "At fec8883 GET /api/file?bot=\u003cdefault-root bot\u003e\u0026path=.git/config returns 403, not 200 (server test \u0027default bot: /api/file .git/config is refused\u0027 passes; _safe refuses the .git segment). Live behaviour not checked (401 without key).",
+                                   "checks":  {
+                                                  "cases":  "Cases .git/config, .GIT, nested .git all refused.",
+                                                  "contrapositive":  "A 200 would need safe() to return a path; it throws before any read.",
+                                                  "contradiction":  "Lab _safe refuses .git/config; server.js:603 maps the throw to 403 (bots-server-test.txt ok line).",
+                                                  "induction":  "n/a"
+                                              }
+                               }
+                 },
+    "tried_to_break":  [
+                           ".git. / \u0027.git \u0027 / .git::$DATA / .git./config read through safe()+fs on Windows (ENOENT, not served)",
+                           "%2e%67it literal (single decode by URLSearchParams then .git refused; a literal stays a harmless name)",
+                           "GIT~1 short name (refused)",
+                           "fake ~/.studio via .. , case, ::$DATA (escape refused)",
+                           "grep of cwd/directory/ocDir/root in server.js, bots-api.js, engines, tools, scripts"
+                       ],
+    "controls_run":  2,
+    "notes":  "Control: README.md and .gitignore must be allowed (they were); .git/config must be refused (it was). Live HEAD of repo c22632c; fec8883 is its parent. Live Studio not readable: 401, so live code version unknown."
+}

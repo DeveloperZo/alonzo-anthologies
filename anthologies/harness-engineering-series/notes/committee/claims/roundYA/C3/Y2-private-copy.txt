@@ -1,0 +1,52 @@
+start 2026-12-09T03:20:12.6660393-06:00
+copy controls: start=powershell -NoProfile -File F:\Programming\williams-home-library\Factory\pipelines\start.ps1 | stop=powershell -NoProfile -File F:\Programming\williams-home-library\Factory\pipelines\stop.ps1
+copy pidfile path: C:\c3w\Factory\pipelines\runs\pid
+start | malformed JSON | 400 {"error":"send {\"confirm\":\"start\"} as JSON to start Factory"}
+start | JSON null | 400 {"error":"send {\"confirm\":\"start\"} to start Factory"}
+start | JSON array | 400 {"error":"send {\"confirm\":\"start\"} to start Factory"}
+start | JSON string | 400 {"error":"send {\"confirm\":\"start\"} to start Factory"}
+start | non-JSON content type text/plain | 400 {"error":"send {\"confirm\":\"start\"} as JSON to start Factory"}
+start | form content type | 400 {"error":"send {\"confirm\":\"start\"} as JSON to start Factory"}
+start | empty body json ct | 400 {"error":"send {\"confirm\":\"start\"} to start Factory"}
+start | no confirm word ({}) | 400 {"error":"send {\"confirm\":\"start\"} to start Factory"}
+start | wrong confirm word | 400 {"error":"send {\"confirm\":\"start\"} to start Factory"}
+start | confirm of the other route | 400 {"error":"send {\"confirm\":\"start\"} to start Factory"}
+stop | malformed JSON | 400 {"error":"send {\"confirm\":\"stop\"} as JSON to stop Factory"}
+stop | JSON null | 400 {"error":"send {\"confirm\":\"stop\"} to stop Factory"}
+stop | JSON array | 400 {"error":"send {\"confirm\":\"stop\"} to stop Factory"}
+stop | JSON string | 400 {"error":"send {\"confirm\":\"stop\"} to stop Factory"}
+stop | non-JSON content type text/plain | 400 {"error":"send {\"confirm\":\"stop\"} as JSON to stop Factory"}
+stop | form content type | 400 {"error":"send {\"confirm\":\"stop\"} as JSON to stop Factory"}
+stop | empty body json ct | 400 {"error":"send {\"confirm\":\"stop\"} to stop Factory"}
+stop | no confirm word ({}) | 400 {"error":"send {\"confirm\":\"stop\"} to stop Factory"}
+stop | wrong confirm word | 400 {"error":"send {\"confirm\":\"stop\"} to stop Factory"}
+stop | confirm of the other route | 400 {"error":"send {\"confirm\":\"stop\"} to stop Factory"}
+markers after refusals: start=False stop=False
+ACCEPTED start | 200 {"ran":"C:\\c3w\\Factory\\pipelines\\start.ps1","ok":true,"output":"","error":null,"at":"2026-12-09T09:20:13.490Z"}
+ACCEPTED stop | 200 {"ran":"C:\\c3w\\Factory\\pipelines\\stop.ps1","ok":true,"output":"","error":null,"at":"2026-12-09T09:20:13.733Z"}
+markers after accepted: start=True stop=True
+no key POST -> 401
+end 2026-12-09T03:20:13.7578058-06:00
+----- private copy factory-control.jsonl -----
+{"at":"2026-12-09T09:20:13.235Z","which":"start","result":"refused","why":"body is not JSON"}
+{"at":"2026-12-09T09:20:13.248Z","which":"start","result":"refused","why":"no confirm"}
+{"at":"2026-12-09T09:20:13.250Z","which":"start","result":"refused","why":"no confirm"}
+{"at":"2026-12-09T09:20:13.251Z","which":"start","result":"refused","why":"no confirm"}
+{"at":"2026-12-09T09:20:13.253Z","which":"start","result":"refused","why":"body is not JSON"}
+{"at":"2026-12-09T09:20:13.254Z","which":"start","result":"refused","why":"body is not JSON"}
+{"at":"2026-12-09T09:20:13.255Z","which":"start","result":"refused","why":"no confirm"}
+{"at":"2026-12-09T09:20:13.257Z","which":"start","result":"refused","why":"no confirm"}
+{"at":"2026-12-09T09:20:13.259Z","which":"start","result":"refused","why":"no confirm"}
+{"at":"2026-12-09T09:20:13.260Z","which":"start","result":"refused","why":"no confirm"}
+{"at":"2026-12-09T09:20:13.261Z","which":"stop","result":"refused","why":"body is not JSON"}
+{"at":"2026-12-09T09:20:13.262Z","which":"stop","result":"refused","why":"no confirm"}
+{"at":"2026-12-09T09:20:13.264Z","which":"stop","result":"refused","why":"no confirm"}
+{"at":"2026-12-09T09:20:13.265Z","which":"stop","result":"refused","why":"no confirm"}
+{"at":"2026-12-09T09:20:13.266Z","which":"stop","result":"refused","why":"body is not JSON"}
+{"at":"2026-12-09T09:20:13.267Z","which":"stop","result":"refused","why":"body is not JSON"}
+{"at":"2026-12-09T09:20:13.269Z","which":"stop","result":"refused","why":"no confirm"}
+{"at":"2026-12-09T09:20:13.270Z","which":"stop","result":"refused","why":"no confirm"}
+{"at":"2026-12-09T09:20:13.271Z","which":"stop","result":"refused","why":"no confirm"}
+{"at":"2026-12-09T09:20:13.272Z","which":"stop","result":"refused","why":"no confirm"}
+{"at":"2026-12-09T09:20:13.490Z","which":"start","result":"ran","script":"C:\\c3w\\Factory\\pipelines\\start.ps1","output":""}
+{"at":"2026-12-09T09:20:13.733Z","which":"stop","result":"ran","script":"C:\\c3w\\Factory\\pipelines\\stop.ps1","output":""}

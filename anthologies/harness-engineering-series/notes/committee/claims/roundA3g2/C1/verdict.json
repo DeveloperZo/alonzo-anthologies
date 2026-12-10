@@ -1,0 +1,178 @@
+﻿{
+ "role": "C1",
+ "round": "roundA3g2",
+ "window": "2026-12-08 22:53 to 23:03 CST (-06:00). Studio build 4016f4db at start, 4eded98e at end. Day total window for any K-type figure: local midnight 2026-12-08 to the reading.",
+ "studio_restarts_during_round": "FINDING: Studio was restarted by edits during the round. Server pid 52052 (start 22:47:40) was live at 22:53. boot.jsonl shows new boots at 22:54:17-21, 22:55:57-56:00, 22:56:05, 22:56:08, 22:56:54, 22:57:55 (pid 94036, still the server at 23:03). File mtimes: server.js 22:54:21, layers.html 22:56:36, viewport.js 22:57:55. Build hash went 4016f4db -> 4eded98e. Claims were judged against the code and API as of 22:57:55 onward; L9, L10, L11, L13 browser/API checks were re-run after the last restart (ui-run2.log, L11-variants-final.txt).",
+ "verdicts": {
+  "F2": {
+   "verdict": "true",
+   "corrected": "",
+   "evidence": ["C:\\Users\\awill\\.kiro\\settings\\mcp.json (written 18:22:56) and C:\\Users\\awill\\.claude.json (written 20:16:13): local-offload env OFFLOAD_LOCAL_URL=http://100.99.221.23:8081/v1, OFFLOAD_LOCAL_KEY_FILE=C:\\Users\\awill\\.studio\\secrets\\habanero-meter-manual-key (path, read 23:00)", "meter GET /v1/models with the manual key file value: 200; wrong key 401; no key 401 (23:00:06). Key file value never written to disk.", "C:\\Users\\awill\\.arbitrage\\offload\\requests.jsonl: 1 line, ts 2026-12-08T16:31:59-0600, file mtime 16:31:59 (before both config writes)", "recorder /h/requests 2026-12-08 (req2.json, read 22:59): callers studio 313, factory 1426, direct 1, manual 0", "mcp_server.py processes started 22:31:57 and 22:52:56, after both config writes"],
+   "checks": {
+    "contradiction": "Assumed a manual call happened after the repoint. Searched the offload's own log (single line, 16:31:59) and the recorder (0 rows with caller manual). Nothing found.",
+    "contrapositive": "If repointed, a manual call would show as a manual row at the meter and in the recorder; none does. The meter accepting the manual key (200) is consistent with the key being the live one.",
+    "cases": "Two configs (Kiro mcp.json, Claude .claude.json): both carry the 8081 URL and the manual key-file path. Meter keys: all four key files (manual, studio, factory, viewer) authenticate on GET /v1/models, so acceptance alone does not prove the manual label; that label lives in the meter config on the Mac (not reachable). I rely on the key-file name for that part. One request is 'direct-unverified' (21:17:04, slot 0, 1592+814 tokens): it bypassed the meter, so it is not a manual-caller call, but its origin is unknown.",
+    "induction": "n/a"
+   }
+  },
+  "L11": {
+   "verdict": "true",
+   "corrected": "",
+   "evidence": ["F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\studio\\viewport.js lines 597-617 (factoryOutput): kind in F_KINDS, id /^[A-Za-z0-9-]{1,200}$/, path.resolve(base,id+'.md') must have dirname == base, 404 on stat failure", "L11-variants.txt (22:53) and L11-variants-final.txt (23:01, after the last restart)", "server.js lines 487-496/673: key gate; no key gives 401"],
+   "checks": {
+    "contradiction": "Tried 34 GET variants to read outside out/<kind>/<id>.md: id '..', 'a/b', %2f, %2e%2e%2f, %5c, backslash, double-encoded %252e, absolute C:\\Windows\\win.ini and encoded form, %00 and %00.md, '.', '....//', '.md' suffix, trailing space, overlong UTF-8 %C0%AE, ::$DATA, 201-char id, kind '..', '../out', 'lintfix/..', %E2%80%A5, empty id, missing id, upper-case kind. Every one returned 400 or 404 and none returned a text field. No path escape found.",
+    "contrapositive": "If only that folder is readable, then any id with a character outside [A-Za-z0-9-] must be refused: all were (400). Unknown but well-formed ids 404 ('nonexistent-id-123', 'CON'). 150 'a' ids 404. Valid job id returns 200 with text.",
+    "cases": "Cases: valid id (200); '..' id (400); '..' kind (400); a/b (400); unknown id (404); no key (401); wrong key (401). All match the claim exactly. Side notes, not contradictions: (1) POST with the key also returns 200 on this route (method is not checked; only GET was claimed). (2) On Windows, an upper-case id matches the same file (200, still inside out\\lintfix). (3) With kind given twice, the first value wins.",
+    "induction": "n/a"
+   }
+  },
+  "L16": {
+   "verdict": "false",
+   "corrected": "The Factory output route refuses a job id of ../../runs/pid: it returns HTTP 400 ('kind must be one of ... and id letters, digits and - only') and no file contents.",
+   "evidence": ["L16.txt (22:53): GET /api/viewport/factory/output?kind=lintfix&id=../../runs/pid with key -> {\"code\":400,...} [HTTP 400]", "L11-variants-final.txt (23:01): same id plain, %2f-encoded -> 400", "viewport.js factoryOutput regex /^[A-Za-z0-9-]{1,200}$/"],
+   "checks": {
+    "contradiction": "Assumed the route returns the runs/pid contents. The request returned 400 with no text field, twice (before and after the 22:57:55 restart). Claim contradicted.",
+    "contrapositive": "If the route returned the file, the id would have to pass the character whitelist; '.' and '/' fail it in the code, so it cannot.",
+    "cases": "Plain, %2f, %5c, double-encoded, backslash variants of the same traversal: all 400.",
+    "induction": "n/a"
+   }
+  },
+  "L9": {
+   "verdict": "true",
+   "corrected": "",
+   "evidence": ["ui-result.json (22:54) and ui-run2.log / ui-result.json (23:00): 600x advanced HS.at 1800 s in 3.0126 s, 1800 s in 3.008 s (run 1); 1800 s in 3.00 s, 1800 s in 3.01 s (run 2)", "control: 60x advanced 180 s in 3.0015 s (not 1800), so the check does fail where it should", "layers.html lines 397-399: timer 500 ms, HS.at += 0.5*HS.speed", "playToEnd/liveBack in ui-result.json: after Live click clock 'Live', HS.at null, badge LIVE; Play from now-900 s at 600x ended on 'Live' within 4.5 s"],
+   "checks": {
+    "contradiction": "Assumed 600x does not move 1,800 s in 3 s. Measured in the live page (Playwright, play() then 3 s wait): 1800 s each of 4 runs. A skipped tick (HS.busy while fetchAt runs) would lower this; it did not happen on a quiet 4-slot idle system. Not tested under Factory load.",
+    "contrapositive": "If 600x gives 1800 s per 3 s then 60x gives 180 s per 3 s: measured 180.",
+    "cases": "Speeds 1x/10x/60x/600x: buttons exist (layers.html line 133) and S.speed formula is linear; measured 60x and 600x. 1x and 10x derived, not measured. Live return: Live button, and automatic return when the cursor reaches now.",
+    "induction": "n/a"
+   }
+  },
+  "C7": {
+   "verdict": "not checkable",
+   "corrected": "",
+   "evidence": ["slots1.json (22:58:04): habanero /slots, all 4 slots is_processing false, n_decoded 0", "live1.json (22:57:50): home.slots all phase idle, tok_s 0, slots_busy 0", "viewport.js lines 98-105: tok_s = (n_decoded delta) / seconds over the last 2 s of the same /slots polls"],
+   "checks": {
+    "contradiction": "Needs a busy slot to compare. Factory is stopped (status: stopped, STOP file) and I may not send chat or any POST. Idle slots give 0 vs 0, which proves nothing.",
+    "contrapositive": "If the claim were wrong the rates would differ on a busy slot; none was available.",
+    "cases": "Idle (4 of 4): 0 = 0, trivial. Busy: no data. Code reading: the Studio figure is computed from the same n_decoded field over 0.9 to about 2 s, so a 15% match is plausible, but plausibility is not a measurement. To prove it: run Factory or one habanero request and read /slots and /api/viewport/live together at 1 Hz.",
+    "induction": "n/a"
+   }
+  },
+  "F4": {
+   "verdict": "not checkable",
+   "corrected": "",
+   "evidence": ["F4-tests.txt: detached worktree of F:\\Programming\\williams-home-library at dbc745f, 'python -m unittest -v test_refill': 3 tests, OK (does_not_fire_at_8, fires_below_8_and_queues_the_repo, new_commit_is_queued)", "F4-control.txt: REFILL_BELOW changed 8 -> 0 in the scratch copy: 2 of 3 tests fail (negative control behaves)", "branch crew/gatekeeper/token-meter (the working branch of williams-home-library) contains dbc745f; pipeline.py line 272 calls refill() in the run loop", "Studio factory/status 22:53: state stopped, pending 0, done 1351"],
+   "checks": {
+    "contradiction": "Assumed the tests do not cover the claim: they do pass, and fail when the threshold is broken. The live half (fires when pending drops below 8) cannot be observed: Factory is stopped by the owner and I must not start it. Pending is 0 now and nothing refilled, which is expected because the runner is not running.",
+    "contrapositive": "If refill fires live, pending would be topped up on a running Factory. No running Factory, so no observation.",
+    "cases": "Tested part (branch, 3 tests): true. Live part: not checkable. Note the running pipeline keeps its loaded code until restart, so even a later live run needs a restart onto dbc745f.",
+    "induction": "n/a"
+   }
+  },
+  "L13": {
+   "verdict": "true",
+   "corrected": "",
+   "evidence": ["ui-result.json (22:54) and ui-run2.log (23:00): tabs runs, bots, schedule, artifacts, repos, settings each switched the view (data-view set) and showed content; console errors+warnings 0; response status >=400: none, in both runs", "ui-extra.json: runs tab list text 'Runs / New run ... alonzo-anthologies / Name three uses...' (the runs tab renders in #list, not #page)"],
+   "checks": {
+    "contradiction": "Assumed a tab fails to open or logs an error. Looked for console error/warning, pageerror and any HTTP >=400 response while opening each tab, twice, once on each side of the 22:57:55 restart. None.",
+    "contrapositive": "A clean console implies no failed fetches: confirmed with the response listener (no 4xx/5xx).",
+    "cases": "Six tabs plus the Viewport landing tab (/#viewport, iframe layers.html). All six opened. Note: 'clean' here means a fresh signed-in session; the known N1 finding (404 + 502 on landing) did not reproduce in my two loads.",
+    "induction": "n/a"
+   }
+  },
+  "L10": {
+   "verdict": "true",
+   "corrected": "",
+   "evidence": ["ui-result.json drawer block + L10-drawer.png + L10-output.png (22:54, repeated 23:00)", "viewport.js factoryStatus / factoryJobs lines 589-609; layers.html 412-436", "ui-extra.json: jobs list descending by t1 over all 300 rows (jobsDescending true)"],
+   "checks": {
+    "contradiction": "Assumed the drawer is missing a field or is writable. It showed state STOPPED, 'Last job Dec 8, 10:44 PM', 'queue 0 waiting, 0 running, 1351 done, 34 failed', 'STOP file present', and the start command text '(shown, not run: Studio never starts Factory)'. Output view: markdown rendered into a div with 0 script, input, textarea or contenteditable nodes. No code path in the drawer executes the command.",
+    "contrapositive": "If jobs are newest first, t1 is non-increasing: true for all 300 returned rows (API) and for the first 8 on screen (10:44, 10:43 x3, ...). If filtering by kind works, every row has that kind: testgen filter showed only testgen, 291 rows = the count button 291.",
+    "cases": "Entry points: 'Work done' card (#res-items click) tested; the Factory chip (#c-lemonpepper-factory) is wired in layers.html line 433 but was not clicked. Kinds: all, review, docs, testgen, lintfix, summarize: only 'all' and 'testgen' clicked. The list is capped at 300 of 1351 rows (limit=300) in the 'all' view; the claim does not say all. Opening a job: one testgen job opened, output length 9333 chars.",
+    "induction": "n/a"
+   }
+  },
+  "F1": {
+   "verdict": "not checkable",
+   "corrected": "",
+   "evidence": ["F1-tests.txt: detached worktree of F:\\Programming\\alonzo-anthologies at fd09db8, 'python -m unittest -v test_recorder': Ran 8 tests, OK; recorder VERSION history-2 in that commit", "live recorder http://100.99.221.23:4390/h/health 22:55:58: version history-3, wrote 5611, skipped_duplicates 15, samples_every_s 1.0 (so the fix is applied live, as v3, a later commit 051df54)", "F1-C3-dups.json (22:55): served 2026-12-08 requests 1740: duplicate ids 0, duplicate slot+task 0, slots/meter look-alike pairs 0; 3 look-alike meter-log pairs 5-10 s apart (same prompt+gen, caller studio) are repeated requests, not duplicates", "F1-pairs.txt: the stale PC copy (646 raw records, an earlier snapshot, 20:23) run through the branch's dedupe: 34 pairs / 154,178 tokens; classes seen: backfill vs meter-only 15, meter vs meter-only 3, direct vs meter same slot+task 4, plus whole-record same-id repeats", "F1-samples-scan.txt: samples file 2026-12-08 at step=1: 9350 rows, median gap 1.1 s, p95 1.2 s, max 5.1 s, 1 gap >5 s (5.1 s at 20:09:39 start), 0 duplicate timestamps", "FIXES-2026-12-08.md status table: clean 1147 -> 1099 records, 48 pairs, 4,167,412 -> 3,975,366 tokens (difference 192,046, matches the claim figure; as a share it is 4.6% of the raw total, 4.8% of the cleaned total)"],
+   "checks": {
+    "contradiction": "Assumed the 48 pairs / 192,046 tokens do not match the raw records. The raw pre-clean file is gone: the cleaned file is on the Mac, the backup (.bak-1796786226) is on the Mac and not reachable, and the stale PC copy is an earlier 646-record snapshot. 192,046 = 4,167,412 - 3,975,366 is arithmetic-consistent with the builder's table, but the '5.5% of today' figure cannot be reproduced: the same 192,046 is 4.6% of that file's 4,167,412 tokens. 5.5% would need a 3.49M denominator, which fits the 21:00 962-record pass the builder cites, not the 21:17 clean.",
+    "contrapositive": "If duplicates were removed, the served view has no same-id or same-slot/task pairs: true (0). But /h/requests reports dropped_duplicates 402 (read at 22:55 and 22:59), so the file on disk still holds 402 extra lines that the reader drops. 402 is not 48; the claim's duplicate count is a snapshot from before the 743 meter-log rows were added and the day continued.",
+    "cases": "Three causes: all three classes appear in the stale copy (backfill+meter-only, meter+meter-only, direct+meter same slot/task). Tests: 8 pass. Fix applied to live recorder: yes (history-3 is live, includes fd09db8). Counts 48 / 192,046 / 5.5%: not independently reproducible.",
+    "induction": "n/a"
+   }
+  },
+  "L12": {
+   "verdict": "true",
+   "corrected": "",
+   "evidence": ["F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\studio\\bots\\habanero.json: provider habanero, model habaneropowder, engine opencode", "settings.json: habaneroUrl http://100.99.221.23:8081/v1, habaneroKeyFile habanero-meter-studio-key, allowDirectEngine not set (default false, server.js line 20)", "OpenCode live config (GET :4400/config/providers, 22:59): provider habanero baseURL http://100.99.221.23:8081/v1; OpenCode config model habanero/habaneropowder", "GET /api/bots 22:59: habanero listed (provider habanero, model habaneropowder); Bots tab text starts with 'habanero'", "engines/opencode.js lines 36-41 (pinned provider; error not fallback), 50-52 (memory tools off for a pinned bot); server.js 334 (reply chips skipped), 389-391 (pickEngine), 404-405 (Cognee recall skipped); public/app.js line 406 (@bot routing)", "recorder: 313 requests with caller studio through the meter (key name -> caller)"],
+   "checks": {
+    "contradiction": "Assumed a fallback exists. Searched every use of baseUrl (Ollama) in server.js and engines: health check (/api/tags, ps), reply chips (skipped for pinned bots), direct engine (only if settings.allowDirectEngine is true and bot.engine is 'direct'; neither holds). If OpenCode's habanero provider URL differs from settings.habaneroUrl, the turn errors with 'Nothing was sent'. No fallback found. Live OpenCode also holds an 'ollama' provider and an 'opencode' (hosted) provider, but the bot is pinned and never selects them.",
+    "contrapositive": "If the bot runs only through the meter, the OpenCode provider URL must equal the meter URL: it does (8081/v1). If it uses no memory service, no Cognee call may occur for it: recall is skipped (404-405) and the cognee_*/remember tools are switched off for it (opencode.js 50-52).",
+    "cases": "Surfaces: chat turn (pinned), reply chips (skipped), suggestions (skipped), title generation by OpenCode (no small_model or disabled_providers is set; OpenCode's own title step could pick another model: not observed, not checkable without a live turn). @habanero routing: regex at app.js line 406 selects the bot by id or name; GET only, no message sent, so the routing is code-read only.",
+    "induction": "n/a"
+   }
+  },
+  "C1": {
+   "verdict": "false",
+   "corrected": "When the server is older than the page (HTTP 404), the key is refused (401/403), Studio answers another error, habanero is down, or the history recorder is unreachable, the page shows a plain-words message in a banner under the headline, and the headline reads 'No live data.' (for a failed poll). If Studio itself is down the banner reads 'Failed to fetch'. The page shows no version stamp.",
+   "evidence": ["ui-result.json fault block (browser-side mock of the page's own poll, no service changed): 404 -> \"Studio's server is older than this page. It restarts itself on a code change; reload in a moment.\"; 401 -> \"Studio did not accept this browser's key. Open Studio's login link again.\"; 500 -> 'boom'; 502 -> \"Studio's server answered HTTP 502\"; network abort -> 'Live data is not reaching this page: Failed to fetch'; headline 'No live data.'", "ui-extra.json: patched sources.habanero ok:false -> banner 'habanero: connect ETIMEDOUT ...'; sources.history ok:false -> banner 'History recorder: history recorder not reachable at http://100.99.221.23:4390: ECONNREFUSED' (headline stays 'A quiet room. Nothing playing.')", "grep of layers.html, app.js, index.html for build/version/stamp: no on-page stamp; only the API fields api/build in /api/viewport/live and public/version.json (livereload trigger, not shown)", "no on-page stamp text in the rendered frame in either mocked case (stamp_* false)", "C1-fault-404.png", "layers.html lines 299-309, 326-331"],
+   "checks": {
+    "contradiction": "Assumed every listed condition shows plain words and a version stamp. Stamp: none rendered; build exists only in the JSON. Studio-down: the only text is the browser's 'Failed to fetch', which does not name Studio.",
+    "contrapositive": "If the page stamps its version, the stamp would be in the DOM text: it is not.",
+    "cases": "Cases: older server (ok), key refused (ok), Studio down (raw browser text), other HTTP errors (ok), habanero down (ok, via sources), recorder unreachable (ok, via sources, also strip text 'The day history did not load: ...'). The banner sits under the headline above the strip and columns; the scene is still drawn dim beneath it, it is not replaced. Mock method: Playwright route interception of the page's own request; no live service was changed.",
+    "induction": "n/a"
+   }
+  },
+  "F3": {
+   "verdict": "true",
+   "corrected": "",
+   "evidence": ["Code search 22:57, 71 code files (server.js, viewport.js, verify.ps1, start.ps1, public/, scripts/, engines/, tools/, qa/, tests/, history/; *.js *.ps1 *.py *.html *.sh *.mjs *.json): the only '.studio' references are secrets (server.js 62, viewport.js 24, verify.ps1, start.ps1, scripts/*) and comments; none names .studio\\history", "viewport.js line 244: history source is settings.historyUrl, default http://100.99.221.23:4390; settings.json sets no historyUrl", "history/recorder.py line 36: default --dir is ~/.arbitrage/history/data (not ~/.studio/history)", "no scheduled task or running process on the PC references recorder.py, backfill or .studio\\history (22:58); VP_DIR unset", "folder still exists: C:\\Users\\awill\\.studio\\history, last written 20:23:44 and 20:23:52 (not renamed)"],
+   "checks": {
+    "contradiction": "Assumed something reads it. Searched for the path, for generic homedir/.studio joins (only 'secrets'), for a recorder process or task pointing there. None. The Studio data and history paths are fixed: DATA, SETTINGS, BOTS, MEMDIR, SECRETS.",
+    "contrapositive": "If nothing reads it, its mtime would stay frozen after the recorder moved to habanero: it did (20:23, no later write).",
+    "cases": "Readers: Studio server (no), static pages (no), scripts and qa tools (no), Python history tools (take paths by argument: backfill.py, backfill_meter.py default to ~/.arbitrage; a person could pass the stale path by hand, not a code read). I read the stale copy once myself as evidence for F1.",
+    "induction": "n/a"
+   }
+  },
+  "C3": {
+   "verdict": "false",
+   "corrected": "The recorder on habanero (version history-3, started 21:19:34) writes request records and counter samples (about every 1.1 s) as daily JSONL, serves requests deduplicated on read, deletes day files older than 45 days (code), and is installed as LaunchAgent com.local.arbitrage.history with KeepAlive (install-mac.sh). The 2026-12-08 requests file still holds 402 duplicate lines that /h/requests drops on read, so 'one record per request' is true of what is served, not of what is on disk.",
+   "evidence": ["recorder /h/health 22:55:58: version history-3, started 1796786374 (21:19:34), samples_every_s 1.0, skipped_duplicates 15; /h/days: ['2026-12-08'], keepDays 45", "/h/requests 22:55 and 22:59: 1740 records served, dropped_duplicates 402 (unchanged, so not growing while Factory is stopped)", "F1-C3-dups.json: served set has 0 duplicate ids, 0 duplicate slot+task", "F1-samples-scan.txt: 9350 samples, median gap 1.1 s, max 5.1 s", "history/recorder.py lines 40 (keep-days 45), 307-318 (housekeeping deletes files older than keep_days), 99-116 (dedupe), served dedupe in do_GET /h/requests", "history/install-mac.sh lines 17-22: Label com.local.arbitrage.history, RunAtLoad true, KeepAlive true, ThrottleInterval 10"],
+   "checks": {
+    "contradiction": "Assumed duplicates remain. Served view: none. On disk: raw lines minus served lines = 402 (code: dropped_duplicates = len(raw) - len(one)). These are what the reader merges; I cannot see the file on the Mac to say whether any merge is wrong. They stem from the earlier doubled meter-log/backfill rows, not from new writes (health skipped_duplicates 15 shows the writer now refuses repeats).",
+    "contrapositive": "If the file held one line per request, dropped_duplicates would be 0: it is 402.",
+    "cases": "Requests records: served unique, disk not. Samples: written ~1.1 s (claim gives no interval). Retention: only one day exists, so deletion at 45 days is code-read only. LaunchAgent: the script says KeepAlive; the plist on the Mac and launchctl state are not reachable (not checkable). The recorder was restarted at 21:19:34 (a manual kickstart per the builder's status table), which does not show KeepAlive.",
+    "induction": "n/a"
+   }
+  },
+  "L14": {
+   "verdict": "true",
+   "corrected": "",
+   "evidence": ["start.ps1 last line: node --watch server.js; process tree at 23:03: node --watch (pid 56016) -> node server.js (pid 94036), a single watcher", "boot.jsonl: restarts at 04:54:17, 04:55:57-04:56:00, 04:56:05, 04:56:08, 04:56:54, 04:57:55 (UTC), each after an edit to a watched file", "my cookie (key from the key file) was accepted before (22:53, build 4016f4db) and after (23:03, build 4eded98e) those restarts; browser sessions opened at 22:54 and 23:00 landed signed in", "server.js line 72: key read from secrets\\studio-key-<port> and reused; line 491: cookie studio_k HttpOnly Max-Age 31536000; line 724 rewrites the same key on each start"],
+   "checks": {
+    "contradiction": "Assumed a restart signs the user out. The key persists in the secrets file, so the cookie stays valid: observed across 6 restarts.",
+    "contrapositive": "If sign-in survives, a request with the old cookie after a restart returns 200, not 401: it did (live API 200 at build 4eded98e).",
+    "cases": "Reading 'reloads Studio by itself' as the server restarting itself on a code change: true. The page does not reload on a server restart: public/livereload.js reloads only when public/version.json changes (bump.js), and during the restart the Viewport poll shows the 404/'server is older' banner until the next poll succeeds. I did not see the page break; I did not test a long outage.",
+    "induction": "n/a"
+   }
+  }
+ },
+ "tried_to_break": [
+  "34 GET path-traversal and encoding variants against the Factory output route (L11/L16)",
+  "browser-side mock of 401/404/500/502/network failure and of habanero/recorder-down in the live page (C1)",
+  "speed control: 60x must not give 1800 s in 3 s (L9)",
+  "REFILL_BELOW 8->0 in a scratch worktree must fail the refill tests (F4)",
+  "dup scan of the served requests set by id, slot+task and same-count look-alikes within 10 s (F1/C3)",
+  "search of 71 code files and the PC scheduler/processes for any reader of .studio\\history (F3)",
+  "meter key check: wrong key and no key must return 401 (F2)"
+ ],
+ "controls_run": 6,
+ "notes": [
+  "Secret handling: no key is stored in this folder (scan of all files against every secret value under .studio\\secrets: 0 hits; one raw OpenCode provider dump that held the studio meter key was deleted). Transcript only: a PowerShell alias clash (function H vs Get-History) printed the manual meter key value once to my own console at 22:59:44. Treat the manual meter key as exposed to this session and consider rotating it.",
+  "Scratch worktrees (alonzo-anthologies at fd09db8, williams-home-library at dbc745f) were removed and pruned; Factory was never started; no POST sent by my own checks other than one POST to the Factory output route (returned 200, read-only route, no state change).",
+  "N1 (404 + 502 on landing) did not reproduce in two signed-in landings (console empty, no 4xx/5xx responses); not in my list, not judged."
+ ]
+}
+

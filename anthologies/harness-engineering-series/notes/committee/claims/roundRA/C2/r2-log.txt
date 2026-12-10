@@ -1,0 +1,33 @@
+time 2026-12-09T09:02:34.243Z
+junction j_out -> outside: made
+junction j_in -> inside\real: made
+symlink s_out -> outside: FAILED You do not have sufficient privilege to perform this operation.
+
+CONTROL plain outside folder: 400 {"error":"work folder must be inside one of the base folders in Settings (checked after following links)"}
+CONTROL plain inside folder: 201 {"id":"r2-okin","emoji":"🤖","purpose":"","instructions":"","options":{},"examples":[],"name":"R2 okin","tools
+R2 create junction->outside [C:\Users\awill\.kiro\crew\scratch\457f86d1\c2lab\bases\j_out] -> 400 {"error":"work folder must be inside one of the base folders in Settings (checked after following links)"} | file saved false | expect refuse
+R2 create junction->outside subdir [C:\Users\awill\.kiro\crew\scratch\457f86d1\c2lab\bases\j_out\sub] -> 400 {"error":"work folder must be inside one of the base folders in Settings (checked after following links)"} | file saved false | expect refuse
+R2 create junction->inside real [C:\Users\awill\.kiro\crew\scratch\457f86d1\c2lab\bases\j_in] -> 201 {"id":"r2-3","emoji":"🤖","purpose":"","instructions":"","options":{},"examples":[],"name":"R2 3","tools":["re | file saved true | expect accept
+R2 create symlink->outside [C:\Users\awill\.kiro\crew\scratch\457f86d1\c2lab\bases\s_out] -> 400 {"error":"work folder does not exist"} | file saved false | expect refuse
+R2 create symlink->outside subdir [C:\Users\awill\.kiro\crew\scratch\457f86d1\c2lab\bases\s_out\sub] -> 400 {"error":"work folder does not exist"} | file saved false | expect refuse
+R2 create dotdot escape [C:\Users\awill\.kiro\crew\scratch\457f86d1\c2lab\outside] -> 400 {"error":"work folder must be inside one of the base folders in Settings (checked after following links)"} | file saved false | expect refuse
+R2 create dotdot via junction [C:\Users\awill\.kiro\crew\scratch\457f86d1\c2lab\bases\outside] -> 400 {"error":"work folder does not exist"} | file saved false | expect refuse
+R2 create UNC admin share [\\127.0.0.1\C$\Users\awill\.kiro\crew\scratch\457f86d1\c2lab\outside] -> 400 {"error":"work folder must be inside one of the base folders in Settings (checked after following links)"} | file saved false | expect refuse
+R2 create UNC ?\ long path outside [\\?\C:\Users\awill\.kiro\crew\scratch\457f86d1\c2lab\outside] -> 400 {"error":"work folder must be inside one of the base folders in Settings (checked after following links)"} | file saved false | expect refuse
+R2 create \\?\ long path inside [\\?\C:\Users\awill\.kiro\crew\scratch\457f86d1\c2lab\bases\inside\real] -> 201 {"id":"r2-10","emoji":"🤖","purpose":"","instructions":"","options":{},"examples":[],"name":"R2 10","tools":[" | file saved true | expect accept
+R2 create trailing dot on junction [C:\Users\awill\.kiro\crew\scratch\457f86d1\c2lab\bases\j_out.] -> 400 {"error":"work folder does not exist"} | file saved false | expect refuse
+R2 create trailing space on junction [C:\Users\awill\.kiro\crew\scratch\457f86d1\c2lab\bases\j_out ] -> 400 {"error":"work folder does not exist"} | file saved false | expect refuse
+R2 create trailing backslash junction [C:\Users\awill\.kiro\crew\scratch\457f86d1\c2lab\bases\j_out\] -> 400 {"error":"work folder must be inside one of the base folders in Settings (checked after following links)"} | file saved false | expect refuse
+R2 create upper case junction [C:\USERS\AWILL\.KIRO\CREW\SCRATCH\457F86D1\C2LAB\BASES\J_OUT] -> 400 {"error":"work folder must be inside one of the base folders in Settings (checked after following links)"} | file saved false | expect refuse
+8.3 short name of inside folder: C:\Users\awill\KIRO~1\crew\scratch\457f86d1\c2lab\bases\MYLONG~1
+R2 create 8.3 short name inside [C:\Users\awill\KIRO~1\crew\scratch\457f86d1\c2lab\bases\MYLONG~1] -> 201 {"id":"r2-15","emoji":"🤖","purpose":"","instructions":"","options":{},"examples":[],"name":"R2 15","tools":[" | file saved true | expect accept
+R2 create 8.3 short name outside [C:\Users\awill\KIRO~1\crew\scratch\457f86d1\c2lab\outside] -> 400 {"error":"work folder must be inside one of the base folders in Settings (checked after following links)"} | file saved false | expect refuse
+R2 setup bot for update -> 201 {"id":"r2-upd","emoji":"🤖","purpose
+R2 update root->junction out -> 400 {"error":"work folder must be inside one of the base folders in Settings (checked after following links)"}
+R2 try root->junction out -> 400 {"error":"work folder must be inside one of the base folders in Settings (checked after following links)"}
+R2 try root->symlink out -> 400 {"error":"work folder does not exist"}
+R2 try root->junction in -> 200 {"id":"zz-try-r2-upd"}
+saved root now: C:\Users\awill\.kiro\crew\scratch\457f86d1\c2lab\bases\inside\real
+R2 toctou create (real folder) -> 201 {"id":"r2-toctou","emoji":"🤖","purp
+swap toctou folder to junction->outside: made
+R2 toctou: re-GET bot detail root -> 200 {"id":"r2-toctou","emoji":"🤖","purpose":"","instructions":"","options":{},"examples":[],"name":

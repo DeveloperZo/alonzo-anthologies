@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#140f0d">
+<title>Studio on the phone - C: Talk (one conversation)</title>
+<style>
+:root{--bg:#140f0d;--s1:#1b1410;--s2:#251b15;--bd:#3d2e24;--bd2:#5b4a3a;--ink:#efe3d0;--mut:#a89883;--brass:#c9a227;--home:#e0a13a;--front:#4fb89a;--zo:#c792b8;--bad:#e0675a;--ok:#7bc47f;--blk:#d6a24a}
+*{box-sizing:border-box}html,body{margin:0;background:#080605;color:var(--ink);font:15px/1.45 system-ui,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{display:grid;place-items:center;min-height:100vh}
+#phone{width:390px;height:844px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;position:relative;border:1px solid var(--bd)}
+@media(max-width:430px){body{display:block}#phone{width:100vw;height:100dvh;border:0}}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--bd)}
+header b{font:italic 700 19px Georgia,serif;flex:1}
+.chip{font-size:12px;border:1px solid var(--bd2);border-radius:99px;padding:5px 10px;background:#0d0907;color:var(--mut)}.chip.hot{color:#1a1200;background:var(--blk);border-color:var(--blk);font-weight:700}
+#chat{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.me{align-self:flex-end;background:var(--s2);border:1px solid var(--bd2);border-radius:16px 16px 4px 16px;padding:10px 12px;max-width:85%}
+.bot{align-self:flex-start;max-width:92%}
+.who{font-size:12px;color:var(--mut);margin-bottom:3px}.who b{color:var(--front)}
+.bub{background:var(--s1);border:1px solid var(--bd);border-radius:16px 16px 16px 4px;padding:10px 12px}
+.link{display:block;margin-top:8px;font-size:13px;color:var(--brass)}
+.ask{border-color:var(--blk)}
+.btns{display:flex;gap:10px;margin-top:10px}
+.btns button{flex:1;min-height:48px;border-radius:10px;border:1px solid var(--bd2);background:var(--s2);color:var(--ink);font:inherit}.btns .pri{background:var(--brass);color:#1a1200;font-weight:700;border-color:var(--brass)}
+.typing span{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mut);margin-right:4px;animation:b 1s infinite}.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes b{50%{transform:translateY(-4px);opacity:.4}}
+.thumb{display:flex;gap:8px;margin-top:8px}.thumb i{width:70px;height:48px;border-radius:6px;background:linear-gradient(135deg,#251b15,#3d2e24);border:1px solid var(--bd2)}
+.quick{display:flex;gap:8px;overflow-x:auto;padding:8px 16px 0}.quick button{flex:none;min-height:40px;border-radius:99px;border:1px solid var(--bd2);background:var(--s1);color:var(--ink);font:inherit;font-size:13.5px;padding:0 14px}
+.composer{display:flex;gap:8px;padding:10px 16px calc(14px + env(safe-area-inset-bottom))}
+.composer input{flex:1;min-height:48px;border-radius:24px;border:1px solid var(--bd2);background:#0d0907;color:var(--ink);padding:0 16px;font:inherit}
+.composer button{width:48px;height:48px;border-radius:50%;border:0;background:var(--brass);color:#1a1200;font-size:20px}
+.mic{background:var(--s2)!important;color:var(--ink)!important}
+#drawer{position:absolute;inset:0;background:#000a;display:none}#drawer.on{display:block}
+#drawer div{position:absolute;right:0;top:0;bottom:0;width:78%;background:var(--s1);border-left:1px solid var(--bd2);padding:16px}
+#drawer h3{font:italic 700 18px Georgia,serif;margin:0 0 10px}.th{padding:12px 0;border-top:1px solid var(--bd)}.th small{display:block;color:var(--mut)}
+</style></head><body>
+<div id="phone">
+<header><b>Studio</b><span class="chip" id="wait">1 waiting</span><button class="chip" id="threads" style="font:inherit;font-size:12px;min-height:44px;min-width:44px">Threads</button></header>
+<div id="chat">
+  <div class="me">Research how I can use Studio from my phone.</div>
+  <div class="bot"><div class="who"><b>Researcher</b> &middot; 9:14</div><div class="bub">On it. Reading Tailscale and Kiro Crew docs.<span class="link">Open thread &rsaquo;</span></div></div>
+  <div class="bot"><div class="who"><b>Researcher</b> &middot; 9:41</div><div class="bub">Done. Best path: Tailscale Serve, no public port. Three phone mockups are ready.<div class="thumb"><i></i><i></i><i></i></div><span class="link">Open thread &rsaquo;</span></div></div>
+  <div class="me">Run the story batch on the home model tonight.</div>
+  <div class="bot" id="askmsg"><div class="who"><b>Factory</b> &middot; now</div><div class="bub ask">That is a long job: 20 stories, about 2 hours, on habanero. Start it?
+    <div class="btns"><button id="no">Not now</button><button class="pri" id="yes">Start</button></div></div></div>
+</div>
+<div class="quick"><button>@Researcher</button><button>@Reviewer</button><button>Factory status</button><button>What needs me?</button></div>
+<div class="composer"><input id="inp" placeholder="Ask, or @ a bot" aria-label="Message"><button class="mic" aria-label="Voice">&#127908;</button><button id="send" aria-label="Send">&uarr;</button></div>
+<div id="drawer"><div><h3>Threads</h3>
+<div class="th"><b>Waiting on you</b><small>Factory: start story batch</small></div>
+<div class="th"><b>Running</b><small>Researcher: mobile research</small></div>
+<div class="th"><b>Idle</b><small>Reviewer: PR check &middot; 1h</small></div></div></div>
+<script>
+const $=s=>document.querySelector(s),chat=$('#chat');
+function add(cls,html){const d=document.createElement('div');d.className=cls;d.innerHTML=html;chat.appendChild(d);chat.scrollTop=1e5;return d}
+function reply(t){const ty=add('bot','<div class="who"><b>Factory</b></div><div class="bub typing"><span></span><span></span><span></span></div>');setTimeout(()=>{ty.querySelector('.bub').className='bub';ty.querySelector('.bub').innerHTML=t},1100)}
+function settle(){$('#askmsg').querySelector('.btns').remove();$('#wait').textContent='nothing waiting';$('#wait').classList.remove('hot')}
+$('#wait').classList.add('hot');
+$('#yes').onclick=()=>{settle();add('me','Start');reply('Started. 1 of 20 done. I will ping you when it finishes. <span class="link">Stop run</span>')};
+$('#no').onclick=()=>{settle();add('me','Not now');reply('Okay. It stays ready.')};
+function send(){const v=$('#inp').value.trim();if(!v)return;$('#inp').value='';add('me',v);reply('Got it. Working on: '+v.slice(0,40)+'. <span class="link">Open thread &rsaquo;</span>')}
+$('#send').onclick=send;$('#inp').onkeydown=e=>{if(e.key==='Enter')send()};
+document.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>{$('#inp').value=b.textContent+' ';$('#inp').focus()});
+$('#threads').onclick=()=>$('#drawer').classList.add('on');$('#drawer').onclick=e=>{if(e.target.id==='drawer')$('#drawer').classList.remove('on')};
+</script></div></body></html>

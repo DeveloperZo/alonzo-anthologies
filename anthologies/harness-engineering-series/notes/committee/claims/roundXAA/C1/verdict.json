@@ -1,0 +1,62 @@
+﻿{
+    "role":  "C1",
+    "round":  "XAA",
+    "notes":  "Judged at fec8883 (git diff fec8883..HEAD empty for studio server.js, bots-api.js, tools/, engines/). Live HEAD 49806ca; live Studio :4321 PID 77984 started 2026-12-09 04:33:45 (same code). Live GET /api/file without key = 401 for every path (04:41:41); I did not read ~/.studio secrets, so live results are not checkable; all path results are from a private lab (port 4399, fake HOME, dummy key, fec8883 code, deleted afterwards). Repo tests from lab copy: bots-api-test 173 pass, bots-server-test 50 pass.",
+    "verdicts":  {
+                     "BX13A":  {
+                                   "evidence":  [
+                                                    "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAA\\C1\\lab-api-file.txt",
+                                                    "tools/_safe.js line: seg.toLowerCase() === \".git\"",
+                                                    "qa/bots-api-test.js:93"
+                                                ],
+                                   "verdict":  "false",
+                                   "corrected":  "The check refuses a path only when a path segment is exactly .git (any case, any depth, also reached through a link or short name); .gitignore, .gitattributes and .github/w.yml are served (200).",
+                                   "checks":  {
+                                                  "contradiction":  "Assumed it refuses .gitignore: lab GET path=.gitignore returned 200, .gitattributes 200, .github/w.yml 200 (bare .github is a directory: 404 no such file).",
+                                                  "contrapositive":  "If it refused every .git* name, the repo test _safe: .gitignore is not a .git folder would fail; it passes (173/0).",
+                                                  "cases":  "Segment equals .git (refused), starts with .git (allowed), contains .git (allowed): all three seen.",
+                                                  "induction":  "n/a"
+                                              }
+                               },
+                     "BX12A":  {
+                                   "evidence":  [
+                                                    "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAA\\C1\\lab-api-file.txt",
+                                                    "server.js:600-603 /api/file calls botRoot then tools/_safe.safe"
+                                                ],
+                                   "verdict":  "false",
+                                   "corrected":  "At fec8883 GET /api/file?bot=habanero\u0026path=.git/config through a default-root bot returns 403 (path is inside a .git folder); unauthenticated it returns 401.",
+                                   "checks":  {
+                                                  "contradiction":  "Assumed 200: lab .git/config, .GIT/CONFIG, a/b/.git/config all 403; live 04:41:41 returns 401 (no key), never 200.",
+                                                  "contrapositive":  "A 200 would need safe() to pass .git/config; safe() throws on any segment equal to .git in path as written or after realpath.",
+                                                  "cases":  "Cases root-level, nested, upper case, backslash, encoded: all 403.",
+                                                  "induction":  "n/a"
+                                              }
+                               },
+                     "BX11A":  {
+                                   "evidence":  [
+                                                    "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAA\\C1\\lab-api-file.txt",
+                                                    "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAA\\C1\\grep-root.txt",
+                                                    "server.js:41-43,83,176,247,401-402,600-603",
+                                                    "engines/opencode.js:15-16,24,34",
+                                                    "tools/_safe.js"
+                                                ],
+                                   "verdict":  "false",
+                                   "corrected":  "Via a default-root bot, GET /api/file and the file tools refuse any path with a segment exactly .git at any depth, in any case, encoded (%2e%67it), with backslash, via the 8.3 short name GIT~1, or .git/config::$DATA, and anything under ~/.studio (also via a junction or ..). Names .git. and .git (trailing dot or space) and .git::$DATA at a root whose .git is a directory are not refused by _safe: GET returns 404, write_file creates a separate harmless file, or fails EPERM. The system-prompt root, tool root, OpenCode directory and steer all pass botRoot (viaSafe).",
+                                   "checks":  {
+                                                  "contradiction":  "Assumed all listed forms refused; lab safe() ALLOWED .git. and .git (write created files named .git. and .git , confirmed with fs; the real .git config and dir content unchanged) and ALLOWED .git::$DATA (write EPERM). GET: .git. .git%20 .git./config .git::$DATA gave 404, not 403. So (a) as written (refuse trailing dot/space) fails.",
+                                                  "contrapositive":  "Walked back from every use of root/rootDir/ocDir/directory/cwd in server.js, engines/opencode.js, tools/*.js, run_command (cwd c.root): all derive from botRoot or safeDir (viaSafe); no unchecked use found in those files (scripts/ are standalone CLI probes, not on the request path, not exhaustively read). ~/.studio: lab with fake home refused .studio/history/h.txt, .STUDIO/History/h.txt, .studio, secrets file, backslash form, and a junction into it (path escapes work root through a link); ../ refused.",
+                                                  "cases":  "Refused with 403: .git .GIT .Git/config a/b/.git/config mid-path, %5C, %2e%67it, %2E%47IT, GIT~1/config, .git/config::$DATA, wt/.git file. 200: .gitignore, .gitattributes, .github/w.yml, README.md. 403 Studio floor: studio/package.json. Not refused (404): .git. , .git%20 , .git./config, .git::$DATA at root.",
+                                                  "induction":  "n/a"
+                                              }
+                               }
+                 },
+    "tried_to_break":  [
+                           "trailing dot/space names on .git dir and on a worktree .git file (write created separate file, .git file intact)",
+                           "ADS names .git::$DATA and ::$INDEX_ALLOCATION",
+                           "8.3 short name GIT~1",
+                           "junction from repo into fake ~/.studio",
+                           "case variants of .studio",
+                           "live unauthenticated GET on 23 paths (all 401)"
+                       ],
+    "controls_run":  3
+}

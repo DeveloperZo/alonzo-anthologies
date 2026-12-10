@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#140f0d">
+<title>Studio on the phone - A: Floor (status first)</title>
+<style>
+:root{--bg:#140f0d;--s1:#1b1410;--s2:#251b15;--bd:#3d2e24;--bd2:#5b4a3a;--ink:#efe3d0;--mut:#a89883;--brass:#c9a227;--home:#e0a13a;--front:#4fb89a;--zo:#c792b8;--bad:#e0675a;--ok:#7bc47f;--blk:#d6a24a}
+*{box-sizing:border-box}html,body{margin:0;background:#080605;color:var(--ink);font:15px/1.4 system-ui,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{display:grid;place-items:center;min-height:100vh}
+#phone{width:390px;height:844px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;position:relative;border:1px solid var(--bd)}
+@media(max-width:430px){body{display:block}#phone{width:100vw;height:100dvh;border:0}}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px}
+#plaque{font:700 13px Georgia,serif;letter-spacing:.16em;padding:5px 10px;border:1px solid var(--mut);border-radius:4px;color:var(--mut);background:#0d0907}
+#link{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}#link i{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+main{flex:1;overflow:auto;padding:0 16px 16px}
+.view{display:none}.view.on{display:block}
+h2{font:italic 700 19px Georgia,serif;margin:6px 0 10px}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.big{display:flex;gap:8px}
+.num{flex:1;background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:12px 10px}
+.num b{display:block;font:700 26px Georgia,serif;font-variant-numeric:tabular-nums}.num span{font-size:12px;color:var(--mut)}
+.num.home b{color:var(--home)}.num.front b{color:var(--front)}.num.zo{background:transparent;border-color:#c792b866}.num.zo b{color:var(--zo)}
+.bar{height:8px;border-radius:4px;background:#0d0907;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--home);transition:width .8s}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--bd)}.row:first-child{border-top:0}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}.dot.run{background:var(--home);animation:p 1.4s infinite}.dot.idle{background:var(--bd2)}.dot.ok{background:var(--ok)}
+@keyframes p{50%{opacity:.3}}
+.sub{font-size:12.5px;color:var(--mut)}
+.ask{border-color:var(--blk);background:linear-gradient(#251b15,#1b1410)}
+.ask h3{margin:0 0 4px;font-size:15px}.ask code{display:block;background:#100b09;border:1px solid var(--bd);border-radius:8px;padding:8px;margin:8px 0;font:12px Consolas,monospace;color:#d9c9ae;word-break:break-all}
+.btns{display:flex;gap:10px}
+button{font:inherit;color:var(--ink);background:var(--s2);border:1px solid var(--bd2);border-radius:10px;min-height:48px;padding:0 14px;cursor:pointer;flex:1}
+button.pri{background:var(--brass);color:#1a1200;border-color:var(--brass);font-weight:700}
+button:active{transform:scale(.97)}
+nav{display:flex;background:var(--s1);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
+nav button{border:0;background:none;border-radius:0;min-height:58px;font-size:11.5px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative}
+nav button.on{color:var(--ink)}nav button.on::before{content:"";position:absolute;top:0;left:25%;right:25%;height:3px;background:var(--brass);border-radius:0 0 3px 3px}
+nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7}
+.badge{position:absolute;top:6px;right:26%;background:var(--bad);color:#fff;font-size:11px;border-radius:9px;min-width:18px;padding:0 5px;line-height:18px}
+.belt{display:flex;gap:6px;overflow:hidden;margin-top:8px}.belt i{flex:none;width:34px;height:22px;border-radius:5px;background:var(--s2);border:1px solid var(--bd2);animation:m 6s linear infinite}
+@keyframes m{from{transform:translateX(0)}to{transform:translateX(-120px)}}
+.toast{position:absolute;left:16px;right:16px;bottom:84px;z-index:5;background:var(--ok);color:#06240d;padding:12px;border-radius:10px;font-weight:600;transform:translateY(140%);transition:transform .25s}.toast.on{transform:none}
+.note{position:absolute;top:0;left:0;right:0;font-size:10.5px;text-align:center;color:var(--mut);padding:2px;background:#0d0907}
+</style></head><body>
+<div id="phone">
+<header><span id="plaque">STUDIO</span><span id="link"><i></i>lemonpepper &middot; tailnet</span></header>
+<main>
+<section class="view on" id="v-home">
+  <h2>The floor</h2>
+  <div class="big">
+    <div class="num home"><b id="n1">1.84M</b><span>home tokens today</span></div>
+    <div class="num front"><b id="n2">37</b><span>jobs done free</span></div>
+    <div class="num zo"><b id="n3">12k</b><span>premium tokens</span></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <div class="sub">Home model, habanero &middot; 4 slots</div>
+    <div class="bar"><i id="slotbar" style="width:50%"></i></div>
+    <div class="belt"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="card ask" id="askcard">
+    <div class="sub" style="color:var(--blk)">WAITING ON YOU &middot; 1</div>
+    <h3>Reviewer bot wants to run a command</h3>
+    <code>git push origin crew/gatekeeper/studio</code>
+    <div class="btns"><button id="deny">Deny</button><button class="pri" id="approve">Approve</button></div>
+  </div>
+  <div class="card">
+    <div class="sub" style="margin-bottom:4px">Who is working</div>
+    <div class="row"><span class="dot run"></span><div style="flex:1"><b>Researcher</b><div class="sub" id="t1">Reading 14 sources</div></div><span class="sub">2m</span></div>
+    <div class="row"><span class="dot run"></span><div style="flex:1"><b>Factory run</b><div class="sub" id="t2">Story batch 6 of 20</div></div><span class="sub">41m</span></div>
+    <div class="row"><span class="dot idle"></span><div style="flex:1"><b>Gatekeeper</b><div class="sub">Idle &middot; last result 9:12</div></div></div>
+  </div>
+</section>
+<section class="view" id="v-bots"><h2>Bots</h2>
+  <div class="card"><div class="row"><span class="dot run"></span><div style="flex:1"><b>Researcher</b><div class="sub">running</div></div><button style="flex:none;min-height:44px">Open</button></div>
+  <div class="row"><span class="dot idle"></span><div style="flex:1"><b>Reviewer</b><div class="sub">idle</div></div><button style="flex:none;min-height:44px">Start</button></div>
+  <div class="row"><span class="dot idle"></span><div style="flex:1"><b>Gatekeeper</b><div class="sub">idle</div></div><button style="flex:none;min-height:44px">Start</button></div></div></section>
+<section class="view" id="v-fac"><h2>Factory</h2>
+  <div class="card"><b>Story batch</b><div class="sub">6 of 20 done &middot; home model</div><div class="bar"><i style="width:30%;background:var(--front)"></i></div>
+  <div class="btns" style="margin-top:12px"><button>Stop</button><button class="pri">Start new run</button></div><div class="sub" style="margin-top:8px">Start asks you to confirm. Stop is one tap.</div></div></section>
+<section class="view" id="v-inbox"><h2>Inbox</h2>
+  <div class="card"><div class="row"><span class="dot ok"></span><div style="flex:1"><b>Mobile research</b><div class="sub">Result ready &middot; 8 min ago</div></div></div>
+  <div class="row"><span class="dot ok"></span><div style="flex:1"><b>Tests green on main</b><div class="sub">Result &middot; 1h ago</div></div></div></div></section>
+</main>
+<div class="toast" id="toast">Approved. The bot continues.</div>
+<nav id="nav">
+<button class="on" data-v="home"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>Floor</button>
+<button data-v="bots"><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/></svg>Bots</button>
+<button data-v="fac"><svg viewBox="0 0 24 24"><path d="M3 20V9l6 4V9l6 4V5h6v15z"/></svg>Factory</button>
+<button data-v="inbox"><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4z"/></svg>Inbox<span class="badge" id="badge">1</span></button>
+</nav>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));$('#v-'+b.dataset.v).classList.add('on')});
+let tok=1840000;setInterval(()=>{tok+=Math.floor(Math.random()*900);$('#n1').textContent=(tok/1e6).toFixed(2)+'M';$('#slotbar').style.width=[25,50,75,100,75][Math.floor(Math.random()*5)]+'%'},1200);
+let k=6;setInterval(()=>{if(k<20){k++;$('#t2').textContent='Story batch '+k+' of 20';$('#n2').textContent=31+k}},4000);
+function done(msg){$('#askcard').style.display='none';$('#badge').style.display='none';$('#toast').textContent=msg;$('#toast').classList.add('on');setTimeout(()=>$('#toast').classList.remove('on'),2200)}
+$('#approve').onclick=()=>done('Approved. The bot continues.');$('#deny').onclick=()=>done('Denied. The bot is told no.');
+</script></body></html>

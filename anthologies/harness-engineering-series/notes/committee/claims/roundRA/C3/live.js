@@ -1,0 +1,13 @@
+const fs=require('fs'),os=require('os'),path=require('path');
+const KEY=fs.readFileSync(path.join(os.homedir(),'.studio','secrets','studio-key-4321'),'utf8').trim();
+const f=async(m,p,b)=>{const r=await fetch('http://127.0.0.1:4321'+p,{method:m,headers:{'x-studio-key':KEY,'content-type':'application/json'},body:b?JSON.stringify(b):undefined});return r.status+' '+(await r.text()).slice(0,130)};
+(async()=>{console.log('time',new Date().toISOString());
+const before=(await (await fetch('http://127.0.0.1:4321/api/bots?x=1',{headers:{'x-studio-key':KEY}})).json()).map(b=>b.id).sort().join(',');
+console.log('GET tools',(await f('GET','/api/bots/tools')).slice(0,100));
+for(const p of ['/api/bots/zz-try-abc','/api/bots/zz-try-abc/detail'])console.log('GET',p,await f('GET',p));
+for(const t of ['__proto__','constructor','toString','hasOwnProperty'])console.log('POST create test-c3-x tools',t,await f('POST','/api/bots',{id:'test-c3-x',name:'T c3 x',tools:[t]}));
+console.log('POST try __proto__',await f('POST','/api/bots/test-c3-x/try',{name:'D',tools:['__proto__']}));
+const after=(await (await fetch('http://127.0.0.1:4321/api/bots',{headers:{'x-studio-key':KEY}})).json()).map(b=>b.id).sort().join(',');
+console.log('bot list unchanged:',before===after,after);
+console.log('GET test-c3-x',await f('GET','/api/bots/test-c3-x'));
+})();

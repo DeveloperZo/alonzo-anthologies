@@ -1,0 +1,63 @@
+{
+ "role": "C1",
+ "verdict": "REVISE",
+ "blockers": [
+  {
+   "id": "B1",
+   "severity": "high",
+   "claim": "F2-quiet.png (as of 16:45) draws limesalt with a grey dot and dashed border but labels it \"online since 14:27\".",
+   "evidence": "board/status.json: svc:laptop 'limesalt is down: offline' raised 2026-12-08T20:27:20Z (= 14:27 CST), previous episode cleared 20:25:41Z (= 14:25 CST). No clear event between 14:27 and 16:45. So at 16:45 limesalt was offline since 14:27, which is what F1 and F4 say and what CONCEPT.md section 5 says for F2 ('limesalt offline'). The F2 label is the opposite of the dot and of the data. Machine state labels are in the U7 scope.",
+   "reproduce": "View frames/F2-quiet.png, limesalt panel, top-right text. Then read board\\status.json alerts.recent for id svc:laptop and convert Z times to UTC-6."
+  },
+  {
+   "id": "B2",
+   "severity": "medium",
+   "claim": "CONCEPT.md section 2 says 'in 8 Claude Code messages with usage'. The data has 7.",
+   "evidence": "Parsing C:\\Users\\awill\\.claude\\projects\\**\\*.jsonl for today (timestamp <= 20:56:04 CST): 15 usage rows but 7 unique message ids, model claude-opus-5-5. Dedup by id: input 16 + output 1654 + cache_creation 39,221 = 40,891 (matches the 41 k on screen); cache_read 588,258 (matches). numbers.json says frontier_msgs 7. CONCEPT text (8) contradicts numbers.json (7) and the transcripts. Board spend.today.cc_out 1654 corroborates the output total.",
+   "reproduce": "Group transcript rows with a usage object by message.id for model claude-opus-5-5 on 2026-12-08 and count the ids. The count is 7. Then grep CONCEPT.md for '8 Claude Code messages'."
+  },
+  {
+   "id": "B3",
+   "severity": "medium",
+   "claim": "On-screen '228 tok/s' on the home card (F1, F3, F4) overstates the rate by the method the packet itself states.",
+   "evidence": "meter-snapshot.json recent[]: 15 requests, completions sum to 20,956; span 20:54:32 to 20:56:04 = 92 s; 20,956/92 = 227.8, which reproduces the figure. But the first request's 623 tokens were produced before the span started (it is the span's start marker, ended at 20:54:32). Counting only requests that finish inside the span gives 20,333/92 = 221.0 tok/s. The meter's own gen_tokens_per_s_last is 41.99. The label is bare 'tok/s' with no on-screen qualifier ('finished output, last 92 s'); the qualifier is only in CONCEPT.md section 8. Dot count is 10 either way, so the ribbon is unaffected. 4/4 slots busy and busy_pct_last_5min 100 make a throughput near 200 plausible, so this is a fencepost and labeling flaw, not a fabrication.",
+   "reproduce": "Sum completion over recent[] in meter-snapshot.json (20,956) and divide by 92; repeat without recent[0]."
+  },
+  {
+   "id": "B4",
+   "severity": "low",
+   "claim": "CONCEPT.md D1 says failures are 'no diff hunk' or 'python syntax'. A third failure reason exists.",
+   "evidence": "usage.jsonl (t1 <= 20:56:04): 858 jobs, 842 check==true, 16 false (17 in the whole file now). Failure reasons: 'no diff hunk' 7, 'python syntax' 9 (full file), 'no code block' 2 (both testgen). The sub-claim that summarize and review never fail holds (failures: docs 4, testgen 10, lintfix 3). The 842 and 858 figures reproduce exactly.",
+   "reproduce": "Group usage.jsonl rows with check != true by why, and by kind."
+  }
+ ],
+ "criteria_checked": [
+  "U9: item definition D1 has source (usage.jsonl) and a double-count check. Recomputed: 858 jobs, 842 check==true with t1 <= 2026-12-08T20:56:04-06:00, 0 duplicate ids, 842/4.615348 M = 182.43. PROVEN for D1 by recompute. D2 to D4 are honestly 'not measured yet'. NOTE: items come from usage.jsonl but the denominator comes from the meter; the file's Factory tokens (2.20 M prompt + 0.99 M completion = 3.19 M) differ from the meter's Factory 3.69 M (941 requests against 858 jobs). The 0.5 M gap is not explained in the packet, and the ratio is not cross-checked against the file's own tokens (182 would become about 264 per million on file tokens). Not a false label, but the 'no double count' claim does not cover this mismatch. UNPROVEN as a value-per-token claim.",
+  "U7: recomputed from meter-snapshot.json. Factory 2,374,875+1,314,492 = 3,689,367. Studio 604,994+217,540 = 822,534. Direct 67,406+36,041 = 103,447. Home total 4,615,348. lemonpepper 4.55 M = 3,689,367+822,534+40,891 = 4,552,792. 842/4.615 = 182. Claude 40,891 and cache read 588,258 reproduced from transcripts. Rate 227.8 reproduced, with the B3 flaw. F2 59,172 reproduced from the history file (45 rows, studio, backfill, 57,013 prompt + 2,159 gen), as is 0.3 tok/s (80 tokens over 300 s), 0 items (first job t0 19:22:53), and Claude 0 at 16:45 (no usage rows before 22:45Z). F1 'offline since 14:27' is correct (board alert 20:27:20Z; tailscale status limesalt offline, last seen 6h ago). F2 limesalt label is wrong (B1). Cross-panel numbers in F1, F3, F4 are consistent with one another. FAIL on B1 to B3.",
+  "U4: topology. Meter listens on 127.0.0.1:8099 only (Get-NetTCPConnection). lemonpepper holds 4 established on 8081 and 1 on 8080 to 100.99.221.23 (zos-mac-studio, macOS, active). Local ollama loaded is empty. Relay route check returns 401 (status.json). Consumers inside lemonpepper and Direct calls outside are consistent with that. PROVEN, with the packet's own caveat that the Claude Code origin is inferred from this PC's ~/.claude.",
+  "U8: F4 reuses F1's numbers and adds a labelled ILLUSTRATIVE panel in the left column, and nothing else moves; frames/F4-cinnamonsugar.png viewed. The 5th and 6th machine fit claim (220 px free) is arithmetic from the packet and was not rendered. PROVEN for 4 machines, UNPROVEN for 5 to 6.",
+  "U6: viewed all 4 PNGs. Each frame holds a headline, panels, chips, ribbons, 2 route cards and a footer. No extra chrome. Footer small print is 11 px or smaller and dense. Judgement only, no measured proof.",
+  "U5: ribbon width = 54*sqrt(tokens/2.5 M). Recomputed: Factory 65.6 px, Studio 31 px, Claude 6.9 px, Direct 11 px. These match the visible relative thickness in F1. F2 Studio is about 8 px, as drawn. Dot count 228/22 = 10 dots in F1, as counted. PROVEN on stills. A 5 to 1 token ratio showing as 2 to 1 in width is by design and disclosed.",
+  "U3: flow is a still with dots only. Motion spec is not testable. UNPROVEN.",
+  "U2: engaging. UNPROVEN, as the packet itself admits. No motion build.",
+  "U1: clear. Viewed the frames. The headline and the big 182 read clearly. 'items per million tokens' next to a headline that says 'per million home tokens' is consistent. A single reviewer's read of the stills is the only evidence, so there is no proving artifact beyond the PNGs. UNPROVEN beyond the user's own look."
+ ],
+ "not_checked": [
+  "evidence/verify_gate.py and gate-result.json (not in the packet and the instructions say open nothing else under the committee folder), so the '37 of 37 checks' claim is not independently confirmed.",
+  "Whether the meter's Studio 'today' includes the 59,172 backfilled tokens (claimed unknown in CONCEPT section 8).",
+  "Each frame's HTML source beyond grepping F2. Only the PNGs were read for labels.",
+  "The 5 to 6 machine fit claim, rendered.",
+  "Motion behavior, reduced-motion handling, 400/600/800 ms timings.",
+  "The 0.5 M token gap between usage.jsonl Factory tokens and the meter's Factory tokens (cause unknown)."
+ ],
+ "tried_to_break": [
+  "Recomputed the 842 from usage.jsonl with several time cuts (as-of, midnight). It is stable at 842, and all 858 jobs fall after midnight.",
+  "Searched usage.jsonl for duplicate ids (0) and for retries sharing the same job stem (not detectable, as the packet admits).",
+  "Looked for Factory history rows before the first Factory job (0), so no pre-job tokens sit in the denominator.",
+  "Deduped Claude transcripts by message id and compared with the board's cc_out 1654. They agree.",
+  "Checked F2's quiet claim against the history file (45 rows, all Studio, no frontier usage before 16:45, 0 jobs).",
+  "Tried the limesalt state at 16:45 against board alerts, using UTC to CST conversion. It broke F2 (B1).",
+  "Tried the rate with and without the first request. It differs (221 against 228), so B3."
+ ],
+ "controls_run": 9
+}

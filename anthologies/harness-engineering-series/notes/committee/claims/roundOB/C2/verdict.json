@@ -1,0 +1,186 @@
+﻿{
+    "role":  "C2",
+    "round":  "OB",
+    "verdicts":  {
+                     "V10":  {
+                                 "evidence":  [
+                                                  "V10-dom.json",
+                                                  "V10-live.png",
+                                                  "layers-fd94ace.html lines 188-191,366-373,389,340"
+                                              ],
+                                 "verdict":  "false",
+                                 "corrected":  "On lemonpepper, Cursor and OpenAI show \"no data yet\" with a reason on hover; limesalt and cinnamonsugar show \"offline\" / \"not on the tailnet\" (reason on hover only, their per-app \"no data yet\" chips are hidden); the Results card line \"Cursor, OpenAI: no data\" has no reason; Kiro orb size uses an invented 400 tokens per credit (orb size only, not shown as a number).",
+                                 "checks":  {
+                                                "cases":  "live view, 4 sources x (chip, frontier row, results line): lemonpepper chips ok; frontier rows ok; results line no reason; limesalt, cinnamonsugar collapsed to offline text.",
+                                                "contrapositive":  "Walked back from every unmeasured source (Cursor, OpenAI, limesalt, cinnamonsugar): lemonpepper Cursor/OpenAI pass (chip and Frontier row, reason in title); the other two and the Results line fail the exact wording.",
+                                                "contradiction":  "Searched for an unmeasured source whose visible text is neither \"no data yet\" nor a dash+reason. limesalt/cinnamonsugar cards read \"laptop · offline\" / \"phone · not on the tailnet\"; chips with \"no data yet\" are offsetParent=null (hidden). Results line \"Cursor, OpenAI | no data\" has title \"\" (no reason). Found at 23:46.",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "V4":  {
+                                "evidence":  [
+                                                 "V4-cost.txt",
+                                                 "V4-costapi.txt",
+                                                 "cost-check.json"
+                                             ],
+                                "verdict":  "false",
+                                "corrected":  "Claude and Kiro each have one cost line and both equal the raw records x data/prices.json, live and at replay times; Cursor and OpenAI share one \"no data\" line, and Home has no cost line.",
+                                "checks":  {
+                                               "cases":  "times above, plus yesterday (Claude 0 msgs both sides, Kiro 1108.38 both sides).",
+                                               "contrapositive":  "Counted lines on screen: Claude, Kiro, \"Cursor, OpenAI no data\", Total. Four sources (Claude, Cursor, OpenAI, Kiro) give three lines, so \"one line per source\" is false as worded.",
+                                               "contradiction":  "Tried to make the numbers differ: independent recompute (all ~/.claude jsonl at every depth, ~/.kiro day file) vs API at mid+300, 20:16, 20:17:30, 20:30, 22:00, now, now-86400, yday 12:00: Claude tokens/usd and Kiro credits equal at every time (only \"now\" drifted by one new ledger row between reads). UI cost-check equal:true live and at 8:30 PM. Numeric half holds.",
+                                               "induction":  "n/a"
+                                           }
+                            },
+                     "V7":  {
+                                "evidence":  [
+                                                 "V7-rows.json",
+                                                 "V6-req.txt"
+                                             ],
+                                "verdict":  "true",
+                                "corrected":  "",
+                                "checks":  {
+                                               "cases":  "routes kiro, claude, home, all; newest and oldest of the 200 shown rows. Past days: only 2026-12-08 exists in the day picker, so a past-day jump could not be run. Code jumpTo(IR.day,r.t) then setAt clamps to [day start, now]; el(info).hidden=true runs even if the strip is not loaded (not reproduced).",
+                                               "contrapositive":  "If the cursor did not move, the clock would still read Live or an old time; every case showed Replay at the row time.",
+                                               "contradiction":  "Clicked 12 rows (newest, 2nd, 50th, 199th of Kiro; 3 Claude; 3 Home; 2 All) and compared HS.at to the row time: equal to the second every time, panel hidden every time (23:51).",
+                                               "induction":  "n/a"
+                                           }
+                            },
+                     "V12":  {
+                                 "evidence":  [
+                                                  "V10-dom.json",
+                                                  "V4-cost.txt",
+                                                  "V3-buckets.txt"
+                                              ],
+                                 "verdict":  "false",
+                                 "corrected":  "The Results card shows \"Kiro 1,535 credits / ~$31\" at 23:46 (1,545 by 23:50) while the Kiro day file has records. \"Kiro 0 credits\" appears only when a replay cursor sits before the first record of the day.",
+                                 "checks":  {
+                                                "cases":  "live: not 0. Replay at 00:05 and 00:50: API credits 0 and no records yet at those times, so the card correctly shows 0 (not a contradiction of the data).",
+                                                "contrapositive":  "If the card showed 0 with records, API frontier.kiro.credits would be 0; it is 1545.57.",
+                                                "contradiction":  "Assumed the card shows 0: DOM .cl \"Kiro | 1,535 credits / ~$31\" (23:46), cost-check screen \"Kiro 1,514 credits / ~$30\" (23:45), API credits 1545.57 = day file sum 1545.57 (23:50).",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "V2":  {
+                                "evidence":  [
+                                                 "V2-orb.txt"
+                                             ],
+                                "verdict":  "true",
+                                "corrected":  "",
+                                "checks":  {
+                                               "cases":  "Kiro turn kinds: dashboard chat, subagent, bg. Only one in the window was observed; events come from ledger rows of today only, so a Kiro turn not in the Kiro Crew ledger (Kiro IDE) fires no orb.",
+                                               "contrapositive":  "If the const bug remained, takeEvents would throw and 0 events would be delivered; 1 was.",
+                                               "contradiction":  "Ran qa/orb-check.js 23:48:06-23:48:50: kiroEventsDelivered 1, maxKiroPacketsOnScreen 1, errs []. Ledger had a subagent record at 23:48:25 inside the window (and 23:47:53, 23:48:52 outside), so the one event matches one real turn.",
+                                               "induction":  "n/a"
+                                           }
+                            },
+                     "V9":  {
+                                "evidence":  [
+                                                 "V9-dom.json",
+                                                 "V9-live.png",
+                                                 "V9-replay.png",
+                                                 "V9-live-minus86400.json"
+                                             ],
+                                "verdict":  "false",
+                                "corrected":  "In the Live view, callers the server reports offline or off the tailnet collapse to a one-line card; in replay (online unknown) all three devices show all 8 chips. The vs-yesterday line shows only parts with data (at the strip start it reads \"nothing recorded yet\"), and GET /api/viewport/live?at=\u003cnow-86400\u003e returns coverage_at and results.cost.",
+                                "checks":  {
+                                               "cases":  "live ok; replay not. vs-yesterday: live \"spend ~$33 against ~$22\" (tokens omitted, coverage_at not recorded); replay at 00:00 \"nothing recorded yet\". API at=now-86400: 200, coverage_at \"not recorded\", results.cost present. Edge: spend compares today Claude+Kiro with yesterday Kiro only (Claude has no transcripts yesterday).",
+                                               "contrapositive":  "If collapse applied to every offline caller, replay would collapse them too; it does not (server sets online:null in replay, line 613).",
+                                               "contradiction":  "Live 23:54: limesalt and cinnamonsugar class off, 0 visible chips, height 43. Replay one minute back: same cards off=false, 8 chips each, height 149.",
+                                               "induction":  "n/a"
+                                           }
+                            },
+                     "V5":  {
+                                "evidence":  [
+                                                 "V4-costapi.txt",
+                                                 "ksum.js output in notes"
+                                             ],
+                                "verdict":  "false",
+                                "corrected":  "The ledger starts 2026-12-06 and no local data reaches 4,564 credits or about $54 Claude; nothing is forced. Dec 6 to 8 is 3,245 credits at 00:00 on Dec 9 (512.30 + 1,108.38 + 1,624.81); about 2,940 was the figure earlier on Dec 8. Claude 629,149 tokens is $0.4646 at the prices.json rates.",
+                                "checks":  {
+                                               "cases":  "Day files Dec 6 512.30, Dec 7 1,108.38, Dec 8 1,624.81. Claude: 7 messages, 629,149 tokens, $0.4646 matches. Whether prices.json equals the real list price of claude-opus-5-5 is not checkable offline here.",
+                                               "contrapositive":  "If about 2,940 held for Dec 6 to 8, the three day files would sum near 2,940; they sum 3,245.49 at 00:00:49 on Dec 9 (3,166 at 23:55).",
+                                               "contradiction":  "Searched for a local source of 4,564 or $54: usage dir holds only tokens/ and injections/ for Dec 6-8, crew-log sessions start Dec 6; grep for 4564, scale or fudge in viewport.js, layers.html, prices.json found no adjustment.",
+                                               "induction":  "n/a"
+                                           }
+                            },
+                     "V1":  {
+                                "evidence":  [
+                                                 "V1-render.txt",
+                                                 "V1-render-r1.txt",
+                                                 "V1-long-watch.txt",
+                                                 "V1-midnight.txt",
+                                                 "CONTROL-render-404.txt"
+                                             ],
+                                "verdict":  "true",
+                                "corrected":  "",
+                                "checks":  {
+                                               "cases":  "Fault banner is raised when any source reports ok:false (layers 361). Code shows srcs.kiro ok:false while today ledger file does not exist (viewport.js 536-538), so a banner would show in the seconds after midnight before the first record; the first Dec 9 record came at 00:00:16 and a check at 00:00:36 passed. Not reproduced. Also qa/req-check.js and kbd-check.js (4 s wait) failed once at 23:45:21 with the viewport frame not found, then passed.",
+                                               "contrapositive":  "If a fault existed, #fault.hidden would be false and text non-empty; fault was empty each time.",
+                                               "contradiction":  "render-check ran 6 times (23:44 to 00:00), exit 0, errs [], fault empty, 3 canvases; a 53 s watch of the page saw 152 responses, 0 at status 400 or above, 0 console errors. Control: render-check on /no-such-page exits 1.",
+                                               "induction":  "n/a"
+                                           }
+                            },
+                     "V6":  {
+                                "evidence":  [
+                                                 "V6-counts.json",
+                                                 "V6-req.txt"
+                                             ],
+                                "verdict":  "true",
+                                "corrected":  "",
+                                "checks":  {
+                                               "cases":  "routes home, kiro, claude, all, frontier checked via API (1802, 440, 7, 2249, 447 = 440+7); Dec 7: Kiro 329 (file 329), others 0; future day: count 0 with Kiro error shown; malformed day: 400. Only 200 newest rows are shown, count is the total.",
+                                               "contrapositive":  "If a panel count were off, one of the three would differ in a read where the file did not change; none did.",
+                                               "contradiction":  "Six tight reads (23:56): panel Kiro count = API list count = day file lines (440/441 as rows arrived); panel Home count = history/day requests length (1805/1806). Claude panel 7 = 7 deduped transcript messages. Also total 2,199 = 1,777 + 415 + 7 at 23:45.",
+                                               "induction":  "n/a"
+                                           }
+                            },
+                     "V8":  {
+                                "evidence":  [
+                                                 "V8-kbd.txt",
+                                                 "V8-kbd2.json",
+                                                 "V8-kbd3.json",
+                                                 "kbd1280.png"
+                                             ],
+                                "verdict":  "false",
+                                "corrected":  "Tab+Enter opens a card, Esc closes, strip arrows step, and Space plays and L goes live when focus is inside the viewport and not on a button; L is ignored while any button has focus, Space on a focused card opens it instead of playing, and no key works until focus is inside the viewport iframe. No sideways scroll at 1280 px.",
+                                "checks":  {
+                                               "cases":  "scroll: 1280 and 1100 px, panel open and in replay: iframe and top scrollWidth equal innerWidth (no overflow).",
+                                               "contrapositive":  "If L always went live, it would work after clicking -1m or Play with a button focused; it does not.",
+                                               "contradiction":  "Real Tab presses from a fresh load reached the first card after 26 tab stops (10 on the page chrome), Enter opened, Esc closed, Space played (clock advanced 10:55 to 10:58), L went live. Break: focus #hBack then press l: clock stays Replay (code: tg.tagName===BUTTON returns, layers line 537). Space on focused Kiro chip: info opens, playing false. Fresh load, no focus: Space and L do nothing.",
+                                               "induction":  "n/a"
+                                           }
+                            },
+                     "V3":  {
+                                "evidence":  [
+                                                 "V3-buckets.txt",
+                                                 "V4-cost.txt"
+                                             ],
+                                "verdict":  "true",
+                                "corrected":  "",
+                                "checks":  {
+                                               "cases":  "surfaces in the file: dashboard (conductor=chats, mate-worker=workers), subagent, bg:consolidation/suggestions/chat_nav; every row falls in one bucket. Label \"workers\" means dashboard chat-N slots, \"chats\" means member conversations.",
+                                               "contrapositive":  "If a source (workers, subagents, background) were missing, the total would be lower than the file sum; it is equal. Dec 6 (512.30) and Dec 7 (1,108.38) file sums match the builder ledger.",
+                                               "contradiction":  "Summed the day file by my own classification at 23:50:11: total 1545.57 = API 1545.57; chats 366.31, workers 791.57, subagents 365.47, background 22.22 equal the API parts and the hover text; 0 rows with non-numeric credits, 0 rows outside the day.",
+                                               "induction":  "n/a"
+                                           }
+                            }
+                 },
+    "tried_to_break":  [
+                           "Cost: independent recompute at 8 times incl. yesterday and pre-first-record; Kiro class sums; deep transcript dirs",
+                           "Counts: tight UI vs API vs file reads, 5 routes, future and malformed days",
+                           "Request jump: 12 rows across 4 routes",
+                           "Keyboard: real Tab, no-focus Space/L, L with button focus, Space on card, overflow at 1280/1100 with panel open",
+                           "Replay vs live collapse, vs-yesterday at strip start, at=-3d/-20d/future/garbage",
+                           "Midnight rollover: new-day ledger absent case (code only)",
+                           "Studio restart: PID 87204 started 23:44:12 (start of work), PID 36676 started 23:56:09 (a restart during work, from the builder saving); studio pid at end unchanged from 36676"
+                       ],
+    "controls_run":  2,
+    "controls":  [
+                     "render-check on /no-such-page exits 1 (CONTROL-render-404.txt)",
+                     "GET /api/viewport/live with no key and with a wrong key returns 401"
+                 ],
+    "studio_start_begin":  "2026-12-08T23:44:12-06:00 (pid 87204; first reading 23:44:35)",
+    "studio_start_end":  "2026-12-08T23:56:09-06:00 (pid 36676; read 00:00:49); restart happened mid-run, working tree layers.html is newer than fd94ace (rich hover, restart message) and is uncommitted; judged at fd94ace, live viewport.js adds a kiro array to the day strip",
+    "notes":  "Keys never printed or stored. Scripts patched copies in qa\\ write only here. req-check/kbd-check once failed to find the viewport frame at 23:45:21 (4 s wait) and passed on retry."
+}

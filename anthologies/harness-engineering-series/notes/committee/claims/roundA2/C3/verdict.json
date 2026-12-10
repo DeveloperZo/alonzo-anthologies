@@ -1,0 +1,152 @@
+﻿{
+    "controls_run":  2,
+    "verdicts":  {
+                     "C6A":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundA2\\C3\\C6A-flows-raw.json",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundA2\\C3\\evidence-notes.txt"
+                                              ],
+                                 "verdict":  "false",
+                                 "corrected":  "GET /api/viewport/flows returns tokens in and out, requests, items done and items per million tokens per origin x route row, with null and a stated reason where unknown; live tok/s is given per route only (not per origin x route), and the numbers checked equal the raw recorder records.",
+                                 "checks":  {
+                                                "cases":  "home/factory+studio row, direct row (origin null with reason), frontier row: tokens equal raw records exactly (2,092,932/857,391/815 and 13,865/4,763/4 at to=20:00); items per million 716/2,950,323 = 242.7 matches; items_done (factory checks passed) not re-derived",
+                                                "contrapositive":  "if live tok/s were per origin x route, every row would carry it; none does",
+                                                "contradiction":  "rows have no live_tok_s field (checked: False); only routes[] has it",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "K6A":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundA2\\C3\\K6A-viewport-totals.json",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundA2\\C3\\evidence-notes.txt",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundA2\\C3\\recorder-requests-2026-12-08.json",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundA2\\C3\\recorder-samples-2026-12-08.json"
+                                              ],
+                                 "verdict":  "false",
+                                 "corrected":  "None of the three is the day total. Seen = requests Studio watched finish since Studio started counting at 20:19:24 (304 requests, 734,885 read/321,581 written at 20:50:10). Meter today = the 8081 meter since habanero restarted at 18:20:40 and it includes unattributed direct traffic (63,365/36,045), so \"named callers\" is wrong (2,937,865 read incl. cached/1,503,423 written at 20:50:31). Server since restart = llama-server counters since 18:20:40 (2,312,540 read excl. cache hits/1,569,880 written at 20:50:23). Habanero processed about 3.88M tokens (2.31M read + 1.57M written) between 18:20:40 and 20:50:23 by the server counters (4.44M by the meter, which counts cached prompt tokens); no source gives a true 00:00-now total because counters reset at 18:20:40 and the history before that is only 59,172 tokens of Studio backfill.",
+                                 "checks":  {
+                                                "cases":  "written column: server 1,569,880 vs meter 1,503,423 (66k apart, unexplained: in-flight/cancelled?); recorder whole-day 2,309,500/987,900 includes backfill but misses pre-19:03 Factory and non-Studio pre-recorder traffic; Factory usage.jsonl today 2,098,177/929,216 vs meter factory 2,269,506/1,249,838 disagree",
+                                                "contrapositive":  "Counter reset at 18:20:40 (meter counting_server_since) means a since-restart figure cannot be a local-day total",
+                                                "contradiction":  "If one figure were the day total, it would agree with the others on the same column at one moment; at 20:50 read column is 734,885 / 2,925,073 / 2,309,570",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "XCA":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundA2\\C3\\C3A-XCA-recorder-health.json",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundA2\\C3\\evidence-notes.txt"
+                                              ],
+                                 "verdict":  "false",
+                                 "corrected":  "The history recorder runs on habanero (reachable at 100.99.221.23:4390, started 20:23:57); it is not a Windows logon task on lemonpepper (the PC task was removed; no scheduled task or recorder.py process found at 20:49). The logon task on lemonpepper is StudioServer, which runs Studio.",
+                                 "checks":  {
+                                                "cases":  "Windows task: none; process: none; habanero: answering",
+                                                "contrapositive":  "if it ran on lemonpepper there would be a task or python process there; none",
+                                                "contradiction":  "health answers from the habanero address with llama_ok true",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "C3A":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundA2\\C3\\C3A-XCA-recorder-health.json",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundA2\\C3\\C3A-days.json"
+                                              ],
+                                 "verdict":  "false",
+                                 "corrected":  "A recorder on habanero writes one record per request it can see as a slot (a direct request shorter than 0.5 s shows only in counter samples) plus per-second counter samples, as daily JSONL with a 45-day setting (keepDays 45, only 1 day exists so deletion is untested). The LaunchAgent and its restart are not checkable without ssh (install-mac.sh sets KeepAlive and RunAtLoad).",
+                                 "checks":  {
+                                                "cases":  "samples cadence: 2,286 samples in about 2,420 s since 20:09:40; LaunchAgent: not checkable",
+                                                "contrapositive":  "if every request had a record, requests would equal meter requests; meter 1,175 vs recorder meter+meter-only rows far fewer before 20:09, covered by backfill",
+                                                "contradiction":  "recorder.py shortcut note says sub-0.5 s direct requests are missed, so \"one record per request\" is not always true",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "C8A":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundA2\\C3\\C8A-viewport-full.png"
+                                              ],
+                                 "verdict":  "false",
+                                 "corrected":  "The Viewport tab on live 4321 shows the scene (callers, route, habanero slots, landed), five headline tiles, the replay controls with a day timeline and range totals table with a check line, and a footer with the version stamp. The Seen/Meter/Server totals table is not shown.",
+                                 "checks":  {
+                                                "cases":  "totals panel #vp-totals not present in page text (off); callers/slot cards present (part of scene)",
+                                                "contrapositive":  "if only scene and controls were shown, tiles and totals table would be absent; they are present",
+                                                "contradiction":  "page text contains tiles (WRITING SPEED, SLOTS BUSY...), range totals table and Check passed paragraph, not only scene and replay controls",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "C1A":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\studio\\public\\viewport.js lines 77-94, 333-334, 480"
+                                              ],
+                                 "verdict":  "true",
+                                 "corrected":  "",
+                                 "checks":  {
+                                                "cases":  "verified by code reading and live footer only; fault cases not run on a private copy (not done)",
+                                                "contrapositive":  "each listed failure maps to a message (404/API low, 401/403, habanero down, no slots, history error); footer stamp seen live: API 2, build ac7d1c6d, up since 8:43:53 PM",
+                                                "contradiction":  "no code path found that leaves the scene blank without a message for the listed cases",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "C5A":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundA2\\C3\\evidence-notes.txt"
+                                              ],
+                                 "verdict":  "false",
+                                 "corrected":  "Range totals equal the sum of the recorded requests (checked: 415 requests, 1,026,670/435,755 in the 20:10-20:49 window, same in the API and in the raw records). In that window the Factory usage file is 4% lower (984,088/416,220 on 395 rows vs 411 factory records), and the 8081 meter cannot be windowed so equality with it is not checkable.",
+                                 "checks":  {
+                                                "cases":  "records vs API: equal; records vs usage: -4.1%/-4.5%; vs meter: not checkable",
+                                                "contrapositive":  "equal totals would need equal row counts: 395 vs 411",
+                                                "contradiction":  "usage file does not equal records in the overlap",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "C2A":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundA2\\C3\\evidence-notes.txt",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\studio\\public\\livereload.js line 9"
+                                              ],
+                                 "verdict":  "true",
+                                 "corrected":  "",
+                                 "checks":  {
+                                                "cases":  "page auto-reload on build change: read from livereload.js (v compared, location.reload keeps the hash); not run end-to-end on a private copy",
+                                                "contrapositive":  "a key regenerated each restart would have logged the tab out (server.js line 72 reuses the key file); it did not",
+                                                "contradiction":  "Studio server.js was restarted by watch at 20:43:53 under parent 69484 (started 20:19:21), and my already open browser was still signed in with the Viewport route",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "C7A":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundA2\\C3\\C7A-slots-compare.json"
+                                              ],
+                                 "verdict":  "false",
+                                 "corrected":  "In steady state Studio live slot speed matches habanero /slots (n_decoded delta over 5 s) within 15% (51.5-52 vs 51.6-52 tok/s on three readings); across a slot turnover one reading was 25.9 vs 41.2 tok/s (37% off). Studio shows the same figure for every slot.",
+                                 "checks":  {
+                                                "cases":  "3 of 4 within 15%; /slots has no tok/s field so the comparison is derived from n_decoded",
+                                                "contrapositive":  "if always within 15%, all four readings would pass",
+                                                "contradiction":  "fourth reading off by 37% (20:52:46)",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "C4A":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundA2\\C3\\C4A-replay-attempt.png"
+                                              ],
+                                 "verdict":  "not checkable",
+                                 "corrected":  "",
+                                 "checks":  {
+                                                "cases":  "replay playback at each speed was not observed",
+                                                "contrapositive":  "in my browser session typing a time into Jump to (field showed 04:40 -- with the AM/PM part unset) and clicking the timeline both left the page in Live; I could not tell whether that is a defect or my input method",
+                                                "contradiction":  "speed buttons 1x/10x/60x/600x, day picker, jump box, slider and a day timeline with caller colours are all present on the page",
+                                                "induction":  "n/a"
+                                            }
+                             }
+                 },
+    "round":  "A2",
+    "tried_to_break":  [
+                           "Unauthenticated GET to recorder 4390 /health and / returned 401 (control, expected)",
+                           "Jump-to field: typed 4:40 PM and Enter; page stayed Live",
+                           "Clicked day timeline; page stayed Live (coordinates may not map)",
+                           "Compared Studio slot tok/s to own n_decoded deltas over 4 five-second windows",
+                           "Searched for a Windows task/process for the recorder on lemonpepper: none",
+                           "Recomputed flows rows from raw recorder records with a fixed window"
+                       ],
+    "role":  "C3"
+}

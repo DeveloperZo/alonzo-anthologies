@@ -1,0 +1,84 @@
+{
+  "role": "C2",
+  "round": "RA",
+  "scope_note": "Commit 0c17314 does NOT contain the fixes: ff41568 (fixes) is a later commit on mac-studio-split (order: 0c17314 < 565c246 < ff41568). git show 0c17314:bots-api.js has no Set allowlist and no realpath (TOOLS[t] truthy for __proto__; path.resolve only). Verdicts below are for the code WITH the fixes (working tree on mac-studio-split = ff41568+, private copy, 2026-12-09 ~03:02-03:06 CST). At literal 0c17314: R1,R2,R3,R4 would be false, R5 and R6 true. Live 4321 serves the B4 css (GET /bots/bots.css contains 'committee fix B4').",
+  "verdicts": {
+    "R4A": {
+      "verdict": "true",
+      "corrected": "Add: the metric document.documentElement.scrollWidth is not sufficient. It is 390 even on the old CSS, because #page is the scroller. Measure #page.scrollWidth too (390 fixed, 674 old). Elements inside intentional inner scrollers (filter chips, usage sparkline) extend past 390 but do not scroll the page.",
+      "evidence": ["r4-log.txt", "r4-control-log.txt", "runs-390.png", "runs-320.png", "runs-390-control.png"],
+      "checks": {
+        "contradiction": "Assume Runs scrolls sideways at 390: fixed CSS gives documentElement 390 and #page 390/390 with 14 seeded rows incl. 80-char unbroken title and long URL. Contradicted.",
+        "contrapositive": "If no overflow, #page.scrollWidth<=clientWidth: 390/390 and 320/320 on usage, threads, runs, outputs, rules, edit, gallery, create (key c), Talk drawer. Holds in every case measured.",
+        "cases": "390 and 320 px x 9 views. Control: old CSS (0c17314 bots.css) injected by route: runs #page.scrollWidth=674/390 and 674/320, gallery and Talk drawer 338/320 at 320 px. So the measure can fail. Not tested: real data with other row content, Create reached by key 'c' only (the New bot header button is off-screen at 390 and 320 in the lab: playwright 'element is outside of the viewport', not part of this claim).",
+        "induction": "n/a"
+      }
+    },
+    "R6A": {
+      "verdict": "false",
+      "corrected": "The Runs tab at 390 px does not scroll sideways: #page.scrollWidth=390 and documentElement.scrollWidth=390 (fixed code). On the old CSS it did, by 284 px (674 vs 390).",
+      "evidence": ["r4-log.txt", "r4-control-log.txt"],
+      "checks": {
+        "contradiction": "Claim needs scroll>=100 px; measured 0 px on fixed code.",
+        "contrapositive": "A 100 px scroll would show #page.scrollWidth>=490; seen 390.",
+        "cases": "390 and 320 px both 0 px. True only for old CSS (control 284 px / 354 px at 320).",
+        "induction": "n/a"
+      }
+    },
+    "R2A": {
+      "verdict": "false",
+      "corrected": "A work folder that is a junction pointing outside the base folders is refused on create, update and try (realpath at save time). The check runs only when the form is saved or previewed. A folder that is real at save time and later replaced by a junction to an outside folder is accepted at use: botRoot() and /api/file and the file tools only path.resolve the stored string. A junction pointing inside the bases is accepted and stored as its real path. Symlinks were not tested (mklink /D needs a privilege this account lacks).",
+      "evidence": ["api-log.txt", "r2-log.txt", "r2-toctou.txt"],
+      "checks": {
+        "contradiction": "Assume the outside junction is always refused: create, update and try on j_out (and j_out\\sub, upper case, trailing backslash) return 400 'checked after following links', no file saved. But the TOCTOU case is a reproducible break: bot r2-toctou saved with real folder, folder swapped for a junction to outside, GET /api/file?bot=r2-toctou&path=secret.txt returned OUTSIDE-SECRET (2026-12-09T03:02:48-06:00).",
+        "contrapositive": "If outside content were unreachable, the read would fail; it succeeded. The save-time part is satisfied.",
+        "cases": "Refused (400): junction out, junction out subdir, dotdot, UNC admin share, \\\\?\\ outside, trailing backslash, upper case, 8.3 short name of outside folder. Trailing dot/space and nonexistent via-junction paths: 400 'does not exist' (Node does not normalise them). Accepted by design: junction to inside (stored as realpath), \\\\?\\ inside, 8.3 short name inside. Controls: plain outside folder 400, plain inside 201. Not tested: symlink (privilege), hardlink-free.",
+        "induction": "n/a"
+      },
+      "repro": "On a private copy with a base folder B: POST /api/bots {name,root:B\\t,tools:[read_file]}; rmdir B\\t; mklink /J B\\t <outside>; GET /api/file?bot=<id>&path=<file in outside>. Fix: realpath-check botRoot() at use (server.js line 39) and in /api/file."
+    },
+    "R1A": {
+      "verdict": "true",
+      "corrected": "",
+      "evidence": ["api-log.txt"],
+      "checks": {
+        "contradiction": "Assume one name is accepted: __proto__, constructor, toString, hasOwnProperty, valueOf, isPrototypeOf, __defineGetter__, __lookupGetter__, propertyIsEnumerable, toLocaleString each returned 400 'unknown tool' on create, no new bot file. Update (3 names) and try (3 names) also 400; saved tools unchanged afterwards.",
+        "contrapositive": "If the name is not a tool it must not be saved: bots dir listing identical before and after each create.",
+        "cases": "Create, update, try x names above. A raw JSON body with a real __proto__ key (tools:[read_file] plus __proto__:{tools:[constructor]}) saved with tools=[read_file] only. Real tools list_dir, read_file, remember, run_command, save_artifact, write_file created 201. Control: nope_tool 400. Not tested: names with different case (toString vs tostring are plain unknown names, refused), array-in-array, and AI-draft path (code uses the same Set).",
+        "induction": "n/a"
+      }
+    },
+    "R3A": {
+      "verdict": "false",
+      "corrected": "GET /api/bots/zz-try-<id> and /detail return 404 when the id is typed in lower case, and the preview still works for an unsaved form (POST /api/bots/new/try 200). A scratch copy is still readable by id through a different case: GET /api/bots/ZZ-TRY-<id> returns 200 with the bot, and GET /api/bots/ZZ-try-<id>/detail returns 200, because the 404 guard regex is case sensitive while the id lookup lower-cases. Scratch files are swept after 5 minutes idle (sweep runs every 60 s and at start), and removed on DELETE /try.",
+      "evidence": ["api-log.txt"],
+      "checks": {
+        "contradiction": "Assume scratch is unreadable by id: lower case GET, /detail, /runs, /history, /usage, /export, /restore, PUT, DELETE all 404, URL-encoded '%2D' and '%7A%7A' 404, trailing slash 404. Contradicted by upper case: ZZ-TRY-r3x 200 and ZZ-try-r3x/detail 200.",
+        "contrapositive": "If unreadable, every spelling of the id would 404; two did not.",
+        "cases": "Listed above. Scratch absent from GET /api/bots and /overview. DELETE /try removes the file. 5-minute sweep read from code (bots-api.js TRY_IDLE_MS = 300000), timing not waited out.",
+        "induction": "n/a"
+      },
+      "repro": "POST /api/bots/x/try {name:'Draft'}; GET /api/bots/ZZ-TRY-x -> 200. Fix: make the guard regex case-insensitive (/i) in bots-api.js line 158."
+    },
+    "R5A": {
+      "verdict": "false",
+      "corrected": "The Bots API refuses __proto__ as a tool (HTTP 400 'unknown tool: __proto__') on create, update and try, and saves nothing. It would be true only on commit 0c17314, which predates the fix.",
+      "evidence": ["api-log.txt"],
+      "checks": {
+        "contradiction": "Claim says 200 and saved; measured 400, no file.",
+        "contrapositive": "If saved, a new file would exist in bots dir; none did.",
+        "cases": "create, update, try all 400. Source at 0c17314 (TOOLS[t] on a plain object) would accept it; not run.",
+        "induction": "n/a"
+      }
+    }
+  },
+  "tried_to_break": [
+    "10 built-in object names on create, 3 on update and try, raw __proto__ JSON key",
+    "junction/UNC/dotdot/8.3/trailing/case/long-path variants on create, update, try",
+    "folder swapped for a junction after save (break found)",
+    "case, encoding, slash variants for scratch GET (break found: upper case)",
+    "old CSS as a control for the overflow measure; document-level metric found too weak on its own"
+  ],
+  "controls_run": 4,
+  "cleanup": "Private copy server (pid 94492, port 4871) stopped; 3 junctions removed with rmdir; lab folder deleted. Live services: GET only. Studio key was read from file for live GETs only and never written or printed."
+}

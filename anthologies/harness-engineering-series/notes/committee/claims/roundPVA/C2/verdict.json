@@ -1,0 +1,144 @@
+{
+ "role": "C2",
+ "round": "PVA",
+ "base": {
+  "head_at_start": "c1624b2",
+  "head_at_end": "e9e2a70 (adds infoScrim to layers.html; viewport.js unchanged; Esc handler still closes info+scrim)",
+  "studio_pid_68420_start": "2026-12-09T03:50:43 (server restarted at 03:50:34 and 03:50:43 during my first minute; no later restart seen until 04:03:57)",
+  "live_readings": "2026-12-09 03:50 to 04:04 CST, GET only, Factory never started (drawer showed STOPPED)",
+  "note": "Live frame served uncommitted layers.html with an infoScrim during my run; judged claims from HEAD code (layers_HEAD.html, vp_HEAD.js in this folder) plus live behaviour."
+ },
+ "verdicts": {
+  "P5A": {
+   "verdict": "false",
+   "corrected": "Enter on a focused chip, route or result opens it; Esc closes. Space plays/pauses and L goes live wherever focus is, except in a text field or select. Strip arrows step one minute (Shift ten), Home/End jump. No sideways scroll at 1280 px. In Simulated mode Space, L and the strip keys do nothing, but Enter still opens a panel and Esc still closes it.",
+   "evidence": ["P5-kbd-check.txt", "P5-break-out.txt", "p5-break.js", "layers_HEAD.html lines 602-610"],
+   "checks": {
+    "contradiction": "kbd-check at 1280 passes (enterOpens, escCloses, arrows 1+10 min, L from a focused button, no sideways scroll). Break: p5-break.js switched to Simulated and focused a chip then pressed Enter: sim_enterOpens=true. In layers.html the Enter handler (line 603) runs before the 'if(S.mode!=='live')return' guard (line 604), so 'keys do nothing in Simulated mode' is false for Enter and Esc.",
+    "contrapositive": "If keys did nothing in Simulated mode, Enter must not open info there. It does. Also Space on a focused button (hZoom) plays the replay and the button's own action is suppressed (label unchanged), so the keyboard cannot activate any button while Space is globally bound (accessibility defect, consistent with the claim as worded).",
+    "cases": "Live: pass. Simulated: Space/L/arrows no-op (pass), Enter opens (fail). Text field/select: excluded by inField regex (pass).",
+    "induction": "n/a"
+   }
+  },
+  "P11A": {
+   "verdict": "false",
+   "corrected": "The Cursor and OpenAI result lines show the reason in the line text ('no data: usage stays on Cursor servers', 'no data: no client logs or API key on this PC') and the full reason on hover in Live; in replay the hover is empty.",
+   "evidence": ["live1.json (frontier_reasons)", "P2/cost-check.json (live hover vs replay hover)", "layers_HEAD.html line 431"],
+   "checks": {
+    "contradiction": "Assumed claim true: line 431 sets title from frontier_reasons and prints a visible reason. Live GET /api/viewport/live at 03:50:47 returns frontier_reasons.cursor and .openai, and cost-check shows hover text present in live. So 'no reason at all' is false.",
+    "contrapositive": "If no reason existed, the visible 'no data: ...' text could not exist; it exists in every case.",
+    "cases": "Live: visible reason + hover. Replay: visible reason, hover empty (frontier_reasons={} in replay-live.json). Neither case shows no reason at all.",
+    "induction": "n/a"
+   }
+  },
+  "P2A": {
+   "verdict": "true",
+   "evidence": ["P2/cost-check.json", "P2-kiro-replay-independent.txt", "P3-independent.txt", "P3-claude-cost.txt", "P2-nov19.json"],
+   "checks": {
+    "contradiction": "Ran qa/cost-check.js into my folder at 03:51:50: equal.claude=true, equal.kiro=true live (Kiro 1,734 credits / ~$35) and replay (1,581 credits / ~$32). Five lines: Claude, Kiro, Cursor (no data...), OpenAI (no data...), Total. Independent replay at Dec 8 20:25 gave Kiro 338.79 credits (113 lines, $6.78) and Claude 629,149 tokens $0.465, matching the screen text (339 / ~$6.78, 629k / ~$0.46).",
+    "contrapositive": "If the screen differed from the records, an independent ledger/transcript sum would differ; it did not at two points in time.",
+    "cases": "Live, replay today, replay Dec 8 all equal. Weak spot: today's live Claude is 0 so cost-check's live Claude equality is trivial; the Dec 8 replay covers real Claude data. Days with unpriced models (Nov 19: sonnet-5-5, fable-5-2 'no rate set') show tokens of all models but dollars of opus only, with left_out flagged only in detail rows; the check's own formula skips unpriced models too, so equality holds by that definition.",
+    "induction": "n/a"
+   }
+  },
+  "P9A": {
+   "verdict": "false",
+   "corrected": "When frontier spend is above $0, the Frontier card's large figure equals the Total on the tab row; when it is $0 (for example Dec 8 at 00:01) the card shows token count 0 and there is no Total line. Home tokens equal the sum of recorded requests and the card says so (live 4,144,592 = results.home = list sum at 03:55:28). node qa/syntax-check.js passes.",
+   "evidence": ["P9-frontier-vs-total.json", "P9-list-home.json", "live4.json", "P9-syntax-check.txt", "control-syntax-bad.txt"],
+   "checks": {
+    "contradiction": "p9-check.js live and 4 replay points: tPrem equals the 'Total of known sources' line each time (~$35, ~$0.60, ~$7.24, ~$0.01). Break: Dec 8 00:01 has capPrem 'Frontier tokens', tPrem '0', and no Total line (totalLine null). C14: home.tokens 4,144,592 = results.home = sum of 316 list rows (tin+tout) and tokens_reason starts 'summed from the recorded requests'. C15: syntax ok exit 0; control with a broken script: SYNTAX ERRORS exit 1.",
+    "contrapositive": "If a Total always existed, totalLine would never be null; it is null when frontier_usd is 0 (layers.html line ~432/436 gate on frontier_usd>0).",
+    "cases": "spend>0: equal. spend=0: no Total to equal. Counter-spans-midnight case (fromRecs) true now; the not-spanning case sets tokens_reason null (viewport.js line 533), which the claim does not cover.",
+    "induction": "n/a"
+   }
+  },
+  "P1A": {
+   "verdict": "true",
+   "evidence": ["P1-render-check.txt", "P1-hfetch-test.txt", "p1-hfetch-test.js", "vp_HEAD.js lines 245-259, 336", "public/resilient.js"],
+   "checks": {
+    "contradiction": "render-check at 03:53:18: frame true, canvas 3, no fault text, errs [], exit 0 (0 console errors, 0 4xx/5xx, recorded via response listener). Ran the real hfetch source from HEAD against a mock recorder: never-answered path throws after 2 hits (502 stands); after a good answer, outage gives the last body with _stale, 2 hits 412 ms apart; a single 502 blink succeeds on the retry.",
+    "contrapositive": "If the retry did not exist, a blink would produce 1 hit; blinkHits=2. The route catch maps errors to 502 (line 336) so only the unrecovered path reaches 502.",
+    "cases": "Object body: stale served. Array body: no stale fallback, but all four hfetch callers (requests, samples, health, days) return objects. Different path or query: no fallback (per exact path). After a Studio restart the cache is empty, matching the stated 'never answered since Studio started'. resilient.js backoff sums to 10.25 s ('about 10 s'); layers.html loads /resilient.js (line 192).",
+    "induction": "n/a"
+   }
+  },
+  "P7A": {
+   "verdict": "false",
+   "corrected": "In Live, Cursor and OpenAI each show 'no data' with a visible reason and the full reason on hover (in replay the hover is empty); limesalt and cinnamonsugar show 'offline' or 'no data at this time'; live Kiro orbs are sized by credits, while Simulated mode still sizes Kiro orbs from an assumed 2,800-token average (AVG.kiro). No '400 tokens per credit' exists in the code.",
+   "evidence": ["P2/cost-check.json (replay hover empty)", "replay-live.json", "P6P8-ui.json", "layers_HEAD.html lines 200, 232, 270, 381-382"],
+   "checks": {
+    "contradiction": "Grep for 400 in viewport.js, server.js, layers.html, data: no tokens-per-credit constant. Replay hover for Cursor/OpenAI is '' (frontier_reasons={} in replay). Simulated generator uses size=AVG[a]*(0.5+rand) with kiro:2800 (line 232).",
+    "contrapositive": "If the reason were always on hover, replay titles would be non-empty; they are empty.",
+    "cases": "Live: reason on hover, devices 'laptop · offline' and 'phone · no data at this time' (not 'not on the tailnet', because the no-data rule overrides it; allowed). Replay: hover missing. Simulated: Kiro orb from assumed tokens. Live orbs: radius uses cr when not null.",
+    "induction": "n/a"
+   }
+  },
+  "P3A": {
+   "verdict": "true",
+   "evidence": ["P3-independent.txt", "P3-claude-cost.txt"],
+   "checks": {
+    "contradiction": "Ledger dir holds only 2026-12-06..09. Sums: Dec 6 512.3, Dec 7 1108.4, Dec 8 1649.8 = 3270.5 (lines all distinct, no unparsable lines). Dec 9 at 03:52 is 1734.5 and grows. Claude Dec 8: 7 messages, 629,149 tokens, $0.465 at the prices.json rates (about $0.46). Neither 4,564 credits nor ~$54 matches any day or window I could form (Dec 7-9 = 4492.7; Dec 6-9 = 5004.7 at 03:52).",
+    "contrapositive": "If the 4,564 figure were reproduced, some contiguous day window would sum to it; none does.",
+    "cases": "Closed days (6 to 8) are stable, the open day grows as the claim says. 'Nothing was forced' cannot be checked beyond finding no edited or duplicated lines.",
+    "induction": "n/a"
+   }
+  },
+  "P10A": {
+   "verdict": "false",
+   "corrected": "GET /api/viewport/live with a valid key returns HTTP 200.",
+   "evidence": ["live1.json", "live2.json", "live3.json", "live4.json", "g.ps1"],
+   "checks": {
+    "contradiction": "Five readings between 03:50:47 and 03:55:28 each returned 200 (4,350 to 6,419 bytes); replay variants also 200.",
+    "contrapositive": "A 500 would show an error body; bodies are valid JSON with api/build fields.",
+    "cases": "Live, ?at= replay, and old day (Nov 19) all 200.",
+    "induction": "n/a"
+   }
+  },
+  "P4A": {
+   "verdict": "false",
+   "corrected": "Detail panels for Claude, Kiro, home, Studio and the result cards list real requests and say 'newest N shown' when there are more than 200; 'Show 200 more' pages up to 500; the filter narrows beyond. The Factory chip opens the Factory jobs drawer instead, which has no request list and no 'newest N shown'. Cursor and OpenAI show a reasoned empty state; offline devices are collapsed and have no panel, only a hover reason.",
+   "evidence": ["P4-ui.json", "P4b-factory-drawer.txt", "P4-list-*.json"],
+   "checks": {
+    "contradiction": "p4-check.js at 03:58: Kiro 431 requests 'newest 200 shown' then 400 then 431 with no more button; home Dec 8: 1,811 requests, 200/400/500 then 'showing the newest 500; narrow it with the filter'; filter 'studio' gives 369; Cursor/OpenAI show 'No request list here: <reason>'. Counts equal sources: Kiro 429 = ledger lines 429 at 03:57:00; Dec 8 kiro 450 = 450 lines; Claude Dec 8 7 = independent 7; home Dec 8 1,811 = history/day 1,811; today home 316 = 316. Break: clicking c-lemonpepper-factory opens #drawer (drawerOpen true, infoOpen false), a job list; REQ_FOR's factory entry is dead code. Clicking limesalt header opens nothing; openInfo('c-limesalt-claude') by code shows 'Claude · on limesalt' with lemonpepper's Claude list and '0 requests', not a reasoned empty state, but the chip is unreachable in the UI.",
+    "contrapositive": "If every named panel listed requests, the Factory chip would show #iCount with 'newest N shown'; it shows the drawer.",
+    "cases": "Chips: claude, kiro, studio, cursor, openai pass; factory fails; offline devices have no panel. Routes p-claude, p-kiro, p-cursor, p-openai, rt-home and result cards pass.",
+    "induction": "n/a"
+   }
+  },
+  "P6A": {
+   "verdict": "true",
+   "evidence": ["P6-replay-devices.txt", "P6P8-ui.json", "P6-vp-replay-devices.png"],
+   "checks": {
+    "contradiction": "Live at 04:00: limesalt off, 0 visible chips, 'laptop · offline'; cinnamonsugar off, 'phone · no data at this time'; lemonpepper 6 chips. Replay Dec 8 20:25 (own copy of replay-devices-check, output in my folder): limesalt and cinnamonsugar collapsed 'no data at this time', lemonpepper 6 chips, errs [].",
+    "contrapositive": "If devices without data did not collapse, their .off class would be false at those times; it is true at 6 replay moments (Dec 6 to 9).",
+    "cases": "vs-yesterday line at six replay points plus live: only parts with data appear (for example 'spend ~$7.24 against ~$22', 'nothing recorded yet' when yesterday has none). Home token part omitted when yesterday has no recorder data. Online device with no tailnet info was not observable (code: off when online===false, in_tailnet===false, or no data).",
+    "induction": "n/a"
+   }
+  },
+  "P8A": {
+   "verdict": "true",
+   "evidence": ["P8-freeze.txt", "P8-freeze-full.json", "P8-control-playing.json", "P6P8-ui.json"],
+   "checks": {
+    "contradiction": "freeze-check exit 0 (frozen true). Stricter own test: whole-page text (minus the clock) identical for 5 s after pause at three replay points and two speeds. Control: same script without pausing differs within 1 s, so the test can fail.",
+    "contrapositive": "If the day strip did not default to the data span, Dec 8 would start at 0; viewOf=[1080,1440] (18:00 to 24:00). 'Whole day' sets [0,1440], button becomes 'Zoom to data', and toggling back restores it.",
+    "cases": "Dec 9: 0-257 min; Dec 8: 1080-1440; Dec 7 and Dec 6: spans taken from Kiro data since the recorder did not cover them (406-1328, 693-1354). A day with no data falls back to the whole day (code). Canvas contents were not compared, only text.",
+    "induction": "n/a"
+   }
+  }
+ },
+ "tried_to_break": [
+  "Enter in Simulated mode (found)",
+  "Space on a focused button (suppresses its own action)",
+  "hfetch with array body, other path, never-answered path, blink (stale only for object bodies and the same path)",
+  "Frontier card vs Total at spend=0 (found, Dec 8 00:01)",
+  "Replay hover for Cursor/OpenAI (empty)",
+  "Simulated Kiro orbs use AVG.kiro 2800 tokens",
+  "Factory chip opens jobs drawer, not a request list",
+  "unpriced Claude models on Nov 19",
+  "full-page freeze versus chips only; unpaused control",
+  "ledger duplicates and window sums for the 4,564 credits",
+  "live 500 on /api/viewport/live (none in 5+ reads)"
+ ],
+ "controls_run": 4,
+ "controls_detail": ["syntax-check on a deliberately broken script exits 1", "freeze test without pausing differs", "mock recorder never-answered path throws", "P10 decoy returns 200 so claim false"]
+}

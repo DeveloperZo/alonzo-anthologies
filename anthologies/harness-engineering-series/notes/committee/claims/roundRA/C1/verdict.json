@@ -1,0 +1,87 @@
+{
+  "role": "C1",
+  "round": "RA",
+  "commit_note": "0c17314 is the PARENT of ff41568 (git log graph: ff41568 sits above 0c17314; `git merge-base --is-ancestor ff41568 0c17314` = 1). At 0c17314 itself bots-api.js still has `!TOOLS[t]` (no Set, no realpath, no zz-try 404), so R1-R4 fixes are absent there. All verdicts below judge the fixed code (ff41568, present in HEAD 87a5d9a) run on a private copy built with git archive HEAD (port 4391, own data/bots/settings/secrets dir, deleted afterwards), plus GET-only reads of live Studio 4321 (process 42912 started 2026-12-09 02:53:42, bots-api.js mtime 02:38, so it loaded the fixed bots-api.js).",
+  "verdicts": {
+    "R4A": {
+      "verdict": "true",
+      "corrected": "",
+      "evidence": ["r4-4321.json", "r4-runs-builder-390.png", "r4-runs-builder-320.png", "t4.js", "t4c.js"],
+      "checks": {
+        "contradiction": "Live Studio 4321, 2026-12-09 ~03:03-03:05 CST, GET-only (non-GET requests aborted in the browser). Measured document.documentElement.scrollWidth and #page.scrollWidth at 390 px for 4 real bots x tabs usage/threads/runs/outputs/rules/edit, plus gallery, create and Talk drawer. Runs tab: builder (7 rows) docSW 390 pageSW 390/390, scribe (2 rows) 390, opencode-builder (3 rows) 390, habanero (0 rows) 390. No row over 390.",
+        "contrapositive": "If Runs had sideways scroll, #page (overflow-x:auto) would show scrollWidth > clientWidth. Control: injected a 900 px div into the Runs tab, pageSW became 928 while docSW stayed 390, so the check detects overflow only through #page.scrollWidth. #page was 390/390 on every tab, so the claim holds on the metric that matters; documentElement.scrollWidth alone would not have caught it.",
+        "cases": "Widths 390 and 320 both run: every tab, gallery, create, drawer have doc and page scrollWidth equal to the width (320: builder runs 7 rows 320/320, etc.). Gallery and Talk drawer report maxRight 446/442 from BUTTON.bv-f (filter chips), but docSW and pageSW equal the viewport, so it is not scroll. Bots with zero runs (habanero) only show an empty state. Not tested: test-fixture bot qa-smoke-mlaa3 (hidden).",
+        "induction": "n/a"
+      }
+    },
+    "R6A": {
+      "verdict": "false",
+      "corrected": "The Runs tab at 390 px does not scroll sideways: document scrollWidth and #page scrollWidth are both 390 (0 px of overflow) for every real bot, including builder with 7 runs.",
+      "evidence": ["r4-4321.json", "r4-runs-builder-390.png"],
+      "checks": {
+        "contradiction": "Assuming it scrolls by 100 px or more means scrollWidth >= 490. Measured 390 on all four real bots (live, 03:03 CST).",
+        "contrapositive": "A 100 px scroll would show pageSW >= 490; the control (900 px div) showed 928, so the detector would have caught it. It did not.",
+        "cases": "4 bots x 390 px (and 320 px): max overflow 0 px.",
+        "induction": "n/a"
+      }
+    },
+    "R2A": {
+      "verdict": "true",
+      "corrected": "",
+      "evidence": ["R2-private-copy-output.txt", "t2.js", "private-copy-settings.json", "bots-api.js lines 141-150 at ff41568 (git show ff41568:anthologies/harness-engineering-series/studio/bots-api.js)"],
+      "checks": {
+        "contradiction": "Private copy, base folder = ...\\bases\\base1 only, 2026-12-09 03:01 CST. Junction base1\\jout -> outside\\secret: create 400, try 400, update 400 ('work folder must be inside one of the base folders ... checked after following links'). Junction chain jchain -> jout -> outside: all three 400. Nothing saved for any refused case (bots dir listing). (First run was invalid because my settings.json had a BOM so the server fell back to its default base F:\\Programming; I fixed the file and reran everything, results above are from the rerun.)",
+        "contrapositive": "Allowed cases still work: plain inside, '..' that stays inside, case-different path, 8.3 short name of inside, \\\\?\\ prefix of inside: create 201/try 200/update 200. Junction to a folder INSIDE the bases is allowed and the saved root is stored as the resolved real path (jin -> base1\\inside saved as ...\\base1\\inside).",
+        "cases": "Refused (400) on create, update and try alike: plain outside, sibling prefix base1x, junction to outside, junction chain, '..' escape, UNC admin share (\\\\127.0.0.1\\F$\\..., \\\\localhost\\F$\\...), \\\\?\\ outside, forward-slash outside, 8.3 short path of an outside folder, trailing dot/space (refused as 'does not exist'). Symlink: could not be created ('You do not have sufficient privilege'), so symlink is not tested; the code uses fs.realpathSync.native, which follows them, but that is code reading only. TOCTOU: after saving a bot with a real folder and swapping that folder for a junction to outside, the saved bot keeps its root, a PUT of another field is refused (400, recheck), and try with that root is refused (400). BUT run-time use is not rechecked: server.js:39 botRoot() uses bot.root if fs.existsSync, with no realpath or base check, so a swap after the last save is followed by a run. The claim names only create, update and try, so it stands; this gap is a separate finding.",
+        "induction": "n/a"
+      }
+    },
+    "R1A": {
+      "verdict": "true",
+      "corrected": "",
+      "evidence": ["R1-R3-private-copy-output.txt", "t1.js", "bots-api.js lines 131-136 at ff41568 (KNOWN = new Set(Object.keys(TOOLS)))"],
+      "checks": {
+        "contradiction": "Private copy 2026-12-09 03:01 CST. For each of __proto__, constructor, toString, hasOwnProperty, valueOf, isPrototypeOf, __defineGetter__: create 400, preview/try 400, update (PUT) 400, all 'unknown tool: <name>'. Mixed ['read_file','__proto__'] create 400. Bots dir after the refused calls held only the one valid test bot and one valid scratch copy: nothing saved for any bad name.",
+        "contrapositive": "Real tools still work: create with read_file, list_dir, remember, run_command, save_artifact, write_file returned 201 and was read back unchanged; try with read_file returned 200. The bad-name PUTs left the real bot's tool list unchanged.",
+        "cases": "3 operations x 7 names, all refused. Not covered: other inherited names I did not try (e.g. __lookupGetter__, propertyIsEnumerable); the Set check refuses any string not in TOOLS keys, so they are refused by construction. The draft route (model output) uses the same Set (KN) but needs a model, not run. Note 0c17314 itself still has the `!TOOLS[t]` check and would accept these names.",
+        "induction": "n/a"
+      }
+    },
+    "R3A": {
+      "verdict": "false",
+      "corrected": "GET /api/bots/zz-try-<id> and /api/bots/zz-try-<id>/detail return 404 when the id is lower case, but an upper-case id (GET /api/bots/ZZ-TRY-<ID>) still returns 200 with the scratch bot's data. The preview works for the unsaved form, and scratch files are removed after about 5 to 6 minutes idle.",
+      "evidence": ["R1-R3-private-copy-output.txt (lines 'R3 GET ...')", "bots-api.js line 158 regex /^\\/api\\/bots\\/zz-try-[^/]+(\\/(?!try$).*)?$/ is case sensitive while slug()/getBot lowercase"],
+      "checks": {
+        "contradiction": "Assumed a bypass exists: GET /api/bots/ZZ-TRY-TEST-R3 on the private copy returned 200 with the scratch bot JSON. Lower-case id and /detail, trailing slash, percent-encoded dash, PUT and DELETE by id all 404. /api/bots and overview do not list it.",
+        "contrapositive": "The preview itself still works: POST /api/bots/<x>/try returned 200 {id: zz-try-...} for an unsaved form. Cleanup: three scratch files created 03:01:04-03:01:06 were all gone at 03:08:26 (listing at 03:05:28 still showed them), consistent with TRY_IDLE_MS = 5 min swept every 60 s, plus a pagehide DELETE in bots.js. So the 'cleaned up' part holds; persistence is about 5 to 6 minutes of idle, not tested more finely.",
+        "cases": "Cases tried: lower, upper, %2D-encoded, trailing slash, /detail, /detail/, /try/ (GET), PUT, DELETE: only the upper-case form leaks. Live Studio could not be tested for this case (creating a scratch copy needs POST), so live status is by code identity only: live loaded the same bots-api.js.",
+        "induction": "n/a"
+      }
+    },
+    "R5A": {
+      "verdict": "false",
+      "corrected": "The Bots API refuses __proto__ as a tool (400 'unknown tool: __proto__') on create, update and try; it no longer saves it or returns 200.",
+      "evidence": ["R1-R3-private-copy-output.txt", "t1.js"],
+      "checks": {
+        "contradiction": "Assuming it still saves __proto__ and returns 200: private copy create returned 400, update 400, try 400, and the bots dir held no such file.",
+        "contrapositive": "If it saved, the 'real bot still tools' readback would include __proto__ after the PUT; it showed only the six real tools.",
+        "cases": "create, update, try, mixed list: all 400. Live 4321 not probed with POST (GET only); live runs the same fixed file, per mtime/start-time evidence. At 0c17314 itself the old check would have accepted it, which is why the verdict is tied to ff41568+.",
+        "induction": "n/a"
+      }
+    }
+  },
+  "tried_to_break": [
+    "7 built-in object names x create/update/try plus a mixed list",
+    "junction, junction chain, junction inside, .. escape, UNC admin share, \\\\?\\ path, 8.3 short names, trailing dot/space, case, sibling-prefix folder, forward slashes",
+    "junction swapped in after save (time-of-check)",
+    "upper-case, encoded and trailing-slash variants of the zz-try id, plus PUT and DELETE",
+    "injected 900 px div and forced table width into the live Runs tab to confirm the scroll metric detects overflow"
+  ],
+  "controls_run": 3,
+  "controls": [
+    "Plain outside folder and sibling prefix folder were refused (expected 400).",
+    "Injected 900 px div on live Runs tab: pageSW 928 vs 390, proving the detector (and showing documentElement.scrollWidth alone cannot see it).",
+    "First private-copy run used a BOM settings file, made 'plain outside' wrongly save (201); that invalid run was discarded and redone after fixing the file."
+  ],
+  "cleanup": "Private copy server (port 4391) stopped, junctions removed with rmdir before deleting F:\\Programming\\_lab_rac1, which no longer exists; outside folder was inside the lab. Live Studio only read via GET (browser non-GET requests aborted)."
+}

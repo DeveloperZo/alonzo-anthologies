@@ -1,0 +1,173 @@
+{
+  "role": "C2",
+  "round": "roundA3g2",
+  "verdicts": {
+    "F2": {
+      "verdict": "not checkable",
+      "corrected": "",
+      "evidence": ["C2\\L12-notes in verdict (configs)", "C:\\Users\\awill\\.kiro\\settings\\mcp.json", "C:\\Users\\awill\\.claude.json", "C:\\Users\\awill\\.kiro\\agents\\kirocrew.json", "C:\\Users\\awill\\.arbitrage\\offload\\requests.jsonl"],
+      "checks": {
+        "contradiction": "Searched every config that sets OFFLOAD_LOCAL_URL (kiro mcp.json, ~/.claude.json, both kirocrew agent files; cursor/codex/claude desktop have none): all point to :8081/v1 with habanero-meter-manual-key. No config still on :8080. Running mcp_server.py pid 62192 started 22:52:56, after all configs. PC offload log last row 2026-12-08 16:31:59 (read 22:59 CST): no PC offload call since repoint.",
+        "contrapositive": "If no manual traffic happened, the meter's by_caller_today would show no manual row. Meter 127.0.0.1:8099 refused connection from this PC (22:55) and keys live in ~/.arbitrage/meter_keys.json on the Mac, so the key match (sha prefix fcc2b822f562) and meter-side traffic cannot be read. I did not make a call with the manual key because that would create manual traffic.",
+        "cases": "Callers on this PC: Kiro, Claude, kirocrew agents all repointed (true). Callers on the Mac or other machines using the manual key: not observable.",
+        "induction": "n/a"
+      }
+    },
+    "L11": {
+      "verdict": "true",
+      "corrected": "",
+      "evidence": ["C2\\L11-variants.txt", "studio\\viewport.js:606-614 (factoryOutput)"],
+      "checks": {
+        "contradiction": "Tried 25 GET variants at 22:53 CST: id=.. 400, kind=.. 400, id=a/b 400, a%2Fb 400, ..%2F..%2Fruns%2Fpid 400, %2e%2e%2f 400, double-encoded 400, backslash %5C 400, null byte %00 400, CRLF 400, absolute C:\\ path 400, kind=REVIEW 400, kind=review%2F.. 400, id with .md / space / ::$DATA 400, missing id 400, 201-char and 5000-char id 400, unknown id 404, reserved name 'con' 404, 200-char valid-looking id 404, duplicate id param uses first (404), no key 401. No variant returned a file outside out\\<kind>.",
+        "contrapositive": "Anything reachable must match ^[A-Za-z0-9-]{1,200}$ and kind in the 5-name list, then path.dirname(resolve) must equal out\\<kind>; no character that forms a path separator or dot can pass. Positive control: a real job id returned 200 with 18814 bytes.",
+        "cases": "5 kinds x id classes (traversal, separators, encodings, length, case, device name, unknown, valid) all covered. Not tested: a junction or symlink planted inside out\\<kind> (needs a write).",
+        "induction": "n/a"
+      }
+    },
+    "L16": {
+      "verdict": "false",
+      "corrected": "The Factory drawer on 4321 rejects a job id of ../../runs/pid with HTTP 400 and returns no file contents.",
+      "evidence": ["C2\\L11-variants.txt (last two lines)"],
+      "checks": {
+        "contradiction": "GET output?kind=review&id=../../runs/pid -> 400; kind=runs&id=..%2F..%2Fruns%2Fpid -> 400 (22:53 CST). Runner pid file is Factory\\pipelines\\runs\\pid; its content was not returned.",
+        "contrapositive": "If contents were returned, the regex ^[A-Za-z0-9-]+$ would have to accept '.' and '/'; viewport.js:608 does not.",
+        "cases": "Raw, encoded, backslash and wrong-kind forms all 400.",
+        "induction": "n/a"
+      }
+    },
+    "L9": {
+      "verdict": "true",
+      "corrected": "",
+      "evidence": ["C2\\ui-check.txt", "studio\\public\\poc\\layers.html:397-399"],
+      "checks": {
+        "contradiction": "Headless Chromium on /poc/layers.html at 05:04:21Z: 600x, Play, cursor moved 1800.0 s in 3.01 s wall (start = now-3600). Live button then set HS.at to null and badge LIVE. API latency for ?at= was 56-86 ms, so the busy guard (HS.busy) does not skip ticks.",
+        "contrapositive": "Code advances 0.5*speed s per 500 ms tick, so 6 ticks = 1800 s; matches.",
+        "cases": "Default start (now-3600) passes. Break found by code reading only (not run): if the cursor starts within 1800 s of now (or of the day's end for a past day) it clamps to the end, moves less than 1800 s, stops and goes Live. Slow fetches (>500 ms) would also skip ticks. So the claim holds only when at least 1800 s remain.",
+        "induction": "n/a"
+      }
+    },
+    "C7": {
+      "verdict": "not checkable",
+      "corrected": "",
+      "evidence": ["C2\\C7-live.txt", "C2\\C7-sample.js", "studio\\viewport.js:96-105"],
+      "checks": {
+        "contradiction": "Six paired reads of habanero /slots (n_decoded rate) and Studio home.slots[].tok_s between 22:55:08 and 22:55:18 CST: all 4 slots idle, 0 vs 0. A relative 15% test is undefined at 0, and I cannot send a request to load the model.",
+        "contrapositive": "Code reading: tps is (n_decoded delta)/(time) over a window of at least 900 ms and up to 2 s, so it reports 0 for the first ~1 s of every request while habanero n_decoded is already rising. That would exceed 15% in that window. Not reproduced.",
+        "cases": "idle (equal, trivial); reading prompt (both 0); writing steady (expected to match, untested); first second of writing (expected mismatch, untested).",
+        "induction": "n/a"
+      }
+    },
+    "F4": {
+      "verdict": "not checkable",
+      "corrected": "",
+      "evidence": ["C2\\F4-tests.txt", "C2\\F4-control-below0.txt", "Factory\\pipelines\\pipeline.py:117-122,270-273"],
+      "checks": {
+        "contradiction": "Detached worktree at dbc745f: 3 passed. Control with REFILL_BELOW=0: 2 failed, 1 passed. Branch crew/gatekeeper/factory-refill-test contains dbc745f; refill() is called every 15 s inside run() at line 272.",
+        "contrapositive": "Live firing needs a running runner with the new code. Factory is stopped (status 22:53: stopped, STOP file present, runner pid 95704 not alive), so the live part cannot be observed. The tests call refill() directly and do not exercise the run-loop call at line 272.",
+        "cases": "pending >= 8 no fire; 7 fires; new commit queued: all in tests. Live: not checkable.",
+        "induction": "n/a"
+      }
+    },
+    "L13": {
+      "verdict": "true",
+      "corrected": "",
+      "evidence": ["C2\\ui-check.txt", "C2\\L13-settings.png"],
+      "checks": {
+        "contradiction": "Headless Chromium signed in, 05:03:59Z to 05:04:17Z: landing = viewport; runs, viewport, bots, schedule, artifacts, repos, settings each opened; console errors [] and responses >=400 [] for the whole sequence (the known 404/502 from N1 did not appear in this run).",
+        "contrapositive": "A broken tab would show an unchanged data-view or a console error; neither occurred.",
+        "cases": "7 tabs x 1 load. One run only; Studio restarted several times during the round (see tried_to_break).",
+        "induction": "n/a"
+      }
+    },
+    "L10": {
+      "verdict": "false",
+      "corrected": "Clicking Work done (or the Factory chip) in Live mode opens a drawer with Factory state, last job time, queue, and the start command (shown, not run), lists jobs newest first filtered by kind, and opens a job's output Markdown through the API read-only. The Markdown renderer md.js does not escape quotes in link URLs, so an output file can inject HTML attributes (for example onmouseover) into the page.",
+      "evidence": ["C2\\L10-md-attr-injection.txt", "C2\\L10-md-test.js", "studio\\public\\md.js:6-10", "studio\\public\\poc\\layers.html:412-437"],
+      "checks": {
+        "contradiction": "Parts that hold: status shows state/last job/queue/start_command (note 'shown, not run'); jobs newest first (500 rows t1 descending, usage.jsonl has 0 out-of-order pairs); kind=docs returns only docs; unknown kind returns an error; opened output returned 200. Break: renderMarkdown('[x](https://a.b\"onmouseover=\"alert(1))') produces <a href=\"https://a.b\"onmouseover=\"alert(1\" ...>. Factory output is model-generated text, and the drawer only strips ```widget fences. Reproduce: node C2\\L10-md-test.js.",
+        "contrapositive": "A truly read-only viewer would escape attribute-breaking characters in every attribute; esc() leaves double quotes alone.",
+        "cases": "Live mode: opens. Simulated mode: openDrawer returns early (no drawer), so 'clicking Work done' opens it only in Live. kinds: all 5 listed.",
+        "induction": "n/a"
+      }
+    },
+    "F1": {
+      "verdict": "false",
+      "corrected": "Recorder v2/v3 passes its 8 tests and the served day is one record per request, but the 48 pairs / 192,046 tokens / 5.5% could not be re-derived (the pre-clean file is a backup on the Mac); on the stale PC copy I count 46 pairs (27 backfill+meter-only, 3 meter+meter-only and 12 same-id meter-only pairs, 4 direct+meter), and the live file still holds 402 duplicate records that are dropped only when read.",
+      "evidence": ["C2\\F1-pc-copy-pairs.txt", "C2\\F1-control-broken.txt", "C2\\F1-tests-restored.txt", "C2\\F1-tests-head.txt", "C2\\F1-samples-scan.txt", "C2\\C3-F1-recorder-live.txt", "C2\\C3-gen-reconcile.txt"],
+      "checks": {
+        "contradiction": "8 tests pass at fd09db8 (detached worktree, removed afterwards) and at working-tree HEAD. Control: making same_request return False fails 5 of 8. PC copy (646 records, to 20:23) independently yields 46 pairs, 214,796 extra tokens (9.2% of that file): causes match the 3 described, but the 12 same-id pairs are meter-only+meter-only, not 'inside' the backfill group as the builder's table says. Samples file: 9564 rows at 23:01 CST, no duplicate timestamps, no counter decreases, one gap >5 s (5.1 s). Live /h/requests?day=2026-12-08 at 05:00:15Z: 1740 served, dropped_duplicates 402 (unchanged at 05:00:36Z, so no new duplicates being written), skipped_duplicates 15. Served set reconciles with llama.cpp: generated tokens 1,068,283 in records vs 1,067,470 counter delta (ratio 1.0008).",
+        "contrapositive": "If the fix were fully applied to the file, raw count minus served count would be 0; it is 402. Recorder v3 (history-3) is live at 100.99.221.23:4390.",
+        "cases": "Branch state (fix present, tests pass) vs live recorder (v3 running, file cleaned once but later meter-log backfill left 402 redundant rows) judged separately as asked.",
+        "induction": "n/a"
+      }
+    },
+    "L12": {
+      "verdict": "false",
+      "corrected": "A bot named habanero is pinned to habanero/habaneropowder through the meter on 8081 (key studio) in current code, uses no Cognee memory service and is listed under Bots; but a reply-chip call for a habanero thread went to Ollama at 22:33 CST (before the guard in commit 95ff6e7 at 22:42), and OpenCode's own provider list still holds ollama and hosted opencode providers with no small_model set, so 'never falls back' was not shown at runtime.",
+      "evidence": ["studio\\data\\ollama-log.jsonl (thread ccb9af2ec0, ts 2026-12-09T04:33:27Z, kind suggest, Ollama-style load_duration)", "studio\\server.js:334", "studio\\engines\\opencode.js:36-52", "studio\\settings.json", "C2\\L12-opencode-config.txt", "studio\\bots\\habanero.json", "studio\\public\\app.js:406"],
+      "checks": {
+        "contradiction": "Searched for any Ollama/other path for a pinned bot: suggest() called Ollama /api/chat for habanero before the guard (log row above, thread bot=habanero). Current server.js:334 returns early when bot.provider is set. opencode.js:40 refuses to run unless OpenCode's habanero baseURL equals settings.habaneroUrl (live /config: habanero baseURL http://100.99.221.23:8081/v1, key file habanero-meter-studio-key). Memory: server.js recall skipped for bot.provider; cognee tools turned off. Flat-list memory fallback still sets runBot._memStore='flat' (a local file, not a service).",
+        "contrapositive": "If it never falls back, every habanero usage row would come from the habanero meter. Studio's own log has one row that did not.",
+        "cases": "chat (pinned, 8081), reply chips (Ollama before guard, skipped now), memory (skipped), @habanero routing app.js:406 matches by id or name and starts a new thread. OpenCode title/small-model path: not determined (no small_model in /config; /config/providers lists ollama, habanero and opencode providers).",
+        "induction": "n/a"
+      }
+    },
+    "C1": {
+      "verdict": "false",
+      "corrected": "When the key is refused, the server is older than the page, or Studio is down, the page shows a red banner under the headline plus 'No live data.', but the scene stays on screen with zeros, a down Studio reads only 'Failed to fetch', and there is no version stamp on the page.",
+      "evidence": ["C2\\ui-check.txt", "C2\\C1-401.png", "C2\\C1-404-old-server.png", "C2\\C1-down-abort.png", "C2\\C1-502-recorder.png", "studio\\public\\poc\\layers.html:129,299-331"],
+      "checks": {
+        "contradiction": "Simulated by intercepting the browser's own requests (no live service touched). 401: 'Studio did not accept this browser's key. Open Studio's login link again.' 404: 'Studio's server is older than this page...' 502 recorder: raw 'history recorder not reachable at http://100.99.221.23:4390: ECONNREFUSED'. Abort (Studio down): 'Failed to fetch' only, and the day strip says 'The day history did not load: Failed to fetch'. In all four the three-column scene remains drawn showing 0 tokens and 'idle' (screenshots). Version stamp: layers.html has no 'version' text and the rendered body has none; version.json is only used by livereload.js.",
+        "contrapositive": "A version stamp would appear in body text or source; searched both: absent. habanero down: sources.habanero.ok=false prints the raw error string (code path line 329), not tested live.",
+        "cases": "4 failure states tested; habanero-down only by code reading.",
+        "induction": "n/a"
+      }
+    },
+    "F3": {
+      "verdict": "true",
+      "corrected": "",
+      "evidence": ["C2\\F3 commands in this file", "studio\\server.js:62", "studio\\viewport.js:24,158,327,435,668"],
+      "checks": {
+        "contradiction": "Grepped server.js, viewport.js, start.ps1, verify.ps1, scripts\\, tools\\, engines\\, tests\\, public\\ and history\\ for '.studio', homedir(), 'history' directory reads: every .studio use is the secrets folder. No file reads %USERPROFILE%\\.studio\\history. Studio reads history over HTTP (historyUrl, default 100.99.221.23:4390). recorder.py default --dir is ~/.arbitrage/history/data. The folder still exists (2 files, last written 20:23).",
+        "contrapositive": "If something read it, a path with '.studio' + 'history' or a --dir argument would exist; none. Not covered: anything outside Studio code (other tools, a user running recorder.py --dir by hand).",
+        "cases": "server, public, scripts, history scripts, tests: each checked.",
+        "induction": "n/a"
+      }
+    },
+    "C3": {
+      "verdict": "false",
+      "corrected": "The recorder on habanero (history-3, started 21:19 CST) serves one record per request after deduplicating on read, writes counter samples about every 1.1 s (one gap of 5.1 s), has keepDays 45 and a KeepAlive LaunchAgent plist in install-mac.sh, but its file still holds 402 duplicate request records that the reader drops.",
+      "evidence": ["C2\\C3-F1-recorder-live.txt", "C2\\C3-F1-recorder-live2.txt", "C2\\C3-gen-reconcile.txt", "C2\\F1-samples-scan.txt", "studio\\history\\install-mac.sh:12-24", "studio\\history\\recorder.py:307-315"],
+      "checks": {
+        "contradiction": "/h/requests dropped_duplicates=402 at 05:00:15Z and 05:00:36Z: the stored file is not duplicate-free. /h/health: version history-3, skipped_duplicates 15 (writer skips repeats). Served day has no pairs under same-slot-task or same-prompt/gen-within-3 s rules.",
+        "contrapositive": "A duplicate-free file would give raw-served=0. Counter reconciliation (ratio 1.0008) shows the served set is right and the 402 raw rows are real duplicates.",
+        "cases": "Samples: 9564 rows, median gap 1.1 s, p95 1.2 s. Retention: /h/days shows one day only (recorder began today), so '45 days' is configuration only (keepDays 45, housekeeping deletes older files). LaunchAgent restart: plist has RunAtLoad+KeepAlive; whether it is installed and restarts is not checkable from this PC.",
+        "induction": "n/a"
+      }
+    },
+    "L14": {
+      "verdict": "true",
+      "corrected": "",
+      "evidence": ["C2\\L14-procs.txt", "C2\\studio-restart-finding.txt", "C2\\studio-start-end.txt", "studio\\start.ps1 (node --watch server.js)", "studio\\server.js:72,724", "studio\\data\\logs\\boot.jsonl"],
+      "checks": {
+        "contradiction": "Watcher pid 56016 runs 'node --watch server.js'. Studio restarted without any manual start at least 6 times during my round (22:54:21 pid 60104, 22:56 pid 74368, then 05:04:02Z, 05:04:11Z, 05:04:27Z, 05:04:29Z in boot.jsonl, ending pid 72884 at 23:04:29 CST), each time after viewport.js/server.js changed. Key hash (first 8 hex of sha256) 68640B74 at 22:56:25 and again 23:05:01; my cookie/header key was accepted by every restarted instance, including my headless browser sessions mid-restart.",
+        "contrapositive": "If sign-in were lost, the key would be regenerated (server.js:72 random fallback); the key file value is unchanged across restarts.",
+        "cases": "Header key and cookie key tested; a real user's long-lived browser cookie not tested. 'Unchanged from K1/C2' not checkable (no baseline).",
+        "induction": "n/a"
+      }
+    }
+  },
+  "tried_to_break": [
+    "L11: 25 GET variants (encoded dots, backslashes, double encoding, null byte, CRLF, absolute path, case, 200/201/5000 chars, duplicate params, device name, ADS suffix)",
+    "L16: ../../runs/pid raw and encoded, wrong kind",
+    "L10: md.js attribute injection (reproduced), Simulated mode, out-of-order usage rows (none), job ids over 200 chars or odd characters (none among 1343)",
+    "L9: latency of the ?at= call, start close to end (code only)",
+    "C7: sampled idle slots 6 times; reasoned ramp lag",
+    "F1/C3: independent pair count on PC copy, served-set pair scan, counter reconciliation, sample gaps/duplicates, repeat read for growth",
+    "L12: Ollama paths (suggest, direct engine, /api/tags), memory recall, OpenCode config and providers, usage logs of the 3 habanero threads",
+    "C1: 4 simulated failure states in a real browser",
+    "F2: every config that sets OFFLOAD_LOCAL_URL",
+    "Process findings: Studio was restarted many times by --watch while the builder edited server.js and viewport.js during this round (working tree differs from commit 1660d41: +4 lines server.js adding POST /api/factory/start|stop, viewport.js +94 lines). Studio start times: 22:47:40 at start, pid 72884 23:04:29 at end. I did not call the new POST routes."
+  ],
+  "controls_run": 4
+}

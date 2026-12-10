@@ -1,0 +1,75 @@
+{
+  "role": "C3",
+  "reviewer": "product-user-proxy-round3",
+  "verdict": "REVISE",
+  "summary": "The plan is sound on stability, security and comp 4 fidelity, and its owner decisions are honestly marked. As written it cuts over to a smaller app than the one it replaces. It never builds the Bots, Settings and Schedule screens, and it moves search and changed-file links to later slices. The first-look hour is also stated wrongly. Fix those and I would accept.",
+  "blockers": [
+    {
+      "id": "B1",
+      "severity": "BLOCKER",
+      "claim": "No slice, criterion or script step builds a place to create or edit a bot, or the settings and schedules screens, yet C5 moves the old app to /legacy and slice Z deletes public\\app.js. The user's model is 'one chat that routes to bots'. After cutover the user cannot add or change a bot, pick the IDE, switch theme (A1 flow 10 assumes a Settings page that no slice builds), or reach schedules. Section 4.3 mentions lazy 'Settings and Bots pages' and 8.2 cuts 'scheduling UI beyond today's', but 7.1 and section 6 contain nothing that delivers them. The post-mortem class 'USEFUL' list names the Bots page, Settings (model, IDE) and Inbox, and the plan leaves them with no home.",
+      "evidence": "PLAN-studio-v6.review.md lines 302, 316, 704, 807 (only mentions); no slice row 634-657 or criterion 25-47 contains 'Bots page', 'bot editor' or 'Settings'; slice V4 row says '/ serves the new app, the old page moves to /legacy'; slice Z row deletes public\\app.js and /legacy. POSTMORTEM-studio.md s4 lists Bots page and Settings as present and USEFUL.",
+      "reproduce": "cd notes; Select-String PLAN-studio-v6.review.md -Pattern 'Bots page|bot editor|create a bot|Settings page' ; then read rows V1..Z in section 7.1 and confirm none lists bot create/edit or settings among its scope or criteria."
+    },
+    {
+      "id": "B2",
+      "severity": "MAJOR",
+      "claim": "Cutover (C5, about hour 86) happens before parity on things the user has today. Search by message body works in Studio today (post-mortem T11, 'works') and is a QOL must-have. In v6 the panel search and body search land in F2 (about hour 168) and the Ctrl+K palette in F1 (about hour 96). Changed files with open-in-IDE links exist today (post-mortem USEFUL) but arrive in F4 (about hour 184). Criterion 29 V1 and 'V4 post-mortem scenario passes' do not require them. The user would be asked to switch to a build that cannot find yesterday's chat. Either move body search into V3 and changed-file links into V2/V4, or hold cutover until they exist.",
+      "evidence": "PLAN lines 512 (criterion 29: search is F2), 521 (33: palette is F1), 645, 652, 654 (F4 slice), 667-668 (checkpoint hours); POSTMORTEM-studio.md s1 'Find yesterday's conversation' and T11 'Search finds the thread: true'.",
+      "reproduce": "Read PLAN section 7.1 rows V4, F1, F2, F4 and section 7.2; confirm search and changed-files links are absent from V1-V4 criteria lists and are cumulative hour 96, 168 and 184."
+    },
+    {
+      "id": "B3",
+      "severity": "MAJOR",
+      "claim": "The 'first look at about hour 16' claim is inconsistent with the plan's own hours and shows less than it implies. 7.1 puts P0a (6 h) before V1 (16 h) and the checkpoint table's C2=48 equals 6+16+12+14, so C1 is at hour 22, not 16 (the number appears in 7.1, 7.2 and 9.3). C1 is a stub-fed screen. The first time the user sees a real model and real engine in the new UI is C2 (about 48 h); the first time they can use it daily is C5 (about 86 h). Criterion 40's 'one real habaneropowder conversation across the main chat and a hand-off' is assigned to V1, but hand-off needs V2 and a real server needs P1, so V1 cannot pass it. State C1 as about hour 22 and on a stub, say plainly that real use starts at hour 48 to 86, and move the real-conversation clause to P1 or V2.",
+      "evidence": "PLAN lines 636, 638 (hours 6 and 16), 668-672 (C1 about 16, C2 about 48), 773 (9.3 'first at about hour 16'), 531 (criterion 40 slice 'V1 on').",
+      "reproduce": "Sum the Hrs column of rows P0a and V1 in section 7.1 (6+16=22) and compare with the C1 row of section 7.2 (about 16); check that C2 = 6+16+12+14 = 48."
+    },
+    {
+      "id": "B4",
+      "severity": "MINOR",
+      "claim": "The 20-minute user script does not cover the user's first minutes. P0b replaces opening the page with a one-use pairing link (criterion 46), but step 1 is 'Open /'. No step covers first launch and pairing, creating or choosing a bot, a real file edit that raises an approval inside a bot thread, Stop on a running task, or opening an artifact. Fourteen steps with five model turns (23 to 66 s each on the 9B, post-mortem) and four reloads or restarts is unmeasured against the 20-minute cap; the plan admits the times are untimed until C5. How a user re-pairs after losing the cookie is not described.",
+      "evidence": "PLAN 6.5.1 steps 1-14, criterion 46, 6.5 intro ('Neither time is measured yet'); POSTMORTEM s1 turn times.",
+      "reproduce": "Read 6.5.1 and search for 'pair' in the table: Select-String PLAN-studio-v6.review.md -Pattern 'pairing' and confirm it is absent from steps 1-14."
+    },
+    {
+      "id": "B5",
+      "severity": "MINOR",
+      "claim": "Counts disagree. Criteria 1-47 with criterion 30 split into six rows and criterion 37 split into 37a and 37b give 53 rows, not 52. 'Done' is defined as a printed number, so the number must be right.",
+      "evidence": "PLAN lines 79-98 (counts) and 7.0 'Done'; section 6 rows 30a-f and 37a, 37b.",
+      "reproduce": "Count rows in section 6 tables: 47 numbers + 5 (30a-f) + 1 (37a/b) = 53."
+    },
+    {
+      "id": "B6",
+      "severity": "MINOR",
+      "claim": "Gold-plating that can wait or be dropped for a one-user English app: the i18n catalogue with zero-literal lint, 20 NVDA steps, four-viewport pixel baselines in two themes, 30-payload XSS corpus, OpenAPI fuzz, an 8-hour soak, and a 20-minute mini-soak per slice from E2 (about 24 h in Z alone). Most are already deferred to Z or past Release 1, which is the right place; I flag only that Z's 24 h should not block shipping Release 1 or 1.1.",
+      "evidence": "PLAN criteria 13, 37b, 38-40, slice Z row, 7.2 release line.",
+      "reproduce": "Read slice Z row and 7.2; confirm no Release 1 gate depends on 13 or 37b."
+    }
+  ],
+  "findings_ok": [
+    "Comp 4 fidelity is accurate: Threads and Context tabs, panel + at top right, search, artifact strip, Waiting on you with 'Reply go' line, Idle rows with up to 3 thumbnails, composer + and model label with a meter. I opened it; criteria 25, 29, 42 and Appendix B match it.",
+    "Comp 3 mapping is a judgement call, not a copy: its card is 'Choose environment' (a machine) and the plan turns it into a bot card (P-C9). It also leaves out Medium effort and Auto mode. Acceptable, and stated.",
+    "Owner decisions are honestly marked. Images and agent switch are 'pending'. QOL-RESEARCH ranks attach and image paste a must-have and the QOL summary lists 'switch model and agent per chat'; the plan states the gap and a default rather than claiming a signature. The agent-switch cut is a real must-have gap for comp-parity, covered by hand-off for now.",
+    "Facts I checked against the evidence and found true: R4 gzip 243 KB vs about 226 KB (R4 lines 18, 109, 158); R5 line 133 'the main gap with the safest payoff' for per-turn revert; R6 P2 25 s watched with the permission request kept (R6 line 51); R1 line 50 Context tab holds produced files; R4 line 84 B tail60+cv 140 ms and line 103 456 ms; R2 9,152 chars generated with Studio dead (R2 line 216).",
+    "The ask_user design is not the only route: R5 line 29 shows OpenCode has a native question tool (GET /question) enabled for client types app, cli, desktop or a flag, and R5 line 225 lists the client-type check as unchecked. The plan builds its own non-blocking tool and probes it in P0b (R-18); I accept that but the native route should be recorded as the probed alternative.",
+    "Live Studio at 127.0.0.1:4321 answers 401 to an unauthenticated GET, consistent with the stated login requirement. I did not look further."
+  ],
+  "industry_leading_assessment": "Release 2 (about 184 h) would be a credible self-hosted alternative: reload-safe runs, re-offered approvals, exact-command allow, secret isolation and the comp 4 panel are real differentiators from the frontier apps. Release 1 as defined (about 86 h) is reliable but thinner than today's Studio on search, changed files and bot management, so it is not yet 'industry leading' and should not be offered as a cutover. The 9B routing and hand_off quality is out of scope by design.",
+  "early_value": "First visible screen is hour 22 by the plan's own table (stub). First real-engine view of it is C2 (about 48 h). Day-to-day use starts at C5 (about 86 h) if B1 and B2 are fixed.",
+  "criteria_checked": ["1","3","5","14","15","25","26","27","28","29","30a","32","33","34","36","41","42","43","46"],
+  "not_checked": [
+    "R1 to R6 read in full: not done. I read the brief, plan, post-mortem, QOL matrix to row 1f and all four comps in full, and verified the plan's cited figures from R1, R2, R4, R5 and R6 by targeted search of those reports, not by reading every page.",
+    "Live Studio beyond one unauthenticated GET (401).",
+    "Criteria 2, 4, 6-13, 16-24, 35, 37-40, 44, 45, 47 were read for product meaning only, not for engineering soundness.",
+    "The planted defect for this round: I did not open the committee seed file as instructed. The most likely plant I found is the hour-16 claim in B3 (the plan's own table gives 22); other numeric mismatches are B5."
+  ],
+  "tried_to_break": [
+    "Summed slice hours against the checkpoint table and release line (found C1 mismatch; Release 1 86 h, 1.1 118 h and 2 184 h agree).",
+    "Searched the plan for any slice or criterion that delivers bot create/edit, settings, schedules, search before cutover, and the first-launch pairing step (found none).",
+    "Compared the plan's comp 4, comp 3 and comp 1 claims with the images (comp 4 and 3 match).",
+    "Counted criteria rows against the printed 47 and 52 (53 by my count).",
+    "Checked eight cited facts against R1, R2, R4, R5 and R6 text (all held)."
+  ],
+  "controls_run": 1
+}

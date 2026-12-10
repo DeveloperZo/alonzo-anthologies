@@ -1,0 +1,71 @@
+{
+ "role": "C1",
+ "verdict": "REVISE",
+ "blockers": [
+  {
+   "id": "B1",
+   "severity": "BLOCKER",
+   "claim": "F1-busy shows 'items done 824' on the habaneropowder card while its own headline says '842 items done today, 182 per million'. The F1 card number is false, and the packet's 'all figures agree across panels / 37 of 37 checks pass' claim (CONCEPT T1) is false for F1.",
+   "evidence": "F1-busy.png and F1-busy.html card: >824<. Headline in the same frame: 842. F3 and F4 cards show 842. numbers.json F1_busy.items_done = 842. Recount from usage.jsonl (check==true, t1 <= 2026-12-08T20:56:04-06:00) = 842. 824 / 4.615348 M = 178.5, not the 182 shown big on the same card; 842 / 4.615348 = 182.43.",
+   "reproduce": "Select-String '>824<|>842<' in packet\\frames\\F1-busy.html, then view F1-busy.png. Recount: rows of usage.jsonl where check -eq $true and t1 -le 1796784964 (20:56:04 CST) gives 842 (858 jobs <= that time, 16 failed, 910 ids unique in the file now)."
+  },
+  {
+   "id": "B2",
+   "severity": "MAJOR",
+   "claim": "CONCEPT T4 says the left column has 220 px free under F4's panel, so a 5th and 6th machine fit ('holds up to 6 machines'). The 6th does not fit.",
+   "evidence": "In F4-cinnamonsugar.png the panels sit at about y 440-532 (limesalt) and 552-644 (cinnamonsugar), a 112 px pitch. A 5th panel would be about 664-756. A 6th would be about 776-868, which overlaps the footer text at y~857 and the ILLUSTRATIVE line at y~881. Real free space before the footer is about 195 px, and 2 panels plus gaps need about 204 px. The claim is unproven by any frame and arithmetically false for 6. A 5th machine fits. A 4th (F4) is shown.",
+   "reproduce": "View F4-cinnamonsugar.png; add 112 px pitch twice from y=552."
+  },
+  {
+   "id": "B3",
+   "severity": "MAJOR",
+   "claim": "The headline '842 items done today, 182 per million home tokens' divides items and tokens that cover different windows and populations, and the screen says only 'today'.",
+   "evidence": "Meter counting_server_since = 18:20:40, so 'today' tokens start at 18:20 (Studio's 59,172 pre-16:40 tokens excluded, about 7%). The first passed Factory job in usage.jsonl is at 19:23:19, so items start 63 min later. Meter Factory = 3,689,367 tokens (941 requests). usage.jsonl jobs up to the snapshot = 858 jobs, 3,188,003 tokens, so 501,364 Factory tokens (13.6%) have no job record. Passed-item tokens are 3,094,716. The denominator also includes Studio 822,534 and direct 103,447, which make no items. The ratio is a lower bound. CONCEPT section 4 and 8 say so, but the frame and footer do not. U7 and U9 hold for the numerator (842 recomputed, ids unique, no join with the meter). They do not hold for the ratio's window.",
+   "reproduce": "meter-snapshot.json by_caller_today.factory prompt+completion = 2,374,875+1,314,492 = 3,689,367. Sum prompt+completion of usage.jsonl rows with t1 <= 1796784964 = 3,188,003. Minimum t1 of usage.jsonl = 1796779398 = 19:23:18 CST."
+  },
+  {
+   "id": "B4",
+   "severity": "MINOR",
+   "claim": "research and CONCEPT section 2 say claude-opus-5-5 appears 'in 8 Claude Code messages with usage'. numbers.json says frontier_msgs 7.",
+   "evidence": "Deduplicated by message.id|requestId in ~/.claude/projects, 2026-12-08 up to 20:56:04: 7 claude-opus-5-5 messages (in 16, out 1654, cache write 39,221, cache read 588,258) plus 1 '<synthetic>' message with all-zero usage at 16:31. The 40,891 total on screen = 16+1654+39,221 is correct.",
+   "reproduce": "Parse ~/.claude/projects/**/*.jsonl lines containing message.usage, dedupe by message.id and requestId, group by message.model."
+  },
+  {
+   "id": "B5",
+   "severity": "MINOR",
+   "claim": "'228 tok/s' is described as output tokens of the last 15 requests over their 92 s span.",
+   "evidence": "Sum of completion over the 15 recent rows = 20,956. 20,956 / 92 = 227.8, so the figure matches. The span is first-finish to last-finish, so the first request's 623 tokens finished before the window opens. Excluding it gives 20,333 / 92 = 221. The figure is a rough rate. It is also not the consumer's 5-minute rate the motion spec says drives the dot count (10 dots = round(227.8/22), consistent with the meter-derived rate only)."
+   ,
+   "reproduce": "Sum 'completion' over meter-snapshot.json recent[]; span = 20:56:04 - 20:54:32."
+  }
+ ],
+ "criteria_checked": [
+  "U1 clear: F1 headline plus one big number is readable in F2, F3 and F4. In F1 the card shows 824 against the headline's 842, so clarity fails there until B1 is fixed",
+  "U2 engaging: UNPROVEN. Stills only, and T3 admits it. No motion artifact in the packet",
+  "U3 flow: partially proven. Dots on the Factory ribbon (10) are consistent with 227.8/22. Ribbon widths match 54*sqrt(tokens/2.5M): Factory 65.6, Studio 31.0, direct 11.0, Claude 6.9 px. Motion itself is UNPROVEN",
+  "U4 topology: proven. The meter listener is 127.0.0.1 (Get-NetTCPConnection :8099), so callers are local to lemonpepper. Claude transcripts are local. Direct calls sit outside any machine. limesalt offline: board/status.json last_seen 2026-12-08T20:26:26Z = 14:26:26 CST, shown as 'since 14:27'. Two route kinds (blue home, orange frontier) are shown. Habanero as route host is a network claim I did not recheck",
+  "U5 volume: proven for width formula and for the 90:1 token ratio (3,689,367/40,891 = 90.2) against 9.5:1 width (65.6/6.9). Numbers on chips match",
+  "U6 minimalism: each element maps to a question in CONCEPT section 2. Headline, footer, chips and cards each answer one. No unmapped element seen",
+  "U7 numbers vs data: F1 recomputed: factory 3,689,367, studio 822,534, direct 103,447, home 4,615,348, lemonpepper 4.55 M (= 3,689,367+822,534+40,891 = 4,552,792), frontier 40,891 and cache read 588,258, 842 items, 182.43, 228 tok/s, '88% vs 99%' share (4,615,348/5,244,497 = 88.0%; /4,656,239 = 99.1%). F1 items card 824 is a mismatch (B1). F2 recomputed: history file rows with t1 <= 16:45 = 45, all studio, 59,172 tokens, 0 factory items before 19:23, 0 Claude messages before 20:16. Matches. F3 and F4 reuse F1 numbers and match them, with 842",
+  "U8 scales to a 4th machine: proven by F4 (illustrative). The claim for 5 or 6 machines fails at 6 (B2)",
+  "U9 'items done' definitions: D1 source is stated (usage.jsonl, check==true, t1 <= as-of). The count of 842 is reproduced. Unique ids: 910 of 910 now. The double-count check is only by id, so a retry under a new id would not be caught, which CONCEPT admits. D2 to D4 are labelled 'not measured yet'. The window mismatch with the token denominator is not stated on screen (B3)"
+ ],
+ "not_checked": [
+  "evidence/verify_gate.py and gate-result.json: outside the allowed reading scope, so the 37/37 claim is untested directly",
+  "habanero as the real serving host (the 100.99.221.23 connections), tailscale status, LiteLLM relay route 401",
+  "Studio thread store (D2) and the Kiro work ledger (D3)",
+  "F2 limesalt 'offline since 14:27' at the 16:45 as-of time. I checked it only against the later board snapshot",
+  "Motion behaviour and the 600 ms and 800 ms timings (no live build)",
+  "Live meter figures after 20:56:04 (the meter has moved on)"
+ ],
+ "tried_to_break": [
+  "Recounted items with and without the t1 <= now filter: 842 with the filter, 893 with check==true at any time, 858 jobs",
+  "Looked for duplicate ids and for retries that fail then pass: ids unique, 16 failures in range",
+  "Tested whether F2 would show items or Claude tokens earlier than 16:45: first item 19:23, first Claude message 20:16, both consistent with zero",
+  "Cross-compared the meter's Factory tokens against the Factory job log: 13.6% gap found (B3)",
+  "Compared every figure on the habanero card against the headline in F1, F3 and F4: found 824 vs 842 in F1 only",
+  "Tested the 5th and 6th machine fit by pixel arithmetic: the 6th collides with the footer (B2)",
+  "Checked sum identity direct+attributed = today (2,979,869+67,406 = 3,047,275) and prompt+completion = 4,615,348"
+ ],
+ "controls_run": 9
+}

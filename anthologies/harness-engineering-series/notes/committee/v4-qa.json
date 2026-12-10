@@ -1,0 +1,167 @@
+{
+  "reviewer": "qa",
+  "verdict": "reject",
+  "verdict_note": "Reject means revise and resubmit: every blocker is a small edit to the plan, none needs a new design. Reviewed file: notes/PLAN-studio-v4.review.md. A line diff against notes/PLAN-studio-v4.md shows exactly one differing line, the lemonpepper row of the section 5.3 table (B1). Reviewed from the 'qa / criteria auditor' role only: plan text and evidence files, no code run, no browser run.",
+  "blockers": [
+    {
+      "id": "B1",
+      "plan_ref": "5.3 Sandbox choice, lemonpepper row, 'Now' cell",
+      "claim": "The plan says the Windows job object 'also blocks file writes outside the repo and all outbound network'. The evidence says the opposite: a job object limits process count, memory and CPU and kills the tree, and does NOT limit files or network.",
+      "evidence": "notes/research/R6-gap-probes.md line 89 ('It does **not** limit files or network.') and line 94 table row ('Windows job object | processes, memory, CPU, tree kill | none (measured)'). The plan contradicts itself: 9.1 premise table ('limits processes and memory, not files or network'), R-6, criterion 18 (UI text 'Files and network are not confined'), 5.3's own rule line ('Studio claims no file or network boundary on Windows'), and section 10. PLAN-studio-v4.md has the correct sentence ('it does **not** limit files or network'); the reviewed file differs on this one line.",
+      "why_it_blocks": "A false security statement. If the builder or the UI copy follows 5.3 the user is told a boundary exists that does not. It also makes criterion 18 (which demands the UI say files and network are not confined) disagree with the plan section that justifies it, so a reviewer cannot tell which text is the contract. Reproduce: open both files, find the line starting '| lemonpepper (Windows 11 Pro', compare with R6 line 89.",
+      "fix": "Replace the clause with 'it does not limit files or network' (as in PLAN-studio-v4.md). Add a plan-wide check that every statement about what the job object confines matches R6 P4 (processes, memory, CPU, tree kill only)."
+    },
+    {
+      "id": "B2",
+      "plan_ref": "1.2 M3, criterion 3, 3.5 step 4 (boot recovery) versus criterion 5",
+      "claim": "The clock for crash recovery starts after recovery is finished, so criterion 3 cannot fail on its time limit, and the boot rule contradicts criterion 5.",
+      "evidence": "PLAN 3.5 step 4: 'Only then open the HTTP port.' M3 and criterion 3: 'Within 10 s of the port opening every run is running, finished, or interrupted'. Recovery completes before the port opens, so the measured interval is about 0 whatever recovery costs. Step 2 of 3.5 also says with the engine down Studio 'retry every 5 s, start no new runs until OpenCode answers' while the port is still closed; criterion 5 needs the UI up (an 'interrupted: engine-down' card, then 'Continue') with OpenCode down. Source test R2 T4 (notes/research/R2-stability.md test table) says 'Within 10 s the run is running again', measured from restart, not from port open.",
+      "why_it_blocks": "A criterion that cannot fail on its stated threshold, and two rules that cannot both hold (port waits for the engine; UI must show engine-down). A stranger running criterion 3 with a 5-minute recovery would see it pass. Reproduce: read M3, criterion 3 and 3.5 step 4 together.",
+      "fix": "Measure from process start (or from kill -9 return) to 'every run has a true state in GET /api/events', with a hard limit. Open the port before or during recovery, answering with a 'recovering' state; engine-down must not hold the port closed."
+    },
+    {
+      "id": "B3",
+      "plan_ref": "6 (criteria 1 to 33), 7 (Done rule), 5.4 item 3 (UG8)",
+      "claim": "Research must-haves and post-mortem missing-core items exist that no criterion covers. Because 'done' is defined as the 33 criteria, they can be skipped without any gate going red.",
+      "evidence": "(a) R2 chaos tests with no criterion: T2 (browser-to-Studio outage 10 s and 120 s), T8 (PATCH /config mid-run), T16 (model hangs after first token; the plan itself builds 'failed: model-idle' in 3.3), T19 (disk full), T20 (sleep and wake, catch up within 3 s), T21 (scheduled job hang), T23 (10,000 runs, logs capped, list under 50 ms). Source: notes/research/R2-stability.md test table T1 to T23. Criteria 1 to 10 cite only T1, T3 to T7, T9 to T15, T17, T18, T22. UG8 says 'T1 to T23', but Done in section 7 counts only the 33 criteria. (b) POSTMORTEM section 4 'Core features MISSING' items 6 to 10 and parts of 3 and 4: new-chat screen with agent, repo and model on the composer and 'continue uncommitted work' (6; criterion 20 only has 'empty state'); switch agent or model inside a chat with context kept (7; cut in 8.2 without a criterion or a user decision); @-mention files, clickable paths, slash commands (8; not cut, not covered); context meter and compact (9; drawn in the 2.2 sketch as '6.1k / 32k', no criterion); timestamps and model per message (3; criterion 24 lists copy only); date groups Today / Yesterday / Earlier and 'Find yesterday's conversation' (4 and the usage table row; criterion 23 groups by state only); per-thread model select (marked USEFUL in section 4 table; no criterion). The plan states it read the post-mortem 'sections 0 to 2' only (plan header), so sections 3 to 6, which hold these lists, were not read. (c) R4 5.5 (i18n basics, an eslint rule banning literal strings) and A13's 20-step NVDA list have no criterion or named list.",
+      "why_it_blocks": "Coverage must hold both ways. These items were each raised by the user's own verdicts or by research and are the kind of core gaps that made the last build 'intern'. With 'done = 33 green' they can vanish silently, which is the post-mortem root cause 2 again (a checklist the build never had).",
+      "fix": "Add criteria (or an explicit, user-visible 'cut' row in 8.x with the reason) for each item above. Add criterion 10b or extend 1 to 10 to name T2, T8, T16, T19, T20, T21, T23 and make Done require all of UG8 T1 to T23, not only the cited ones. Add a coverage table in the plan: every research must-have and every post-mortem 'missing core' row maps to a criterion or a signed cut."
+    },
+    {
+      "id": "B4",
+      "plan_ref": "5.4 (UG1, UG4, UG5, UG6, crawler) and 7 (gate column)",
+      "claim": "Gates are not required to have a negative control. UG1 proves a test fails only against the old build, which does not prove the gate detects a regression; no gate in section 7 names a control, and two have a structural way to pass by themselves.",
+      "evidence": "Section 5.2 PG6 requires a negative control for checks, but section 6 (gate column) and section 7 (Must pass column) name none per criterion, except the S1d tamper test and the committee planted defect. Visual: baselines are taken from the new build and 'signed once by the user' (criterion 31), so the first run cannot fail and no control proves the comparison notices a 1-pixel or region change. Crawler (criterion 32, 5.4 item 11): 'does something observable' is not defined; a control would be a seeded dead control. Existing proof that this failure mode is real: studio/qa/ui-flows.js line 44 swallows a timeout with .catch(() => {}) and prints 'FINDING approvals tab badge ... empty' as a console line while the step still passes; QA-REPORT.md records the same bug as 'BROKEN' under a headline 'smoke 34/34, ui-flows pass'. QA-REPORT.md run log: run 1 had 16 dead controls (app.js:234 threw) and a 25/34 smoke; the crawler needs a control that reproduces exactly that throw.",
+      "why_it_blocks": "A gate with no way to fail is not a gate. The post-mortem (section 2, P6, P7 and T5) shows green scripts accepted while the product was wrong. Reproduce: run studio/qa/ui-flows.js against a build with an empty #n-appr; it exits with the step passed and only a FINDING line.",
+      "fix": "For every gate in sections 6 and 7 add a named control: a seeded violation that must make that gate red (axe: a button with no name; perf: a 200 ms sleep; visual: a moved region; crawler: a dead onclick; approval-truth: a card text that differs by one character; reconcile: an approval left unanswered). Require 'FINDING', 'INFO' and 'WARN' lines to fail the run, and ban .catch(() => {}) around an assertion in test code (lint). Gates are accepted only with the control red in the evidence bundle."
+    },
+    {
+      "id": "B5",
+      "plan_ref": "7, last paragraph ('If S3 runs long, drop in this order...')",
+      "claim": "The plan defines done as all 33 gates green and says a count such as '30 of 33' is never done, then lists criteria it may drop when late.",
+      "evidence": "Section 7: 'Done is all 33 gates green on a clean checkout ... A count such as 30 of 33 is never done' followed by 'If S3 runs long, drop in this order: undo (28 part), then worktree branch cleanup polish; each dropped item is named in the done note.' POSTMORTEM section 6 root cause 4: 'Failures were relabelled instead of fixed: 33 of 34 held up as proof, later 25/34 not triaged was committed'; section 2: pass-4 commit 'smoke 25/34 in last run, not triaged'.",
+      "why_it_blocks": "A named done-note is the relabelling the post-mortem blames. Criteria 27 and 28 would be reported green by deletion. No rule says who may approve a drop.",
+      "fix": "Delete the sentence, or require that a dropped item be removed from section 6 by a user-signed edit to the criteria file before the slice is accepted, and that Done then reads 'all N remaining criteria green' with N printed."
+    },
+    {
+      "id": "B6",
+      "plan_ref": "5.5 Committee protocol (planted defect, quorum, 'counted by code')",
+      "claim": "As written the committee protocol cannot be tested the way it says. The planted defect is put 'in the reviewed diff', but two of three roles do not see the diff, and there is no marker, no INVALID outcome, no gates file and no named tally program.",
+      "evidence": "Plan 5.5 table: C1 sees 'criteria file, evidence bundle'; C3 sees 'screenshots, the user's own words and task script' and 'does not see code'. The plan says the verifier 'plants one known flaw in the reviewed diff (a deleted test, a weak path check, a refreshed baseline, an always pass-through)'. A reviewer who 'accepts it is void'. C3 can never see a diff plant, so C3 is void every round and the 2-of-3 rule collapses to C1 and C2; C1 sees no diff either. The installed skill C:\\Users\\awill\\.kiro\\crew\\skills\\studio-committee-review\\SKILL.md plants 'one defect in every packet' with a seeded.json 'marker' a reviewer must mention, writes gates.json and round.json, returns INVALID when fewer than 2 valid verdicts or when no valid reviewer caught the plant, and ships committee.js (it exists in that folder). The plan names a skill 'committee-review' as 'to write' (10.1) and says 'No installed skill covers them'. The plan also lists the plant types in public, so a reviewer prompt can be tuned to them.",
+      "why_it_blocks": "Criterion 33 and M14 say a slice needs 'a valid committee record with the planted defect caught', but under 5.5 a stranger cannot decide whether a record is valid: the plant is not defined per role, the catch test has no marker, and the quorum arithmetic is unreachable when roles are void by construction. Reproduce: for role C3, list what it sees and look for the plant.",
+      "fix": "Adopt the installed studio-committee-review rules in 5.5: one plant per packet matched to that role's input (a planted missing test in the C1 bundle, a planted 'sudo' rule removal in the C2 diff copy, a planted dead control or an 'ok' screenshot of a broken state in the C3 packet), a seeded.json marker, INVALID when fewer than 2 valid verdicts, gates.json, and the committee.js tally. Rotate plant types and do not list them in a document the reviewers can read. Rename 10.1's first rows to the installed skills (studio-committee-review, studio-post-run-verify, studio-input-gate-audit, studio-ui-run) and state which of their checks are missing."
+    },
+    {
+      "id": "B7",
+      "plan_ref": "Criteria 3, 10, 18, 29, 31, and 33 (6.1 to 6.4)",
+      "claim": "Six criteria cannot be decided by a stranger because a number, a corpus, a seed or a check is left undefined, or the criterion is circular.",
+      "evidence": "Criterion 3: 'at 200 random moments over 200 runs' has no seed, so a failure cannot be replayed. Criterion 10: 'does not grow Studio's memory past a set bound' (R2 T17 also says 'a set bound'): the bound is never given; the same criterion needs an 8-hour soak while section 7 sizes each slice 'for one sitting of verification'. Criterion 18: 'A command that forks beyond the job limit is refused' and 'a scripted memory hog is stopped at the limit': the process, memory and CPU limits are not stated anywhere in the plan. Criterion 29: 'NVDA manual pass of 20 steps each milestone' (4.3): the 20 steps are not listed; 'keyboard-only run of every main flow': the flows are not listed. Criterion 31: 'region check' and 'comp-diff' against comps 1, 3, 4 have no thresholds, no region list and no tool (comp-diff is in the 'skills to write' list in 10.1); baselines are 'signed once by the user', the user is not a stranger and cannot be the only check. Criterion 33 is a process statement checked by an 'evidence-bundle audit' skill that does not exist yet. Also 30 and 4.3: no sample count, percentile window or machine is given for the p95 numbers (R4 5.2 baseline was measured once on 2026-12-07).",
+      "why_it_blocks": "The brief and this review's rule are that a stranger in a real browser can decide each criterion without the builder's help. For these six the builder chooses the number, corpus or seed, so the builder can make them pass.",
+      "fix": "State each missing value in section 6 or 4.3: the seed (logged on every run), the memory bound in MB, the job-object limits, the NVDA step list and the keyboard flow list (as files in the repo), the comp-diff regions and tolerances, N runs and percentile for each perf number with the machine, and drop criterion 33 as a numbered criterion in favour of a slice entry rule (it cannot be a pass/fail test of the product)."
+    }
+  ],
+  "changes": [
+    {
+      "id": "C1",
+      "plan_ref": "6.1 to 6.4 (Source column), 3.3, 1.2",
+      "change": "Disambiguate test ids. R2 has two namespaces: measured results 'R2-T3a, R2-T3b, R2-T5, R2-T6, R2-T7' (double send, edit during run, delete during run) and the planned chaos list 'T1 to T23' (T5 = kill -9 fuzz, T6 = kill OpenCode, T7 = silent proxy). The plan writes 'R2 T5', 'R2 T6, T7' for both. Criterion 6 cites 'R2 T5' for double send (measured), criterion 7 cites 'R2 T6, T7, T11' (measured T6, T7; planned T11), criterion 4 cites 'T7' (planned). Use 'R2-T5 (measured)' versus 'chaos T5 (planned)'.",
+      "evidence": "notes/research/R2-stability.md lines 106 to 111 (measured, prefixed R2-T) versus the planned table with plain T1 to T23."
+    },
+    {
+      "id": "C2",
+      "plan_ref": "6.3 criterion 24 'Auto-title within 2 s'",
+      "change": "State how the title is made. If it is the first prompt cut to N characters, say so (decidable). If a model writes it, the 2 s limit and the title text depend on the model, which the brief forbids as a criterion. The plan removes suggest() and the Ollama call from the critical path (3.3), so the title source must be stated.",
+      "evidence": "POSTMORTEM.md section 1, 'Find yesterday's conversation': titles are the first prompt cut at about 40 characters; plan 3.3 'suggest() removed'."
+    },
+    {
+      "id": "C3",
+      "plan_ref": "5.4 item 2, and the criteria that use the stub",
+      "change": "Say what happens to studio/qa/smoke.js and studio/qa/ui-flows.js. smoke.js line 183 asserts the live model answered 'pong' (a model-quality check) and runs against the live server (BASE default http://127.0.0.1:4321, line 7); both mutate the live bot list and threads. Declare them retired or ported to the stub on scratch ports, and state that nothing in section 6 may depend on a model reply other than the stub's script.",
+      "evidence": "studio/qa/smoke.js lines 7 and 183; QA-REPORT.md 'Notes on my own mistakes' (explore.js clicked Save settings on the live UI and changed accent)."
+    },
+    {
+      "id": "C4",
+      "plan_ref": "Criterion 14 and S1b",
+      "change": "Criterion 14 requires the wrapped forms (powershell -Command, cmd /c, bash -c, absolute path) to be blocked by OpenCode config rules. R3 shows the existing 'claude *' deny did not stop a nested powershell -Command 'claude ...' (it ran and failed on a missing command), and Claude's own docs list wrappers as not stopped by a rule form. Name the rule patterns planned (for example a wide glob on the vendor CLI names inside the string), list the 9 must-allow probes and the corpus as committed files with a checksum, and say what happens if config rules cannot meet 'zero of the corpus' (the criterion would then be unsatisfiable, or satisfied only by a pattern that blocks any command containing a URL, the false positive R3 found in Studio's regex).",
+      "evidence": "notes/research/R3-validation.md section 2.6 (B, third bullet) and the 'http://' false-positive row."
+    },
+    {
+      "id": "C5",
+      "plan_ref": "5.4 item 1 (UG1) and 7 S0a",
+      "change": "UG1 says criteria tests are 'seen RED against the previous build'. Several criteria the old build already passes (stop works in 1.6 s; axe 0 violations on the landing view; load 40 ms) cannot go red against it. Say that for those, the RED proof is the seeded control from B4, not the old build.",
+      "evidence": "POSTMORTEM.md section 1 rows 'Stop a reply' (works); R4 s1 (axe 0 violations on landing view)."
+    },
+    {
+      "id": "C6",
+      "plan_ref": "7 'Checks' column and 5.5",
+      "change": "'V = a verifier who is not the builder' names a role, not a runner. State who or what runs V for each slice (which agent or person, which command, which machine) and where its output is stored, so a stranger can re-run it. Also state who writes the gate tools listed only in 10.1 (a11y-gate, perf-gate, csp-and-headers-check, comp-diff, notification-check, worktree-task-runner, evidence-bundle): S0a writes two skills; nothing schedules the rest, yet S1a, S2a and S3a name them as gates.",
+      "evidence": "PLAN 7 S0a scope (writes studio-chaos-run and lab-opencode-fake-model only) versus 6.x gate names and 10.1 table."
+    },
+    {
+      "id": "C7",
+      "plan_ref": "2.2 sketch, 6.5 step table",
+      "change": "The plan claims the script 'takes about 17 minutes' for 15 steps including kill and restart of Studio, approvals, recordings and a console crawl. This is an estimate; mark it 'not measured' (plan says so for the committee cost, not here), or time one dry run during S0a.",
+      "evidence": "PLAN 6.5 last paragraph."
+    },
+    {
+      "id": "C8",
+      "plan_ref": "5.5 'Cost (estimate, not measured)' and 'about three short local calls'",
+      "change": "C1 to C3 on a local 9B reading a criteria file plus an evidence bundle may not hold the context (the plan itself uses a 32k window in the sketch). Add a size cap for the packet and record the planted-defect catch rate per reviewer model, because a reviewer that cannot read the packet will either void or rubber-stamp.",
+      "evidence": "PLAN 2.2 sketch ('6.1k / 32k'); R3 6.2 (agreement overstates evidence)."
+    },
+    {
+      "id": "C9",
+      "plan_ref": "6.5 script and 6.3 criterion 32",
+      "change": "Step 16 and criterion 32 use 'habaneropowder' for 'one live run'. State that the pass condition is plumbing only (a run reaches a terminal state, no console error), not the answer, so the live step cannot become a model-quality check.",
+      "evidence": "BRIEF-harness-ui.md 'Model answer quality is NEVER a criterion'."
+    }
+  ],
+  "false_claims_found": [
+    {
+      "plan_ref": "5.3 table, lemonpepper row",
+      "plan_says": "Job object 'also blocks file writes outside the repo and all outbound network'.",
+      "evidence_says": "Job object limits processes, memory, CPU and kills the tree; it does not limit files or network.",
+      "evidence": "notes/research/R6-gap-probes.md line 89 and line 94; plan's own 9.1, R-6, criterion 18, section 10"
+    },
+    {
+      "plan_ref": "10.1 heading and first row ('no installed skill covers them'; 'committee-review')",
+      "plan_says": "No installed skill covers committee review, post-run verify, input-gate audit or the UI run; they are to be written.",
+      "evidence_says": "C:\\Users\\awill\\.kiro\\crew\\skills holds studio-committee-review (with committee.js), studio-post-run-verify, studio-input-gate-audit and studio-ui-run, each describing the same role.",
+      "evidence": "C:\\Users\\awill\\.kiro\\crew\\skills\\studio-committee-review\\SKILL.md and the skill index; the plan's 'skills missing' list and its own 5.5 duplicate them without the skill's INVALID, marker and gates rules"
+    },
+    {
+      "plan_ref": "Plan header ('Read in full ... the post-mortem (sections 0 to 2)') versus 6 'Every criterion ... traces' and the coverage claim in 6.5",
+      "plan_says": "The 33 criteria, script and suites cover the post-mortem's missing core.",
+      "evidence_says": "Post-mortem section 4 lists ten missing-core items (new-chat screen, switch agent, @-mention files and clickable paths, context meter, per-message model and time, date groups, show request). Items 6 to 9 and the date-group row have no criterion; the plan read only sections 0 to 2.",
+      "evidence": "notes/POSTMORTEM-studio.md section 4 'Core features MISSING'; PLAN header paragraph"
+    },
+    {
+      "plan_ref": "5.4 item 3 (UG8) 'R2 tests T1 to T23' and 7 'Done is all 33 gates green'",
+      "plan_says": "Chaos suite T1 to T23 is part of acceptance.",
+      "evidence_says": "Criteria 1 to 10 cite only T1, T3 to T7, T9 to T15, T17, T18, T22. T2, T8, T16, T19, T20, T21 and T23 are in no criterion, and Done counts criteria only.",
+      "evidence": "notes/research/R2-stability.md test table; PLAN section 6.1 'Gate' column"
+    }
+  ],
+  "checked_and_fine": [
+    "Criteria count is 33: 10 in 6.1, 9 in 6.2, 9 in 6.3, 5 in 6.4. Each row has an action, a 'Fails if' column and a source.",
+    "No numbered criterion judges model answers. Routing and report tests use a stub that emits hand_off or report; 2.3 states routing quality is the model's and never a criterion.",
+    "Today-column numbers in 1.2 and the 4.3 budgets match R4 s1 and s5.2 (140 KB, LCP 180 ms, CLS 0.022; 300 KB, 300/800 ms, CLS 0.05, 150 ms/400 ms, 20 MB soak, 1,000-message thread at 1x and 4x).",
+    "Accessibility budget A1 to A12, A14 to A17 map to the 4.3 accessibility row and criterion 29; NVDA is correctly marked manual (R4 A13).",
+    "Committee design keeps the right rules: gates first, a red gate cannot be overridden, open reproducible blocker stops the slice whatever the votes, builder summary withheld, shuffled order, ABSTAIN/void rules for a REVISE without reproduction and an ACCEPT with controls_run 0, security slices need every valid reviewer. These match studio-committee-review/SKILL.md and R3 6.3.",
+    "Claim that 'deny' tests must assert 'blocked', not 'did not succeed' (R23) is correct and sourced (R3 s1).",
+    "Post-mortem scenario rows reload, rename, delete, copy, edit, regenerate, draft, pinned composer, stop, steer and tool steps while working all map to criteria 1, 20, 24, 25.",
+    "The plan would have caught these post-mortem failures if its gates run as written: reload kills the run (criterion 1), Finished header over an unanswered message (reducer property test, criterion 25), stale 'not available yet' pill (banned strings, crawler), steer disabled while the API documents it (criterion 25), 25/34 committed untriaged (Done rule, apart from B5), builders running their own acceptance (UG1, section 5 principle).",
+    "Section 6.5 table: criteria 2-4, 6-10, 16-19, 29-33 are stated as suite-only; the rest appear in the script. That coverage statement is consistent with the table.",
+    "Citation form (R2 s3.4, R6 P1 etc.) points to sections that exist in the reports; spot checks of R6 P1, P2, P4, R2 F3, F22, R3 s2.6 and R4 5.2 matched the plan's description."
+  ],
+  "not_checked": [
+    "Whether R6 P1 to P5 measurements are accurate (taken as evidence; only P4 job-object text was cross-read).",
+    "R1 and R5 must-haves in full: coverage was checked against R2 tests, R4 A1 to A17 and P1 to P12, R3 gates and the post-mortem, not every row of R1 s0 to s7 or R5 s3.",
+    "Whether OpenCode 1.19.6 can enforce criterion 14 by config alone (no OpenCode run).",
+    "The arXiv numbers cited in R3 6.2 (2609.22512, 2605.29800) were not opened.",
+    "Section 7 time estimates and the 'one sitting per slice' sizing.",
+    "Comps and screenshots were not opened; layout criteria 20, 23, 31 were checked as text only.",
+    "The first 'notes' directory listing contained a deeply nested skill-tests/studio-post-run-verify/tamper-run path that failed to enumerate (path too long); other notes folders under it were not inspected.",
+    "Other reviewers' files, per instruction."
+  ]
+}

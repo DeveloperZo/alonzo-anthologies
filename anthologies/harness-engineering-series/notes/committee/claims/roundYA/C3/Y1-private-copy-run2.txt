@@ -1,0 +1,25 @@
+start: 2026-12-09T03:18:37.7001682-06:00
+pipes path in copy: C:\c3w\Factory\pipelines\runs\pid
+T0 baseline (no processes): state=stopped | why=no supervisor and no runner process | processes=0 supervisor, 0 runner | relay=HTTP 200 in 3 ms | pidfile=no pid file
+lookalike pids: 99420,101012,87204,90212
+T1 lookalikes only: state=stopped | why=no supervisor and no runner process | processes=0 supervisor, 0 runner | relay=no answer: ECONNREFUSED | pidfile=no pid file
+  pid 101012: "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -Command Start-Sleep 300 # supervisor.ps1 
+  pid 87204: "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -Command Start-Sleep 300 # -File C:\other\pipelines\supervisor.ps1 and C:\other\pipeline.py run 
+T2 real-shaped supervisor just started (no runner yet): state=error | why=runner PID 83180 is present but the relay does not answer | processes=1 supervisor, 2 runner | relay=no answer: ECONNREFUSED | pidfile=PID 83180 is alive
+port4000 before T3: 
+T3 supervisor + runner (relay down on 4000): state=error | why=runner PID 83180 is present but the relay does not answer | processes=1 supervisor, 2 runner | relay=no answer: ECONNREFUSED | pidfile=PID 83180 is alive
+  real-shape pid 111596 parent 49904 [powershell.exe]: "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -File C:\c3w\Factory\pipelines\supervisor.ps1 
+  real-shape pid 1376 parent 111596 [py.exe]: "C:\Windows\py.exe" -3 C:\c3w\Factory\pipelines\pipeline.py run --target-tokens 0 --workers 4
+  real-shape pid 83180 parent 1376 [python.exe]: C:\Python312\python.exe C:\c3w\Factory\pipelines\pipeline.py run --target-tokens 0 --workers 4
+pid file content: 83180
+T4 supervisor + runner + relay stub up: state=error | why=runner PID 83180 is present but the relay does not answer | processes=1 supervisor, 2 runner | relay=no answer: ECONNREFUSED | pidfile=PID 83180 is alive
+killed pids: 1376,83180,99420,101012,87204,90212,111596,103152
+T5 after cleanup: state=stopped | why=no supervisor and no runner process | processes=0 supervisor, 0 runner | relay=no answer: ECONNREFUSED | pidfile=PID 83180 is not running
+leftover matching procs: 
+relay port 4000 listeners: 0,0,0,0,0
+end: 2026-12-09T03:19:26.0137794-06:00
+start 2026-12-09T03:19:35.9192860-06:00 port4000 listeners before: 
+stub pid 101284, supervisor pid 41588, port4000 listener now: 101284
+REAL-SHAPE + relay up: state=running why=runner PID 94988 (runs\pid) is alive and running pipeline.py, and the relay answers relay=HTTP 200 in 2 ms procs=1 supervisor, 2 runner
+killed 62420,94988,41588,101284; after: state=stopped
+end 2026-12-09T03:19:52.9909390-06:00

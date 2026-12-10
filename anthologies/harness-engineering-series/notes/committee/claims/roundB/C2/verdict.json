@@ -1,0 +1,82 @@
+{
+  "role": "C2",
+  "round": "B",
+  "verdicts": {
+    "K4B": {
+      "verdict": "false",
+      "corrected": "Since 19:23 today the Factory runner kept habanero busy at about 2.1M tokens/hour with 98.4% of calls (740/752 in usage.jsonl) passing their mechanical check; the earlier run (run1, 18:15-18:30) passed 2% (17/851), job-level done/failed is 808/26 (96.9%), and seed() refills only when pending < 8 (pending is 418, so refill from new commits was not observed).",
+      "evidence": ["K4B_notes.txt"],
+      "checks": {
+        "contradiction": "Searched other windows: run1 file passes 2%, queue dirs give 96.9% job-level. The 98% holds only for the current run.",
+        "contrapositive": "If it refills from new commits, a pending<8 event must occur; pending=418 so none observed. pipeline.py:259-262 and :59 support refill by design only.",
+        "cases": "Windows: 19:23-now (2.1M/h, 98.4%), 18:15-18:30 (2%), whole day (~47%). Only the first matches.",
+        "induction": "n/a"
+      }
+    },
+    "K2B": {
+      "verdict": "false",
+      "corrected": "The live Viewport on 4321 shows real habanero data: 4 slots (same task ids as /slots), queue (processing 4, deferred 0, matching /metrics), and tok/s derived from /slots decode deltas (about 212 vs 215 measured). The /metrics tok/s gauge reads 0 and is not what Viewport shows.",
+      "evidence": ["XBB_K2B_notes.txt", "K2B_slots.json", "K2B_metrics.txt", "K2B_viewport.json"],
+      "checks": {
+        "contradiction": "Assumed tok/s matches /metrics: llamacpp:predicted_tokens_seconds=0 vs Viewport 207-217. Contradicted. Slots and queue matched.",
+        "contrapositive": "If Viewport tok/s is real, the /slots decode delta must agree: 214.7 vs 211.6/217.6. It does.",
+        "cases": "Busy case checked live. Idle and habanero-down cases not exercised; viewport.js:87-88 shows banners for them (code only).",
+        "induction": "n/a"
+      }
+    },
+    "XBB": {
+      "verdict": "false",
+      "corrected": "The token meter on 127.0.0.1:8099 /api reports server_up true (20:41-20:44 today); it would report false only when habanero is unreachable.",
+      "evidence": ["XBB_meter_api.json", "XBB_K2B_notes.txt"],
+      "checks": {
+        "contradiction": "Four reads 20:41:38, 20:42:30, 20:44:00, 20:44:45 all server_up=true.",
+        "contrapositive": "If server_up were false, slots_in_use and counters would be stale; slots_in_use=4 and counters kept moving.",
+        "cases": "Only the current-state case is claimable; time-dependent.",
+        "induction": "n/a"
+      }
+    },
+    "K5B": {
+      "verdict": "false",
+      "corrected": "Day replay on 4321 plays history from the habanero recorder (875 requests, 2,210,555 prompt, 924,958 gen for 2026-12-08 at 20:45). The local %USERPROFILE%\\.studio\\history files are a stale copy (646 rows, last write 20:23:44) and do not sum to the same totals.",
+      "evidence": ["K5B_notes.txt", "K5B_totals_day.json", "K5B_day.json", "K5B_days.json"],
+      "checks": {
+        "contradiction": "Assumed local files are the source: sum 646/1,659,385/684,865 vs Studio 875/2,210,555/924,958. Contradicted. viewport.js:244,287 reads the recorder over HTTP.",
+        "contrapositive": "If totals equal the local sum, every Studio row up to the file's last time would be in the file: 13 are not. Also 13 duplicate-id pairs (15,372 gen) may be double counted (unproven).",
+        "cases": "Today: mismatch. 2026-12-07 and a future day: zeros, no error. Reversed range: 400. Only one day exists in history.",
+        "induction": "n/a"
+      }
+    },
+    "K3B": {
+      "verdict": "false",
+      "corrected": "The token meter counts the tokens habanero processed since its baseline at 2026-12-08 18:20:40, for factory, studio and unattributed direct (direct has no request count; no manual caller seen today). Its factory figures match Factory usage.jsonl for windows inside the log (90 s: 14 requests, 24,803 prompt, 16,516 completion, identical) but not since 18:20:40 (meter 2,170,566/1,191,775 vs logs 2,003,640/891,208).",
+      "evidence": ["K3B_notes.txt", "K3B_meter_api.json", "K3B_habanero_metrics.txt"],
+      "checks": {
+        "contradiction": "Habanero counters exceed the meter by a constant 41,222 prompt / 67,357 completion, so tokens before 18:20:40 are not counted.",
+        "contrapositive": "If factory matched over any window, the since-start window would match: gap is 166,926 prompt and 300,567 completion (no usage rows 18:30-19:23).",
+        "cases": "Callers: factory, studio, direct present; manual absent (not observable). Windows: 90 s match, since-start mismatch.",
+        "induction": "n/a"
+      }
+    },
+    "K1B": {
+      "verdict": "true",
+      "corrected": "",
+      "evidence": ["K1B_notes.txt"],
+      "checks": {
+        "contradiction": "Searched for a restart path that logs out: only when the key file is missing or not 48 hex (server.js:72). The file is valid and was rewritten 20:43:53.",
+        "contrapositive": "If sign-in persists, the key must survive a restart: server restarted 20:43:53 (listener pid 107480) and the key file value was accepted at 20:45:24; live Set-Cookie has Max-Age=31536000. No before/after key comparison was possible.",
+        "cases": "Key file valid (persists), missing/invalid (new random key, logout), code change (node --watch parent 69484 running, child restarted). Task StudioServer has a logon trigger and is Running. Risk: RestartCount 0, so a dead start.ps1 or parent is not restarted until next logon.",
+        "induction": "n/a"
+      }
+    }
+  },
+  "tried_to_break": [
+    "Meter vs habanero counters baseline",
+    "Meter factory vs usage.jsonl over 90 s and since-start",
+    "Local history vs Studio totals, empty and future days, reversed range",
+    "Duplicate ids in the day list",
+    "Viewport tok/s vs /slots delta vs /metrics gauge",
+    "Factory pass rate across run1, current run and queue dirs",
+    "Studio wrong key and wrong login k"
+  ],
+  "controls_run": 3
+}

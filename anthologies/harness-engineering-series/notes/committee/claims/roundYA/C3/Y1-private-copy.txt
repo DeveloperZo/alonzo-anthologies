@@ -1,0 +1,19 @@
+start: 2026-12-09T03:16:56.5939852-06:00
+pipes path in copy: C:\Users\awill\.kiro\crew\scratch\5987e6df\c3lab\whl\Factory\pipelines\runs\pid
+T0 baseline (no processes): state=stopped | why=no supervisor and no runner process | processes=0 supervisor, 0 runner | relay=no answer: ECONNREFUSED | pidfile=no pid file
+lookalike pids: 106628,98252,77124,104280
+T1 lookalikes only: state=stopped | why=no supervisor and no runner process | processes=0 supervisor, 0 runner | relay=no answer: ECONNREFUSED | pidfile=no pid file
+  pid 98252: "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -Command Start-Sleep 300 # supervisor.ps1 
+  pid 77124: "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -Command Start-Sleep 300 # -File C:\other\pipelines\supervisor.ps1 and C:\other\pipeline.py run 
+T2 real-shaped supervisor just started (no runner yet): state=error | why=runner PID 55384 is present but the relay does not answer | processes=0 supervisor, 2 runner | relay=no answer: ECONNREFUSED | pidfile=PID 55384 is alive
+T3 supervisor + runner (relay down on 4000): state=running | why=runner PID 55384 (runs\pid) is alive and running pipeline.py, and the relay answers | processes=0 supervisor, 2 runner | relay=HTTP 200 in 16 ms | pidfile=PID 55384 is alive
+  real-shape pid 8436 parent 76596 [powershell.exe]: "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -File C:\Users\awill\.kiro\crew\scratch\5987e6df\c3lab\whl\Factory\pipelines\supervisor.ps1 
+  real-shape pid 19548 parent 8436 [py.exe]: "C:\Windows\py.exe" -3 C:\Users\awill\.kiro\crew\scratch\5987e6df\c3lab\whl\Factory\pipelines\pipeline.py run --target-tokens 0 --workers 4
+  real-shape pid 55384 parent 19548 [python.exe]: C:\Python312\python.exe C:\Users\awill\.kiro\crew\scratch\5987e6df\c3lab\whl\Factory\pipelines\pipeline.py run --target-tokens 0 --workers 4
+pid file content: 55384
+T4 supervisor + runner + relay stub up: state=running | why=runner PID 55384 (runs\pid) is alive and running pipeline.py, and the relay answers | processes=0 supervisor, 2 runner | relay=HTTP 200 in 3 ms | pidfile=PID 55384 is alive
+killed pids: 19548,55384,106628,98252,77124,104280,8436,105840
+T5 after cleanup: state=stopped | why=no supervisor and no runner process | processes=0 supervisor, 0 runner | relay=HTTP 200 in 3 ms | pidfile=PID 55384 is not running
+leftover matching procs: 110724,108804
+relay port 4000 listeners: 47164,47164,47164,0,0
+end: 2026-12-09T03:17:44.0788874-06:00

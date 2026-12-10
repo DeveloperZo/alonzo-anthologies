@@ -1,0 +1,19 @@
+root = <studio>\data (real layout) => {"s":400,"t":"{\"error\":\"work folder may not be, contain or sit inside Studio, the harness, memory or the secrets folder\"}"}
+backup dir before => "absent"
+create real-c1 => {"s":201,"t":"{\"id\":\"real-c1\",\"emoji\":\"🤖\",\"purpose\":\"ORIGINAL-CONTENT\",\"instructions\":\"orig\",\"options\":{},\"examples\":[],\"name\":\"Real C1\",\"tools\":[\"read_file\"],\"model\":\"habaneropowder\",\"provider\":\"habanero\",\"engine\":\"opencode\"}"}
+backup dir after create => "absent"
+PUT save => {"s":200,"t":"{\"id\":\"real-c1\",\"emoji\":\"🤖\",\"purpose\":\"CHANGED-1\",\"instructions\":\"orig\",\"options\":{},\"examples\":[],\"name\":\"Real C1\",\"model\":\"habaneropowder\",\"engine\":\"opencode\",\"provider\":\"habanero\",\"tools\":[\"read_file\"]}"}
+DELETE => {"s":200,"t":"{\"ok\":true,\"backup\":\"backup\\\\2026-12-09T08-19-43-741Z\\\\real-c1.json\"}"}
+file exists after delete => false
+backup dirs => ["2026-12-09T08-19-43-729Z","2026-12-09T08-19-43-741Z"]
+2026-12-09T08-19-43-729Z content equals pre-save original => true
+2026-12-09T08-19-43-729Z equals pre-delete => false
+2026-12-09T08-19-43-729Z purpose => "ORIGINAL-CONTENT"
+2026-12-09T08-19-43-741Z content equals pre-save original => false
+2026-12-09T08-19-43-741Z equals pre-delete => true
+2026-12-09T08-19-43-741Z purpose => "CHANGED-1"
+log.jsonl => "{\"ts\":\"2026-12-09T08:19:43.731Z\",\"id\":\"real-c1\",\"why\":\"save\",\"file\":\"backup\\\\2026-12-09T08-19-43-729Z\\\\real-c1.json\"}\n{\"ts\":\"2026-12-09T08:19:43.742Z\",\"id\":\"real-c1\",\"why\":\"delete\",\"file\":\"backup\\\\2026-12-09T08-19-43-741Z\\\\real-c1.json\"}\n"
+PUT test id => {"s":200,"t":"{\"id\":\"test-c1-ok\",\"emoji\":\"🤖\",\"purpose\":\"zzz\",\"instructions\":\"i\",\"options\":{},\"examples\":[],\"name\":\"Tst One\",\"model\":\"habaneropowder\",\"engine\":\"opencode\",\"provider\":\"habanero\",\"tools\":[\"read_file\"],\"root\":\"C:\\\\Users\\\\awill\\\\.kiro\\\\crew\\\\scratch\\\\5987e6df\\\\c1lab\\\\work\"}"}
+log lines after test id save => 2
+B11 create with bash => {"s":400,"t":"{\"error\":\"unknown tool: bash (known: list_dir, read_file, remember, run_command, save_artifact, write_file)\"}"}
+B11 exists? => false

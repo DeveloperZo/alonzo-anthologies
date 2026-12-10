@@ -1,0 +1,146 @@
+{
+ "role": "C1",
+ "round": "PVA",
+ "context": {
+  "head_at_start": "c1624b2 (mac-studio-split, 03:50)",
+  "head_at_end": "e9e2a70 (03:59) - Viewport round 17 landed during my run; layers.html is static so live pages may have changed between my readings (finding, not fail)",
+  "studio_process_start": "2026-12-09 03:50:43 (same at start and at 03:59 end; no restart seen)",
+  "working_tree": "server.js, layers.html, factory.html were modified-uncommitted at start; I judged the live served files",
+  "window_for_totals": "P3: calendar days Dec 6, 7, 8 local (ts date prefix), files ~/.kiro/crew/usage/tokens/*.jsonl; Dec 9 reported as today's growth",
+  "side_finding": "Factory is declared STOPPED (STOP file present) yet drawer shows jobs finishing 3:54 AM, home tok/s 181 'Factory' chip, by_app factory 44,183 tokens today. Not one of my claims; I did not touch it."
+ },
+ "verdicts": {
+  "P1A": {
+   "verdict": "true",
+   "corrected": "",
+   "evidence": ["P1-P9-P11-dom.json (0 bad responses, 0 console errors, 03:51Z)", "P1-render-check.txt (fault '', ok true)", "viewport.js:246-259 (hfetch: 2 tries, 400 ms wait, hLast stale fallback, else throw) and :336 (502)", "public/resilient.js BACKOFF 250+500+1000+1500+2000+2000+3000 = 10.25 s", "public/poc/layers.html:195 loads /resilient.js"],
+   "checks": {
+    "contradiction": "Looked for a path where a blink still yields 502 after a good answer: only an array body (not served stale) or a missing key file (thrown before the loop). Neither is the stated case. No console/4xx/5xx found live.",
+    "contrapositive": "If never answered since start, hLast has no entry so lastErr is thrown and J returns 502 (viewport.js:258-259,336): matches the claim.",
+    "cases": "Recorder ok (live 200), recorder blink with prior answer (stale code path, read not simulated: live recorder not to be broken), never answered (502 stands, code). Blink path is code-evidence only.",
+    "induction": "n/a"
+   }
+  },
+  "P2A": {
+   "verdict": "true",
+   "corrected": "",
+   "evidence": ["P2-cost-check.txt (equal true live and replay)", "P1-P9-P11-dom.json (cl lines)", "P2-replay-1208-2300.json (Claude 629149 tok, usd 0.46456; Kiro 1070.85 cr = $21.417)", "P3-raw-sums.json, P6-cum.json (raw ledger: Dec 8 to 23:00 = 1071.84 cr, $21.437 incl. lines stamped to 23:00; API 1070.85 at at=23:00:00)", "data/prices.json (0.02 per credit; claude 4/5/8/0.2/20)"],
+   "checks": {
+    "contradiction": "Assumed a figure differs from raw x price. Live Kiro 1734.48 cr x 0.02 = 34.69 vs ~$35; replay Dec 8 23:00 raw 1071.84 vs API 1070.85 (0.1 percent, the API cuts at at=, I include the 23:00 minute). Claude raw 629,149 tokens at 4/8/0.2/20 = $0.4646 = API.",
+    "contrapositive": "If four sources + total, DOM must list exactly five lines: it does (Claude, Kiro, Cursor, OpenAI, Total). Cursor and OpenAI strings match the claim text exactly.",
+    "cases": "live, replay today 03:30, replay Dec 8 23:00 (Claude nonzero). All hold.",
+    "induction": "n/a"
+   }
+  },
+  "P3A": {
+   "verdict": "true",
+   "corrected": "",
+   "evidence": ["P3-raw-sums.json (03:52Z): Dec 6 512.30, Dec 7 1108.38, Dec 8 1649.83 = 3270.51; Dec 9 1734.48 at reading; Dec 6-9 = 5004.99", "ledger dir lists only 12-06..12-09 files, earliest 2026-12-06", "Claude Dec 6-8 raw: 629,149 tokens; at 4/5-or-8/0.2/20 per M with 1h cache write price = $0.4646", "P2-replay-1208-2300.json Claude usd 0.4646"],
+   "checks": {
+    "contradiction": "Searched for a window summing to 4,564 credits: contiguous windows give 512.3, 1620.7, 3270.5, 5005.0, 1108.4, 2758.2, 4492.7(Dec7-9), 1649.8, 3384.3, 1734.5. None is 4,564. Local Claude total is $0.46, not $54. Both not reproduced.",
+    "contrapositive": "If the ledger starts Dec 6, no earlier file exists: confirmed. Past day files did not grow (Dec 8 file last written 23:59).",
+    "cases": "Each of the three day figures matches to 0.1; today's sum 1,734.5 is consistent with growth of the 3,270.5 figure only in that it is a separate day (Dec 6-9 = 5,005).",
+    "induction": "n/a"
+   },
+   "note": "'nothing was forced' is a statement about builder behaviour; the ledger shows natural per-turn records (no synthetic lines in the Dec 6-8 sums), but I cannot prove absence of forcing."
+  },
+  "P4A": {
+   "verdict": "false",
+   "corrected": "Detail panels for Claude, Kiro, home, Studio and the result cards list real requests and say 'newest N shown'; the Factory chip opens a job drawer (queue, kinds, jobs with tokens and pass/fail) that is not a request list and has no 'newest N shown'. 'Show 200 more' pages 200 to 400 to 500 and the text filter narrows beyond; Cursor and OpenAI show a reasoned empty state.",
+   "evidence": ["P4-panels.json (Kiro 430 reqs newest 200 shown, Show 200 more 200->400->500, tail 'showing the newest 500; narrow it with the filter', filter 'Gatekeeper' 224 of 746)", "P4-panels2.json (Studio panel 277 requests newest 200 shown; factory drawer text has jobs only)", "layers.html:532-541 (openDrawer/dList jobs) vs :592-597 (reqLoad)", "P4-cnt-*.json, P4-day-1208.json, P4-claude-raw.txt"],
+   "checks": {
+    "contradiction": "Assumed Factory panel shows 'newest N shown': drawer text (1200 chars) and code lines 532-541 show a job list with no such text.",
+    "contrapositive": "Counts equal sources: Kiro list 450 = file lines 450 (Dec 8) and 429 = 429 (Dec 9, same minute); home list 1811 = history/day requests 1811 (Dec 8); Claude list 7 = raw deduped messages 7 (one 0-token <synthetic> excluded). These parts hold.",
+    "cases": "Claude, Kiro, home, Studio, result cards: hold. Cursor, OpenAI: reasoned empty state hold. Factory: fails. Offline devices have no chip to click (collapsed).",
+    "induction": "n/a"
+   }
+  },
+  "P5A": {
+   "verdict": "true",
+   "corrected": "",
+   "evidence": ["P5-kbd-check.txt (exit 0: enterOpens, escCloses, sideways false, ArrowLeft+Shift+ArrowLeft = 11 min back, L with button focus, Space on chip plays)", "P5-keys.json (Home -> 12:00 AM start of day, End -> now; Enter opens p-claude, p-cursor, p-openai, p-kiro, rt-home, res-total, res-home, res-prem and Esc closes each; res-items opens the drawer; in Simulated mode Enter/Space/L/arrow change nothing)", "layers.html:606-611 (inField INPUT|SELECT|TEXTAREA return; S.mode!=='live' return)"],
+   "checks": {
+    "contradiction": "Searched for a key that acts in Sim: Enter handler (line 607) runs before the mode guard (608) but openInfo did not open in Sim for a chip; Space, L, arrows did nothing.",
+    "contrapositive": "If Space is not reaching a text field, the inField guard (line 606) returns first: confirmed by code; not exercised live (the filter box is hidden until a panel is open).",
+    "cases": "focus on chip, button, strip, page: tested for chip, button (L), strip (arrows, Home/End).",
+    "induction": "n/a"
+   }
+  },
+  "P6A": {
+   "verdict": "true",
+   "corrected": "",
+   "evidence": ["P6-devs.json (live 03:54Z: limesalt collapsed 'laptop - offline', cinnamonsugar collapsed 'phone - no data at this time', lemonpepper 6 chips; replay Dec 8 8:25 PM: limesalt and cinnamonsugar collapsed 'no data at this time', lemonpepper 6 chips)", "P6-cum.json + P6-devs.json: vs-yesterday replay '$7.24 against $22' = raw Kiro 6.776 + Claude 0.46 = 7.24 and Dec 7 20:25 22.15; live '$35 against $0.01' = 34.998 vs 0.005", "live API devices[] (P10-live.json): limesalt online false in_tailnet true; cinnamonsugar in_tailnet false"],
+   "checks": {
+    "contradiction": "Assumed an offline device still draws chips: visibleChips 0 for both.",
+    "contrapositive": "vs-yesterday shows only parts with data: no tokens part either time (yesterday has no home recording at that hour), only spend.",
+    "cases": "Live and replay both exercised.",
+    "induction": "n/a"
+   }
+  },
+  "P7A": {
+   "verdict": "true",
+   "corrected": "",
+   "evidence": ["P7-P11-nodata.json (result lines: 'no data: usage stays on Cursor servers' and 'no data: no client logs or API key on this PC' with full reason in title)", "P6-devs.json (limesalt 'offline' / 'no data at this time', cinnamonsugar 'no data at this time')", "grep of server.js, viewport.js, layers.html, app.js, factory-belt.js, bots-api.js for 400 with token/credit: no hit; orb radius uses credits (layers.html:273, sqrt(p.cr))"],
+   "checks": {
+    "contradiction": "Searched the code for an assumed tokens-per-credit constant: none.",
+    "contrapositive": "Kiro orb with credits only: cr set, size 0, radius from cr (line 273).",
+    "cases": "Result lines show the reason as text; the small chips and #p-cursor rows say only 'no data yet' with the reason one click away in the panel. I read the claim as the result lines (it says full reason on hover); on the chips alone it would not hold.",
+    "induction": "n/a"
+   }
+  },
+  "P8A": {
+   "verdict": "true",
+   "corrected": "",
+   "evidence": ["P8-strip.json (today default view minutes 0-251 of 1440, Whole day -> 0-1440 button 'Zoom to data'; Dec 8 default 1080-1440, Whole day 0-1440)", "P8-freeze-check.txt (exit 0 frozen true)", "P8-freeze2.json (own check: whole-frame text identical over 6 samples at two paused cursors; control weak: the live idle frame also did not change in 5 s)", "layers.html:463-468,483,524"],
+   "checks": {
+    "contradiction": "Assumed whole day not restored: viewOf returns [0,D.minutes]=1440 after toggle.",
+    "contrapositive": "Default span follows recorded coverage: Dec 8 recorded from 18:15 minus 15 min margin = 18:00 start; matches.",
+    "cases": "today, Dec 8; the toggle is hidden when the data span already covers the day (code line 483).",
+    "induction": "n/a"
+   }
+  },
+  "P9A": {
+   "verdict": "true",
+   "corrected": "",
+   "evidence": ["P1-P9-P11-dom.json (tPrem '~$35' = 'Total of known sources ~$35' = spend line, 03:51Z)", "layers.html:435,439 (both use usd(res.cost.frontier_usd))", "P10-live.json (03:50Z: home.tokens 4071480 = results.home 4071480; tokens_reason 'summed from the recorded requests (llama-server started before midnight...')", "P9-syntax-check.txt (syntax ok, exit 0)"],
+   "checks": {
+    "contradiction": "Looked for a state where card and Total differ: when frontier_usd is 0 the card shows tokens and the Total line is absent (no Total to compare).",
+    "contrapositive": "If equal, both read the same value: yes, same expression.",
+    "cases": "fu>0 (now): equal. fu=0: no Total line. Home tokens case tested live only for the spans-midnight case.",
+    "induction": "n/a"
+   }
+  },
+  "P10A": {
+   "verdict": "false",
+   "corrected": "GET /api/viewport/live with a valid key returns HTTP 200 right now (checked at 03:50:45Z twice, 4316 bytes, and again with ?at=).",
+   "evidence": ["P10-live.json", "P10-live2.json", "P2-replay-1208-2300.json"],
+   "checks": {
+    "contradiction": "Claim contradicted by two 200 responses.",
+    "contrapositive": "n/a",
+    "cases": "plain and ?at= both 200.",
+    "induction": "n/a"
+   }
+  },
+  "P11A": {
+   "verdict": "false",
+   "corrected": "The Cursor and OpenAI result lines show a short reason ('no data: usage stays on Cursor servers', 'no data: no client logs or API key on this PC') and the full reason on hover.",
+   "evidence": ["P7-P11-nodata.json (title attributes carry the full reasons)", "P1-P9-P11-dom.json"],
+   "checks": {
+    "contradiction": "DOM shows visible reason text and a non-empty title on both lines.",
+    "contrapositive": "n/a",
+    "cases": "Cursor and OpenAI both checked.",
+    "induction": "n/a"
+   }
+  }
+ },
+ "tried_to_break": [
+  "searched windows for 4,564 credits and $54",
+  "looked for 400 tokens per credit constant in all Studio sources",
+  "Enter/Space/L/arrows in Simulated mode",
+  "Claude route list vs raw deduped records on Dec 8",
+  "replay at Dec 8 23:00 against raw ledger",
+  "list counts vs day file line counts and history/day"
+ ],
+ "controls_run": 3,
+ "controls_note": "P10 and P11 decoys judged false against live reads; claim P4 Factory part failed; freeze control weak. Scripts in tools/."
+}

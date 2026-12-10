@@ -1,0 +1,66 @@
+{
+  "role": "C2",
+  "round": "QA",
+  "verdicts": {
+    "Q3A": {
+      "verdict": "true",
+      "evidence": ["Q3A-scan.txt", "Q3A-probe.txt", "Q3A-wide.txt", "Q3A-decoded.txt"],
+      "checks": {
+        "contradiction": "Assumed an absolute path leaks. Live GET (header auth, 2026-12-09 03:43-03:44 CST, server.js restarted 03:43:50, tree HEAD 1eb446d which contains 26a10cc) of status, belt, floor (3 days), stories, packet (2 stories x all docs), card (62 of 187 belt ids return 200, 88 return 404). Decoded every JSON string value (66 docs) against drive-letter, UNC, \\Users\\, /Users/, /mnt|home|tmp|var|etc|usr/ and generic /a/b patterns. Raw-text first pass gave false positives (escaped \\n after a colon, p:/ inside diff text). Only decoded hits: '/health/liveliness' (URL route in a check question) and '/dev/null' inside git diff text (file contents). No absolute path. Paths are relative with williams-home-library\\... prefix.",
+        "contrapositive": "If redaction works, packet must lack a path field and card must be {id,diff,reason,judge}: packet doc keys are id,name,bytes,lines,modified,text (no path, lines present); card keys are id,diff,reason,judge. Bad ids '..','.','','%2e%2e','..%2f..','a%5cb','%00','id/..','....' give 400 on packet and card; name=..\\..\\server.js and name=story.json give 400 (packet is .md only). card root=C:\\Windows gives 404, not served.",
+        "cases": "All 6 GET routes under /api/factory (status, belt, floor, stories, packet, card; server.js:679-684), start/stop are POST only (not touched). floor day param given '..%2f..' returns 200 with floor JSON, no path. Cosmetic oddity, not a path: status check 'relay' evidence.url reads 'httliveliness' (basename cut applied to a URL).",
+        "induction": "n/a"
+      }
+    },
+    "Q5A": {
+      "verdict": "false",
+      "corrected": "GET /api/factory/packet?id=M-MONO-016-s1&name=story.md returns 200 with fields id, name, bytes, lines, modified, text and no path field.",
+      "evidence": ["Q3A-probe.txt"],
+      "checks": {
+        "contradiction": "Assumed a path field exists. Live GET 2026-12-09 03:43:19 CST returned 200 with keys id,name,bytes,lines,modified,text; 'path' in object is false (also for entitlements-relational/story.md).",
+        "contrapositive": "If the field existed, the W14 redaction (26a10cc, 'packet drops its path and gains a line count') would be wrong. The response has a lines value, consistent with that commit.",
+        "cases": "Both existing stories (M-MONO-016-s1, entitlements-relational), all docs read in the scan: none has a path field.",
+        "induction": "n/a"
+      }
+    },
+    "Q2A": {
+      "verdict": "true",
+      "evidence": ["Q2A-live.txt", "Q1A-unit.txt", "Q1A-server-test.txt"],
+      "checks": {
+        "contradiction": "Tried to get a 200 for a bad id. Live GET 03:44 CST on /api/bots/<id> plus /detail,/history,/try,/talk,/runs,/threads,/files,/thread,/output,/usage for 25 ids (zz_try_abc, ZZ_TRY_abc, zz.try.abc, zz--try-abc, zz%20try%20abc, ZZ-TRY-abc, ZZ-try-abc, %5C, %2e%2e, %2f, %5c, %00, trailing dot/space, fullwidth, 300 chars, -a, a-, A). Every one is 400 or 404. The only 200s were '../threads' and '%2e%2e/threads' (URL is normalised to /api/threads, a different route) and 'con/history' and 'nul/history' (strict-valid ids, empty list; not in the claim's list). Code: bots-api.js:181-185 validates /^[a-z0-9]+(-[a-z0-9]+)*$/ and length 64 before any method or suffix; zz-try-* is 404 except /try. Old route server.js:630 is reached only after that, with a strict id, so slug() is identity there. Names in OPEN (overview,tools,templates,draft,test-threads) skip validation but reserved at create (bots-api.js create check), so getBot returns nothing: 404.",
+        "contrapositive": "If strict ids hold, real bots still load: builder, habanero, opencode-builder, qa-smoke-mlaa3, scribe all return 200 on /, /detail, /history. Private-copy tests (qa/bots-api-test.js: 146 passed 0 failed; qa/bots-server-test.js: 13 passed 0 failed) cover PUT, DELETE, create, /try with its own id (200).",
+        "cases": "Methods: GET live; PUT/DELETE/POST /try covered by the private tests and by code order (validation precedes every handler). No live POST made. No /talk route exists in bots-api.js or server.js under /api/bots (returns 404 for strict id).",
+        "induction": "n/a"
+      }
+    },
+    "Q1A": {
+      "verdict": "true",
+      "evidence": ["Q1A-unit.txt", "Q1A-server-test.txt", "Q1A-variants.txt", "Q1A-variants-floor-inside-base.txt", "Q1A-live-file.txt"],
+      "checks": {
+        "contradiction": "Searched server.js, bots-api.js, engines/, tools/, viewport.js for root/ocDir/cwd/directory. Uses of a bot work folder: server.js:171 (tool ctx), :242 (system prompt), :294 (deny check), :595 (/api/file) all call botRoot() = BOTSAPI.safeBotRoot; engines/opencode.js:21 uses host.botRoot. One use not going through it at that line: engines/opencode.js:14 steer() uses thread.ocDir || botRoot(bot). ocDir is only ever set from botRoot (opencode.js:31, real path) and steer works only on a live run that passed rootProblem (server.js:396). A mid-run junction swap of the real folder was not tested (needs a live OpenCode); this is the weakest point. Default root for a bot with no root (rootDir()) is not checked by checkRoot (design: Studio's own repo); served paths still go through tools/_safe realpath. Live: all 5 bots have no root.",
+        "contrapositive": "If every served path is realpath-checked, traversal must fail: live GET /api/file with ..\\ , ../, C:\\, \\\\?\\C:\\, encoded dots gives 403 'outside the bot work root'; missing, trailing dot/space and case variants give 404. Private server test: swap to junction then /api/file refused, chat refused, junction inside folder pointing outside refused.",
+        "cases": "Private temp copy, own temp dir (cleaned, verified): junction outside refused; junction outside + trailing dot, \\\\?\\, upper case refused; junction inside the base accepted; .. refused; UNC \\\\localhost\\C$ outside refused, UNC inside the base refused (stricter than needed, safe); \\\\?\\ inside accepted; upper/lower case path accepted when inside, floor refused in any case; floor with trailing dot/space refused (does not exist); floor via 8.3 short name, forward slashes, \\\\?\\, dot segments refused (with floor placed inside the base, so the floor rule was the one that fired); ::$INDEX_ALLOCATION refused; non-string root refused. Control: outside folder refused, plain inside accepted. Swap during a run: not tested.",
+        "induction": "n/a"
+      }
+    },
+    "Q4A": {
+      "verdict": "false",
+      "corrected": "GET /api/bots/zz.try.abc returns 400 (bot id must be lowercase letters and digits joined by single hyphens), never 200.",
+      "evidence": ["Q2A-live.txt"],
+      "checks": {
+        "contradiction": "Assumed 200. Live GET 2026-12-09 03:44 CST returned 400. bots-api.js:184 rejects any id containing '.'. Unit test 'GET /api/bots/zz.try.abc is 400' passes (qa/bots-server-test.js).",
+        "contrapositive": "If 200 were returned a scratch bot named zz.try.abc must exist; botFile uses slug() which cannot produce a dot, so no such file can exist.",
+        "cases": "Case variants zz.try.abc with /detail, /history, /try suffixes all 400/404.",
+        "induction": "n/a"
+      }
+    }
+  },
+  "tried_to_break": [
+    "Q3: scanned decoded values of 66 factory JSON docs for 5 absolute-path shapes; hunted ids/names/day/root params for traversal",
+    "Q2: 25 odd ids x 11 route suffixes live; OPEN names fall-through to old server.js route; PUT/DELETE order in code",
+    "Q1: 30 root spellings on a private copy; live /api/file traversal; steer() ocDir fallback; default root for bots without a root",
+    "Q4/Q5: GET live and read code"
+  ],
+  "controls_run": 3,
+  "notes": "Controls: Q4A and Q5A are decoys and came out false as expected; my own Q1 harness controls (outside refused, plain inside accepted) passed. First harness run gave false BREAKs because my stub tool list and model name were wrong; fixed and re-run. Studio live server restarted 03:43:50 (node server.js PID 93888) before my readings; no live POST, Factory not started. Status-path redaction commit: 26a10cc is the landed W14 commit in git log; tree HEAD 1eb446d. Habanero and meter were not needed."
+}

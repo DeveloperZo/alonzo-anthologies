@@ -1,0 +1,182 @@
+﻿{
+    "controls_run":  2,
+    "tried_to_break":  [
+                           "Simulated mode keys (found Enter works)",
+                           "Esc leaves scrim (live at 03:52Z, fixed 03:57Z)",
+                           "Factory chip opens drawer not request list",
+                           "no-key GET returns 401",
+                           "Showed decoys P10 P11 false",
+                           "Studio restarted 03:50:34-03:50:43 CST and HEAD moved c1624b2-\u003e3dbbab5 during the run; live layers.html is uncommitted-modified"
+                       ],
+    "round":  "PVA",
+    "verdicts":  {
+                     "P5A":  {
+                                 "evidence":  [
+                                                  "P5-kbd-check.txt",
+                                                  "P5-sim-keys.json",
+                                                  "P5-sim-keys-before-fix.json",
+                                                  "sim-keys.js",
+                                                  "kbd-1280.png",
+                                                  "sim-enter.png"
+                                              ],
+                                 "verdict":  "false",
+                                 "corrected":  "Enter on a focused chip, route or result opens it and Esc closes it (in Live and in Simulated mode). Space plays/pauses and L goes live wherever focus is except in INPUT/SELECT/TEXTAREA; strip arrows (Shift ten), Home/End work in Live only; Space, L, arrows and Home/End do nothing in Simulated mode. No sideways scroll at 1280 px.",
+                                 "checks":  {
+                                                "cases":  "Cases: Live ok (Enter/Esc on rt-home, res-total, chip; Shift=10 min, Home=12:00 AM, End=now, Space on button toggles, no sideways scroll, kbd-check exit 0). Simulated: Space/arrows/L change no state, Enter opens. Also at 03:52Z reading the uncommitted live layers.html left #infoScrim visible after Esc (blocked clicks); builder fixed it by 03:57 (re-read: scrimLeftVisible false); HEAD never had the scrim.",
+                                                "contrapositive":  "If keys do nothing in Simulated, Enter and Esc must not act there; they do (Enter opens, Esc handler has no mode check).",
+                                                "contradiction":  "Assumed \"keys do nothing in Simulated\" is false: layers.html Enter handler (line ~607) runs BEFORE the `if(S.mode!==live)return` guard; live run in Simulated: Enter opened the details (sim.enterOpens=true). Claim contradicted.",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "P11A":  {
+                                  "evidence":  [
+                                                   "dom.json",
+                                                   "P2-cost-stdout.txt",
+                                                   "P4-panels.json"
+                                               ],
+                                  "verdict":  "false",
+                                  "corrected":  "The Cursor and OpenAI result lines show \"no data yet\" and give the full reason on hover (title on #p-cursor and #p-openai, the cost lines, and the details panel).",
+                                  "checks":  {
+                                                 "cases":  "Cases: result line, cost line, chip, details panel: all carry a reason.",
+                                                 "contrapositive":  "If no reason existed, title and details-panel text would be empty; they are not (details panel says \"No request list here: \u003creason\u003e\").",
+                                                 "contradiction":  "Assumed no reason anywhere: #p-cursor title = \"no token counts in Cursor local files on lemonpepper ... usage stays on Cursor servers\"; #p-openai title = \"no OpenAI client logs ... no OPENAI_API_KEY\"; cost lines show it as visible text.",
+                                                 "induction":  "n/a"
+                                             }
+                              },
+                     "P2A":  {
+                                 "evidence":  [
+                                                  "P2-cost-stdout.txt",
+                                                  "cost-check.json",
+                                                  "cost-live.png",
+                                                  "cost-replay-2030.png"
+                                              ],
+                                 "verdict":  "true",
+                                 "corrected":  "",
+                                 "checks":  {
+                                                "cases":  "Cases: live and replay both equal. Note the live Claude figure is 0 today so the Claude equality is checked at zero only; replay of Dec 8 showed 629k/$0.46 in replay-devices run.",
+                                                "contrapositive":  "Total ~$35 consistent with Kiro only (Claude 0).",
+                                                "contradiction":  "Assumed lines differ from raw: qa/cost-check.js recomputed from ~/.claude and ~/.kiro ledger x data/prices.json; equal true for Claude and Kiro, live (Kiro 1,741 cr ~$35) and replay (3:32:41 AM, 1,596 cr ~$32). Exactly four sources plus Total on screen; Cursor/OpenAI texts match.",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "P9A":  {
+                                 "evidence":  [
+                                                  "live.json",
+                                                  "P9-syntax.txt",
+                                                  "landing.png",
+                                                  "P2-cost-stdout.txt"
+                                              ],
+                                 "verdict":  "true",
+                                 "corrected":  "",
+                                 "checks":  {
+                                                "cases":  "Cases: home counter spans midnight case (reason confirms); Frontier vs Total compared live only, not in replay (claim states live).",
+                                                "contrapositive":  "Consequence: card text \"4.12M\" equals both fields; passes.",
+                                                "contradiction":  "Assumed unequal: live.json at 09:52:55Z home.tokens=4071480 = results.home=4071480; tokens_reason starts \"summed from the recorded requests\". Frontier card ~$35 (34.6896) and Total row ~$35 on same snapshot. syntax-check.js: \"syntax ok\", exit 0.",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "P1A":  {
+                                 "evidence":  [
+                                                  "P1-render.txt",
+                                                  "render.png"
+                                              ],
+                                 "verdict":  "true",
+                                 "corrected":  "",
+                                 "checks":  {
+                                                "cases":  "Cases: recorder up / blink after earlier answer / never answered: all matched code. Not forced a recorder outage live (GET only), so the blink case is code-read only. _stale applies only to object (not array) answers.",
+                                                "contrapositive":  "If stale served, history response carries _stale; code returns spread with _stale.",
+                                                "contradiction":  "Assumed errors: render-check.js collects console errors, pageerrors and every response \u003e=400; result errs [], fault \"\", ok true, exit 0. viewport.js hfetch lines 248-259: 2 attempts with 400 ms gap, then hLast `_stale`; no prior answer throws -\u003e 502 at line 336. resilient.js backoff 250+500+1000+1500+2000+2000+3000 = 10.25 s, GET only, loaded by layers.html line 195.",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "P7A":  {
+                                 "evidence":  [
+                                                  "dom.json",
+                                                  "P2-cost-stdout.txt",
+                                                  "P6-replay-devices.txt"
+                                              ],
+                                 "verdict":  "true",
+                                 "corrected":  "",
+                                 "checks":  {
+                                                "cases":  "Cases: three devices checked live; Kiro orb visual not separately inspected beyond chip text.",
+                                                "contrapositive":  "If tokens were assumed, Kiro would show tok/s; it shows cr/min.",
+                                                "contradiction":  "Assumed missing reason: Cursor/OpenAI show \"no data: \u003creason\u003e\" in cost lines and \"no data yet\" + hover reason on chips; limesalt \"laptop - offline\", cinnamonsugar \"phone - no data at this time\" (title \"not in the tailnet yet\"). Grep of viewport.js, server.js, layers.html, public/*.js for 400 tokens per credit: no match; Kiro shown in credits (cr/min).",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "P3A":  {
+                                 "evidence":  [
+                                                  "P6-replay-devices.txt",
+                                                  "P2-cost-stdout.txt"
+                                              ],
+                                 "verdict":  "not checkable",
+                                 "corrected":  "Local ledger part is true (Dec 6 512.3, Dec 7 1,108.4, Dec 8 1,649.8 = 3,270.5; Dec 9 so far 1,749.9 at 03:54, consistent with growth; 629k Claude tokens ~ $0.46). The owner figures 4,564 credits and ~$54 are outside this PC.",
+                                 "checks":  {
+                                                "cases":  "Cases: three ledger days true; owner-side numbers not checkable. 629k/$0.46 was read from the Dec 8 8:25-8:30 PM replay, not a whole day.",
+                                                "contrapositive":  "Owner dashboard totals cannot be read from here, so \"not reproduced locally\" cannot be shown false.",
+                                                "contradiction":  "Recomputed day sums from ~/.kiro/crew/usage/tokens/*.jsonl: exact match to the claim; ledger files start 2026-12-06.",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "P10A":  {
+                                  "evidence":  [
+                                                   "live.json"
+                                               ],
+                                  "verdict":  "false",
+                                  "corrected":  "GET /api/viewport/live with a valid key returns HTTP 200 (5,996 bytes, 2026-12-09T09:52:55Z).",
+                                  "checks":  {
+                                                 "cases":  "Cases: with key 200; control without key gives 401.",
+                                                 "contrapositive":  "A 500 would give no JSON body of the snapshot; body parsed fine.",
+                                                 "contradiction":  "Assumed 500: get.js printed HTTP 200.",
+                                                 "induction":  "n/a"
+                                             }
+                              },
+                     "P4A":  {
+                                 "evidence":  [
+                                                  "P4-panels.json",
+                                                  "panel-c-lemonpepper-kiro.png",
+                                                  "hday.json"
+                                              ],
+                                 "verdict":  "false",
+                                 "corrected":  "Detail panels for Claude, Kiro, home and Studio and result cards list real requests with \"newest N shown\" and \"Show 200 more\" (cap 500, code), and the filter narrows. The Factory chip opens the Factory jobs drawer, not a request list. Claude on this PC lists 0 requests today (\"no requests match\"). Cursor, OpenAI show a reasoned empty state.",
+                                 "checks":  {
+                                                "cases":  "Cases: Claude 0 rows, Kiro, Studio, home, Cursor, OpenAI checked; the 500 page not reached (only 427 Kiro / 316 home requests today), cap from code lines 308 and 600.",
+                                                "contrapositive":  "Counts: home panel 316 = history/day requests 316; Kiro 426-427 vs ledger 425-426 lines (growing); limit 200-\u003e400-\u003e427 with label dropping at full; server cap Math.min(500).",
+                                                "contradiction":  "Assumed Factory shows a request list: click/Enter on c-lemonpepper-factory runs openDrawer() (layers.html ~607); drawerOpen true, the info panel stayed stale from Studio.",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "P6A":  {
+                                 "evidence":  [
+                                                  "P6-replay-devices.txt",
+                                                  "render.png"
+                                              ],
+                                 "verdict":  "true",
+                                 "corrected":  "",
+                                 "checks":  {
+                                                "cases":  "Cases: live offline, replay no-data x2, replay with data. Live \"off the tailnet\" collapse seen for cinnamonsugar only in the replay-devices run (title \"not in the tailnet yet\").",
+                                                "contrapositive":  "If a no-data device kept chips, visibleChips would be \u003e0.",
+                                                "contradiction":  "Assumed no collapse: replay-devices-check output at Dec 8 8:25 PM: limesalt and cinnamonsugar collapsed:true, 0 chips, \"no data at this time\"; lemonpepper collapsed:false, 6 chips. Live: limesalt \"offline\" one line (landing.png). Vs-yesterday line (\"spend ~$35 against ~$0.01\") shows only parts with data.",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "P8A":  {
+                                 "evidence":  [
+                                                  "P8-freeze.txt",
+                                                  "paused.png",
+                                                  "strip-default.png",
+                                                  "strip-whole.png",
+                                                  "P4-panels.json"
+                                              ],
+                                 "verdict":  "true",
+                                 "corrected":  "",
+                                 "checks":  {
+                                                "cases":  "Cases: default, whole-day; Live data began 12:00 AM so the default span starts at midnight; I did not test a day with a later first record.",
+                                                "contrapositive":  "If default were 24 h the button would already read \"Zoom to data\".",
+                                                "contradiction":  "Assumed change: freeze-check.js frozen true, errs [], exit 0 (4 snapshots 1 s apart equal). Strip: button reads \"Whole day\" by default, click changes to \"Zoom to data\" and HS.whole=true.",
+                                                "induction":  "n/a"
+                                            }
+                             }
+                 },
+    "role":  "C3"
+}

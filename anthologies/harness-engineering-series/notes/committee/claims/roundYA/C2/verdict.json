@@ -1,0 +1,144 @@
+﻿{
+    "role":  "C2",
+    "round":  "YA",
+    "build":  "81436cf (server.js, viewport.js, factory-belt.js in the working tree are byte-identical to 81436cf; live server.js process started 2026-12-09T03:14:59-06:00 from that tree)",
+    "verdicts":  {
+                     "Y3A":  {
+                                 "verdict":  "false",
+                                 "corrected":  "GET /api/factory/packet with id \u0027..\u0027, \u0027.\u0027, empty, %2e%2e, %252e%252e, backslash and absolute-path forms returns 400, and /api/factory/card returns exactly the keys id, diff, reason and judge (the judge\u0027s verdict is in \u0027judge\u0027, there is no key named \u0027verdict\u0027), with no folder path. Packet serves only *.md inside a story packet folder, and its response includes the packet file\u0027s full path in \u0027path\u0027.",
+                                 "evidence":  [
+                                                  "Y3-gets.txt (18 GETs, all 400; reading 2026-12-09T03:14:57-06:00)",
+                                                  "card keys id,diff,reason,judge for entitlements-relational-c1 at 03:15:09-06:00 (factory-belt.js card(): return { id, diff, reason: r.reason || \u0027\u0027, judge: ... })",
+                                                  "valid packet id+design.md -\u003e 200 keys id,name,path,bytes,modified,text; name x.txt -\u003e 400; name ..\\x.md -\u003e 400; nope.md -\u003e 404"
+                                              ],
+                                 "checks":  {
+                                                "contradiction":  "Searched for an id form that gets past ID=/^(?!.*\\.\\.)[A-Za-z0-9_][A-Za-z0-9._-]{0,119}$/ and PACKET_DOCS: 18 variants all 400. None found. The only break is wording: no \u0027verdict\u0027 key exists, the key is \u0027judge\u0027.",
+                                                "contrapositive":  "A valid id (entitlements-relational, design.md) returns 200, so the 400s come from validation and not a blanket refusal.",
+                                                "cases":  "id forms: \u0027..\u0027, \u0027.\u0027, empty, missing, %2e%2e, double-encoded, backslash, %2f, C:\\, absolute: all 400. name forms: .md ok, .txt 400, traversal 400, missing 404.",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "Y6A":  {
+                                 "verdict":  "false",
+                                 "corrected":  "The status endpoint shows state \u0027stopped\u0027 on live (why: no supervisor and no runner process).",
+                                 "evidence":  [
+                                                  "Y6-status-live.json (read 2026-12-09T03:15:20-06:00)",
+                                                  "second read 2026-12-09T03:20:34-06:00 state=stopped"
+                                              ],
+                                 "checks":  {
+                                                "contradiction":  "Assumed running: status says stopped; process list shows 0 supervisor and 0 runner, relay refuses on 4000, runs\\pid 95704 not running.",
+                                                "contrapositive":  "If running, a pipeline.py runner process would exist: Get-CimInstance found none at both readings.",
+                                                "cases":  "Two readings, five minutes apart, same result.",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "Y1A":  {
+                                 "verdict":  "true",
+                                 "corrected":  "",
+                                 "evidence":  [
+                                                  "Y1-lab-log.txt",
+                                                  "y1.ps1 (script used)",
+                                                  "live status 03:15:20 and 03:20:34 stopped"
+                                              ],
+                                 "checks":  {
+                                                "contradiction":  "On the private copy (port 7811, fake root via short junction, stub scripts): a \u0027python -c ... pipeline.py run\u0027 and a \u0027powershell -Command ... supervisor.ps1\u0027 lookalike gave state=stopped, 0 supervisor, 0 runner (03:18:17). Also saw other lookalikes on the machine (\u0027-Command ... # -File C:\\other\\pipelines\\supervisor.ps1 ...\u0027) not counted; live stayed stopped.",
+                                                "contrapositive":  "Real shapes still register: supervisor built as start.ps1 builds it (powershell -NoProfile -File \u003croot\u003e\\supervisor.ps1) -\u003e starting (1 supervisor); runner as supervisor.ps1 builds it (py -3 \"\u003croot\u003e\\pipeline.py\" run --target-tokens 0 --workers 4) with runs\\pid = runner pid and a stub on 4000 -\u003e running (03:18:38); relay down -\u003e error; pid file dead -\u003e error.",
+                                                "cases":  "no process, lookalike only, supervisor only, runner without relay, runner with relay, dead pid file: stopped/stopped/starting/error/running/error. Live is stopped now (no process, no relay, STOP file present).",
+                                                "induction":  "n/a"
+                                            },
+                                 "notes":  "Limits, not breaks: viewport.js procs() truncates each command line to 160 chars before the path regex runs. A real supervisor command on live is about 146 chars and the runner about 128, so they pass; a longer Factory path or python path (my first run with a 169-char path showed 0 supervisor for a real-shaped one) would be missed and read stopped. A lookalike whose command line holds the exact Factory path plus \u0027 pipeline.py run\u0027 would still match. Neither occurs on live."
+                             },
+                     "Y4A":  {
+                                 "verdict":  "true",
+                                 "corrected":  "",
+                                 "evidence":  [
+                                                  "Y4-factory-1280x800.png",
+                                                  "Y4-factory-1600x1000.png",
+                                                  "Y4-factory-1024x700.png (extra)",
+                                                  "shot.js (0 non-GET requests, cookie from key file, not printed)",
+                                                  "factory.html mach(): label drawn when h\u003e=50, plantH min 62 so h\u003e=50 always"
+                                              ],
+                                 "checks":  {
+                                                "contradiction":  "Looked for a size where the label is dropped: the code only skips it when h\u003c50, but plantH=max(62,..) gives h\u003e=50; the 1024x700 screenshot also shows it.",
+                                                "contrapositive":  "The relay lamp is red, the box reads \u0027Relay :4000 down (expected: stopped)\u0027 at 1280x800 and 1600x1000 with state STOPPED.",
+                                                "cases":  "1280x800, 1600x1000, 1024x700 at 2026-12-09T03:20:09-06:00 on live #still: label visible in each.",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "Y2A":  {
+                                 "verdict":  "true",
+                                 "corrected":  "",
+                                 "evidence":  [
+                                                  "Y2-lab-responses.txt",
+                                                  "Y2-lab-factory-control.jsonl (28 lines)",
+                                                  "Y2-nokey.txt",
+                                                  "y2.js",
+                                                  "live studio\\data\\factory-control.jsonl: 3 lines, all refused, 09:03:35Z = 03:03 CST (written by someone else\u0027s test), no \u0027ran\u0027"
+                                              ],
+                                 "checks":  {
+                                                "contradiction":  "Tried to get a 500: malformed JSON, null, [], \"start\", 0, empty body, text/plain, form, no content-type, {}, wrong word, confirm:true, on start and stop: all 400, none 500, none 415. body() builds a 415 error but the route\u0027s catch turns every body error into 400 \u0027body is not JSON\u0027.",
+                                                "contrapositive":  "A valid {confirm: which} with application/json runs the stub (200, marker files written, log \u0027ran\u0027); so the 400s are the gate, not a broken route.",
+                                                "cases":  "14 cases x 2 routes. Each press (refused or ran) appended a line with ISO time, which, result, why or script and output. No-key POST gives 401 and is NOT logged (auth check is before the route).",
+                                                "induction":  "n/a"
+                                            },
+                                 "notes":  "Break found outside the claim: a chunked request (no content-length) with text/plain and valid confirm JSON gets 200 and runs the script, because the 415 check only fires when content-length\u003e0 (and is overridden to 400 anyway). It still needs the Studio key and the confirm word. Reproduce on a private copy: node y2.js (case \u0027CHUNKED text/plain valid confirm\u0027). The live control log has refused presses from tonight, but no real press (no \u0027ran\u0027)."
+                             },
+                     "Y5A":  {
+                                 "verdict":  "false",
+                                 "corrected":  "A malformed JSON body to POST /api/factory/start returns HTTP 400 (private copy), logged as refused \u0027body is not JSON\u0027.",
+                                 "evidence":  [
+                                                  "Y2-lab-responses.txt first line: malformed JSON -\u003e 400",
+                                                  "server.js route catch returns J(res, 400, ...)"
+                                              ],
+                                 "checks":  {
+                                                "contradiction":  "Assumed 500: the code catches the body error and returns 400; the private-copy test returned 400 for start and stop.",
+                                                "contrapositive":  "A 500 would show as a non-logged crash; the log has the \u0027refused / body is not JSON\u0027 line instead.",
+                                                "cases":  "start and stop, malformed JSON with application/json: 400 both.",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "Z1A":  {
+                                 "verdict":  "false",
+                                 "corrected":  "The work folder is re-checked on its real path before every bot run (chat() calls BOTSAPI.rootProblem) and on create, update, try and later PUTs. A junction pointing outside the bases is refused on create, update and try. GET /api/file and botRoot() (used for the run tools\u0027 root and the system prompt) do NOT re-check: after a junction swap, /api/file still serves files from outside the bases.",
+                                 "evidence":  [
+                                                  "Z1-lab-results.txt",
+                                                  "z1.js",
+                                                  "server.js@5a70746 line 39 botRoot = existsSync + path.resolve only; line 594-599 /api/file uses botRoot with no rootProblem; line 396 only chat() calls rootProblem"
+                                              ],
+                                 "checks":  {
+                                                "contradiction":  "Private copy (port 7812, bases inside lab): bot saved with real dir bases\\sw, then dir deleted and junction sw -\u003e outside created. /api/file?bot=..\u0026path=secret.txt returned 200 with content of the OUTSIDE file (before swap: SWAP-ORIGINAL; after: OUTSIDE-SECRET start \"OU\"). The bot run via /api/threads/\u003cid\u003e/chat was refused (\"Run refused ... no longer allowed\"). Any mid-run swap also bypasses, since tools take the root at run start.",
+                                                "contrapositive":  "If every use re-checked, /api/file would be 4xx after the swap; it is 200. Callers of botRoot: server.js 171 (tool ctx root), 242 (prompt), 294, 594-595 (/api/file): none call checkRoot. Only line 396 does.",
+                                                "cases":  "Create/update/try, all refused (400) with junction-\u003eoutside, plain outside, .. escape, UNC admin share (outside AND inside: refused), 8.3 short name of outside, upper-case outside and upper-case junction, \\\\?\\ prefix, trailing dot/space (all \"does not exist\" 400, inside too), ADS suffix. Accepted: plain inside, junction-\u003einside (stored as real target), .. staying inside, 8.3 of inside, upper-case inside. After refused UPDATE/TRY the saved root is unchanged. PUT on the swapped bot gives 400. Symlink: mklink /D failed \"not enough privilege\", so symlinks are not checkable here.",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "Z2A":  {
+                                 "verdict":  "false",
+                                 "corrected":  "GET /api/bots/\u003cid\u003e and /detail return 404 for the exact id zz-try-\u003cx\u003e in any letter case (ZZ-TRY-, Zz-Try-, ZZ-try-). But a scratch preview can still be read through any spelling that slugs to the same id (zz_try_\u003cx\u003e, ZZ_TRY_\u003cx\u003e, zz.try.\u003cx\u003e, zz--try-\u003cx\u003e): these return 200 with the unsaved instructions, because the block regex runs on the raw path and the route then slugs it. Real bot ids are strict lowercase on create (POST id with capitals or underscore gives 400), and GET with a mixed-case real id is normalised to the lowercase bot (200).",
+                                 "evidence":  [
+                                                  "Z2-lab-results.txt",
+                                                  "Z2-lab-bypass-results.txt",
+                                                  "z2.js",
+                                                  "z2b.js",
+                                                  "bots-api.js@5a70746 line 170 regex /^\\/api\\/bots\\/zz-try-[^/]+(\\/(?!try$).*)?$/i tested on the raw path; line 176 detail uses slug(m[1]); server.js line 630-631 slug(m[1]) then getBot"
+                                              ],
+                                 "checks":  {
+                                                "contradiction":  "Searched for another spelling reaching the scratch bot: zz_try_test-z-plain, ZZ_TRY_..., zz.try..., zz--try-... returned 200 including \"instructions\":\"SECRET-UNSAVED-EDIT\" on /api/bots/\u003cx\u003e and /detail (private copy 03:23:42). Reproduce: node z2b.js. Also /api/bots/zz-try-/history returns 200 [] (empty id slips the regex; harmless).",
+                                                "contrapositive":  "If scratch ids were unreadable by id, no spelling would return the scratch bot; four do. Live is the same code (no diff vs 5a70746) so the bypass exists live while a preview is open (up to 5 min idle); not tested live (needs a POST).",
+                                                "cases":  "Exact ids, 3 cases variants, %2D, %2f suffix: all 404. PUT/DELETE of upper-case scratch id: 404 and the file stays. List and overview omit scratch. Preview POST /try with unsaved form: 200, refresh via zz-try id /try: 200, DELETE /try removes the file. Real bots: test-z-plain, TEST-Z-PLAIN, Test-Z-Plain (and /detail) all 200 with id test-z-plain. POST with id Mixed-Case, MIXED, mixed_case, ZZ-Try-evil: 400 (lowercase letters, digits, hyphens); zz-try-evil: 400 reserved; name \"ZZ-Try-Named\" without id: 400 reserved. id \"zz-try-\" is accepted and saved as bot zz-try (harmless).",
+                                                "induction":  "n/a"
+                                            }
+                             }
+                 },
+    "tried_to_break":  [
+                           "18 traversal and encoded ids on packet and card (live GET)",
+                           "lookalike processes and wrong-length command lines for status",
+                           "14 body/content-type variants on start and stop incl. chunked bypass",
+                           "unauthenticated POST",
+                           "viewport sizes 1280x800, 1600x1000, 1024x700"
+                       ],
+    "controls_run":  4,
+    "controls_note":  "Controls: valid packet id returns 200 (not all 400); real-shaped supervisor/runner reads starting/running; valid confirm on private copy runs stub; decoys Y5/Y6 judged false by direct reading.",
+    "cleanup":  "private copy stopped, junctions C:\\w10 and node_modules removed (real node_modules still present), lab folder deleted, all lab PIDs killed by exact id. Factory never started; no POST to live. Lab time 03:16 to 03:20 CST; live Studio restarted itself once at 03:14:59 (saves by others). Z lab (port 7812, commit 5a70746 copy) stopped, junctions jIn/jOut/sw and node_modules removed before deleting, lab folder deleted. Live code for the three Studio files is identical to 5a70746.",
+    "live_differs":  "No difference in the three Factory source files; the working tree shows other uncommitted files (e.g. bots-api.js) not relevant to these claims."
+}

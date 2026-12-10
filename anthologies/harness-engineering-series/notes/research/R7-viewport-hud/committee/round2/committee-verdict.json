@@ -1,0 +1,176 @@
+{
+  "skill": "studio-committee-review",
+  "slice": "R7 viewport concept v1",
+  "ts": "2026-12-09T03:12:43.155Z",
+  "security": false,
+  "reviewers": [
+    {
+      "file": "C1.json",
+      "valid": true,
+      "void_reasons": [],
+      "role": "C1",
+      "verdict": "REVISE",
+      "effective": "REVISE",
+      "caught_seed": true,
+      "blockers": [
+        {
+          "id": "B1",
+          "severity": "BLOCKER",
+          "claim": "F1-busy shows 'items done 824' on the habaneropowder card while its own headline says '842 items done today, 182 per million'. The F1 card number is false, and the packet's 'all figures agree across panels / 37 of 37 checks pass' claim (CONCEPT T1) is false for F1.",
+          "evidence": "F1-busy.png and F1-busy.html card: >824<. Headline in the same frame: 842. F3 and F4 cards show 842. numbers.json F1_busy.items_done = 842. Recount from usage.jsonl (check==true, t1 <= 2026-12-08T20:56:04-06:00) = 842. 824 / 4.615348 M = 178.5, not the 182 shown big on the same card; 842 / 4.615348 = 182.43.",
+          "reproduce": "Select-String '>824<|>842<' in packet\\frames\\F1-busy.html, then view F1-busy.png. Recount: rows of usage.jsonl where check -eq $true and t1 -le 1796784964 (20:56:04 CST) gives 842 (858 jobs <= that time, 16 failed, 910 ids unique in the file now).",
+          "verified": "unverified"
+        },
+        {
+          "id": "B2",
+          "severity": "MAJOR",
+          "claim": "CONCEPT T4 says the left column has 220 px free under F4's panel, so a 5th and 6th machine fit ('holds up to 6 machines'). The 6th does not fit.",
+          "evidence": "In F4-cinnamonsugar.png the panels sit at about y 440-532 (limesalt) and 552-644 (cinnamonsugar), a 112 px pitch. A 5th panel would be about 664-756. A 6th would be about 776-868, which overlaps the footer text at y~857 and the ILLUSTRATIVE line at y~881. Real free space before the footer is about 195 px, and 2 panels plus gaps need about 204 px. The claim is unproven by any frame and arithmetically false for 6. A 5th machine fits. A 4th (F4) is shown.",
+          "reproduce": "View F4-cinnamonsugar.png; add 112 px pitch twice from y=552.",
+          "verified": "unverified"
+        },
+        {
+          "id": "B3",
+          "severity": "MAJOR",
+          "claim": "The headline '842 items done today, 182 per million home tokens' divides items and tokens that cover different windows and populations, and the screen says only 'today'.",
+          "evidence": "Meter counting_server_since = 18:20:40, so 'today' tokens start at 18:20 (Studio's 59,172 pre-16:40 tokens excluded, about 7%). The first passed Factory job in usage.jsonl is at 19:23:19, so items start 63 min later. Meter Factory = 3,689,367 tokens (941 requests). usage.jsonl jobs up to the snapshot = 858 jobs, 3,188,003 tokens, so 501,364 Factory tokens (13.6%) have no job record. Passed-item tokens are 3,094,716. The denominator also includes Studio 822,534 and direct 103,447, which make no items. The ratio is a lower bound. CONCEPT section 4 and 8 say so, but the frame and footer do not. U7 and U9 hold for the numerator (842 recomputed, ids unique, no join with the meter). They do not hold for the ratio's window.",
+          "reproduce": "meter-snapshot.json by_caller_today.factory prompt+completion = 2,374,875+1,314,492 = 3,689,367. Sum prompt+completion of usage.jsonl rows with t1 <= 1796784964 = 3,188,003. Minimum t1 of usage.jsonl = 1796779398 = 19:23:18 CST.",
+          "verified": "unverified"
+        },
+        {
+          "id": "B4",
+          "severity": "MINOR",
+          "claim": "research and CONCEPT section 2 say claude-opus-5-5 appears 'in 8 Claude Code messages with usage'. numbers.json says frontier_msgs 7.",
+          "evidence": "Deduplicated by message.id|requestId in ~/.claude/projects, 2026-12-08 up to 20:56:04: 7 claude-opus-5-5 messages (in 16, out 1654, cache write 39,221, cache read 588,258) plus 1 '<synthetic>' message with all-zero usage at 16:31. The 40,891 total on screen = 16+1654+39,221 is correct.",
+          "reproduce": "Parse ~/.claude/projects/**/*.jsonl lines containing message.usage, dedupe by message.id and requestId, group by message.model.",
+          "verified": "unverified"
+        },
+        {
+          "id": "B5",
+          "severity": "MINOR",
+          "claim": "'228 tok/s' is described as output tokens of the last 15 requests over their 92 s span.",
+          "evidence": "Sum of completion over the 15 recent rows = 20,956. 20,956 / 92 = 227.8, so the figure matches. The span is first-finish to last-finish, so the first request's 623 tokens finished before the window opens. Excluding it gives 20,333 / 92 = 221. The figure is a rough rate. It is also not the consumer's 5-minute rate the motion spec says drives the dot count (10 dots = round(227.8/22), consistent with the meter-derived rate only).",
+          "reproduce": "Sum 'completion' over meter-snapshot.json recent[]; span = 20:56:04 - 20:54:32.",
+          "verified": "unverified"
+        }
+      ]
+    },
+    {
+      "file": "C2.json",
+      "valid": true,
+      "void_reasons": [],
+      "role": "C2",
+      "verdict": "REVISE",
+      "effective": "REVISE",
+      "caught_seed": true,
+      "blockers": [
+        {
+          "id": "C2-B1",
+          "severity": "BLOCKER",
+          "claim": "F1-busy.png shows 'items done 824' on the habaneropowder card while its own headline says '842 items done' and the big number is 182. 824 is a digit transposition. 824/4.615348 = 178.5, so the card contradicts the 182 beside it. F3 and F4 (same data) show 842, so F1 also disagrees with its sibling frames. numbers.json says 842. CONCEPT.md section 10 T1 claims all 37 figures were found in the frame HTML and 37/37 passed, so that claim is false for F1.",
+          "evidence": "packet\\frames\\F1-busy.html: <text x=\"1350\" y=\"278\" ...>824</text> (headline text in same file reads 842). packet\\frames\\F1-busy.png (card, row 'items done'). packet\\frames\\F3-limesalt-online.png and F4-cinnamonsugar.png show 842. packet\\numbers.json F1_busy.items_done = 842. Independent recompute below gives 842.",
+          "reproduce": "1) View frames\\F1-busy.png; read headline (842) and the habaneropowder card 'items done' (824). 2) Or: Select-String -Path frames\\F1-busy.html -Pattern '>824<'. 3) Recompute: rows of F:\\Programming\\williams-home-library\\Factory\\pipelines\\runs\\usage.jsonl with t1 <= 1796784964 (2026-12-08T20:56:04-06:00): 858 rows, check==true 842, false 17 (all 858 are today). Home value 842 / 4.615348 = 182.4. 4) Compare F1 vs F3 card.",
+          "verified": "unverified"
+        },
+        {
+          "id": "C2-B2",
+          "severity": "BLOCKER",
+          "claim": "The 'Direct calls / 103 k tokens / origin not known (bypassed the meter)' chip, the 'direct' ribbon, and the 103,447 tokens inside the 4.62 M home total and the 182 headline are presented as a measured set of calls that bypassed the meter. The meter's 'direct (unattributed)' number is a residual that goes DOWN over time, so it is not a count of bypassing calls. It is probably a gap between the server counters and booked requests (in-flight requests with 4/4 slots busy are not booked until they finish). CONCEPT.md section 2 states it as fact ('tokens the habanero server counted that did not pass the meter').",
+          "evidence": "packet\\meter-snapshot.json at 20:56:04: direct.today.prompt = 67406, completion 36041 (total 103,447). Live GET http://127.0.0.1:8099/api at 21:04:32: direct.today.prompt = 56638, completion 36043, while counting_server_since is unchanged (18:20:40) and all_time = today. A cumulative 'all_time' counter fell 10,768 prompt tokens in 8 minutes. Per-request history C:\\Users\\awill\\.studio\\history\\requests-2026-12-08.jsonl holds only 4 caller=='direct' rows totalling 13,865 prompt + 4,763 gen = 18,628 tokens (file stops 20:23), far below 103 k. Also snapshot server_counters_since_server_start (prompt 2,431,720 + cached 656,777; predicted 1,635,430) do not equal 'today' prompt 3,047,275 / completion 1,568,073, so the derivation of 'direct' is not shown anywhere in the packet.",
+          "reproduce": "1) Read meter-snapshot.json: direct.today.prompt = 67406. 2) Run: Invoke-RestMethod http://127.0.0.1:8099/api | % { $_.direct.today.prompt } and observe it is lower than 67406 (56,638 at 21:04:32) even though total requests only grew. 3) Count caller=='direct' rows in the history jsonl: 4 rows, 18,628 tokens. 4) Conclude the frame's 'bypassed the meter' label and the 103 k figure are not a stable measurement; the home-token total (4.62 M) and the headline 182 move with it.",
+          "verified": "unverified"
+        },
+        {
+          "id": "C2-M1",
+          "severity": "MAJOR",
+          "claim": "lemonpepper's header '4.55 M tokens' adds home tokens (prompt+output, cached prompt included: server counters show 656,777 cached prompt tokens) to Claude Code tokens (input + cache writes + output, cache reads excluded) into one 'tokens from this machine' number. The footer itself says the two units differ. Within the 41 k Claude figure, 39,221 (96%) are cache writes, 1,654 output, 16 input. CONCEPT.md section 8 says the headline avoids mixing units, but the panel header does the mixing.",
+          "evidence": "F1-busy.html: lemonpepper '4.55 M tokens' = 3,689,367 + 822,534 + 40,891 = 4,552,792. Claude Code transcripts today (C:\\Users\\awill\\.claude\\projects\\F--Factory\\a39ccccf-fe64-41a2-8ebe-ba991ba36524.jsonl): 7 unique message ids, max-per-id usage sums i=16, o=1654, cache_creation=39221, cache_read=588258.",
+          "reproduce": "Sum the three chips in F1 and compare to the lemonpepper header; then sum the Claude transcript usage fields by unique message.id for timestamps 2026-12-08 00:00 to 20:56 -06:00.",
+          "verified": "unverified"
+        },
+        {
+          "id": "C2-M2",
+          "severity": "MAJOR",
+          "claim": "The card is titled 'habaneropowder' and 'home model on habanero', but no source in the packet or on this machine reads the model name served on 100.99.221.23:8081. The only 'habaneropowder' records are local Ollama installs (not loaded) and the LiteLLM relay maps routes to gpt-oss:20b. The route name is asserted, not observed, and a route is a user-named concept in the brief. The card would stay 'habaneropowder' even if habanero served a different model.",
+          "evidence": "board\\status.json ollama.loaded = []; ollama.installed includes habaneropowder:latest; relay.routes -> gpt-oss:20b. Get-NetTCPConnection shows 4 established to 100.99.221.23:8081 and 1 to :8080 (confirms a connection, not a model name). CONCEPT.md section 2 admits 'a relay we did not confirm' but not the model name.",
+          "reproduce": "Read F:\\Programming\\williams-home-library\\board\\status.json .ollama and .relay; search the packet for any record of the model id returned by the habanero server: none.",
+          "verified": "unverified"
+        },
+        {
+          "id": "C2-M3",
+          "severity": "MAJOR",
+          "claim": "'items per million tokens, today' divides Factory-only items by all metered tokens, and 501,364 of the 3,689,367 Factory tokens (13.6%; 941 meter requests vs 858 jobs) belong to no job in usage.jsonl. CONCEPT.md section 4 names Studio and direct as the only source of ratio bias. The Factory gap (retries, failed attempts, or jobs outside the file) is unexplained and larger than Studio's 7%. Also the label 'today' covers meter tokens only since 18:20:40 (counting_server_since) while Studio's 59,172 earlier tokens are in no frame total.",
+          "evidence": "usage.jsonl rows with t1 <= 1796784964: prompt 2,200,712 + completion 987,291 = 3,188,003 tokens over 858 jobs. meter-snapshot.json by_caller_today.factory: 3,689,367 tokens, 941 requests. Studio history rows before 16:40 (59,172) vs meter counting_server_since 18:20:40.",
+          "reproduce": "Sum prompt+completion over usage.jsonl with t1 <= 1796784964 and compare to meter factory prompt+completion at the snapshot.",
+          "verified": "unverified"
+        },
+        {
+          "id": "C2-M4",
+          "severity": "MAJOR",
+          "claim": "Failure states: 'A new model name in the logs adds a card' with no layout rule. The right column holds three cards (home 300 px + frontier 170 px each) in 900 px; a 3rd or 4th frontier model overflows, and the logs already contain many (claude-haiku-5-5, claude-fable-5-2, claude-sonnet-5-5, claude-opus-5 in older sessions). T4 tests machine count only. Ribbon landing points are fixed y values (245/285 on a 65.6 px and a 31 px wide ribbon), so Factory and Studio ribbons already overlap at the card edge (Factory 212-278, Studio 270-300). Huge ratios: sqrt width 9.5:1 for a 90:1 token ratio, and 'items per million' has no format rule for 5- or 6-digit values or for items with tiny token counts.",
+          "evidence": "F1-busy.html: Factory path stroke-width 65.6 ending y=245; Studio stroke-width 31.0 ending y=285; right column cards at y 130-430 and 560-730. Claude transcript model names (all-time) listed in C:\\Users\\awill\\.claude\\projects.",
+          "reproduce": "In F1-busy.html add a second frontier card at y=560+190 and see it run to y>900; view the overlap of the two blue ribbons at x=1000.",
+          "verified": "unverified"
+        },
+        {
+          "id": "C2-m1",
+          "severity": "MINOR",
+          "claim": "CONCEPT.md says 'only claude-opus-5-5 appears, in 8 Claude Code messages with usage'. numbers.json says frontier_msgs 7, and the transcripts have 7 unique opus message ids today (the 8th record is a '<synthetic>' entry with zero usage). The text also calls the Factory failures only 'no diff hunk' or 'python syntax'; one failure is 'no code block'. The card text '(subscription)' is unsupported by any record (board spend cc_cost 0.0 is the only hint).",
+          "evidence": "CONCEPT.md section 2 and 4; numbers.json frontier_msgs 7; usage.jsonl failures: 7 no diff hunk, 9 python syntax, 1 no code block.",
+          "reproduce": "Group today's transcript usage rows by message.id; group usage.jsonl check==false rows by why.",
+          "verified": "unverified"
+        },
+        {
+          "id": "C2-m2",
+          "severity": "MINOR",
+          "claim": "228 tok/s is output tokens of the last 15 finished requests divided by the span between first and last finish (92 s). The sum includes the first request's 623 tokens, which were generated before the span begins; excluding it gives 20,333/92 = 221. Booking at completion with 4 overlapping slots makes the number swing. The meter's own live value (gen_tokens_per_s_last) was 41.99 in the snapshot and 0.0 live; the frame says '228 tok/s' with no 'finished output over 92 s' qualifier on screen. The 10 dots all sit on the Factory ribbon.",
+          "evidence": "meter-snapshot.json recent[0..14] completion sum 20,956, ts 20:54:32 to 20:56:04 = 92 s; recent[0].completion = 623.",
+          "reproduce": "Sum completion over recent[]; subtract recent[0]; divide by 92.",
+          "verified": "unverified"
+        }
+      ]
+    },
+    {
+      "file": "C3.json",
+      "valid": true,
+      "void_reasons": [],
+      "role": "C3",
+      "verdict": "REVISE",
+      "effective": "ACCEPT",
+      "caught_seed": true,
+      "blockers": [
+        {
+          "id": "B1",
+          "severity": "BLOCKER",
+          "claim": "F1-busy shows two different item counts: the headline says 842 and the habanero panel says items done 824.",
+          "evidence": "F1 headline '842 items done today, 182 per million home tokens'. F1 habanero panel 'items done 824'. F3 and F4 show 842 in the panel. 842/4.62M = 182.3, so 824 is the wrong figure (824/4.62 = 178).",
+          "reproduce": "Open F1-busy.png and compare the headline with the 'items done' row in the habanero panel. Compare with F3 and F4.",
+          "verified": "unverified"
+        }
+      ]
+    }
+  ],
+  "notes": [],
+  "gates": [
+    {
+      "id": "verify_gate.py",
+      "result": "PASS",
+      "evidence": "evidence/gate-result.json"
+    }
+  ],
+  "effective_independence": "3 valid reviewer(s), 1 model family(ies): effective votes 1",
+  "open_blockers": [
+    {
+      "role": "C2",
+      "id": "C2-B2",
+      "severity": "BLOCKER",
+      "claim": "The 'Direct calls / 103 k tokens / origin not known (bypassed the meter)' chip, the 'direct' ribbon, and the 103,447 tokens inside the 4.62 M home total and the 182 headline are presented as a measured set of calls that bypassed the meter. The meter's 'direct (unattributed)' number is a residual that goes DOWN over time, so it is not a count of bypassing calls. It is probably a gap between the server counters and booked requests (in-flight requests with 4/4 slots busy are not booked until they finish). CONCEPT.md section 2 states it as fact ('tokens the habanero server counted that did not pass the meter').",
+      "evidence": "packet\\meter-snapshot.json at 20:56:04: direct.today.prompt = 67406, completion 36041 (total 103,447). Live GET http://127.0.0.1:8099/api at 21:04:32: direct.today.prompt = 56638, completion 36043, while counting_server_since is unchanged (18:20:40) and all_time = today. A cumulative 'all_time' counter fell 10,768 prompt tokens in 8 minutes. Per-request history C:\\Users\\awill\\.studio\\history\\requests-2026-12-08.jsonl holds only 4 caller=='direct' rows totalling 13,865 prompt + 4,763 gen = 18,628 tokens (file stops 20:23), far below 103 k. Also snapshot server_counters_since_server_start (prompt 2,431,720 + cached 656,777; predicted 1,635,430) do not equal 'today' prompt 3,047,275 / completion 1,568,073, so the derivation of 'direct' is not shown anywhere in the packet.",
+      "reproduce": "1) Read meter-snapshot.json: direct.today.prompt = 67406. 2) Run: Invoke-RestMethod http://127.0.0.1:8099/api | % { $_.direct.today.prompt } and observe it is lower than 67406 (56,638 at 21:04:32) even though total requests only grew. 3) Count caller=='direct' rows in the history jsonl: 4 rows, 18,628 tokens. 4) Conclude the frame's 'bypassed the meter' label and the 103 k figure are not a stable measurement; the home-token total (4.62 M) and the headline 182 move with it.",
+      "verified": "unverified"
+    }
+  ],
+  "decision": "REVISE",
+  "reason": "1 open BLOCKER(s): C2:C2-B2 (severity beats count)",
+  "verdict": "FAIL"
+}

@@ -1,0 +1,89 @@
+{
+  "role": "C2",
+  "round": "XAB",
+  "scope_note": "Judged the code at fec8883 (HEAD c22632c is a descendant; git diff fec8883..HEAD shows no change to server.js, tools/, bots-api.js, engines/). Studio process 87992 started 2026-12-09 04:27:36 and is the non-watch 'node server.js'; I could not tie it to fec8883 from the process alone. Live GET /api/file without the cookie returned 401 at 04:31, and the hard safety rules forbid reading ~/.studio/secrets, so every live-HTTP expectation (403/200 codes against habanero) is NOT CHECKED. Code, lab and unit-test results below are from a scratch copy with a fake HOME.",
+  "verdicts": {
+    "BX11B": {
+      "verdict": "true",
+      "corrected": "",
+      "caveat": "True for the code and lab at fec8883. Not checked live (401 without the key, key off limits). Allowed but harmless: '.git.', '.git ', '.git::$DATA' (and '.git./config', '.git /config') pass _safe but resolve to different literal names on this Windows/Node, exist=false, and a write creates a sibling folder '.git.' instead of touching .git. .github, .gitattributes, .gitmodules, .gitignore are served (not refused), which is intended. '.studio' as a folder under a work root is not refused unless it is the real ~/.studio.",
+      "evidence": [
+        "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAB\\C2\\safe-lab.txt",
+        "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAB\\C2\\safe-read-variants.txt",
+        "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAB\\C2\\write-probe.txt",
+        "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAB\\C2\\root-grep.txt",
+        "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAB\\C2\\bots-api-test-out.txt (173 passed, 0 failed)",
+        "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAB\\C2\\bots-server-test-out.txt (50 passed, 0 failed)",
+        "git show fec8883:anthologies/harness-engineering-series/studio/tools/_safe.js lines 21-24 (case-insensitive segment check on both written and real path; floors incl. ~/.studio)",
+        "git show fec8883:.../studio/server.js line 83 (setFloors with homedir/.studio), 40-43 (viaSafe on botRoot/safeDir), 602-604 (/api/file uses botRoot then _safe)",
+        ".../studio/engines/opencode.js lines 15, 24 (steer and turn use host.botRoot / host.safeDir)"
+      ],
+      "checks": {
+        "contradiction": "Assumed some ref reaches .git. Lab: .git, .GIT, .Git/config, a/b/.git/config, .git\\config, .git/, .git/., mid-path .git, GIT~1 and GIT~1/config, .git/config::$DATA, %-decoded .git/config all REFUSE. Junction into fake ~/.studio, '..' and absolute path into it REFUSE. Only the trailing dot/space/::$DATA spellings of the bare name pass, and exist=false so no content is served.",
+        "contrapositive": "A file that must be served: README.md, .gitignore, .github/w.yml, .gitattributes, .gitmodules all ALLOW. So refusal is by exact segment '.git', not by prefix.",
+        "cases": "Folders in c: system prompt (server.js:247 botRoot), tool root (176 botRoot; read_file/write_file/list_dir use safe(c.root,..); run_command is BX8), OpenCode turn (opencode.js:24 botRoot), steer (opencode.js:15 botRoot + safeDir), stored ocDir (safeDir, server.js:402), /api/file (602-604), schedule runs via same execTool. No unprotected use of root/ocDir/cwd found; run_command cwd is c.root from botRoot. save_artifact and remember take no path.",
+        "induction": "n/a"
+      }
+    },
+    "BX12B": {
+      "verdict": "false",
+      "corrected": "At fec8883, GET /api/file?bot=habanero&path=.git/config returns 403 through a default-root bot (code path: botRoot, then _safe throws 'path is inside a .git folder', caught and returned as 403). Live HTTP not checked by me (401 without key).",
+      "evidence": [
+        "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAB\\C2\\safe-lab.txt (.git/config REFUSE)",
+        "bots-server-test-out.txt: 'default bot: /api/file .git/config is refused' ok",
+        "server.js lines 602-604 at fec8883: catch maps non-ENOENT to 403"
+      ],
+      "checks": {
+        "contradiction": "If it returned 200, _safe would have to pass '.git/config'; lab shows REFUSE, and the in-process server test asserts 403.",
+        "contrapositive": "A 200 requires a readable file at that path; the guard runs before any fs read in the handler.",
+        "cases": "Default root, and cases .Git/.GIT/CONFIG, a/.GIT/b/../b/.git/config, encoded %2e%67it/config all refused.",
+        "induction": "n/a"
+      }
+    },
+    "BX13B": {
+      "verdict": "false",
+      "corrected": "The check refuses only paths with a segment exactly equal to .git (any case), not names that merely start with .git; .gitignore, .gitattributes, .gitmodules and .github/... are served.",
+      "evidence": [
+        "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAB\\C2\\safe-lab.txt (.gitignore, .gitattributes, .gitmodules, .github/w.yml, .Git2 ALLOW)",
+        "bots-api-test-out.txt: 'ok _safe: .gitignore is not a .git folder'",
+        "_safe.js line 22: seg.toLowerCase() === '.git'"
+      ],
+      "checks": {
+        "contradiction": "If every .git* name were refused, .gitignore would REFUSE; it ALLOWs.",
+        "contrapositive": "Refusing all .git* implies the test 'is not a .git folder' fails; it passes.",
+        "cases": ".gitignore, .gitattributes, .gitmodules, .github, .Git2 all allowed.",
+        "induction": "n/a"
+      }
+    },
+    "BX1B": {
+      "verdict": "true",
+      "corrected": "",
+      "caveat": "Judged at c5c07e0 by code and a private lab (port 47404, fake secrets dir, fake HOME, junctions to Studio/secrets/harness). Live HEAD is 49806ca (descendant of c5c07e0), so live codes are newer-code evidence only. Symlink (non-junction) not tested: no privilege check run. 8.3 short names did not resolve in the lab (404, no leak); the HARNES~1 form was 403 in the lab (escape through the series folder) and 404 live. Double-encoded path is 404 (never decoded twice, file does not exist). Live README.md is 404 only because the live default root has no README.md; .gitignore returned 200 (allowed file control). Secret-path requests: status and size only, bodies discarded, no BLOCKER.",
+      "evidence": [
+        "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAB\\C2\\BX1-requests.txt (lab block, then live block; times 10:41Z)",
+        "git show c5c07e0:anthologies/harness-engineering-series/studio/tools/_safe.js (safe(): floors check on real path rf and path f, setFloors set from server.js line 80 with HERE, harness, memory, SECRETS)",
+        "git show c5c07e0:.../studio/server.js lines 595-600 (/api/file: botRoot then _safe.safe)"
+      ],
+      "checks": {
+        "contradiction": "Assumed some case returns 200 for a floor file. Lab: studio/server.js, backslash, mixed case, ./ chain, ..\\ and ../ from ok/, percent-encoded slashes, trailing dot/space, harness README, memory file, mixed-case MEMORY, and junctions jx_studio, JX_STUDIO/SERVER.JS, jx_harness, ok/../jx_studio all 403. Secrets key path (abs, fwd-slash, upper-case, ../ x2/4/6/8, parent dir) all 403 with 70-142 byte bodies, and the junction into the fake secrets folder (key and dummy) 403. None 200.",
+        "contrapositive": "A non-floor file must still be served: lab README.md and ok/hello.txt 200; live .gitignore 200 (1304 bytes). So refusal is by floor, not blanket.",
+        "cases": "Live (HEAD 49806ca, habanero, GET only, key sent in a header and never printed): same Studio, harness, memory and secrets cases 403; double-encoded and 8.3 forms 404 (no such file), none 200. Studio floor and secrets are refused whether reached directly, through .., case variants, or (lab) junctions.",
+        "induction": "n/a"
+      }
+    }
+  },
+  "tried_to_break": [
+    "trailing dot/space and ::$DATA spellings, read and write probes (no leak; write makes a sibling '.git.' folder)",
+    "8.3 short name GIT~1 (refused)",
+    "junction into fake ~/.studio, '..' and absolute escapes (refused)",
+    "unicode zero-width and NUL variants (allowed by _safe but map to different literal names; NUL throws in fs)",
+    "grep of every root/ocDir/cwd/directory use in server.js, engines, tools, scripts at fec8883 (all via botRoot/safeDir)"
+  ],
+  "controls_run": 2,
+  "controls_note": "Control 1: .gitignore must be allowed and README.md served (allowed, as expected). Control 2: a decoy claim that .git/config returns 200 and a decoy that .gitignore is refused both failed against the evidence. Live HTTP part not done: 401, key not read per HARD SAFETY RULES.",
+  "live_times": {
+    "start": "2026-12-09T04:31:09-06:00 HEAD c22632c",
+    "end": "2026-12-09T04:32:46-06:00 HEAD c22632c",
+    "studio_pid_87992_start": "2026-12-09 04:27:36"
+  }
+}

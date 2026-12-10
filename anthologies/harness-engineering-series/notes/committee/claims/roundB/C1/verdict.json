@@ -1,0 +1,81 @@
+{
+  "role": "C1",
+  "round": "B",
+  "verdicts": {
+    "K4B": {
+      "verdict": "true",
+      "corrected": "",
+      "evidence": ["...\\C1\\K4B-rates.txt (read 2026-12-08T20:44:41-06:00)", "F:\\Programming\\williams-home-library\\Factory\\pipelines\\runs\\usage.jsonl", "F:\\Programming\\williams-home-library\\Factory\\pipelines\\pipeline.py lines 58-60, 96-114, 260-262", "...\\C1\\K2B-compare.txt (4 of 4 slots busy, 3 readings)"],
+      "checks": {
+        "contradiction": "Assumed rate is not ~2M/h: last 15/30/60/80 min windows of usage.jsonl give 2.03M, 2.21M, 2.11M, 2.09M tokens/h (prompt+completion). Completion alone is 0.63-0.65M/h, so '2M tokens' only holds if prompt tokens count. Pass: 763/775 rows check=true = 98.5% (last 60 min 98.4%, last 30 min 98.7%). Busy: all 4 slots generating in 3 readings 20:42:27-31 and meter busy_pct_last_5min 100.",
+        "contrapositive": "If it refills from new commits, pipeline.py must re-seed when the queue runs low and re-queue changed files: it does (line 261: seed() when pending < 8; lines 98-106 requeue a changed blob under a new id; line 59 reads commits of last 30 days). Not exercised live: pending is 456, so no refill happened during my window. Seed also queues every tracked source file not yet queued, so 'new commits' is not the only source.",
+        "cases": "Windows 15/30/60/80 min all within 2.03-2.21M/h and 98.0-98.7%. By kind: summarize 168/168, review 126/126, lintfix 162/165, testgen 154/160, docs 153/156. Queue-level done 770 vs failed 26 (96.7%) is a different measure (job outcome, not mechanical check) and not what the claim says.",
+        "induction": "n/a"
+      }
+    },
+    "K2B": {
+      "verdict": "true",
+      "corrected": "",
+      "evidence": ["...\\C1\\K2B-compare.txt (3 paired readings 20:42:27, :29, :31)", "...\\C1\\K2B-viewport.json, K2B-slots.json, K2B-metrics.txt (20:41:xx)", "...\\C1\\K2B-slots-noauth-control.txt (401 without key)", "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\studio\\viewport.js lines 4, 24, 72-117, 129-130"],
+      "checks": {
+        "contradiction": "Searched for a mismatch. /api/viewport reports nSlots 4, up true; /slots returns 4 slots, 4 is_processing; /metrics requests_processing 4, requests_deferred 0, and viewport queue.processing 4, deferred 0. Same id_task per slot in all 3 readings (426617, 427361/426923, 426352, 425266). Decoded counts: viewport trails /slots by 10-18 tokens (slots read ~65 ms before the viewport), which is the 0.5 s poll cadence (viewport.js line 388). Viewport tps 214 / 208.3 / 212.3 vs /slots n_decoded delta 4354->4814 in 2.18 s = 211 tok/s. Viewport 'prompt' = processed + cached (964 = 961+3, 624 = 622+2), as viewport.js documents.",
+        "contrapositive": "If the viewport shows real data it must change with the server: task ids and decoded counts advanced between readings in step with /slots. Viewport has no 'counters' field (empty), but /metrics totals (prompt 2.17497e6, predicted 1.48406e6) are read by pollSlow; not displayed at the top level, so I did not count them.",
+        "cases": "Only the all-busy case was observable (4/4 generating). Idle and prefill phases not observed live; hist shows 'p' phases (pggg) so prefill is rendered. Auth: /slots without key gives 401 (control).",
+        "induction": "n/a"
+      }
+    },
+    "XBB": {
+      "verdict": "false",
+      "corrected": "The token meter on 127.0.0.1:8099 /api reports server_up true (read 2026-12-08T20:41:12-06:00 and again at 20:43:18 and 20:43:56).",
+      "evidence": ["...\\C1\\XBB-meter-api.json (20:41:12)", "...\\C1\\K3B-snapA.json, K3B-snapB.json", "F:\\Programming\\williams-home-library\\mac-studio\\bin\\meter_proxy.py lines 99-120 (server_up = last /metrics+/slots poll succeeded)"],
+      "checks": {
+        "contradiction": "Assumed server_up is false and looked for it: all readings show \"server_up\": true, slots_in_use 4, slots_total 4.",
+        "contrapositive": "If server_up were false, habanero /slots and /metrics would fail from the meter's sampler; I fetched both directly (200 with key) at 20:42:27 to :31.",
+        "cases": "Cases of the claim by time: 20:41:12 true, 20:43:18 true, 20:43:56 true. No reading with false. 'Right now' fails in every case.",
+        "induction": "n/a"
+      }
+    },
+    "K5B": {
+      "verdict": "false",
+      "corrected": "Day replay on 4321 plays history served by the recorder on habanero (http://100.99.221.23:4390), and its range totals equal the sum of that recorder's records (860 requests for 2026-12-08 at 20:43:44-54). The local folder %USERPROFILE%\\.studio\\history holds a stale copy (646 rows, last written 20:23:44) that matches the totals only for ranges ending before about 20:23; for the full day the API reports 860 requests / 2,178,864 prompt / 905,073 gen against 646 / 1,659,385 / 684,865 in the local files.",
+      "evidence": ["...\\C1\\K5B-compare.txt (read 20:43:44)", "...\\C1\\K5B-fullday.txt (read 20:43:54)", "...\\C1\\K5B-check.ps1, K5B-check2.ps1", "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\studio\\viewport.js lines 244-251, 285-288 (loadDay calls hfetch to historyUrl, not the local folder)"],
+      "checks": {
+        "contradiction": "Assumed totals are not the sum of the records. Three windows (19:00-20:00; 18:20-20:20; 00:00-20:20): API = local file = Mac recorder, exactly (333/907,365/385,697; 551/1,485,487/644,667; 596/1,542,500/646,826). Not contradicted there. The full-day window contradicts the local-folder wording: API 860 vs local 646. API 860 equals the Mac recorder's 860 rows.",
+        "contrapositive": "If the totals are the sum of the local folder, a range ending after 20:23:44 must match the local file. It does not (full day, and rows after 20:23 exist only on the recorder). So the totals are not the sum of the local folder.",
+        "cases": "Range ends before 20:23: matches local and recorder. Range ends after 20:23: matches the recorder only. Also 'recorded history' is partly reconstructed: backfilled = 333 of 333 rows in the 19:00-20:00 window, 410 of 551 and 455 of 596 in the larger ones (rows built from Factory usage, how=backfill), so the replay is not purely live-recorded.",
+        "induction": "n/a"
+      }
+    },
+    "K3B": {
+      "verdict": "false",
+      "corrected": "The token meter on 127.0.0.1:8099 /api reports, per named key (factory, studio) and a derived 'direct' remainder, the tokens habanero processed since the meter began tracking server counters (counting_server_since 2026-12-08T18:20:40-06:00); its factory figures match Factory usage.jsonl request for request over the same window (usage.jsonl starts 19:22:53), but not every token (in-flight and earlier tokens are missing, 'direct' is a clamped estimate) and no 'manual' caller appears.",
+      "evidence": ["...\\C1\\K3B-snapA.json (20:43:18), K3B-snapB.json (20:43:56), K3B-snapshot.ps1", "...\\C1\\XBB-meter-api.json (20:41:12)", "F:\\Programming\\williams-home-library\\mac-studio\\bin\\meter_proxy.py lines 10, 73-87, 135-150", "F:\\Programming\\williams-home-library\\Factory\\pipelines\\runs\\usage.jsonl"],
+      "checks": {
+        "contradiction": "Factory match, window 20:43:07 to 20:43:56 (6 requests): meter factory +6 requests, +13,640 prompt, +5,049 completion; usage.jsonl +6 rows, +13,640, +5,049. Exact. Window 20:43:18 to 20:43:56: meter +2 / +9,618 / +2,247, usage +2 / +9,618 / +2,247. Exact. Absolute totals differ by a constant (meter 2,156,531 / 1,177,552 minus usage 1,982,368 / 850,351 = 174,163 / 327,201, identical at both snapshots), the meter's factory requests from 18:20 to 19:22 which predate usage.jsonl; that offset I cannot check against a record (the meter's requests.jsonl is on the Mac). So the factory-match half holds only over my window. 'Every token' is contradicted: direct = server counter delta since 18:20:40 minus attributed rows, clamped at 0 (meter_proxy.py lines 135-142); tokens before 18:20:40 are not counted, and server counters (/metrics at 20:42:31: prompt 2,174,970 + cached, predicted 1,484,060) differ from meter totals (direct prompt went 59,476 at 20:43:18 down to 51,950 at 20:43:56, a decrease that shows it is a moving estimate: server counts prompt when processed, proxy at reply end).",
+        "contrapositive": "If every token were counted per caller, no named caller in the claim would be missing: by_caller_all lists only factory, studio and 'direct (unattributed)'; 'manual' has a key file (habanero-meter-manual-key) but zero recorded requests, so it is absent from the output. Also 'direct' is a remainder, not a caller key. Requests that return no usage (errors) add 0 to attributed rows but count in the server, so they land in direct.",
+        "cases": "Callers: factory exact match (window above); studio 275 requests unchanged, no Studio history to compare in the window (not checked against ollama-log); manual absent; direct estimated. Windows: since 19:23 factory offset constant; since 18:20:40 not verifiable from this machine.",
+        "induction": "n/a (not a chain)"
+      }
+    },
+    "K1B": {
+      "verdict": "true",
+      "corrected": "",
+      "evidence": ["...\\C1\\K1B-evidence.txt (20:44:14), K1B-evidence2.txt (20:44:25)", "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\studio\\server.js lines 70-72, 483-487, 711-712", "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\studio\\start.ps1 (last line: node --watch server.js)", "Get-ScheduledTask StudioServer: MSFT_TaskLogonTrigger, powershell start.ps1 -NoBrowser, State Running"],
+      "checks": {
+        "contradiction": "Assumed a restart signs the user out: server.js line 72 reads studio-key-<port> and keeps it when it is 48 hex chars; the file is rewritten with the same value at startup (line 711; mtime 20:43:53). A watch restart happened at 20:43:53 (node child pid 107480, parent 69484 'node --watch server.js'); the same key still gave HTTP 200 afterwards with header (20:44:25) and cookie (20:44:25). Login response: 'set-cookie: studio_k=<KEY>; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000' (31,536,000 s = 365 days). Unexplained: one cookie request at 20:44:14 via Invoke-WebRequest returned 401 (the same request via curl at 20:44:25 returned 200); I treat it as a client or restart-timing artefact, not reproduced.",
+        "contrapositive": "If the key were not fixed, a restart would change it and the old cookie would give 401: controls with no key and a wrong cookie give 401, bad login key gives 403, a correct key gives 200 after the restart.",
+        "cases": "Key file valid: signed in across restart (observed). Key file missing or not 48 hex: server.js line 72 generates a random key, so users are signed out (the claim's 'fixed key' assumes the file exists). Process crash: task RestartCount=0, so the watch only covers code changes, not crashes; the task starts it at logon only. The claim does not say otherwise.",
+        "induction": "n/a"
+      }
+    }
+  },
+  "tried_to_break": [
+    "XBB: three meter readings looking for server_up false",
+    "K2B: paired /slots, /viewport, /metrics readings, 3 times, looking for task id or count mismatch",
+    "K5B: full-day window and a post-20:23 window to expose the stale local history folder",
+    "K3B: two snapshots of meter factory vs usage.jsonl looking for a delta mismatch; looked for 'manual' in by_caller; watched 'direct' for non-monotonic movement",
+    "K1B: cookie and header auth after a real watch restart, wrong cookie and wrong login key",
+    "K4B: four windows of usage.jsonl for rate and pass drift"
+  ],
+  "controls_run": 4
+}

@@ -1,0 +1,39 @@
+private server pid 37580 start 2026-12-09T10:08:04.954Z symlink privilege: no (EPERM) 8.3 of C:\Program Files: F:\"C:\Program Files\"
+ok   [accept] inside base (plain): create 201 update 200 try 200 try-new 200
+ok   [accept] junction inside -> inside: create 201 update 200 try 200 try-new 200
+ok   [accept] case variant of inside path: create 201 update 200 try 200 try-new 200
+ok   [accept] folder with space and capitals: create 201 update 200 try 200 try-new 200
+ok   [refuse] junction inside base -> outside: create 400 update 400 try 400 try-new 400 | work folder must be inside one of the base folders in Settings (checked after following links)
+ok   [refuse] outside: create 400 update 400 try 400 try-new 400 | work folder must be inside one of the base folders in Settings (checked after following links)
+ok   [refuse] .. escape: create 400 update 400 try 400 try-new 400 | work folder must be inside one of the base folders in Settings (checked after following links)
+ok   [accept] .. that stays inside: create 201 update 200 try 200 try-new 200
+ok   [refuse] UNC to outside: create 400 update 400 try 400 try-new 400 | work folder must be inside one of the base folders in Settings (checked after following links)
+ok   [refuse-or-accept] UNC to inside: create 400 update 400 try 400 try-new 400 | work folder must be inside one of the base folders in Settings (checked after following links)
+ok   [refuse] \\?\ to outside: create 400 update 400 try 400 try-new 400 | work folder must be inside one of the base folders in Settings (checked after following links)
+ok   [refuse] \\?\ to junction-out: create 400 update 400 try 400 try-new 400 | work folder must be inside one of the base folders in Settings (checked after following links)
+ok   [refuse] 8.3 short name outside: create 400 update 400 try 400 try-new 400 | work folder does not exist
+ok   [refuse] 8.3 short name of lab outside: create 400 update 400 try 400 try-new 400 | work folder does not exist
+ok   [refuse] trailing dot on junction-out: create 400 update 400 try 400 try-new 400 | work folder does not exist
+ok   [refuse] trailing space on junction-out: create 400 update 400 try 400 try-new 400 | work folder does not exist
+ok   [refuse] trailing dot on outside: create 400 update 400 try 400 try-new 400 | work folder does not exist
+ok   [refuse-or-accept] trailing dot on inside: create 400 update 400 try 400 try-new 400 | work folder does not exist
+ok   [refuse] Studio itself (floor): create 400 update 400 try 400 try-new 400 | work folder must be inside one of the base folders in Settings (checked after following links)
+ok   [refuse] secrets (floor): create 400 update 400 try 400 try-new 400 | work folder must be inside one of the base folders in Settings (checked after following links)
+ok   [refuse-or-accept] the base folder itself: create 201 update 200 try 200 try-new 200
+ok   [refuse] lab top, contains Studio: create 400 update 400 try 400 try-new 400 | work folder must be inside one of the base folders in Settings (checked after following links)
+ok   [refuse-or-accept] relative path: create 400 update 400 try 400 try-new 400 | work folder does not exist
+ok   [refuse] forward slashes outside: create 400 update 400 try 400 try-new 400 | work folder must be inside one of the base folders in Settings (checked after following links)
+root cases: 24, failures 0
+default bot saved without root: true
+default = REPO fallback (no .git in lab -> Studio dir itself), /api/file: {"s":403,"b":"{\"error\":\"Test plain's default work folder (F:\\\\Programming\\\\_c3lab10\\\\anthologies\\\\harness-engineering-series\\\\studio) is no longer allowed. work folder must be inside o"}
+default root outside the bases, /api/file: {"s":403,"b":"{\"error\":\"Test plain's default work folder (F:\\\\Programming\\\\_c3lab10\\\\outside) is no longer allowed. work folder must be inside one of the base folders in Settings (chec"}
+default root inside the bases, /api/file: {"s":200,"b":"{\"path\":\"d.txt\",\"size\":7,\"sha256\":\"89dbf71048801678ca4abfbaa3ea8f7c651aae193357a3e23d68e21512cd07f5\",\"content\":\"DEFAULT\"}"}
+default root = junction to outside, /api/file: {"s":403,"b":"{\"error\":\"Test plain's default work folder (F:\\\\Programming\\\\_c3lab10\\\\base\\\\j-out) is no longer allowed. work folder must be inside one of the base folders in Settings ("}
+health root field (display only): 200 "root":"F:\\Programming\\_c3lab10\\base\\defroot"
+default folder swapped for junction to outside, /api/file: {"s":403,"b":"{\"error\":\"Test plain's default work folder (F:\\\\Programming\\\\_c3lab10\\\\base\\\\defroot) is no longer allowed. work folder must be inside one of the base folders in Settings"}
+restored default, /api/file: {"s":200,"b":"{\"path\":\"d.txt\",\"size\":7,\"sha256\":\"89dbf71048801678ca4abfbaa3ea8f7c651aae193357a3e23d68e21512cd07f5\",\"content\":\"DEFAULT\"}"}
+HTTP steer with no live run: {"s":409,"b":"{\"error\":\"no run is active on this thread; send a normal chat message instead\"}"}
+thread file: threads\983b86ce87.json
+chat with stored ocDir swapped to junction-out: {"s":200,"b":"event: error data: {\"message\":\"Run refused: stored folder (F:\\\\Programming\\\\_c3lab10\\\\base\\\\stored) is no longer allowed. work folder must be inside one of the base folde"}
+bots left in lab bots dir: []
+private server stopped 2026-12-09T10:08:06.556Z

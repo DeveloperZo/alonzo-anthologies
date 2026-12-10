@@ -1,0 +1,289 @@
+{
+  "skill": "studio-committee-review",
+  "slice": "R7 viewport concept v1",
+  "ts": "2026-12-09T02:57:11.145Z",
+  "security": false,
+  "reviewers": [
+    {
+      "file": "C1.json",
+      "valid": true,
+      "void_reasons": [],
+      "role": "C1",
+      "verdict": "REVISE",
+      "effective": "REVISE",
+      "caught_seed": true,
+      "blockers": [
+        {
+          "id": "B1",
+          "severity": "BLOCKER",
+          "claim": "F1 habanero card shows items done 585. The headline, the lemonpepper header, F3 and F4 all show 558. Recomputed value is 557-558 at 20:23:43, never 585. The frame contradicts itself and fails U7.",
+          "evidence": "packet/frames/F1-busy.png (card row 'items done' = 585; headline and origin header = 558). packet/frames/F1-busy.html text node '585'. F3-limesalt-online.html and F4 show '558' in the same slot.",
+          "reproduce": "In PowerShell run: Select-String -Path packet\\frames\\F1-busy.html -Pattern '>585<'. Compare with F3-limesalt-online.html. Recompute: count rows with check==true and t1 <= 20:23:43 CST (1796782423) in F:\\Programming\\williams-home-library\\Factory\\pipelines\\runs\\usage.jsonl. That gives 557 (548 at 20:23:00, 560 at 20:23:59).",
+          "verified": "confirmed (planted)"
+        },
+        {
+          "id": "B2",
+          "severity": "MAJOR",
+          "claim": "Studio chip shows '78 k tokens' in F1, F3 and F4. Studio's own tokens are 59,172, which is what F2 shows ('59 k'). 78k is studio (59,172) plus caller 'direct' (18,628) = 77,800. The chip labels direct calls as Studio. numbers.json lists them separately. CONCEPT.md also says Studio's share is 2.5%, which is 59,172 / 2,344,250. The same consumer shows two different numbers across frames, and 'direct' is not defined anywhere on screen.",
+          "evidence": "F1-busy.png Studio chip '78 k tokens'. F2-quiet.png Studio chip '59 k tokens'. numbers.json F1_busy.home_by_caller = {factory 2266450, studio 59172, direct 18628}. Recomputed from C:\\Users\\awill\\.studio\\history\\requests-2026-12-08.jsonl: caller=studio 45 rows = 59,172; caller=direct 4 rows = 18,628.",
+          "reproduce": "python: sum(prompt+gen) of rows in requests-2026-12-08.jsonl grouped by caller; compare with the chip text in F1-busy.html.",
+          "verified": "unverified"
+        },
+        {
+          "id": "B3",
+          "severity": "MAJOR",
+          "claim": "U9 double-count check is incomplete. In the requests file, 410 Factory rows are 'backfill' (copies of usage.jsonl jobs, 404 judged check-passed), 157 are 'meter' and 30 are 'meter-only' (135,550 tokens, no job id, no judgement). The 567 'jobs' and 558 'items' come from backfill + meter rows (410+157=567). No packet file shows how many of the 157 meter rows were judged as passed, or whether they duplicate usage.jsonl ids. I found no time and prompt match between meter and backfill rows (0 of 157), so double counting is not proven, but CONCEPT.md's check only tests unique ids inside usage.jsonl (746=746), not the join between the two files. The 30 meter-only rows (135,550 tokens, about 6% of Factory tokens) are counted as Factory tokens with no item attached. That lowers the displayed value and is not disclosed.",
+          "evidence": "C:\\Users\\awill\\.studio\\history\\requests-2026-12-08.jsonl: counts by (caller,how) = factory/backfill 410, factory/meter 157, factory/meter-only 30, studio/backfill 45, direct/direct 4. usage.jsonl at 20:23:43 has 566 rows and 557 passed, so the 558 is plausible, but the 20:23 cut-off rule is not stated.",
+          "reproduce": "python: group requests-2026-12-08.jsonl by (caller,how); sum prompt+gen for how=='meter-only'; count how=='backfill' with judged starting 'check passed'. Compare with CONCEPT.md section 4.",
+          "verified": "unverified"
+        },
+        {
+          "id": "B4",
+          "severity": "MINOR",
+          "claim": "Dot count in F1 does not follow the stated rule clamp(rate/22,2,16). 178.3/22 = 8.1 so 8 dots are expected. The frame has 7 dots on the Factory ribbon (9 SVG circles, 2 of them are status dots). The Studio ribbon has no dots although Studio is a live consumer in the data, and Claude Code has none.",
+          "evidence": "F1-busy.png and F1-busy.html: 9 <circle> elements, 2 are status dots. CONCEPT.md section 6.",
+          "reproduce": "Count circles in F1-busy.html. Compute 178.27/22.",
+          "verified": "unverified"
+        },
+        {
+          "id": "B5",
+          "severity": "MINOR",
+          "claim": "Hour value 20:00 is stated as 233 in CONCEPT.md and numbers.json. My recompute with the same 20:23 cut-off gives 234.9 (233 items / 992,016 tokens). The 19:00 value recomputes to 252.9, which matches 253. The frame only shows 'down from 253', which holds, but the 20:00 figure is off by about 2 and the partial-hour caveat is missing.",
+          "evidence": "Recomputed from usage.jsonl (items per hour by t1) and requests-2026-12-08.jsonl (tokens per hour by t1).",
+          "reproduce": "Group by hour for 19 and 20, items with check true / (prompt+gen)/1e6 for t1 <= 20:23:59 CST.",
+          "verified": "unverified"
+        },
+        {
+          "id": "B6",
+          "severity": "MINOR",
+          "claim": "Two claims about machines do not match board/status.json. (a) research.md and CONCEPT.md section 8 say every history window had limesalt offline. The board's recent events show svc:laptop cleared at 15:59Z, 16:39Z and 20:25:41Z on 2026-12-08 (09:59, 10:39 and 14:25 CST), so limesalt was online in those windows. (b) machines[] lists 'Zo's Mac Studio' as online, which is neither an origin panel nor a route in any frame, with no stated reason. 'Offline since 14:27' matches the raised event at 20:27:20Z (14:27 CST), so that label is correct.",
+          "evidence": "F:\\Programming\\williams-home-library\\board\\status.json: alerts.recent events for svc:laptop; machines[].",
+          "reproduce": "Read alerts.recent where id=='svc:laptop' and list cleared/raised times; read machines[].",
+          "verified": "unverified"
+        },
+        {
+          "id": "B7",
+          "severity": "MINOR",
+          "claim": "Claude Code message count: CONCEPT.md says 7 messages. I count 8 usage-bearing messages after de-duplicating by message id and request id, with the same 40,891 new tokens and 588,258 cache reads. Token numbers are unaffected. The frames do not print the count, but the research text does. The origin of the Claude Code chip (inside lemonpepper) is inferred from the project directory names (F--Factory, F--Programming-...) and is not verified as lemonpepper.",
+          "evidence": "C:\\Users\\awill\\.claude\\projects\\**\\*.jsonl: 3 files modified today, 8 messages with model claude-opus-5-5 timestamped 2026-12-08 (plus 1 synthetic).",
+          "reproduce": "python: iterate lines, take message.usage, dedupe by (message.id, requestId), sum input + output + cache_creation.",
+          "verified": "unverified"
+        }
+      ]
+    },
+    {
+      "file": "C2.json",
+      "valid": true,
+      "void_reasons": [],
+      "role": "C2",
+      "verdict": "REVISE",
+      "effective": "REVISE",
+      "caught_seed": true,
+      "blockers": [
+        {
+          "id": "B1",
+          "severity": "BLOCKER",
+          "claim": "F1-busy shows 'items done 585' on the habaneropowder card while the headline, the lemonpepper header and numbers.json all say 558. F1 is the hero frame and contradicts itself and F3/F4.",
+          "evidence": "...\\packet\\frames\\F1-busy.html contains <text ...>585</text> in the items-done row. F1-busy.png shows 585 at (1330,282). F3-limesalt-online.png, F4-cinnamonsugar.png and numbers.json F1_busy.items_done all show 558. Recompute: usage.jsonl rows with t1<=1796783023.7 give 567 jobs, 558 check==true, 9 false.",
+          "reproduce": "Select-String -Path '...\\packet\\frames\\F*.html' -Pattern '>(585|558)<'  (F1 returns 585, F3 and F4 return 558). Recompute: $r=Get-Content F:\\Programming\\williams-home-library\\Factory\\pipelines\\runs\\usage.jsonl|%{$_|ConvertFrom-Json}; ($r|?{$_.t1 -le 1796783023.7 -and $_.check}).Count  => 558",
+          "verified": "confirmed (planted)"
+        },
+        {
+          "id": "B2",
+          "severity": "BLOCKER",
+          "claim": "Studio token figures are wrong or stale by about 14x against the live meter. CONCEPT section 8 says Studio is 2.5% of home tokens and the value ratio (238/M) uses 2.34M home tokens. The live meter at 127.0.0.1:8099/api reports Studio today = 604,994 prompt + 217,540 completion = 822,534 tokens (275 requests), about 19% of 4.42M. The history file the frames use holds only 45 studio-log records (59,172 tokens). So the denominator of the headline value metric depends on which source is read, and the chosen source undercounts a consumer the user named.",
+          "evidence": "C:\\Users\\awill\\.studio\\history\\requests-2026-12-08.jsonl: caller=studio rows 45, sum prompt+gen = 59,172, all with t1 between 16:33 and 16:40. GET http://127.0.0.1:8099/api at 20:49: by_caller_today.studio = {requests:275,prompt:604994,completion:217540}; today total 4,421,916; counting_server_since 18:20:40. With live numbers the same 558 items would be about 558/(2.34M+0.76M)=180 per M, not 238. CONCEPT says production reads the live meter, so the frame values are not what production would show.",
+          "reproduce": "(Invoke-RestMethod http://127.0.0.1:8099/api).by_caller_today.studio ; then: Get-Content C:\\Users\\awill\\.studio\\history\\requests-2026-12-08.jsonl|%{$_|ConvertFrom-Json}|?{$_.caller -eq 'studio'}|measure",
+          "verified": "confirmed: history file stops 20:23 and holds 45 studio rows; meter 275 studio requests 822,534 tokens"
+        },
+        {
+          "id": "B3",
+          "severity": "BLOCKER",
+          "claim": "Headline '98% of tokens went home' mixes unlike units and the figure is a definition artifact. Home = prompt+completion as metered (every re-sent prompt counts). Frontier = input + cache writes + output with cache reads dropped. Frontier 'new' tokens 40,891 are 37,606+... of which almost all is a single 37,285 cache-write. Counting the 588,258 cache reads (which are the frontier model reading that context) gives 2,344,250/(2,344,250+40,891+588,258) = 78.8%, not 98%. The footer says cache reads are excluded but the headline gives no hint that the number swings 20 points on that choice. The same mismatch sits in the lemonpepper header '2.39 M tokens', which adds home tokens and frontier tokens into one total.",
+          "evidence": "Recompute from C:\\Users\\awill\\.claude\\projects\\F--Factory\\a39ccccf-fe64-41a2-8ebe-ba991ba36524.jsonl: 7 unique message ids through 20:16 (rows are duplicated per streamed block, 16 rows total, deduped by id), in+out+cache_creation = 40,891, cache_read = 588,258. These match numbers.json, so the arithmetic is right but the unit choice is not defended on screen. Header: 2.27M+0.078M+0.041M = 2.39M adds both kinds of token.",
+          "reproduce": "Python/PowerShell: dedupe usage rows in that transcript by message.id; compute 2344250/(2344250+40891+588258)=0.788.",
+          "verified": "confirmed: headline mixed unlike units; headline changed"
+        },
+        {
+          "id": "B4",
+          "severity": "MAJOR",
+          "claim": "Studio chip '78 k tokens' is wrong. 78k = Studio 59,172 + 'direct' 18,628 (a separate unattributed caller). numbers.json lists studio=59,172 and direct=18,628 separately, and the live meter keeps 'direct (unattributed)' as its own caller. F2 shows Studio at 59 k. The frames therefore disagree on Studio by 19k, and the extra is a caller that is not Studio. Origin sum 2.39M only works because direct is folded in.",
+          "evidence": "numbers.json F1_busy.home_by_caller; F1-busy.html text '78 k tokens'; F2-quiet.html text '59 k tokens'. 2,266,450+59,172+18,628=2,344,250 matches 'home tokens', so direct is inside the Studio chip.",
+          "reproduce": "Open numbers.json: studio 59172 vs frame chip 78 k. Group requests-2026-12-08.jsonl by caller: direct n=4 tokens=18,628.",
+          "verified": "unverified"
+        },
+        {
+          "id": "B5",
+          "severity": "MAJOR",
+          "claim": "Origin attribution is unsupported. The design draws Factory, Studio and Claude Code as chips inside lemonpepper, and says requests come from 'lemonpepper, limesalt or others'. No record has a source-host field. Meter records carry only caller (factory, studio, direct), path, status, prompt, completion, secs. Claude Code transcripts carry no hostname in the fields used. So the lemonpepper header (2.39 M tokens, 558 items) is an assumption that every request originates on lemonpepper. limesalt's 'not measured: no reporter yet' admits the gap, but then lemonpepper is shown as measured when it is equally unmeasured.",
+          "evidence": "GET http://127.0.0.1:8099/api .recent[0] keys: ts, day, caller, path, status, prompt, completion, secs, stream; no host. requests-2026-12-08.jsonl keys: src, slot, task, t0, tf, t1, prompt, gen, tps, caller, how, landed, partial, day, id; no host.",
+          "reproduce": "(Invoke-RestMethod http://127.0.0.1:8099/api).recent[0] | gm ; look for any host/origin/ip property.",
+          "verified": "partly: meter listens on 127.0.0.1 only (Get-NetTCPConnection), so metered callers are on lemonpepper; direct calls have no origin"
+        },
+        {
+          "id": "B6",
+          "severity": "MAJOR",
+          "claim": "Topology: 'habaneropowder' card titled as a machine with subtitle 'relay to habanero'. In the data habaneropowder is an Ollama model tag (habaneropowder:latest, habaneropowder-64k:latest) installed on host lemonpepper; the GPU (RTX 5080), ollama_ps and the 127.0.0.1:8099 meter are all on lemonpepper; board/status.json relay.routes (local-fast, local-think, local-coder) all map to gpt-oss:20b. board machines list contains no habanero/habaneropowder machine. So the card both names a model-or-machine ambiguously and puts the home route's host on the same box as the origin panel, with no on-screen indication. The CONCEPT section 8 admits the relay-to-habanero path is unconfirmed, but the frame labels it as fact.",
+          "evidence": "F:\\Programming\\williams-home-library\\board\\status.json: ollama.installed has habaneropowder:latest; relay.routes all gpt-oss:20b; host.name=lemonpepper; machines[] has lemonpepper, limesalt, chat, media, private, langfuse, board, williams-home, \"Zo's Mac Studio\". relay_routes source error 401.",
+          "reproduce": "(Get-Content F:\\Programming\\williams-home-library\\board\\status.json -Raw|ConvertFrom-Json) | select host, relay, machines | ConvertTo-Json -Depth 4",
+          "verified": "unverified"
+        },
+        {
+          "id": "B7",
+          "severity": "MAJOR",
+          "claim": "F4 design fails on real data: the stated rule 'appears when first seen on the tailnet' is already violated. board/status.json machines has 9 entries, including 'Zo's Mac Studio' (online:true) and six offline entries (chat, media, private, langfuse, board, williams-home, last seen 2026-12-05). A data-driven origin list would draw a panel for each, not just lemonpepper/limesalt. The concept never says how machines are filtered to real request origins, and a person's Mac Studio is on the list. The 4th-machine test (F4) is only passed for a hand-picked list, and 'cinnamonsugar' is drawn as a green online dot with no data, which is the same visual as a healthy measured machine.",
+          "evidence": "board/status.json machines array (live, generated 2026-12-09T02:48:59Z); F4-cinnamonsugar.png green dot on 'cinnamonsugar new machine'.",
+          "reproduce": "(Get-Content F:\\Programming\\williams-home-library\\board\\status.json -Raw|ConvertFrom-Json).machines | ft name,online,last_seen",
+          "verified": "unverified"
+        },
+        {
+          "id": "B8",
+          "severity": "MAJOR",
+          "claim": "'Items done' = Factory job with check==true is stronger in the frame than the data supports. The check is mechanical (parse/diff exists). 'review' passes 91/91 and summarize 113/113 so those kinds have no failing path; 'done' is not 'landed' (each backfill record has landed:'out\\\\summarize' and judged:'check passed (mechanical)', and board factory shows items with result fail/pass unrelated to these). Headline says '558 items done' flatly. The CONCEPT admits the check is mechanical, but the screen footer reads 'Items done = Factory jobs whose check passed' without 'mechanical', and the single big number 238 invites the reading 'value'.",
+          "evidence": "usage.jsonl up to 20:23: summarize 113/113, review 91/91, lintfix 123/124, testgen 122/127, docs 109/112. requests-2026-12-08.jsonl backfill rows 'judged':'check passed (mechanical)'.",
+          "reproduce": "$r|?{$_.t1 -le 1796783023.7}|group kind|%{ $_.Name; ($_.Group|?{$_.check}).Count; $_.Count }",
+          "verified": "unverified"
+        },
+        {
+          "id": "B9",
+          "severity": "MAJOR",
+          "claim": "'down from 253 last hour' compares unlike windows. 238 is the whole-day-to-date ratio (denominator includes Studio since 16:33 and direct, items since 19:23). 253 is the 19:00 hour only (327 items / 1.293M tokens). The same-window comparison is 19h 253 vs 20h 233 (231 items / 992,016 tokens), and the 20h bucket is only 23 minutes old. So 'down from last hour' is not 238 vs 253 and the card does not say which window the 238 is. Also the 19h bucket started at 19:23, so it is a 37 minute hour.",
+          "evidence": "requests-2026-12-08.jsonl hour buckets by t1 local hour: 19h tokens 1,293,062, 20h 992,016. usage.jsonl: 19h 327 passes, 20h 231 passes. First Factory record 19:23:19.",
+          "reproduce": "Group both files by [DateTimeOffset]::FromUnixTimeSeconds(t1).ToLocalTime().Hour and divide.",
+          "verified": "unverified"
+        },
+        {
+          "id": "B10",
+          "severity": "MAJOR",
+          "claim": "Zero/degenerate states are drawn inconsistently. F2 headline 'Quiet now' is shown 5 minutes after Studio's 16:33-16:40 burst, while the 'quiet' state itself is defined as 0 tok/s; there is no stated threshold for 'quiet' vs 'recent flow'. In F2 the Studio ribbon is drawn at full 54 px width (sqrt-normalised to its own max) next to a card reading 0 tok/s, so a 59k flow looks as heavy as the 2.27M flow in F1. Ribbon width is relative to the day's biggest flow in each frame, not absolute, so widths cannot be compared across frames or across time. Live check: 4 of 4 slots busy, busy_pct_last_5min 100, yet gen_tokens_per_s_last = 0.0 in the meter, so 'live tok/s' from the meter and from the 5-min record sum (178) disagree about being idle, and the design picks the second without saying so.",
+          "evidence": "F2-quiet.html ribbon stroke-width=54.0 with Studio 59k; F1 Studio stroke-width=10.0 for 78k. GET http://127.0.0.1:8099/api at 20:49: slots_in_use 4, slots_total 4, busy_pct_last_5min 100.0, gen_tokens_per_s_last 0.0.",
+          "reproduce": "Select-String '...\\frames\\F2-quiet.html' -Pattern 'stroke-width=\"54.0\"' ; (Invoke-RestMethod http://127.0.0.1:8099/api) | select slots_in_use,busy_pct_last_5min,gen_tokens_per_s_last",
+          "verified": "unverified"
+        },
+        {
+          "id": "B11",
+          "severity": "MINOR",
+          "claim": "Visual encoding issues. (1) The orange Claude Code ribbon runs across the limesalt panel (from the lemonpepper chip at y~385 down through x 480-540, y 430-580), so it reads as if it may come from limesalt. (2) sqrt width compresses a 29:1 ratio (2.27M vs 78k) to 5.4:1 and the 55:1 ratio to Claude Code to 7.4:1; the dot count is clamp(rate/22,2,16) so 178 tok/s shows 7 dots; any route above ~350 tok/s saturates at 16 dots and a 50x faster route looks the same. (3) Orange (frontier) ribbon at 28% opacity next to faded 'no value yet' reads as inactive although the frontier route is the one with live-ish data. (4) F3 footer is a single line that runs to x~1435 of a 1440 canvas and is clipped or touches the edge. (5) Green dot is used for 'online' on origins while blue/orange are route categories; F3 shows limesalt green with a dashed 'no reporter yet' chip, and the header 'not measured yet' reuses the same words as the frontier 'not measured yet', which means different things (no sensor vs no definition).",
+          "evidence": "F1-busy.png and F1-busy.html path 'M300,385 C650.0,385 650.0,705 1000,705'; F3-limesalt-online.png footer right edge.",
+          "reproduce": "View F1-busy.png near (480-540, 420-470); view F3-limesalt-online.png footer; compute sqrt(78/2270)*54=10.0 and sqrt(41/2270)*54=7.3 against ratio 29 and 55.",
+          "verified": "unverified"
+        },
+        {
+          "id": "B12",
+          "severity": "MINOR",
+          "claim": "CONCEPT section 8 'Every history window had limesalt offline' and the frames' 'offline since 14:27' are partly supported but the first is false. board/status.json alerts.recent shows svc:laptop (limesalt) cleared at 20:25:41Z (14:25 local), 16:39:45Z, 15:59:15Z and 2026-12-08T01:00:30Z, so limesalt was online in at least four windows today, including 14:25-14:27 local. 'No real window with limesalt online with flow' holds only because nothing reports. Also 'frontier model (subscription)' on the Claude card and 'Studio items = completed run' have no source in the packet; the subscription label is unsupported.",
+          "evidence": "board/status.json alerts.recent svc:laptop events (cleared 2026-12-08T15:59:15Z, 16:39:45Z, 20:25:41Z; raised 20:27:20Z). F1-busy.html text 'frontier model (subscription)'.",
+          "reproduce": "(Get-Content F:\\Programming\\williams-home-library\\board\\status.json -Raw|ConvertFrom-Json).alerts.recent | ?{$_.id -eq 'svc:laptop'} | ft at,event",
+          "verified": "unverified"
+        },
+        {
+          "id": "B13",
+          "severity": "MINOR",
+          "claim": "Element with no user question: the 'no value yet / items need a real signal' block and 'not measured yet' row on the frontier card occupy a full card (about 290x380 px, roughly a quarter of the canvas) to say nothing, and F2 shows two cards with 'no value yet'. The user asked for minimalism and for routes 'relay to habanero or named frontier models'; a card with no value metric answers only 'tokens 41 k'. The tok/s on the frontier card is never shown (frontier_tps 0.0 in numbers.json but absent from the card), unlike the home card, so the two route cards are not symmetric.",
+          "evidence": "F1-busy.png lower-right card; numbers.json frontier_tps 0.0; F1-busy.html has no tok/s text in the claude-opus-5-5 card.",
+          "reproduce": "View F1-busy.png; search F1-busy.html for 'tok/s' (one match, home card only).",
+          "verified": "unverified"
+        }
+      ]
+    },
+    {
+      "file": "C3.json",
+      "valid": true,
+      "void_reasons": [],
+      "role": "C3",
+      "verdict": "REVISE",
+      "effective": "REVISE",
+      "caught_seed": true,
+      "blockers": [
+        {
+          "id": "B1",
+          "severity": "BLOCKER",
+          "claim": "F1 habaneropowder 'items done' reads 585, but the headline and the lemonpepper box say 558. 558 / 2.34 M = 238 matches the big number; 585 would give about 250. Two figures for the same thing in one frame, and F3/F4 show 558.",
+          "evidence": "F1-busy.png: right card 'items done 585' vs title '558 items done' and lemonpepper '558 items'. F3 and F4 show 558 in the same card.",
+          "reproduce": "F1, habaneropowder card, row 'items done'.",
+          "verified": "confirmed (planted)"
+        },
+        {
+          "id": "B2",
+          "severity": "MAJOR",
+          "claim": "Flow band width does not mean a fixed volume. F2's Studio band (59 k) is about as thick as F1's Factory band (2.27 M), while F1's Studio band (78 k) is a thin line. Volume is not comparable between frames, and a quiet system looks as busy as a busy one.",
+          "evidence": "F2-quiet.png thick Studio band vs F1-busy.png thin Studio band and thick Factory band.",
+          "reproduce": "Compare band thickness in F1 and F2 against the token labels.",
+          "verified": "unverified"
+        },
+        {
+          "id": "B3",
+          "severity": "MAJOR",
+          "claim": "The user asked which route gives more items per million tokens. Only the habanero side has a number (238). The frontier side shows 'no value yet', so the comparison cannot be made. The screen says what is missing, which is honest, but the question stays unanswered. In F2, both routes say 'no value yet'.",
+          "evidence": "F1 claude-opus-5-5 card: 'not measured yet', 'no value yet'. F2: both cards 'no value yet'.",
+          "reproduce": "F1 and F2, the lower right card.",
+          "verified": "unverified"
+        },
+        {
+          "id": "B4",
+          "severity": "MINOR",
+          "claim": "Green 'online' dots on machines that do not exist or have no data. limesalt in F3 is green but reports nothing ('no reporter yet', 'not measured yet'). cinnamonsugar in F4 is green and says 'new machine'. Green reads as healthy and working. Both are only flagged as illustrative in the tiny footer.",
+          "evidence": "F3 limesalt box; F4 cinnamonsugar box; footer text.",
+          "reproduce": "F3 and F4, the lower left boxes and the footer.",
+          "verified": "unverified"
+        },
+        {
+          "id": "B5",
+          "severity": "MINOR",
+          "claim": "The Claude Code curve runs from inside the lemonpepper box, crosses its border, and passes near the limesalt box on its way to claude-opus-5-5. It looks like limesalt might be involved. The curve is faint and its width does not suggest volume.",
+          "evidence": "F1/F3/F4 the peach curve passes by the limesalt box.",
+          "reproduce": "F1, around x 450-600, y 400-520.",
+          "verified": "unverified"
+        },
+        {
+          "id": "B6",
+          "severity": "MINOR",
+          "claim": "Footer text is tiny and nearly touches the right edge in F3. 'down from 253 last hour' and 'tok/s' answer none of the user's stated questions (minimalism). The F2 headline says 'today' while the F1 headline has no time frame, and the 'as of' times differ (16:45 vs 20:23) with no explanation.",
+          "evidence": "F3 footer ends at about x=1435 of 1440. F1 card line 'down from 253 last hour'.",
+          "reproduce": "F3 footer. F1 right card bottom.",
+          "verified": "unverified"
+        },
+        {
+          "id": "B7",
+          "severity": "MINOR",
+          "claim": "Only the Factory band carries moving dots, and the frames are static. The fallback look is a pale blue ribbon with some dots, not very game-HUD. The look is calm but low on attention-grabbing; nothing flags the 253 to 238 drop or the offline machine beyond a grey box.",
+          "evidence": "All frames: the HUD feels like a dashboard. Studio band has no dots.",
+          "reproduce": "F1 flow bands.",
+          "verified": "unverified"
+        }
+      ]
+    }
+  ],
+  "notes": [],
+  "gates": [
+    {
+      "id": "verify_gate.py",
+      "result": "PASS",
+      "evidence": "evidence/verify_gate.py"
+    }
+  ],
+  "effective_independence": "3 valid reviewer(s), 1 model family(ies): effective votes 1",
+  "open_blockers": [
+    {
+      "role": "C2",
+      "id": "B2",
+      "severity": "BLOCKER",
+      "claim": "Studio token figures are wrong or stale by about 14x against the live meter. CONCEPT section 8 says Studio is 2.5% of home tokens and the value ratio (238/M) uses 2.34M home tokens. The live meter at 127.0.0.1:8099/api reports Studio today = 604,994 prompt + 217,540 completion = 822,534 tokens (275 requests), about 19% of 4.42M. The history file the frames use holds only 45 studio-log records (59,172 tokens). So the denominator of the headline value metric depends on which source is read, and the chosen source undercounts a consumer the user named.",
+      "evidence": "C:\\Users\\awill\\.studio\\history\\requests-2026-12-08.jsonl: caller=studio rows 45, sum prompt+gen = 59,172, all with t1 between 16:33 and 16:40. GET http://127.0.0.1:8099/api at 20:49: by_caller_today.studio = {requests:275,prompt:604994,completion:217540}; today total 4,421,916; counting_server_since 18:20:40. With live numbers the same 558 items would be about 558/(2.34M+0.76M)=180 per M, not 238. CONCEPT says production reads the live meter, so the frame values are not what production would show.",
+      "reproduce": "(Invoke-RestMethod http://127.0.0.1:8099/api).by_caller_today.studio ; then: Get-Content C:\\Users\\awill\\.studio\\history\\requests-2026-12-08.jsonl|%{$_|ConvertFrom-Json}|?{$_.caller -eq 'studio'}|measure",
+      "verified": "confirmed: history file stops 20:23 and holds 45 studio rows; meter 275 studio requests 822,534 tokens"
+    },
+    {
+      "role": "C2",
+      "id": "B3",
+      "severity": "BLOCKER",
+      "claim": "Headline '98% of tokens went home' mixes unlike units and the figure is a definition artifact. Home = prompt+completion as metered (every re-sent prompt counts). Frontier = input + cache writes + output with cache reads dropped. Frontier 'new' tokens 40,891 are 37,606+... of which almost all is a single 37,285 cache-write. Counting the 588,258 cache reads (which are the frontier model reading that context) gives 2,344,250/(2,344,250+40,891+588,258) = 78.8%, not 98%. The footer says cache reads are excluded but the headline gives no hint that the number swings 20 points on that choice. The same mismatch sits in the lemonpepper header '2.39 M tokens', which adds home tokens and frontier tokens into one total.",
+      "evidence": "Recompute from C:\\Users\\awill\\.claude\\projects\\F--Factory\\a39ccccf-fe64-41a2-8ebe-ba991ba36524.jsonl: 7 unique message ids through 20:16 (rows are duplicated per streamed block, 16 rows total, deduped by id), in+out+cache_creation = 40,891, cache_read = 588,258. These match numbers.json, so the arithmetic is right but the unit choice is not defended on screen. Header: 2.27M+0.078M+0.041M = 2.39M adds both kinds of token.",
+      "reproduce": "Python/PowerShell: dedupe usage rows in that transcript by message.id; compute 2344250/(2344250+40891+588258)=0.788.",
+      "verified": "confirmed: headline mixed unlike units; headline changed"
+    }
+  ],
+  "decision": "REVISE",
+  "reason": "2 open BLOCKER(s): C2:B2, C2:B3 (severity beats count)",
+  "verdict": "FAIL"
+}

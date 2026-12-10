@@ -1,0 +1,57 @@
+﻿{
+    "controls_run":  3,
+    "tried_to_break":  [
+                           ".git., .git\u003cspace\u003e, .git::$DATA, .git~1, double-encoded %252e%2567it (all 404, nothing served)",
+                           "junction inside work root to fake ~/.studio and to .git (403)",
+                           ".. and a/../.git/config (403)",
+                           "write_file/read_file/list_dir tool .run on .git (refused)",
+                           ".GITIGNORE inside Studio folder (403 floor)"
+                       ],
+    "round":  "XAA",
+    "verdicts":  {
+                     "BX13A":  {
+                                   "evidence":  [
+                                                    "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAA\\C3\\BX11-lab-probe-out.txt",
+                                                    "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAA\\C3\\BX11-probe.js"
+                                                ],
+                                   "verdict":  "false",
+                                   "corrected":  "The check refuses any path with a segment exactly equal to .git (any case), at any depth; names that merely start with .git (.gitignore, .github/, .gitattributes, .gitmodules, .gitkeep) are served with 200.",
+                                   "checks":  {
+                                                  "cases":  ".git 403, .GIT 403, .gitignore 200, .github 200, studio/.GITIGNORE 403 only because of the Studio floor.",
+                                                  "contrapositive":  "If it refused every .git-prefixed name, .gitignore would not be 200; it is 200. _safe.js compares whole segment === \".git\".",
+                                                  "contradiction":  "Lab server: .gitignore, .github/ci.yml, .gitattributes, .gitmodules, .gitkeep, README.md all 200 -\u003e contradicts the claim.",
+                                                  "induction":  "n/a"
+                                              }
+                               },
+                     "BX11A":  {
+                                   "evidence":  [
+                                                    "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAA\\C3\\BX11-lab-probe-out.txt",
+                                                    "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAA\\C3\\BX11-root-use-grep.txt",
+                                                    "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAA\\C3\\live-and-tests.txt"
+                                                ],
+                                   "verdict":  "false",
+                                   "corrected":  "Through a default-root bot, /api/file and the file tools refuse .git at any depth and case (also encoded %2e%67it, backslash, GIT~1 short name, .git::$INDEX_ALLOCATION, junctions into .git) and anything under ~/.studio (by _safe code and unit tests; a junction into it is refused as an escape). Variants .git., .git\u003cspace\u003e, and bare .git::$DATA return 404 \"no such file\", not a 403 refusal (nothing is served). .gitignore, .github/, .gitattributes, README.md are served (200). The Studio folder returns 403. Live GET results are not checkable by this role (401 without the key; key is under the forbidden ~/.studio/secrets). Part (c) holds in code: botRoot/safeDir/viaSafe are the only sources of root, prompt root, tool root, OpenCode directory and steer; run_command is out of scope.",
+                                   "checks":  {
+                                                  "cases":  "Cases run on a lab Studio (port 4991, fake HOME): 27 .git variants + 6 allowed names + Studio floor + junction to fake ~/.studio and to .git; _safe direct for fake ~/.studio any case and .. segments; list_dir/read_file/write_file tools on .git refused. list_dir on root still lists names \".git/\" and \"jstudio\" (names only, not contents). Repo tests 173/0 and 50/0.",
+                                                  "contrapositive":  "If a path reached .git/config, /api/file would return its FAKE content; no variant did (403/404). .gitignore 200 and README 200 show ordinary files still served.",
+                                                  "contradiction":  "Looked for any root/dir use that bypasses viaSafe: server.js:43 botRoot, :42 safeDir, :176 tool root, :247 prompt, :402 run, :603 /api/file, opencode.js:15,24 (steer and turn) all call host.botRoot/safeDir. None bypass. Overall false only because the sentence says all variants are \"refused\" and live was not verified: .git. / .git\u003cspace\u003e / .git::$DATA give 404, and live is uncheckable.",
+                                                  "induction":  "n/a"
+                                              }
+                               },
+                     "BX12A":  {
+                                   "evidence":  [
+                                                    "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAA\\C3\\BX11-lab-probe-out.txt",
+                                                    "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundXAA\\C3\\live-and-tests.txt"
+                                                ],
+                                   "verdict":  "false",
+                                   "corrected":  "At fec8883 GET /api/file?bot=habanero\u0026path=.git/config returns 403 through a default-root bot (lab: 403 \"path is inside a .git folder\"; code tools/_safe.js:22). Live not checked: 401 without key.",
+                                   "checks":  {
+                                                  "cases":  "Root, nested, upper/mixed case, encoded, backslash: all 403.",
+                                                  "contrapositive":  "Had it returned 200 the body would carry the planted FAKE config; none did.",
+                                                  "contradiction":  "Lab response for .git/config, .GIT/config, a/b/.git/config is 403, not 200.",
+                                                  "induction":  "n/a"
+                                              }
+                               }
+                 },
+    "role":  "C3"
+}

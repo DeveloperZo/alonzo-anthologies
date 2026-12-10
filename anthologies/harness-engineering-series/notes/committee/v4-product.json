@@ -1,0 +1,92 @@
+﻿{
+    "reviewer":  "product",
+    "verdict":  "reject",
+    "blockers":  [
+                     {
+                         "id":  "B1",
+                         "plan_ref":  "Section 7 slice order (S0a to S1d before S2b); section 6.5 script",
+                         "claim":  "The user sees no new screen until S2b, after 9 slices (S0a-e, S1a-d) of server, gate and security work. The first usable chat is S2c, the first main-chat routing is S2d, the Threads panel is S2e (slice 14 of 17). No slice before S2b changes what the user sees. The plan states no calendar or demo checkpoint.",
+                         "evidence":  "PLAN-studio-v4.review.md section 7 table (rows S0a..S4); notes\\BRIEF-harness-ui.md \"You look like an intern. I see no place to have conversations with agents.\"",
+                         "why_it_blocks":  "The user rejected two UIs for lacking a place to converse. Built as written, the user judges nothing visible for most of the programme and cannot steer. The plan itself says all of S0 to S1 gates one person-sitting each. Risk of a third rejection before any UI exists.",
+                         "fix":  "Interleave: ship a thin vertical slice early (main chat + one bot thread + Threads panel with 3 groups, on the new run/event log from S0b) right after S0b/S0c, then add S0d-e, S1 gates and polish behind it. Add a user-visible checkpoint per 2 slices and name which comp region each shows."
+                     },
+                     {
+                         "id":  "B2",
+                         "plan_ref":  "Section 6 (33 criteria), section 2.2 sketch footer, section 8.2 cuts",
+                         "claim":  "Basic composer and session features that comps 1, 3, 4 and QOL-RESEARCH rank must-have have no criterion and no slice: @-mention of files, slash commands, paste image/attachment, per-chat model switch, context meter and compact, new-session setup (folder/bot, model, worktree toggle, \"continue uncommitted work\" as in comp 3). The sketch draws \"habaneropowder 6.1k / 32k\" and a [+] button but no criterion tests either. Section 8.2 cuts \"images and attachments\" outright.",
+                         "evidence":  "notes\\QOL-RESEARCH.md \"MUST-HAVE\" table (Context meter and tokens used overridden to MUST; Typing row \"@-mention files, slash commands, paste images\"; Control row \"switch model and agent per chat\"); notes\\comps\\comp3-new-session.png (environment, folder, Worktree checkbox, model, Continue uncommitted work); notes\\comps\\comp4 (+ attach, mic, model label in composer). grep of PLAN for slash, @file, model picker, context meter, compact returns no criterion.",
+                         "why_it_blocks":  "These are the first things a demanding user hits in the first 20 minutes: choosing a folder/bot/model, attaching a file, seeing context fill on an 8k to 32k local model. The 20-minute script never touches them, so the plan can be 33/33 green and still look like the intern UI. The plan says it did not read QOL-RESEARCH line by line yet cuts items it ranks must-have.",
+                         "fix":  "Add criteria and a slice (after S2c): composer model chip with per-thread switch, context meter with number, @file path mention (clickable, IDE link), slash command menu (at least /new, /stop, /model), image paste or an explicit user-signed cut, and a comp-3 style new-thread entry (bot, folder, model, worktree toggle). Add them to the 20-minute script."
+                     },
+                     {
+                         "id":  "B3",
+                         "plan_ref":  "Section 8.2 cut \"Context tab\"; section 2.3; section 2.2 sketch",
+                         "claim":  "The plan cuts the Context tab and shows a panel with only a Threads tab and [+]. Comp 4, the user-supplied reference, shows Threads, Context and + as the panel tabs, and the recorded model of the panel (Threads panel with search, artifacts strip, Context tab) includes it. The plan presents comp 4 as followed.",
+                         "evidence":  "notes\\comps\\comp4-claude-main-chat-threads.png (tabs \"Threads 1\", \"Context\", \"+\"); plan section 4.4 \"Layout follows comps 1 and 4\"; plan section 8.2 row listing \"Context tab\" under \"No criterion needs them\".",
+                         "why_it_blocks":  "A deliberate deviation from the user own comp is stated only as a one-word cut with no reason. The user may read it as ignoring the reference. The context meter (B2) has nowhere to live.",
+                         "fix":  "Either specify a minimal Context tab (files in context, memory facts, token fill) with one criterion, or record the cut and its reason as an owner decision in 9.3 so the user signs it."
+                     }
+                 ],
+    "changes":  [
+                    {
+                        "id":  "C1",
+                        "plan_ref":  "Section 9.3",
+                        "change":  "Only one owner question is raised (Always allow). Add owner questions for cuts the user may dislike: Context tab, attachments/images, slash commands, new-session screen.",
+                        "evidence":  "comp3, comp4, QOL-RESEARCH MUST-HAVE"
+                    },
+                    {
+                        "id":  "C2",
+                        "plan_ref":  "Section 6.3 criterion 31 and S4",
+                        "change":  "Visual baselines are signed by the user only at S4. Have the user sign a first screenshot set at S2b/S2d so a rejection arrives at slice 11 not 17.",
+                        "evidence":  "plan section 7 S4 row; BRIEF user verdicts"
+                    },
+                    {
+                        "id":  "C3",
+                        "plan_ref":  "Section 1.2 metrics",
+                        "change":  "No metric measures the user chief complaint (a clear place to converse): add \"time from page open to first reply visible\" and \"clicks to start a bot task\" as measured numbers, not only reliability and budgets.",
+                        "evidence":  "BRIEF user verdicts; section 1.2 M1-M14 all stability, security, performance or process"
+                    },
+                    {
+                        "id":  "C4",
+                        "plan_ref":  "Section 4.1 stack; 4.3 budgets",
+                        "change":  "Stack pick adds 8+ libraries (shadcn, Base UI, AI Elements, Streamdown, Shiki, cmdk, TanStack Query, Zustand) plus a 17-slice gate system, against a user who called prior work gold-plated. State what each buys the user visibly or cut Zustand/TanStack Query given Studio keeps its own store and SSE client (plan says so in 4.1).",
+                        "evidence":  "plan section 4.1 \"Studio keeps its own store and its own SSE client\""
+                    },
+                    {
+                        "id":  "C5",
+                        "plan_ref":  "Section 5.2, 6.5 steps 8 to 9",
+                        "change":  "The 20-minute script has 16 steps of which steps 6 to 9 are security and engine-fault tests, and 15 of 16 run on a stub. The user sees stub output. Add a step with a real habaneropowder conversation across main chat and a hand-off, recorded.",
+                        "evidence":  "plan section 6.5 header \"Stub for steps 1 to 15, habaneropowder for step 16\""
+                    }
+                ],
+    "false_claims_found":  [
+                               {
+                                   "plan_ref":  "Header: read-in-full statement vs section 6/8",
+                                   "plan_says":  "Not read line by line: QOL-RESEARCH; evidence folders. Yet sections 8 and 10 treat attachments, slash and model-picker features as not needed (\"No criterion needs them\").",
+                                   "evidence_says":  "QOL-RESEARCH ranks @-mention, slash commands, paste images, context meter and per-chat model switch as MUST-HAVE; the plan cuts or omits them without citing that table.",
+                                   "evidence":  "notes\\QOL-RESEARCH.md MUST-HAVE table"
+                               },
+                               {
+                                   "plan_ref":  "Section 4.4",
+                                   "plan_says":  "Layout follows comps 1 and 4 (full-width conversation... Threads panel with groups, search and artifact strip).",
+                                   "evidence_says":  "Comp 4 has Threads and Context tabs, a composer with attach, mic and model label; comp 1 composer shows attach, mic and model label. Plan layout drops Context tab and has no model label or attach criterion.",
+                                   "evidence":  "notes\\comps\\comp4-claude-main-chat-threads.png; comp1-kiro-crew-chat.png"
+                               }
+                           ],
+    "checked_and_fine":  [
+                             "Main chat plus Threads panel groups (Waiting on you, Running, Idle) with search and artifact strip match comp 4 and the brief interaction model",
+                             "@mention by code, hand_off chip updating in place, one server-posted report: matches user words",
+                             "Cuts of Resume a recent run, run facts, left chat list, suggestion chips, accent/font pickers match user verdicts and POSTMORTEM",
+                             "Live Studio at 4321 returns HTTP 200 (GET only)",
+                             "Reload-loses-run and approval failures are the right first stability priorities and are criterion-tested (criteria 1, 11)",
+                             "Criteria 1-14, 19-28 each name an observable action and failure; none judge model quality",
+                             "Plan separates what code gates decide from committee, and requires non-builder verification"
+                         ],
+    "not_checked":  [
+                        "R1 to R6 line by line and evidence folders (spot-checked via plan citations only)",
+                        "Live Studio UI beyond the HTTP 200 (no browser look)",
+                        "Technical correctness of OpenCode route claims, CSP and perf numbers (other reviewers own these)",
+                        "Plan section 10 tail (offset after line 518) beyond headings",
+                        "POSTMORTEM-studio.md read only by keyword search"
+                    ]
+}

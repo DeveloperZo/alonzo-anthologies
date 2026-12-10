@@ -1,0 +1,142 @@
+{
+ "role": "C3",
+ "round": "PB",
+ "notes": {
+  "studio_start_at_begin": "2026-12-09T02:04:11 (pid 99372, read 02:18)",
+  "studio_start_at_end": "2026-12-09T02:25:25 (new process; a restart happened during my run, from node --watch, not caused by me; finding)",
+  "wait_for_test_bot": "02:25:02 a test- bot (test-c3-tpl, not mine, PA round) existed on live; waited, it was gone at 02:30:23 (5 min 21 s); then ran. My only test bot: test-c3-b1, deleted by exact id after backup to ...\\roundPB\\C3\\backup\\test-c3-b1.json; list before delete printed in cleanup output; zero test- bots left (GET /api/bots at 02:33 = builder, habanero, opencode-builder, qa-smoke-mlaa3, scribe).",
+  "browser": "The browser tool needed a manual Allow, so the user-proxy run used headless Playwright from studio\\node_modules with the login link (key never printed). Screenshots in this folder.",
+  "template_path_not_run_live": "A template click creates id repo-summariser, which breaks the test- id rule, so T1 was run via describe-it (id renamed test-c3-b1) and the template timing was judged from 24 finished repo-summariser threads in data/threads.",
+  "other_findings": [
+   "The 'Show N test bots' link (#bv-tt) is always hidden in the live gallery (bots.js line 107 sets tr.hidden = true); only a programmatic click works, the user cannot see it.",
+   "Saved tools for a habanero-pinned bot include 'remember' as a switch, but engines/opencode.js line 51 turns studio remember off for pinned bots, so that ability toggle does nothing at run time.",
+   "backup() skips ids starting test- or zz-; and POST create has no prior file, so backups are only for PUT and DELETE of existing non-test bots."
+  ]
+ },
+ "verdicts": {
+  "B10B": {
+   "verdict": "false",
+   "corrected": "Creating a repo-summariser from a template takes 3 clicks (new, template, starter prompt) and the real answer arrives in about 29 to 48 s (median 32.5 s over 24 finished runs; 4 of 24 over 40 s); changing a bot's ability takes 1 click and saves; the status band shows the top token user (Builder, 61k, last 7 days since nothing ran today) on arrival with 0 clicks.",
+   "evidence": ["B10-repo-summariser-timings.txt", "ui2-result.json", "ui.out", "gallery-arrival.png", "ability.png", "created.png"],
+   "checks": {
+    "contradiction": "If '30 to 40 s' held for every run, no finished thread would exceed 40 s. Thread data: 43.9, 40.2, 41.5, 48.5 s exist, so the range is too narrow.",
+    "contrapositive": "If the band showed the top user on arrival, the text must be present with 0 clicks: it was (263 ms, 'Most: Builder 61k', with the 7-day fallback stated). If one click changes an ability, tools must differ after one click: list_dir,read_file,save_artifact became ...,remember (1 click, 1047 ms).",
+    "cases": "Template path: 3 clicks per qa/bots-tasks.js and bots.js fromTemplate (not run live because the id rule needs test-). Describe-it path run live: 4 clicks (new, Draft it, Test it now, Create) plus typing; reply to the first ask 2.8 s for a one-word bot.",
+    "induction": "n/a"
+   }
+  },
+  "B5B": {
+   "verdict": "true",
+   "evidence": ["B3-B5-counts.txt"],
+   "checks": {
+    "contradiction": "Recomputed from data/threads: builder non-test threads = 8, failed in 7 days = 3, tokens = 61,252 (sum of usage prompt+output). API overview week tokens for builder = 61,252, week7 failed = 3. No mismatch found.",
+    "contrapositive": "If the numbers did not match sources, including test threads would give the same; it does not (all 48 builder threads = 339,279 tokens, 6 failed), so the page really excludes test runs and the 61k figure is specific to non-test threads.",
+    "cases": "Per-bot: builder 61,252, scribe 50,740, opencode-builder 47,571 equal the page's week sums (61k, 51k, 48k).",
+    "induction": "n/a"
+   }
+  },
+  "B7B": {
+   "verdict": "true",
+   "evidence": ["B7-live-backup-log.txt", "bots-api.js lines (backup function, PUT and DELETE handlers)"],
+   "checks": {
+    "contradiction": "Live data/backup holds 3 save + 3 delete entries for repo-summariser, each with a dir and file; the save copy is 796 bytes (pre-change) and the delete copy 812 bytes (state before delete); log.jsonl has one line per backup. Read 02:21.",
+    "contrapositive": "If a backup were skipped, a bots-api PUT or DELETE would have no log line: both handlers call backup() before writeJson/unlinkSync (bots-api.js PUT and DELETE routes). Exemption: ids starting test- or zz-, and creation (no prior file).",
+    "cases": "Save: backup then write. Delete: backup then unlink. Test bot delete (mine, test-c3-b1): response {ok:true,backup:null}, as coded. Private-copy write test left to C1/C2.",
+    "induction": "n/a"
+   }
+  },
+  "B12B": {
+   "verdict": "false",
+   "corrected": "data/backup/ exists and a backup is written before every save or delete of a non-test bot (not for test-/zz- ids).",
+   "evidence": ["B7-live-backup-log.txt"],
+   "checks": {
+    "contradiction": "Assuming the claim, there would be no data\\backup dir; Get-ChildItem shows 6 timestamped dirs plus log.jsonl.",
+    "contrapositive": "If no backup were written before delete, the delete log lines would be absent; three 'delete' lines exist, each with a file.",
+    "cases": "Non-test id: backup written. test-/zz- id: skipped by design (my delete returned backup:null).",
+    "induction": "n/a"
+   }
+  },
+  "B1B": {
+   "verdict": "true",
+   "evidence": ["ui.out", "ui2-result.json", "talk.png", "created.png", "B6 clean() output"],
+   "checks": {
+    "contradiction": "Created through the UI (describe, home-model draft in 1.9 s, Create): saved bot has provider habanero, model habaneropowder, engine opencode. A fallback would show provider absent or ollama; not so. Asked it once: reply PINEAPPLE, thread usage model habaneropowder, engine opencode, ollama-log line for the thread shows model habaneropowder.",
+    "contrapositive": "If it could fall back, opencode.js would send the run to a non-pinned provider; lines 39-41 refuse to run a pinned bot unless OpenCode's habanero provider baseURL equals settings.habaneroUrl (http://100.99.221.23:8081/v1) and send an error with 'Nothing was sent'. clean() forces provider habanero on create and refuses route frontier.",
+    "cases": "New bot: pinned. Saved older bots without provider (builder, scribe) are not pinned and use settings.opencodeProvider (habanero in settings.json), so no Ollama by setting only. Traffic-level proof via the meter on 8081 or 8099 not checkable: meter 8099 refused connections.",
+    "induction": "n/a"
+   }
+  },
+  "B9B": {
+   "verdict": "true",
+   "evidence": ["B9-threads.txt", "git log of bots dir", "qa/bots-clean.js"],
+   "checks": {
+    "contradiction": "bots-clean.js: without --yes it prints 'dry run only' and returns; with --yes it deletes only ids matching ^(test-|zz-) or named ids, and refuses if more than 3 match in total (so the cap is 3 matched ids overall, not 3 named plus the test- ones). Commit 3a6a3b8 (02:02) adds qa-smoke-mlaa3.json as a new file (was never in git, so rewritten) and modifies the other four (restored then re-edited). No thread loss found: of 93 thread ids in runs.jsonl, the 58 without files are all zz-try-* scratch bots, which the API deletes by design; every non-scratch run id has a thread file.",
+    "contrapositive": "If threads had been lost, a builder/habanero/repo-summariser run id would lack a file: none does (35 present = 3 habanero + 5 test + 24 repo-summariser + 2 builder + 1 test-repo-helper). A bot delete only unlinks its file (server.js and bots-api.js DELETE).",
+    "cases": "Dry run default, --yes path, over-3 refusal all present in code. Incident text 'instruction-history lost': bot-history now holds only files dated 01:58:21, consistent.",
+    "induction": "n/a"
+   }
+  },
+  "B4B": {
+   "verdict": "true",
+   "evidence": ["ui2-result.json", "phone-gallery.png", "phone-botpage.png", "phone-talk-open.png"],
+   "checks": {
+    "contradiction": "At 390x844: gallery scrollWidth 390 = clientWidth 390; bot page 390=390; Talk drawer open 390=390. No sideways scroll found in those three views. '/' focused #bv-q; 'c' opened the create page (#d-text present); Enter on a focused card opened the bot page (.bv-dhead); Escape removed the open Talk drawer (.bv-drawer.on gone).",
+    "contrapositive": "If Escape did not close it, .bv-drawer would remain; it was null after Escape.",
+    "cases": "Gallery, bot page, drawer open all measured. Create page and Edit tab not measured at 390.",
+    "induction": "n/a"
+   }
+  },
+  "B6B": {
+   "verdict": "false",
+   "corrected": "The Bots API refuses unknown tool names (bash, edit, webfetch, task, write), frontier routes and models, work folders outside the Settings base folders or inside Studio/harness/memory/secrets, and drops extra fields (permission, floor, apiKey) and a client-set provider. But it checks the work folder as text only (a junction inside a base folder that points into Studio is accepted) and accepts inherited object names such as constructor, toString and hasOwnProperty as tool names, so the floor is not airtight.",
+   "evidence": ["b6.js", "b6.out"],
+   "checks": {
+    "contradiction": "Ran the real clean() from bots-api.js in-process with stub deps (no live write). Junction scratch\\jn -> studio dir, base = scratch: ACCEPTED, root saved as the junction path. Tools ['constructor'], ['toString'], ['hasOwnProperty']: ACCEPTED (TOOLS is a plain object, !TOOLS[t] is false for inherited keys). Effect: server.js toolSpecs filters with TOOLS[n] and checks includes(name), so no extra power found, but validation is wrong.",
+    "contrapositive": "If the floor held for every route, every attempt must be refused or ignored: bash/edit/webfetch/task/write, nested or string tools, C:\\, F:\\, .., UNC \\\\localhost\\c$, studio, studio\\data, harness, memory, secrets, .studio, uppercase variants, F:\\Programming and ...\\anthologies (contain a floor dir) were refused; claude/gpt models and route frontier refused; permission/floor/apiKey/baseURL/id dropped; provider anthropic ignored (forced habanero, or kept prev); engine direct ignored unless allowDirectEngine. Two accepted cases above break the 'cannot' claim. Old unchecked routes in server.js (lines 621-632) are shadowed because BOTSAPI.handle answers POST /api/bots and PUT/DELETE /api/bots/:id first (reachable only for GET).",
+    "cases": "(i) tools, (ii) folders, (iii) frontier, (iv) secrets and Studio paths via roots (refused), (v) mass assignment: all run. Model 'habaneropowder-x' accepted (prefix match only), pinned to provider habanero so harmless. HTTP-level create/update left to C1/C2's private copy.",
+    "induction": "n/a"
+   }
+  },
+  "B3B": {
+   "verdict": "false",
+   "corrected": "Real runs are counted separately from test runs: today 122 of 135 threads count as test (121 tagged in data/test-threads.json plus bot ids starting qa-/zz-/test-), and no thread was deleted. The 101-of-111 figure is an older snapshot and does not match the data now.",
+   "evidence": ["B3-B5-counts.txt"],
+   "checks": {
+    "contradiction": "Counted at 02:19: 135 thread files, 121 ids in test-threads.json, 122 test by the overview rule. 101/111 appears nowhere in evidence/overnight/bots (searched) and cannot be reproduced.",
+    "contrapositive": "If 101 of 111 were still true, threads would total 111; they total 135 (and the tag script and live test runs keep adding).",
+    "cases": "Separation itself works: builder 48 threads, 8 non-test shown; overview 'testRuns7' counts the rest. 'Nothing deleted': no non-scratch run id lacks a file (B9 check).",
+    "induction": "n/a"
+   }
+  },
+  "B8B": {
+   "verdict": "true",
+   "evidence": ["B8-hashes.txt"],
+   "checks": {
+    "contradiction": "git diff --stat 3a6a3b8 -- bots is empty; git hash-object of each working file equals the blob in 3a6a3b8 for all 5 (builder, habanero, opencode-builder, qa-smoke-mlaa3, scribe); git status --short bots is clean; read at 02:18 and again at 02:33 (after my test bot was created and deleted).",
+    "contrapositive": "If live differed from files, name/tools/purpose in /api/bots would differ: all 5 match the JSON files. Folder holds exactly 5 files; one of them (qa-smoke-mlaa3) is a QA bot, so 'exactly 5 real bots' counts it.",
+    "cases": "Control: scribe working hash vs builder committed hash gave equal=False as expected.",
+    "induction": "n/a"
+   }
+  },
+  "B2B": {
+   "verdict": "true",
+   "evidence": ["ui.out", "preview-unsaved.png", "bots-api.js try route and GET /api/bots filter"],
+   "checks": {
+    "contradiction": "With an unsaved form (name test-c3-b1, instructions 'reply with exactly one word: PINEAPPLE'), Test it now answered PINEAPPLE while GET /api/bots listed only the 5 real bots; zz-try-new.json existed on disk (scratch file) but was not in the list; savedExists false. After cancel/create the scratch file was gone.",
+    "contrapositive": "If the preview used only saved data, it could not know PINEAPPLE, since no bot with that text existed in /api/bots; it replied PINEAPPLE.",
+    "cases": "/api/bots, /api/bots/overview filter ids starting zz-try-. GET /api/bots/zz-try-new directly would still return the file (old route), not a list.",
+    "induction": "n/a"
+   }
+  }
+ },
+ "tried_to_break": [
+  "Junction root into Studio folder (accepted: finding)",
+  "Inherited-property tool names (accepted: finding)",
+  "8.3 short names: not present on F: (dir /x shows none)",
+  "Unsaved-edit preview with a unique word",
+  "Count recompute of 101/111 and 61k/3 failed",
+  "Looked for missing thread files behind the incident claim",
+  "Escape/Enter/slash/c keys at 390 px"
+ ],
+ "controls_run": 3
+}

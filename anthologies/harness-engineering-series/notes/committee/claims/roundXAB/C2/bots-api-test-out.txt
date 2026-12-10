@@ -1,0 +1,87 @@
+﻿ok    tool __proto__ is refused
+ok    tool constructor is refused
+ok    tool toString is refused
+ok    tool hasOwnProperty is refused
+ok    tool valueOf is refused
+ok    tool isPrototypeOf is refused
+ok    tool propertyIsEnumerable is refused
+ok    tool toLocaleString is refused
+ok    tool __defineGetter__ is refused
+ok    mixed list with one bad name is refused as a whole
+ok    a non-string tool is refused
+ok    known tools are accepted
+ok    unknown plain name is refused
+ok    plain folder inside the base is accepted
+ok    folder outside the base is refused
+ok    .. escape is refused
+ok    a floor folder is refused
+ok    junction inside the base pointing outside it is refused
+ok    junction pointing at a floor folder is refused
+ok    junction pointing inside a floor folder is refused
+ok    a folder below a junction that points outside is refused
+ok    the saved root is the real path, not the link
+ok    a saved bot with a normal folder may run
+ok    a bot with no folder of its own may run in an allowed default folder
+ok    default folder outside the base folders is refused
+ok    default folder inside a floor folder is refused
+ok    default folder that does not exist is refused
+ok    default folder: no default at all is refused
+ok    thread.ocDir outside the base folders is refused (stored folder never trusted)
+ok    thread.ocDir equal to the bot folder is fine
+ok    safeStoredDir refuses a folder inside a floor folder
+ok    a bot whose folder was deleted is refused at run time
+ok    RUN TIME: junction swapped in after save, pointing outside the base, is refused
+ok    RUN TIME: junction swapped in after save, pointing at a floor folder, is refused
+skip symlink tests: a real symlink needs admin or Developer Mode on Windows (EPERM)
+ok    _safe fails closed: every path refused until the forbidden folders are set
+ok    _safe: a file inside a forbidden folder under the root is refused
+ok    _safe: the forbidden folder itself is refused
+ok    _safe: a forbidden folder that does not exist yet is still refused (write)
+ok    _safe: case does not matter on Windows
+ok    _safe: a junction INSIDE the root that points at a forbidden folder is refused
+ok    _safe: a path next to the forbidden folder still works
+ok    _safe: .git/config at the root of the work folder is refused
+ok    _safe: .git/config at any depth is refused
+ok    _safe: .GIT in other case is refused
+ok    _safe: a new file under a .git folder is refused (write)
+ok    _safe: a root that sits inside a .git folder is refused
+ok    _safe: .gitignore is not a .git folder
+ok    _safe: everything under a forbidden home folder (like ~/.studio) is refused
+ok    run_command: a command naming a .git folder is denied; .gitignore and plain git are not
+ok    run_command: a command that names a forbidden folder under the root is denied
+ok    run_command: a command that does not is not denied by that rule
+ok    safeBotRoot: no folder of its own gives the default, as a real path
+ok    safeBotRoot: an allowed folder gives its real path
+ok    safeBotRoot: a folder that is gone throws ROOT_REFUSED
+ok    safeBotRoot: a folder swapped for a junction outside the base throws ROOT_REFUSED
+ok    a thread started in a folder that is now a junction to a floor folder is refused
+ok    _safe: a normal file inside the root is allowed (and returned as its real path)
+ok    _safe: a not-yet-existing file under the root is allowed (a write)
+ok    _safe: a junction INSIDE the folder pointing outside is refused for a read
+ok    _safe: ... and for a write of a new file below it
+ok    _safe: ".." and absolute paths are refused
+ok    fixture must be a boolean
+ok    fixture true is kept, false is dropped
+ok    GET /api/bots/zz-try-abc is 404
+ok    steer: a stored thread.ocDir outside the base folders is refused and nothing is sent
+ok    GET /api/bots/zz-try-abc/detail is 404
+ok    GET /api/bots/zz-try-abc/history is 404
+ok    steer: a stored thread.ocDir that is another allowed folder is refused too
+ok    PUT /api/bots/zz-try-abc is 404
+ok    DELETE /api/bots/zz-try-abc is 404
+ok    steer: the bot folder as ocDir is sent
+ok    15 invalid ids x 6 routes are all 400
+ok    GET /api/bots/ZZ-TRY-ABC is 400 (not a valid id)
+ok    GET /api/bots/Zz-Try-abc/detail is 400 (not a valid id)
+ok    GET /api/bots/zz-TRY-abc/history is 400 (not a valid id)
+ok    PUT /api/bots/ZZ-try-abc is 400 (not a valid id)
+ok    DELETE /api/bots/ZZ-TRY-abc is 400 (not a valid id)
+ok    create: id with capitals -> 400
+ok    create: id with underscore -> 400
+ok    create: id with space -> 400
+ok    create: name that would become the reserved prefix -> 400
+ok    create: id zz-try- in lower case -> 400
+ok    create: a normal id -> 201
+ok    its own /try route still works
+
+173 passed, 0 failed

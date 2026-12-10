@@ -1,0 +1,69 @@
+{
+    "controls_run":  1,
+    "tried_to_break":  [
+                           "crash URL on live (GET, no key) after proving live loaded d7a14be",
+                           "25 malformed paths with and without key on lab",
+                           "old-code control crashes",
+                           "grep for other decodeURIComponent/JSON.parse",
+                           "attempted to confirm BX5 runtime safety: failed condition 4, so no start/stop requests sent"
+                       ],
+    "round":  "FXA",
+    "verdicts":  {
+                     "BX7A":  {
+                                  "evidence":  [
+                                                   "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundFXA\\C1\\BX7A-lab-login-headers.txt",
+                                                   "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundFXA\\C1\\evidence.md"
+                                               ],
+                                  "verdict":  "false",
+                                  "corrected":  "studio_k is set with SameSite=Strict (server.js:497).",
+                                  "checks":  {
+                                                 "cases":  "lab login response and code agree; only one Set-Cookie site in server.js.",
+                                                 "contrapositive":  "If None, header would say None; it does not.",
+                                                 "contradiction":  "Header shows SameSite=Strict, not None.",
+                                                 "induction":  "n/a"
+                                             }
+                              },
+                     "BX6A":  {
+                                  "evidence":  [
+                                                   "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundFXA\\C1\\evidence.md",
+                                                   "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundFXA\\C1\\BX4A-lab-raw.txt"
+                                               ],
+                                  "verdict":  "false",
+                                  "corrected":  "At d7a14be GET /api/bots/%E0%A4%A with no key returns 400 and the Studio process keeps running; only the previous commit d7a14be~1 exits.",
+                                  "checks":  {
+                                                 "cases":  "live, lab new code (no key): 400; lab old code: exits (control).",
+                                                 "contrapositive":  "If it exited, health after would fail; it was 200.",
+                                                 "contradiction":  "Live and lab at d7a14be answered 400 and stayed up, contradicting the claim.",
+                                                 "induction":  "n/a"
+                                             }
+                              },
+                     "BX5A":  {
+                                  "evidence":  [
+                                                   "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundFXA\\C1\\evidence.md"
+                                               ],
+                                  "verdict":  "true",
+                                  "corrected":  "Judged from code only (not runtime tested; lab start/stop withheld per safety rule, condition 4 unconfirmable). Nuance: charset-qualified application/json is also refused (415); refusal log entries exist only for requests that passed the studio-key gate.",
+                                  "checks":  {
+                                                 "cases":  "missing CT, charset, text/plain, multipart, chunked: all fail the exact-equality test -\u003e 415; foreign Origin or non-same-origin Sec-Fetch-Site -\u003e 403 (checked before content type). SameSite=Strict confirmed on lab.",
+                                                 "contrapositive":  "Script runs only if same-origin, content-type exactly application/json and confirm word matches; every listed refused case violates one.",
+                                                 "contradiction":  "Looked for a path to the script that skips the checks: origin/sec-fetch check and exact content-type check precede body() and factoryControl; none found.",
+                                                 "induction":  "n/a"
+                                             }
+                              },
+                     "BX4A":  {
+                                  "evidence":  [
+                                                   "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundFXA\\C1\\evidence.md",
+                                                   "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundFXA\\C1\\BX4A-lab-raw.txt"
+                                               ],
+                                  "verdict":  "true",
+                                  "corrected":  "",
+                                  "checks":  {
+                                                 "cases":  "no key/key; path/query/other prefixes; long run of 3000 escapes; all covered. Query-only bad percent is not 400 but does not crash.",
+                                                 "contrapositive":  "If it did not crash, health must answer after; it did (200).",
+                                                 "contradiction":  "If false, a malformed %-path would crash or hang; 25 paths x2 on lab and the live URL all gave 400 and health stayed 200; control on old code did crash, so the test can fail.",
+                                                 "induction":  "n/a"
+                                             }
+                              }
+                 },
+    "role":  "C1"
+}

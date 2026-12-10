@@ -1,0 +1,71 @@
+﻿{
+    "role":  "C3",
+    "round":  "FXA",
+    "verdicts":  {
+                     "BX6A":  {
+                                  "evidence":  [
+                                                   "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundFXA\\C3\\BX4-live-get.txt",
+                                                   "git show d7a14be:anthologies/harness-engineering-series/studio/server.js lines 482-484"
+                                               ],
+                                  "verdict":  "false",
+                                  "corrected":  "At d7a14be GET /api/bots/%E0%A4%A with no key returns 400 and the Studio process keeps running.",
+                                  "checks":  {
+                                                 "cases":  "Tried 11 malformed variants and a 1600-char run, keyless and keyed, all 400; none killed the process.",
+                                                 "contrapositive":  "If it exited, health would fail after: it returned 200 at 04:24:31 and 04:24:37.",
+                                                 "contradiction":  "Assumed exit. Live (node PID 103836, started 04:20:11, same as server.js mtime 04:20:11 and tree identical to d7a14be) got 400 for that URL at 04:24:30, and the same PID was alive and /api/health 200 afterwards.",
+                                                 "induction":  "n/a"
+                                             }
+                              },
+                     "BX5A":  {
+                                  "evidence":  [
+                                                   "git show d7a14be:anthologies/harness-engineering-series/studio/server.js lines 486-488, 690-697",
+                                                   "not run live or on a lab: judged from code only per HARD SAFETY RULES (no lab stubs set up)"
+                                               ],
+                                  "verdict":  "true",
+                                  "corrected":  "Qualifier worth stating: the 415/403 codes apply to requests that carry the Studio key; a keyless POST gets 401 first, except a foreign Origin which gets 403 from the global guard.",
+                                  "checks":  {
+                                                 "cases":  "Missing content type -\u003e 415; text/plain -\u003e 415; multipart -\u003e 415; application/json; charset=utf-8 -\u003e 415 (exact match, stricter than needed but still a refusal); valid JSON + foreign Origin -\u003e 403 (global guard line 488 and 694); Sec-Fetch-Site cross-site/same-site/none -\u003e 403 with key; cookie SameSite=Strict seen live in Set-Cookie at 04:24:31. Observed runtime behaviour not tested.",
+                                                 "contrapositive":  "If the script ran, the log must show result ran; refused branches each call log() with result refused (code only, not observed).",
+                                                 "contradiction":  "Searched for a path that reaches factoryControl without same-origin and exact application/json: only line 697 calls it, after 403 check (693-694), 415 check (695, header exact-match, independent of content-length so chunked is refused), JSON parse (696) and confirm (697). None found.",
+                                                 "induction":  "n/a"
+                                             }
+                              },
+                     "BX4A":  {
+                                  "evidence":  [
+                                                   "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundFXA\\C3\\BX4-live-get.txt",
+                                                   "git show d7a14be:anthologies/harness-engineering-series/studio/server.js line 483"
+                                               ],
+                                  "verdict":  "true",
+                                  "corrected":  "",
+                                  "checks":  {
+                                                 "cases":  "Live GET, keyless: /api/bots/%E0%A4%A, %, %E0, %ZZ, %C0%AF, %FF, /api/threads, /api/file, /api/factory/status, /api/factory/%, /static, /%E0%A4%A, 1600-char run: all 400. Malformed percent only in a query string (/api/health?x=..., /api/bots?q=%) gives 200 / 401 (not decoded, no crash). With key: 400. Not tested on a private copy; live runs the same code.",
+                                                 "contrapositive":  "If it kept answering, health and a normal route must work after: /api/health 200 and /api/bots 200 with key after all malformed requests, PID 103836 unchanged.",
+                                                 "contradiction":  "Searched for a crash: only one decodeURIComponent exists in server.js, bots-api.js, factory-belt.js, viewport.js (line 483, in try/catch returning 400). Every JSON.parse on request data is in body() (rejected into the handler try/catch line 732 or the factory try at 696) or reads files with try/catch.",
+                                                 "induction":  "n/a"
+                                             }
+                              },
+                     "BX7A":  {
+                                  "evidence":  [
+                                                   "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundFXA\\C3\\BX7-login-header.txt",
+                                                   "git show d7a14be:anthologies/harness-engineering-series/studio/server.js line 497"
+                                               ],
+                                  "verdict":  "false",
+                                  "corrected":  "studio_k is set with SameSite=Strict.",
+                                  "checks":  {
+                                                 "cases":  "Only one Set-Cookie site (/login).",
+                                                 "contrapositive":  "If None, grep would show SameSite=None: grep of d7a14be server.js finds only SameSite=Strict (line 497).",
+                                                 "contradiction":  "Live Set-Cookie at 04:24:31: HttpOnly; SameSite=Strict; Path=/; key redacted.",
+                                                 "induction":  "n/a"
+                                             }
+                              }
+                 },
+    "tried_to_break":  [
+                           "keyless malformed URLs in many route prefixes and query strings",
+                           "1600-char malformed run",
+                           "keyed malformed request",
+                           "looked for other decodeURIComponent/JSON.parse on request data",
+                           "read factory route for ordering gaps (keyless 401 precedes 415)"
+                       ],
+    "controls_run":  3,
+    "controls_note":  "Controls: /nonexistent-control 404, keyless /api/bots 401, keyed /api/bots 200 each behaved as expected. No browser screenshots: claims are HTTP/code, not UI. No Factory start/stop request was sent to any server."
+}

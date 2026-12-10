@@ -412,3 +412,92 @@ experience and we are missing rudimentary capabilities". What changed:
   folder's documents and answered from M117's milestone file; a Home Lab
   follow-up on the private home AI answered correctly. New folders only
   show in an open page after a reload.
+
+## Token ledger (2026-11-22)
+
+Zo asked for "a custom dashboard that you think will impress me". Built:
+`anthologies/home-library-series/ledger/` (`ledger.py`, `index.html`,
+`README.md`). A Python standard-library server on `127.0.0.1:8091` only,
+started by hand (`py -3.12 ledger.py`), no scheduled job, writes nothing.
+
+- It answers: is the frontier planning and judging while the home model
+  does the work? Headline is the home model's share of output tokens.
+- Frontier usage comes from Claude Code's own session logs on this
+  desktop (`~/.claude/projects`, usage blocks only), priced with
+  LiteLLM's price table read from `whl-litellm`. Relay traffic comes from
+  the Langfuse metrics API. Factory from `F:\Factory`. Backup status from
+  the Windows task `WHL backup` and the hardening run log, never the log
+  on C:.
+- First reading, 14 days to 2026-11-22: home share of output tokens
+  16.1 percent; frontier $137 at list price ($135 of it Claude Code);
+  much of the home model's tokens are the `eval` caller, not delegated work.
+- Factory outcome score, outcome per frontier dollar and the Claude-only
+  baseline show "no data yet" because `runner.py` writes no `score`,
+  `frontier_cost_usd` or `local_tokens` fields.
+
+## Friendly names on the tailnet (2026-11-22)
+
+Zo: "give addressable names to the stuff on my network", without raw
+ports or IPs. Built: `anthologies/home-library-series/server/names/`.
+One small Tailscale container per name (`tailscale/tailscale:v1.104.7`,
+compose project `whl-names`, containers `whl-name-<name>`), on the `whl`
+Docker network, each forwarding HTTPS to one container:
+chat (Open WebUI everyday), private (Open WebUI private), media
+(Jellyfin), langfuse, board (via host.docker.internal:8088).
+Addresses are `https://<name>.tailef54bd.ts.net`, tailnet only.
+`williams-home` (Zo's chosen name, 2026-11-22) is the one to remember: a static start page (`server/names/home/index.html`, served by its own node) linking every name with a reachability dot. A custom tailnet suffix is not possible; Tailscale only offers generated ones.
+
+- Chosen over Tailscale Services because Services needs lemonpepper
+  tagged, which would touch the Funnel that n8n depends on.
+- lemonpepper's own Tailscale, its Funnel and port 11434 are untouched,
+  and the names do not depend on host port bindings, so they fit the
+  hardening work.
+- Each node needs one sign-in approval by Zo. Tailscale rotates the
+  sign-in links every few minutes; the token ledger shows the current
+  ones under Needs attention.
+- The ledger itself (127.0.0.1:8091) has no name: it runs on the host
+  bound to localhost and is only meant to be viewed on lemonpepper.
+- Undo: `docker compose -f names.compose.yml down`, then remove the
+  devices in the Tailscale admin page.
+
+The token ledger now opens with a "Needs attention" list built from its
+readings (Zo found the first version not actionable).
+
+Same day, Zo: random characters in the address are not memorable, and
+the ledger looked like the Gatekeeper builder. Changes:
+- Each name node also forwards plain TCP on port 80, so the bare short
+  name works on tailnet devices: `http://williams-home/`, `http://chat/`
+  (MagicDNS resolves bare names; checked with `Resolve-DnsName limesalt`).
+  No HTTPS on the short form. A small busybox `whl-home-page` serves the
+  start page for it; the page links short names when opened by short name.
+- Renaming the tailnet suffix to a generated two-word name is possible in
+  the admin console (DNS page, per Tailscale docs, not checked here) but
+  it would change the Funnel URL n8n's "Home AI (private door)" uses.
+- The ledger is now styled as "Williams Home Lab, The Ledger": warm paper,
+  serif headings, green for home and amber for paid, matching the chat
+  pages' house and banknote marks.
+
+## Drives on lemonpepper and where things go (2026-11-23)
+
+Read from Get-Volume and Get-PhysicalDisk (sizes and types only):
+C: 2 TB NVMe (OS, Ollama models in the default user folder, Docker);
+D: 2 TB Samsung 870 QVO SATA SSD (private; also holds the restic backup
+repo); E: 8 TB Seagate ST8000DM004 HDD, shingled (E:\WHL, media); F: 2 TB
+Samsung 860 EVO SATA SSD (working drive).
+
+Jellyfin (2026-11-23): first-run wizard done by Zo (server name
+williams-movies, admin user williams). Libraries Movies, Shows, Music point
+at /media/movies, /media/shows, /media/music (E:\WHL\media, empty so far).
+Zo wants separate libraries for family photos and adult photos with
+per-user access. Done 2026-11-23: D:\Media\Family Photos and
+D:\Media\Adult Photos are mounted read-only at /photos/family and
+/photos/adults (docker-compose.media.yml), with libraries Family Photos and
+Adult Photos (type homevideos, photos on). Only user so far is williams
+(admin, sees all). Per-user access applies once other users exist: give
+them Family Photos, not Adult Photos. Backup of the photos off D: is open
+with the hardening work. Claude must not list the photo folders.
+Gotchas: after the first restart Jellyfin saw the D: mounts as empty
+(log: "Library folder /photos/family is inaccessible or empty");
+`up -d --force-recreate jellyfin` fixed it. Real-time monitoring does not
+see Windows file changes through Docker, so the library scan task runs
+every 15 minutes and at startup (was every 12 hours; changed 2026-11-23).

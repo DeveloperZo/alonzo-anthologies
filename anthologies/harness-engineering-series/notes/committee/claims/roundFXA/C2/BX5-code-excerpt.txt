@@ -1,0 +1,15 @@
+server.js@d7a14be lines 690-698 (Factory start/stop guard), 477 (body), 497 (cookie)
+477 : const body = (req) => new Promise((res, rej) => { const ct = String(req.headers['content-type'] || ''); if (Number(req.headers['content-length'] || 0) > 0 && !/^application\/json\b/i.test(ct)) { const e = new Error('content-type must be application/json'); e.status = 415; return rej(e); } let b = ''; req.on('data', c => { b += c
+497 : res.writeHead(302, { 'set-cookie': `studio_k=${STUDIO_KEY}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000`, location: '/' }); return res.end();
+690 : if ((p === '/api/factory/start' || p === '/api/factory/stop') && req.method === 'POST') { const which = p.endsWith('start') ? 'start' : 'stop';
+693 : const sfs = req.headers['sec-fetch-site']; const org = req.headers.origin;
+694 : if ((sfs !== undefined && sfs !== 'same-origin') || (org !== undefined && org !== 'http://' + req.headers.host)) { log({ result: 'refused', why: 'not same-origin' }); return J(res, 403, { error: 'Factory controls accept same-origin requests only' }); }
+695 : if (String(req.headers['content-type'] || '').trim().toLowerCase() !== 'application/json') { log({ result: 'refused', why: 'content-type' }); return J(res, 415, { error: 'content-type must be application/json' }); }
+696 : let b; try { b = await body(req); } catch (e) { log({ result: 'refused', why: 'body is not JSON' }); return J(res, 400, { error: `send {"confirm":"${which}"} as JSON to ${which} Factory` }); }
+697 : if (!b || typeof b !== 'object' || b.confirm !== which) { log({ result: 'refused', why: 'no confirm' }); return J(res, 400, { error: `send {"confirm":"${which}"} to ${which} Factory` }); }
+viewport.js@d7a14be
+27 : const WHL = process.env.WHL_ROOT || S().whlDir || 'F:\\Programming\\williams-home-library'; // WHL_ROOT wins, like factory-belt.js, so a private copy never touches the real Factory
+28 : const PIPE = path.join(WHL, 'Factory', 'pipelines');
+666 : const F_START = 'powershell -NoProfile -File F:\\Programming\\williams-home-library\\Factory\\pipelines\\start.ps1';
+770 : controls: { start: F_START, stop: 'powershell -NoProfile -File F:\\Programming\\williams-home-library\\Factory\\pipelines\\stop.ps1', autostart: auto } };
+774 : const f = path.join(PIPE, which === 'start' ? 'start.ps1' : 'stop.ps1');

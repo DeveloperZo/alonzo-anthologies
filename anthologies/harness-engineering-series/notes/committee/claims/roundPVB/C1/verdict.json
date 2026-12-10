@@ -1,0 +1,119 @@
+﻿{
+    "role":  "C1",
+    "round":  "PVB",
+    "head":  "49806ca (mac-studio-split); working tree viewport.js/server.js/public clean vs HEAD, so live code = HEAD",
+    "studio_server_pid_77984_started":  "2026-12-09T04:33:45-06:00 at start (04:47) and at end (04:51); no restart",
+    "verdicts":  {
+                     "P8B":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundPVB\\C1\\c1_extra-out.json",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundPVB\\C1\\P8-strip-default.png",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundPVB\\C1\\P8-freeze-out.txt",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundPVB\\C1\\P8-freeze.png"
+                                              ],
+                                 "verdict":  "true",
+                                 "corrected":  "",
+                                 "checks":  {
+                                                "cases":  "Today (live), previous day (replay), toggle on/off, paused/playing: all hold. Button is hidden when recorded span already covers 24 h (layers.html:483), not tested.",
+                                                "contrapositive":  "If the span default were absent, minutes would equal 1440 on a day with a recording gap; it did not. Control: while playing at 600x the text differs between snapshots (detector can fail).",
+                                                "contradiction":  "Assumed default is 24 h: HS (layers.html:456) has no whole key, viewOf (463-469) returns recorded span; live default view [0,304] of 1440 min, button reads Whole day. Click -\u003e [0,1440], label Zoom to data; click again -\u003e [0,304]. Dec 8 default [1080,1440]. qa/freeze-check.js exit 0 (frozen true). My own whole-body innerText check: replay 60x, pause, 5 snapshots 1 s apart identical (1784 chars).",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "P13B":  {
+                                  "evidence":  [
+                                                   "git grep at HEAD for \u0027400 tokens|tokens per credit\u0027 returns nothing",
+                                                   "layers.html:273,319,381,391",
+                                                   "git log -S\u0027400 tokens\u0027 finds only 7a6c962 (the fix commit)"
+                                               ],
+                                  "verdict":  "false",
+                                  "corrected":  "Live Kiro orbs are sized from the event credits (radius min(7, 2.5+sqrt(credits)*1.4), layers.html:273) and Kiro stream width from credits/min x CREDIT_W=8, a display scale only (layers.html:319,391); no tokens-per-credit constant exists.",
+                                  "checks":  {
+                                                 "cases":  "Packet with cr != null (Kiro) vs tokens (others): radius formula branches on cr; stream rate branches on tok_s != null.",
+                                                 "contrapositive":  "If sized by tokens, Kiro events would carry a tokens value derived from credits; events carry tokens null/credits only (live API: kiro tok_s null, credits 2160.53, reason credits not tokens).",
+                                                 "contradiction":  "Searched layers.html, viewport.js, server.js at HEAD for 400/per credit/tokens-per-credit multipliers: none. takeEvents passes cr: e.credits; size uses cr when not null.",
+                                                 "induction":  "n/a"
+                                             }
+                              },
+                     "P6B":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundPVB\\C1\\P6-replay-devices-out.txt",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundPVB\\C1\\P6-live-out.txt",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundPVB\\C1\\P6-api-devices.txt",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundPVB\\C1\\P6-live-devices.png"
+                                              ],
+                                 "verdict":  "true",
+                                 "corrected":  "",
+                                 "checks":  {
+                                                "cases":  "Live offline, Live off-tailnet, replay no-data, online device: all as claimed. vs-yesterday line (373-376) pushes parts only when data exists; live line showed only the spend part, tokens part omitted (not recorded); empty case gives \"nothing recorded yet\".",
+                                                "contrapositive":  "If collapse were unconditional, lemonpepper (online) would be collapsed: it is not. Code layers.html:409 collapses on online===false, in_tailnet===false or no data.",
+                                                "contradiction":  "Live GET 04:51: API limesalt online false, cinnamonsugar in_tailnet false; DOM both off class, 0 visible chips, height 43 px vs lemonpepper 149 px with 6 chips. Replay Dec 8 20:25: limesalt and cinnamonsugar collapsed, small text \"no data at this time\", lemonpepper 6 chips (qa/replay-devices-check.js, own folder).",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "P1B":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundPVB\\C1\\P1-render-out.txt",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundPVB\\C1\\P1-render.png",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundPVB\\C1\\P1-get-out.txt",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundPVB\\C1\\P1-hfetch-sim.txt",
+                                                  "viewport.js:246-260",
+                                                  "public/resilient.js:3-4 and BACKOFF line",
+                                                  "layers.html:195"
+                                              ],
+                                 "verdict":  "true",
+                                 "corrected":  "",
+                                 "checks":  {
+                                                "cases":  "first answer, blink with cache, blink without cache, HTTP error vs network error: all as claimed. resilient.js BACKOFF sums 250+500+1000+1500+2000+2000+3000 = 10.25 s (about 10 s); GET only, 5xx also retried. Live GET /api/viewport/live, history/days, history/day (today, Dec 8): 200, no _stale.",
+                                                "contrapositive":  "If retry/stale were missing a blink would give 502; sim shows it does not. A real recorder blink was not induced (live services untouched).",
+                                                "contradiction":  "render-check at 04:47: canvas 3, fault empty, errs [] (console, pageerror and any status\u003e=400), exit 0; my second load (c1_extra) also errs []. Searched for other hfetch callers: 3 (viewport.js:295,328), all return objects, so the _stale fallback covers them. Sim of hfetch (extracted from HEAD): after a good answer then two failures, returns the old object with _stale and the two attempts were 416 ms apart; with no earlier answer it throws (502 at viewport.js:336), for both unreachable and HTTP 503.",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "P12B":  {
+                                  "evidence":  [
+                                                   "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundPVB\\C1\\c1_extra-out.json",
+                                                   "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundPVB\\C1\\P8-strip-default.png"
+                                               ],
+                                  "verdict":  "false",
+                                  "corrected":  "The day strip defaults to the recorded span (first data minute to now with a 15 min margin, minimum 90 min) and a Whole day button toggles the full 24 h.",
+                                  "checks":  {
+                                                 "cases":  "Today and previous day both default to a partial span.",
+                                                 "contrapositive":  "n/a: direct observation is enough",
+                                                 "contradiction":  "Live default view [0,304] of 1440 and a Whole day button exists and works (see P8B).",
+                                                 "induction":  "n/a"
+                                             }
+                              },
+                     "P2B":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundPVB\\C1\\P2-cost-out.txt",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundPVB\\C1\\cost-check.json",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundPVB\\C1\\c1_extra-out.json",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundPVB\\C1\\P2-cost-check-live.png"
+                                              ],
+                                 "verdict":  "true",
+                                 "corrected":  "",
+                                 "checks":  {
+                                                "cases":  "Sources Claude, Kiro, Cursor, OpenAI + total (5 lines); live and replay; zero and non-zero Claude. Prices from data/prices.json (Kiro per_credit 0.02).",
+                                                "contrapositive":  "If Claude/Kiro were not raw x price, the Dec 8 non-zero case would differ; live Claude is 0 so only the Dec 8 case is informative for Claude.",
+                                                "contradiction":  "qa/cost-check.js live 04:48: screen Claude 0 / ~$0.00, Kiro 2,155 credits / ~$43 equal raw (2154.62 credits x 0.02 = 43.09); replay equal true. Its replay click landed at 4:18 AM (strip is now zoomed to recorded span, script maps full-day coordinates), so I ran my own Dec 8 20:25 replay: screen Claude 629k / ~$0.46, Kiro 339 credits / ~$6.78, total ~$7.24 vs my raw: 629,149 tokens, $0.46456; 338.79 credits, $6.776; sum 7.2405. All equal. Cursor and OpenAI lines read exactly as claimed.",
+                                                "induction":  "n/a"
+                                            }
+                             }
+                 },
+    "tried_to_break":  [
+                           "Assumed 24h default and read viewOf/HS defaults",
+                           "Toggled Whole day twice and compared view ranges",
+                           "Hashed whole-page text during pause (all numbers, not only chips) plus playing control",
+                           "Simulated hfetch from HEAD source with blink, no-cache, 503",
+                           "Searched HEAD for 400 tokens per credit and credit multipliers",
+                           "Compared cost lines to raw at a day where Claude is non-zero because live Claude is 0",
+                           "Checked collapse for an online device so collapse is not unconditional"
+                       ],
+    "controls_run":  2,
+    "not_checkable":  [
+                          "Real recorder blink on live (would need to disrupt the recorder; live GET only)",
+                          "Habanero /slots and /metrics not needed for these claims"
+                      ],
+    "caveat":  "qa/replay-devices-check.js writes its screenshot to evidence/overnight/ relative to cwd; run with cwd in my folder (evidence/overnight/vp-replay-devices.png)."
+}

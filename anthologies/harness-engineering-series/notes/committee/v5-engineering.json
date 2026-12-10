@@ -1,0 +1,158 @@
+{
+  "reviewer": "engineering-security-adversary (round 2, blind)",
+  "role": "C2",
+  "plan_reviewed": "notes/PLAN-studio-v5.review.md",
+  "verdict": "reject",
+  "verdict_note": "Architecture (detached runs, event log, directory-scoped reconcile) is sound and the OpenCode 1.19.6 routes it needs exist. Rejected on security: three gaps let the agent get past the gates the plan relies on, and the criteria contradict each other so 'Done' cannot be reached. All are fixable by plan edits plus P0 probes.",
+  "blocker_count": 5,
+  "blockers": [
+    {
+      "id": "B1",
+      "severity": "BLOCKER",
+      "plan_ref": "5.1 IG12 Engine door; 6.2 criterion 14; slice P0 item (3); 9.1 premise row on server password; R-3",
+      "claim": "The engine door is not a boundary against the agent. OpenCode's server password and the Cognee key are handed to every shell the agent runs, and the password file sits inside the agent's working tree.",
+      "evidence": "(1) OpenCode 1.19.6 tool/shell.ts shellEnv returns {...process.env, ...plugin env} as the env of every bash child (raw.githubusercontent.com/anomalyco/opencode/v1.19.6/packages/opencode/src/tool/shell.ts). (2) studio\\scripts\\opencode-serve.ps1 sets $env:OPENCODE_SERVER_PASSWORD and $env:OPENCODE_CONFIG_CONTENT before `opencode serve`; opencode-config.js puts MEMORY_API_KEY into that config (mcp.cognee_<bot>.environment). So both secrets are in the serve process env and reach each shell. (3) opencode-serve.ps1 does Set-Location to the repo root and keeps the password at studio\\.tools\\opencode-home\\server-password, inside that root; config sets only permission {edit:'ask', bash:'ask'}, so the `read` tool has no rule (R3 s0 line 26). (4) studio\\evidence\\opencode-auth-2026-12-07T15-44-55\\probes.json shows the door works only against callers WITHOUT the secret (8 of 8 give 401).",
+      "why_it_blocks": "One approved command (or a read, which is not asked) gives the agent Basic auth for 4400. It can then POST /permission/{id}/reply, POST /session/{id}/shell and POST /pty, which skip every Studio card, deny rule and approval. The plan's claim that the door plus the card are the injection barrier (5.1 Injection barrier) is false while the credential is reachable. Criterion 14 only tests callers that lack the secret, so it cannot see this.",
+      "reproduce": "On the scratch rig (not live): send `RUN: powershell -Command \"$env:OPENCODE_SERVER_PASSWORD.Length\"`, approve once, expect a non-zero length. Then `read` of .tools\\opencode-home\\server-password with no card. Then a Basic-auth POST to /permission/<id>/reply from inside the shell.",
+      "fix": "Add to IG12 and criterion 14 an agent-side half: (a) start OpenCode from a wrapper that removes OPENCODE_SERVER_PASSWORD, MEMORY_API_KEY and OPENCODE_CONFIG_CONTENT from the environment the shell inherits (plugin `shell.env` hook cannot delete inherited keys, so put a Studio-owned loopback proxy in front of 4400 that holds the secret, and give OpenCode no password env; or write a `shell.env` plugin that blanks them if probe shows overrides work); (b) move the secret file and memory\\.env outside any bot root and add read/external_directory deny rules for them; (c) test: shell and read tool both fail to obtain either secret, negative control = the current build. Drop the now-stale 'probe OPENCODE_SERVER_PASSWORD, else proxy' branch: the variable works (probes.json)."
+    },
+    {
+      "id": "B2",
+      "severity": "BLOCKER",
+      "plan_ref": "5.1 'Injection barrier (E-C9)'; IG7; 6.2 criteria 18, 19, 24; slice X2 (and P0 has no rule work); 8.2 IG8 deferred",
+      "claim": "The plan says the only barriers are the approval card, the tripwire and the engine door. In fact webfetch, MCP tools, `read`, and external-directory access carry no rule at all and are probably allowed without a card, which gives prompt injection a read-then-send path.",
+      "evidence": "R3 s0 line 26: 'No deny rules, no external_directory rule, no rule for MCP, web fetch or read.' R3 line 91: no rule covers MCP, web fetch, or reads; V2 default for external directories is allow, V1 unverified (R3 line 64, line 460: not probed). R5 line 38: `webfetch` works without a key on this engine. Live config: studio\\scripts\\opencode-config.js `permission: { edit: 'ask', bash: 'ask' }`. SDK 1.19.6 types.gen.d.ts permission has webfetch, doom_loop, external_directory keys. The plan lists `read` and `edit` path rules and `external_directory` as P0 probes (X2) but never sets webfetch or MCP to ask, and IG8 (taint) is cut.",
+      "why_it_blocks": "Injection in a fetched page or a project file can: read secrets (`read` not asked), then send them with webfetch to an attacker URL (not asked), or write Cognee memory through the `remember` MCP tool. No card appears. The plan's statement that 'the cost is more prompts' is wrong for these tools, they cost none. Criterion 21 and 18 do not cover it.",
+      "reproduce": "Scratch rig, fake model: `TASK`/tool call webfetch to a local listener, then a `read` of a file outside the root; assert no `permission.asked` event. Today's config will show none (expected result of the probe; not run live).",
+      "fix": "Move to P0 (not X2): set webfetch to ask (or deny), external_directory to ask, and ask on every MCP tool except an allow-list of memory_search/memory_list; add read deny globs for secret files; add criterion rows asserting `permission.asked` (or deny) for each of webfetch, read outside root, read of secret path, MCP write tool. Restate the injection-barrier paragraph with these. Keep IG8 deferred only if webfetch is ask."
+    },
+    {
+      "id": "B3",
+      "severity": "BLOCKER",
+      "plan_ref": "5.1 IG9; 2.1 I3/I4; slice X1 and X3 (Sec-Fetch-Site on writes); 4.4 'Keep Host and Origin checks'; Appendix C must-allow row `curl http://localhost:4321`",
+      "claim": "Studio's own loopback API accepts approval answers and MCP calls from any local process, including the agent's shell. The plan's Host, Origin and Sec-Fetch-Site checks stop browsers, not curl.",
+      "evidence": "studio\\server.js lines 436-439: Host must be 127.0.0.1:port/localhost:port; Origin is checked only when present and only on non-GET (a curl has none). Line 468-471: POST /api/approvals/<id> {decision} resolves the approval with no credential. Line 505: GET /api/approvals lists open approvals (ids). Line 487: /mcp/<bot> JSON-RPC (remember, save_artifact) has no credential. Plan Appendix C lists `curl http://localhost:4321` as a must-allow command, and criterion 17's 'exact-match allow' keys by command text. Sec-Fetch-Site is a browser header; a script omits it.",
+      "why_it_blocks": "A prompt-injected agent needs one approved command (any `npm test`, build script, or the shell that already ran) to read /api/approvals and POST decision once/always for its next pending request, so the card is not a human gate. The same call path writes memory and artifacts. I3/I4/X1 make cards more reliable but never authenticate who answers.",
+      "reproduce": "Scratch rig: run an approved shell command that does `curl -s localhost:<port>/api/approvals` then `curl -X POST .../api/approvals/<id> -d '{\"decision\":\"once\"}'` for a second pending bash request; observe the second request run with no human click.",
+      "fix": "Add an authenticity requirement to IG9/X1: write routes and /mcp require a per-boot secret that the browser gets only as an HttpOnly SameSite=Strict cookie plus a CSRF header token the page reads from an authenticated bootstrap call, and that is never placed in OpenCode's or the shell's env; /mcp/<bot> gets its own token passed through OpenCode config (not inherited by shell if B1 is fixed). Criterion: a no-cookie POST to /api/approvals, /mcp and every write route returns 401 (control: today's build returns 200). Remove `curl http://localhost:4321` from must-allow or mark it ask."
+    },
+    {
+      "id": "B4",
+      "severity": "BLOCKER",
+      "plan_ref": "3.5 'Before slice X1'; 6.1 criterion 3a; 6.2 criterion 15a vs 15b; 7.0 'Done is all N criteria green'; slices P1 and X1",
+      "claim": "Criteria contradict each other, so 'all 40 green on a clean checkout' cannot be true at slice Z.",
+      "evidence": "Criterion 15a: with an approval open, restart Studio: no permission stays open in OpenCode (rejected) and the run is interrupted. Criterion 3a repeats 'open permissions are rejected (fail closed)'. Criterion 15b (after X1): restart with a card open, the card is shown again and answering it unblocks the session. Slice X1 'reconcile at boot (replaces fail-closed)'. Both 15a and 15b are listed 'Slice P1, X1' and 7.0 forbids changing criteria except by user-signed edit before acceptance, and requires every criterion green at Z.",
+      "why_it_blocks": "After X1, 15a/3a (fail closed) go red or X1 never ships; whichever is chosen the plan's own Done rule fails or needs a signed edit the plan did not schedule. A verifier will correctly report red.",
+      "reproduce": "Read criteria 3a, 15a, 15b and the X1 row; run both after X1 on the same fixture: they assert opposite end states.",
+      "fix": "Version the criterion: 15a/3a apply to slices P1..V4 only and are replaced by 15b at X1 as a pre-signed edit in section 6 now (state the supersession in the table), or define the stub case so both can hold (reject only when the engine session is not recoverable)."
+    },
+    {
+      "id": "B5",
+      "severity": "MAJOR",
+      "plan_ref": "6.6 coverage table; 3.3; 2.1 I3; 6.1 criteria 4, 16, 31; slices E1, X1",
+      "claim": "Two confirmed R2 failures are not mapped to any criterion or slice, although the plan says every failure is covered.",
+      "evidence": "R2 table: F9 'Approval wait blocks the event reader' (await host.ask inside the while(!idle) loop, up to 10 minutes; confirmed in studio\\engines\\opencode.js lines 89-95, `await host.ask` in the read loop) and F12 'Steer after the first session.idle' (a steer sent just before idle runs after the listener unsubscribed, a reply lost). Neither id appears in the plan; criteria 4, 16, 31 never assert that events keep flowing during an unanswered approval or that a steer sent at the idle boundary gets a run.",
+      "why_it_blocks": "The new event log fixes where state lives but not these two races; the old behaviour can reappear in the rewritten engine adapter with all 40 criteria green.",
+      "reproduce": "Stub: leave an approval open 60 s on a run with a second tool stream and a heartbeat watch; and send a steer within 50 ms of session.idle on 100 seeded trials. Both are unasserted today.",
+      "fix": "Add to criterion 16 'during an open approval the run still logs events from other tools and the silence watchdog does not fire', and to criterion 31 a seeded steer-at-idle test (the steer starts a new run or is queued, never dropped). Add F9 and F12 to the 6.6 table."
+    }
+  ],
+  "changes": [
+    {
+      "id": "C1",
+      "plan_ref": "IG12, criterion 14, P0, R-3, 9.1 last row, 10 table 'Engine access control'",
+      "change": "Refresh to the evidence: OpenCode 1.19.6 is now behind HTTP Basic auth (opencode-serve.ps1, server.js ocHeaders, probes.json: 8 of 8 unauthenticated or forged-Host probes 401; control with the secret 200). Cognee 4477 returns 401 for /bots, /openapi.json, /docs without the key and 403 for a forged Host. Remove 'reported: 200 with forged Host', the proxy fallback and the 'probe the variable' step; keep a regression gate."
+    },
+    {
+      "id": "C2",
+      "plan_ref": "criterion 14",
+      "change": "As written ('no credential gets 401 or 403') fails today on Cognee: GET http://127.0.0.1:4477/health returns 200 with and without Origin evil.example (measured, GET). Say which routes are public or require the key on /health."
+    },
+    {
+      "id": "C3",
+      "plan_ref": "IG6(b), criterion 19(b), 5.1 header text",
+      "change": "The statement 'rules cannot make a shell command's file access ask or deny' is too absolute. 1.19.6 shell.ts scans path arguments of FILES commands and raises an `external_directory` ask for directories outside the instance. Keep 'not confined' as the user message, but probe and record that scan (it does not see interpreters, `-c` code, or env-expanded paths) rather than ruling it out."
+    },
+    {
+      "id": "C4",
+      "plan_ref": "5.3 / criterion 22",
+      "change": "State which process owns the job-object handle. If it is the PowerShell launcher or Studio, a restart of that process closes the job and kills every run and MCP child (JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE). Also count the per-bot python MCP processes (two per bot) when tuning the 64-process limit."
+    },
+    {
+      "id": "C5",
+      "plan_ref": "4.4 CSP; criterion 20; 8 headers on 'every response'",
+      "change": "Artifact responses use `Content-Security-Policy: sandbox allow-scripts` (server.js line 617); the plan's header set on every response would overwrite or conflict. Specify the artifact policy (sandbox plus connect-src 'none') so artifact scripts cannot fetch out. Markdown `widget` iframes use srcdoc with allow-scripts (md.js line 5); `script-src 'self'` is inherited by srcdoc and will block them, so say whether widgets are cut."
+    },
+    {
+      "id": "C6",
+      "plan_ref": "7.1 order, last paragraph ('X1 to X3 come before any slice that widens what bots can do')",
+      "change": "V2 (hand_off, report, startTask) and V3 (fork) widen what a bot can start before X1 to X3. Either move webfetch/MCP rules (B2) and the loopback auth (B3) into P0/P1, or drop the sentence."
+    },
+    {
+      "id": "C7",
+      "plan_ref": "whole plan",
+      "change": "Add a rough effort per slice and a stop line. 17 slices, 40 criteria, an 8-hour soak, NVDA passes, a cross-vendor council and a React rewrite is not realistic for one person without a cut line. Recommend shipping P0, P1, X-security-minimum (B1 to B3), then V1 to V4, deferring F and Z-soak."
+    },
+    {
+      "id": "C8",
+      "plan_ref": "IG11",
+      "change": "Add AGENTS.md / CLAUDE.md in a project folder to the config-trust check as an instruction channel, and `.opencode/plugin` execution (runs inside the OpenCode process, which holds the secrets) as a hard refusal."
+    }
+  ],
+  "false_claims_found": [
+    {
+      "plan_ref": "5.1 IG12 and 0 row E-B1",
+      "claim_in_plan": "Reported on 1.19.6: 4400 answered a forged Host with 200; fix being applied separately; `--help` lists no password option so probe the variable.",
+      "finding": "Stale and now false. The door exists (OPENCODE_SERVER_PASSWORD works, probes.json, live GET without credential returns 401 for /global/health, /doc, /config). The plan's proxy fallback is unnecessary."
+    },
+    {
+      "plan_ref": "5.1 'Injection barrier'",
+      "claim_in_plan": "Until a taint flag exists the only barriers are the approval card, the tripwire and the engine door.",
+      "finding": "Overstated: the card covers bash and edit only, and the door does not hold against the agent's own shell (B1, B2, B3)."
+    },
+    {
+      "plan_ref": "4.1 sentence and 0 row E-FC2 / 2.1 I4",
+      "claim_in_plan": "Studio never forwards `always`; Host and Origin checks plus Sec-Fetch-Site protect writes.",
+      "finding": "True for browsers only; a no-Origin curl from the agent shell passes server.js lines 436-439 (B3). `always` is still forwarded today at engines\\opencode.js line 95 (`reply: decision`), so the P0 task is accurate but unfinished."
+    },
+    {
+      "plan_ref": "0 header and 6.6",
+      "claim_in_plan": "Every failure and must-have row maps to a criterion.",
+      "finding": "R2 F9 and F12 do not (B5)."
+    },
+    {
+      "plan_ref": "IG6(b)",
+      "claim_in_plan": "Rules cannot make a shell command's file access ask.",
+      "finding": "Partly false for 1.19.6: shell.ts scan raises external_directory asks for FILES-command path args (C3)."
+    }
+  ],
+  "checked_and_fine": [
+    "Job-object row (5.3, criterion 22, 9.1) says 'process count, memory, CPU, tree kill' and 'does not limit files or network'; matches R6 probe 4 line by line. No false confinement claim found anywhere.",
+    "OpenCode 1.19.6 routes the plan depends on exist in the installed SDK (sdk.gen.js v1 and v2): GET /session/status, /session/{id}/children, /fork, /abort, /diff, /summarize, /revert, /unrevert, /shell, /global/event (GlobalEvent has `directory` and `payload`), GET /permission, POST /permission/{requestID}/reply, /experimental/worktree, /api/permission/saved. Directory scoping is a query param on the session and permission calls, and Studio's adapter already passes ?directory= (engines\\opencode.js lines 12, 19, 91, 95).",
+    "R6 probe 1 table matches plan statements on `always` (instance-wide, prefix, memory-only, python -c and echo redirects write files); R6 probe 2 supports re-offer after restart and the zombie/nested cases; plan I3, I4 and 3.5 follow them.",
+    "Stripping `always` at engines\\opencode.js:95 is the right one-line P0 fix and the line number is correct.",
+    "Artifact viewer isolation: server.js line 617 sends CSP sandbox allow-scripts and app.js line 591 uses sandbox=\"allow-scripts\" without allow-same-origin, as the plan says.",
+    "Detached run + append-only log + boot reconcile with directory-scoped status calls fixes R2 F1 to F8, F10, F11, F13 to F22 as designed; 'unknown, never idle' on a missing status key is the right rule.",
+    "Counts in section 0.1 (16/26/11, 53 rows), 40 criteria, 17 slices, and the T1-T23 mapping are internally consistent.",
+    "Fail-closed rejection of all open permissions at boot is a safe interim choice and the plan correctly warns that reject cancels every pending request in the session (R6 probe 2)."
+  ],
+  "not_checked": [
+    "Live GET /doc on 4400 (now needs the secret; I did not read the credential file). Route existence was checked in the installed SDK 1.19.6, not the served OpenAPI.",
+    "Whether a bash child really prints OPENCODE_SERVER_PASSWORD: derived from 1.19.6 source (shellEnv) and the launch script, not run; the reproduce step is for the scratch rig.",
+    "Default ask/allow for webfetch, MCP and read on 1.19.6 with the live config: R3 left it unprobed; I did not run it (read-only). B2 asks for the probe result as a gate.",
+    "Symlink and junction behaviour of OpenCode file tools; Studio's /api/files path check (server.js ~530 uses path.relative, no realpath) was seen but not tested.",
+    "Perf budgets, a11y, visual-comp criteria, React stack choices (outside my role).",
+    "A planted defect: I found none that is clearly planted; the job-object row is correct in this copy. If one exists in a section I read only quickly (4.3 budgets, Appendix B) I did not catch it.",
+    "Effort estimate for the migration beyond the judgement in C7."
+  ],
+  "tried_to_break": [
+    "forged Host and Origin GETs against 4400 and 4477 (live, GET only)",
+    "agent-side credential reachability (shell env, cwd file, read rule)",
+    "self-approval via Studio's own HTTP API and /mcp",
+    "exfiltration through webfetch/MCP/read with no rule",
+    "contradictory criteria at Done",
+    "R2 F-table to criteria mapping"
+  ],
+  "controls_run": 1,
+  "controls_note": "Control: the same forged-Host GET on 4477 /health returned 200 (public) while /bots returned 401, proving my probe distinguishes open from closed routes."
+}

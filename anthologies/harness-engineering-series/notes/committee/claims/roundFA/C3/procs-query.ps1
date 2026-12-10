@@ -1,0 +1,1 @@
+Get-CimInstance Win32_Process -Filter "Name='powershell.exe' or Name='python.exe' or Name='py.exe' or Name='pythonw.exe'" | Where-Object { $_.CommandLine -match 'supervisor\.ps1|pipeline\.py' } | ForEach-Object { [pscustomobject]@{ pid=$_.ProcessId; cmd=$_.CommandLine.Substring(0,[Math]::Min(120,$_.CommandLine.Length)) } } | ConvertTo-Json -Compress

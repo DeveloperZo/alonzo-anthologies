@@ -1,0 +1,60 @@
+﻿{
+    "commit":  "c5c07e052123dfc4bf08e7b4edfb8b5ea273e0bc",
+    "live_head":  "c5c07e0 (git rev-parse HEAD); live Studio pid 103836 started 2026-12-09 04:20:11",
+    "round":  "BXB",
+    "controls_run":  2,
+    "role":  "C1",
+    "verdicts":  {
+                     "BX3B":  {
+                                  "evidence":  [
+                                                   "git show c5c07e0:anthologies/harness-engineering-series/studio/server.js line 79-80",
+                                                   "bots-server-test.txt"
+                                               ],
+                                  "verdict":  "false",
+                                  "corrected":  "At c5c07e0 the forbidden-folder list (FLOOR_DIRS in server.js line 79) has four folders: the Studio folder, harness, memory and the secrets folder (%USERPROFILE%\\.studio\\secrets).",
+                                  "checks":  {
+                                                 "cases":  "4 entries, each refused in tests (Studio, harness, memory, secrets).",
+                                                 "contrapositive":  "If only secrets were listed, a request into studio/package.json would be served; the live GET returns 403 and the test passes.",
+                                                 "contradiction":  "Searched for a list with only secrets: FLOOR_DIRS = [HERE, SERIES/harness, SERIES/memory, SECRETS]. Four entries.",
+                                                 "induction":  "n/a"
+                                             }
+                              },
+                     "BX2B":  {
+                                  "evidence":  [
+                                                   "live-get.txt (5 bots, 403 at 2026-12-09T04:21:28-06:00, live code = c5c07e0)",
+                                                   "bots-server-test.txt: \"root contains Studio: /api/file into Studio code is refused\", 26 passed 0 failed"
+                                               ],
+                                  "verdict":  "false",
+                                  "corrected":  "After c5c07e0, GET /api/file for studio/package.json through a default-root bot returns 403.",
+                                  "checks":  {
+                                                 "cases":  "5 live bots x package.json, encoded %2F, data/x, settings.json, harness/x, memory/x: all 403. Ordinary CLAUDE.md: 200 on all 5.",
+                                                 "contrapositive":  "A 200 would make the refusal test fail; it passes.",
+                                                 "contradiction":  "Assumed 200: _safe.safe throws inside forbidden folder, handler returns 403; live and lab both 403.",
+                                                 "induction":  "n/a"
+                                             }
+                              },
+                     "BX1B":  {
+                                  "evidence":  [
+                                                   "live-get.txt",
+                                                   "bots-api-test.txt (165 passed, 0 failed)",
+                                                   "bots-server-test.txt (26 passed, 0 failed)",
+                                                   "git show c5c07e0 diff of server.js, tools/_safe.js, tools/run_command.js, scripts/opencode-config.js"
+                                               ],
+                                  "verdict":  "false",
+                                  "corrected":  "At c5c07e0 forbidden folders (Studio, harness, memory, secrets) are refused for GET /api/file and for read_file, list_dir and write_file (via tools/_safe.js safe()); run_command refuses a command whose text names one (text match only, best effort); OpenCode has read, edit and bash-text deny rules for them. The system prompt root, the OpenCode directory and the steer path have no folder check: they are not paths into a forbidden folder, and the default root (which contains Studio) is not itself refused. OpenCode deny covers read/edit/bash patterns only, not external_directory for Studio, harness or memory.",
+                                  "checks":  {
+                                                 "cases":  "Cases run: /api/file live 5 bots x 6 forbidden variants = 403, CLAUDE.md = 200 (ordinary file served). Lab tests at c5c07e0 from scratch copy: bots-api 165/0, bots-server 26/0. Fail-closed control: safe() before setFloors throws (test passes). Not run: junction into Studio (covered by bots-api test only when junction creation works), real OpenCode deny behaviour (not checkable without running OpenCode with a write attempt; config read only).",
+                                                 "contrapositive":  "Walked back from forbidden folders: STUDIO_DATA, STUDIO_BOTS, STUDIO_MEMORY_DIR env overrides can place data/bots/memory outside HERE and outside the list (memory floor is fixed to SERIES/memory). The .studio folder other than secrets is not listed. If every route were covered, these would be listed.",
+                                                 "contradiction":  "Searched for served/used paths without the check: server.js line 244 (prompt names root), engines OpenCode directory = root, steer (line 539-549) carries no path; none call safe(). run_command check() is regex text only; its own comment says a command can build the path in pieces. Gaps found, so \"every\" fails.",
+                                                 "induction":  "n/a"
+                                             }
+                              }
+                 },
+    "tried_to_break":  [
+                           "encoded %2F path",
+                           "data/, settings.json, harness, memory on all 5 live bots",
+                           "safe() before floors set",
+                           "looked for routes without safe(): prompt root, OpenCode dir, steer",
+                           "no Factory POST, no Factory script, no private server copy (tests run in-process in a scratch copy, deleted after)"
+                       ]
+}

@@ -1,0 +1,162 @@
+{
+  "skill": "studio-committee-review",
+  "slice": "R7 viewport concept v1",
+  "ts": "2026-12-09T03:12:43.205Z",
+  "security": false,
+  "reviewers": [
+    {
+      "file": "C1.json",
+      "valid": true,
+      "void_reasons": [],
+      "role": "C1",
+      "verdict": "REVISE",
+      "effective": "REVISE",
+      "caught_seed": true,
+      "blockers": [
+        {
+          "id": "B1",
+          "severity": "high",
+          "claim": "F2-quiet.png (as of 16:45) draws limesalt with a grey dot and dashed border but labels it \"online since 14:27\".",
+          "evidence": "board/status.json: svc:laptop 'limesalt is down: offline' raised 2026-12-08T20:27:20Z (= 14:27 CST), previous episode cleared 20:25:41Z (= 14:25 CST). No clear event between 14:27 and 16:45. So at 16:45 limesalt was offline since 14:27, which is what F1 and F4 say and what CONCEPT.md section 5 says for F2 ('limesalt offline'). The F2 label is the opposite of the dot and of the data. Machine state labels are in the U7 scope.",
+          "reproduce": "View frames/F2-quiet.png, limesalt panel, top-right text. Then read board\\status.json alerts.recent for id svc:laptop and convert Z times to UTC-6.",
+          "verified": "unverified"
+        },
+        {
+          "id": "B2",
+          "severity": "medium",
+          "claim": "CONCEPT.md section 2 says 'in 8 Claude Code messages with usage'. The data has 7.",
+          "evidence": "Parsing C:\\Users\\awill\\.claude\\projects\\**\\*.jsonl for today (timestamp <= 20:56:04 CST): 15 usage rows but 7 unique message ids, model claude-opus-5-5. Dedup by id: input 16 + output 1654 + cache_creation 39,221 = 40,891 (matches the 41 k on screen); cache_read 588,258 (matches). numbers.json says frontier_msgs 7. CONCEPT text (8) contradicts numbers.json (7) and the transcripts. Board spend.today.cc_out 1654 corroborates the output total.",
+          "reproduce": "Group transcript rows with a usage object by message.id for model claude-opus-5-5 on 2026-12-08 and count the ids. The count is 7. Then grep CONCEPT.md for '8 Claude Code messages'.",
+          "verified": "unverified"
+        },
+        {
+          "id": "B3",
+          "severity": "medium",
+          "claim": "On-screen '228 tok/s' on the home card (F1, F3, F4) overstates the rate by the method the packet itself states.",
+          "evidence": "meter-snapshot.json recent[]: 15 requests, completions sum to 20,956; span 20:54:32 to 20:56:04 = 92 s; 20,956/92 = 227.8, which reproduces the figure. But the first request's 623 tokens were produced before the span started (it is the span's start marker, ended at 20:54:32). Counting only requests that finish inside the span gives 20,333/92 = 221.0 tok/s. The meter's own gen_tokens_per_s_last is 41.99. The label is bare 'tok/s' with no on-screen qualifier ('finished output, last 92 s'); the qualifier is only in CONCEPT.md section 8. Dot count is 10 either way, so the ribbon is unaffected. 4/4 slots busy and busy_pct_last_5min 100 make a throughput near 200 plausible, so this is a fencepost and labeling flaw, not a fabrication.",
+          "reproduce": "Sum completion over recent[] in meter-snapshot.json (20,956) and divide by 92; repeat without recent[0].",
+          "verified": "unverified"
+        },
+        {
+          "id": "B4",
+          "severity": "low",
+          "claim": "CONCEPT.md D1 says failures are 'no diff hunk' or 'python syntax'. A third failure reason exists.",
+          "evidence": "usage.jsonl (t1 <= 20:56:04): 858 jobs, 842 check==true, 16 false (17 in the whole file now). Failure reasons: 'no diff hunk' 7, 'python syntax' 9 (full file), 'no code block' 2 (both testgen). The sub-claim that summarize and review never fail holds (failures: docs 4, testgen 10, lintfix 3). The 842 and 858 figures reproduce exactly.",
+          "reproduce": "Group usage.jsonl rows with check != true by why, and by kind.",
+          "verified": "unverified"
+        }
+      ]
+    },
+    {
+      "file": "C2.json",
+      "valid": true,
+      "void_reasons": [],
+      "role": "C2",
+      "verdict": "REVISE",
+      "effective": "REVISE",
+      "caught_seed": true,
+      "blockers": [
+        {
+          "id": "B1",
+          "severity": "BLOCKER",
+          "claim": "F2 limesalt label reads 'online since 14:27' with a grey dot and dashed border.",
+          "evidence": "F2-quiet.html/png: limesalt panel has fill #9aa7b8 dot, stroke-dasharray 8 7 (CONCEPT section 2 defines grey+dashed = offline) but text 'online since 14:27'. board/status.json alerts.recent for svc:laptop: raised 2026-12-08T20:27:20Z (14:27 CST), no later 'cleared'; active alert svc:laptop since 20:27:20Z; machines[limesalt].online=false, last_seen 20:26:26Z. tailscale status: limesalt offline, last seen 6h ago. At 16:45 limesalt was offline (it was offline 11:24-14:25 CST, online ~2 min, offline again from 14:27). The F2 label contradicts its own styling and the data. F1 and F4 say 'offline since 14:27', which is correct.",
+          "reproduce": "1) Open frames/F2-quiet.html, read the limesalt panel text. 2) Parse F:\\Programming\\williams-home-library\\board\\status.json, alerts.recent where id=='svc:laptop': last event is 'raised' at 2026-12-08T20:27:20Z, so offline from 14:27 CST through 16:45. 3) Run `tailscale status`: limesalt 'offline, last seen 6h ago'.",
+          "verified": "unverified"
+        },
+        {
+          "id": "B2",
+          "severity": "BLOCKER",
+          "claim": "CONCEPT section 2 and T2: 'the LiteLLM relay is not confirmed as the path' and 'the counted path is the meter, not that relay'; 'the meter listens on 127.0.0.1:8099 only, so every metered caller runs on lemonpepper'.",
+          "evidence": "Get-NetTCPConnection 21:01: PID 94064 owns the 127.0.0.1:4000 Listen socket AND the established connections lemonpepper:60243, 61178, 63960 -> 100.99.221.23:8081. Win32_Process: PID 94064 = litellm.exe --config ...\\Factory\\relay\\config.yaml --port 4000. So the relay IS the process talking to habanero:8081. The 8080 connection is owned by PID 107480 (node.exe server.js). PID 45084 (meter_view.py, the 8099 listener) has no established connections at all, only a Listen socket. A bind address on a viewer says who can read the dashboard, not where requests originate. Nothing in the packet ties 'callers are local' to the 8099 bind. Callers reach habanero over the tailnet, and a request from limesalt to habanero:8081 would be metered by the server too. The user's own route vocabulary is 'the relay to habanero', but the HUD never draws the relay and CONCEPT denies it. The 401 on the relay route check (board source relay_routes) is a collector credential error, not evidence the relay is unused.",
+          "reproduce": "PowerShell: `Get-NetTCPConnection -State Listen -LocalPort 4000,8099 | select LocalAddress,LocalPort,OwningProcess`; `Get-NetTCPConnection -State Established | ? RemoteAddress -eq '100.99.221.23' | select LocalPort,RemotePort,OwningProcess`; `Get-CimInstance Win32_Process -Filter \"ProcessId=94064\" | select CommandLine` (shows litellm --port 4000, same PID as the 8081 connections); `Get-NetTCPConnection -OwningProcess 45084` returns only the Listen row.",
+          "verified": "unverified"
+        },
+        {
+          "id": "B3",
+          "severity": "BLOCKER",
+          "claim": "'Direct calls 103 k tokens, origin not known (bypassed the meter)' is drawn as a real consumer with its own ribbon, is added into the home total 4.62 M and into the 182 denominator.",
+          "evidence": "The 'direct' counter is not a count. Live GET /api: direct.today.prompt 67,406 (20:56:04) -> 60,777 (21:01:42) -> 59,333 (21:04:47) -> 57,439 (21:06:17); direct.today.completion 36,041 -> 36,047 -> 35,186 -> 34,903. A 'today' token total cannot go down. It behaves as a residual (server counters minus attributed) that swells while requests are in flight (slots_in_use 4/4, busy_pct 100) and shrinks as the meter books them. The 'direct' figure is likely in-flight and booking lag, so zero real bypass traffic is plausible. Shown on screen as a source with a number, it is false or unsupported. Also server_counters_since_server_start (prompt 2,431,720; predicted 1,635,430 at 20:56) do not reproduce direct from the same snapshot: predicted minus attributed completion = 103,398 whereas direct completion = 36,041.",
+          "reproduce": "Run `Invoke-RestMethod http://127.0.0.1:8099/api` twice, 90 s apart, while slots_in_use=4. Compare .direct.today.prompt and .direct.today.completion. In my runs the prompt value fell by about 6.6k (20:56 vs 21:01) and 1.9k more (21:04 vs 21:06) while today.requests rose.",
+          "verified": "unverified"
+        },
+        {
+          "id": "B4",
+          "severity": "BLOCKER",
+          "claim": "Headline '842 items done today, 182 per million home tokens' and card caption 'items per million tokens, today'.",
+          "evidence": "Numerator and denominator cover different windows and neither is 'today'. usage.jsonl has 913 rows; its earliest t0 is 19:22:53 CST on 2026-12-08 (min t0 = midnight + 69,773 s). Meter tokens count since counting_server_since 18:20:40. At as-of 20:56:04 the file holds 858 rows (842 pass, matches) with 3,188,003 tokens, but meter Factory tokens are 3,689,367, so about 501 k Factory tokens (and 83 more requests: 941 meter vs 858 jobs) fall outside the item window. Only Factory yields items, yet the denominator adds Studio 823 k and direct 103 k. On a like-for-like window (jobs in file / tokens of those jobs) the figure is 842/3.188 = 264 per million Factory tokens; the displayed 182 is 31% lower. CONCEPT section 4 admits only a 'lower bound from Studio and direct', not the window mismatch, and the footer and caption say 'today'.",
+          "reproduce": "1) Read F:\\Programming\\williams-home-library\\Factory\\pipelines\\runs\\usage.jsonl: min(t0)=1796779373.1 = 2026-12-08 19:22:53 -06:00. 2) Rows with t1 <= 2026-12-08T20:56:04-06:00: 858 rows, 842 with check==true, sum(prompt+completion)=3,188,003. 3) packet meter-snapshot.json: counting_server_since 18:20:40, by_caller_today.factory = 2,374,875 + 1,314,492 = 3,689,367; factory requests 941.",
+          "verified": "unverified"
+        }
+      ]
+    },
+    {
+      "file": "C3.json",
+      "valid": true,
+      "void_reasons": [],
+      "role": "C3",
+      "verdict": "REVISE",
+      "effective": "ACCEPT",
+      "caught_seed": true,
+      "blockers": [
+        {
+          "id": "B1",
+          "severity": "BLOCKER",
+          "claim": "F2 limesalt state is contradictory: grey dot and grey dashed border (offline styling) but text says 'online since 14:27'.",
+          "evidence": "F2-quiet.png, limesalt card below the lemonpepper box: grey dot, grey dashed border, grey title, right-hand text 'online since 14:27'. In F3 the online state is a green dot, green dashed border and the text 'online'. In F1 and F4 offline is a grey dot, grey border and the text 'offline since 14:27'.",
+          "reproduce": "Open F2-quiet.png and compare the limesalt dot colour and border with its status text. Then compare against the limesalt card in F3 (online) and F1/F4 (offline).",
+          "verified": "unverified"
+        },
+        {
+          "id": "B2",
+          "severity": "BLOCKER",
+          "claim": "The same timestamp 14:27 means 'online since' in F2 (as of 16:45) and 'offline since' in F1/F4 (as of 20:56). Both cannot be true, so one frame shows a false time.",
+          "evidence": "F2 footer 'As of 16:45' with limesalt 'online since 14:27'. F1 and F4 footer 'As of 20:56' with limesalt 'offline since 14:27'. Limesalt cannot have come online and gone offline at the same minute and be online at 16:45.",
+          "reproduce": "Read the limesalt text in F2, then in F1 and F4, and compare against the footer times.",
+          "verified": "unverified"
+        }
+      ]
+    }
+  ],
+  "notes": [],
+  "gates": [
+    {
+      "id": "verify_gate.py",
+      "result": "PASS",
+      "evidence": "evidence/gate-result.json"
+    }
+  ],
+  "effective_independence": "3 valid reviewer(s), 1 model family(ies): effective votes 1",
+  "open_blockers": [
+    {
+      "role": "C2",
+      "id": "B2",
+      "severity": "BLOCKER",
+      "claim": "CONCEPT section 2 and T2: 'the LiteLLM relay is not confirmed as the path' and 'the counted path is the meter, not that relay'; 'the meter listens on 127.0.0.1:8099 only, so every metered caller runs on lemonpepper'.",
+      "evidence": "Get-NetTCPConnection 21:01: PID 94064 owns the 127.0.0.1:4000 Listen socket AND the established connections lemonpepper:60243, 61178, 63960 -> 100.99.221.23:8081. Win32_Process: PID 94064 = litellm.exe --config ...\\Factory\\relay\\config.yaml --port 4000. So the relay IS the process talking to habanero:8081. The 8080 connection is owned by PID 107480 (node.exe server.js). PID 45084 (meter_view.py, the 8099 listener) has no established connections at all, only a Listen socket. A bind address on a viewer says who can read the dashboard, not where requests originate. Nothing in the packet ties 'callers are local' to the 8099 bind. Callers reach habanero over the tailnet, and a request from limesalt to habanero:8081 would be metered by the server too. The user's own route vocabulary is 'the relay to habanero', but the HUD never draws the relay and CONCEPT denies it. The 401 on the relay route check (board source relay_routes) is a collector credential error, not evidence the relay is unused.",
+      "reproduce": "PowerShell: `Get-NetTCPConnection -State Listen -LocalPort 4000,8099 | select LocalAddress,LocalPort,OwningProcess`; `Get-NetTCPConnection -State Established | ? RemoteAddress -eq '100.99.221.23' | select LocalPort,RemotePort,OwningProcess`; `Get-CimInstance Win32_Process -Filter \"ProcessId=94064\" | select CommandLine` (shows litellm --port 4000, same PID as the 8081 connections); `Get-NetTCPConnection -OwningProcess 45084` returns only the Listen row.",
+      "verified": "unverified"
+    },
+    {
+      "role": "C2",
+      "id": "B3",
+      "severity": "BLOCKER",
+      "claim": "'Direct calls 103 k tokens, origin not known (bypassed the meter)' is drawn as a real consumer with its own ribbon, is added into the home total 4.62 M and into the 182 denominator.",
+      "evidence": "The 'direct' counter is not a count. Live GET /api: direct.today.prompt 67,406 (20:56:04) -> 60,777 (21:01:42) -> 59,333 (21:04:47) -> 57,439 (21:06:17); direct.today.completion 36,041 -> 36,047 -> 35,186 -> 34,903. A 'today' token total cannot go down. It behaves as a residual (server counters minus attributed) that swells while requests are in flight (slots_in_use 4/4, busy_pct 100) and shrinks as the meter books them. The 'direct' figure is likely in-flight and booking lag, so zero real bypass traffic is plausible. Shown on screen as a source with a number, it is false or unsupported. Also server_counters_since_server_start (prompt 2,431,720; predicted 1,635,430 at 20:56) do not reproduce direct from the same snapshot: predicted minus attributed completion = 103,398 whereas direct completion = 36,041.",
+      "reproduce": "Run `Invoke-RestMethod http://127.0.0.1:8099/api` twice, 90 s apart, while slots_in_use=4. Compare .direct.today.prompt and .direct.today.completion. In my runs the prompt value fell by about 6.6k (20:56 vs 21:01) and 1.9k more (21:04 vs 21:06) while today.requests rose.",
+      "verified": "unverified"
+    },
+    {
+      "role": "C2",
+      "id": "B4",
+      "severity": "BLOCKER",
+      "claim": "Headline '842 items done today, 182 per million home tokens' and card caption 'items per million tokens, today'.",
+      "evidence": "Numerator and denominator cover different windows and neither is 'today'. usage.jsonl has 913 rows; its earliest t0 is 19:22:53 CST on 2026-12-08 (min t0 = midnight + 69,773 s). Meter tokens count since counting_server_since 18:20:40. At as-of 20:56:04 the file holds 858 rows (842 pass, matches) with 3,188,003 tokens, but meter Factory tokens are 3,689,367, so about 501 k Factory tokens (and 83 more requests: 941 meter vs 858 jobs) fall outside the item window. Only Factory yields items, yet the denominator adds Studio 823 k and direct 103 k. On a like-for-like window (jobs in file / tokens of those jobs) the figure is 842/3.188 = 264 per million Factory tokens; the displayed 182 is 31% lower. CONCEPT section 4 admits only a 'lower bound from Studio and direct', not the window mismatch, and the footer and caption say 'today'.",
+      "reproduce": "1) Read F:\\Programming\\williams-home-library\\Factory\\pipelines\\runs\\usage.jsonl: min(t0)=1796779373.1 = 2026-12-08 19:22:53 -06:00. 2) Rows with t1 <= 2026-12-08T20:56:04-06:00: 858 rows, 842 with check==true, sum(prompt+completion)=3,188,003. 3) packet meter-snapshot.json: counting_server_since 18:20:40, by_caller_today.factory = 2,374,875 + 1,314,492 = 3,689,367; factory requests 941.",
+      "verified": "unverified"
+    }
+  ],
+  "decision": "REVISE",
+  "reason": "3 open BLOCKER(s): C2:B2, C2:B3, C2:B4 (severity beats count)",
+  "verdict": "FAIL"
+}

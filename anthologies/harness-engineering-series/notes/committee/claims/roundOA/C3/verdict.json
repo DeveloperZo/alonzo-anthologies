@@ -1,0 +1,158 @@
+﻿{
+    "role":  "C3",
+    "round":  "OA",
+    "studio_start_time":  "Studio server.js pid 87204 started 2026-12-08 23:44:12 -06:00 (restart before my first reading 23:44:50); same pid still running at 23:47:42, no restart during my work. Live code differs from fd94ace (uncommitted diffs in viewport.js, server.js, public/poc/layers.html); judged live behaviour, not changed in ways that affect these claims.",
+    "verdicts":  {
+                     "V6":  {
+                                "evidence":  [
+                                                 "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundOA\\C3\\V6V7.txt F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundOA\\C3\\ux.json"
+                                             ],
+                                "verdict":  "true",
+                                "corrected":  "",
+                                "checks":  {
+                                               "cases":  "Cases: kiro, home, claude(7 rows), result card (2,198 = home 1,776 + kiro 414 + claude 7 + 1 drift) all consistent.",
+                                               "contrapositive":  "If counts were not source-equal, API and file would diverge at the same instant; they match.",
+                                               "contradiction":  "Panel count 414 (Kiro) vs API list count and day file lines both 414 at 23:44; recheck 23:47:42: API 421 = file lines 421. Home: panel 1,776 vs history/day 1777 requests at 23:47 (1 new request in between; list home count 1777).",
+                                               "induction":  "n/a"
+                                           }
+                            },
+                     "V11":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundOA\\C3\\V11.txt"
+                                              ],
+                                 "verdict":  "false",
+                                 "corrected":  "GET /api/viewport/live with a valid key returns HTTP 200 (5181 bytes), not 500.",
+                                 "checks":  {
+                                                "cases":  "Studio restarts via node --watch can briefly give 500/502; not seen on /live.",
+                                                "contrapositive":  "A 500 would break the page; the page renders.",
+                                                "contradiction":  "Observed 200 at 2026-12-08T23:44:50; repeated GETs later also 200.",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "V3":  {
+                                "evidence":  [
+                                                 "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundOA\\C3\\cost-check.json F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundOA\\C3\\V10-live.png"
+                                             ],
+                                "verdict":  "true",
+                                "corrected":  "",
+                                "checks":  {
+                                               "cases":  "Cases: all four surfaces are in the file and in the card.",
+                                               "contrapositive":  "If a part were missing the hover sum would be below the file sum; file surfaces dashboard 1155.8 (=chats+workers) + subagent 359 + bg 22.2.",
+                                               "contradiction":  "Independent sum of 2026-12-08.jsonl credits: 1537.1 at 23:47 (421 lines); card at 23:44 showed 1,527 (live raw 1526.996) and earlier 1,517; difference is lines added between readings. Hover: chats 362.22 + workers 784.58 + subagents 358.28 + background 21.93 = 1527.01.",
+                                               "induction":  "n/a"
+                                           }
+                            },
+                     "V9":  {
+                                "evidence":  [
+                                                 "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundOA\\C3\\V10-live.png"
+                                             ],
+                                "verdict":  "true",
+                                "corrected":  "",
+                                "checks":  {
+                                               "cases":  "Cases: offline both collapsed; online lemonpepper expanded.",
+                                               "contrapositive":  "Screenshot: limesalt and cinnamonsugar are one-line cards; vs-yesterday line shows only spend (\"spend ~$31 against ~$22\"), no token comparison since yesterday was not recorded.",
+                                               "contradiction":  "GET /live?at=now-86400 returns keys incl coverage_at (\"not recorded\") and results.cost (kiro_usd 22.17, claude_usd 0).",
+                                               "induction":  "n/a"
+                                           }
+                            },
+                     "V1":  {
+                                "evidence":  [
+                                                 "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundOA\\C3\\V1.txt F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundOA\\C3\\V1-render.png"
+                                             ],
+                                "verdict":  "true",
+                                "corrected":  "Note: one orb-check run recorded a transient 502 on /api/viewport/history/days; render-check had 0 errors.",
+                                "checks":  {
+                                               "cases":  "Cases: render-check run 1 clean; 502 seen once in a different run (orb-check) is outside the C1 script but a flake risk.",
+                                               "contrapositive":  "A fault banner or error would give ok false; it did not.",
+                                               "contradiction":  "render-check exit 0: canvas 3, digits 62, fault empty, errs [].",
+                                               "induction":  "n/a"
+                                           }
+                            },
+                     "V8":  {
+                                "evidence":  [
+                                                 "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundOA\\C3\\V8.txt F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundOA\\C3\\V8-kbd.png F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundOA\\C3\\ux.json"
+                                             ],
+                                "verdict":  "true",
+                                "corrected":  "",
+                                "checks":  {
+                                               "cases":  "Cases: Tab path, focus path, strip arrows, Space, L all pass.",
+                                               "contrapositive":  "If Tab skipped controls Enter could not open; it opened.",
+                                               "contradiction":  "kbd-check 1280: sideways false, enterOpens true, escCloses true, arrows -\u003e \"11 min ago\", L -\u003e \"Live\". My own run: real Tab presses reached callers/routes (c-lemonpepper-kiro ... p-kiro), Enter on p-kiro opened, Esc closed, Space switched to Pause then resumed play, L returned to Live.",
+                                               "induction":  "n/a"
+                                           }
+                            },
+                     "V5":  {
+                                "evidence":  [
+                                                 "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundOA\\C3\\cost-check.json"
+                                             ],
+                                "verdict":  "true",
+                                "corrected":  "Number has grown: ledger Dec 6 to 8 is now about 3,158 credits (512+1,108+1,537); about 2,940 was the figure earlier tonight.",
+                                "checks":  {
+                                               "cases":  "Cases: sum at the builder time ~2,940 plausible; at 23:47 it is 3,158 so the number is time-dependent. The owner figure itself is not checkable by me.",
+                                               "contrapositive":  "If 4,564 were reproduced, local sum would be \u003e= it; max is 3,158.",
+                                               "contradiction":  "Ledger files exist only for 12-06, 12-07, 12-08 (first file 12-06). 4,564 not reproduced by any local sum. Claude 629k tokens = $0.4646 by cost-check.",
+                                               "induction":  "n/a"
+                                           }
+                            },
+                     "V10":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundOA\\C3\\V10-live.png F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundOA\\C3\\ux.json"
+                                              ],
+                                 "verdict":  "true",
+                                 "corrected":  "Minor: limesalt Factory and cinnamonsugar Cursor/Kiro/Factory show \"idle\" but are in collapsed offline cards.",
+                                 "checks":  {
+                                                "cases":  "Cases: lemonpepper Cursor/OpenAI, limesalt offline, cinnamonsugar offline: visible lines have reasons; hidden sub-chips read idle without a reason.",
+                                                "contrapositive":  "Nothing invented shown: Cursor/OpenAI totals \"no data\".",
+                                                "contradiction":  "Cursor and OpenAI show \"no data yet\" and a dash with a hover reason (no globalStorage token counts; no codex logs). limesalt shows \"no data yet\" with reason; cinnamonsugar \"not on the tailnet\".",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "V2":  {
+                                "evidence":  [
+                                                 "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundOA\\C3\\V2.txt"
+                                             ],
+                                "verdict":  "true",
+                                "corrected":  "",
+                                "checks":  {
+                                               "cases":  "Cases: live part observed; code not read at fd94ace.",
+                                               "contrapositive":  "If the const bug remained, events would not make packets; they did.",
+                                               "contradiction":  "orb-check at ~23:46: kiroEventsDelivered 5, maxKiroPacketsOnScreen 2 (my own turns were active, so a Kiro turn occurred). Console had a 502 on history/days once.",
+                                               "induction":  "n/a"
+                                           }
+                            },
+                     "V4":  {
+                                "evidence":  [
+                                                 "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundOA\\C3\\V4.txt F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundOA\\C3\\cost-check.json"
+                                             ],
+                                "verdict":  "true",
+                                "corrected":  "",
+                                "checks":  {
+                                               "cases":  "Cases: live and replay. Caveat: the script recomputes with the builder code; I verified per_credit 0.02 and arithmetic by hand, Claude by script only.",
+                                               "contrapositive":  "Unequal lines would show equal false.",
+                                               "contradiction":  "cost-check: live equal claude true, kiro true (Kiro 1,527 credits ~$31 = 1526.996*0.02 = $30.54 by my arithmetic); replay at 8:30 PM equal true (349 credits ~$6.98).",
+                                               "induction":  "n/a"
+                                           }
+                            },
+                     "V7":  {
+                                "evidence":  [
+                                                 "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundOA\\C3\\V6V7.txt F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundOA\\C3\\ux.json"
+                                             ],
+                                "verdict":  "true",
+                                "corrected":  "",
+                                "checks":  {
+                                               "cases":  "Cases: two runs.",
+                                               "contrapositive":  "If the cursor did not move, the clock would read Live.",
+                                               "contradiction":  "My run: clicked row time 11:44:23 PM; replay clock then \"Replay 11:44:23 PM on 2026-12-08\"; panel closed true. req-check afterJump closed true.",
+                                               "induction":  "n/a"
+                                           }
+                            }
+                 },
+    "tried_to_break":  [
+                           "GET live expecting 500 (decoy) got 200",
+                           "Filtered requests with text chat-57 (6 rows)",
+                           "Compared panel counts to file lines at two instants",
+                           "Checked ledger sum against owner 4,564",
+                           "Hand arithmetic on Kiro hover parts"
+                       ],
+    "controls_run":  1
+}

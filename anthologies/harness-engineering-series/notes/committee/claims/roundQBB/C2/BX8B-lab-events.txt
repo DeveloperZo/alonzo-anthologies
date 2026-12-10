@@ -1,0 +1,29 @@
+2026-12-09T10:28:56.963Z event: run.state | data: {"thread":"8490e006b8","run":1,"state":"running"}
+2026-12-09T10:28:56.967Z event: memory | data: {"store":"flat","ok":false,"error":"memory service down: fetch failed"}
+2026-12-09T10:28:56.988Z event: usage | data: {"kind":"chat","engine":"direct","model":"habaneropowder","prompt_eval_count":1,"eval_count":1,"ctx_max":32768}
+2026-12-09T10:28:56.988Z event: tool_call | data: {"name":"run_command","arguments":{"command":"echo committee-test"}}
+2026-12-09T10:28:56.988Z event: step.start | data: {"id":"1.1","tool":"run_command","args":{"command":"echo committee-test"},"ts":"2026-12-09T10:28:56.984Z"}
+2026-12-09T10:28:56.988Z event: approval_request | data: {"id":"6c08f537","name":"run_command","arguments":{"command":"echo committee-test"}}
+2026-12-09T10:28:56.988Z event: run.state | data: {"thread":"8490e006b8","run":1,"state":"waiting"}
+2026-12-09T10:29:00.026Z event: approval.resolved | data: {"id":"6c08f537","decision":"once","by":"user"}
+2026-12-09T10:29:00.026Z event: run.state | data: {"thread":"8490e006b8","run":1,"state":"running"}
+2026-12-09T10:29:00.241Z event: tool_result | data: {"name":"run_command","result":{"ok":true,"exit":0,"output":"committee-test\r\n","approval":"once"}}
+2026-12-09T10:29:00.241Z event: step.end | data: {"id":"1.1","tool":"run_command","result":{"ok":true,"exit":0,"output":"committee-test\r\n","approval":"once"},"ms":3243}
+2026-12-09T10:29:00.247Z event: delta | data: {"text":"done"}
+2026-12-09T10:29:00.256Z event: usage | data: {"kind":"chat","engine":"direct","model":"habaneropowder","prompt_eval_count":1,"eval_count":1,"ctx_max":32768}
+2026-12-09T10:29:00.261Z event: usage | data: {"kind":"suggest","engine":"studio-suggest","model":"habaneropowder","prompt_eval_count":1,"eval_count":1,"ctx_max":32768}
+2026-12-09T10:29:00.261Z event: suggestions | data: {"items":["done"]}
+2026-12-09T10:29:00.261Z event: run.state | data: {"thread":"8490e006b8","run":1,"state":"finished"}
+2026-12-09T10:29:00.261Z event: done | data: {"aborted":false,"engine":"direct","state":"finished"}
+
+2026-12-09T10:28:56.955Z thread 8490e006b8
+2026-12-09T10:28:59.475Z events so far: event: run.state | data: {"thread":"8490e006b8","run":1,"state":"running"} ## event: memory | data: {"store":"flat","ok":false,"error":"memory service down: fetch failed"} ## event: usage | data: {"kind":"chat","engine":"direct","model":"habaneropowder","prompt_eval_count":1,"eval_count":1,"ctx ## event: tool_call | data: {"name":"run_command","arguments":{"command":"echo committee-test"}} ## event: step.start | data: {"id":"1.1","tool":"run_command","args":{"command":"echo committee-test"},"ts":"2026-12-09T10: ## event: approval_request | data: {"id":"6c08f537","name":"run_command","arguments":{"command":"echo committee-test"}} ## event: run.state | data: {"thread":"8490e006b8","run":1,"state":"waiting"}
+2026-12-09T10:28:59.481Z open approvals: [{"id":"6c08f537","run":"8490e006b8","bot":"labbot","tool":"run_command","args":{"command":"echo committee-test"},"created":"2026-12-09T10:28:56.986Z"}]
+2026-12-09T10:28:59.489Z tool-result messages before approval: 0
+2026-12-09T10:28:59.489Z tool_result event before approval: false
+2026-12-09T10:28:59.492Z replay/changed body with bad decision -> 400 {"error":"decision must be once, always or reject"}
+2026-12-09T10:29:00.008Z still open after bad decision: 1
+2026-12-09T10:29:00.010Z approve once (body also carries a different command) -> 200
+2026-12-09T10:29:02.518Z tool messages after approval: ["{\"ok\":true,\"exit\":0,\"output\":\"committee-test\\r\\n\",\"approval\":\"once\"}"]
+2026-12-09T10:29:02.520Z second use of same approval id -> 404 {"error":"no pending approval"}
+2026-12-09T10:29:02.522Z settings.alwaysAllow now: []

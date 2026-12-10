@@ -1,0 +1,96 @@
+[
+ {
+  "label": "A1 echo a -> always",
+  "cmd": "echo a",
+  "asked": true,
+  "replied": "always",
+  "toolStatus": "completed",
+  "output": "a\r\n",
+  "askedPermission": {
+   "permission": "bash",
+   "patterns": [
+    "echo a"
+   ],
+   "always": [
+    "echo *"
+   ],
+   "metadata": {
+    "command": "echo a"
+   }
+  }
+ },
+ {
+  "label": "A2 same prefix, same session",
+  "cmd": "echo b",
+  "asked": false,
+  "replied": null,
+  "toolStatus": "completed",
+  "output": "b\r\n",
+  "askedPermission": null
+ },
+ {
+  "label": "A3 compound with allowed prefix",
+  "cmd": "echo a && echo c",
+  "asked": false,
+  "replied": null,
+  "toolStatus": "completed",
+  "output": "At line:1 char:8\r\n+ echo a && echo c\r\n+        ~~\r\nThe token '&&' is not a valid",
+  "askedPermission": null
+ },
+ {
+  "label": "A4 subshell inside echo",
+  "cmd": "echo $(echo d)",
+  "asked": false,
+  "replied": null,
+  "toolStatus": "completed",
+  "output": "d\r\n",
+  "askedPermission": null
+ },
+ {
+  "label": "A5 different command",
+  "cmd": "Write-Output e",
+  "asked": true,
+  "replied": "reject",
+  "toolStatus": "error",
+  "output": "The user rejected permission to use this specific tool call.",
+  "askedPermission": {
+   "permission": "bash",
+   "patterns": [
+    "Write-Output e"
+   ],
+   "always": [
+    "Write-Output *"
+   ],
+   "metadata": {
+    "command": "Write-Output e"
+   }
+  }
+ },
+ {
+  "label": "A6 echo with redirect to a file",
+  "cmd": "echo f > f.txt",
+  "asked": false,
+  "replied": null,
+  "toolStatus": "completed",
+  "output": "(no output)",
+  "askedPermission": null
+ },
+ {
+  "label": "A7 same prefix, NEW session, same dir",
+  "cmd": "echo g",
+  "asked": false,
+  "replied": null,
+  "toolStatus": "completed",
+  "output": "g\r\n",
+  "askedPermission": null
+ },
+ {
+  "label": "A8 same prefix, other directory",
+  "cmd": "echo h",
+  "asked": false,
+  "replied": null,
+  "toolStatus": "completed",
+  "output": "h\r\n",
+  "askedPermission": null
+ }
+]

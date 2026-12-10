@@ -1,0 +1,98 @@
+{
+  "role": "C2",
+  "round": "TB",
+  "commits": {"factory": "87d179c (HEAD c1624b2 also read; working tree has uncommitted bots-api.js/opencode.js edits, private copy built from git HEAD)", "bots": "1eb446d (HEAD carries it)"},
+  "private_studio": {"port": 4538, "start": "2026-12-09T03:52 CST", "end": "2026-12-09T04:16 CST"},
+  "verdicts": {
+    "T7B": {
+      "verdict": "false",
+      "corrected": "Every /api/bots/:id route refuses non-strict ids with 400 or 404 (write routes and preview included), except an id with a malformed percent sequence such as /api/bots/%E0%A4%A: that request, even without the Studio key, throws URIError at server.js:481 decodeURIComponent(url.pathname) and kills the Studio process (no response, all later requests refused). Real bots load and the preview serves its own zz-try id.",
+      "evidence": ["T7B-matrix-rerun.txt", "T7B-routes-preview.txt", "T7B-crash-err-log-previous.txt", "T1B-T7B-T4B-T2B-runlog.md", "scripts/crash.js", "1eb446d server.js:481"],
+      "checks": {
+        "contradiction": "Assumed some odd id escapes 400/404: %E0%A4%A gives ECONNRESET and process exit (reproduced twice, 03:56 and 04:15:20), unauthenticated. Found.",
+        "contrapositive": "Walked every listed route x 21 ids x GET/PUT/DELETE/POST (378 requests): all 400/404 for non-strict ids; strict 'constructor' 200 is in scope.",
+        "cases": "Ids split into: underscore, dot, double hyphen, space, upper case, encoded slash/backslash/NUL, unicode, leading/trailing hyphen, >64, valid-percent, malformed-percent. Malformed-percent case fails.",
+        "induction": "n/a"
+      }
+    },
+    "T9B": {
+      "verdict": "false",
+      "corrected": "On live at 2026-12-09T10:09:35Z /api/factory/status shows state stopped (no supervisor and no runner process).",
+      "evidence": ["T4B-T9B-live-scan.txt"],
+      "checks": {"contradiction": "Live GET returned state=stopped; viewport status running:false, stop_file true.", "contrapositive": "Running would need a pipeline.py runner process; processes check shows 0 supervisor 0 runner.", "cases": "One case (now).", "induction": "n/a"}
+    },
+    "T3B": {
+      "verdict": "true",
+      "corrected": "",
+      "evidence": ["T3B-factory-1280x800.png", "T3B-factory-1600x1000.png", "ui-t3.json", "public/factory.html:414 (label drawn only when h>=50)"],
+      "checks": {"contradiction": "Looked for the label missing at either size; it shows in the Plant row 'Relay :4000 / down (expected: stopped)' in both live #still screenshots (10:11Z, signed in by cookie, non-GET requests aborted, none attempted).", "contrapositive": "The label needs relay down and status stopped: live relay check ECONNREFUSED, state stopped.", "cases": "Two viewports named; both pass (1024x700 extra shot also taken).", "induction": "n/a"}
+    },
+    "T5B": {
+      "verdict": "true",
+      "corrected": "",
+      "evidence": ["T5B-private.txt", "1eb446d bots-api.js:162-165 (KNOWN = new Set(Object.keys(TOOLS)))"],
+      "checks": {"contradiction": "Tried __proto__, constructor, toString, hasOwnProperty, valueOf, isPrototypeOf, __defineGetter__, __lookupGetter__, propertyIsEnumerable, toLocaleString, alone and mixed with read_file, plus raw JSON with a __proto__ key: all 400 'unknown tool' on create, update, try.", "contrapositive": "Nothing saved: bots dir unchanged, scribe tools unchanged, ztest/zraw absent.", "cases": "create/update/try x 10 names; control: real tools create 201, update 200 (then deleted by exact id on private copy).", "induction": "n/a"}
+    },
+    "T1B": {
+      "verdict": "false",
+      "corrected": "A process whose command line merely names supervisor.ps1 or pipeline.py run does not change Factory status, and a real-shaped supervisor shows starting; but any powershell/python command line that contains the exact text '-File <pipelines>\\supervisor.ps1' or '<pipelines>\\pipeline.py run' anywhere (even in a comment of an unrelated Start-Sleep) is counted, showing starting or error. Live status reads stopped.",
+      "evidence": ["T1B-T7B-T4B-T2B-runlog.md", "scripts/stubs2.ps1", "scripts/stubs3.ps1", "scripts/stubs4.ps1", "viewport.js:717-720 (unanchored SUP/RUN regexes)"],
+      "checks": {"contradiction": "Lookalike 'Start-Sleep 400 # notes -File C:\\sl\\Factory\\pipelines\\supervisor.ps1 x' gave state=starting; '... # see C:\\sl\\Factory\\pipelines\\pipeline.py run' gave state=error with 1 runner.", "contrapositive": "Real-shaped 'powershell -NoProfile -File C:\\sl\\Factory\\pipelines\\supervisor.ps1' gave starting (control as expected); short-name lookalikes gave stopped.", "cases": "short-name lookalikes (pass), real-shaped (pass), full-path-in-comment supervisor (fail), full-path-in-comment runner (fail; error state, not running).", "induction": "n/a"}
+    },
+    "T8B": {
+      "verdict": "false",
+      "corrected": "The Bots API refuses __proto__ as a tool with 400 'unknown tool' on create, update and try, and saves nothing.",
+      "evidence": ["T5B-private.txt"],
+      "checks": {"contradiction": "create/update/try with __proto__ all 400.", "contrapositive": "No file ztest.json/zraw.json; scribe tools unchanged.", "cases": "alone, mixed, raw JSON key.", "induction": "n/a"}
+    },
+    "T6B": {
+      "verdict": "true",
+      "corrected": "",
+      "evidence": ["ui-t6.json", "T6B-390-runs-0.png", "T6B-390-gallery.png", "T6B-390-talk.png", "T6B-390-create.png", "T6B-320-*.png"],
+      "checks": {"contradiction": "Measured document and #page scrollWidth on every tab (usage, threads, runs, outputs, rules, edit) for all 4 listed bots (Builder, Scribe, OC Builder, habanero; habanero Runs empty), gallery, Talk drawer and create, at 390 and 320 (live, 10:13-10:14Z, non-GET aborted, none attempted): always equal to the width.", "contrapositive": "No measured view exceeded innerWidth.", "cases": "390 and 320 px, all bots, all views. Note (not a scroll): header #btn-newbot sits at x=-110 off screen at both widths.", "induction": "n/a"}
+    },
+    "T4B": {
+      "verdict": "false",
+      "corrected": "The five /api/factory GET routes (status, stories, floor, belt, packet, card) carry no absolute path outside file text and diffs, packet and card have the stated keys, and bad ids give 400; but /api/viewport/factory/status returns start_command with the absolute F:\\Programming\\williams-home-library\\Factory\\pipelines\\start.ps1, and POST /api/factory/start|stop returns and logs 'ran' with the absolute script path.",
+      "evidence": ["T4B-T9B-live-scan.txt", "T1B-T7B-T4B-T2B-runlog.md", "87d179c viewport.js:673 start_command: F_START", "server.js:692 J(res, ..., r) with r.ran"],
+      "checks": {"contradiction": "Live GET 10:09:47Z /api/viewport/factory/status contains a drive-letter path; private POST start response 'ran':'C:\\sl\\...'.", "contrapositive": "Walked every factory route in server.js 679-692: status/stories/floor/belt/packet/card clean; viewport/factory/status and start/stop are not.", "cases": "10 bad-id forms x packet id, card id, packet name: all 400. Card keys id,diff,reason,judge{verdict,reasons}; packet keys id,name,bytes,lines,modified,text.", "induction": "n/a"}
+    },
+    "T10B": {
+      "verdict": "true",
+      "corrected": "",
+      "commit": "3dbbab5",
+      "evidence": ["T10B-grep.md", "T10B-private-e2e.txt", "T10B-repo-tests.txt", "scripts/t10.js", "3dbbab5 server.js:39-40,172,243,295,397,596", "3dbbab5 engines/opencode.js:15-16,24,34", "3dbbab5 bots-api.js:116-152"],
+      "checks": {
+        "contradiction": "I assumed some path skips safeBotRoot or safeStoredDir and grepped every use of root, ocDir, rootDir, botRoot, cwd and directory= in server.js, bots-api.js, engines, tools and scripts (T10B-grep.md). I found no access path that skips them. The only unchecked rootDir() calls are display only: /api/health, which needs no key and shows the absolute default path (live 04:25:01 CST: F:\\Programming\\alonzo-anthologies), and the boot log line.",
+        "contrapositive": "Steer test on a private copy. The bot was moved to work2, then the stored thread.ocDir (base\\work) was replaced by a junction to the outside folder. Steer returned 502 'stored folder ... is no longer allowed', and the stub OpenCode got 0 prompt_async calls. The control steer before the swap returned 202. A raw bot file with the junction root gave 403 on /api/file, 'Run refused' on chat before any OpenCode call, and isError:true on MCP tools/call.",
+        "cases": "Roots on create, update and try, all consistent across the three. Refused: junction outside, junction to Studio, .. (resolved and raw), UNC admin share, UNC localhost (refused even when it points inside), \\\\?\\ to outside, 8.3 short name to outside (KIRO~1\\...\\VERYLO~1), upper-case outside, trailing dot or space ('does not exist'), Studio, secrets. Accepted and saved as the real path: junction inside, plain inside, upper-case inside, \\\\?\\ to inside, the base itself. A default-folder bot (STUDIO_ROOT = base\\def) gets /api/file 200, and OpenCode directory = real base\\def for both turn and steer (202). Symlinks were not checked: creating one gives EPERM, so this account lacks the privilege. Repo tests run from the scratch copy: bots-api-test 156 passed and 0 failed, bots-server-test 17 passed and 0 failed.",
+        "induction": "Chain from the bot or thread folder to the run: safeBotRoot or safeStoredDir (real path), then rootProblem before chat, then the turn directory, then the stored ocDir, then steer re-checks ocDir. Every step was checked in code and in the private test."
+      },
+      "notes": "This is not a falsification, only a weaker rule worth knowing. The default folder is checked with asDefault=true, so unlike a bot's own folder it may CONTAIN Studio, harness, memory and secrets. Live, the default is the whole repo, which contains Studio. The working tree HEAD is now d7a14be, newer than 3dbbab5. I judged at 3dbbab5 as asked."
+    },
+    "T2B": {
+      "verdict": "true",
+      "corrected": "",
+      "evidence": ["T2B-refusals.txt", "T2B-private-factory-control.jsonl", "server.js:688-692", "live studio\\data\\factory-control.jsonl (read only: 3 refusal lines, last 03:03:35)"],
+      "checks": {"contradiction": "Tried malformed, truncated, null, [], string, empty, {}, wrong word, text/plain, form-urlencoded, no content type, 3 MB body on both routes: all 400 (no 415 is ever used; no 500).", "contrapositive": "Each of the 24 refusals and the 2 accepted presses (stub scripts on the private copy) appended one line with at and result (ran / script failed / refused).", "cases": "refused-not-JSON, refused-no-confirm, accepted-ok, accepted-script-failed: all logged.", "induction": "n/a"}
+    }
+  },
+  "tried_to_break": [
+    "T7: malformed percent id crashes Studio without auth (server.js:481); reproduce: node scripts\\crash.js on a private copy",
+    "T1: full-path text inside a comment counts as supervisor/runner; reproduce: scripts\\stubs4.ps1 / stubs3.ps1 with whlDir C:\\sl",
+    "T4: /api/viewport/factory/status start_command and POST start/stop 'ran' carry absolute paths",
+    "T2: 3 MB body, form and text/plain bodies, accepted press with failing stub",
+    "T5: ten Object.prototype names, mixed lists, raw __proto__ JSON key",
+    "T6: 320 px, every tab of every bot, drawer, create; found off-screen New bot button (not a scroll)",
+    "T3: canvas label only drawn when its box is >= 50 px tall; checked both sizes plus 1024x700"
+  ],
+  "tried_to_break_T10": [
+    "steer with the stored ocDir swapped to a junction to outside after the bot moved: refused, nothing sent",
+    "UNC, \\\\?\\, 8.3, case, trailing dot and space, .., and junction roots on create, update and try",
+    "MCP tools/call, /api/file and chat for a bot whose saved folder became a junction to outside",
+    "grep for any rootDir() used as a folder without safeBotRoot: only /api/health (needs no key, shows the path) and the boot log"
+  ],
+  "controls_run": 5,
+  "controls": ["live GET without cookie -> 401 (expected fail)", "real-shaped supervisor stub -> starting (expected)", "real tools create 201 (expected)", "decoys T8/T9 judged false on evidence"],
+  "cleanup": "Private server, lab stubs, lab folder and C:\\sl removed by exact PID/path after writing this file"
+}

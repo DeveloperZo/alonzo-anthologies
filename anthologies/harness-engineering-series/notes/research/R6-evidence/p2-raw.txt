@@ -1,0 +1,31 @@
+Probe 2 raw console output (lab, 2026-12-07). Lab OpenCode 4492, lab Studio 4392, fake model 4493.
+
+== p2 restart1 (pending approval, studio still up) ==
+{"tid":"dd9242cfa5","studioApprovals":[{"id":"per_251182d9f001iYMzvRsP0tk8vy","tool":"bash","args":{"command":"echo pending1"}}],"ocPermission":[{"id":"per_251182d9f001iYMzvRsP0tk8vy","permission":"bash","patterns":["echo pending1"],"always":["echo *"]}],"ocStatus":{"ses_...":{"type":"busy"}}}
+(the script then exited -> its HTTP stream closed -> Studio rejected: after restart2 OC /permission = [] and thread "stopped")
+
+== p2b: kill Studio with approval pending (Stop-Process), poll OC every 1 s for 25 s ==
+pending before kill ['per_25118b284001xQfYTvoKo9KEvU']; killed studio 46800
+every second s=1..25: perms=1, status=busy   (permission never expired in 25 s)
+tool part status after 25 s: running
+== restart Studio, then ==
+OC pending: per_25118b284001xQfYTvoKo9KEvU ; Studio /api/approvals: [] ; thread state: idle
+POST OC /permission/<id>/reply {"reply":"once"} -> true ; 4 s later tool part: completed, output "pending3"; session status {}
+Studio thread state still "idle"; POST Studio /api/approvals/<id> -> {"error":"no pending approval"}
+
+== p2 interrupt (client closes stream while approval open) ==
+before: studioApprovals 1, OC permission [per_25119820a...], status busy
++1 s, +4 s, +10 s after client close: studioApprovals 0, OC permission [], OC status {}, thread "stopped"
+
+== p2c: OpenCode native abort with permission pending (no Studio) ==
+pending ['per_2511a0baa001QuDVADaaPSguio']; POST /session/<id>/abort -> true
++0.5 s and +3 s after abort: GET /permission STILL lists the request; GET /session/status = {}
+tool part: error "Tool execution aborted"
+POST /permission/<id>/reply {"reply":"once"} on that stale request -> 200 true (clears it)
+POST /permission/per_doesnotexist/reply -> 404 {"_tag":"PermissionNotFoundError",...}
+second reply to an already answered request -> 404 PermissionNotFoundError
+
+== p2 task (nested subagent) ==
++5 s, +8 s, +15 s: Studio /api/approvals = []; OC /permission = [per_2511a52f8... sessionID = CHILD session ses_daee5ad1..., patterns ["echo fromchild"]]; both root and child sessions busy; Studio events seen: run.state, memory, engine, tool_call, step.start only (no approval_request)
+GET /session/<root>/children -> [{id: ses_daee5ad1..., parentID: root}]
+After the client aborted, the child request STAYED in OC /permission (still listed at the end of probe 3, minutes later, session idle).

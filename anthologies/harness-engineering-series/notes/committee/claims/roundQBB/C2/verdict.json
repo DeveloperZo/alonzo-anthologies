@@ -1,0 +1,73 @@
+{
+  "role": "C2",
+  "round": "QBB",
+  "commit_read": "c5c07e0 (git archive of anthologies/harness-engineering-series/studio, extracted to a scratch dir and deleted). HEAD d7a14be changes server.js only for bad-URL 400 and Factory same-origin/JSON checks; none of the approval code (server.js 292-310, 534-538, 712-718; engines/*; tools/run_command.js; bots-api.js clean) differs. Live readings 2026-12-09 04:27 CST: settings.approvals={}, alwaysAllow=[], allowDirectEngine=false; /api/bots/tools run_command asks=true; OpenCode 4400 /config permission.bash {'*':'ask', plus deny rules for secrets/studio/harness/memory}.",
+  "verdicts": {
+    "BX8B": {
+      "verdict": "false",
+      "corrected": "A bot's run_command stops at an approval card that shows the exact command, and the card's decision cannot change the command (lab: bad decision refused with 400, a different 'command' in the POST body ignored, reused id gave 404). The word 'every' is wrong: four routes run it with no card. (1) Always allow: server.js:301/304 saves 'botid:run_command' in settings.alwaysAllow and every later call by that bot, with any command, skips the card (direct engine only; allowDirectEngine is false live and in defaults). (2) The OpenCode engine forwards the user's decision, including 'always', unchanged to OpenCode (engines/opencode.js:108); what OpenCode then skips was not tested. (3) PUT /api/settings (server.js:512-513) saves any keys with no validation, so approvals.run_command='auto' or alwaysAllow turns the card off (needs the Studio key). (4) POST /api/tools/run_command/run (server.js:716-717) calls runTool with no approval at all (needs the Studio key; deny-list check inside run still applies). Non-interactive runs are rejected, never auto-allowed (server.js:302, opencode.js:104), and an unanswered card is rejected after 600 s (server.js:289). The text match for forbidden folders is not the gate: true.",
+      "evidence": [
+        "BX8B-lab-events.txt",
+        "BX8B-lab-drive.js",
+        "BX8B-lab-settings.json",
+        "live-settings-approval-keys.json",
+        "live-bots-tools.json",
+        "live-opencode-bash-permission.json",
+        "code: studio/server.js:292-310 (execTool), 276-291 (ask), 512-513, 534-538, 716-718; studio/engines/opencode.js:102-110; studio/engines/direct.js:55-56; studio/tools/run_command.js:32; studio/scripts/opencode-config.js:39-42"
+      ],
+      "checks": {
+        "contradiction": "Assumed some path runs run_command with no card. Found four (see corrected): alwaysAllow list, OpenCode 'always' reply forwarded, PUT /api/settings approvals/alwaysAllow, POST /api/tools/run_command/run. Claim 'every' does not survive. Searched: grep runTool( / execTool( in server.js, bots-api.js, engines; only execTool (gated) and the two direct runTool uses at server.js:566 (MCP, tools limited to remember/save_artifact) and 717 (ungated).",
+        "contrapositive": "If every run_command needs approval, no route may reach runTool/t.run without ask(). Walked back from t.run: callers are execTool (gated unless alwaysAllow or policy auto), MCP (cannot name run_command, MCP_TOOLS fixed), and /api/tools/:name/run (ungated). Gap found. Bots API cannot widen it (clean() copies only FIELDS, no permission key). A bot itself cannot reach 3 or 4: they need the Studio key, which sits in the denied secrets folder and OpenCode bash/read deny covers it.",
+        "cases": "Engines: direct (card unless alwaysAllow/auto; lab: stopped, 0 tool messages and no tool_result event before approval, ran only after 'once', output committee-test), opencode (bash '*':'ask' live, card via host.ask; 'always' forwarded), steer (engine.steer only queues a prompt; the permission still comes through the same event loop), preview/try (zz-try scratch bot uses the same chat()), resume (new run goes through chat() with interactive default true, approvals are in-memory so a restart drops them and the run ends), non-interactive (reject). Bots API edit: no permission field. Exhaustive over engines present (ENGINES loaded from engines/*.js: direct, opencode).",
+        "induction": "n/a (approval chain is request -> card -> decision -> run; first step verified in lab, each later step carries the same args object. Not a sequence claim beyond that.)"
+      }
+    },
+    "BX9B": {
+      "verdict": "false",
+      "corrected": "At c5c07e0 a bot's run_command does not run without approval: tools/run_command.js:32 sets approval:'ask', execTool (server.js:298-306) waits for a card unless the bot id is in settings.alwaysAllow or settings.approvals.run_command is 'auto', and the OpenCode floor sets bash '*':'ask'. Live both lists are empty.",
+      "evidence": [
+        "BX8B-lab-events.txt (labbot has run_command allowed; the run stopped at approval_request, 0 tool results until approved)",
+        "live-bots-tools.json (run_command asks:true)",
+        "live-settings-approval-keys.json",
+        "live-opencode-bash-permission.json"
+      ],
+      "checks": {
+        "contradiction": "Assumed it runs immediately. Lab run with the tool allowed on the bot: state became 'waiting', GET /api/approvals listed it, no tool message, no tool_result event for 2.5 s. Contradicted.",
+        "contrapositive": "If it ran immediately, execTool's policy would be 'auto' or alwaysAllow would hold the key. Live policy 'ask' (asks:true), alwaysAllow [] at 2026-12-09 04:27:28 CST. Neither holds.",
+        "cases": "Default policy ask; override approvals.run_command (empty live); alwaysAllow (empty live); direct vs opencode engine (both ask; OpenCode bash '*':'ask' read live 04:27:38). Only the explicit overrides in BX8B change it, and none is set.",
+        "induction": "n/a"
+      }
+    },
+    "BX10B": {
+      "verdict": "false",
+      "corrected": "The Bots API has no permission field. bots-api.js:13 FIELDS is fixture, name, emoji, purpose, model, engine, provider, tools, options, instructions, root, examples, and clean() (lines 155-180) copies only those, so a create request can list run_command in tools but cannot set it to 'allow'; any other key is dropped without an error. Listing the tool lets the bot ask for it, and it still asks (GET /api/bots/tools: run_command asks:true).",
+      "evidence": [
+        "code: studio/bots-api.js:13, 155-180, 112-113",
+        "live-bots-tools.json",
+        "BX8B-lab-events.txt"
+      ],
+      "checks": {
+        "contradiction": "Assumed create can set 'allow'. Searched bots-api.js and server.js bot routes for permission/permissions/approvals/allow: the only hits are toolList's asks flag (read-only) and settings reads. No write path from a bot body to settings.approvals. Not reproduced live because creating a bot on live is forbidden; judged from clean(), which POST and PUT both use.",
+        "contrapositive": "If create could set 'allow', the saved bot JSON or settings would carry a permission value. The saved bot shape is the FIELDS list plus defaults (line 180) and all 5 live bots show only a tools list; settings.approvals is {} live.",
+        "cases": "Routes that save a bot: POST create, PUT update, draft (model-written, line 48-49 filters tools only), starter templates, try preview. All go through clean() or write only tools. In every case no permission value is stored. Separate route, not the Bots API: PUT /api/settings can set approvals.run_command (see BX8B).",
+        "induction": "n/a"
+      }
+    }
+  },
+  "tried_to_break": [
+    "approve a different command: POST /api/approvals/<id> with {decision:'once', command:'echo changed-command'}: the extra field was ignored and the original command ran (lab, output committee-test)",
+    "replay: second POST on the same approval id returned 404 'no pending approval'",
+    "bad decision with a changed command returned 400 and the approval stayed open",
+    "search for any alwaysAllow / approvals='auto' writer: found PUT /api/settings and the 'always' decision",
+    "search for ungated runTool callers: found POST /api/tools/:name/run",
+    "approval expiry: 600 s timeout rejects, not allows; non-interactive runs reject",
+    "check live differs from c5c07e0: HEAD diff touches none of the approval code; live alwaysAllow=[] and approvals={}"
+  ],
+  "controls_run": 2,
+  "controls": [
+    "negative control: a bad decision value ('bogus') must be refused: got 400",
+    "negative control: a reused approval id must be refused: got 404"
+  ],
+  "not_checked": "OpenCode's own meaning of reply 'always' (whether it skips later bash cards for the session) was not tested; OpenCode engine live run not done (no safe model route, and live sends are forbidden). 'Always allow' via the direct engine was not exercised in the lab because only one lab test is allowed; it is read from server.js:301-304.",
+  "lab_notes": "One lab test on a private copy at c5c07e0 (port 4871, scripted fake model on 4872, settings.whlDir and WHL_ROOT and root set to a lab folder under AppData\\Local\\Temp\\c2lab, memory pointed at a dead port). Command was only 'echo committee-test'. Disclosure: my first launch used a scratch path where the lab settings file was not found, so the copy ran about 4 s on default settings (root = the extracted copy, Ollama and memory defaults) with port 4871; I sent it no request except one GET /api/health, killed it by PID, deleted that folder, and relaunched with the verified lab (health showed baseUrl 4872, root in lab). Factory was not started and nothing was sent to /api/factory/*. Lab processes killed by exact PID (85684, 47196); lab and extracted source folders deleted; ports 4871/4872 free. No Studio key was printed or written to any file."
+}

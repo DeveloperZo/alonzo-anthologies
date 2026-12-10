@@ -1,0 +1,100 @@
+{
+  "role": "C2",
+  "verdict": "REVISE",
+  "blockers": [
+    {
+      "id": "B1",
+      "severity": "BLOCKER",
+      "claim": "F2 limesalt label reads 'online since 14:27' with a grey dot and dashed border.",
+      "evidence": "F2-quiet.html/png: limesalt panel has fill #9aa7b8 dot, stroke-dasharray 8 7 (CONCEPT section 2 defines grey+dashed = offline) but text 'online since 14:27'. board/status.json alerts.recent for svc:laptop: raised 2026-12-08T20:27:20Z (14:27 CST), no later 'cleared'; active alert svc:laptop since 20:27:20Z; machines[limesalt].online=false, last_seen 20:26:26Z. tailscale status: limesalt offline, last seen 6h ago. At 16:45 limesalt was offline (it was offline 11:24-14:25 CST, online ~2 min, offline again from 14:27). The F2 label contradicts its own styling and the data. F1 and F4 say 'offline since 14:27', which is correct.",
+      "reproduce": "1) Open frames/F2-quiet.html, read the limesalt panel text. 2) Parse F:\\Programming\\williams-home-library\\board\\status.json, alerts.recent where id=='svc:laptop': last event is 'raised' at 2026-12-08T20:27:20Z, so offline from 14:27 CST through 16:45. 3) Run `tailscale status`: limesalt 'offline, last seen 6h ago'."
+    },
+    {
+      "id": "B2",
+      "severity": "BLOCKER",
+      "claim": "CONCEPT section 2 and T2: 'the LiteLLM relay is not confirmed as the path' and 'the counted path is the meter, not that relay'; 'the meter listens on 127.0.0.1:8099 only, so every metered caller runs on lemonpepper'.",
+      "evidence": "Get-NetTCPConnection 21:01: PID 94064 owns the 127.0.0.1:4000 Listen socket AND the established connections lemonpepper:60243, 61178, 63960 -> 100.99.221.23:8081. Win32_Process: PID 94064 = litellm.exe --config ...\\Factory\\relay\\config.yaml --port 4000. So the relay IS the process talking to habanero:8081. The 8080 connection is owned by PID 107480 (node.exe server.js). PID 45084 (meter_view.py, the 8099 listener) has no established connections at all, only a Listen socket. A bind address on a viewer says who can read the dashboard, not where requests originate. Nothing in the packet ties 'callers are local' to the 8099 bind. Callers reach habanero over the tailnet, and a request from limesalt to habanero:8081 would be metered by the server too. The user's own route vocabulary is 'the relay to habanero', but the HUD never draws the relay and CONCEPT denies it. The 401 on the relay route check (board source relay_routes) is a collector credential error, not evidence the relay is unused.",
+      "reproduce": "PowerShell: `Get-NetTCPConnection -State Listen -LocalPort 4000,8099 | select LocalAddress,LocalPort,OwningProcess`; `Get-NetTCPConnection -State Established | ? RemoteAddress -eq '100.99.221.23' | select LocalPort,RemotePort,OwningProcess`; `Get-CimInstance Win32_Process -Filter \"ProcessId=94064\" | select CommandLine` (shows litellm --port 4000, same PID as the 8081 connections); `Get-NetTCPConnection -OwningProcess 45084` returns only the Listen row."
+    },
+    {
+      "id": "B3",
+      "severity": "BLOCKER",
+      "claim": "'Direct calls 103 k tokens, origin not known (bypassed the meter)' is drawn as a real consumer with its own ribbon, is added into the home total 4.62 M and into the 182 denominator.",
+      "evidence": "The 'direct' counter is not a count. Live GET /api: direct.today.prompt 67,406 (20:56:04) -> 60,777 (21:01:42) -> 59,333 (21:04:47) -> 57,439 (21:06:17); direct.today.completion 36,041 -> 36,047 -> 35,186 -> 34,903. A 'today' token total cannot go down. It behaves as a residual (server counters minus attributed) that swells while requests are in flight (slots_in_use 4/4, busy_pct 100) and shrinks as the meter books them. The 'direct' figure is likely in-flight and booking lag, so zero real bypass traffic is plausible. Shown on screen as a source with a number, it is false or unsupported. Also server_counters_since_server_start (prompt 2,431,720; predicted 1,635,430 at 20:56) do not reproduce direct from the same snapshot: predicted minus attributed completion = 103,398 whereas direct completion = 36,041.",
+      "reproduce": "Run `Invoke-RestMethod http://127.0.0.1:8099/api` twice, 90 s apart, while slots_in_use=4. Compare .direct.today.prompt and .direct.today.completion. In my runs the prompt value fell by about 6.6k (20:56 vs 21:01) and 1.9k more (21:04 vs 21:06) while today.requests rose."
+    },
+    {
+      "id": "B4",
+      "severity": "BLOCKER",
+      "claim": "Headline '842 items done today, 182 per million home tokens' and card caption 'items per million tokens, today'.",
+      "evidence": "Numerator and denominator cover different windows and neither is 'today'. usage.jsonl has 913 rows; its earliest t0 is 19:22:53 CST on 2026-12-08 (min t0 = midnight + 69,773 s). Meter tokens count since counting_server_since 18:20:40. At as-of 20:56:04 the file holds 858 rows (842 pass, matches) with 3,188,003 tokens, but meter Factory tokens are 3,689,367, so about 501 k Factory tokens (and 83 more requests: 941 meter vs 858 jobs) fall outside the item window. Only Factory yields items, yet the denominator adds Studio 823 k and direct 103 k. On a like-for-like window (jobs in file / tokens of those jobs) the figure is 842/3.188 = 264 per million Factory tokens; the displayed 182 is 31% lower. CONCEPT section 4 admits only a 'lower bound from Studio and direct', not the window mismatch, and the footer and caption say 'today'.",
+      "reproduce": "1) Read F:\\Programming\\williams-home-library\\Factory\\pipelines\\runs\\usage.jsonl: min(t0)=1796779373.1 = 2026-12-08 19:22:53 -06:00. 2) Rows with t1 <= 2026-12-08T20:56:04-06:00: 858 rows, 842 with check==true, sum(prompt+completion)=3,188,003. 3) packet meter-snapshot.json: counting_server_since 18:20:40, by_caller_today.factory = 2,374,875 + 1,314,492 = 3,689,367; factory requests 941."
+    }
+  ],
+  "major": [
+    {
+      "id": "M1",
+      "severity": "MAJOR",
+      "claim": "F2 renders missing records as zero: 'Quiet now', Factory 'no tokens yet', Direct 'no tokens yet', items 0, frontier 0.",
+      "evidence": "At 16:45 no instrument covered Factory. The history file has 45 rows by 16:45, all caller=studio, how=backfill (59,172 tokens, matches). The meter only counts from 18:20 and usage.jsonl starts 19:22, so 0 items at 16:45 is trivially true and 'Factory no tokens' is 'unrecorded', not 'none'. The dashed chip style may be meant to carry that, but the text asserts zero. The one dot on the Studio ribbon comes from 80 backfilled tokens in 5 min = 0.27 tok/s, so rate dots come from log backfill, not live."
+    },
+    {
+      "id": "M2",
+      "severity": "MAJOR",
+      "claim": "'frontier model (subscription)' printed on the claude-opus-5-5 card in every frame.",
+      "evidence": "No source in the packet or the raw sources I read states the billing mode. board spend.cc_cost 0.0 does not show subscription. Unsourced label on screen."
+    },
+    {
+      "id": "M3",
+      "severity": "MAJOR",
+      "claim": "Scaling: 'A new model name in the logs adds a card' and 'a fifth/sixth machine fits'.",
+      "evidence": "Frontier card is y=560..730 at 170 px high, canvas 900 and footer at y=862. A second model card at the same pitch would end near y=912, off canvas, and no frame draws two. The fixed ribbon target (y=640) is hard-coded per card. In the left column, lemonpepper has 3 chips at 68 px pitch in a 290 px panel (y 130..420); a 4th consumer chip (Kiro, API) lands at y~398-454 and collides with the limesalt panel at y=440. Section 3 says 'routes and cards do not move' only for adding a machine. T4's arithmetic (860-640=220 px for two 92 px panels) leaves the third panel at about y=760..852 against footer text at y~851-862, so '6 machines' is at best 5 origins, and a new consumer in an existing machine is not tested at all."
+    },
+    {
+      "id": "M4",
+      "severity": "MAJOR",
+      "claim": "lemonpepper header '4.55 M tokens' and the T1 cross-panel check '4.55 M = 3.69 M + 823 k + 41 k'.",
+      "evidence": "The sum adds Claude Code tokens (input + cache writes + output, cache reads excluded, Anthropic units) to meter tokens (prompt incl. re-sent prompts + completion). CONCEPT section 8 itself says units differ and the headline avoids mixing; the machine header mixes them anyway. The 4.55 M (lemonpepper) vs 4.62 M (habanero card) difference is explained only by the dubious direct chip (B3). T1 'verify_gate recomputes with separate code' tests arithmetic, not these semantic issues, so 37/37 passing does not support 'every number comes from a real record' (it passed with B1-B4 present as far as I can tell; I did not open evidence/)."
+    },
+    {
+      "id": "M5",
+      "severity": "MAJOR",
+      "claim": "CONCEPT section 2: 'in 8 Claude Code messages with usage'.",
+      "evidence": "numbers.json says frontier_msgs 7. My recompute from C:\\Users\\awill\\.claude\\projects (3 files touched today): 16 transcript rows, 8 unique ids, of which 1 is '<synthetic>' with all zero usage and 7 are claude-opus-5-5 (all at 20:16). Dedup by message id gives in 16 + cache write 39,221 + out 1,654 = 40,891 (matches) and cache read 588,258 (matches). Without dedup the figure would be about 2.1x. The text says 8, the data says 7. The 41 k figure is correct; the prose is wrong."
+    }
+  ],
+  "minor": [
+    "tok/s: recomputing from the packet snapshot, 20,756 completion tokens over 92 s = 225.6, not 227.8. Also the two longest requests (4,269 tokens, 95.28 s; 4,213 tokens, 91.17 s) started before the 92 s span, so their output is counted in a window they mostly did not run in. Without them the same formula gives about 133. Live control: counter delta over 90 s = 135 tok/s vs formula 139.6 at 21:06, so the estimator is fair on average but noisy. The counter delta from the 20:56 to 21:01 snapshots (55,160 tokens / 338 s) was 163. A 5-min counter delta is a steadier source than 15 requests.",
+    "The home card 'tokens spent' (4.62 M) and lemonpepper header (4.55 M) are two different totals for nearly the same thing; the reader has no way to reconcile them on screen.",
+    "habaneropowder card shows no state mark. Tailscale reports zos-mac-studio 'active; direct 192.168.0.171'. If habanero went down the card would look unchanged, which section 7 defers by design.",
+    "T3 'the C3 proxy did this in both rounds' cannot be checked from the packet."
+  ],
+  "criteria_checked": [
+    "(1) State labels/dots: F1 lemonpepper green = tailscale self online (OK); F1/F4 limesalt 'offline since 14:27' + grey dot = board svc:laptop since 20:27:20Z (OK); F3 limesalt green labelled ILLUSTRATIVE (OK); F4 cinnamonsugar green 'first request seen' labelled ILLUSTRATIVE (OK); F2 limesalt label = FALSE (B1). Service nodes offline 3 days: confirmed by tailscale.",
+    "(2) Numbers: Factory 2,374,875+1,314,492=3,689,367; Studio 604,994+217,540=822,534; direct 67,406+36,041=103,447; home 4,615,348 = meter today prompt+completion; 842/4.615348=182.43; ribbon widths 54*sqrt(t/2.5M) = 65.6, 31.0, 11.0, 6.9 reproduced; dot count round(227.8/22)=10 matches; Claude 40,891 and 588,258 reproduced; 842 passes at 20:56:04 reproduced; F2 59,172 reproduced (45 backfill rows <= 16:45); history file stopped 20:23 (max t1 = 20.395 h) confirmed; limesalt 14:27 UTC-6 conversion confirmed.",
+    "(3) Tri-validation T1-T6: T1 partly falsified (B3, B4, M4), T2 falsified (B2), T4 and the model-card scaling claim weakened (M3), T6 'ids unique' reproduced (913/913 unique, 896 pass, 17 fail) but retries under new ids remain undetectable as admitted.",
+    "(4) Topology: lemonpepper->habanero:8081 via litellm PID 94064; 8080 via node server.js PID 107480 (not identified further); meter 8099 viewer has no outbound connections; ollama.loaded empty and habaneropowder models installed locally (confirmed in board status).",
+    "(5) Minimalism: elements judged against user questions; 'direct calls' chip (unreliable), limesalt 'no reporter yet' line (answers 'why no flow', keep), 'subscription' (unsourced) flagged.",
+    "(6) Scaling to a new machine / new frontier model: see M3."
+  ],
+  "not_checked": [
+    "evidence/ folder (gen_frames.py, verify_gate.py, gate-result.json): not in my allowed list, so the 37/37 claim is untested.",
+    "What PID 107480 (node server.js on habanero:8080) is, and how habanero-side caller attribution ('factory'/'studio') is assigned.",
+    "Studio thread store / D2, Kiro work ledger / D3.",
+    "meter_view.py source and the relay config.yaml (outside the allowed sources).",
+    "Whether Factory ran before 19:22 today (no record found).",
+    "Motion behaviour (stills only).",
+    "research.md was not read."
+  ],
+  "tried_to_break": [
+    "Searched for a frame label contradicting its dot colour (found F2 limesalt).",
+    "Recomputed every chip, header, headline, ribbon width and dot count from raw files.",
+    "Re-derived items from usage.jsonl at the as-of timestamp and found its time window start.",
+    "Compared the 'direct' figure between four live GETs (it decreases).",
+    "Replayed the 15-request tok/s formula on the packet snapshot and on the live API; compared to counter deltas.",
+    "Deduped Claude transcripts by message id and compared to 7 vs 8.",
+    "Tested the 'meter binds 127.0.0.1 so callers are local' inference against process ownership of sockets.",
+    "Stress-tested layout arithmetic for a 4th chip, a 2nd frontier card, and 5th/6th machines."
+  ],
+  "controls_run": 14
+}

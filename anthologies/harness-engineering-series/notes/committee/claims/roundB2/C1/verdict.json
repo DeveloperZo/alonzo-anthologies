@@ -1,0 +1,172 @@
+{
+    "role":  "C1",
+    "round":  "B2",
+    "verdicts":  {
+                     "C4B":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundB2\\C1\\ui-check.json",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundB2\\C1\\page-replay.png",
+                                                  "public\\viewport.js:322 SPEEDS=[1,10,60,600], :449-471"
+                                              ],
+                                 "verdict":  "true",
+                                 "corrected":  "",
+                                 "checks":  {
+                                                "cases":  "Four speeds each run; jump, slider, timeline each run once; day picker has one day only (2026-12-08), so the \"today\" case is the only case.",
+                                                "contrapositive":  "If replay plays from records, a time with no records must differ from one with records: earlier test 4:33 PM is backfill only (builder), not re-run; the clock and canvas respond at 17:00 (records exist from 16:33).",
+                                                "contradiction":  "Searched for a missing control or speed: buttons data-sp 1,10,60,600, #rp-time, #rp-scrub, #rp-tl all exist (ui-check.json dom). Playwright on live 4321 at 20:54: 3 s wall at start 17:00:00 moved clock +2 s (1x), +27 s (10x), +177 s (60x), +1699 s (600x); jump to 17:00:00 gave 5:00:00 PM; slider 20:00:00 gave 8:00:00 PM; timeline click at 75% gave 5:59:26 PM (about 18:00, within a click of pixel width). No console errors, no non-GET requests.",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "C7B":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundB2\\C1\\C7-trials.json"
+                                              ],
+                                 "verdict":  "false",
+                                 "corrected":  "Live per-slot speed on the page follows habanero\u0027s /slots n_decoded counters in steady decoding (within 15% in the two steady trials) but not always: in 6 trials at 20:52:07 to 20:52:17, 8 of 23 slot readings were within 15% of the rate computed from two raw /slots reads about 1.9 s apart; the page lagged or jumped when the batch stalled or prefilled.",
+                                 "checks":  {
+                                                "cases":  "Steady decode (trials 5, 6): match. Stall/prefill transitions (trials 1-4): fail. Slot task change: excluded (1 reading). Caveat: my window and Studio own 2 s window are not exactly aligned, which inflates error when speed is changing; so the claim holds only for steady speed.",
+                                                "contrapositive":  "If the page matched, every slot reading would be inside 15%: 15 of 23 are outside.",
+                                                "contradiction":  "Assumed the claim false and measured: raw rate = delta n_decoded / delta t between two GET /slots reads (dt 1.86-1.95 s), Studio /api/viewport read at the midpoint. Errors: -73%, -61%, +22%, -17%, -2.7%, +0.2% (per trial); slot 1 read 0 while raw was 3.6 and 51 tok/s. Max abs error 100%.",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "C2B":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundB2\\C1\\C2-private-copy.json",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundB2\\C1\\c2-test.js"
+                                              ],
+                                 "verdict":  "true",
+                                 "corrected":  "",
+                                 "checks":  {
+                                                "cases":  "server.js change, version.json change, page-file change: first two true; third outside the claim.",
+                                                "contrapositive":  "If the page did not reload on a build change the marker would persist: it was lost in both cases. Counter-case: editing public/viewport.js alone neither restarted nor reloaded (marker kept, build unchanged), so the build hash does not cover the page file; claim is about server/build change, so it stands.",
+                                                "contradiction":  "Private copy of Studio on port 4391 with own data and secrets dir (deleted after, port closed). Appending a line to server.js: listener PID 20404 became 104264 (node --watch restarted), the open tab fetch /api/viewport still returned 200 (cookie plus persisted key), build 3 changed ac7d1c6d to 06737583, window marker lost (page reloaded), location.hash stayed #viewport. Changing public/version.json alone also reloaded the page with #viewport kept.",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "XDB":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundB2\\C1\\ui-check.json",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundB2\\C1\\page-live.png",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundB2\\C1\\k6-viewport.json"
+                                              ],
+                                 "verdict":  "false",
+                                 "corrected":  "The live Viewport on 4321 shows 4 slots.",
+                                 "checks":  {
+                                                "cases":  "Live view and raw source agree; no case with 6.",
+                                                "contrapositive":  "If 6 slots were shown there would be 6 slot ids in /slots: only 0-3.",
+                                                "contradiction":  "GET /api/viewport at 20:51:13 and in-page at 20:54: nSlots 4, slots array length 4, ctx 65536. Page heading reads \"HABANERO habaneropowder 4 slots 64k context each\"; KPI \"4 of 4\". Raw habanero /slots returned 4 entries (id 0-3).",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "C5B":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundB2\\C1\\C5-output.txt",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundB2\\C1\\C5-factory-match.txt",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundB2\\C1\\control-C5.txt"
+                                              ],
+                                 "verdict":  "true",
+                                 "corrected":  "",
+                                 "checks":  {
+                                                "cases":  "Whole day, last 10 min, meter overlap: equal. Window before 20:09 (backfill, no meter rows): not equal (meter factory 905 req vs recorder factory 870 since 18:20:40); the claim is limited to overlap windows so it stands.",
+                                                "contrapositive":  "If equal, a shifted window must not match: control shifted 60 s gives 76 / 158,463 / 107,430 vs 78 / 172,961 / 112,323.",
+                                                "contradiction":  "Fixed end E=1796784748 (20:52:28). Studio /history/totals whole day: 925 req, 2,327,876 read, 1,002,958 written; raw sum of recorder rows same window: identical. Last 10 min: 78, 172,961, 112,323 both. Overlap window = the meter 15 most recent rows (20:50:47 to 20:52:51, read at 20:52:50): meter 15 rows 35,934 / 24,997; recorder 15 rows 35,934 / 24,997; all 15 meter rows found in Factory usage.jsonl (same prompt and completion, t1 0.1-1.1 s earlier). Second check 20:49:40 to 20:51:07: meter delta 11 requests, prompt 26,387 after removing the direct estimate (8,530), completion 14,928; recorder 11, 26,387, 14,928.",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "C1B":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundB2\\C1\\C1-faults.json",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundB2\\C1\\C1-habanero-down.png",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundB2\\C1\\C1-key-refused.png",
+                                                  "public\\viewport.js:77-96, 480, 496"
+                                              ],
+                                 "verdict":  "false",
+                                 "corrected":  "When the server is older than the page, the key is refused, Studio or habanero is down, the tab says so in plain words. habanero and Studio faults show on the scene (#vp-fail), but a recorder fault shows in the replay panel and its timeline, not on the scene, and the habanero banner is hidden while a replay is on. A version stamp (API number and build hash) is on the page.",
+                                 "checks":  {
+                                                "cases":  "older server (code only: 404 and API number), key refused (observed, replay panel; scene path needs a failed stream, code line 82), habanero down (observed on scene), recorder down (observed, replay panel), stamp (observed). Not run: older server live.",
+                                                "contrapositive":  "If every cause were shown where the scene is, #vp-fail would be fed by recorder errors: showFail reads only failMsg and live state, never rp.err.",
+                                                "contradiction":  "Private copy 4391 with habanero URL and history URL pointed at port 9: scene shows \"habanero is not answering\", replay panel shows the recorder fault (here \"the history key file is missing\", since the copy had no key file); with a wrong cookie, the replay panel shows \"Studio did not accept this browser key...\" Live footer reads \"Page needs API 2. Server: API 2, build ac7d1c6d, up since 8:43:53 PM\" (ui-check.json). Recorder message is placed in the replay panel (viewport.js:480, 496), not #vp-fail; showFail suppresses habanero messages when rp.on (line 91-92).",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "C8B":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundB2\\C1\\page-live.png",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundB2\\C1\\ui-check.json"
+                                              ],
+                                 "verdict":  "false",
+                                 "corrected":  "The Viewport tab shows the scene, the replay controls, an alert and service pill row, five summary cards (writing speed, slots busy, context, waiting, local share) and a range-totals table. The seven lower panels (Last 2 minutes, Tokens, Landed, Waiting, Services, Alerts, Factory stories) are hidden.",
+                                 "checks":  {
+                                                "cases":  "Lower-panel ids (7): all hidden. Other visible blocks: 3 types, not scene or replay controls (the totals table sits inside the replay panel, so arguably replay; pills and cards are not).",
+                                                "contrapositive":  "If only scene and replay were shown, nothing else would have a visible bounding box: pills, cards, table do.",
+                                                "contradiction":  "Screenshot of live 4321 at 20:54 shows the red \"Langfuse, Open WebUI, Jellyfin down · 3 bad alerts\" pill, service pills, five KPI cards, and a Caller/Requests/Read/Wrote table, all visible. DOM check: none of vp-recent, vp-totals, vp-svc, vp-alerts, vp-fac, vp-queue, vp-tl visible.",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "K6B":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundB2\\C1\\K6-window-check.txt",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundB2\\C1\\k6-meter.json",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundB2\\C1\\k6-metrics.txt",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundB2\\C1\\k6-rec.json",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundB2\\C1\\k6-factory.jsonl",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundB2\\C1\\k6-ledger.jsonl",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundB2\\C1\\k6-times.json"
+                                              ],
+                                 "verdict":  "false",
+                                 "corrected":  "At 20:51:07 on 2026-12-08 the three figures were Seen 1,071,495 (Studio ledger, requests Studio saw finish since 20:19:24), Meter 4,464,707 (8099 meter since its counting start 18:20:40, prompt including cached tokens plus direct estimate; named callers only 4,356,880) and Server 3,916,550 (llama-server counters since 18:20:40: 2,337,280 read excluding cache hits, 1,579,270 written). They measure different windows and units. None is the total for the local day, which no source holds: nothing records 00:00 to 18:20. Best supported figure: from 18:20:40 to 20:51:07 about 4.46 M tokens (2.95 M read incl cache, 1.51 M written) by the meter, 3.92 M by the server counters; from 20:09:40 to 20:53:43 all three agree within 4% (recorder 1,108,708 read and 477,969 written; counters 1,080,960 and 457,990). Before 20:09:40 they disagree (meter read higher by about 540 k, written lower by about 110 k than counters).",
+                                 "checks":  {
+                                                "cases":  "Three figures, three windows; counters reset when habanero restarted (counting_server_since 18:20:40 is the meter field, restart time not independently confirmed); recorder cut 20:09:40 vs counters agree. Counter precision is 6 significant digits in /metrics.",
+                                                "contrapositive":  "If a figure were the day total it would include 15:12 to 18:20 traffic: Studio log shows 45 requests 16:33 to 16:40 (57,013 read) that are before every window except the recorder backfill.",
+                                                "contradiction":  "Assumed one of the three is the day total: Factory usage.jsonl today starts 19:23 (822 req, 3,032,982 tokens), recorder backfill covers only that file and Studio log from 16:33, meter and counters start 18:20:40, ledger starts 20:19:24. Quoted figures cannot be re-read (panel is hidden, numbers moved), so only the labels (viewport.js:153-155) and sources were confirmed. Readings 20:51:06.9 to 20:51:07.3.",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "C3B":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundB2\\C1\\C3-samples.json",
+                                                  "history\\recorder.py:13,39,290",
+                                                  "history\\install-mac.sh:17-22"
+                                              ],
+                                 "verdict":  "false",
+                                 "corrected":  "A recorder on habanero (health at 100.99.221.23:4390 answers with a key) writes a record for each request it sees as a slot for at least 0.5 s or through the meter, plus per-second counter samples, as daily JSONL kept 45 days; the LaunchAgent restart policy is in its install script but was not verified on the machine.",
+                                 "checks":  {
+                                                "cases":  "Meter-routed: recorded. Direct under 0.5 s: not recorded. LaunchAgent KeepAlive: install-mac.sh text only; running state and 45-day deletion need ssh or 45 days of data: not checkable here.",
+                                                "contrapositive":  "If one record per request always held, direct short requests would appear: the recorder has 4 direct rows against a meter direct estimate that grows (63 k to 72 k prompt in 90 s), not matching.",
+                                                "contradiction":  "GET /h/health 20:49:50: llama_ok, meter_ok true, started 20:23:56, wrote 1703; /h/days: [\"2026-12-08\"], keepDays 45. Samples step=1 20:53:42: 2493 samples, median interval 1.0 s, max 5.1 s. recorder.py line 13 states a request shorter than one 0.5 s poll is not seen as a slot unless it came through 8081, so \"one record per request\" has a stated exception (direct short requests). 11 of 11 meter requests in the 20:49:40-20:51:07 window have a record.",
+                                                "induction":  "n/a"
+                                            }
+                             },
+                     "C6B":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundB2\\C1\\C6-flows.json",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundB2\\C1\\C6-output.txt",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundB2\\C1\\C6.py"
+                                              ],
+                                 "verdict":  "false",
+                                 "corrected":  "GET /api/viewport/flows returns tokens in and out, items done and items per million tokens per origin machine and route, and live tok/s per route only (not per origin). Null values carry a reason. Every number checked equals the raw records.",
+                                 "checks":  {
+                                                "cases":  "Rows: 3 (home lemonpepper, home null origin, frontier lemonpepper): numbers equal; live value per row: absent in all 3.",
+                                                "contrapositive":  "If live tok/s were per origin x route, each row would carry it: rows keys are items_done, items_parts, items_per_million_tokens, items_reason, kind, origin, requests, route, tokens_in, tokens_out.",
+                                                "contradiction":  "Fixed to=E (20:52:23). API rows vs raw recorder: lemonpepper habaneropowder 920 req, 2,311,045 in, 992,195 out equal; null origin 4, 13,865, 4,763 equal; items 818 equals Factory usage.jsonl checks passed (818); items per million 247.6 = 818/3.303 M; claude-opus-5-5 7 req, 627,495 in, 1,654 out equals the transcripts (deduplicated by message id). But no row has live_tok_s: the field exists only under routes (habaneropowder 196.5, opus null with reason).",
+                                                "induction":  "n/a"
+                                            }
+                             }
+                 },
+    "tried_to_break":  [
+                           "C7: compared Studio per-slot tps to my own two-read /slots delta in 6 trials",
+                           "C5: shifted-window control, per-request matching of 15 meter rows to Factory file",
+                           "XD: counted slots in API, raw /slots and page text",
+                           "C2: three separate change types in a private copy on 4391, deleted",
+                           "C1: habanero down, recorder down, wrong cookie in the copy",
+                           "C6: recomputed rows from recorder, usage.jsonl and Claude transcripts without Studio code",
+                           "K6: tried each window against each source"
+                       ],
+    "controls_run":  2,
+    "notes":  [
+                  "Studio (PID 107480 under node --watch) started 2026-12-08 20:43:53 at 20:49:22 and at 20:57:58: no restart during the round; its files were last modified 20:43:22 to 20:43:53 before the round.",
+                  "Not checkable: habanero LaunchAgent state, 45-day deletion, older-server live case, studio_k persistence beyond a restart on live.",
+                  "Disclosure: two PowerShell errors (alias clash) printed the habanero API key and the history key in my tool output once; no key was written to any file (scan of the folder: 0 files)."
+              ]
+}

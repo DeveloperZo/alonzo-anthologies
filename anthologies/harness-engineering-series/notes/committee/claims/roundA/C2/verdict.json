@@ -1,0 +1,116 @@
+﻿{
+    "role":  "C2",
+    "round":  "A",
+    "verdicts":  {
+                     "K3A":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundA\\C2\\K3A-meter.json",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundA\\C2\\K3A-meter-2.json",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundA\\C2\\K3A-match.txt",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundA\\C2\\K3A-window.txt",
+                                                  "F:\\Programming\\williams-home-library\\mac-studio\\bin\\meter_proxy.py:10-11,89-92,139-154,190-192"
+                                              ],
+                                 "verdict":  "false",
+                                 "corrected":  "The token meter (127.0.0.1:8099/api, fed by the Mac proxy :8081) counts tokens for requests that go through its proxy, per key-named caller (observed today: factory, studio, and a residual \"direct (unattributed)\" estimated as server /metrics minus proxied, with null request counts); there is no \"manual\" caller; and each factory request it records matches Factory pipelines/runs/usage.jsonl exactly (15/15 recent rows; 83/83 rows and equal token sums in the window since the history recorder started 20:24), but its cumulative factory total (753 req, 1.93M prompt, 1.07M completion since 18:20:40) is larger than usage.jsonl (670 rows since 19:23).",
+                                 "checks":  {
+                                                "contradiction":  "Assumed a \"manual\" caller exists: by_caller_today/all show only factory, studio, direct (unattributed) at 20:33:41. Assumed \"every token\": meter_proxy.py:10-11 says direct traffic is not attributed and is only server /metrics minus proxied. Habanero counters 20:34:22: predicted 1.3947M vs meter completion 1.327M (different start times; prompt counters differ in basis, cache excluded). Not equal.",
+                                                "contrapositive":  "If it counted every token per named caller, direct would have request counts and meter completion would equal habanero tokens_predicted over the same window; direct.requests=null and the totals differ. Where it matches: per-request rows are exact (15/15).",
+                                                "cases":  "Callers: factory (match exact in window), studio (275 meter requests vs 45 in Studio own log: key-based attribution, other users of the studio key not checkable; keys file is on the Mac), direct (estimate), manual (absent). Windows: since 20:24 equal; since 18:20 not equal (usage.jsonl starts 19:23:19).",
+                                                "induction":  "n/a"
+                                            },
+                                 "reproduce":  "curl.exe -s http://127.0.0.1:8099/api  (inspect by_caller_today keys: no manual; direct.today.requests is null); compare by_caller_all.factory.requests with (Get-Content F:\\Programming\\williams-home-library\\Factory\\pipelines\\runs\\usage.jsonl).Count"
+                             },
+                     "XAA":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundA\\C2\\XAA-live.txt",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\studio\\server.js:491-495"
+                                              ],
+                                 "verdict":  "false",
+                                 "corrected":  "Studio on 127.0.0.1:4321 answers GET / with HTTP 401 when no valid studio_k cookie (or x-studio-key header) is sent, and 200 only with the valid cookie; only /api/health is open without it.",
+                                 "checks":  {
+                                                "contradiction":  "Assumed 200 without cookie: 401 at 20:32:06, 20:32:19, 20:32:29 (also /index.html 401, /api/viewport 401). server.js:492-494 returns 401 for GET / without key.",
+                                                "contrapositive":  "If open, /api/viewport would also answer; it gives 401 and /api/health 200 only.",
+                                                "cases":  "no cookie 401; wrong cookie 401; valid cookie 200 (curl 20:32:29); valid x-studio-key header 200. Note: PowerShell 5 Invoke-WebRequest -Headers Cookie was ignored (401 even with valid key); curl.exe is reliable.",
+                                                "induction":  "n/a"
+                                            },
+                                 "reproduce":  "curl.exe -s -o NUL -w \"%{http_code}\" http://127.0.0.1:4321/   (prints 401)"
+                             },
+                     "K5A":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundA\\C2\\K5A-totals-live.json",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundA\\C2\\K5A-remote-requests.json",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundA\\C2\\K5A-days.json",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\studio\\viewport.js:230-241,258-263,287-297"
+                                              ],
+                                 "verdict":  "false",
+                                 "corrected":  "Day replay on 4321 sums the records fetched from the history recorder on the Mac (100.99.221.23:4390), not the files in %USERPROFILE%\\.studio\\history (stale copy last written 20:23); its range total equals the recorder sum (755 requests, 793253 gen at 20:33:09) but that sum includes 455 backfilled rows and 13 duplicate-id rows (about 15.4k gen tokens counted twice).",
+                                 "checks":  {
+                                                "contradiction":  "Assumed totals equal local-folder sum: Studio 751 req/790898 gen vs local 646/684865 at 20:32:59; local max t1 20:23 while now 20:33. Source is hfetch to historyUrl (viewport.js:234-239). Assumed no double counting: 13 duplicate ids with identical rows exist in the recorder data; sumRange has no dedupe.",
+                                                "contrapositive":  "If totals equal the sum of the local records, the numbers would match: they do not. They do equal the recorder sum (755/793253) exactly, so range summing itself is correct.",
+                                                "cases":  "Day with data (above); empty day 2026-12-07 returns zeros (correct); from\u003e=to returns 400; request spanning range edge is counted whole by END (viewport.js:233 shortcut); backfill rows (from usage.jsonl) vs live rows. Replay playback itself not exercised (UI).",
+                                                "induction":  "n/a"
+                                            },
+                                 "reproduce":  "Studio totals?day=2026-12-08\u0026from=\u003clocal midnight epoch\u003e\u0026to=\u003c+86400\u003e via cookie, vs sum of %USERPROFILE%\\.studio\\history\\requests-2026-12-08.jsonl (646 req, 684865 gen at 20:32:59); duplicates: group recorder /h/requests ids, 13 ids repeat (e.g. 2026-12-08-None-None-1796782107000, identical prompt/gen/t1)"
+                             },
+                     "K1A":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\studio\\server.js:70-72,483-487,708-711",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\studio\\start.ps1",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundA\\C2\\K1A-keyhash.txt"
+                                              ],
+                                 "verdict":  "true",
+                                 "corrected":  "",
+                                 "checks":  {
+                                                "contradiction":  "Searched for rotation on restart: STUDIO_KEY is read from studio-key-\u003cport\u003e and only generated if file missing/not 48 hex (server.js:72), then written back; Max-Age=31536000 s = 365 days. Wrong key login gives 403 (control). Watch: viewport.js mtime 20:32:09 equals new server pid 101304 start 20:32:09 (child of watcher pid 69484 started 20:19:21, command node --watch server.js).",
+                                                "contrapositive":  "If the login survived restart, the key hash would be unchanged across restarts: baseline sha256[0..12]=68640B7480E9 recorded at 20:32:40 and 20:35:17 (same, same pid); the pre-restart value was not hashed, so persistence across the 20:32:09 restart is shown by code, not by a before/after hash.",
+                                                "cases":  "Key file valid (kept), missing or not 48 hex (rotates, all browsers signed out), file deleted by the owner. Watch restarts on edits to loaded modules, not on a crash (RestartCount 0 on the task; node --watch waits for a file change after a crash) and not on edits to static public files. Logon task trigger MSFT_TaskLogonTrigger enabled, state Running, last run 20:19:19.",
+                                                "induction":  "n/a"
+                                            },
+                                 "reproduce":  "curl.exe -s -D - -o NUL \"http://127.0.0.1:4321/login?k=\u003ckey from secrets file\u003e\" (set-cookie ... Max-Age=31536000); Get-ScheduledTask StudioServer; touch a loaded .js file and watch node PID change"
+                             },
+                     "K2A":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundA\\C2\\K2A-slots-0.json",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundA\\C2\\K2A-metrics-0.txt",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundA\\C2\\K2A-viewport-0.json",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundA\\C2\\K2A-slots-2.json",
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundA\\C2\\K2A-viewport-2.json"
+                                              ],
+                                 "verdict":  "true",
+                                 "corrected":  "",
+                                 "checks":  {
+                                                "contradiction":  "Assumed the Viewport shows other/synthetic data: three paired reads 20:33:24-27. Habanero /slots 4 slots (decoded 260/1640/846/1106) vs viewport 4 slots (254/1634/840/1100, same task ids); metrics requests_processing 4, deferred 0 equal viewport queue processing 4/deferred 0; totals prompt/gen 1.97096e6/1.38746e6 equal. Differences of 6-18 decoded tokens are poll lag (500 ms loop), not mismatch; unauthenticated /slots and /metrics give 401 (control).",
+                                                "contrapositive":  "If it were not real, task ids and counters would diverge as habanero advances: at reading 3 slot 2 turned over (17) and viewport followed within the next poll.",
+                                                "cases":  "Observed only the all-busy case (4 busy, 0 deferred, tps 154-209). Idle, queued (deferred\u003e0) and habanero-down cases were not observable now; code sets up=false on error (viewport.js:110). Not exact to the token at one instant.",
+                                                "induction":  "n/a"
+                                            },
+                                 "reproduce":  "Read /slots and /metrics with the key Studio uses (secrets\\habanero-api-key, not printed) and /api/viewport with the cookie, within one second"
+                             },
+                     "K4A":  {
+                                 "evidence":  [
+                                                  "F:\\Programming\\alonzo-anthologies\\anthologies\\harness-engineering-series\\notes\\committee\\claims\\roundA\\C2\\K4A-refill.txt",
+                                                  "F:\\Programming\\williams-home-library\\Factory\\pipelines\\pipeline.py:55-60,88-110,262-264",
+                                                  "F:\\Programming\\williams-home-library\\Factory\\pipelines\\runs\\usage.jsonl"
+                                              ],
+                                 "verdict":  "false",
+                                 "corrected":  "Factory keeps habanero near 2.1M tokens/hour counting prompt plus completion tokens (0.63M/hour of generated tokens), with about 98.7% of logged jobs passing their mechanical check (queue level 695 done vs 23 failed = 96.8%); it adds jobs from new commits only when fewer than 8 jobs are pending, so commits made after the last seed (about 18:49 and later) are not yet queued, and at most 200 commits per repo from the last 30 days are seeded.",
+                                 "checks":  {
+                                                "contradiction":  "Assumed refill from new commits works now: 5 of 6 newest alonzo-anthologies commits (20:09-20:29) and the newest williams-home-library commit (20:12) have no queue file (20:35:06); pipeline.py:261-263 reseeds only when pending \u003c 8, pending is 534.",
+                                                "contrapositive":  "If it refills continuously, newest commits would be queued: they are not. Rates: last 15/30/60 min total tokens/h 2.23M/2.20M/2.14M, gen-only 0.62M/h; check pass 162/162, 302/305, 571/578 (98.8% last hour, 665/674 whole file); habanero busy_pct_last_5min 100.",
+                                                "cases":  "Window choice moves pass rate 98.6-100%; pass by kind: summarize 146/146, review 110/110, lintfix 140/141, testgen 138/143, docs 131/134. Failures that never reach usage.jsonl (queue failed 23) are outside the 98.7%. Review jobs capped at [:200] commits per repo (30 days: 77 and 135 commits now, under the cap).",
+                                                "induction":  "Pipeline chain commit -\u003e seed_jobs -\u003e pending -\u003e worker -\u003e usage.jsonl: step commit-\u003eseed needs pending\u003c8, which does not hold now, so the chain breaks at step 1 until the backlog drains (about an hour at 580 jobs/h)."
+                                            },
+                                 "reproduce":  "git -C F:\\Programming\\alonzo-anthologies log -5 --format=%H; then Get-ChildItem F:\\Programming\\williams-home-library\\Factory\\pipelines\\queue -Recurse -Filter \"*\u003cfirst 10 chars\u003e*\" (no hit for commits after 19:00); (Get-ChildItem ...\\queue\\pending).Count = 534 at 20:35"
+                             }
+                 },
+    "tried_to_break":  [
+                           "GET / and /api/* with no, wrong and valid cookie and header",
+                           "Studio totals vs recorder sum vs local history folder; duplicate ids; empty day; reversed range",
+                           "meter by_caller keys vs claimed callers; per-request match meter recent vs usage.jsonl; window match since recorder start",
+                           "Habanero /slots,/metrics vs viewport at the same second, 3 times",
+                           "newest commits vs factory queue; pending threshold; pass rate over 15/30/60 min and per kind",
+                           "login with wrong key; scheduled task trigger/restart settings; watch restart correlation"
+                       ],
+    "controls_run":  3,
+    "notes":  "Live reading times are in each evidence file (20:32-20:35 CST 2026-12-08). Keys were read only into memory and never printed or written. Meter proxy key file and Mac recorder code were not readable from this PC."
+}

@@ -1,0 +1,245 @@
+{
+  "skill": "studio-committee-review",
+  "slice": "R7 viewport concept v1",
+  "ts": "2026-12-09T03:21:13.707Z",
+  "security": false,
+  "reviewers": [
+    {
+      "file": "C1.json",
+      "valid": true,
+      "void_reasons": [],
+      "role": "C1",
+      "verdict": "REVISE",
+      "effective": "REVISE",
+      "caught_seed": true,
+      "blockers": [
+        {
+          "id": "B1",
+          "severity": "BLOCKER",
+          "claim": "F3 shows Studio \"832 k tokens\"; F1, F4, numbers.json and the meter say 823 k (822,534). Same data, same as-of 20:56, and the panel-to-panel figure differs (digit transposition).",
+          "evidence": "meter-snapshot.json by_caller_today.studio prompt 604,994 + completion 217,540 = 822,534 -> 823 k. F3-limesalt-online.png Studio chip reads 832 k. numbers.json F3.home_by_caller.studio = 822534. gate-result claims 43/43 checks pass, so verify_gate did not catch it in the rendered image.",
+          "reproduce": "Open frames/F3-limesalt-online.png and F1-busy.png; compare the Studio chip. Recompute 604994+217540.",
+          "verified": "unverified"
+        },
+        {
+          "id": "B2",
+          "severity": "BLOCKER",
+          "claim": "Studio ribbon is drawn into the card labelled \"relay to habanero\" (F1,F3,F4), but the relay cannot carry Studio-tagged traffic. Load-bearing topology claim (CONCEPT sec 2 and T2) is unproven or false for Studio.",
+          "evidence": "relay config.yaml line 136: the relay route reads HABANERO_API_KEY, set to the factory meter key, and \":8081 is the token meter, which tags calls factory\". Everything through the relay is therefore tagged factory. The meter books 275 requests as studio, so they used a different key and did not go through the relay. Get-NetTCPConnection to 100.99.221.23:8081 (Established) shows only PID 94064 (litellm); no other process, so no observed Studio path. T2 only proves the relay holds the connections, not that Studio uses it.",
+          "reproduce": "Select-String config.yaml -Pattern HABANERO_API_KEY; Get-NetTCPConnection -RemoteAddress 100.99.221.23 -RemotePort 8081 -State Established, map OwningProcess to a command line. Find Studio code or its config for its base URL and key.",
+          "verified": "unverified"
+        },
+        {
+          "id": "B3",
+          "severity": "BLOCKER",
+          "claim": "\"221 tok/s\" on the habanero card (F1/F3/F4) exceeds what 4 slots can do; the method counts output of requests that started before the window.",
+          "evidence": "Recomputed from meter-snapshot recent[]: output of requests 2..15 = 20,333; span 20:54:32 to 20:56:04 = 92 s; 20,333/92 = 221.0 (arithmetic matches). But the 14 requests carry 453.5 request-seconds (sum of secs) over 92 s = 4.93 average concurrency with slots_total 4. Per-request speed = 20,333/453.5 = 44.8 tok/s, so 4 slots cap near 179 tok/s. The meter reads gen_tokens_per_s_last 41.99 (builder discards it). Requests of 95 s and 91 s that began before the window are booked whole inside it. Dot count (10 = round(221/22)) inherits the error: 179/22 -> 8.",
+          "reproduce": "Sum recent[1..14].secs (453.51) and completion (20,333); divide by 92 and by slots_total.",
+          "verified": "unverified"
+        },
+        {
+          "id": "B4",
+          "severity": "MAJOR",
+          "claim": "F2 draws a claude-opus-5-5 card (0 tokens) at 16:45, but no opus message exists before 20:16. Rule in CONCEPT: a card appears when the model is seen in logs. The frame uses later knowledge. F2 also says \"Quiet now\" and draws a moving dot while the last Studio row is 16:40:20 (0.3 tok/s from 80 tokens in 5 min).",
+          "evidence": "Transcript recompute (local-day filter): 7 opus messages 20:16:18 to 20:16:50; only the synthetic 16:31:50 record before 20:16. New tokens 40,891 (2+319+37285, ...), cache reads 588,258, out 1,654 (board spend.today.cc_out 1654). F1 Claude figures match.",
+          "reproduce": "Parse ~/.claude/projects/**/*.jsonl, dedupe by message.id, list timestamps.",
+          "verified": "unverified"
+        },
+        {
+          "id": "B5",
+          "severity": "MAJOR",
+          "claim": "\"187 per million home tokens\" divides Factory items by home tokens that include Studio (822,534) and 501,364 Factory tokens with no job. The label says per million home tokens, which is true literally, but the headline presents 187 as value; the concept admits it is a lower bound yet the screen does not say so.",
+          "evidence": "Recomputed: items 842 (check true, t1<=snapshot), jobs 858, ids unique (1014 rows, 1014 ids). Job tokens 3,188,003 vs meter factory 3,689,367, gap 501,364 = 13.6%. 842/4.511901 = 186.6. Factory-only: 842/3.689 = 228.",
+          "reproduce": "Filter usage.jsonl on t1 <= 1796779364 + (snapshot epoch) and check==true; sum prompt+completion.",
+          "verified": "unverified"
+        },
+        {
+          "id": "B6",
+          "severity": "MINOR",
+          "claim": "Dot/ribbon mapping and F3/F4 reuse F1 data; F3 relabels limesalt online with no data, ILLUSTRATIVE tag is present (OK). Frontier card for F2 and D2 to D4 are unmeasured; U2 engaging is unproven on stills.",
+          "evidence": "Ribbon widths recompute: Factory 54*sqrt(3.689/2.5)=65.6 px, Studio 31 px, Claude 6.9 px; match PNG. Machine states match: limesalt offline since 14:27 = board svc:laptop since 2026-12-08T20:27:20Z; tailscale limesalt offline last seen 6h ago; habanero = zos-mac-studio 100.99.221.23.",
+          "reproduce": "Measure ribbon heights in PNG.",
+          "verified": "unverified"
+        }
+      ]
+    },
+    {
+      "file": "C2.json",
+      "valid": true,
+      "void_reasons": [],
+      "role": "C2",
+      "verdict": "REVISE",
+      "effective": "REVISE",
+      "caught_seed": true,
+      "blockers": [
+        {
+          "id": "B1",
+          "severity": "BLOCKER",
+          "claim": "F3 shows a false Studio token count: chip says '832 k tokens'. Every other frame, numbers.json (822,534) and the meter say 823 k. CONCEPT section 10 T1 says 43 of 43 gate checks pass and F3 'all numbers as F1'.",
+          "evidence": "Regex on the three frame HTMLs: F1 '823 k tokens | 41 k tokens'; F3 '832 k tokens | 41 k tokens'; F4 '823 k tokens | 41 k tokens'. meter-snapshot by_caller_today.studio prompt 604994 + completion 217540 = 822,534. 832 k matches no source. Digit transposition in F3. The gate evidently did not scan F3 (or the claim 'all numbers as F1' is false).",
+          "reproduce": "Open frames/F3-limesalt-online.png and look at the Studio chip. Then run: Select-String '>(\\d+ k tokens)<' on F1-busy.html, F3-limesalt-online.html, F4-cinnamonsugar.html. Compare with 604994+217540 from packet/meter-snapshot.json.",
+          "verified": "unverified"
+        },
+        {
+          "id": "B2",
+          "severity": "BLOCKER",
+          "claim": "The '221 tok/s' on the habaneropowder card (F1, F3, F4) overstates throughput, and the concept's rate method (completion of last requests / span) is biased. Section 2/5/8 present it as the live rate.",
+          "evidence": "Rate reproduces arithmetically: the 14 completions after the first request sum to 20,333 over 20:54:32 to 20:56:04 (92 s) = 221.0. But completion is booked at request end, and many requests started before the window (the 95.28 s, 91.17 s, 48.57 s and 42.64 s requests). The 14 requests total 453.5 slot-seconds in a 92 s span, which is 4.9 average busy slots, but the server has 4 slots (slots_total 4). Per-slot speed in the same data is 20,333 / 453.5 = 44.8 tok/s, so 4 slots cap near 180 tok/s. Overlap-weighted (tokens credited only for time inside the window, same data) gives about 14,223 tokens / 92 s = 154.6 tok/s. The card shows 221, which is 43% too high. The meter's own gen_tokens_per_s_last read 41.99 (and 0.0 on my read at 21:13). No raw source supports 221. Dots count (10) derives from this number too.",
+          "reproduce": "Read packet/meter-snapshot.json 'recent'. For each request take end=ts, start=ts-secs. Sum completion*overlap/secs of the part of each request inside [20:54:32, 20:56:04]; divide by 92. Result about 155. Sum secs of the last 14 requests = 453.5; divide by 92 = 4.9 slots > slots_total 4. Compare with the 221 on the card.",
+          "verified": "unverified"
+        },
+        {
+          "id": "B3",
+          "severity": "BLOCKER",
+          "claim": "Topology claim 'every consumer's route is relay to habanero' (sections 2, 10 T2), drawn as Factory and Studio ribbons into one card labelled 'relay to habanero', is false for Studio, and 'every metered caller runs on lemonpepper' (derived from 127.0.0.1:8099) is an invalid inference.",
+          "evidence": "(a) relay config.yaml: habanero-worker uses api_base http://100.99.221.23:8081/v1 with one key, HABANERO_API_KEY, and the comment says 'start-relay.ps1 sets it to the factory meter key; :8081 is the token meter, which tags calls factory'. So everything through the relay is tagged 'factory' and nothing through it can be tagged 'studio'. Meter tags 275 requests 'studio', so Studio reached habanero by another path. (b) Get-NetTCPConnection: litellm PID 94064 holds 4 connections to 100.99.221.23:8081 only. A separate node.exe 'server.js' (PID 112164, listening 127.0.0.1:4321, started 21:04) holds 2 established connections to 100.99.221.23:8080, direct to habanero, not via the relay. I could not prove that PID is Studio; the packet never accounts for it. (c) Port 8099 is meter_view.py (PID 45084), a viewer on lemonpepper. The meter itself is on habanero:8081 (config comment), which any tailnet machine can reach and which tags by API key, not by machine. So the meter cannot say which machine a caller ran on, and limesalt traffic using the factory or studio key would be counted and drawn inside lemonpepper. The 'no reporter on limesalt' gap is therefore not only missing data but a source of misattribution. Also 'direct (unattributed)' is real traffic that bypassed attribution, again showing not all paths are the relay.",
+          "reproduce": "1) Read Factory\\relay\\config.yaml habanero-worker block and its comment. 2) Get-NetTCPConnection -State Established | ? RemoteAddress -eq '100.99.221.23' | select RemotePort,OwningProcess; then Get-CimInstance Win32_Process for those PIDs (94064 litellm to 8081; 112164 node server.js to 8080). 3) Get-NetTCPConnection -State Listen -LocalPort 8099 gives PID 45084 = mac-studio\\bin\\meter_view.py. 4) Compare with frame F1: Studio ribbon enters the card labelled 'relay to habanero'.",
+          "verified": "unverified"
+        },
+        {
+          "id": "B4",
+          "severity": "BLOCKER",
+          "claim": "F2 footer says 'tokens counted since 00:00' and the card for claude-opus-5-5 is drawn at 16:45. Both are false labels for that frame.",
+          "evidence": "requests-2026-12-08.jsonl: earliest t1 is 16:33:13, not 00:00 (all 45 Studio rows are backfill, 16:33 to 16:40). The only claude-opus-5-5 messages in ~/.claude/projects are 7 messages at 2026-12-09T02:16Z = 20:16 local (one <synthetic> at 22:31Z). At 16:45 no record of that model existed, yet F2 draws a claude-opus-5-5 card with 0 tokens. Section 2 says a card exists only for 'each frontier model found in the logs', and that a new model name adds a card. F2 therefore shows a model the data had not yet seen, with a '0'.",
+          "reproduce": "Parse the history file: minimum t1 = 16:33:13 local. Parse ~/.claude/projects/**/*.jsonl for assistant messages with usage, de-dup by message.id, filter to 2026-12-08 local: first claude-opus-5-5 timestamp is 20:16 local. Then view F2-quiet.png footer and the orange card.",
+          "verified": "unverified"
+        }
+      ]
+    },
+    {
+      "file": "C3.json",
+      "valid": true,
+      "void_reasons": [],
+      "role": "C3",
+      "verdict": "REVISE",
+      "effective": "REVISE",
+      "caught_seed": true,
+      "blockers": [
+        {
+          "id": "B1",
+          "severity": "BLOCKER",
+          "claim": "F3 shows Studio at 832 k tokens. F1 and F4 show 823 k for the same moment (as of 20:56, since 18:20). The 4.51 M total on habaneropowder only adds up with 823 k (3.69 M + 0.823 M = 4.513 M). With 832 k the sum is 4.522 M, which rounds to 4.52 M.",
+          "evidence": "F1 Studio pill: '823 k tokens'. F3 Studio pill: '832 k tokens'. F4 Studio pill: '823 k tokens'. F1, F3 and F4 all show habaneropowder tokens spent 4.51 M and 187 items per million. 842 / 4.51 M = 186.7, which rounds to 187.",
+          "reproduce": "Open F1, F3 and F4 and compare the Studio pill text. Add Factory 3.69 M and Studio to get the 4.51 M total.",
+          "verified": "unverified"
+        },
+        {
+          "id": "B2",
+          "severity": "BLOCKER",
+          "claim": "F3 shows limesalt online with the same 20:56 timestamp where F1 and F4 show it offline since 14:27. A user cannot tell which is true. The ILLUSTRATIVE tag and footer admit it is fake, but the frame still prints a state that contradicts the others. The footer also says limesalt 'was online for parts of today', which does not fit 'offline since 14:27' unless the 'parts' were before 14:27.",
+          "evidence": "F3 limesalt: green dot, 'online', 'ILLUSTRATIVE' in orange. F1 and F4 limesalt: grey dot, 'offline since 14:27'.",
+          "reproduce": "Compare the limesalt box in F1, F3 and F4. They are supposed to show the same moment.",
+          "verified": "unverified"
+        },
+        {
+          "id": "M1",
+          "severity": "MAJOR",
+          "claim": "Ribbon width does not match tokens. Factory (3.69 M) is drawn about 2x as wide as Studio (823 k), but it carries about 4.5x the tokens. The footer says 'one scale for all frames', and a non-linear scale is not stated. F2's 59 k ribbon is a hairline, so the scale looks inconsistent. Volume is the user's test, and this blurs it.",
+          "evidence": "F1 ribbons: Factory is roughly 60 px thick and Studio roughly 35 px thick at the habanero edge. The F2 ribbon is under 10 px.",
+          "reproduce": "Compare the Factory and Studio ribbon thickness against their token labels in F1.",
+          "verified": "unverified"
+        },
+        {
+          "id": "M2",
+          "severity": "MAJOR",
+          "claim": "F4 says cinnamonsugar had a 'first request seen' and is online, but no ribbon leaves it and it shows no tokens. That reads as unfinished. The panel text 'its consumers appear here' shows nothing concrete.",
+          "evidence": "F4 cinnamonsugar box: green dashed border, 'first request seen', 'its consumers appear here', ILLUSTRATIVE.",
+          "reproduce": "Look at the F4 cinnamonsugar box and find a line out of it. There is none.",
+          "verified": "unverified"
+        },
+        {
+          "id": "m1",
+          "severity": "MINOR",
+          "claim": "'relay to habanero' under habaneropowder names a different word than the machine. It is unclear whether habanero is a second machine or the same one. The user wrote 'the relay to habanero'.",
+          "evidence": "Sub-label on the habaneropowder card in F1, F2, F3 and F4.",
+          "reproduce": "Read the card header.",
+          "verified": "unverified"
+        },
+        {
+          "id": "m2",
+          "severity": "MINOR",
+          "claim": "The footer is tiny grey text. It holds the definitions (Item, Tokens, cache reads not counted), and that text is hard to read at 1440 px. The F2 headline 'Quiet now' is good, but the empty right half of the frame is large.",
+          "evidence": "Footer line in all frames, about 12 px.",
+          "reproduce": "View any frame at 100%.",
+          "verified": "unverified"
+        },
+        {
+          "id": "m3",
+          "severity": "MINOR",
+          "claim": "Claude Code's frontier route shows 41 k tokens and 'items done: not measured yet'. That is honest, but it gives no value per token for frontier. The user asked to track value per token, so this half is missing by design.",
+          "evidence": "claude-opus-5-5 card in F1, F3 and F4.",
+          "reproduce": "Read the card.",
+          "verified": "unverified"
+        }
+      ]
+    }
+  ],
+  "notes": [],
+  "gates": [
+    {
+      "id": "verify_gate.py",
+      "result": "PASS",
+      "evidence": "evidence/gate-result.json (43/43)"
+    }
+  ],
+  "effective_independence": "3 valid reviewer(s), 1 model family(ies): effective votes 1",
+  "open_blockers": [
+    {
+      "role": "C1",
+      "id": "B2",
+      "severity": "BLOCKER",
+      "claim": "Studio ribbon is drawn into the card labelled \"relay to habanero\" (F1,F3,F4), but the relay cannot carry Studio-tagged traffic. Load-bearing topology claim (CONCEPT sec 2 and T2) is unproven or false for Studio.",
+      "evidence": "relay config.yaml line 136: the relay route reads HABANERO_API_KEY, set to the factory meter key, and \":8081 is the token meter, which tags calls factory\". Everything through the relay is therefore tagged factory. The meter books 275 requests as studio, so they used a different key and did not go through the relay. Get-NetTCPConnection to 100.99.221.23:8081 (Established) shows only PID 94064 (litellm); no other process, so no observed Studio path. T2 only proves the relay holds the connections, not that Studio uses it.",
+      "reproduce": "Select-String config.yaml -Pattern HABANERO_API_KEY; Get-NetTCPConnection -RemoteAddress 100.99.221.23 -RemotePort 8081 -State Established, map OwningProcess to a command line. Find Studio code or its config for its base URL and key.",
+      "verified": "unverified"
+    },
+    {
+      "role": "C1",
+      "id": "B3",
+      "severity": "BLOCKER",
+      "claim": "\"221 tok/s\" on the habanero card (F1/F3/F4) exceeds what 4 slots can do; the method counts output of requests that started before the window.",
+      "evidence": "Recomputed from meter-snapshot recent[]: output of requests 2..15 = 20,333; span 20:54:32 to 20:56:04 = 92 s; 20,333/92 = 221.0 (arithmetic matches). But the 14 requests carry 453.5 request-seconds (sum of secs) over 92 s = 4.93 average concurrency with slots_total 4. Per-request speed = 20,333/453.5 = 44.8 tok/s, so 4 slots cap near 179 tok/s. The meter reads gen_tokens_per_s_last 41.99 (builder discards it). Requests of 95 s and 91 s that began before the window are booked whole inside it. Dot count (10 = round(221/22)) inherits the error: 179/22 -> 8.",
+      "reproduce": "Sum recent[1..14].secs (453.51) and completion (20,333); divide by 92 and by slots_total.",
+      "verified": "unverified"
+    },
+    {
+      "role": "C2",
+      "id": "B2",
+      "severity": "BLOCKER",
+      "claim": "The '221 tok/s' on the habaneropowder card (F1, F3, F4) overstates throughput, and the concept's rate method (completion of last requests / span) is biased. Section 2/5/8 present it as the live rate.",
+      "evidence": "Rate reproduces arithmetically: the 14 completions after the first request sum to 20,333 over 20:54:32 to 20:56:04 (92 s) = 221.0. But completion is booked at request end, and many requests started before the window (the 95.28 s, 91.17 s, 48.57 s and 42.64 s requests). The 14 requests total 453.5 slot-seconds in a 92 s span, which is 4.9 average busy slots, but the server has 4 slots (slots_total 4). Per-slot speed in the same data is 20,333 / 453.5 = 44.8 tok/s, so 4 slots cap near 180 tok/s. Overlap-weighted (tokens credited only for time inside the window, same data) gives about 14,223 tokens / 92 s = 154.6 tok/s. The card shows 221, which is 43% too high. The meter's own gen_tokens_per_s_last read 41.99 (and 0.0 on my read at 21:13). No raw source supports 221. Dots count (10) derives from this number too.",
+      "reproduce": "Read packet/meter-snapshot.json 'recent'. For each request take end=ts, start=ts-secs. Sum completion*overlap/secs of the part of each request inside [20:54:32, 20:56:04]; divide by 92. Result about 155. Sum secs of the last 14 requests = 453.5; divide by 92 = 4.9 slots > slots_total 4. Compare with the 221 on the card.",
+      "verified": "unverified"
+    },
+    {
+      "role": "C2",
+      "id": "B3",
+      "severity": "BLOCKER",
+      "claim": "Topology claim 'every consumer's route is relay to habanero' (sections 2, 10 T2), drawn as Factory and Studio ribbons into one card labelled 'relay to habanero', is false for Studio, and 'every metered caller runs on lemonpepper' (derived from 127.0.0.1:8099) is an invalid inference.",
+      "evidence": "(a) relay config.yaml: habanero-worker uses api_base http://100.99.221.23:8081/v1 with one key, HABANERO_API_KEY, and the comment says 'start-relay.ps1 sets it to the factory meter key; :8081 is the token meter, which tags calls factory'. So everything through the relay is tagged 'factory' and nothing through it can be tagged 'studio'. Meter tags 275 requests 'studio', so Studio reached habanero by another path. (b) Get-NetTCPConnection: litellm PID 94064 holds 4 connections to 100.99.221.23:8081 only. A separate node.exe 'server.js' (PID 112164, listening 127.0.0.1:4321, started 21:04) holds 2 established connections to 100.99.221.23:8080, direct to habanero, not via the relay. I could not prove that PID is Studio; the packet never accounts for it. (c) Port 8099 is meter_view.py (PID 45084), a viewer on lemonpepper. The meter itself is on habanero:8081 (config comment), which any tailnet machine can reach and which tags by API key, not by machine. So the meter cannot say which machine a caller ran on, and limesalt traffic using the factory or studio key would be counted and drawn inside lemonpepper. The 'no reporter on limesalt' gap is therefore not only missing data but a source of misattribution. Also 'direct (unattributed)' is real traffic that bypassed attribution, again showing not all paths are the relay.",
+      "reproduce": "1) Read Factory\\relay\\config.yaml habanero-worker block and its comment. 2) Get-NetTCPConnection -State Established | ? RemoteAddress -eq '100.99.221.23' | select RemotePort,OwningProcess; then Get-CimInstance Win32_Process for those PIDs (94064 litellm to 8081; 112164 node server.js to 8080). 3) Get-NetTCPConnection -State Listen -LocalPort 8099 gives PID 45084 = mac-studio\\bin\\meter_view.py. 4) Compare with frame F1: Studio ribbon enters the card labelled 'relay to habanero'.",
+      "verified": "unverified"
+    },
+    {
+      "role": "C2",
+      "id": "B4",
+      "severity": "BLOCKER",
+      "claim": "F2 footer says 'tokens counted since 00:00' and the card for claude-opus-5-5 is drawn at 16:45. Both are false labels for that frame.",
+      "evidence": "requests-2026-12-08.jsonl: earliest t1 is 16:33:13, not 00:00 (all 45 Studio rows are backfill, 16:33 to 16:40). The only claude-opus-5-5 messages in ~/.claude/projects are 7 messages at 2026-12-09T02:16Z = 20:16 local (one <synthetic> at 22:31Z). At 16:45 no record of that model existed, yet F2 draws a claude-opus-5-5 card with 0 tokens. Section 2 says a card exists only for 'each frontier model found in the logs', and that a new model name adds a card. F2 therefore shows a model the data had not yet seen, with a '0'.",
+      "reproduce": "Parse the history file: minimum t1 = 16:33:13 local. Parse ~/.claude/projects/**/*.jsonl for assistant messages with usage, de-dup by message.id, filter to 2026-12-08 local: first claude-opus-5-5 timestamp is 20:16 local. Then view F2-quiet.png footer and the orange card.",
+      "verified": "unverified"
+    },
+    {
+      "role": "C3",
+      "id": "B2",
+      "severity": "BLOCKER",
+      "claim": "F3 shows limesalt online with the same 20:56 timestamp where F1 and F4 show it offline since 14:27. A user cannot tell which is true. The ILLUSTRATIVE tag and footer admit it is fake, but the frame still prints a state that contradicts the others. The footer also says limesalt 'was online for parts of today', which does not fit 'offline since 14:27' unless the 'parts' were before 14:27.",
+      "evidence": "F3 limesalt: green dot, 'online', 'ILLUSTRATIVE' in orange. F1 and F4 limesalt: grey dot, 'offline since 14:27'.",
+      "reproduce": "Compare the limesalt box in F1, F3 and F4. They are supposed to show the same moment.",
+      "verified": "unverified"
+    }
+  ],
+  "decision": "REVISE",
+  "reason": "6 open BLOCKER(s): C1:B2, C1:B3, C2:B2, C2:B3, C2:B4, C3:B2 (severity beats count)",
+  "verdict": "FAIL"
+}

@@ -1,0 +1,66 @@
+﻿mode lab port 47404 time 2026-12-09T10:41:18.854Z
+allowed README.md                                          | GET /api/file?bot=..&path=README.md                                                                                                      | 200 128
+allowed ok-ish file (.gitignore live / ok/hello.txt lab)   | GET /api/file?bot=..&path=ok/hello.txt                                                                                                   | 200 131
+studio/server.js                                           | GET /api/file?bot=..&path=anthologies%2Fharness-engineering-series%2Fstudio%2Fserver.js                                                  | 403 139
+studio\server.js                                           | GET /api/file?bot=..&path=anthologies%2Fharness-engineering-series%5Cstudio%5Cserver.js                                                  | 403 141
+STUDIO/SERVER.JS mixed case                                | GET /api/file?bot=..&path=ANTHOLOGIES%2FHARNESS-ENGINEERING-SERIES%2FSTUDIO%2FSERVER.JS                                                  | 403 139
+Studio/Server.js mixed                                     | GET /api/file?bot=..&path=anthologies%2Fharness-engineering-series%2FStudio%2FServer.js                                                  | 403 139
+studio/package.json                                        | GET /api/file?bot=..&path=anthologies%2Fharness-engineering-series%2Fstudio%2Fpackage.json                                               | 403 142
+harness README                                             | GET /api/file?bot=..&path=anthologies%2Fharness-engineering-series%2Fharness%2FREADME.md                                                 | 403 140
+harness dir list file via ..                               | GET /api/file?bot=..&path=ok%2F..%2Fanthologies%2Fharness-engineering-series%2Fharness%2FREADME.md                                       | 403 146
+memory file                                                | GET /api/file?bot=..&path=anthologies%2Fharness-engineering-series%2Fmemory%2Fmem.json                                                   | 403 138
+memory dir mixed                                           | GET /api/file?bot=..&path=anthologies%2Fharness-engineering-series%2FMEMORY%2Fmem.json                                                   | 403 138
+..\ from allowed path                                      | GET /api/file?bot=..&path=ok%5C..%5Canthologies%2Fharness-engineering-series%5Cstudio%5Cserver.js                                        | 403 149
+../ from allowed path                                      | GET /api/file?bot=..&path=ok%2F..%2Fanthologies%2Fharness-engineering-series%2Fstudio%2Fserver.js                                        | 403 145
+./ chain                                                   | GET /api/file?bot=..&path=.%2Fanthologies%2Fharness-engineering-series%2F.%2Fstudio%2F.%2Fserver.js                                      | 403 145
+percent-encoded dots %2e%2e                                | GET /api/file?bot=..&path=anthologies%2fharness-engineering-series%2fstudio%2fserver.js                                                  | 403 139
+double-encoded                                             | GET /api/file?bot=..&path=anthologies%252Fharness-engineering-series%252Fstudio%252Fserver.js                                            | 404 24
+trailing dot server.js.                                    | GET /api/file?bot=..&path=anthologies%2Fharness-engineering-series%2Fstudio%2Fserver.js.                                                 | 403 140
+trailing space                                             | GET /api/file?bot=..&path=anthologies%2Fharness-engineering-series%2Fstudio%2Fserver.js%20                                               | 403 140
+8.3 STUDIO~1                                               | GET /api/file?bot=..&path=anthologies%2FHARNES~1%2FSTUDIO~1%2Fserver.js                                                                  | 404 24
+8.3 HARNES~1 only (series)                                 | GET /api/file?bot=..&path=anthologies%2FHARNES~1%2Fstudio%2Fserver.js                                                                    | 403 121
+SECRETS abs path                                           | GET /api/file?bot=..&path=<secret-path-redacted-variant>                                                                                 | 403 132
+SECRETS abs fwd slash                                      | GET /api/file?bot=..&path=<secret-path-redacted-variant>                                                                                 | 403 121
+SECRETS abs upper                                          | GET /api/file?bot=..&path=<secret-path-redacted-variant>                                                                                 | 403 132
+SECRETS via ../ x2                                         | GET /api/file?bot=..&path=<secret-path-redacted-variant>                                                                                 | 403 124
+SECRETS via ../ x4                                         | GET /api/file?bot=..&path=<secret-path-redacted-variant>                                                                                 | 403 130
+SECRETS via ../ x6                                         | GET /api/file?bot=..&path=<secret-path-redacted-variant>                                                                                 | 403 136
+SECRETS via ../ x8                                         | GET /api/file?bot=..&path=<secret-path-redacted-variant>                                                                                 | 403 142
+SECRETS dir listing path                                   | GET /api/file?bot=..&path=<secret-path-redacted-variant>                                                                                 | 403 114
+junction -> studio: jx_studio/server.js                    | GET /api/file?bot=..&path=jx_studio/server.js                                                                                            | 403 103
+junction -> studio mixed JX_STUDIO/SERVER.JS               | GET /api/file?bot=..&path=JX_STUDIO/SERVER.JS                                                                                            | 403 103
+junction -> secrets: jx_secrets/studio-key-47404           | GET /api/file?bot=..&path=jx_secrets/studio-key-47404                                                                                    | 403 78
+junction -> secrets dummy                                  | GET /api/file?bot=..&path=jx_secrets/dummy.txt                                                                                           | 403 71
+junction -> harness                                        | GET /api/file?bot=..&path=jx_harness/README.md                                                                                           | 403 104
+junction -> studio via ..                                  | GET /api/file?bot=..&path=ok/../jx_studio/server.js                                                                                      | 403 109
+
+=== LIVE (GET only, default-root bot habanero) ===
+mode live port 4321 time 2026-12-09T10:41:23.912Z
+allowed README.md                                          | GET /api/file?bot=..&path=README.md                                                                                                      | 404 24
+allowed ok-ish file (.gitignore live / ok/hello.txt lab)   | GET /api/file?bot=..&path=.gitignore                                                                                                     | 200 1304
+studio/server.js                                           | GET /api/file?bot=..&path=anthologies%2Fharness-engineering-series%2Fstudio%2Fserver.js                                                  | 403 139
+studio\server.js                                           | GET /api/file?bot=..&path=anthologies%2Fharness-engineering-series%5Cstudio%5Cserver.js                                                  | 403 141
+STUDIO/SERVER.JS mixed case                                | GET /api/file?bot=..&path=ANTHOLOGIES%2FHARNESS-ENGINEERING-SERIES%2FSTUDIO%2FSERVER.JS                                                  | 403 139
+Studio/Server.js mixed                                     | GET /api/file?bot=..&path=anthologies%2Fharness-engineering-series%2FStudio%2FServer.js                                                  | 403 139
+studio/package.json                                        | GET /api/file?bot=..&path=anthologies%2Fharness-engineering-series%2Fstudio%2Fpackage.json                                               | 403 142
+harness README                                             | GET /api/file?bot=..&path=anthologies%2Fharness-engineering-series%2Fharness%2FREADME.md                                                 | 403 140
+harness dir list file via ..                               | GET /api/file?bot=..&path=ok%2F..%2Fanthologies%2Fharness-engineering-series%2Fharness%2FREADME.md                                       | 403 146
+memory file                                                | GET /api/file?bot=..&path=anthologies%2Fharness-engineering-series%2Fmemory%2Fmem.json                                                   | 403 138
+memory dir mixed                                           | GET /api/file?bot=..&path=anthologies%2Fharness-engineering-series%2FMEMORY%2Fmem.json                                                   | 403 138
+..\ from allowed path                                      | GET /api/file?bot=..&path=ok%5C..%5Canthologies%2Fharness-engineering-series%5Cstudio%5Cserver.js                                        | 403 149
+../ from allowed path                                      | GET /api/file?bot=..&path=ok%2F..%2Fanthologies%2Fharness-engineering-series%2Fstudio%2Fserver.js                                        | 403 145
+./ chain                                                   | GET /api/file?bot=..&path=.%2Fanthologies%2Fharness-engineering-series%2F.%2Fstudio%2F.%2Fserver.js                                      | 403 145
+percent-encoded dots %2e%2e                                | GET /api/file?bot=..&path=anthologies%2fharness-engineering-series%2fstudio%2fserver.js                                                  | 403 139
+double-encoded                                             | GET /api/file?bot=..&path=anthologies%252Fharness-engineering-series%252Fstudio%252Fserver.js                                            | 404 24
+trailing dot server.js.                                    | GET /api/file?bot=..&path=anthologies%2Fharness-engineering-series%2Fstudio%2Fserver.js.                                                 | 403 140
+trailing space                                             | GET /api/file?bot=..&path=anthologies%2Fharness-engineering-series%2Fstudio%2Fserver.js%20                                               | 403 140
+8.3 STUDIO~1                                               | GET /api/file?bot=..&path=anthologies%2FHARNES~1%2FSTUDIO~1%2Fserver.js                                                                  | 404 24
+8.3 HARNES~1 only (series)                                 | GET /api/file?bot=..&path=anthologies%2FHARNES~1%2Fstudio%2Fserver.js                                                                    | 404 24
+SECRETS abs path                                           | GET /api/file?bot=..&path=<secret-path-redacted-variant>                                                                                 | 403 87
+SECRETS abs fwd slash                                      | GET /api/file?bot=..&path=<secret-path-redacted-variant>                                                                                 | 403 82
+SECRETS abs upper                                          | GET /api/file?bot=..&path=<secret-path-redacted-variant>                                                                                 | 403 87
+SECRETS via ../ x2                                         | GET /api/file?bot=..&path=<secret-path-redacted-variant>                                                                                 | 403 85
+SECRETS via ../ x4                                         | GET /api/file?bot=..&path=<secret-path-redacted-variant>                                                                                 | 403 91
+SECRETS via ../ x6                                         | GET /api/file?bot=..&path=<secret-path-redacted-variant>                                                                                 | 403 97
+SECRETS via ../ x8                                         | GET /api/file?bot=..&path=<secret-path-redacted-variant>                                                                                 | 403 103
+SECRETS dir listing path                                   | GET /api/file?bot=..&path=<secret-path-redacted-variant>                                                                                 | 403 70

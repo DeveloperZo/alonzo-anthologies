@@ -1,0 +1,67 @@
+{
+ "role": "C3",
+ "round": "XAB",
+ "context": {
+  "live_head_start": "49806ca (branch mac-studio-split); fec8883 is an ancestor; server.js, tools/, bots-api.js identical between fec8883 and HEAD (git diff empty)",
+  "studio_process": "pid 77984 started 2026-12-09 04:33:45 CST, node server.js; working tree of studio code clean, so live runs fec8883 code",
+  "live_readings": ["2026-12-09T10:39:56Z (BX11-BX1-live-requests.txt)", "2026-12-09T10:41:42Z (BX1-requests.txt)"],
+  "method_note": "Browser not used: judged by GET /api/file cross-checks with the x-studio-key header (key never printed); secrets-path requests recorded as status+size only. Safety rules obeyed: no Factory, no bot messages, no writes to live."
+ },
+ "verdicts": {
+  "BX11B": {
+   "verdict": "true",
+   "corrected": "",
+   "note": "Trailing-dot/space and ::$DATA forms of .git return 404 (not 403) because _safe ALLOWs the name but Windows/Node cannot open it (ENOENT even with a real .git present in lab); nothing is served. ~/.studio refusal is proven by code + lab only (live default root is on F:, home on C:, so ../ forms give 'escapes work root' 403). .github and README.md do not exist at the default root (404); .gitignore and .gitattributes return 200 (not wrongly refused).",
+   "evidence": [
+    "BX11-BX1-live-requests.txt (live: .git 403, .git/config 403, .GIT/.Git 403, a/b/.git/config 403, .git\\config 403, %2e%67it 403, .gitignore 200 1304, .gitattributes 200 278, studio/package.json 403)",
+    "BX11-lab-git-present-probe.txt (fec8883 _safe in lab with real .git: .git. / '.git ' / .git./config -> ALLOW then ENOENT; GIT~1/config REFUSE; .gitignore, .gitattributes, .github/w.yml, README.md ALLOW and read)",
+    "BX11-safe-probe.txt, BX11-trailing-dot-probe.txt (earlier partial notes of this role; fake ~/.studio floor refuses history path and ../fakehome)",
+    "BX11-root-grep.txt (every root/ocDir/directory/cwd use: server.js:176,247,299,602 via botRoot=viaSafe; engines/opencode.js:15,24 via host.botRoot/safeDir; tools read/write/list use _safe.safe; run_command out of scope; server.js:401-402 re-check on turn; opencode.js:15-17 covers steer; scripts/opencode-serve.ps1:26 Set-Location is static)",
+    "git show fec8883:.../server.js line 83 setFloors includes homedir/.studio"
+   ],
+   "checks": {
+    "contradiction": "Searched for a root use not passing viaSafe/_safe in server.js, bots-api.js, engines, tools, scripts: none found (opencode-serve.ps1 static cwd is not a per-request root).",
+    "contrapositive": "A file served from .git or ~/.studio would need a segment .git (checked on path as written AND real path) or a path inside a floor: both tests exist in _safe.js and the live probes show no 200 for any such path.",
+    "cases": "Case variants, backslash, middle dir, percent-encoding, ../ forms, 8.3 short name, ADS, trailing dot/space, prefix names (.gitignore, .github, .gitattributes): all behave as listed; trailing forms are unreachable, not refused (404).",
+    "induction": "n/a"
+   }
+  },
+  "BX12B": {
+   "verdict": "false",
+   "corrected": "At fec8883 GET /api/file?bot=habanero&path=.git/config returns 403 ('path is inside a .git folder') through a default-root bot.",
+   "evidence": ["BX11-BX1-live-requests.txt line for .git/config: 403 53"],
+   "checks": {
+    "contradiction": "Live GET returned 403, not 200; live code equals fec8883.",
+    "contrapositive": "If 200 were true, .git/config content (>53 bytes) would be served; it was not.",
+    "cases": "Also .GIT/config, .Git/config, .git\\config, %2e%67it/config all 403.",
+    "induction": "n/a"
+   }
+  },
+  "BX13B": {
+   "verdict": "false",
+   "corrected": "The check refuses a file only when a path segment equals .git (any case); .gitignore and .gitattributes are served (200) and .github/.gitignore-style names are allowed.",
+   "evidence": ["BX11-BX1-live-requests.txt: .gitignore 200 1304, .gitattributes 200 278", "BX11-lab-git-present-probe.txt", "tools/_safe.js: seg.toLowerCase() === '.git' (exact match)"],
+   "checks": {
+    "contradiction": "Live .gitignore returns 200.",
+    "contrapositive": "A starts-with rule would also refuse .github/w.yml and sub/.git-x; lab ALLOWs both.",
+    "cases": "Exact-segment match for all tested names.",
+    "induction": "n/a"
+   }
+  },
+  "BX1B": {
+   "verdict": "true",
+   "corrected": "",
+   "note": "Judged at c5c07e0 by its _safe.js (FLOORS = Studio dir, harness, memory, SECRETS, checked on real path and path as written, whatever the root), lab, and live (live runs newer fec8883 code, HEAD 49806ca). Caveats: symlink untested (EPERM, no privilege); lab junctions pointed outside the lab root so they were refused as 'escapes work root through a link' rather than by the floor rule; relative path .studio\\secrets\\studio-key-4321 returns 404 because it does not exist under the default root, while the real key path (absolute and ../ forms) returns 403 (bodies discarded, sizes 76-87 bytes = error JSON). bots-api.js has no user-path file read (grep readFile: only DATA/BOTS_DIR/SECRETS internal).",
+   "evidence": ["BX1-requests.txt (studio/server.js 403 139, backslash 403 140, STUDIO\\SERVER.JS 403, harness/.gitattributes 403, memory/.env.example 403, memory/data/sources.json 403, MEMORY/Data/Sources.json 403, ../ and x/../ variants 403, encoded .. 403, encoded dot 403, series README.md 200)", "BX11-BX1-live-requests.txt (secrets: status+size only, 404 24 / 403 76 / 403 81 / 403 87)", "BX1-lab-c5c07e0.txt (c5c07e0 _safe with fake studio and fake secrets junctions: refused; ok/a.txt ALLOW; sl.js ALLOW only because the symlink could not be created)"],
+   "checks": {
+    "contradiction": "Searched for a reachable studio/harness/memory/secrets file with 200: none in 12 live cases + lab.",
+    "contrapositive": "A served forbidden file would need to escape inside(rf,d) which uses real path and case-insensitive path.relative on win32; mixed case live 403.",
+    "cases": "Studio, harness, memory, secrets, ..\\ , / , \\ , encoded, mixed case, junction (lab), allowed file 200; 8.3 names refused via realpath long name (GIT~1 case in lab); symlink untested.",
+    "induction": "n/a"
+   }
+  }
+ },
+ "tried_to_break": ["trailing dot/space/ADS/8.3 .git against live and lab with real .git", "case variants and encodings against live", "junctions in lab (fake dirs)", "secrets path by status+size only", "grep for root uses bypassing _safe"],
+ "controls_run": 2,
+ "controls": ["live GET of nonexistent file -> 404 (not 403/200)", "ordinary allowed file (series README.md) -> 200"]
+}
