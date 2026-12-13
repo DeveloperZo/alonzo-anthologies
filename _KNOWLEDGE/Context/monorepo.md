@@ -34,7 +34,7 @@ purpose, and each project folder keeps its own name and tooling.
 | --- | --- |
 | `anthologies/website-series/` | `site/` (Quartz) |
 | `anthologies/resume-series/` | `resumeContent/` (React SPA), `coverLetters/`, `applications/` |
-| `anthologies/gatekeeper-series/` | Planning only (2026-11-17). Knowledge repository, workbench and validation tool, distilled from the private `GatekeeperProtocol` repo. Start at its `README.md` and `planning/` |
+| `anthologies/harness-engineering-series/` | Created 2026-12-06. The harness around frontier planners and local workers: plan, grilling, and the Gatekeeper's Protocol plans (`gatekeeper/`, moved from `anthologies/gatekeeper-series/`). Start at its `README.md` |
 | `../williams-home-library/` | Concept only (2026-11-17). The desktop as a home server for local LLMs, reachable from limesalt (the laptop) at home and away |
 
 A series may start as planning docs with no code. The source repo for
