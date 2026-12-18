@@ -9,8 +9,9 @@ Update trigger: when Zo changes the thesis, the parts, the adaptation table or t
 Last updated: 2026-12-18
 -->
 
-Zo's notes of 2026-12-18, word for word. Only headings, tables and bold
-were added.
+The direction Zo posted on 2026-12-18 and described as distilled from their
+notes, word for word. In it, "you" and "yours" mean Zo. Only headings, tables
+and bold were added.
 
 ## Thesis
 
