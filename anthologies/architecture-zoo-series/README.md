@@ -9,14 +9,17 @@ Update trigger: when the direction changes, a chapter is started, or an open ite
 Last updated: 2026-12-18
 -->
 
-Status: direction only. No chapters drafted. Created 2026-12-18.
+Status: stage 1 of 7, design. No chapters drafted, no plates drawn. Created
+2026-12-18.
 
 **Thesis (Zo):** The ultimate purpose of architecture is to understand,
 manipulate, and predict the cost of change.
 
-The direction, in Zo's words, is in [planning/PLAN.md](planning/PLAN.md):
-the adaptation table, the four parts, the Meadows mapping, the
-repository interface example and a possible opening.
+| File | What it holds |
+| --- | --- |
+| [planning/PLAN.md](planning/PLAN.md) | Zo's direction, word for word |
+| [planning/BLUEPRINT.md](planning/BLUEPRINT.md) | Proposed design: the tested argument, the method, the chapter map, the plate concepts and the stages |
+| [planning/EVIDENCE.md](planning/EVIDENCE.md) | Sources, how far each was read, and the gaps |
 
 ## The four parts
 
@@ -42,18 +45,18 @@ repository interface example and a possible opening.
 
 ## Open items for Zo
 
-1. **Which animals.** The MediumArticle definition allows only Meadows'
-   own five species and says not to invent another. This series uses
-   architectural species (CSR, CQRS, Saga and so on). Either the series
-   gets its own format, or the definition gets an exception.
-2. **Which shape.** The same definition fixes five beats for every
-   article. The plan rejects giving every animal an identical template.
-3. **The opening's count.** It starts with "Two architects", then
-   describes a third. Left as written.
-4. **Two animals missing from the table.** Transaction Scripts and
-   Vertical Slice Architecture appear in the parts, but have no row in
-   the adaptation table.
+1. **The running case.** The blueprint proposes one ticket office for the
+   whole series.
+2. **The Part I plates.** Six concepts (DIA-501 to DIA-506) wait for
+   approval before anything is drawn.
+3. **Format.** The blueprint keeps the MediumArticle mechanics and sets
+   aside its five beats and its limit to Meadows' own animals.
+4. **The opening's count.** It starts with "Two architects", then
+   describes a third. Left as written in the plan.
+5. **Two rows added to the adaptation table.** Transaction Script and
+   Vertical Slice had none. The blueprint proposes wording.
 
 ## Changelog
 
+- 2026-12-18: Added the blueprint and the evidence file.
 - 2026-12-18: Series created with Zo's direction. No chapters.
