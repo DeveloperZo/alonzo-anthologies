@@ -69,3 +69,18 @@ Name a branch for the feature or milestone it carries, in the repo's own
 style: `feat/play-mode-achievements`, `diagrams/site-and-home-library`.
 Never put the name of an assistant, a tool or a session id in a branch
 name, even when the session was handed a default branch name that has one.
+
+## Review before Zo sees it (2026-12-18)
+
+Zo rejected imprecise diagrams, inflated wording and claims with no
+grounding, after the architecture zoo series showed metaphor plates
+that no one had checked. Zo also asked that work use the local models as
+much as possible.
+
+How to apply: before showing a stage, have reviewers who did not write it
+check technical precision, language and sources, and fix what they find. A
+plate must show a real mechanism and make a claim that could turn out
+false. When Zo finds a fault, do not open with agreement: say what was
+wrong, why the review missed it, and what changed. Give extraction,
+mechanical checks and first drafts to the local models, and report the
+measured split.
