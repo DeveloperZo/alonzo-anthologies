@@ -181,3 +181,17 @@ the repo's: Angelou's cadence and concrete detail, Muller's warmth. The
 misconception comes first, and each beat ends on the question that the next
 one answers. This replaces "say the point first" above for the shape of the
 whole piece. Inside a beat, still say plainly what each example shows.
+
+Zo's frame for Part I (2026-12-19): "The premise: Software Architecture is
+about controlling the cost of change. The vehicle: Analogy of software
+architectures functioning as different restaurant types". "Story A can be
+about something directly in software architecture. Story B should be about a
+little known remarkable story about food that maintains our cost of change and
+control (ideally black centered otherwise it can be other PoC)". Zo then
+corrected a one-to-one mapping: "a restaurant can be reconfigured to have
+different appeal to connect that a software architecture we describe as a food
+truck can also have a fine dining configuration".
+
+How to apply: keep the kind and its configuration as two separate things. Do
+not rank kinds. When Zo gives an example, find the idea it carries before
+checking its facts.
