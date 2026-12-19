@@ -9,11 +9,16 @@ Update trigger: when the direction changes, a chapter is started, or an open ite
 Last updated: 2026-12-18
 -->
 
-Status: design, with a first trial of stages 2 and 3. No chapters drafted. One plate proposed. Created
+Status: design with one observed refund change, a draft opening in the blueprint, and proposed plates. No complete chapters drafted. Created
 2026-12-18.
 
 **Thesis (Zo):** The ultimate purpose of architecture is to understand,
 manipulate, and predict the cost of change.
+
+Keep this thesis verbatim. The series investigates the causes of change
+cost, how architectural decisions alter it, and what we can predict before
+making a change. The ticket office illustrates the argument; it is not
+a universal architecture benchmark.
 
 | File | What it holds |
 | --- | --- |
@@ -48,15 +53,13 @@ manipulate, and predict the cost of change.
 
 ## Open items for Zo
 
-1. **The method.** The blueprint proposes a small ticket office program,
-   with plates and figures taken from real changes to it.
-2. **The opening's count.** It starts with "Two architects", then
-   describes a third. Left as written in the plan.
-3. **The adaptation table.** Transaction Script and Vertical Slice
-   Architecture appear in the parts but have no row.
+1. **Part I prose.** Start from the observed refund change and Parnas's comparison, with the opening in the blueprint as a candidate for Zo.
+2. **Comparative specimens.** Demonstrate actual alternative arrangements only when a claim requires them. Fix and test the purchase invariant before comparing concurrency.
+3. **Plates.** Review the proposed concepts; none is accepted yet.
 
 ## Changelog
 
+- 2026-12-18: Protected the thesis and CSR tenets, corrected the interpretation of the first experiment, and tightened the narrative direction without changing the four-part plan.
 - 2026-12-18: Added the keystones, the first ticket office version and change, and a draft of DIA-501.
 - 2026-12-18: Blueprint rewritten after three rounds of review. Metaphor plates withdrawn.
 - 2026-12-18: Added the blueprint and the evidence file.

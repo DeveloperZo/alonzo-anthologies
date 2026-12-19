@@ -46,9 +46,11 @@ read. **Part** means the passages behind the stated claim were read.
 2. **Meadows.** Every use of her terms needs a page reference.
 3. **Booch.** Search results credited a cost-of-change definition to him. No primary source was found, so the series does not cite it.
 4. **Recorded cost.** No study using actual effort has been found.
-5. **Against the thesis.** Evidence that people, tests or tooling matter more than structure has not been searched for yet.
+5. **Other drivers of cost.** Seek evidence about the contribution of people, tests, tooling and organizational conditions alongside structure. The thesis concerns architecture's role, not an exhaustive causal model of every cost.
+6. **Comparable implementations.** The refund experiment uses only CSR. The three diagram views are not alternative architectures. A passing sequential test suite does not establish equivalent concurrency or failure behavior.
 
 ## Changelog
 
+- 2026-12-18: Clarified the limits of the experimental evidence. Parnas's changeability comparison and the author's correction to circular-shift ordering were independently spot-checked against the original PDF (pp. 1055 to 1057). No new quantitative cost claim is introduced.
 - 2026-12-18: Opened the sources known only from search summaries. Removed what could not be opened.
 - 2026-12-18: Created.
