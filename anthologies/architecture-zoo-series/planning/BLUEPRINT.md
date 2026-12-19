@@ -313,7 +313,7 @@ extraction and mechanical checks.
 
 ## Changelog
 
-- 2026-12-19: The Part I article is drafted in `../part-1/`. It departs from section 4 in places: section 3 uses Knight Capital, section 5 uses six identical checks in place of a domain model comparison, and section 6 uses what builds up in place of the two-store case.
+- 2026-12-19: The Part I article is drafted in `../part-1/`. At Zo's direction it is told through a restaurant kitchen, and the ticket office moves to closed notes. It departs from section 4 in places: section 3 is what to keep in the kitchen and what to buy, section 5 is sharing by coincidence, with Knight Capital, and section 6 is what builds up.
 - 2026-12-18: Protected the governing thesis, clarified CSR and habitat, corrected DIA-501's comparison, added the cost profile and restored the part-level narrative rhythm. The four parts and original plan remain intact.
 - 2026-12-18: DIA-501 drawn from the first change. Its prediction was wrong and is replaced by the result.
 - 2026-12-18: Rewritten. Metaphor plates withdrawn, the example changed from an illustration to a program to be written, costs sourced except for Domain Model, Parts II to IV left at the plan's outline.

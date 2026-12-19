@@ -9,7 +9,7 @@ Update trigger: when either change or its programs are edited
 Last updated: 2026-12-19
 -->
 
-Both start from `csr-change-1`. They were made for the Part I article after its argument was planned,
+Both start from `csr-change-1`. They were made for the Part I article, which now cites them in closed notes, after its argument was planned,
 so they illustrate it. They are not predictions, and they compare no architectures.
 
 ## Change 2: keep the records on disk (`disk/`)
@@ -31,8 +31,8 @@ two for `one-copy`. The second one is the unwanted effect.
 ## To check, from this folder
 
 ```
-node ../part-1/diagrams/restart.mjs disk
-TICKET_APP=disk node tests/behavior.mjs ../part-1/diagrams/restart.mjs tiered
-node ../part-1/diagrams/late.mjs six-copies
-node ../part-1/diagrams/late.mjs one-copy
+node tests/restart.mjs disk
+TICKET_APP=disk node tests/behavior.mjs tests/restart.mjs tiered
+node tests/late.mjs six-copies
+node tests/late.mjs one-copy
 ```

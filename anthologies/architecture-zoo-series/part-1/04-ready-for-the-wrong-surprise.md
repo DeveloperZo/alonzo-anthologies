@@ -6,29 +6,25 @@ draft: true
 
 *Section 4 of 6*
 
-*Every way of splitting a program is a bet on what will change next. Our shop won one bet and lost another.*
+*Every way of organizing a kitchen is a bet on what will change next.*
 
-Good programs are supposed to be flexible. Flexible for which changes?
+Our restaurant is organized the way many are. **Waiters** talk to people. **Cooks** decide what to do with an order and make it. The **pantry** keeps the ingredients and hands them over.
 
-A program is written as text, called **code**, and kept in files. Here is how the ticket shop's code is split. Some of it **talks to people**: it takes a request in and sends an answer out. Some of it **decides**: who gets a refund, whether a seat is free. Some of it **remembers**: it puts records away and finds them again. It is a very common way to build this kind of program. If you work with programmers, you may hear the three called *controllers*, *services* and *repositories*.
-
-It looks tidy, and it was ready for a certain kind of surprise. So the owner's second request was an easy one.
-
-The shop kept its records in the computer's working memory, which is wiped when the program stops. Switch the shop off, and every ticket was gone. The owner would like that to stop. So we moved the records to disk, which keeps what is written on it. Now Ana can buy a ticket, we can restart the shop, and she can still cancel and get her \$25.
+It looks tidy, and it is ready for some surprises. Here are two.
 
 ![](diagrams/DIA-504.svg)
 
-On the right, the three files that remember had to change. None of the others did. The deciding code asks for Ana's ticket the same way it always has, and has no idea that the ticket now comes from a disk. It is Parnas's secret again, and it held.
+First, the restaurant starts buying its vegetables from a new farm. The pantry has a new phone number, a new delivery day and different boxes. The cooks ask for tomatoes and get tomatoes. The waiters never hear about it.
 
-Now the left side, the refund rule from section 1. It went straight through the files that decide: the one for tickets, the one for concerts and the one for reports. The walls between talking, deciding and remembering didn't help at all, because the trouble was all on one side of them. It was between one deciding file and another.
+Then the owner has a friendly idea. Let people leave anything out of any dish. No onions, no cheese, no sauce. It would fit on a sign in the window. But now every waiter needs a way to write it down, and every cook has to work out what their dish is without the thing that held it together. The neat split between waiters, cooks and pantry doesn't help, because this change runs straight through it.
 
-The shop has one wall around *how records are kept*. It had no wall around *what cancelled means*. Nobody chose that. It came with the usual way of building these things, and nobody asked whether refunds were likelier to change than disks.
+Neither change is bigger than the other when you say it out loud. The restaurant was set up for one of them.
 
-**A program is never just flexible. It is flexible for something.**
+Programs are very often split the same way. Some of the code talks to people, some of it decides, and some of it remembers. Programmers call the three *controllers*, *services* and *repositories*, and you can read them as waiters, cooks and pantry. It is a good arrangement for changing farms. It does much less for you when the idea of a dish changes.
 
-> [!note]- How far to trust the second change
-> We made it ourselves, on a small program, and it was close to the best case. Each remembering file now keeps its records in its own file on disk. All 17 of the shop's tests still passed, and a ticket bought before a restart could be cancelled after it. It is an exercise, not something to run a real shop on. Moving to a real database could reach further. For example, if two people buy the same seat at the same instant, the deciding code and the database may both need to be involved in saying no to one of them.
->
-> The board leaves out the file that connects all the others. Neither change touched it. One of the five *decides* files only lists the error messages.
+Every split is a bet, including this one. The trouble starts when nobody remembers making it. **A kitchen is never just flexible. It is flexible for something.**
 
-*If the trouble was one idea known in too many places, the cure sounds obvious. Find everything that looks the same and put it in one place. The owner's third request shows what that can do.*
+> [!note]- We tried it on a real program
+> Our ticket program is split into those three kinds of code. First we changed where it keeps its records, from the computer's working memory to its disk. That is the new farm. Three files changed, all in the pantry, and nothing else did. Then we compared that with the new refund rule from section 1. It also changed three files, all among the cooks, so the split did keep it away from the waiters and the pantry. What the split couldn't do was give the idea one home. Three cooks had to learn the new rule, and the sales report is the one that is easy to forget. This was one small program, and the first change was close to a best case. Moving to a full database could reach further.
+
+*When one idea is known by every cook, the cure sounds obvious: make it once and share it. Sometimes that is how you ruin the bread.*

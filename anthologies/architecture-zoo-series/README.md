@@ -27,7 +27,7 @@ a universal architecture benchmark.
 | [planning/EVIDENCE.md](planning/EVIDENCE.md) | Sources, how far each was read, and the gaps |
 | [planning/KEYSTONES.md](planning/KEYSTONES.md) | One keystone statement for each chapter, and how far each has been checked |
 | [ticket-office/](ticket-office/) | The example program, its tests, the first change with its prediction and result, and two later changes |
-| [part-1/](part-1/) | Draft of the Part I article, six sections taught at a whiteboard, with nine boards |
+| [part-1/](part-1/) | Draft of the Part I article, six sections told through one restaurant kitchen, with ten whiteboard boards |
 | [diagrams/proposals/](diagrams/proposals/) | Plates waiting for Zo |
 
 ## The four parts

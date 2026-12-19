@@ -149,3 +149,8 @@ few numbers as possible, side details in a closed note at the end.
 Zo on the rewrite (2026-12-19): "the example works the content needs an
 overhaul. So me the article". The session read this as: keep the ticket shop,
 and write the whole Part I article around it, not one lesson at a time.
+
+Zo after reading the full draft (2026-12-19): "lets use a restaurant or
+cooking example as those are apt for software architecture (knowing what to
+keep in kitchen vs grocery story etc etc)". The kitchen now carries Part I,
+and the ticket program is kept in closed notes as the tested example.
