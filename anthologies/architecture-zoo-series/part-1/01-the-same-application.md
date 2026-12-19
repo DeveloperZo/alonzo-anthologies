@@ -6,69 +6,70 @@ draft: true
 
 *Section 1 of 6*
 
-*One refund rule changed. The part of the program that broke was one nobody had mentioned.*
+*We change one part of a program. A part we never touched starts giving the wrong answer.*
 
-Here is a ticket office. We are going to change one rule and watch what has to move.
+Think of a program as a team. Each part has one job. The parts don't all talk to each other, but many of them read and write the same records.
 
-The ticket office sells seats for live events. Ana buys seat A1. The seat is 50.00, the booking fee is 5.00, so she pays 55.00. She can ask what she would get back, and then she can cancel.
+Here is a program that sells concert tickets. We only need two of its parts.
 
-The rule today: cancel a ticket, get everything back.
+- The **cancel part**. You cancel, it gives your money back, and it writes *cancelled* on your ticket.
+- The **report part**. When the owner asks about a concert, it says how much money was given back.
+
+Ana paid \$55 for a ticket, and she cancels it.
 
 ![](diagrams/DIA-501A.svg)
 
-Follow the arrows. Cancelling writes one word on Ana's ticket: *cancelled*. Later, somebody at the venue opens the sales report and wants to know how much money went back to buyers. The report finds the cancelled tickets and adds up what they paid. Ana paid 55.00, so it says 55.00. Correct.
+Look at how the report gets its number. It doesn't ask the cancel part. It looks at Ana's ticket, sees *cancelled*, sees she paid \$55, and says \$55 was given back.
 
-Now the business changes its mind. From today:
+That works, because the rule is that you get all your money back.
 
-- Cancel a week or more before the event and you get the seat price back.
-- Cancel later than that, but at least a day before, and you get half the seat price.
-- Cancel in the last day and you get nothing.
-- The booking fee stays with the venue whenever a buyer cancels.
+Then the owner changes the rule. If you cancel late, you get less back. Ana cancels two days before the concert, so she now gets \$25. (Her \$55 was a \$50 seat and a \$5 booking fee. This late, she gets half the seat price and none of the fee.)
 
-Before you look at the next board, write down which parts of the program you would open.
-
-You might write two. The part that cancels a ticket, because it hands the money back. The part that quotes a refund, because it has to promise the same amount. Both are right. So we change those two, and nothing else, and Ana cancels two days before the show.
+Which part would you change? The cancel part. It hands out the money. So we change that one and leave the rest alone.
 
 ![](diagrams/DIA-501B.svg)
 
-Ana gets 25.00. The report says 55.00.
+Ana got \$25. The report tells the owner it was \$55.
 
-No error appeared. The venue kept 30.00 and the report says it kept nothing. (The program's tests do catch it. One of the seventeen fails, the one for the sales report.)
+We didn't touch the report. The program didn't crash or show an error. It just started giving the owner a wrong number.
 
-So what did we break? Look for the arrow between *cancel a ticket* and *sales report*. There isn't one. The report never calls the cancelling code, and the cancelling code never calls the report. Trace the calls out from the refund rule and you will not reach it.
-
-Now look at what the report does: *cancelled? Then add what they paid.* That is an assumption, and it was true only under the old rule, when what buyers paid and what they got back were the same number. We changed the rule, and the two numbers came apart.
-
-The two parts were connected the whole time. They were connected by what the word *cancelled* meant.
-
-Let's fix it.
+So what happened? Look at the one word both parts use.
 
 ![](diagrams/DIA-501C.svg)
 
-The report needs to know what was given back, and the ticket is where it already looks. So the ticket gets a new line. Cancelling fills it in, and the report adds that line up instead.
+The report was never told how much Ana got back. It saw *cancelled* and filled in the rest: cancelled must mean she got everything. Under the old rule that was true every time. Under the new rule it isn't.
 
-The fourth red name on the board is the odd one. When the organizer cancels a whole event, every buyer still gets everything back. That rule did not change. But this report now relies on the new line, so cancelling an event has to fill it in too, with the full amount. Leave that out, cancel an event, and the refund total on the report is no longer a number.
+Say your family always eats at six, so "see you at dinner" means six. One day dinner moves to seven, and nobody tells your friend. Your friend did nothing different, and still turns up at the wrong time.
 
-There are other ways to do this. The office could keep a separate list of refunds. The report could treat a missing line as a full refund. You could also argue that the amount should have been stored from the first day. It was not, because nothing had needed it yet.
-
-Count what we have. Two parts changed because of the rule. Two more changed because of something the rule disturbed.
-
-Now bring in three architects and ask each of them to describe the program we just changed. It answers eleven requests in all: create an event, hold a seat, buy a ticket, and so on. Each dot is one request.
+The fix is to stop guessing. The cancel part writes the amount on the ticket, and the report reads it.
 
 ![](diagrams/DIA-501D.svg)
 
-The first architect sees layers: controllers that talk to callers, services that run the business, repositories that keep the records. To her, the change stayed put. One layer of three.
+One new rule, and we had to edit two parts. The full program needed four edits. The page that tells you how much you *would* get back had to learn the new rule too. And the part that cancels a whole concert needed an edit, although its own rule stayed the same: everyone still gets all their money back. It has to write the amount down now, because the report looks for it.
 
-The second sorts requests by whether they write or read. To him, the change crossed over. Two of the writes, two of the reads. (Every request also starts by freeing seats that were held but never bought. I left that off the board.)
+So was that a small change or a big one? The program does eleven jobs, like selling a ticket or showing the free seats. Each dot is one job, and red means we had to edit it. In the first drawing, the red box is the kind of code we edited.
 
-The third asks what can be released without releasing something else. To them the question of where the change stayed is beside the point. The program ships as one piece, so the seven requests that did not change go out with the four that did.
+![](diagrams/DIA-501E.svg)
 
-All three are right. Nobody has compared two designs here. It is one program, and each architect asked it a different question. "It's a layered system" answers only the first.
+Ask **what kind of work changed**, and it looks small. Some code talks to people, some makes decisions, some remembers things. Only the deciding code changed.
 
-So be careful what you take from this board. It does not show that layers are cheaper than anything. It is one small program, written for this series, and one change. (When we changed it for real, we listed the report among the files to edit before starting. I left it alone for one board so you could watch it go wrong.) What it shows is narrower. The first board already had an arrow from the ticket to the report. Had we asked what the report assumes about a cancelled ticket, we would have known to open it.
+Ask **who writes on the records and who only looks**, and it looks wider. We changed some of both.
 
-That is the work this series is about. The ultimate purpose of architecture is to understand, manipulate, and predict the cost of change. On these boards we have only worked on the first: why one rule needed four edits.
+Ask **what gets updated together**, and it is the whole thing. This program goes out as one piece, so all eleven jobs are replaced, even the seven we never edited.
 
-What else would we have had to change if the same application had been organized differently?
+It is the same program and the same change each time. Only the question is different.
 
-*Section 2 takes that question to 1972, when David Parnas designed one small program twice and asked both versions to change.*
+The way a program is split into parts, and the way those parts depend on each other, is called its **architecture**. It has a lot to do with how far a change spreads. That is what this series is about, in one sentence:
+
+**The ultimate purpose of architecture is to understand, manipulate, and predict the cost of change.**
+
+In plainer words: know why a change is hard, arrange the parts so it gets easier, and see the trouble coming before you start.
+
+We could have seen this one coming. Before changing the rule, we needed to ask one question: *who else reads that word, and what do they think it means?*
+
+> [!note]- About the example
+> The ticket shop is a small program written for this series, and the dollar amounts come from running it. We left the report broken on purpose in the second board. The full new rule: cancel a week or more ahead and get the seat price back, cancel at least a day ahead and get half of it, cancel later and get nothing. The booking fee is never returned when you cancel.
+>
+> Programmers have names for the three kinds of work on the last board. Code that talks to people is a *controller*, code that decides is a *service*, and code that remembers is a *repository*.
+
+*Section 2 asks what happens if you split one program up in two different ways. In 1972 David Parnas did that with a small program of his own.*

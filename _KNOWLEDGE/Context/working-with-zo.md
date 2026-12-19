@@ -139,4 +139,9 @@ restate that patch; the series' `planning/BLUEPRINT.md` has the detail.
 
 Zo: "lets go for the whiteboard college tutor style". The session read this
 as covering both the prose and the drawings. First use: the series'
-`part-1/01-the-same-application.md` and its boards. Zo has not judged it yet.
+`part-1/01-the-same-application.md` and its boards.
+
+Zo on the first draft (2026-12-19): "like the style work. Content is not
+clear or ELI15". Keep the board style. Write for a 15-year-old who has never
+programmed: one idea per chapter, plain words before any technical name, as
+few numbers as possible, side details in a closed note at the end.

@@ -27,7 +27,7 @@ a universal architecture benchmark.
 | [planning/EVIDENCE.md](planning/EVIDENCE.md) | Sources, how far each was read, and the gaps |
 | [planning/KEYSTONES.md](planning/KEYSTONES.md) | One keystone statement for each chapter, and how far each has been checked |
 | [ticket-office/](ticket-office/) | The example program, its tests, the first change, the prediction and the result |
-| [part-1/](part-1/) | Draft of chapter 1, taught at a whiteboard, with its four boards |
+| [part-1/](part-1/) | Draft of chapter 1, taught at a whiteboard, with its five boards |
 | [diagrams/proposals/](diagrams/proposals/) | Plates waiting for Zo |
 
 ## The four parts
@@ -60,6 +60,7 @@ a universal architecture benchmark.
 
 ## Changelog
 
+- 2026-12-19: Rewrote chapter 1 for a 15-year-old after Zo found the first draft unclear.
 - 2026-12-18: Drafted Part I chapter 1 in the whiteboard tutor style Zo chose.
 - 2026-12-18: Protected the thesis and CSR tenets, corrected the interpretation of the first experiment, and tightened the narrative direction without changing the four-part plan.
 - 2026-12-18: Added the keystones, the first ticket office version and change, and a draft of DIA-501.
