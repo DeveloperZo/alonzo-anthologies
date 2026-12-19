@@ -203,3 +203,12 @@ you. Earn readers trust not act like you have it".
 How to apply: give the reader something concrete before asking for anything.
 No orders, quizzes, guesses about what the reader thinks, or answers held back
 to look clever. Ask only questions the writer is also wondering about.
+
+Zo's question for Part I (2026-12-19): "What makes changes in software, no
+matter how seemingly small, expensive." When Zo passes on recommendations from
+elsewhere: "tri-validated and pressure test do not blindly accept". Say what
+was taken, changed or left out, and why.
+
+Standing choices for Part I after that test: each restaurant appears only
+where the story needs it; headings describe, they don't instruct; Segment's
+troubles and Edmond Albius's life are never compared or put side by side.
