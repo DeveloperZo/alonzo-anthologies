@@ -105,3 +105,13 @@ because it has to be read before it shows anything.
 How to apply: start from a real artifact of computing, and choose one
 where the point can be seen before a word is read. Do not put an
 unrelated art style on a table.
+
+Zo closed the style exercise on 2026-12-18, calling the punched cards a
+"Better demonstration of elastic designs", and asked to "ground plates in
+the current identity of the text (aka start fresh from the ground up)".
+The concept Zo then told the session to go ahead with: the specimen is the
+program itself, every line of it, with the lines that had to change in rust.
+
+Zo also wants an equal share of keystone statements across the series, to
+"expand, ground and give perspective on the story". They are in the series'
+`planning/KEYSTONES.md`, six for each part.

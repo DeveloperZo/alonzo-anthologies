@@ -9,7 +9,7 @@ Update trigger: when the direction changes, a chapter is started, or an open ite
 Last updated: 2026-12-18
 -->
 
-Status: stage 1 of 6, design. No chapters drafted, no plates drawn. Created
+Status: design, with a first trial of stages 2 and 3. No chapters drafted. One plate proposed. Created
 2026-12-18.
 
 **Thesis (Zo):** The ultimate purpose of architecture is to understand,
@@ -20,6 +20,9 @@ manipulate, and predict the cost of change.
 | [planning/PLAN.md](planning/PLAN.md) | The direction Zo posted, word for word |
 | [planning/BLUEPRINT.md](planning/BLUEPRINT.md) | Proposed design: the thesis and its limits, the method, Part I in detail, and the stages |
 | [planning/EVIDENCE.md](planning/EVIDENCE.md) | Sources, how far each was read, and the gaps |
+| [planning/KEYSTONES.md](planning/KEYSTONES.md) | One keystone statement for each chapter, and how far each has been checked |
+| [ticket-office/](ticket-office/) | The example program, its tests, the first change, the prediction and the result |
+| [diagrams/proposals/](diagrams/proposals/) | Plates waiting for Zo |
 
 ## The four parts
 
@@ -54,6 +57,7 @@ manipulate, and predict the cost of change.
 
 ## Changelog
 
+- 2026-12-18: Added the keystones, the first ticket office version and change, and a draft of DIA-501.
 - 2026-12-18: Blueprint rewritten after three rounds of review. Metaphor plates withdrawn.
 - 2026-12-18: Added the blueprint and the evidence file.
 - 2026-12-18: Series created with Zo's direction. No chapters.

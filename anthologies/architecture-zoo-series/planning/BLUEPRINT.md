@@ -140,7 +140,7 @@ the code confirms it. A claim the code contradicts is replaced by the result.
 
 | Plate | Claim | What is drawn |
 | --- | --- | --- |
-| DIA-501 | The refund rule touches more groups when the modules are grouped by layer than when the same modules are grouped by command and query. Both numbers are predicted first | One set of modules, grouped both ways, with the touched groups marked. Modules that serve both commands and queries form a third, shared group. Each number is given with its total, such as 2 of 3 layers. A third view shows the single deployable unit, with a note that no change can cross a boundary there |
+| DIA-501 | **Drawn.** The refund rule stays in one layer of three, lands in commands, in queries and in the code outside either, and ships the whole program. The prediction here was that layers would be touched more than commands and queries. It was wrong. See `../ticket-office/RESULT-1.md` | Every line of the program, printed three times and grouped three ways, with the changed lines marked |
 | DIA-502 | Three of Parnas's five changes reach more modules in his first design, and he calls a fourth difficult there. A further case he gives would change the definitions in his second design | Both designs, one row per change, with the affected modules marked. The further case marks a changed definition, not a module count |
 | DIA-503 | For most changes in Part I, the number of modules changed is closer to the number of direct dependents than to the number reachable | Three numbers for every change in Part I: direct dependents, modules reachable and modules changed. For each change, also the direct dependents that did not change and the changed modules that were not direct dependents. One change is drawn on the dependency graph |
 | DIA-504 | Moving the seat purchase into one atomic repository call keeps that operation's service code unchanged when PostgreSQL is replaced by DynamoDB. A predicted number of the other repository operations still change their callers or contracts | Every repository operation, marked changed or unchanged, for the easy and the hard replacement. The seat purchase is drawn in two forms: the service controls the transaction, or the repository makes one atomic call |
@@ -214,5 +214,6 @@ extraction and mechanical checks.
 
 ## Changelog
 
+- 2026-12-18: DIA-501 drawn from the first change. Its prediction was wrong and is replaced by the result.
 - 2026-12-18: Rewritten. Metaphor plates withdrawn, the example changed from an illustration to a program to be written, costs sourced except for Domain Model, Parts II to IV left at the plan's outline.
 - 2026-12-18: Created.

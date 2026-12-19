@@ -10,4 +10,4 @@ The buyer no longer gets everything back.
 
 The refund quote and the sales report must agree with what was actually refunded.
 
-Run the tests with `node tests/behavior.mjs csr/app.mjs tiered`.
+Run the tests with `node tests/behavior.mjs csr-change-1/app.mjs tiered`.
