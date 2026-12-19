@@ -17,6 +17,7 @@ read. **Part** means the passages behind the stated claim were read.
 | D. L. Parnas, "On the Criteria To Be Used in Decomposing Systems into Modules", *CACM* 15(12), 1972. https://www.cse.sc.edu/~mgv/csce590f20/ParnasCriteria.pdf | Five changes compared across two designs; the second design's efficiency cost; start from decisions likely to change; a case the second design could not accommodate | Part |
 | Garcia-Molina and Salem, "Sagas", 1987. https://www.cs.princeton.edu/research/techreps/598 | Other transactions may see a partial saga; compensation is semantic and may not restore the earlier state; some actions cannot be undone | Part |
 | Frederick Brooks, "No Silver Bullet", *IEEE Computer* 20(4), April 1987. https://www.cgl.ucsf.edu/Outreach/pc204/NoSilverBullet.html | Essential difficulty is inherent in software; accidental difficulty is not | Part |
+| U.S. SEC, *Knight Capital Americas LLC*, Release 34-70694, 2013. https://www.sec.gov/litigation/admin/2013/34-70694.pdf | A reused flag started old code on the one server of eight that missed an update; over $460 million lost | Part: paragraphs 1, 13 to 18 and 27 |
 | Martin Fowler, "Who Needs an Architect?", *IEEE Software*, 2003. https://martinfowler.com/ieeeSoftware/whoNeedsArchitect.pdf | Johnson on the price of making everything easy to change; irreversibility as a driver of complexity, which Fowler credits to Enrico Zaninotto | Full |
 | Martin Fowler, "Event Sourcing", 2005. https://martinfowler.com/eaaDev/EventSourcing.html | Rebuilding state from events; external systems cannot tell a replay from real processing | Full |
 | Martin Fowler, "CQRS". https://martinfowler.com/bliki/CQRS.html | Reads and writes scale separately; keeping the models consistent; he warns that for most systems CQRS adds risky complexity | Full |
@@ -51,6 +52,7 @@ read. **Part** means the passages behind the stated claim were read.
 
 ## Changelog
 
+- 2026-12-19: Added the SEC order on Knight Capital for Part I section 3.
 - 2026-12-18: Clarified the limits of the experimental evidence. Parnas's changeability comparison and the author's correction to circular-shift ordering were independently spot-checked against the original PDF (pp. 1055 to 1057). No new quantitative cost claim is introduced.
 - 2026-12-18: Opened the sources known only from search summaries. Removed what could not be opened.
 - 2026-12-18: Created.

@@ -1,8 +1,8 @@
-// Draws the five boards of chapter 1. The money comes from running the program:
-// node boards.mjs <csr> <csr-change-1> <csr-change-1 with the old report> <out folder>
+// Draws the boards of Part I. Money and file counts come from the programs, which are read from one folder:
+// node boards.mjs <programs> <out folder>    <programs> holds csr, csr-change-1, old-report, disk, six-copies, one-copy
 import { write, board, line, curve, arrow, ring, dot, wiped, seed } from './hand.mjs';
 import { execFileSync } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-const [before, after, stale, out] = process.argv.slice(2), here = path.dirname(fileURLToPath(import.meta.url));
+const [progs, out] = process.argv.slice(2), P = (n) => path.join(progs, n), before = P('csr'), after = P('csr-change-1'), stale = P('old-report'), here = path.dirname(fileURLToPath(import.meta.url));
 const run = (a) => JSON.parse(execFileSync(process.execPath, [path.join(here, 'figures.mjs'), a], { encoding: 'utf8' })), m = (c) => '$' + c / 100;
 const A = run(before), B = run(stale), C = run(after);
 const want = (ok, t) => { if (!ok) throw new Error('The program no longer matches the board: ' + t); };
@@ -27,17 +27,43 @@ save('501B', 'We changed one part. A different part went wrong.', `The cancel pa
 save('501C', 'One word, two meanings.', 'Both parts use the word cancelled on the ticket. The cancel part writes it to mean we gave back some, or none. The report part reads it to mean we gave back all of it.',
   box(30, 590, 330, 320, 130) + mid(31, 'cancelled', M, 414, 46) + mid(32, "on Ana's ticket", M, 300, 24) +
   mid(33, 'cancel part', L, 300, 32, 'red') + mid(34, '"we gave back', L, 392, 32, 'red') + mid(35, 'some, or none"', L, 440, 32, 'red') + at(36, () => arrow([[384, 396], [480, 382], [576, 394]], { color: 'red', w: 5 }) + write('writes it', 480, 356, { size: 22, at: 'middle', color: 'red' })) +
-  mid(37, 'report part', R, 300, 32) + mid(38, '"we gave back', R, 392, 32) + mid(39, 'all of it"', R, 440, 32) + at(40, () => arrow([[924, 394], [1010, 382], [1104, 396]], { w: 5 }) + write('reads it', 1012, 356, { size: 22, at: 'middle' })) + ask(41, 'Same word. Two meanings. That is the bug.', 640));
+  mid(37, 'report part', R, 300, 32) + mid(38, '"we gave back', R, 392, 32) + mid(39, 'all of it"', R, 440, 32) + at(40, () => arrow([[924, 394], [1010, 382], [1104, 396]], { w: 5 }) + write('reads it', 1012, 356, { size: 22, at: 'middle' })) + ask(41, 'Same word. Two meanings. That is the mistake.', 640));
 save('501D', 'Write the amount down.', `The ticket gets a new line, gave back ${m(C.givenBack)}. The cancel part writes it and the report part reads it, so the report now says ${m(C.report.refunded)}.`,
   rule(24, 'new rule: cancel late and get less back', 'red') + cancel(C.givenBack, 'red') + a1('red') + ticket(mid(42, 'gave back ' + m(C.givenBack), M, 574, 32, 'red')) + a2() + report(C.report.refunded, 'red', 'red') + at(21, () => curve([[1352, 550], [1366, 572], [1402, 514]], { color: 'green', w: 7 })) + ask(43, 'Now nobody has to guess.'));
 
-want(Object.keys(JSON.parse(fs.readFileSync(path.join(here, 'requests.json')))).length === 11, 'eleven jobs');
-const px = [60, 560, 1060], c = (i) => px[i] + 190, dots = (x, y, n, red, gap) => Array.from({ length: n }, (_, i) => dot(x + (i - (n - 1) / 2) * gap, y, 11, i >= n - red ? 'red' : 'black')).join('');
-save('501E', 'One change, three questions.', 'The shop does eleven jobs and four of them, in red, had to be edited. Asked what kind of work changed, only the deciding. Asked who changes tickets and who only looks, some of both. Asked what has to be updated together, everything.',
-  mid(50, 'The shop does 11 jobs. We had to edit 4 of them.', M, 84, 36) +
-  mid(51, 'What kind of work', c(0), 170, 26) + mid(52, 'changed?', c(0), 208, 26) + mid(53, 'Who writes, and', c(1), 170, 26) + mid(54, 'who only looks?', c(1), 208, 26) + mid(55, 'What gets', c(2), 170, 26) + mid(56, 'updated together?', c(2), 208, 26) +
-  ['talking to people', 'deciding', 'remembering'].map((t, i) => box(57 + i, px[0], 258 + i * 124, 380, 96, i === 1 ? 'red' : undefined, 4) + mid(60 + i, t, c(0), 318 + i * 124, 30, i === 1 ? 'red' : undefined)).join('') +
-  box(63, px[1], 258, 380, 158, undefined, 4) + mid(64, 'writes', c(1), 308, 28) + at(65, () => dots(c(1), 366, 5, 2, 52)) + box(66, px[1], 444, 380, 158, undefined, 4) + mid(67, 'only looks', c(1), 494, 28) + at(68, () => dots(c(1), 552, 6, 2, 52)) +
-  box(69, px[2], 258, 380, 344, undefined, 4) + mid(70, 'the whole shop', c(2), 320, 28) + at(71, () => dots(c(2), 390, 4, 0, 64) + dots(c(2), 456, 4, 1, 64) + dots(c(2), 522, 3, 3, 64)) +
-  mid(72, 'just one kind', c(0), 672, 30, 'blue') + mid(73, 'some of both', c(1), 672, 30, 'blue') + mid(74, 'all of it', c(2), 672, 30, 'blue') + ask(75, 'Small change or big change? Depends what you ask.', 768));
+
+// Which files differ between two versions, by layer.
+const files = (dir) => ['controllers', 'services', 'repositories'].flatMap((l) => fs.readdirSync(path.join(dir, l)).map((f) => l + '/' + f));
+const changed = (a, b) => files(b).filter((f) => !fs.existsSync(path.join(a, f)) || fs.readFileSync(path.join(a, f), 'utf8').replace(/\r/g, '') !== fs.readFileSync(path.join(b, f), 'utf8').replace(/\r/g, ''));
+const rule1 = changed(before, after), disk = changed(after, P('disk')), late = changed(after, P('six-copies'));
+want(rule1.join() === 'services/event.mjs,services/report.mjs,services/ticket.mjs', 'refund rule files'); want(disk.join() === 'repositories/event.mjs,repositories/hold.mjs,repositories/ticket.mjs', 'storage files');
+want(late.join() === 'services/hold.mjs,services/ticket.mjs,repositories/event.mjs', 'late sale files');
+const copies = files(after).map((f) => (fs.readFileSync(path.join(after, f), 'utf8').match(/new Date\(event\.startsAt\) <=/g) || []).length).reduce((a, b) => a + b, 0); want(copies === 6, 'six copies');
+const LATE = (n) => JSON.parse(execFileSync(process.execPath, [path.join(here, 'late.mjs'), P(n)], { encoding: 'utf8' })); const l1 = LATE('six-copies'), l2 = LATE('one-copy');
+const RS = JSON.parse(execFileSync(process.execPath, [path.join(here, 'restart.mjs'), P('disk')], { encoding: 'utf8' })); want(RS.found === 200 && RS.refunded === 2500, 'a ticket survives a restart');
+want(l1.buy === 201 && l1.callOff === 409 && l2.buy === 201 && l2.callOff === 200 && l2.refunded > 0, 'late sales');
+
+const sq = (x, y, w, h, red) => (red ? `<path d="M${x + 5} ${y + h * .32}L${x + w - 5} ${y + h * .28}M${x + 5} ${y + h * .72}L${x + w - 5} ${y + h * .7}" stroke="#C8281E" stroke-width="${h * .44}" stroke-linecap="butt" opacity=".8"/>` : '') + line([[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]], { w: 4, color: red ? 'red' : undefined });
+const stack = (n, x, title, hit) => mid(n, title, x + 290, 178, 34, 'red') + [['controllers', 'talks to people'], ['services', 'decides'], ['repositories', 'remembers']].map(([l, t], i) => { const y = 226 + i * 136, fl = files(after).filter((f) => f.startsWith(l)); return T(n + 1 + i, t, x, y + 54, { size: 25 }) + at(n + 5 + i, () => fl.map((f, k) => sq(x + 262 + k * 66, y, 50, 78, hit.includes(f))).join('')); }).join('');
+save('504', 'Same program, same three kinds of code, two changes.', 'Each box is one file. The refund rule changed three of the five files that decide. Moving the records to disk changed all three files that remember, and no others.',
+  mid(100, 'each box is one file', M, 92, 26) + stack(110, 60, 'new refund rule', rule1) + stack(130, 830, 'records moved to disk', disk) + at(140, () => line([[750, 170], [748, 620]], { w: 3, o: .45 })) + ask(141, 'The shop was built ready for one of these.', 742));
+
+const P1 = [[0], [0, 1, 2, 3, 4], [0, 1, 2, 3, 4], [1, 2, 3]], P2 = [[1], [0], [0], [2]]; // Parnas 1972, "Changeability"; see EVIDENCE.md
+save('502', 'Two ways to split one program. After D. L. Parnas, 1972.', 'Four changes to two designs of one program. In the first design they touch one, five, five and three of five pieces. In the second, each touches one of six.',
+  mid(150, 'split by steps: 5 pieces', 745, 96, 30) + mid(151, 'split by secrets: 6 pieces', 1200, 96, 30) + [['how text', 'is read in'], ['how lines', 'are stored'], ['how letters', 'are packed'], ['how the list', 'is kept']].map(([a, b], i) => { const y = 148 + i * 130; return T(152 + i * 2, a, 130, y + 34, { size: 28 }) + T(153 + i * 2, b, 130, y + 72, { size: 28 }) + at(170 + i, () => [0, 1, 2, 3, 4].map((k) => sq(580 + k * 68, y, 52, 78, P1[i].includes(k))).join('') + [0, 1, 2, 3, 4, 5].map((k) => sq(1000 + k * 68, y, 52, 78, P2[i].includes(k))).join('')); }).join('') + ask(180, 'Same four changes. Red pieces have to change.', 756));
+
+save('505', 'One line, two rules.', 'Six places ask whether the concert has started. Three of them decide when selling stops. The other three decide when backing out stops.',
+  box(190, 560, 120, 380, 110) + mid(191, 'has it started?', M, 188, 36) +
+  mid(192, 'when do we stop selling?', 330, 330, 32, 'red') + mid(193, 'when is it too late to back out?', 1150, 330, 32) + at(194, () => arrow([[640, 244], [500, 262], [384, 290]], { color: 'red', w: 5 }) + arrow([[860, 244], [1000, 262], [1110, 290]], { w: 5 })) +
+  [['show the concert list', 'hold a seat', 'buy a ticket'], ['quote a refund', 'cancel a ticket', 'call off the concert']].map((g, k) => g.map((t, i) => mid(195 + k * 3 + i, t, k ? 1150 : 330, 420 + i * 72, 29, k ? undefined : 'red')).join('')).join('') + mid(203, 'red = the owner wanted this changed', M, 640, 25, 'red') + ask(202, 'Same line six times. Two different rules.', 742));
+
+save('503', 'Knight Capital, August 1, 2012. From the SEC order.', 'A switch is on for eight computers. On seven it starts the new feature. On the eighth, which missed the update, it starts an old one that no longer knew when to stop.',
+  box(210, 600, 70, 300, 96) + mid(211, 'switch: ON', M, 132, 38) + at(212, () => Array.from({ length: 8 }, (_, i) => { const x = 110 + i * 168 + (i === 7 ? 48 : 0); return arrow([[M + (i - 3.5) * 32, 176], [x + 50, 296]], { w: 4, color: i === 7 ? 'red' : undefined, head: 15 }) + line([[x - 10, 308], [x + 110, 308], [x + 110, 412], [x - 10, 412], [x - 10, 308]], { w: i === 7 ? 6 : 4, color: i === 7 ? 'red' : undefined }) + write(i === 7 ? 'old' : 'new', x + 50, 372, { size: 28, at: 'middle', color: i === 7 ? 'red' : undefined }); }).join('')) +
+  at(213, () => curve([[102, 440], [122, 462], [600, 464], [662, 482], [724, 464], [1200, 462], [1222, 440]], { w: 3.5 })) + mid(214, 'on = start the new feature', 662, 534, 30) + mid(215, 'on = start', 1384, 478, 27, 'red') + mid(216, 'the old one', 1384, 518, 27, 'red') + mid(217, '(never stops)', 1384, 560, 24, 'red') + ask(218, 'Same switch. Two meanings. $460 million.', 700));
+
+save('506', 'What builds up.', 'A bathtub. The tap adds one more part that relies on the word cancelled. The drain, where parts stop relying on it, barely runs. The level is what a change has to deal with.',
+  at(220, () => curve([[480, 280], [486, 470], [540, 554], [750, 572], [960, 554], [1014, 470], [1020, 280]], { w: 7 }) + line([[440, 278], [494, 278]], { w: 7 }) + line([[1006, 278], [1060, 276]], { w: 7 })) + at(221, () => [350, 390, 430, 470, 510].map((y, i) => curve([[500 + i * 9, y], [620, y - 8], [750, y + 6], [880, y - 6], [1000 - i * 9, y]], { color: 'blue', w: 4, o: .55 })).join('')) +
+  at(222, () => line([[560, 70], [560, 140], [640, 140], [640, 186]], { w: 8 }) + [212, 238, 264, 292].map((y) => line([[640, y], [640, y + 12]], { color: 'blue', w: 6 })).join('')) + T(223, 'in: one more part reads the word', 690, 130, { size: 29 }) + T(224, 'easy, happens all the time', 690, 174, { size: 23, o: .8 }) +
+  at(225, () => line([[740, 580], [740, 626]], { w: 8 }) + line([[740, 640], [740, 648]], { color: 'blue', w: 6 })) + T(226, 'out: a part stops reading it', 790, 622, { size: 29 }) + T(227, 'rare', 790, 662, { size: 23, o: .8 }) + T(228, 'everything that', 90, 400, { size: 28 }) + T(229, 'relies on', 90, 442, { size: 28 }) + T(230, '"cancelled"', 90, 484, { size: 28 }) + at(231, () => arrow([[340, 436], [400, 430], [466, 434]], { w: 4 })) + ask(232, 'The higher the water, the costlier the change.', 786));
+
 console.log('ok');

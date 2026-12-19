@@ -6,10 +6,10 @@ Status: draft
 Owner: zo
 Human id: architecture-zoo-readme
 Update trigger: when the direction changes, a chapter is started, or an open item is settled
-Last updated: 2026-12-18
+Last updated: 2026-12-19
 -->
 
-Status: design with one observed refund change, a draft opening in the blueprint, proposed plates, and a first draft of Part I chapter 1. Created
+Status: design with one observed refund change, a draft opening in the blueprint, proposed plates, and a full first draft of the Part I article. Created
 2026-12-18.
 
 **Thesis (Zo):** The ultimate purpose of architecture is to understand,
@@ -26,8 +26,8 @@ a universal architecture benchmark.
 | [planning/BLUEPRINT.md](planning/BLUEPRINT.md) | Proposed design: the thesis and its limits, the method, Part I in detail, and the stages |
 | [planning/EVIDENCE.md](planning/EVIDENCE.md) | Sources, how far each was read, and the gaps |
 | [planning/KEYSTONES.md](planning/KEYSTONES.md) | One keystone statement for each chapter, and how far each has been checked |
-| [ticket-office/](ticket-office/) | The example program, its tests, the first change, the prediction and the result |
-| [part-1/](part-1/) | Draft of chapter 1, taught at a whiteboard, with its five boards |
+| [ticket-office/](ticket-office/) | The example program, its tests, the first change with its prediction and result, and two later changes |
+| [part-1/](part-1/) | Draft of the Part I article, six sections taught at a whiteboard, with nine boards |
 | [diagrams/proposals/](diagrams/proposals/) | Plates waiting for Zo |
 
 ## The four parts
@@ -54,7 +54,7 @@ a universal architecture benchmark.
 
 ## Open items for Zo
 
-1. **Part I prose.** Start from the observed refund change and Parnas's comparison, with the opening in the blueprint as a candidate for Zo.
+1. **Part I prose.** Review the draft article in `part-1/`. Meadows' book still needs a page reference.
 2. **Comparative specimens.** Demonstrate actual alternative arrangements only when a claim requires them. Fix and test the purchase invariant before comparing concurrency.
 3. **Plates.** Review the proposed concepts; none is accepted yet.
 
