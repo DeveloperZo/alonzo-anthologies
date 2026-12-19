@@ -166,3 +166,18 @@ How to apply (the session's reading, not Zo's words):
 - Use one word for one idea. In this series it is "depends on", not "counts on", "relies on" or "trusts" by turns.
 - No riddles, slogans or punch lines in place of an explanation.
 - Define a technical word in the sentence where it first appears.
+
+Zo on the plain-word draft (2026-12-19): keep "a restaurant theme throughout
+(without trying to beat it to death)" and compare a taco truck, a Brazilian
+steakhouse, fine dining and fast food. "Strip the article down to core beats
+and primal thoughts for me to engage with and then we can build out from
+there." "We should be borrowing and melding Donella Meadows with
+Veritiasiums formula on how to learn and fight misconceptions. Plan, grill,
+and trivalidate incrementally." Then: "Tone should be warm investigative with
+a throughline of curiosity throughout".
+
+How to apply: agree on the beats before writing prose. The voice standard is
+the repo's: Angelou's cadence and concrete detail, Muller's warmth. The
+misconception comes first, and each beat ends on the question that the next
+one answers. This replaces "say the point first" above for the shape of the
+whole piece. Inside a beat, still say plainly what each example shows.
