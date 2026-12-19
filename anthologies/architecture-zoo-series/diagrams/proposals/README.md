@@ -1,11 +1,23 @@
 # Architecture zoo plates: proposals
 
-Two drafts for Zo to accept or reject. Run `node <name>.gen.mjs <out.svg>`.
+Five drafts of two plates for Zo to accept or reject. None is accepted. Run `node <name>.gen.mjs <out.svg>` (fonts are fetched once and embedded).
+
+| File | Plate | Tradition |
+| --- | --- | --- |
+| `502d-cornerstone` | DIA-502 | Aaron Douglas's silhouettes, cut as a protest linocut |
+| `502a-printout` | DIA-502 | Line-printer listing, 1970s |
+| `502c-weaving` | DIA-502 | Bauhaus weaving workshop |
+| `506a-changes` | DIA-506 | Seventeenth-century bell-ringing book |
+| `506c-three-inks` | DIA-506 | Printer's progressive proof |
 
 | Plate | Claim | Basis | Leaves out |
 | --- | --- | --- | --- |
-| DIA-502, Who Has to Know | Decisions 1 to 4 reach 14 modules in Parnas's first design and 4 in his second. Ten of the 14 come from the two storage decisions | Parnas 1972. The totals are our count of the modules the paper says must change. Dashed ends are inferred | His warning that the second design runs slower if every function is a real procedure call |
-| DIA-506, The Corners of a Sale | Each extra commit adds a half-finished state. Only the two sequences that charge last never leave a buyer charged without both a seat and a ticket | Enumerated by `states.mjs`, not measured on a running system | Card authorization, and recovery by compensation or an outbox |
+| DIA-502 | Four decisions reach 14 modules in Parnas's first design and 4 in his second. The two storage decisions make 10 of the 14 and 2 of the 4 | Parnas 1972. The totals are our count of the modules the paper says must change (`parnas.mjs`) | Sorting once up front, which has no count for the first design. The order of the shifts, which the second design fails to hide |
+| DIA-506 | Charge first leaves two states where the buyer is charged but lacks a seat or a ticket, charge second leaves one, charge last leaves none | Every order and state listed by `states.mjs`, not measured on a running system | Card authorization, and how a half-finished sale is finished or undone |
 
-`frame.mjs` and `flow.mjs` are adapted from the kitchen plates in
-`_KNOWLEDGE/Diagrams/proposals/kitchen/`.
+The generators stop with an error if the drawn counts differ from the data.
+
+Checked: the row order in `506a-changes` is the one printed in Tintinnalogia (1668), Project Gutenberg 18567.
+Not checked: nobody who knows the tradition has looked at the head in `502d-cornerstone`. That should happen before print.
+
+The first pair of plates was rejected and is in this folder's git history.
