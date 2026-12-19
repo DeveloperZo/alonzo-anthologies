@@ -195,3 +195,11 @@ truck can also have a fine dining configuration".
 How to apply: keep the kind and its configuration as two separate things. Do
 not rank kinds. When Zo gives an example, find the idea it carries before
 checking its facts.
+
+Zo on an opening that told readers to rank restaurants and "write it down.
+We'll need it later" (2026-12-19): "self-aggrandizing and i'm smarter than
+you. Earn readers trust not act like you have it".
+
+How to apply: give the reader something concrete before asking for anything.
+No orders, quizzes, guesses about what the reader thinks, or answers held back
+to look clever. Ask only questions the writer is also wondering about.
