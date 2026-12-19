@@ -91,17 +91,17 @@ Read this with the plate verdicts in `ai-governance-series.md` and
 `sdlc-articles.md` before drawing anything. The bar is the Part 1 plates.
 
 On the architecture zoo plates (DIA-502, DIA-506), Zo said of the first
-pair "too predictable and AI looking", and of the next five that the
-line-printer listing was "barely engaging" and "the rest are fails". The
-rest were a linocut poster, a weaving, a bell-ringing page and a
-three-ink print.
+pair "too predictable and AI looking". Of the next five: "the 1970s one
+is the best out of them all but it was barely engaging. The rest are
+utter failures". The 1970s one is a line-printer listing. The rest were a
+linocut poster, a weaving, a bell-ringing page and a three-ink print.
 
-Reading of it (the session's interpretation, not Zo's words): all seven
-were tables of labels dressed in a style. The plates Zo has kept draw one
-thing whose physics makes the argument, such as the wrecking balls and
-the flow map. Changing the style does not fix a plate with no such thing
-in it.
+Reading of it (the session's interpretation, not Zo's words): the listing
+is the only one that is a real object from the subject's own world. The
+program in the paper prints that kind of listing. The others borrowed a
+style or a metaphor from somewhere else. The listing still fell short
+because it has to be read before it shows anything.
 
-How to apply: pick the physical mechanism before the style. Reviewers
-must ask whether the picture makes its point before a word is read, as
-well as whether it is accurate and whether it looks machine-made.
+How to apply: start from a real artifact of computing, and choose one
+where the point can be seen before a word is read. Do not put an
+unrelated art style on a table.
