@@ -7,13 +7,13 @@ version: "0.3"
 
 *An analysis · December 2026 · v0.3 draft*
 
-Some software changes take ten minutes. Others sound just as small and take a month. The difference is usually not the change itself. It is how much else depends on the thing being changed.
+Someone asks for one small change to a piece of software. It sounds like ten minutes of work, and it takes a month.
 
 <div class="hero-question">
-Why is one small change cheap and another one expensive?
+What makes changes in software, no matter how seemingly small, expensive?
 </div>
 
-The answer lies in how the software is arranged, which is what architects decide. It is easier to see in a restaurant kitchen, because a kitchen has the same problem and you can watch it happen. Each section below makes one point, shows it in the kitchen, and then shows the same thing in software.
+Mostly, it is how much else depends on the thing being changed. That comes from how the software is arranged, which is what architects decide. It is easier to see in a restaurant kitchen, because a kitchen has the same problem and you can watch it happen. Each section below makes one point, shows it in the kitchen, and then shows the same thing in software.
 
 ![[01-a-change-reaches-what-depends-on-it]]
 
