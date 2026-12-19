@@ -1,11 +1,10 @@
 # Architecture zoo plates: proposals
 
-Five drafts of two plates for Zo to accept or reject. None is accepted. Run `node <name>.gen.mjs <out.svg>` (fonts are fetched once and embedded).
+Four drafts of two plates for Zo to accept or reject. None is accepted. Run `node <name>.gen.mjs <out.svg>` (fonts are fetched once and embedded).
 
 | File | Plate | Tradition |
 | --- | --- | --- |
 | `502d-cornerstone` | DIA-502 | Aaron Douglas's silhouettes, cut as a protest linocut |
-| `502a-printout` | DIA-502 | Line-printer listing, 1970s |
 | `502c-weaving` | DIA-502 | Bauhaus weaving workshop |
 | `506a-changes` | DIA-506 | Seventeenth-century bell-ringing book |
 | `506c-three-inks` | DIA-506 | Printer's progressive proof |
@@ -20,4 +19,4 @@ The generators stop with an error if the drawn counts differ from the data.
 Checked: the row order in `506a-changes` is the one printed in Tintinnalogia (1668), Project Gutenberg 18567.
 Not checked: nobody who knows the tradition has looked at the head in `502d-cornerstone`. That should happen before print.
 
-The first pair of plates was rejected and is in this folder's git history.
+Rejected, and kept only in this folder's git history: the first pair of plates, and a line-printer listing of DIA-502 that was accurate but barely engaging.
