@@ -1,6 +1,10 @@
 # Architecture zoo plates: proposals
 
-One draft is kept as the starting point and is not accepted: `502a-printout`, DIA-502 as a 1970s line-printer listing. Zo called it the best of the set but barely engaging. Six other drafts of DIA-502 and DIA-506 were rejected on 2026-12-18 and are in this folder's git history. The verdicts are in `_KNOWLEDGE/Context/working-with-zo.md`.
+Two drafts of DIA-502, neither accepted.
+
+`502e-decks`: the program as two decks of punched cards, seen from above. The marker went on when the decks were new, so replaced cards break it. Drawn by `cards.py` (numpy and Pillow, with IBM Plex Sans Condensed 400 and 600 saved beside it as `plex400.ttf` and `plex600.ttf`). Which modules change is from the paper. The decks, the module sizes and the number of cards are invented. The red card is punched in Hollerith code with the words printed on it.
+
+`502a-printout`: a 1970s line-printer listing. Zo called it the best of the set but barely engaging. Six other drafts of DIA-502 and DIA-506 were rejected on 2026-12-18 and are in this folder's git history. The verdicts are in `_KNOWLEDGE/Context/working-with-zo.md`.
 
 Run `node 502a-printout.gen.mjs <out.svg>`. `kwic.mjs` builds the index and `glyphs.mjs` holds the printer's letters.
 
