@@ -212,3 +212,9 @@ was taken, changed or left out, and why.
 Standing choices for Part I after that test: each restaurant appears only
 where the story needs it; headings describe, they don't instruct; Segment's
 troubles and Edmond Albius's life are never compared or put side by side.
+
+Zo then wrote a full v0.4 of Part I (2026-12-19). It replaces the assistant's
+drafts as the text to work from. Its thesis line: "The ultimate purpose of
+architecture is to understand, manipulate, and predict the cost of change."
+How to apply: keep Zo's wording. Check facts, and report problems to Zo
+instead of rewriting.
