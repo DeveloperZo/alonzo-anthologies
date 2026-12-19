@@ -69,3 +69,100 @@ Name a branch for the feature or milestone it carries, in the repo's own
 style: `feat/play-mode-achievements`, `diagrams/site-and-home-library`.
 Never put the name of an assistant, a tool or a session id in a branch
 name, even when the session was handed a default branch name that has one.
+
+## Review before Zo sees it (2026-12-18)
+
+Zo rejected imprecise diagrams, inflated wording and claims with no
+grounding, after the architecture zoo series showed metaphor plates
+that no one had checked. Zo also asked that work use the local models as
+much as possible.
+
+How to apply: before showing a stage, have reviewers who did not write it
+check technical precision, language and sources, and fix what they find. A
+plate must show a real mechanism and make a claim that could turn out
+false. When Zo finds a fault, do not open with agreement: say what was
+wrong, why the review missed it, and what changed. Give extraction,
+mechanical checks and first drafts to the local models, and report the
+measured split.
+
+## Plates: what Zo has rejected and kept (2026-12-18)
+
+Read this with the plate verdicts in `ai-governance-series.md` and
+`sdlc-articles.md` before drawing anything. The bar is the Part 1 plates.
+
+On the architecture zoo plates (DIA-502, DIA-506), Zo said of the first
+pair "too predictable and AI looking". Of the next five: "the 1970s one
+is the best out of them all but it was barely engaging. The rest are
+utter failures". The 1970s one is a line-printer listing. The rest were a
+linocut poster, a weaving, a bell-ringing page and a three-ink print.
+
+Reading of it (the session's interpretation, not Zo's words): the listing
+is the only one that is a real object from the subject's own world. The
+program in the paper prints that kind of listing. The others borrowed a
+style or a metaphor from somewhere else. The listing still fell short
+because it has to be read before it shows anything.
+
+How to apply: start from a real artifact of computing, and choose one
+where the point can be seen before a word is read. Do not put an
+unrelated art style on a table.
+
+Zo closed the style exercise on 2026-12-18, calling the punched cards a
+"Better demonstration of elastic designs", and asked to "ground plates in
+the current identity of the text (aka start fresh from the ground up)".
+The concept Zo then told the session to go ahead with: the specimen is the
+program itself, every line of it, with the lines that had to change in rust.
+
+Zo also wants an equal share of keystone statements across the series, to
+"expand, ground and give perspective on the story". They are in the series'
+`planning/KEYSTONES.md`, six for each part.
+
+The first DIA-501 printed all 509 lines of the program. Zo's verdict:
+"like the intent. But should probably abstract the lines of code and show
+better abstractions and impacts of change/relationship".
+
+How to apply: draw what the parts do, what they share and how the change
+travels between them. Do not use source code as the picture.
+
+## Claims: what Zo corrected (2026-12-18)
+
+Zo patched the architecture zoo planning files directly. The rules below
+restate that patch; the series' `planning/BLUEPRINT.md` has the detail.
+
+- Keep Zo's thesis word for word. Limits are qualifications, not replacement wording.
+- Several views of one program are not a comparison of architectures. Compare real implementations that hold the same guarantees, in like units.
+- Passing sequential tests does not show concurrency or failure guarantees. Try overlapping requests.
+- A defect in an implementation is not a weakness of its pattern. Try to fix it within the pattern first.
+- Do not add checks up into a pass rate. Say direct, partial or missing support.
+- Run an experiment only when it can change the argument. Start writing from the evidence already there.
+
+## Style for the architecture zoo (2026-12-18)
+
+Zo: "lets go for the whiteboard college tutor style". The session read this
+as covering both the prose and the drawings. First use: the series'
+`part-1/` and its boards.
+
+Zo on the first draft (2026-12-19): "like the style work. Content is not
+clear or ELI15". Keep the board style. Write for a 15-year-old who has never
+programmed: one idea per chapter, plain words before any technical name, as
+few numbers as possible, side details in a closed note at the end.
+
+Zo on the rewrite (2026-12-19): "the example works the content needs an
+overhaul. So me the article". The session read this as: keep the ticket shop,
+and write the whole Part I article around it, not one lesson at a time.
+
+Zo after reading the full draft (2026-12-19): "lets use a restaurant or
+cooking example as those are apt for software architecture (knowing what to
+keep in kitchen vs grocery story etc etc)". The kitchen now carries Part I,
+and the ticket program is kept in closed notes as the tested example.
+
+Zo on that kitchen draft (2026-12-19): "you need to do some studying on tone
+and word selection before i look again. examples are obtuse in delivery
+although direction is clear".
+
+How to apply (the session's reading, not Zo's words):
+
+- Say the point first, then show it in the kitchen, then say what matches it in software. Do not make the reader work out the point.
+- The two examples must show the same thing. Check who changes and why in each.
+- Use one word for one idea. In this series it is "depends on", not "counts on", "relies on" or "trusts" by turns.
+- No riddles, slogans or punch lines in place of an explanation.
+- Define a technical word in the sentence where it first appears.
