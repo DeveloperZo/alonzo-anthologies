@@ -2,7 +2,7 @@
 
 A draft of DIA-501, and two of DIA-502 from a finished style exercise. None is accepted.
 
-`501-same-application`: the ticket office printed whole three times, with the lines that one refund rule changed. The lines come from `git diff`, and the split into commands and queries from which methods run (`trace.mjs`). From this folder: `node trace.mjs ../../ticket-office/csr-change-1 lines.json`, then `node 501-same-application.gen.mjs ../../ticket-office/csr ../../ticket-office/csr-change-1 lines.json <out.svg>`. The PNG is that SVG rendered at 4800 pixels wide.
+`501-same-application`: the ticket office drawn as each of the three architects sees it, with the path of one refund rule. The edited parts come from `git diff`, and what each request runs, reads and writes from `requests.mjs`. The release of expired holds, which runs before every request, is left out. The generator stops if the program no longer matches the drawing. From this folder: `node requests.mjs ../../ticket-office/csr-change-1 requests.json`, then `node 501-same-application.gen.mjs ../../ticket-office/csr ../../ticket-office/csr-change-1 requests.json 501-same-application.svg`. The PNG is that SVG rendered at 3600 pixels wide.
 
 `502e-decks`: the program as two decks of punched cards, seen from above. The marker went on when the decks were new, so replaced cards break it. Drawn by `cards.py` (numpy and Pillow, with IBM Plex Sans Condensed 400 and 600 saved beside it as `plex400.ttf` and `plex600.ttf`). Which modules change is from the paper. The decks, the module sizes and the number of cards are invented. The red card is punched in Hollerith code with the words printed on it.
 

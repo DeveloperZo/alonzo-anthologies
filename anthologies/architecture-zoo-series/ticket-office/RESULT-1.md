@@ -6,7 +6,7 @@ lines removed. The program has 509 non-blank lines afterwards. All 17 tests pass
 | Prediction | Where it was written | Result |
 | --- | --- | --- |
 | `services/ticket.mjs`, `services/report.mjs` and `services/event.mjs` change. Nothing else does | `PREDICTION-1.md`, committed before the change | Right |
-| The change touches more groups when the code is grouped by layer than by command and query | `../planning/BLUEPRINT.md`, DIA-501, before any code existed | **Wrong, and the other way round.** One layer of three. Commands, queries, code both run, and code outside either |
+| The change touches more groups when the code is grouped by layer than by command and query | `../planning/BLUEPRINT.md`, DIA-501, before any code existed | **Wrong, and the other way round.** One layer of three. Two of five commands and two of six queries, joined by one shared rule and one new fact in the ticket record |
 
 **What was not expected.**
 

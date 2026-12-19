@@ -115,3 +115,10 @@ program itself, every line of it, with the lines that had to change in rust.
 Zo also wants an equal share of keystone statements across the series, to
 "expand, ground and give perspective on the story". They are in the series'
 `planning/KEYSTONES.md`, six for each part.
+
+The first DIA-501 printed all 509 lines of the program. Zo's verdict:
+"like the intent. But should probably abstract the lines of code and show
+better abstractions and impacts of change/relationship".
+
+How to apply: draw what the parts do, what they share and how the change
+travels between them. Do not use source code as the picture.

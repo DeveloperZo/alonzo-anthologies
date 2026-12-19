@@ -1,54 +1,71 @@
-// Plate 1: one program as three architects see it. Every line is printed; rust lines are the diff between two versions.
-// Usage: node plate1.gen.mjs <before> <after> <lines.json from trace.mjs> <out.svg>
+// DIA-501: one program and one change as three architects see them. The pieces are the requests the program answers.
+// Usage: node 501-same-application.gen.mjs <before> <after> <requests.json from requests.mjs> <out.svg>
 import fs from 'node:fs'; import path from 'node:path'; import { spawnSync } from 'node:child_process';
-const [before, after, traced, out] = process.argv.slice(2), prog = JSON.parse(fs.readFileSync(traced, 'utf8'));
-const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'), r = (n) => +n.toFixed(2);
-let all = [], changed = 0;
-for (const f in prog) {
-  const d = spawnSync('git', ['diff', '--no-index', '-U0', path.join(before, f), path.join(after, f)], { encoding: 'utf8' }).stdout, hit = new Set();
-  for (const m of d.matchAll(/^@@ -\S+ \+(\d+)(?:,(\d+))? @@/gm)) for (let i = 0; i < +(m[2] ?? 1); i++) hit.add(+m[1] + i);
-  // Blank lines are not printed or counted.
-  prog[f].forEach((l, i) => { if (l.text.trim()) all.push({ ...l, f, i, hot: hit.has(i + 1) }); });
-}
-changed = all.filter((l) => l.hot).length;
-const W = 2400, M = 110, IN = W - 2 * M, LH = 8.3, FS = 5.55, CW = FS * .6, GAP = 14, PAD = 14;
-const colW = (IN - 5 * GAP) / 6; if (99 * CW > colW) throw new Error(`columns too narrow: ${100 * CW} > ${colW}`);
-let o = '';
-const text = (x, y, s, c, extra = '') => { o += `<text x="${r(x)}" y="${r(y)}" class="${c}"${extra}>${esc(s)}</text>`; };
-// One slab holds one part of the program, poured into n columns. Ink is what stays, rust is what has to move.
-function slab(lines, x, y, n, ships) {
-  const rows = []; let last = ''; for (const l of lines) { if (l.f !== last) { rows.push({ label: l.f }); last = l.f; } rows.push(l); }
-  const h = Math.ceil(rows.length / n), w = n * colW + (n - 1) * GAP, H = h * LH + 2 * PAD;
-  o += `<rect x="${r(x)}" y="${r(y)}" width="${r(w)}" height="${r(H)}" class="${ships ? 'hot' : 'still'}"/>`;
-  rows.forEach((l, k) => { const c = Math.floor(k / h), cx = x + c * (colW + GAP), cy = y + PAD + (k % h) * LH;
-    if (l.label) return text(cx + 8, cy + LH * .74, l.label, 'file');
-    if (l.hot) o += `<rect x="${r(cx)}" y="${r(cy - .1)}" width="${r(colW)}" height="${LH + .2}" class="${ships ? 'moved' : 'hot'}"/>`;
-    const ind = l.text.length - l.text.trimStart().length; text(cx + 8 + ind * CW, cy + LH * .74, l.text.trim(), l.hot ? (ships ? 'code on2' : 'code on') : 'code'); });
-  return H;
-}
-const head = (y, a, b) => { text(M, y, a, 'view'); text(W - M, y, b, 'says', ' text-anchor="end"'); o += `<path d="M${M} ${y + 20}H${W - M}" class="rule"/>`; };
-let y = 372;
-// The first architect: layers.
-head(y, 'Controllers, services, and repositories', 'The change stays inside one layer.'); y += 62;
-const layer = (l) => l.f.split('/')[0]; const inLayers = all.filter((l) => l.f.includes('/'));
-for (const [k, name] of [['app.mjs', 'Wiring'], ['controllers', 'Controllers'], ['services', 'Services'], ['repositories', 'Repositories']]) { text(M, y, name, 'band'); y += 12; y += slab(all.filter((l) => layer(l) === k), M, y, 6) + 42; }
-// The second: commands and queries.
-y += 60; head(y, 'Commands and queries', 'The change lands in all of them.'); y += 62;
-const use = { command: [], query: [], both: [], shared: [] }; for (const l of all) use[l.use].push(l);
-for (const [k, name] of [['command', 'Only commands'], ['both', 'Both'], ['query', 'Only queries'], ['shared', 'Neither: imports, constructors, wiring']]) { text(M, y, name, 'band'); y += 12; y += slab(use[k], M, y, 6) + 42; }
-// The third: what can be deployed on its own.
-y += 60; head(y, 'What can be deployed independently', `Nothing can. All ${all.length} lines ship together.`); y += 48;
-const top = y; const h3 = slab(all, M, y, 6, true); y += h3 + 64;
-const H = Math.round(y + 116), files = new Set(all.filter((l) => l.hot).map((l) => l.f)).size;
-const by = (f) => all.filter((l) => l.hot && f(l)).length;
-if (by((l) => layer(l) === 'services') !== changed || !by((l) => l.use === 'command') || !by((l) => l.use === 'query') || !by((l) => l.use === 'both') || !by((l) => l.use === 'shared')) throw new Error('the headings no longer match the code');
-console.log({ lines: all.length, changed, files, H, command: by((l) => l.use === 'command'), query: by((l) => l.use === 'query'), shared: changed - by((l) => l.use === 'command') - by((l) => l.use === 'query') });
+const [before, after, traced, out] = process.argv.slice(2), runs = JSON.parse(fs.readFileSync(traced, 'utf8'));
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'), r = (n) => +n.toFixed(1), die = (m) => { throw new Error(m); };
+// Which functions did the diff edit? Found by walking up from each edited line to the method that holds it.
+const edited = new Set(); let editedLayers = new Set();
+for (const d of ['controllers', 'services', 'repositories', '.']) for (const f of fs.readdirSync(path.join(after, d)).filter((f) => f.endsWith('.mjs'))) {
+  const src = fs.readFileSync(path.join(after, d, f), 'utf8').split('\n');
+  for (const m of spawnSync('git', ['diff', '--no-index', '-U0', path.join(before, d, f), path.join(after, d, f)], { encoding: 'utf8' }).stdout.matchAll(/^@@ -\S+ \+(\d+)(?:,(\d+))? @@/gm)) { editedLayers.add(d);
+    for (let i = +m[1]; i < +m[1] + +(m[2] ?? 1); i++) { let k = i - 1; while (k >= 0 && !/^  (async )?\w+\(/.test(src[k])) k--; if (k >= 0) edited.add(`${d}/${f.replace('.mjs', '')}.${src[k].match(/^  (?:async )?(\w+)\(/)[1]}`); } } }
+const LABEL = { 'create event': 'Create an event', 'list events': 'List events', seats: 'See the seats', hold: 'Hold a seat', buy: 'Buy a ticket', ticket: 'Look up a ticket', 'my tickets': 'My tickets', quote: 'Quote a refund', 'cancel ticket': 'Cancel a ticket', 'cancel event': 'Cancel an event', report: 'Sales report' };
+const COMMANDS = ['create event', 'hold', 'buy', 'cancel event', 'cancel ticket'], QUERIES = ['list events', 'seats', 'ticket', 'my tickets', 'report', 'quote'], REC = ['event', 'hold', 'ticket'];
+const all = Object.keys(LABEL), req = {};
+for (const n of all) { const fns = runs[n].filter((f) => !/releaseExpired|hold\.findAll/.test(f)), uses = (v) => REC.filter((x) => fns.some((f) => f.startsWith(`repositories/${x}.`) && v.test(f.split('.')[1]))); req[n] = { hot: fns.some((f) => edited.has(f)), reads: uses(/^find/), writes: uses(/^(save|delete)/), rule: fns.includes('services/ticket.refundAmount') }; }
+const hot = all.filter((n) => req[n].hot);
+if (editedLayers.size !== 1 || !editedLayers.has('services')) die('edits outside the services');
+if (hot.join() !== 'quote,cancel ticket,cancel event,report') die('changed requests: ' + hot);
+if (all.filter((n) => req[n].rule).join() !== 'quote,cancel ticket') die('rule users');
+if (QUERIES.some((n) => req[n].writes.length) || COMMANDS.some((n) => !req[n].writes.length)) die('commands write, queries only read');
+const wrote = fs.readFileSync(path.join(after, 'services/ticket.mjs'), 'utf8').includes('ticket.refunded =') && fs.readFileSync(path.join(after, 'services/event.mjs'), 'utf8').includes('ticket.refunded =') && fs.readFileSync(path.join(after, 'services/report.mjs'), 'utf8').includes('t.refunded'); if (!wrote) die('refunded amount');
+const W = 2400, M = 120, INK = '#2A2A35', RUST = '#B4472C'; let o = '';
+const t = (x, y, s, c, a = 'start', e = '') => { o += `<text x="${r(x)}" y="${r(y)}" class="${c}" text-anchor="${a}"${e}>${esc(s)}</text>`; };
+const line = (d, w, h, op = 1) => { o += `<path d="${d}" fill="none" stroke="${h ? RUST : INK}" stroke-width="${w}" opacity="${op}" stroke-linecap="butt"/>`; };
+const dot = (x, y, R, h) => { o += `<circle cx="${r(x)}" cy="${r(y)}" r="${R}" fill="${h ? RUST : INK}"/>`; };
+const S = (x0, y0, x1, y1) => `M${r(x0)} ${r(y0)}C${r((x0 + x1) / 2)} ${r(y0)} ${r((x0 + x1) / 2)} ${r(y1)} ${r(x1)} ${r(y1)}`, V = (x0, y0, x1, y1) => `M${r(x0)} ${r(y0)}C${r(x0)} ${r((y0 + y1) / 2)} ${r(x1)} ${r((y0 + y1) / 2)} ${r(x1)} ${r(y1)}`;
+const head = (y, a, b) => { t(M, y, a, 'view'); t(W - M, y, b, 'says', 'end'); o += `<path d="M${M} ${y + 24}H${W - M}" stroke="${INK}"/>`; };
+
+// 1. Layers. Every request falls through the same three layers to the records.
+let y = 420; head(y, 'Controllers, services, and repositories', 'One layer of three is edited.');
+const order = ['create event', 'list events', 'seats', 'hold', 'buy', 'ticket', 'my tickets', 'quote', 'cancel ticket', 'cancel event', 'report'], X0 = 420, X1 = W - M - 70, px = (n) => X0 + order.indexOf(n) * (X1 - X0) / (order.length - 1);
+const yN = y + 130, yC = y + 260, yS = y + 430, yR = y + 690;
+for (const [yy, n] of [[yC, 'Controllers'], [yS, 'Services'], [yR, 'Repositories']]) t(M, yy + 10, n, 'band');
+const rx = { event: px('seats'), hold: px('buy'), ticket: px('quote') + 60 }, users = (x) => order.filter((n) => req[n].reads.includes(x) || req[n].writes.includes(x)), half = (x) => users(x).length * 15;
+for (const n of order) { for (const x of REC) { const u = users(x), k = u.indexOf(n); if (k >= 0) line(V(px(n), yS, rx[x] - half(x) + 15 + k * 30, yR - 16), 4, false, .55); } line(`M${r(px(n))} ${yN + 24}V${yS}`, 4, false); }
+const two = (n) => LABEL[n].replace(/ (event|seat|seats|ticket|refund|events|tickets|report)$/, '|$1').split('|');
+for (const n of order) { two(n).forEach((s, i) => t(px(n), yN - 30 + i * 32, s, req[n].hot ? 'name hot' : 'name', 'middle')); dot(px(n), yC, 10, false); }
+line(`M${r(px('quote'))} ${yS}H${r(px('cancel ticket'))}`, 14, true);
+for (const n of order) dot(px(n), yS, req[n].hot ? 34 : 14, req[n].hot);
+for (const x of REC) { o += `<rect x="${r(rx[x] - half(x))}" y="${yR - 16}" width="${2 * half(x)}" height="26" fill="${INK}"/>`; t(rx[x], yR + 50, { event: 'Events', hold: 'Holds', ticket: 'Tickets' }[x], 'name', 'middle'); }
+
+// 2. Commands write the records, queries read them.
+y = yR + 200; const top2 = y; head(y, 'Commands and queries', 'The change crosses from one side to the other.');
+const L = 560, Rr = W - 560, C = W / 2, BW = 190, y2 = y + 170, ROW = 104, ly = (n) => y2 + COMMANDS.indexOf(n) * ROW * 1.25, ry = (n) => y2 + QUERIES.indexOf(n) * ROW;
+t(L, y + 92, 'Commands write', 'band', 'end'); t(C, y + 92, 'what the program knows', 'band', 'middle'); t(Rr, y + 92, 'queries read', 'band');
+const ph = 16, wOf = (n, x) => (x === 'ticket' && ['cancel ticket', 'cancel event', 'report'].includes(n) ? 30 : 7), bars = {}; let by = y2 - 40;
+for (const x of ['event', 'hold', 'ticket']) { const ls = COMMANDS.filter((n) => req[n].writes.includes(x)), rs = QUERIES.filter((n) => req[n].reads.includes(x)), need = (a) => a.reduce((s, n) => s + wOf(n, x) + ph, ph), h = Math.max(need(ls), need(rs), 84, x === 'ticket' ? 204 : 0); bars[x] = { y: by, h, ls, rs, need }; by += h + 62; }
+// Inside the ticket record, the strands that carry the new amount meet at the new fact.
+const AT = { buy: 36, 'cancel event': 102, 'cancel ticket': 142, ticket: 24, 'my tickets': 50, report: 122, quote: 186 };
+for (const pass of [false, true]) for (const x of REC) { const b = bars[x]; for (const [ns, left] of [[b.ls, true], [b.rs, false]]) { let yy = b.y + (b.h - b.need(ns)) / 2 + ph; for (const n of ns) { const w = wOf(n, x), h = w > 20, m = x === 'ticket' ? b.y + AT[n] : yy + w / 2; yy += w + ph; if (h !== pass) continue; line(left ? S(L + 24, ly(n), C - BW / 2, m) : S(C + BW / 2, m, Rr - 24, ry(n)), w, h, h ? 1 : .55); } } }
+for (const x of REC) { const b = bars[x]; o += `<rect x="${C - BW / 2}" y="${r(b.y)}" width="${BW}" height="${r(b.h)}" fill="${INK}"/>`; t(C, b.y + (x === 'ticket' ? 48 : b.h / 2 + 11), { event: 'Events', hold: 'Holds', ticket: 'Tickets' }[x], 'rec', 'middle'); }
+{ const b = bars.ticket; o += `<rect x="${C - BW / 2}" y="${r(b.y + 80)}" width="${BW}" height="84" fill="${RUST}"/>`; t(C, b.y + 114, 'new: amount', 'fact', 'middle'); t(C, b.y + 146, 'refunded', 'fact', 'middle'); }
+const yb = Math.max(by, ry('quote') + 60) + 50; line(`M${L + 24} ${r(ly('cancel ticket'))}C${L + 190} ${r(ly('cancel ticket'))} ${L + 130} ${r(yb)} ${L + 330} ${r(yb)}H${Rr - 330}C${Rr - 130} ${r(yb)} ${Rr - 190} ${r(ry('quote'))} ${Rr - 24} ${r(ry('quote'))}`, 14, true);
+t(C, yb - 24, 'one new rule, used on both sides: how much to give back', 'note', 'middle');
+for (const [ns, f, left] of [[COMMANDS, ly, true], [QUERIES, ry, false]]) for (const n of ns) { const x = left ? L : Rr; dot(x, f(n), req[n].hot ? 30 : 13, req[n].hot); t(left ? x - 50 : x + 50, f(n) + 10, LABEL[n], req[n].hot ? 'name hot' : 'name', left ? 'end' : 'start'); }
+
+// 3. One deployable unit. Eleven strands, one cable.
+y = yb + 190; head(y, 'What can be deployed independently', `Nothing can. All ${all.length} go out together.`);
+const y3 = y + 100, rr = 46, mid = y3 + (all.length - 1) * rr / 2, K = 13;
+order.forEach((n, i) => { const yy = y3 + i * rr, e = mid + (i - (all.length - 1) / 2) * K; t(L - 10, yy + 10, LABEL[n], req[n].hot ? 'name hot' : 'name', 'end'); line(`M${L + 14} ${r(yy)}C${C - 60} ${r(yy)} ${C - 200} ${r(e)} ${C + 120} ${r(e)}H${W - M - 330}`, K + .6, true, 1); if (i) o += `<path d="M${C + 120} ${r(e - K / 2)}H${W - M - 330}" stroke="#F2EEE3" stroke-width="1" opacity=".5"/>`; });
+t(W - M - 300, mid - 6, 'one release', 'view'); t(W - M - 300, mid + 34, 'for any change', 'note');
+const H = Math.round(y3 + all.length * rr + 170);
 const body = o; o = '';
-text(M, 118, 'PLATE I', 'run'); text(W - M, 118, 'PART I \u00b7 CHAPTER 1 \u00b7 ARCHITECTURE AS A SYSTEM', 'run', ' text-anchor="end"');
-text(W / 2, 216, 'The same application', 'title', ' text-anchor="middle"');
-text(W / 2, 276, `One ticket office, printed whole three times. A new refund rule adds or rewrites ${changed} of its ${all.length} lines.`, 'sub', ' text-anchor="middle"');
-text(W / 2, H - 82, `DIA-501 \u00b7 The same ${changed} lines change each time. How far the change reaches depends on which architect you ask.`, 'cap', ' text-anchor="middle"');
-fs.writeFileSync(out, `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t d"><title id="t">The same application</title><desc id="d">All ${all.length} lines of a small ticketing program printed three times. Sorted by layer, the ${changed} changed lines fall only in the services. Sorted by commands and queries, they fall in every group. Seen as something to deploy, the program is one piece and every line ships.</desc>
-<style>@import url('https://fonts.googleapis.com/css2?family=Great+Vibes&amp;family=IBM+Plex+Mono:wght@400;600&amp;family=Spectral:ital,wght@0,400;0,600;1,400&amp;display=swap');
-.bg{fill:#F2EEE3}.still{fill:#2A2A35}.hot{fill:#C9502F}.moved{fill:#F2EEE3}.code{font:400 ${FS}px 'IBM Plex Mono',monospace;fill:#E8E1D2}.on{fill:#FFF8EE;font-weight:600}.on2{fill:#8E3A26;font-weight:600}.file{font:italic 400 7.6px Spectral,serif;fill:#F2EEE3}.run{font:400 19px Spectral,serif;letter-spacing:3px;fill:#6B6873}.title{font:400 104px 'Great Vibes',cursive;fill:#2A2A35}.sub{font:italic 400 29px Spectral,serif;fill:#6B6873}.view{font:600 38px Spectral,serif;fill:#2A2A35}.says{font:italic 400 33px Spectral,serif;fill:#A34530}.band{font:italic 400 24px Spectral,serif;fill:#6B6873}.cap{font:400 25px Spectral,serif;fill:#2A2A35}.rule{stroke:#2A2A35;stroke-width:1;fill:none}.fr{fill:none;stroke:#2A2A35}</style>
-<rect width="${W}" height="${H}" class="bg"/><rect x="36" y="36" width="${W - 72}" height="${H - 72}" class="fr" stroke-width="2.4"/><rect x="46" y="46" width="${W - 92}" height="${H - 92}" class="fr" stroke-width=".8"/>${o}${body}</svg>`);
+t(M, 118, 'PLATE I', 'run'); t(W - M, 118, 'PART I \u00b7 CHAPTER 1 \u00b7 ARCHITECTURE AS A SYSTEM', 'run', 'end'); t(W / 2, 222, 'The same application', 'title', 'middle');
+t(W / 2, 290, `A ticket office answers ${all.length} requests. A new refund rule changes the work behind ${hot.length} of them.`, 'sub', 'middle');
+t(W / 2, H - 86, 'DIA-501 \u00b7 Layers make the change look contained. Commands and queries show it travelling through the ticket record to the report.', 'cap', 'middle');
+fs.writeFileSync(out, `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="t d"><title id="t">The same application</title><desc id="d">A ticket office that answers eleven requests, drawn three ways. By layer, a new refund rule edits only the services behind four requests. By commands and queries, the two cancellations write a new refunded amount into the ticket record and the sales report reads it, while one new rule serves both cancelling and quoting. As something to deploy, all eleven go out together.</desc>
+<style>@import url('https://fonts.googleapis.com/css2?family=Great+Vibes&amp;family=Spectral:ital,wght@0,400;0,600;1,400&amp;display=swap');
+text{font-family:Spectral,Georgia,serif;fill:${INK}}.run{font-size:20px;letter-spacing:3px;fill:#6B6873}.title{font:400 110px 'Great Vibes',cursive}.sub{font-size:34px;font-style:italic;fill:#5E5B66}.view{font-size:42px;font-weight:600}.says{font-size:38px;font-style:italic;fill:${RUST}}.band{font-size:32px;font-style:italic;fill:#5E5B66}.name{font-size:30px}.hot{fill:${RUST};font-weight:600}.rec{font-size:32px;fill:#F2EEE3}.fact{font-size:26px;fill:#FFF8EE;font-weight:600}.note{font-size:30px;font-style:italic;fill:${RUST}}.cap{font-size:30px}</style>
+<rect width="${W}" height="${H}" fill="#F2EEE3"/><rect x="36" y="36" width="${W - 72}" height="${H - 72}" fill="none" stroke="${INK}" stroke-width="2.4"/><rect x="46" y="46" width="${W - 92}" height="${H - 92}" fill="none" stroke="${INK}" stroke-width=".8"/>${body}${o}</svg>`);
+console.log({ H, hot, edited: [...edited] });
