@@ -224,3 +224,10 @@ article, and it is not an open question. How to apply: colonial records, and
 later articles built on them, were made by the people and courts that enslaved
 him. They are not a neutral standard his story has to answer to. Say whose
 account a source is. Don't raise a gap just because such a record mentions it.
+
+Standing rule from Zo for every Black figure in the series (2026-12-19): give
+them the same measured caution and benefit of the doubt that institutions
+routinely give powerful white people. How to apply: an unproven or contested
+allegation stays out unless it is proven and central to the story. Don't offer
+one to Zo as a gap. If a claim has to come up, say whose account it is and
+what that person stood to gain.
