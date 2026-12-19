@@ -218,3 +218,9 @@ drafts as the text to work from. Its thesis line: "The ultimate purpose of
 architecture is to understand, manipulate, and predict the cost of change."
 How to apply: keep Zo's wording. Check facts, and report problems to Zo
 instead of rewriting.
+
+Zo's decision (2026-12-19): Edmond Albius's conviction stays out of the
+article, and it is not an open question. How to apply: colonial records, and
+later articles built on them, were made by the people and courts that enslaved
+him. They are not a neutral standard his story has to answer to. Say whose
+account a source is. Don't raise a gap just because such a record mentions it.
