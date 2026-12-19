@@ -2,31 +2,29 @@
 title: "Part I: The Cost of Change"
 tags: [architecture, cost-of-change, systems-thinking]
 draft: true
-version: "0.2"
+version: "0.3"
 ---
 
-*An analysis · December 2026 · v0.2 draft*
+*An analysis · December 2026 · v0.3 draft*
 
-A small request should be a small job. Most people believe that about software, including most people who pay for it. Move a button. Change a price. You can say the whole request in one breath, so how long could it take?
-
-Sometimes it takes ten minutes. Sometimes the same kind of request takes a month, or it looks finished and something on the other side of the program quietly goes wrong.
+Some software changes take ten minutes. Others sound just as small and take a month. The difference is usually not the change itself. It is how much else depends on the thing being changed.
 
 <div class="hero-question">
-Why does a small change sometimes cost so much?
+Why is one small change cheap and another one expensive?
 </div>
 
-You don't need to know how to program to answer that. You need a kitchen. This part follows one small restaurant through a handful of ordinary changes: a better sauce, a new farm, a thinner pizza. The restaurant is made up. The programs it helps explain are real, and two of them failed in public.
+The answer lies in how the software is arranged, which is what architects decide. It is easier to see in a restaurant kitchen, because a kitchen has the same problem and you can watch it happen. Each section below makes one point, shows it in the kitchen, and then shows the same thing in software.
 
-![[01-the-menu-nobody-touched]]
+![[01-a-change-reaches-what-depends-on-it]]
 
-![[02-who-knows-the-recipe]]
+![[02-keep-each-detail-in-one-place]]
 
-![[03-the-kitchen-and-the-store]]
+![[03-what-to-keep-and-what-to-buy]]
 
-![[04-ready-for-the-wrong-surprise]]
+![[04-every-arrangement-suits-some-changes]]
 
-![[05-one-dough-two-jobs]]
+![[05-share-only-what-must-change-together]]
 
-![[06-what-builds-up]]
+![[06-dependencies-add-up]]
 
 **[[sources|Sources and references]]** (numbered citations for all sections above)

@@ -154,3 +154,15 @@ Zo after reading the full draft (2026-12-19): "lets use a restaurant or
 cooking example as those are apt for software architecture (knowing what to
 keep in kitchen vs grocery story etc etc)". The kitchen now carries Part I,
 and the ticket program is kept in closed notes as the tested example.
+
+Zo on that kitchen draft (2026-12-19): "you need to do some studying on tone
+and word selection before i look again. examples are obtuse in delivery
+although direction is clear".
+
+How to apply (the session's reading, not Zo's words):
+
+- Say the point first, then show it in the kitchen, then say what matches it in software. Do not make the reader work out the point.
+- The two examples must show the same thing. Check who changes and why in each.
+- Use one word for one idea. In this series it is "depends on", not "counts on", "relies on" or "trusts" by turns.
+- No riddles, slogans or punch lines in place of an explanation.
+- Define a technical word in the sentence where it first appears.
