@@ -134,3 +134,9 @@ restate that patch; the series' `planning/BLUEPRINT.md` has the detail.
 - A defect in an implementation is not a weakness of its pattern. Try to fix it within the pattern first.
 - Do not add checks up into a pass rate. Say direct, partial or missing support.
 - Run an experiment only when it can change the argument. Start writing from the evidence already there.
+
+## Style for the architecture zoo (2026-12-18)
+
+Zo: "lets go for the whiteboard college tutor style". The session read this
+as covering both the prose and the drawings. First use: the series'
+`part-1/01-the-same-application.md` and its boards. Zo has not judged it yet.
