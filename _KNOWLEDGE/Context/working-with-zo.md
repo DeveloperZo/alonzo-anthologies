@@ -122,3 +122,15 @@ better abstractions and impacts of change/relationship".
 
 How to apply: draw what the parts do, what they share and how the change
 travels between them. Do not use source code as the picture.
+
+## Claims: what Zo corrected (2026-12-18)
+
+Zo patched the architecture zoo planning files directly. The rules below
+restate that patch; the series' `planning/BLUEPRINT.md` has the detail.
+
+- Keep Zo's thesis word for word. Limits are qualifications, not replacement wording.
+- Several views of one program are not a comparison of architectures. Compare real implementations that hold the same guarantees, in like units.
+- Passing sequential tests does not show concurrency or failure guarantees. Try overlapping requests.
+- A defect in an implementation is not a weakness of its pattern. Try to fix it within the pattern first.
+- Do not add checks up into a pass rate. Say direct, partial or missing support.
+- Run an experiment only when it can change the argument. Start writing from the evidence already there.
