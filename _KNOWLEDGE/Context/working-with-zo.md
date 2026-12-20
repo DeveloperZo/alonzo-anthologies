@@ -231,3 +231,10 @@ routinely give powerful white people. How to apply: an unproven or contested
 allegation stays out unless it is proven and central to the story. Don't offer
 one to Zo as a gap. If a claim has to come up, say whose account it is and
 what that person stood to gain.
+
+Voice rule from Zo (2026-12-20), after rejecting "What I'm interested in is
+the banana pudding": "We are observing the subject matter together. I'll inject
+my personal voice or you can offer segments where it may be inserted". How to
+apply: never write interests, feelings or memories as if they were Zo's. Write
+what reader and writer can both see, and mark a few spots where a line from Zo
+could go. Part I now opens on the party of four that becomes six.
