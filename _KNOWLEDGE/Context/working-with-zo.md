@@ -238,3 +238,8 @@ my personal voice or you can offer segments where it may be inserted". How to
 apply: never write interests, feelings or memories as if they were Zo's. Write
 what reader and writer can both see, and mark a few spots where a line from Zo
 could go. Part I now opens on the party of four that becomes six.
+
+Zo rejected a marked slot asking for "a small request at work" (2026-12-20):
+"This should have been a keystone moment to describe a novel or funny industry
+fact." How to apply: where a point needs proof, find a true, surprising, sourced
+story and write it. Don't hand Zo a blank to fill in.
