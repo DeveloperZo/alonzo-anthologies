@@ -246,4 +246,5 @@ story and write it. Don't hand Zo a blank to fill in.
 
 Sources and length, from Zo (2026-12-20): cite every source with a superscript
 number and list them in an appendix at the end, with no source links in the
-body. An industry story that proves a point gets two sentences at most.
+body. Zo also cut a nine-sentence industry story to "two sentences max", so
+keep stories like that short.
