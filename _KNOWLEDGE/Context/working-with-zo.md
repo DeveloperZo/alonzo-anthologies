@@ -243,3 +243,7 @@ Zo rejected a marked slot asking for "a small request at work" (2026-12-20):
 "This should have been a keystone moment to describe a novel or funny industry
 fact." How to apply: where a point needs proof, find a true, surprising, sourced
 story and write it. Don't hand Zo a blank to fill in.
+
+Sources and length, from Zo (2026-12-20): cite every source with a superscript
+number and list them in an appendix at the end, with no source links in the
+body. An industry story that proves a point gets two sentences at most.
