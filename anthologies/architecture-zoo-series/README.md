@@ -6,10 +6,10 @@ Status: draft
 Owner: zo
 Human id: architecture-zoo-readme
 Update trigger: when the direction changes, a chapter is started, or an open item is settled
-Last updated: 2026-12-19
+Last updated: 2026-12-21
 -->
 
-Status: design with one observed refund change, a draft opening in the blueprint, proposed plates, and a full first draft of the Part I article. Created
+Status: design with one observed refund change, a draft opening in the blueprint, proposed plates, and Part I at version 1.0. Created
 2026-12-18.
 
 **Thesis (Zo):** The ultimate purpose of architecture is to understand,
@@ -27,7 +27,7 @@ a universal architecture benchmark.
 | [planning/EVIDENCE.md](planning/EVIDENCE.md) | Sources, how far each was read, and the gaps |
 | [planning/KEYSTONES.md](planning/KEYSTONES.md) | One keystone statement for each chapter, and how far each has been checked |
 | [ticket-office/](ticket-office/) | The example program, its tests, the first change with its prediction and result, and two later changes |
-| [part-1/](part-1/) | Draft of the Part I article, six sections told through one restaurant kitchen, each point shown in the kitchen and then in software, with eight whiteboard boards |
+| [part-1/](part-1/) | Part I, version 1.0, out of drafting: dinner for six, the food trucks, Segment, Edmond Albius and the ticket office, with numbered sources in an appendix. Boards not started |
 | [diagrams/proposals/](diagrams/proposals/) | Plates waiting for Zo |
 
 ## The four parts
