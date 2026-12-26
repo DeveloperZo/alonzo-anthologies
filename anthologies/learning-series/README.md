@@ -15,3 +15,4 @@ Created 2026-12-26.
 | Course | What it teaches | State |
 | --- | --- | --- |
 | [LOGIC-100](LOGIC-100/README.md) | The argument model: propositions to Toulmin, for design and incident reviews | Ten chapters, awaiting Zo's read |
+| [ARCH-100](ARCH-100/README.md) | The cost of one change: software architecture on a whiteboard, marked from photos | Five placement boards, lesson 1 and its check are ready. Lessons 2 to 6 wait for the boards |
