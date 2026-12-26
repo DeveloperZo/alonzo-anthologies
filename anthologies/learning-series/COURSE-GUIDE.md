@@ -18,7 +18,7 @@ A course is one page plus Zo's whiteboard. Its views come in this order.
 
 1. **Start.** What the course is for, one picture, how it goes.
 2. **Placement boards**, five at most. Drawn before any teaching, about eight minutes each, with a confidence number beside each answer.
-3. **Lessons**, six at most. Each opens with a case, has a drawing for each idea and one thing to operate or break. A lesson that answers a board stays shut until that board is photographed.
+3. **Lessons**, six at most. Each opens with the wrong belief the board showed, then a case that breaks it. A belief Zo drew beats one we assume. Two cases sit side by side before the rule that covers both. Each idea has a drawing, and there's one thing to operate or break. It asks for a guess before it shows a result. A lesson that answers a board stays shut until that board is photographed.
 4. **Checks**, one after each lesson, with the lesson closed. Part comes from memory, part is a case not seen before.
 5. **Course map.** The lessons, and what each mark does.
 6. **Evidence.** The research and its limits. The text is shared.
@@ -45,8 +45,8 @@ Each course has a `RUBRIC.md` with three things to look for on each board. Zo dr
 These cut-offs are our choice, not a study's. Change them if they place Zo wrongly twice running.
 
 A check passes when everything listed for it is clear. If not, teach the gap another way and
-give a new problem with the same structure. A passed check returns once, three to five weeks
-later. Each lesson after the first opens with an old board from memory.
+give a new problem with the same structure. A passed check returns twice: after a week, then three to five weeks later, with
+answers that were 80 or more sure and wrong first. The one-week gap is our judgment. Each lesson after the first opens with an old board from memory.
 
 ## The look
 
@@ -72,13 +72,17 @@ The most words a view may show, not counting text inside drawings.
 | Course map | 250 |
 | Evidence, before sources | 250 |
 
-Over the limit, cut the text or split the view. Never drop a fact the answer depends on.
+The numbers are our choice. No study found gives a word count. For each paragraph, name the
+board or check that needs it, or cut it. Never cut the wrong belief, or a fact the answer depends on.
 If a lesson needs more, it is two lessons.
 
 ## Writing
 
-Plain words, short sentences, no em dashes. Say when an example is invented.
+Plain words, short sentences, no em dashes. Labels go on the drawing, beside the part.
+Worked examples don't ask Zo to explain why; boards do. Say when an example is invented.
 Sources are numbered notes in the text, listed at the end.
+
+The research behind these rules is in [How both courses should teach](https://claude.ai/artifact/SkV4wpJ4tGeoKD36HobVVF) (private to Zo).
 
 ## The shared files
 

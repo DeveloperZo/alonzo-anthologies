@@ -17,11 +17,11 @@ const sitting=()=>rows([
 ['Post the photos','In this course\'s thread. Leave the crossings-out in.'],
 ['Get the next lesson','You hear what each board shows and where it would break first. What comes next is written from that.']]);
 const routes=()=>rows([
-['Everything clear','You skip the lesson. Its check comes back later.'],
+['Everything clear','Skip the lesson. Its check returns later.'],
 ['One gap','A short lesson that starts at the gap.'],
 ['More than one gap','The full lesson: one example worked through, one with pieces left out, one of your own.'],
 ['Sure, and wrong','The lesson opens with a case where that belief fails.']])
-+'<p style="margin-top:14px">Later lessons open with an old board, from memory. A check returns three to five weeks after you pass it.</p>';
++'<p style="margin-top:14px">Later lessons open with an old board, from memory. A passed check returns after a week, then three to five weeks later, confident mistakes first.</p>';
 /* own: the course's sources, [text, link] each. They come first in the numbering. */
 const evidence=(own=[])=>{const n=i=>`<sup><a href="#evidence">${i+own.length}</a></sup>`;
 $('v-evidence').innerHTML=`<h1>Why it works this way</h1><p>Most steps come from methods tested on learners. Each result has a limit.</p><div class="steps">`+rows([
@@ -31,8 +31,8 @@ $('v-evidence').innerHTML=`<h1>Why it works this way</h1><p>Most steps come from
 ['Draw, then compare',`Drawing beats reading alone. Against a good picture you're handed, results are mixed.${n(5)}`],
 ['Marks you can use',`Feedback about the task and your approach helps more than praise. Results vary widely.${n(6)}`],
 ['Fit the next lesson',`In a few small studies, choosing the next step from a quick test beat a fixed order (0.46 to 0.58).${n(7)}`],
-['Come back to it',`To keep something for a year, reviewing it after three to five weeks worked best.${n(8)} That study used facts, not skills.`]])
-+`</div><h2>What hasn't been shown</h2><p>Nobody has tested this whole loop, and I found no study of experienced engineers. The numbers can't be ranked, because each compares against something different. Writing how sure you are is this course's own choice.</p><h2>Sources</h2><ol id="notes">`
+['Come back to it',`Family doctors and residents, retested on questions they'd missed, got 62% right after two repeats, 52% after one and 43% after none.${n(9)} For facts kept a year, a gap of three to five weeks worked best.${n(8)}`]])
++`</div><h2>What hasn't been shown</h2><p>Nobody has tested this whole loop. The doctors come closest to experienced engineers, and that trial tested medical knowledge, not design. The one-week return is a judgment. The numbers can't be ranked, because each compares against something different. Writing how sure you are is this course's own choice.</p><h2>Sources</h2><ol id="notes">`
 +own.concat([
 ['Sinha and Kapur, "When Problem Solving Followed by Instruction Works", 2021. Abstract read.','https://ouci.dntb.gov.ua/works/4KnMgZq7'],
 ['Adesope, Trevisan and Sundararajan, "Rethinking the Use of Tests", 2017.','https://education.wsu.edu/documents/2018/01/rethinking-use-tests.pdf/'],
@@ -41,7 +41,8 @@ $('v-evidence').innerHTML=`<h1>Why it works this way</h1><p>Most steps come from
 ['Fiorella and Zhang, "Drawing Boundary Conditions for Learning by Drawing", 2018. Abstract read.','https://ecrhub.org/publications/drawing-boundary-conditions-learning-drawing'],
 ['Wisniewski, Zierer and Hattie, "The Power of Feedback Revisited", 2020.','https://pmc.ncbi.nlm.nih.gov/articles/PMC6987456'],
 ['Kalyuga, "Expertise Reversal Effect and Its Implications for Learner-Tailored Instruction", 2007.','https://www.uky.edu/~gmswan3/EDC608/Kalyuga2007_Article_ExpertiseReversalEffectAndItsI.pdf'],
-['Cepeda and others, "Spacing Effects in Learning: A Temporal Ridgeline of Optimal Retention", 2008. Abstract read.','https://pubmed.ncbi.nlm.nih.gov/19076480/']
+['Cepeda and others, "Spacing Effects in Learning: A Temporal Ridgeline of Optimal Retention", 2008. Abstract read.','https://pubmed.ncbi.nlm.nih.gov/19076480/'],
+['"The Effect of Spaced Repetition on Learning and Knowledge Transfer in a Large Cohort of Practicing Physicians", Academic Medicine, 2025. Abstract read.','https://pubmed.ncbi.nlm.nih.gov/39250798/']
 ]).map(([a,b])=>`<li>${a} <a href="${b}">${b.replace('https://','')}</a></li>`).join('')+'</ol>'};
 
 /* ---------- views: [[id, tab name, parent], ...], each a <section id="v-id">.
