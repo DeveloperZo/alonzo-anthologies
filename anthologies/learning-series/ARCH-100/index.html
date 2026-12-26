@@ -42,6 +42,8 @@ svg .s{font-size:18px;fill:var(--soft)}
 label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
 input{width:21px;height:21px;margin:0;flex:none;accent-color:var(--orange)}
 fieldset{border:0;margin:0 0 10px;padding:0}legend{font-weight:700;padding:0}
+select{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--ink);border-radius:6px;min-height:46px;padding:0 10px;width:100%}
+button:disabled{opacity:.45;cursor:default}
 .out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;border-top:2px solid var(--line);padding-top:12px}
 .out strong{font:400 32px/1.1 "Patrick Hand","Comic Sans MS",cursive;display:block}
 .out p{margin:0 0 8px}
@@ -150,19 +152,20 @@ sup a{text-decoration:none;padding:0 2px}
 <div id="body" hidden>
 <div class="two"><div>
 <h1>Lesson 1: Follow the fact</h1>
-<p>This program exists, and this change was made to it. Three of its 14 files were edited: Tickets, Events and the Sales report.<sup><a href="#evidence">1</a></sup></p>
+<p>Refunds happen in Tickets, so it's easy to think the change stays there. It didn't. This is a real program, and three of its 14 files were edited: Tickets, Events and the Sales report.<sup><a href="#evidence">1</a></sup></p>
 <ul><li><b>You circled the payment company?</b> It gets a different number, but it already accepts any amount.</li><li><b>You put an X on Events?</b> That can be right, if your board shows how the report learns what the organizer paid back.</li></ul>
 </div><div id="fig-a"></div></div>
 
 <h2>What if you'd missed one?</h2>
-<p>A $50 seat with a $5 fee is cancelled three days ahead. Choose which files get edited.</p>
+<p>A $50 seat with a $5 fee is cancelled three days ahead. Choose which files get edited, guess what the report will say, then run it.</p>
 <div class="two"><div>
 <fieldset><legend>Edited so far</legend>
 <label><input type="checkbox" id="c-ticket" checked>Tickets: new refund, amount written down</label>
 <label><input type="checkbox" id="c-report">Sales report: add up those amounts</label>
 <label><input type="checkbox" id="c-event">Events: write the amount down too</label>
 </fieldset>
-<div class="out" aria-live="polite"><div id="o-buyer"></div><div id="o-org"></div></div>
+<div class="out"><div><b>Buyer cancels</b><select id="g-buyer" aria-label="Your guess: the report when the buyer cancels"></select><div id="o-buyer" aria-live="polite"></div></div><div><b>Organizer cancels</b><select id="g-org" aria-label="Your guess: the report when the organizer cancels"></select><div id="o-org" aria-live="polite"></div></div></div>
+<button id="run" disabled>Run it</button>
 <p id="say" aria-live="polite"></p>
 </div><div id="fig-b"></div></div>
 <p class="small">Recorded from the real program, all eight versions.</p>
@@ -238,11 +241,11 @@ const sitting=()=>rows([
 ['Post the photos','In this course\'s thread. Leave the crossings-out in.'],
 ['Get the next lesson','You hear what each board shows and where it would break first. What comes next is written from that.']]);
 const routes=()=>rows([
-['Everything clear','You skip the lesson. Its check comes back later.'],
+['Everything clear','Skip the lesson. Its check returns later.'],
 ['One gap','A short lesson that starts at the gap.'],
 ['More than one gap','The full lesson: one example worked through, one with pieces left out, one of your own.'],
 ['Sure, and wrong','The lesson opens with a case where that belief fails.']])
-+'<p style="margin-top:14px">Later lessons open with an old board, from memory. A check returns three to five weeks after you pass it.</p>';
++'<p style="margin-top:14px">Later lessons open with an old board, from memory. A passed check returns after a week, then three to five weeks later, confident mistakes first.</p>';
 /* own: the course's sources, [text, link] each. They come first in the numbering. */
 const evidence=(own=[])=>{const n=i=>`<sup><a href="#evidence">${i+own.length}</a></sup>`;
 $('v-evidence').innerHTML=`<h1>Why it works this way</h1><p>Most steps come from methods tested on learners. Each result has a limit.</p><div class="steps">`+rows([
@@ -252,8 +255,8 @@ $('v-evidence').innerHTML=`<h1>Why it works this way</h1><p>Most steps come from
 ['Draw, then compare',`Drawing beats reading alone. Against a good picture you're handed, results are mixed.${n(5)}`],
 ['Marks you can use',`Feedback about the task and your approach helps more than praise. Results vary widely.${n(6)}`],
 ['Fit the next lesson',`In a few small studies, choosing the next step from a quick test beat a fixed order (0.46 to 0.58).${n(7)}`],
-['Come back to it',`To keep something for a year, reviewing it after three to five weeks worked best.${n(8)} That study used facts, not skills.`]])
-+`</div><h2>What hasn't been shown</h2><p>Nobody has tested this whole loop, and I found no study of experienced engineers. The numbers can't be ranked, because each compares against something different. Writing how sure you are is this course's own choice.</p><h2>Sources</h2><ol id="notes">`
+['Come back to it',`Family doctors and residents, retested on questions they'd missed, got 62% right after two repeats, 52% after one and 43% after none.${n(9)} For facts kept a year, a gap of three to five weeks worked best.${n(8)}`]])
++`</div><h2>What hasn't been shown</h2><p>Nobody has tested this whole loop. The doctors come closest to experienced engineers, and that trial tested medical knowledge, not design. The one-week return is a judgment. The numbers can't be ranked, because each compares against something different. Writing how sure you are is this course's own choice.</p><h2>Sources</h2><ol id="notes">`
 +own.concat([
 ['Sinha and Kapur, "When Problem Solving Followed by Instruction Works", 2021. Abstract read.','https://ouci.dntb.gov.ua/works/4KnMgZq7'],
 ['Adesope, Trevisan and Sundararajan, "Rethinking the Use of Tests", 2017.','https://education.wsu.edu/documents/2018/01/rethinking-use-tests.pdf/'],
@@ -262,7 +265,8 @@ $('v-evidence').innerHTML=`<h1>Why it works this way</h1><p>Most steps come from
 ['Fiorella and Zhang, "Drawing Boundary Conditions for Learning by Drawing", 2018. Abstract read.','https://ecrhub.org/publications/drawing-boundary-conditions-learning-drawing'],
 ['Wisniewski, Zierer and Hattie, "The Power of Feedback Revisited", 2020.','https://pmc.ncbi.nlm.nih.gov/articles/PMC6987456'],
 ['Kalyuga, "Expertise Reversal Effect and Its Implications for Learner-Tailored Instruction", 2007.','https://www.uky.edu/~gmswan3/EDC608/Kalyuga2007_Article_ExpertiseReversalEffectAndItsI.pdf'],
-['Cepeda and others, "Spacing Effects in Learning: A Temporal Ridgeline of Optimal Retention", 2008. Abstract read.','https://pubmed.ncbi.nlm.nih.gov/19076480/']
+['Cepeda and others, "Spacing Effects in Learning: A Temporal Ridgeline of Optimal Retention", 2008. Abstract read.','https://pubmed.ncbi.nlm.nih.gov/19076480/'],
+['"The Effect of Spaced Repetition on Learning and Knowledge Transfer in a Large Cohort of Practicing Physicians", Academic Medicine, 2025. Abstract read.','https://pubmed.ncbi.nlm.nih.gov/39250798/']
 ]).map(([a,b])=>`<li>${a} <a href="${b}">${b.replace('https://','')}</a></li>`).join('')+'</ol>'};
 
 /* ---------- views: [[id, tab name, parent], ...], each a <section id="v-id">.
@@ -338,11 +342,16 @@ e:'Events writes the amount down, but nobody reads it. The new refund rule isn\'
 te:'Both amounts are written down, and the report still isn\'t reading them. It\'s $30 off, with no error.',
 re:'The organizer\'s side works. Tickets still has the old rule and writes no amount.',
 tre:'The report agrees with the money both times.'};
-const show=()=>{const t=$('c-ticket').checked,r=$('c-report').checked,e=$('c-event').checked,k=(t?'t':'')+(r?'r':'')+(e?'e':'');
- const cell=(h,[a,b])=>`<p>${h}</p><p>Sent back<strong>$${a}</strong></p><p>Report says<strong class="${a===b?'ok':'bad'}">${b===null?'not a number':'$'+b}</strong></p>`;
- $('o-buyer').innerHTML=cell('<b>Buyer cancels</b>',RUN[k][0]);$('o-org').innerHTML=cell('<b>Organizer cancels</b>',RUN[k][1]);$('say').textContent=SAY[k];
- seed=7;$('fig-b').innerHTML=office({t,e,r},'The ticket office, with the edited parts drawn in orange.')};
-['c-ticket','c-report','c-event'].forEach(i=>$(i).addEventListener('change',show));show();
+const GUESS=['Report will say...','$25','$55','not a number'],picks=['g-buyer','g-org'],outs=['o-buyer','o-org'],name=v=>v===null?'not a number':'$'+v;
+picks.forEach(i=>$(i).innerHTML=GUESS.map((g,k)=>`<option value="${k?g:''}">${g}</option>`).join(''));
+const edits=()=>({t:$('c-ticket').checked,r:$('c-report').checked,e:$('c-event').checked});
+const clear=()=>{outs.forEach(i=>$(i).innerHTML='');$('say').textContent='';$('run').disabled=picks.some(i=>!$(i).value)};
+const reset=()=>{picks.forEach(i=>$(i).value='');clear();seed=7;$('fig-b').innerHTML=office(edits(),'The ticket office, with the edited parts drawn in orange.')};
+$('run').addEventListener('click',()=>{const{t,r,e}=edits(),k=(t?'t':'')+(r?'r':'')+(e?'e':'');
+ RUN[k].forEach(([sent,says],i)=>{const g=$(picks[i]).value;
+  $(outs[i]).innerHTML=`<p>Report says<strong class="${sent===says?'ok':'bad'}">${name(says)}</strong></p><p>Sent back<strong>$${sent}</strong></p><p class="small">${g===name(says)?'As you guessed':'You guessed '+g}</p>`});
+ $('say').textContent=SAY[k];$('run').disabled=true});
+['c-ticket','c-report','c-event'].forEach(i=>$(i).addEventListener('change',reset));picks.forEach(i=>$(i).addEventListener('change',clear));reset();
 
 /* ---------- map ---------- */
 $('stairs').innerHTML=[['ARCH-100','The cost of one change','One program, one release.'],['ARCH-200','Drawing boundaries','Many parts and teams.'],['ARCH-300','What the system knows','Time and history.'],['ARCH-400','Surviving the environment','Failure, load and growth.']]
