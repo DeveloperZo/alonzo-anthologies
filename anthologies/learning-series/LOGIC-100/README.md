@@ -1,4 +1,4 @@
-# LOGIC-100: The argument model
+# LOGIC-100: Does the conclusion follow?
 
 <!--
 Purpose: What LOGIC-100 covers, where it lives, how to change it, and the sources behind it.
@@ -9,38 +9,31 @@ Update trigger: when a chapter, the interactive or a source changes
 Last updated: 2026-12-26
 -->
 
-Written for an architect and engineering manager who last took intro logic
-in 2012. All examples in it are invented.
+An intro logic refresher for working architects and managers, then the
+argument model logic courses usually leave out. Drawn and answered on a real
+whiteboard. All examples in it are invented.
 
-- **Read it:** [the board](https://claude.ai/artifact/SJx8PvP45q7tGdFBLai5Mm), one page per chapter (private to Zo)
-- **Try it:** [the bridge](https://claude.ai/artifact/NztM1CaCxktbuqkENAvv2A), also embedded in chapter 7
+- **Take it:** [the course](https://claude.ai/artifact/8gqZXCtNKmjr7VFL16TRyE) (private to Zo)
+- **Mark it:** [RUBRIC.md](RUBRIC.md) has the answers, so draw first
+- **How it works:** [the course guide](../COURSE-GUIDE.md), shared by every course in the series
 
-## Chapters
+## Lessons
 
-| # | Chapter | What it gives you |
-| --- | --- | --- |
-| 1 | Arguments | Propositions, premises, conclusion |
-| 2 | If-then | Connectives as boolean operators, and the one false row |
-| 3 | Valid forms | Modus ponens and tollens beside their two look-alikes |
-| 4 | Valid vs sound | What deduction covers, and where it stops |
-| 5 | Toulmin basics | Grounds, warrant, claim |
-| 6 | Full Toulmin | Backing, qualifier, rebuttal |
-| 7 | The bridge | Take parts away and see which claims still hold |
-| 8 | Pushing back | Three kinds of challenge and the answer each needs |
-| 9 | Arguments stack | What happens when someone doubts the warrant |
-| 10 | Practice | Finding hidden warrants, with three exercises |
+| # | Lesson | You can then | Decided by |
+| --- | --- | --- | --- |
+| 1 | If-then runs one way | Tell what follows from a rule and what only seems to | Board 1 |
+| 2 | Valid, sound and "usually" | Say how strongly past cases support a conclusion | Board 1, question 3 |
+| 3 | The argument as a bridge | Find the unstated rule, and claim only what it can carry | Board 2 |
+| 4 | Where an objection lands | Give each objection the reply it needs | Board 3 |
+| 5 | When the rule itself is questioned | Dig under a warrant, and know when to stop | Board 3, objection D |
 
 ## Files
 
 | File | What it is |
 | --- | --- |
-| [bridge.html](bridge.html) | Source of the interactive. One self-contained page; opens from disk |
-| [board.json](board.json) | Snapshot of the board, without anything typed into it later. The live board is the working copy |
-
-## Colours
-
-Blue is a fact or premise, green a conclusion, orange a part Toulmin adds,
-pink a mistake. The bridge uses pink only for its closed gate.
+| [index.html](index.html) | The course. One page that opens from disk. Its shared blocks come from `../shared` |
+| [RUBRIC.md](RUBRIC.md) | What to look for on each board and check |
+| [board.json](board.json), [bridge.html](bridge.html) | The first version, ten chapters on [a whiteboard](https://claude.ai/artifact/SJx8PvP45q7tGdFBLai5Mm). Kept for reference, no longer updated |
 
 ## Sources
 
