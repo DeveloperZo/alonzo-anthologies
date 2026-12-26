@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Argument bridge</title>
+<meta name="claude:search" content="An interactive picture of Toulmin's argument model drawn as a bridge. Evidence is one bank, the claim is the other, and the warrant is the deck between them. Turn the parts on and off, choose how sure the claim sounds, then drive a truck across and see whether the argument holds.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15191e);--ink:light-dark(#1d2329,#eef1f4);--soft:light-dark(#59636e,#a9b3bd);--line:light-dark(#c9d0d7,#3f4852);
+--sky:light-dark(#eef4f8,#1b232b);--water:light-dark(#9cc3da,#2d5c77);--blue:light-dark(#a9cdf2,#2f5f94);--blue2:light-dark(#7fb0e2,#234b77);--green:light-dark(#a9dcb4,#2f7246);--green2:light-dark(#7fc490,#235938);--orange:light-dark(#f5a54a,#d98324);--orange2:light-dark(#d9822a,#a9601a);--pink:light-dark(#c2255c,#ff8fb1);--road:light-dark(#4a535c,#8b96a1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column}
+#scene{display:block;width:100%;flex:1 1 auto;min-height:230px;background:var(--sky)}
+#scene text{font:600 17px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--ink)}
+#scene .sub{font-weight:400;font-size:15px}
+.panel{padding:12px 16px 14px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;gap:8px 28px;align-items:center}
+fieldset{border:0;margin:0;padding:0}
+legend{font-weight:600;padding:0;margin-bottom:4px}
+label{display:flex;align-items:center;gap:8px;min-height:32px;cursor:pointer}
+input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--orange2)}
+.row{display:flex;flex-wrap:wrap;gap:0 18px}
+button{font:600 16px system-ui,sans-serif;min-height:44px;padding:0 24px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--blue2);outline-offset:2px}
+#say{grid-column:1/-1;margin:0;min-height:2.8em;border-top:1px solid var(--line);padding-top:8px}
+#say b{font-weight:700}
+@media(max-width:680px){html,body{height:auto}#scene{min-height:0;aspect-ratio:1000/430}#scene text{font-size:26px}#scene .sub{display:none}.panel{grid-template-columns:minmax(0,1fr)}label{min-height:44px}#say{min-height:7em}}
+</style>
+</head>
+<body>
+<svg id="scene" viewBox="0 0 1000 430" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A bridge from the bank named grounds to the bank named claim. The deck is the warrant, the pier under it is the backing, the river is the rebuttal, and the sign shows how strong a claim the bridge can carry.">
+  <rect id="water" x="-600" y="345" width="2200" height="400" fill="var(--water)"/>
+  <g id="pier"><path d="M478 246h44l12 184h-68z" fill="var(--orange2)"/><path d="M478 246h16l-6 184h-22z" fill="var(--orange)"/></g>
+  <g id="deck"><g id="left"><rect x="290" y="230" width="210" height="16" fill="var(--orange)"/><rect x="290" y="241" width="210" height="5" fill="var(--orange2)"/></g><g id="right"><rect x="500" y="230" width="210" height="16" fill="var(--orange)"/><rect x="500" y="241" width="210" height="5" fill="var(--orange2)"/></g></g>
+  <path d="M-600 230H300l-14 60 10 60-18 90H-600z" fill="var(--blue)"/><path d="M300 230l-14 60 10 60-18 90h-34l14-90-8-60 16-60z" fill="var(--blue2)"/>
+  <path d="M1600 230H700l14 60-10 60 18 90h878z" fill="var(--green)"/><path d="M700 230l14 60-10 60 18 90h34l-14-90 8-60-16-60z" fill="var(--green2)"/>
+  <path d="M-600 230H300M700 230H1600" stroke="var(--road)" stroke-width="5"/>
+  <text x="24" y="290">Grounds</text><text class="sub" x="24" y="313">Errors spiked two minutes</text><text class="sub" x="24" y="334">after the deploy</text>
+  <text x="762" y="290">Claim</text><text class="sub" x="762" y="313">The deploy caused</text><text class="sub" x="762" y="334">the outage</text>
+  <text id="tWarrant" x="400" y="276" text-anchor="middle">Warrant</text>
+  <text id="tBacking" x="545" y="318">Backing</text>
+  <g id="sign"><path d="M274 230V150" stroke="var(--road)" stroke-width="5"/><rect x="206" y="92" width="136" height="60" rx="6" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/><text id="signTop" x="274" y="116" text-anchor="middle" style="font-size:15px;font-weight:400">Holds up to</text><text id="limit" x="274" y="139" text-anchor="middle" style="font-size:18px">probably</text></g>
+  <g id="gate" stroke-width="9"><path d="M296 200H352" stroke="var(--pink)"/><path d="M296 232V194" stroke="var(--road)"/></g>
+  <text id="tFlood" x="530" y="176" text-anchor="middle">Rebuttal came true: a dependency failed</text>
+  <g id="truck"><g id="body">
+    <rect x="-62" y="-66" width="78" height="52" rx="3" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>
+    <path d="M18-50h22l16 20v16H18z" fill="var(--ink)"/><path d="M26-43h11l9 13H26z" fill="var(--sky)"/>
+    <text id="load" x="-23" y="-34" text-anchor="middle" style="font-size:15px">certainly</text>
+    <circle cx="-42" cy="-11" r="11" fill="var(--ink)"/><circle cx="-10" cy="-11" r="11" fill="var(--ink)"/><circle cx="38" cy="-11" r="11" fill="var(--ink)"/>
+    <circle cx="-42" cy="-11" r="4" fill="var(--sky)"/><circle cx="-10" cy="-11" r="4" fill="var(--sky)"/><circle cx="38" cy="-11" r="4" fill="var(--sky)"/>
+  </g></g>
+</svg>
+<div class="panel">
+  <fieldset><legend>The bridge</legend>
+    <label><input type="checkbox" id="warrant" checked>Warrant: a spike right after a change usually comes from that change</label>
+    <label><input type="checkbox" id="backing" checked>Backing: most past spikes like this were traced to the change</label>
+    <label><input type="checkbox" id="flood">Rebuttal comes true: a dependency failed in the same minute</label>
+  </fieldset>
+  <fieldset><legend>The deploy caused it. How sure?</legend><div class="row">
+    <label><input type="radio" name="q" id="q1" value="1">possibly</label>
+    <label><input type="radio" name="q" id="q2" value="2">probably</label>
+    <label><input type="radio" name="q" id="q3" value="3" checked>certainly</label></div>
+  </fieldset>
+  <button id="go" type="button">Drive</button>
+  <p id="say" aria-live="polite"></p>
+</div>
+<script>
+{
+const $ = id => document.getElementById(id), words = ['', 'possibly', 'probably', 'certainly'];
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+let raf = 0;
+const read = () => ({warrant: $('warrant').checked, backing: $('backing').checked, flood: $('flood').checked, load: +document.querySelector('[name=q]:checked').value});
+// How strong a claim the bridge can carry. 0 means nothing gets across.
+const limit = s => !s.warrant || s.flood ? 0 : s.backing ? 2 : 1;
+function outcome(s) {
+  if (!s.warrant) return {end: 'gap', text: '<b>No way across.</b> The evidence is real and the claim may be true, but nothing says why one should lead to the other.'};
+  if (s.flood) return {end: 'gate', text: '<b>Bridge closed.</b> The evidence is still true, and so is the rule in general. It does not apply this time, because the failed dependency could explain the spike. The deploy may still be to blame, but this argument no longer shows it.'};
+  if (s.load <= limit(s)) return {end: 'over', text: s.backing
+    ? (s.load === 2 ? '<b>It holds.</b> A backed rule that works "usually" supports "probably". The claim is as strong as the bridge.' : '<b>It holds, with room to spare.</b> The backing would support "probably", so "possibly" undersells the evidence.')
+    : '<b>It holds, barely.</b> With no backing, a doubter has only your word for the rule, so "possibly" is about all it supports.'};
+  if (s.load === 3) return {end: 'drop', text: '<b>Too heavy.</b> ' + (s.backing ? 'The rule says "usually", so it cannot carry "certainly". Only a rule with no exceptions could, and that is deduction.' : 'An unbacked rule cannot carry "certainly".')};
+  return {end: 'drop', text: '<b>Too heavy.</b> The rule might be right, but nothing here shows it. Add the backing, or say "possibly".'};
+}
+const place = (x, y, turn) => $('truck').setAttribute('transform', `translate(${x} ${y}) rotate(${turn})`);
+const show = (id, on) => { $(id).style.display = on ? '' : 'none'; };
+function draw(text) {
+  cancelAnimationFrame(raf);
+  const s = read(), most = limit(s);
+  for (const id of ['deck', 'tWarrant']) show(id, s.warrant);
+  show('pier', s.backing); show('tBacking', s.backing);
+  $('left').removeAttribute('transform'); $('right').removeAttribute('transform');
+  $('water').setAttribute('y', s.flood ? 214 : 345);
+  $('deck').style.opacity = s.flood ? .45 : 1;
+  $('pier').style.opacity = s.flood ? .45 : 1;
+  show('gate', s.flood); show('tFlood', s.flood);
+  $('signTop').textContent = most ? 'Holds up to' : 'Bridge';
+  $('limit').textContent = most ? words[most] : 'closed';
+  show('sign', s.warrant);
+  $('load').textContent = words[s.load];
+  place(110, 228, 0);
+  $('go').disabled = false; $('go').textContent = 'Drive';
+  $('say').innerHTML = text || 'The word on the truck is how sure you say you are. The sign is the most this bridge can hold.';
+}
+function drive() {
+  const s = read(), r = outcome(s);
+  draw(' ');
+  const stop = {gap: 330, gate: 226, drop: 455, over: 850}[r.end], falls = r.end === 'gap' || r.end === 'drop';
+  const finish = () => { $('go').disabled = false; $('go').textContent = 'Drive again'; $('say').innerHTML = r.text; };
+  const split = t => {
+    if (r.end !== 'drop') return;
+    $('left').setAttribute('transform', `rotate(${40 * t} 290 238)`);
+    if (!s.backing) $('right').setAttribute('transform', `rotate(${-40 * t} 710 238)`);
+    show('tWarrant', false);
+  };
+  const land = {x: stop + 34, y: 400, turn: 38};
+  if (still.matches) { falls ? (place(land.x, land.y, land.turn), split(1)) : place(stop, 228, 0); finish(); return; }
+  $('go').disabled = true;
+  const t0 = performance.now(), far = (stop - 110) / .33, fall = 650;
+  const step = now => {
+    const t = now - t0;
+    if (t < far) place(110 + (stop - 110) * t / far, 228, 0);
+    else if (falls && t < far + fall) { const k = (t - far) / fall; place(stop + 34 * k, 228 + 172 * k * k, 38 * k); split(k * k); }
+    else { falls ? (place(land.x, land.y, land.turn), split(1)) : place(stop, 228, 0); finish(); return; }
+    raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+}
+for (const e of document.querySelectorAll('input')) e.addEventListener('change', () => draw());
+$('go').addEventListener('click', drive);
+draw();
+}
+</script>
+</body>
+</html>
