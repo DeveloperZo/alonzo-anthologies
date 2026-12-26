@@ -17,16 +17,8 @@ years of practice. It is built on the thesis of the architecture zoo series:
 **Ready now:** five placement boards, lesson 1 and check 1.
 **Not written yet, on purpose:** lessons 2 to 6. The placement boards decide which are needed and at what depth.
 
-## The loop
-
-1. Draw a problem before any teaching.
-2. Photograph it and post it in the course thread.
-3. Get it marked against [RUBRIC.md](RUBRIC.md). **It gives the answers, so draw first.**
-4. Take the next lesson, written for what the board showed. Lesson 1 is the exception: it is ready now, for everyone, because it answers board 1.
-5. Draw again from memory, then on a new program.
-6. Redraw an old board later. A check returns three to five weeks after it is passed.
-
-The research behind each step, with its limits, is on the page under Evidence.
+The approach, look, marking rules and length limits are shared with every course:
+see the [course guide](../COURSE-GUIDE.md). [RUBRIC.md](RUBRIC.md) gives the answers, so draw first.
 
 ## Lessons
 
@@ -57,8 +49,8 @@ from about a month earlier still holds. The same rule applies further up.
 
 | File | What it is |
 | --- | --- |
-| [index.html](index.html) | The course page. One file, opens from disk |
-| [RUBRIC.md](RUBRIC.md) | The answers, and how marks choose the next lesson |
+| [index.html](index.html) | The course page. One file, opens from disk. The shared parts are written in by `../sync.mjs` |
+| [RUBRIC.md](RUBRIC.md) | The answers for each board and check 1 |
 | [specimen.mjs](specimen.mjs) | Reruns the ticket office for lesson 1's numbers: `node specimen.mjs <path to ticket-office>`. That program is on the branch `feat/architecture-zoo-series` until its PR merges |
 
 Photos and results are not stored here. This repo is public.

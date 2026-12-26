@@ -11,34 +11,9 @@ Last updated: 2026-12-26
 
 **Zo: this file gives the answers. Read it after your boards are photographed.**
 
-## How to mark a photo
-
-1. Read the board back in words before judging it: parts, arrows, circles, numbers. If something can't be read, ask. Never guess in either direction.
-2. Mark each of the three things below **clear**, **partly** or **missing**, and point to the mark on the board that shows it. Anything marked "out of time" is not a gap: ask about it.
-3. A sound answer this guide doesn't list still counts. Add it here.
-4. Reply with three things only: what the board shows, the first place it would break, and what comes next. No grade and no general praise.
-5. Record the result in the private log, not in this repo. The repo is public and boards may show work systems.
-
-## What the marks do
-
-| Board shows | Next |
-| --- | --- |
-| All three clear, with reasons | Skip the lesson. Give its check as a return board later |
-| One of the three partly there or missing | Short lesson from the gap. Leave most of the drawing open |
-| Two or more partly there or missing | Full lesson: one worked example, one with pieces left out, one from scratch |
-| 80 or more sure, and wrong | Whichever lesson applies opens with a case where that belief fails |
-
-Lesson 1 is the exception: everyone reads it, because it answers board 1. Board 1's marks
-decide how much help comes with check 1.
-
-The cut-offs, including the 80, are this course's choice and are not taken from a study.
-Change them if two boards in a row show they place Zo wrongly.
-
-A check is passed when everything listed for it is clear. If not, teach the gap a different
-way and give a new problem with the same structure, never the same problem again.
-
-Each lesson after the first opens with one earlier board from memory. Each passed
-check returns once, three to five weeks later. If it doesn't hold, its lesson reopens.
+How to mark, and what the marks do, is in the [course guide](../COURSE-GUIDE.md#marking-a-photo).
+One exception: everyone reads lesson 1, because it answers board 1. Board 1's marks decide
+how much help comes with check 1.
 
 ## Board 1: The ticket office
 
@@ -46,7 +21,7 @@ check returns once, three to five weeks later. If it doesn't hold, its lesson re
 2. **Events is dealt with.** Either it changes because the report now needs an amount from it, or it stays still and the board shows how the report would know (for example, no amount means full refund, or a separate list of refunds).
 3. **The rest stays still.** Holds and the payment company don't change. The ticket record gains a fact. Storage saves whatever it's given, so its code doesn't.
 
-Worth extra notice: the board asks about tickets cancelled before the release. With stored records they'd need an amount filled in, or a default.
+Worth extra notice: the board asks about tickets cancelled before the release, which lesson 1 covers. With stored records they'd need an amount filled in, or a default.
 
 ## Board 2: Changing a price
 
