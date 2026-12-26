@@ -1,0 +1,91 @@
+# How a course in this series works
+
+<!--
+Purpose: The one approach, look and length every course in the learning series follows.
+Status: draft
+Owner: zo
+Human id: learning-course-guide
+Update trigger: when Zo changes the approach, the look or the limits
+Last updated: 2026-12-26
+-->
+
+Zo asked on 2026-12-26 for one approach and theme across ARCH-100 and
+LOGIC-100, and more rigor about length. The word limits below are Claude's reading of that.
+
+## The approach
+
+A course is one page plus Zo's whiteboard. Its views come in this order.
+
+1. **Start.** What the course is for, one picture, how it goes.
+2. **Placement boards**, five at most. Drawn before any teaching, about eight minutes each, with a confidence number beside each answer.
+3. **Lessons**, six at most. Each opens with a case, has a drawing for each idea and one thing to operate or break. A lesson that answers a board stays shut until that board is photographed.
+4. **Checks**, one after each lesson, with the lesson closed. Part comes from memory, part is a case not seen before.
+5. **Course map.** The lessons, and what each mark does.
+6. **Evidence.** The research and its limits. The text is shared.
+
+A lesson may be written ahead. The marks decide whether it's read, and tune it.
+
+## Marking a photo
+
+Each course has a `RUBRIC.md` with three things to look for on each board. Zo draws before reading it.
+
+1. Read the board back in words before judging it. If something can't be read, ask.
+2. Mark each thing **clear**, **partly** or **missing**, and point to the mark on the board that shows it. "Out of time" is not a gap: ask about it.
+3. A sound answer the rubric doesn't list still counts. Add it.
+4. Reply with what the board shows, the first place it would break, and what comes next. No grade.
+5. Keep photos and results out of this repo, which is public. They go in the project's private files.
+
+| Board shows | Next |
+| --- | --- |
+| All three clear, with reasons | Skip the lesson. Its check comes back later |
+| One partly there or missing | Short lesson from the gap |
+| Two or more partly there or missing | Full lesson: worked example, one with pieces left out, one from scratch |
+| 80 or more sure, and wrong | The lesson opens with a case where that belief fails |
+
+These cut-offs are our choice, not a study's. Change them if they place Zo wrongly twice running.
+
+A check passes when everything listed for it is clear. If not, teach the gap another way and
+give a new problem with the same structure. A passed check returns once, three to five weeks
+later. Each lesson after the first opens with an old board from memory.
+
+## The look
+
+White board, marker lines, Patrick Hand for headings and drawings, Atkinson Hyperlegible for text. Colours mean the same thing everywhere:
+
+| Colour | Means |
+| --- | --- |
+| Blue | Given or recorded: a fact, a record |
+| Orange | Moving or connecting: a change, a warrant |
+| Green | Holds |
+| Pink | Goes wrong, or unknown |
+
+## Length
+
+The most words a view may show, not counting text inside drawings.
+
+| View | Words |
+| --- | --- |
+| Start | 150 |
+| Board | 170 |
+| Lesson | 400 |
+| Check | 200 |
+| Course map | 250 |
+| Evidence, before sources | 250 |
+
+Over the limit, cut the text or split the view. Never drop a fact the answer depends on.
+If a lesson needs more, it is two lessons.
+
+## Writing
+
+Plain words, short sentences, no em dashes. Say when an example is invented.
+Sources are numbered notes in the text, listed at the end.
+
+## The shared files
+
+`shared/course.css` holds the look. `shared/course.js` holds the marker drawing, the tabs, the
+lesson gate, and the text all courses share. `node sync.mjs` writes both into each
+`<COURSE>/index.html` between its markers, so a page stays one file. `node sync.mjs --check`
+lists pages that are out of date. Edit the shared files, never the copies.
+
+`views([[id, tab, parent], ...])` builds the tabs. With `null` for the tab, the view has no
+tab but opens from a link, and `parent` names the tab to mark while it's open.
