@@ -9,9 +9,10 @@ Update trigger: when a chapter, the interactive or a source changes
 Last updated: 2026-12-26
 -->
 
-An intro logic refresher for working architects and managers, then the
+An intro logic refresher, then the
 argument model logic courses usually leave out. Drawn and answered on a real
-whiteboard. All examples in it are invented.
+whiteboard. The examples are everyday ones,
+all invented.
 
 - **Take it:** [the course](https://claude.ai/artifact/8gqZXCtNKmjr7VFL16TRyE) (private to Zo)
 - **Mark it:** [RUBRIC.md](RUBRIC.md) has the answers, so draw first
@@ -37,10 +38,8 @@ whiteboard. All examples in it are invented.
 
 ## Sources
 
-- Stephen Toulmin, *The Uses of Argument* (1958), [excerpt](https://iphils.uj.edu.pl/~a.trybus/classes/ct/The.Uses.of.Argument.Excerpt.pdf): whether facts and rules should share the name "premiss" (page 89 in that edition), warrants as "bridges" (page 91), qualifier and rebuttal (page 93).
-- David Hitchcock, [Toulmin's Warrants](https://rozenbergquarterly.com/issa-proceedings-2002-toulmins-warrants/?print=pdf): a warrant is a rule, not a premise; "data" in 1958, "grounds" in the later textbook.
-- Bart Verheij, [2005 paper on Toulmin's scheme](https://www.ai.rug.nl/~verheij/publications/pdf/toulmin2005.pdf): backing matters once a warrant is challenged (page 357); some warrants must go unchallenged (note 10).
-- Bart Verheij, [2009 chapter](https://www.ai.rug.nl/~verheij/publications/pdf/toulmin2009.pdf): Pollock's rebutting and undercutting defeaters (page 229), five points of attack (page 235).
+Every idea a lesson teaches carries a numbered note. The list, with links, is the
+Evidence view of the page. Its own sources come first, then the ones all courses share.
 
 The strengths in the bridge (possibly, probably, certainly) are a teaching
 scale. Toulmin gives no formula for them.
