@@ -60,3 +60,9 @@ const views=V=>{$('nav').innerHTML=V.filter(v=>v[1]).map(([k,t])=>`<a href="#${k
 const gate=(shut,body,button,key)=>{const open=()=>{$(shut).hidden=true;$(body).hidden=false};
  $(button).addEventListener('click',()=>{open();scrollTo(0,0);try{localStorage.setItem(key,'1')}catch{}});
  try{if(localStorage.getItem(key))open()}catch{}};
+/* Views that give away boards stay shut until one button is pressed. It opens all the views in the list. */
+const lock=(ids,why,button,key,back)=>{const all=ids.map(i=>{const v=$('v-'+i),b=document.createElement('div'),g=document.createElement('div');b.append(...v.childNodes);
+  g.innerHTML=`<h1>${b.querySelector('h1').innerHTML.replace('<br>',' ')}</h1><p>${why}</p><button>${button}</button><a class="btn plain" href="#${back}">Back to the boards</a>`;
+  b.hidden=true;v.append(g,b);return[g,b]}),open=()=>all.forEach(([g,b])=>{g.hidden=true;b.hidden=false});
+ all.forEach(([g])=>g.querySelector('button').addEventListener('click',()=>{open();scrollTo(0,0);try{localStorage.setItem(key,'1')}catch{}}));
+ try{if(localStorage.getItem(key))open()}catch{}};
