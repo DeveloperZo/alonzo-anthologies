@@ -323,7 +323,7 @@ const O='var(--orange)',P='var(--pink)',G='var(--green)',B='var(--blue)',S='var(
 /* ---------- text every course shares ---------- */
 const rows=a=>a.map(([h,p,k],i)=>`<div${k==='now'?' class="now"':''}><h3>${h}</h3><p>${p}</p></div>`).join('');
 const sitting=()=>rows([
-['Draw first','About eight minutes a board, with nothing looked up. Write "out of time" by anything you didn\'t reach.'],
+['Draw first','Nothing looked up. Eight minutes a board is a rough guide, so take longer if you need it. Mark where you got stuck.'],
 ['Say how sure you are','A number from 0 to 100 beside each answer. Sure and wrong needs a different lesson from right but guessing.'],
 ['Post the photos','In this course\'s thread. Leave the crossings-out in.'],
 ['Get the next lesson','You hear what each board shows and where it would break first. What comes next is written from that.']]);
@@ -333,8 +333,9 @@ const routes=()=>rows([
 ['More than one gap','The full lesson: one example worked through, one with pieces left out, one of your own.'],
 ['Sure, and wrong','The lesson opens with a case where that belief fails.']])
 +'<p style="margin-top:14px">Later lessons open with an old board, from memory. A passed check returns after a week, then three to five weeks later, confident mistakes first.</p>';
-/* own: the course's sources, [text, link] each. They come first in the numbering. */
-const evidence=(own=[])=>{const n=i=>`<sup><a href="#evidence">${i+own.length}</a></sup>`;
+/* own: the course's sources, [text, link] each. They come first in the numbering.
+   about: one or two sentences on how far to trust them, shown above the list. */
+const evidence=(own=[],about='')=>{const n=i=>`<sup><a href="#evidence">${i+own.length}</a></sup>`;
 $('v-evidence').innerHTML=`<h1>Why it works this way</h1><p>Most steps come from methods tested on learners. Each result has a limit.</p><div class="steps">`+rows([
 ['Try before the lesson',`Problem first, teaching second, beat the reverse in a review of 53 studies (g = 0.36).${n(1)} It didn't help second to fifth graders.`],
 ['Draw from memory',`Practice tests beat rereading (g = 0.51).${n(2)} The gain can carry over to new questions (d = 0.40), though not always.${n(3)}`],
@@ -343,7 +344,7 @@ $('v-evidence').innerHTML=`<h1>Why it works this way</h1><p>Most steps come from
 ['Marks you can use',`Feedback about the task and your approach helps more than praise. Results vary widely.${n(6)}`],
 ['Fit the next lesson',`In a few small studies, choosing the next step from a quick test beat a fixed order (0.46 to 0.58).${n(7)}`],
 ['Come back to it',`Family doctors and residents, retested on questions they'd missed, got 62% right after two repeats, 52% after one and 43% after none.${n(9)} For facts kept a year, a gap of three to five weeks worked best.${n(8)}`]])
-+`</div><h2>What hasn't been shown</h2><p>Nobody has tested this whole loop. The doctors come closest to experienced engineers, and that trial tested medical knowledge, not design. The one-week return is a judgment. The numbers can't be ranked, because each compares against something different. Writing how sure you are is this course's own choice.</p><h2>Sources</h2><ol id="notes">`
++`</div><h2>What hasn't been shown</h2><p>Nobody has tested this whole loop. The doctors come closest to experienced engineers, and that trial tested medical knowledge, not design. The one-week return is a judgment. The numbers can't be ranked, because each compares against something different. Writing how sure you are is this course's own choice.</p><h2>Sources</h2>${about&&`<p>${about}</p>`}<ol id="notes">`
 +own.concat([
 ['Sinha and Kapur, "When Problem Solving Followed by Instruction Works", 2021. Abstract read.','https://ouci.dntb.gov.ua/works/4KnMgZq7'],
 ['Adesope, Trevisan and Sundararajan, "Rethinking the Use of Tests", 2017.','https://education.wsu.edu/documents/2018/01/rethinking-use-tests.pdf/'],

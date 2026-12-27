@@ -17,11 +17,13 @@ LOGIC-100, and more rigor about length. The word limits below are Claude's readi
 A course is one page plus Zo's whiteboard. Its views come in this order.
 
 1. **Start.** What the course is for, one picture, how it goes.
-2. **Placement boards**, five at most. Drawn before any teaching, about eight minutes each, with a confidence number beside each answer.
+2. **Placement boards**, five at most. Drawn before any teaching, with a confidence number beside each answer.
 3. **Lessons**, six at most. Each opens with the wrong belief the board showed, then a case that breaks it. A belief Zo drew beats one we assume. Two cases sit side by side before the rule that covers both. Each idea has a drawing, and there's one thing to operate or break. It asks for a guess before it shows a result. A lesson that answers a board stays shut until that board is photographed.
 4. **Checks**, one after each lesson, with the lesson closed. Part comes from memory, part is a case not seen before.
 5. **Course map.** The lessons, and what each mark does.
 6. **Evidence.** The research and its limits. The text is shared.
+
+Times are estimates, not limits. No study was used to set them, and nothing is marked on speed.
 
 A lesson may be written ahead. The marks decide whether it's read, and tune it.
 
@@ -30,7 +32,7 @@ A lesson may be written ahead. The marks decide whether it's read, and tune it.
 Each course has a `RUBRIC.md` with three things to look for on each board. Zo draws before reading it.
 
 1. Read the board back in words before judging it. If something can't be read, ask.
-2. Mark each thing **clear**, **partly** or **missing**, and point to the mark on the board that shows it. "Out of time" is not a gap: ask about it.
+2. Mark each thing **clear**, **partly** or **missing**, and point to the mark on the board that shows it. "Stuck here" on a board shows where to teach, so start there.
 3. A sound answer the rubric doesn't list still counts. Add it.
 4. Reply with what the board shows, the first place it would break, and what comes next. No grade.
 5. Keep photos and results out of this repo, which is public. They go in the project's private files.
@@ -77,6 +79,16 @@ board or check that needs it, or cut it. Never cut the wrong belief, or a fact t
 If a lesson needs more, it is two lessons.
 
 ## Writing
+
+A lesson teaches what research on its subject has found (Zo, 2026-12-26). Each finding gets a
+numbered note beside it. Read the source first, and say so when only the abstract was read. Give the
+numbers, what was studied, and any finding that points the other way. A step of our own is called
+our own. If a finding would give away an undrawn board, keep it in `RUBRIC.md` until the lesson.
+
+Examples are generic (Zo, 2026-12-26: "to demonstrate the core point"). Stay inside the subject: ARCH uses
+software systems. Use one anybody knows,
+such as a shop with orders and a report, in the fewest parts that still show the idea. No storyline,
+no industry detail. If a detail could change without changing the answer, cut it.
 
 Plain words, short sentences, no em dashes. Labels go on the drawing, beside the part.
 Worked examples don't ask Zo to explain why; boards do. Say when an example is invented.
