@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ARCH-100: The cost of one change</title>
-<meta name="claude:search" content="A software architecture course done on a real whiteboard. Five placement boards to draw and photograph, a first lesson where you edit a small ticket office and watch its sales report go wrong, a closed-book check, a course map from ARCH-100 to ARCH-400, and the evidence behind the method. Drawn in marker style on a white board.">
+<title>ARCH-100: Software Architecture</title>
+<meta name="claude:search" content="A software architecture course done on a real whiteboard. Five placement boards to draw and photograph, a first lesson where you edit a small system and see what a missed component does, a closed-book check, a course map from ARCH-100 to ARCH-400, and the software architecture research behind the lessons. Drawn in marker style on a white board.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Patrick+Hand&display=swap">
 <style>
 /* shared/course.css: start */
@@ -71,9 +71,11 @@ sup a{text-decoration:none;padding:0 2px}
 <section id="v-start">
 <div class="two">
 <div>
+<p class="small">ARCH-100: Software Architecture</p>
 <h1>What does one change cost?</h1>
-<p>Somebody asks for a small change to a program that works. What has to move? What can stay still? And if a piece gets missed, who finds out?</p>
-<p>ARCH-100 works that out on a whiteboard. Five boards show which lessons you need and which you can skip. Allow about 40 minutes.</p>
+<p>Software architecture is the set of structures you need to reason about a system: its elements, the relations among them, and the properties of both.<sup><a href="#evidence">1</a></sup></p>
+<p>This course uses them for one question. When a change arrives, what has to move?</p>
+<p>Five boards show which lessons you need. The systems are invented.</p>
 <a class="btn" href="#board-1">Start with board 1</a>
 </div>
 <div id="hero"></div>
@@ -83,28 +85,28 @@ sup a{text-decoration:none;padding:0 2px}
 </section>
 
 <section id="v-board-1">
-<h1>Board 1: The ticket office</h1>
-<p>A small program sells seats for live events. It has 14 files, released together.</p>
+<h1>Board 1: How far does a change reach?</h1>
+<p>The components of a small online shop. They're released together, as one system.</p>
 <div class="parts">
-<div><h3>Holds</h3><p>Puts a seat aside for ten minutes.</p></div>
-<div><h3>Tickets</h3><p>Sells a seat, quotes a refund, cancels for a buyer. Today buyers get everything back.</p></div>
-<div><h3>Events</h3><p>The organizer can call one off. Every ticket is refunded in full.</p></div>
-<div><h3>Sales report</h3><p>Reads the ticket records and shows sold, refunded and left.</p></div>
-<div><h3>Records</h3><p>A ticket has a price, fee, total and status. Storage saves any field it's given.</p></div>
+<div><h3>Cart</h3><p>Collects the items a customer wants.</p></div>
+<div><h3>Orders</h3><p>Places an order. Lets a customer cancel it, and refunds the total.</p></div>
+<div><h3>Support</h3><p>Lets staff cancel an order, and refunds the total.</p></div>
+<div><h3>Report</h3><p>Reads the order records and shows money in, refunded and left.</p></div>
+<div><h3>Order record</h3><p>Has a total and a status: paid or cancelled. Storage saves any field it's given.</p></div>
 <div><h3>Payment company</h3><p>Outside. Moves whatever amount it's told.</p></div>
 </div>
-<div class="change"><b>The change</b>A buyer who cancels at least a week ahead gets the seat price back. At least a day ahead, half. Later, nothing. Buyers never get the fee back. The organizer's rule stays the same.</div>
+<div class="change"><b>The change</b>When a customer cancels, refund half. When staff cancel, still refund everything.</div>
 <h3>On your board</h3>
-<ol><li>Circle each part whose <b>code</b> has to change. Put an X on the rest.</li><li>Draw how the change reaches each circle.</li><li>Which is easiest to forget? What goes wrong, and who notices?</li></ol>
-<a class="btn" href="#board-2">Board 2</a><a class="btn plain" href="#lesson-1">Photographed. Lesson 1</a>
+<ol><li>Circle each component whose <b>code</b> has to change. Put an X on the rest.</li><li>Draw how the change reaches each circle.</li><li>Which is easiest to forget? What goes wrong, and who notices?</li></ol>
+<a class="btn" href="#board-2">Board 2</a>
 </section>
 
 <section id="v-board-2">
-<h1>Board 2: Changing a price</h1>
+<h1>Board 2: Three copies or one shared service</h1>
 <div class="two"><div>
-<p>A restaurant has three locations. Each has its own copy of the ordering program, with the menu prices written into the code.</p>
-<p><b>Keep it as it is.</b> A price change means editing, testing and releasing all three copies. That takes 6 hours in all.</p>
-<p><b>Build one price list.</b> All three locations look prices up in one shared service. It takes 120 hours to build, all before week 0, and then 2 hours a week to look after. Once it's running, a price change takes half an hour.</p>
+<p>Three applications use the same price list. Each has its own copy, written into the code.</p>
+<p><b>Keep three copies.</b> A price change means editing, testing and releasing all three. That takes 6 hours in all.</p>
+<p><b>Build one shared service.</b> It takes 120 hours to build, all before week 0, then 2 hours a week to look after. Once it's running, a price change takes half an hour.</p>
 <p class="small">The numbers are invented.</p>
 </div><div id="fig2"></div></div>
 <h3>On your board</h3>
@@ -113,21 +115,21 @@ sup a{text-decoration:none;padding:0 2px}
 </section>
 
 <section id="v-board-3">
-<h1>Board 3: Cutting up the kitchen</h1>
+<h1>Board 3: Two ways to divide a system</h1>
 <div class="two"><div>
-<p>A program takes in orders, sorts them by how long they cook, and prints a slip for the kitchen. It's cut into three parts, one for each step.</p>
-<p>All three parts work directly on the same order list in memory. Each one knows exactly how that list is laid out.</p>
+<p>A system reads records from a file, sorts them by date, and prints a list. It's divided into three modules, one for each step.</p>
+<p>All three work directly on the same list in memory. Each one knows exactly how that list is laid out.</p>
 <p>Three changes are on the way:</p>
-<ul><li><b>A.</b> Orders will also come from a phone app, in a different format.</li><li><b>B.</b> The order list will move from memory to a database.</li><li><b>C.</b> The kitchen will read orders on a screen, with no printed slips.</li></ul>
+<ul><li><b>A.</b> Records will also arrive in a second format.</li><li><b>B.</b> The list will move from memory to a database.</li><li><b>C.</b> The result will go to a screen, with no printing.</li></ul>
 </div><div id="fig3"></div></div>
 <h3>On your board</h3>
-<ol><li>For each change, mark which of the three parts would have to be edited.</li><li>Cut the same program a second way, so that each change stays inside one part. Say what each part keeps to itself.</li><li>Mark the same three changes on your new cut.</li><li>What did your cut make worse?</li></ol>
+<ol><li>For each change, mark which of the three modules would have to be edited.</li><li>Divide the same system a second way, so that each change stays inside one module. Say what each module keeps to itself.</li><li>Mark the same three changes on your new design.</li><li>What did your design make worse?</li></ol>
 <a class="btn" href="#board-4">Board 4</a>
 </section>
 
 <section id="v-board-4">
 <h1>Board 4: Two pieces of code that match</h1>
-<p>In a restaurant's software, these three pairs each contain the same logic, written twice. The delivery offer belongs to the delivery company's contract, and the dessert offer to marketing. Somebody suggests merging every pair into one shared function.</p>
+<p>Each pair is the same logic, written in two components. Somebody suggests merging every pair into one shared module.</p>
 <div id="fig4"></div>
 <h3>On your board</h3>
 <ol><li>For each pair, choose: merge it, leave it as two, or go and ask somebody first.</li><li>For each, name who could ask for a change to one side. Draw what should happen to the other side.</li><li>Pick the merge that would do the most damage. Draw what breaks, and for whom.</li><li>Write one question that would settle any pair like these.</li></ol>
@@ -137,12 +139,12 @@ sup a{text-decoration:none;padding:0 2px}
 <section id="v-board-5">
 <h1>Board 5: Where do the price rules live?</h1>
 <div class="two"><div>
-<p>Three actions in an ordering program need to know what a dish costs: <b>place the order</b>, <b>split the bill</b> and <b>refund a dish</b>. Three rules decide it:</p>
-<ul><li>During happy hour, starters are half price.</li><li>A $10 coupon comes off an order, once.</li><li>A refund gives back what the customer actually paid for that dish.</li></ul>
+<p>Three operations in an online shop depend on prices: <b>place the order</b>, <b>show the invoice</b> and <b>refund an item</b>. Three rules apply:</p>
+<ul><li>Items on sale are half price.</li><li>A $10 coupon comes off the order's total.</li><li>A refund gives back what the customer actually paid for that item.</li></ul>
 </div><div id="fig5"></div></div>
-<div class="change"><b>Then this arrives</b>The $10 coupon no longer applies to half-price starters.</div>
+<div class="change"><b>Then this arrives</b>The $10 coupon no longer applies to sale items.</div>
 <h3>On your board</h3>
-<ol><li>Draw where you'd put each rule, and what you'd write down when the order is placed.</li><li>Bring in the new rule. Mark every part you'd have to touch.</li><li>Somebody ordered yesterday and wants a refund today. Show how you get the right amount, and anything the rules leave undecided.</li><li>Defend it in four lines: claim, facts, the rule that links them, and what would change your mind.</li></ol>
+<ol><li>Draw where you'd put each rule, and what you'd write down when the order is placed.</li><li>Bring in the new rule. Mark every component you'd have to change.</li><li>The new rule started this morning. Somebody ordered yesterday and wants a refund today. Show how you get the right amount, and anything the rules leave undecided.</li><li>Defend it in four lines: claim, facts, the rule that links them, and what would change your mind.</li></ol>
 <p>That's all five.</p>
 <a class="btn" href="#lesson-1">Lesson 1</a>
 </section>
@@ -152,32 +154,34 @@ sup a{text-decoration:none;padding:0 2px}
 <div id="body" hidden>
 <div class="two"><div>
 <h1>Lesson 1: Follow the fact</h1>
-<p>Refunds happen in Tickets, so it's easy to think the change stays there. It didn't. This is a real program, and three of its 14 files were edited: Tickets, Events and the Sales report.<sup><a href="#evidence">1</a></sup></p>
-<ul><li><b>You circled the payment company?</b> It gets a different number, but it already accepts any amount.</li><li><b>You put an X on Events?</b> That can be right, if your board shows how the report learns what the organizer paid back.</li></ul>
+<p>Customers cancel in Orders, so it's easy to think the change stays there. It doesn't. In this design, three components need new code: Orders, Support and the Report.</p>
+<p>Missing some is easy. For one release at Ericsson, experienced developers named 30 classes that would change. 94 did.<sup><a href="#evidence">2</a></sup></p>
+<ul><li><b>You circled the payment company?</b> It gets a different number, but it already accepts any amount.</li><li><b>You put an X on Support?</b> That can be right, if your board shows how the report learns what staff paid back.</li></ul>
 </div><div id="fig-a"></div></div>
 
 <h2>What if you'd missed one?</h2>
-<p>A $50 seat with a $5 fee is cancelled three days ahead. Choose which files get edited, guess what the report will say, then run it.</p>
+<p>A $100 order is cancelled. Choose which components get edited, guess the refund the report will show, then run it.</p>
 <div class="two"><div>
 <fieldset><legend>Edited so far</legend>
-<label><input type="checkbox" id="c-ticket" checked>Tickets: new refund, amount written down</label>
-<label><input type="checkbox" id="c-report">Sales report: add up those amounts</label>
-<label><input type="checkbox" id="c-event">Events: write the amount down too</label>
+<label><input type="checkbox" id="c-orders" checked>Orders: refund half, write the amount down</label>
+<label><input type="checkbox" id="c-report">Report: add up those amounts</label>
+<label><input type="checkbox" id="c-support">Support: write the amount down too</label>
 </fieldset>
-<div class="out"><div><b>Buyer cancels</b><select id="g-buyer" aria-label="Your guess: the report when the buyer cancels"></select><div id="o-buyer" aria-live="polite"></div></div><div><b>Organizer cancels</b><select id="g-org" aria-label="Your guess: the report when the organizer cancels"></select><div id="o-org" aria-live="polite"></div></div></div>
+<div class="out"><div><b>Customer cancels</b><select id="g-customer" aria-label="Your guess: the report when the customer cancels"></select><div id="o-customer" aria-live="polite"></div></div><div><b>Staff cancel</b><select id="g-staff" aria-label="Your guess: the report when staff cancel"></select><div id="o-staff" aria-live="polite"></div></div></div>
 <button id="run" disabled>Run it</button>
 <p id="say" aria-live="polite"></p>
 </div><div id="fig-b"></div></div>
-<p class="small">Recorded from the real program, all eight versions.</p>
+<p class="small">Recorded by running a small JavaScript program, all eight versions. Another language might stop with an error instead.</p>
 
-<h2>Why the imports wouldn't have shown you</h2>
+<h2>The dependency graph shows the path, not the assumption</h2>
 <div class="two"><div>
-<p>Follow every import from the ticket code and you never reach the report. They meet at the ticket record. One writes <b>cancelled</b>. The other takes that to mean <b>paid back in full</b>.</p>
-<p>That used to be true of every cancelled ticket, so nothing said it. A <b>shared meaning</b> carries a change between parts that never call each other.</p>
-<p>It reaches old data too. This program keeps records in memory. With stored records, tickets cancelled before the release would have no amount, and the report would break until they were filled in or given a default.</p>
+<p>Orders and the Report never call each other. A graph can show that they meet at the order record. But one writes <b>cancelled</b>. The other takes that to mean <b>paid back in full</b>. If a hidden assumption keeps making two components change together, researchers call that a <b>logical dependency</b>. They find it in the commit history.</p>
+<p>In five open source C systems, following calls and data use found 42% of what else had to change. Following past changes found 87%. Both also raised many false alarms.<sup><a href="#evidence">3</a></sup> In another study, logical dependencies explained faults better than code dependencies did.<sup><a href="#evidence">4</a></sup></p>
+<p>The graph still helps. In Java projects, changes did travel along dependencies, but about half the dependencies never carried one.<sup><a href="#evidence">5</a></sup></p>
 </div><div id="fig-c"></div></div>
 
-<h2>Five questions that find the path</h2>
+<h2>Six questions that find the path</h2>
+<p>The questions are ours, not a study's.</p>
 <div class="steps" id="five"></div>
 <h2>Now without looking</h2>
 <p>Erase the board first.</p>
@@ -186,30 +190,33 @@ sup a{text-decoration:none;padding:0 2px}
 </section>
 
 <section id="v-check-1">
-<h1>Check 1: Adding a tip</h1>
-<p>About 15 minutes, with the lesson closed.</p>
+<div id="gate-check"><h1>Check 1</h1><p>This check gives away board 1. Draw board 1 and read lesson 1 first.</p><button id="open-check">Lesson 1 is done. Show me</button><a class="btn plain" href="#lesson-1">Back to lesson 1</a></div>
+<div id="body-check" hidden>
+<h1>Check 1: Adding a donation</h1>
+<p>Close the lesson first. Take as long as you need.</p>
 <h2>From memory</h2>
-<p>The organizer's refund rule didn't change. Draw why the Events code was edited anyway, and one design where it wouldn't be.</p>
-<h2>A new program</h2>
+<p>The staff refund rule didn't change. Draw why the Support code was edited anyway, and one design where it wouldn't be.</p>
+<h2>A different system</h2>
 <div class="parts">
-<div><h3>Order screen</h3><p>The customer picks dishes, sees the total and pays.</p></div>
-<div><h3>Pricing</h3><p>Adds dishes and sales tax into the total.</p></div>
-<div><h3>Order record</h3><p>Keeps the dishes, tax and total.</p></div>
-<div><h3>Kitchen screen</h3><p>Reads the record and shows the dishes.</p></div>
+<div><h3>Checkout page</h3><p>Shows the total and takes the payment details.</p></div>
+<div><h3>Pricing</h3><p>Adds items and sales tax into the total.</p></div>
+<div><h3>Order record</h3><p>Keeps the items, tax and total. Storage saves any field it's given.</p></div>
+<div><h3>Packing list</h3><p>Reads the record and shows the items.</p></div>
 <div><h3>Payment</h3><p>Charges the recorded total, then sends <b>order paid</b> with the amount charged.</p></div>
 <div><h3>Sales report</h3><p>Adds up the recorded totals: sales, tax included.</p></div>
-<div><h3>Points</h3><p>Another team's program. One point for each dollar in <b>order paid</b>.</p></div>
+<div><h3>Points</h3><p>Another team's service. One point for each dollar in <b>order paid</b>.</p></div>
 </div>
-<div class="change"><b>The change</b>Customers can add a tip when they pay.</div>
+<div class="change"><b>The change</b>Customers can add a donation to charity when they pay.</div>
 <h3>On your board</h3>
-<ol><li>Draw two designs that differ in where the tip is kept.</li><li>On each, circle the code that changes, X the rest, and label how the change gets there.</li><li>On each, what goes wrong without an error? Who notices?</li><li>Choose one. What does it cost that the other doesn't?</li><li>What can only a person answer, and who?</li></ol>
+<ol><li>Draw two designs that differ in where the donation is kept.</li><li>On each, circle the code that changes, X the rest, and label how the change gets there.</li><li>On each, what goes wrong without an error? Who notices?</li><li>Choose one. What does it cost that the other doesn't?</li><li>What can only a person answer, and who?</li></ol>
 <p>Your marked board brings the answers.</p>
+</div>
 </section>
 
 <section id="v-map">
 <h1>From one change to a whole system</h1>
 <div class="stairs" id="stairs"></div>
-<p>ARCH-200 opens when lesson 6 is clear on a system of your own, and a board from a month earlier still holds.</p>
+<p>ARCH-200 opens when lesson 6 is clear, and a board from a month earlier still holds.</p>
 <h2>The six lessons</h2>
 <div class="steps" id="lessons"></div>
 <h2>What your photo does to the next lesson</h2>
@@ -236,7 +243,7 @@ const O='var(--orange)',P='var(--pink)',G='var(--green)',B='var(--blue)',S='var(
 /* ---------- text every course shares ---------- */
 const rows=a=>a.map(([h,p,k],i)=>`<div${k==='now'?' class="now"':''}><h3>${h}</h3><p>${p}</p></div>`).join('');
 const sitting=()=>rows([
-['Draw first','About eight minutes a board, with nothing looked up. Write "out of time" by anything you didn\'t reach.'],
+['Draw first','Nothing looked up. Eight minutes a board is a rough guide, so take longer if you need it. Mark where you got stuck.'],
 ['Say how sure you are','A number from 0 to 100 beside each answer. Sure and wrong needs a different lesson from right but guessing.'],
 ['Post the photos','In this course\'s thread. Leave the crossings-out in.'],
 ['Get the next lesson','You hear what each board shows and where it would break first. What comes next is written from that.']]);
@@ -246,8 +253,9 @@ const routes=()=>rows([
 ['More than one gap','The full lesson: one example worked through, one with pieces left out, one of your own.'],
 ['Sure, and wrong','The lesson opens with a case where that belief fails.']])
 +'<p style="margin-top:14px">Later lessons open with an old board, from memory. A passed check returns after a week, then three to five weeks later, confident mistakes first.</p>';
-/* own: the course's sources, [text, link] each. They come first in the numbering. */
-const evidence=(own=[])=>{const n=i=>`<sup><a href="#evidence">${i+own.length}</a></sup>`;
+/* own: the course's sources, [text, link] each. They come first in the numbering.
+   about: one or two sentences on how far to trust them, shown above the list. */
+const evidence=(own=[],about='')=>{const n=i=>`<sup><a href="#evidence">${i+own.length}</a></sup>`;
 $('v-evidence').innerHTML=`<h1>Why it works this way</h1><p>Most steps come from methods tested on learners. Each result has a limit.</p><div class="steps">`+rows([
 ['Try before the lesson',`Problem first, teaching second, beat the reverse in a review of 53 studies (g = 0.36).${n(1)} It didn't help second to fifth graders.`],
 ['Draw from memory',`Practice tests beat rereading (g = 0.51).${n(2)} The gain can carry over to new questions (d = 0.40), though not always.${n(3)}`],
@@ -256,7 +264,7 @@ $('v-evidence').innerHTML=`<h1>Why it works this way</h1><p>Most steps come from
 ['Marks you can use',`Feedback about the task and your approach helps more than praise. Results vary widely.${n(6)}`],
 ['Fit the next lesson',`In a few small studies, choosing the next step from a quick test beat a fixed order (0.46 to 0.58).${n(7)}`],
 ['Come back to it',`Family doctors and residents, retested on questions they'd missed, got 62% right after two repeats, 52% after one and 43% after none.${n(9)} For facts kept a year, a gap of three to five weeks worked best.${n(8)}`]])
-+`</div><h2>What hasn't been shown</h2><p>Nobody has tested this whole loop. The doctors come closest to experienced engineers, and that trial tested medical knowledge, not design. The one-week return is a judgment. The numbers can't be ranked, because each compares against something different. Writing how sure you are is this course's own choice.</p><h2>Sources</h2><ol id="notes">`
++`</div><h2>What hasn't been shown</h2><p>Nobody has tested this whole loop. The doctors come closest to experienced engineers, and that trial tested medical knowledge, not design. The one-week return is a judgment. The numbers can't be ranked, because each compares against something different. Writing how sure you are is this course's own choice.</p><h2>Sources</h2>${about&&`<p>${about}</p>`}<ol id="notes">`
 +own.concat([
 ['Sinha and Kapur, "When Problem Solving Followed by Instruction Works", 2021. Abstract read.','https://ouci.dntb.gov.ua/works/4KnMgZq7'],
 ['Adesope, Trevisan and Sundararajan, "Rethinking the Use of Tests", 2017.','https://education.wsu.edu/documents/2018/01/rethinking-use-tests.pdf/'],
@@ -285,88 +293,107 @@ const gate=(shut,body,button,key)=>{const open=()=>{$(shut).hidden=true;$(body).
 </script>
 <script>
 {
-$('hero').innerHTML=svg(440,400,'A whiteboard sketch of a ticket office. A new refund rule arrives at the tickets part. Question marks sit beside holds, events, the sales report and the payment company.',
+$('hero').innerHTML=svg(440,400,'A whiteboard sketch of a shop system. A new refund rule arrives at the orders part. Question marks sit beside cart, support, the report and the payment company.',
  tx(110,30,'New refund rule','',O)+ar(110,42,110,84,O)
- +box(20,92,180,64,'Tickets','sell, quote, cancel',O,4)+box(240,92,180,64,'Events','list, call off')
- +box(20,196,180,64,'Holds','ten minutes')+box(240,196,180,64,'Sales report','what came in')
+ +box(20,92,180,64,'Orders','place, cancel',O,4)+box(240,92,180,64,'Support','staff cancel')
+ +box(20,196,180,64,'Cart','collects items')+box(240,196,180,64,'Report','money in and out')
  +box(130,308,180,64,'Payment company','outside')
- +['428,86','12,240','428,190','326,302'].map(p=>{const[x,y]=p.split(',');return`<text x="${x}" y="${y}" text-anchor="middle" style="font-size:44px;fill:${P}">?</text>`}).join(''));
+ +[[428,86],[12,240],[428,190],[326,302]].map(([x,y])=>`<text x="${x}" y="${y}" text-anchor="middle" style="font-size:44px;fill:${P}">?</text>`).join(''));
 
 $('fig2').innerHTML=svg(440,320,'Empty axes to copy: hours spent, up the side, against weeks, from 0 to 52.',
  ar(60,270,60,24)+ar(60,270,420,270)+tx(72,34,'total hours','s','','start')+tx(60,296,'0','s')+tx(400,296,'52 weeks','s')+tx(240,150,'yours to draw','s'));
 
-$('fig3').innerHTML=svg(440,330,'Three parts in a row, read orders, sort and print slips. A line joins each one to the shared order list below.',
- box(14,40,122,64,'Read','orders')+box(159,40,122,64,'Sort','by cook time')+box(304,40,122,64,'Print','slips')
+$('fig3').innerHTML=svg(440,330,'Three modules in a row: read, sort and print. A line joins each one to the shared list below.',
+ box(14,40,122,64,'Read','records')+box(159,40,122,64,'Sort','by date')+box(304,40,122,64,'Print','the list')
  +ar(136,72,157,72)+ar(281,72,302,72)
- +box(60,220,320,70,'The order list','one layout, known to all three',B)
+ +box(60,220,320,70,'The list','one layout, known to all three',B)
  +ln(75,106,110,216,B)+ln(220,106,220,216,B)+ln(365,106,330,216,B));
 
 const pair=(t,a,b)=>`<div><h3>${t}</h3>${svg(440,150,t+': '+a.join(' ')+' and '+b.join(' '),box(10,16,196,112,'')+box(234,16,196,112,'')+a.map((s,i)=>tx(108,50+i*27,s,i?'s':'')).join('')+b.map((s,i)=>tx(332,50+i*27,s,i?'s':'')).join(''))}</div>`;
-$('fig4').innerHTML='<div class="three">'+pair('Pair one',['Order screen','shows the total','with 8% tax'],['Payment','charges the total','with 8% tax'])
- +pair('Pair two',['Delivery','orders over $30','ship free'],['Dessert offer','orders over $30','get free cake'])
- +pair('Pair three',['Website','stops orders 15','min before close'],['Kitchen screen','stops orders 15','min before close'])+'</div>';
+$('fig4').innerHTML='<div class="three">'+pair('Pair one',['Checkout page','shows the total','with 8% tax'],['Payment','charges the total','with 8% tax'])
+ +pair('Pair two',['Shipping','free for orders','over $50'],['Fraud check','runs on orders','over $50'])
+ +pair('Pair three',['Website','stops same-day','orders at 5 pm'],['Warehouse','stops same-day','packing at 5 pm'])+'</div>';
 
-$('fig5').innerHTML=svg(440,330,'Three actions, place the order, split the bill and refund a dish, with a question mark between them and three rules: happy hour, coupon, and refund what was paid.',
- box(10,20,150,56,'Place order')+box(10,130,150,56,'Split bill')+box(10,240,150,56,'Refund dish')
- +box(280,20,150,56,'Happy hour','',O)+box(280,130,150,56,'Coupon','',O)+box(280,240,150,56,'What was paid','',O)
+$('fig5').innerHTML=svg(440,330,'Three actions, place the order, show the invoice and refund an item, with a question mark between them and three rules: sale price, coupon, and refund what was paid.',
+ box(10,20,150,56,'Place order')+box(10,130,150,56,'Show invoice')+box(10,240,150,56,'Refund item')
+ +box(280,20,150,56,'Sale price','',O)+box(280,130,150,56,'Coupon','',O)+box(280,240,150,56,'What was paid','',O)
  +`<text x="220" y="185" text-anchor="middle" style="font-size:80px;fill:${P}">?</text>`);
 
 /* ---------- lesson 1 ---------- */
-const office=(on,lab,extra='',rec=on.t||on.e)=>svg(440,330,lab,
- box(12,16,186,64,'Tickets','buyer cancels',on.t?O:S,on.t?5:3)+box(242,16,186,64,'Events','organizer cancels',on.e?O:S,on.e?5:3)
- +box(127,134,186,64,'Ticket record',rec?'total, status, + refunded':'price, fee, total, status',B)
- +box(127,250,186,64,'Sales report','adds up refunds',on.r?O:S,on.r?5:3)
+const shop=(on,lab,extra='',rec=on.t||on.e)=>svg(440,330,lab,
+ box(12,16,186,64,'Orders','customer cancels',on.t?O:S,on.t?5:3)+box(242,16,186,64,'Support','staff cancel',on.e?O:S,on.e?5:3)
+ +box(127,134,186,64,'Order record',rec?'total, status, + refunded':'total, status',B)
+ +box(127,250,186,64,'Report','adds up refunds',on.r?O:S,on.r?5:3)
  +ar(110,84,170,130,on.t?O:S)+ar(330,84,270,130,on.e?O:S)+ar(220,202,220,246,on.r?O:S)+extra);
-$('fig-a').innerHTML=office({t:1,e:1,r:1},'Tickets and events both write to the ticket record, and the sales report reads it. All three were edited.',tx(12,300,'Holds,','s','','start')+tx(12,320,'unchanged','s','','start'));
+$('fig-a').innerHTML=shop({t:1,e:1,r:1},'Orders and support both write to the order record, and the report reads it. All three need new code.',tx(12,300,'Cart,','s','','start')+tx(12,320,'unchanged','s','','start'));
 
-$('fig-c').innerHTML=svg(440,330,'Tickets and the sales report share only a list of error types through imports. Through the ticket record, tickets writes cancelled and the report reads it as paid back in full.',
- box(10,20,170,60,'Tickets')+box(260,20,170,60,'Sales report')
- +box(145,118,150,50,'error types','',S)+ln(95,84,150,116,S,2,'stroke-dasharray="7 7"')+ln(345,84,290,116,S,2,'stroke-dasharray="7 7"')+tx(220,104,'both import','s')
- +box(110,236,220,60,'cancelled','',B)+tx(220,320,'on the ticket record','s')
- +ar(40,84,106,262,O)+tx(84,186,'writes it','',O,'start')+ar(334,262,400,84,P)+tx(340,196,'takes it as','',P,'end')+tx(336,218,'paid in full','',P,'end'));
+$('fig-c').innerHTML=svg(440,280,'No call joins orders and the report. Through the order record, orders writes cancelled and the report reads it as paid back in full.',
+ box(10,20,170,60,'Orders')+box(260,20,170,60,'Report')
+ +ln(188,50,252,50,S,2,'stroke-dasharray="7 7"')+tx(220,36,'no call','s')
+ +box(110,186,220,60,'cancelled','',B)+tx(220,270,'on the order record','s')
+ +ar(40,84,106,212,O)+tx(96,136,'writes it','',O,'start')+ar(334,212,400,84,P)+tx(350,112,'takes it as','',P,'end')+tx(340,134,'paid back in full','',P,'end'));
 
 $('five').innerHTML=rows([
-['What fact is changing?','What a cancelled ticket pays back.'],
-['Who decides it?','Tickets, in both the quote and the cancellation.'],
+['What fact is changing?','What a cancelled order pays back.'],
+['Who decides it?','Orders, when a customer cancels.'],
 ['Who reads it, and what do they assume?','The report. It assumes the full total.'],
-['Who else writes it?','Events, when the organizer cancels.'],
-['Who else has to agree or release?','Nobody here. It\'s one program and one release.']]);
+['Who else writes it?','Support, when staff cancel.'],
+['Who else has to agree or release?','Nobody here. It\'s one system and one release.'],
+['What changed with it last time?','Search the commits. An earlier change to cancelling may have touched the Report too.']]);
 
-/* recorded by specimen.mjs: [sent, report says] for the buyer and the organizer, in dollars; null is NaN */
-const RUN={'':[[55,55],[55,55]],t:[[25,55],[55,55]],r:[[55,null],[55,null]],tr:[[25,25],[55,null]],e:[[55,55],[55,55]],te:[[25,55],[55,55]],re:[[55,null],[55,55]],tre:[[25,25],[55,55]]};
-const SAY={'':'Nothing has changed yet. The report is right, and the buyer still gets everything back.',
-t:'The refund is right. The report is $30 off, every time somebody opens it. Nothing crashes.',
+/* recorded by specimen.mjs: [sent, report says] when a customer cancels, then when staff do; null is NaN.
+   t: Orders edited, r: Report, e: Support */
+const RUN={'':[[100,100],[100,100]],t:[[50,100],[100,100]],r:[[100,null],[100,null]],tr:[[50,50],[100,null]],e:[[100,100],[100,100]],te:[[50,100],[100,100]],re:[[100,null],[100,100]],tre:[[50,50],[100,100]]};
+const SAY={'':'Nothing has changed yet. The report is right, and the customer still gets everything back.',
+t:'The refund is right. The report is $50 off when a customer cancels, every time somebody opens it. Nothing crashes.',
 r:'The report is looking for an amount nobody writes down, so its total isn\'t a number.',
-tr:'Buyers\' refunds are right now. But Events writes no amount, so the report breaks when the organizer cancels. Events had no new rule at all.',
-e:'Events writes the amount down, but nobody reads it. The new refund rule isn\'t in yet.',
-te:'Both amounts are written down, and the report still isn\'t reading them. It\'s $30 off, with no error.',
-re:'The organizer\'s side works. Tickets still has the old rule and writes no amount.',
-tre:'The report agrees with the money both times.'};
-const GUESS=['Report will say...','$25','$55','not a number'],picks=['g-buyer','g-org'],outs=['o-buyer','o-org'],name=v=>v===null?'not a number':'$'+v;
+tr:'Customer refunds are right now. But Support writes no amount, so the report breaks when staff cancel. Support had no new rule at all.',
+e:'Support writes the amount down, but nobody reads it. The new rule isn\'t in yet.',
+te:'Both amounts are written down, and the report still isn\'t reading them. It\'s $50 off when a customer cancels, with no error.',
+re:'The staff side works. Orders still has the old rule and writes no amount.',
+tre:'The report agrees with the money both times. Orders cancelled before the release still have no amount, so it would break on those until they\'re filled in.'};
+const GUESS=['Refunded...','$50','$100','not a number'],picks=['g-customer','g-staff'],outs=['o-customer','o-staff'],name=v=>v===null?'not a number':'$'+v;
 picks.forEach(i=>$(i).innerHTML=GUESS.map((g,k)=>`<option value="${k?g:''}">${g}</option>`).join(''));
-const edits=()=>({t:$('c-ticket').checked,r:$('c-report').checked,e:$('c-event').checked});
+const edits=()=>({t:$('c-orders').checked,r:$('c-report').checked,e:$('c-support').checked});
 const clear=()=>{outs.forEach(i=>$(i).innerHTML='');$('say').textContent='';$('run').disabled=picks.some(i=>!$(i).value)};
-const reset=()=>{picks.forEach(i=>$(i).value='');clear();seed=7;$('fig-b').innerHTML=office(edits(),'The ticket office, with the edited parts drawn in orange.')};
+const reset=()=>{picks.forEach(i=>$(i).value='');clear();seed=7;$('fig-b').innerHTML=shop(edits(),'The shop system, with the edited components drawn in orange.')};
 $('run').addEventListener('click',()=>{const{t,r,e}=edits(),k=(t?'t':'')+(r?'r':'')+(e?'e':'');
  RUN[k].forEach(([sent,says],i)=>{const g=$(picks[i]).value;
-  $(outs[i]).innerHTML=`<p>Report says<strong class="${sent===says?'ok':'bad'}">${name(says)}</strong></p><p>Sent back<strong>$${sent}</strong></p><p class="small">${g===name(says)?'As you guessed':'You guessed '+g}</p>`});
+  $(outs[i]).innerHTML=`<p>Report: refunded<strong class="${sent===says?'ok':'bad'}">${name(says)}</strong></p><p>Sent back<strong>$${sent}</strong></p><p class="small">${g===name(says)?'As you guessed':'You guessed '+g}</p>`});
  $('say').textContent=SAY[k];$('run').disabled=true});
-['c-ticket','c-report','c-event'].forEach(i=>$(i).addEventListener('change',reset));picks.forEach(i=>$(i).addEventListener('change',clear));reset();
+['c-orders','c-report','c-support'].forEach(i=>$(i).addEventListener('change',reset));picks.forEach(i=>$(i).addEventListener('change',clear));reset();
 
 /* ---------- map ---------- */
-$('stairs').innerHTML=[['ARCH-100','The cost of one change','One program, one release.'],['ARCH-200','Drawing boundaries','Many parts and teams.'],['ARCH-300','What the system knows','Time and history.'],['ARCH-400','Surviving the environment','Failure, load and growth.']]
+$('stairs').innerHTML=[['ARCH-100','The cost of one change','One system, one release.'],['ARCH-200','Drawing boundaries','Many modules and teams.'],['ARCH-300','What the system knows','Time and history.'],['ARCH-400','Surviving the environment','Failure, load and growth.']]
  .map(([a,b,c],i)=>`<div style="padding-top:${12+i*34}px"><p class="small">${a}</p><h3>${b}</h3><p>${c}</p></div>`).join('');
+const c=(...n)=>n.map(i=>`<sup><a href="#evidence">${i}</a></sup>`).join(' ');
 $('lessons').innerHTML=rows([
-['1. Follow the fact','Trace a change through parts that never call each other. Ready now, for everybody.','now'],
-['2. Who pays, and when','Weigh a change against the cost of being ready for it. Board 2.'],
-['3. What each part keeps to itself','Cut a program so expected changes stay in one part. Board 3.'],
-['4. Same rule, or lookalikes','Tell one rule written twice from two that agree today. Board 4.'],
-['5. Where the rules live','Give the next rule an obvious home. Board 5.'],
-['6. Choose and defend','Argue for one arrangement of your own system. For everybody.']]);
-evidence([['The ticket office program, its refund change and the forecast written before it, in the architecture zoo series. The forecast was made by somebody who had already read the code.','https://github.com/DeveloperZo/alonzo-anthologies/pull/8']]);
+['1. Follow the fact',`<b>Change impact.</b> Trace a change to everything it reaches. Ready now, for everybody.${c(2,3,4,5)}`,'now'],
+['2. Who pays, and when',`<b>Architecture economics.</b> Weigh a change against the cost of being ready for it. Board 2.${c(6,7)}`],
+['3. What each module keeps to itself',`<b>Modularity.</b> Divide a system so expected changes stay in one module. Board 3.${c(8,9)}`],
+['4. Code that matches',`<b>Duplication.</b> Decide what to do when two components hold the same logic. Board 4.${c(10)}`],
+['5. Where the rules live',`<b>Business rules.</b> Give the next rule an obvious home. Board 5.${c(11)}`],
+['6. Choose and defend',`<b>Trade-off analysis.</b> Argue for one design of your own system. For everybody.${c(12,13)}`]]);
+evidence([
+['Clements and others, "Documenting Software Architectures", 2010, as quoted in "Introduction to Software Architecture", Carnegie Mellon University, 2018.','https://apps.dtic.mil/sti/pdfs/AD1088515.pdf'],
+['Lindvall and Sandahl, "How Well Do Experienced Software Developers Predict Software Change?", 1998. One project, release R4. Abstract and excerpts read.','https://www.sciencedirect.com/science/article/abs/pii/S0164121298100195'],
+['Hassan and Holt, "Predicting Change Propagation in Software Systems", 2004. NetBSD, FreeBSD, OpenBSD, Postgres and GCC. Of what was flagged, 2% (code) and 6% (history) had really changed. Looking in the same file found 83%, and 12% of that was right.','https://sailresearch.github.io/sail-website/data/pdfs/ICSM-ICSME2004_PredictingChangePropagationInSoftwareSystems.pdf'],
+['Cataldo, Mockus, Roberts and Herbsleb, "Software Dependencies, Work Dependencies, and Their Impact on Failures", 2009. Abstract read.','https://bibbase.org/network/publication/cataldo-mockus-roberts-herbsleb-softwaredependenciesworkdependenciesandtheirimpactonfailures'],
+['Geipel and Schweitzer, "The Link between Dependency and Cochange: Empirical Evidence", 2012. Abstract read.','https://bvbvf1.bib-bvb.de/vufind/PrimoRecord/cdi_ieee_primary_6363462'],
+['Kazman and others, "A Case Study in Locating the Architectural Roots of Technical Debt", 2015. Read in the Software Engineering Institute\'s summary.','https://www.sei.cmu.edu/blog/a-case-study-in-locating-the-architectural-roots-of-technical-debt/'],
+['Carriere, Kazman and Ozkaya, "A Cost-Benefit Framework for Making Architectural Decisions in a Business Context", 2010. Abstract read.','https://www.doi.org/10.1145/1810295.1810317'],
+['Parnas, "On the Criteria To Be Used in Decomposing Systems into Modules", 1972.','https://www.cse.sc.edu/~mgv/csce590f20/ParnasCriteria.pdf'],
+['Sullivan, Griswold, Cai and Hallen, "The Structure and Value of Modularity in Software Design", 2001. Abstract read.','https://libraopen.lib.virginia.edu/public_view/q237hr920'],
+['Juergens, Deissenboeck, Hummel and Wagner, "Do Code Clones Matter?", 2009.','https://arxiv.org/pdf/1701.05472'],
+['Apel and others, "Exploring Feature Interactions in the Wild", 2013.','https://www.cs.cmu.edu/~ckaestne/pdf/FOSD13-fi.pdf'],
+['Kazman, Klein and Clements, "ATAM: Method for Architecture Evaluation", 2000. Abstract read.','https://www.sei.cmu.edu/library/atam-method-for-architecture-evaluation'],
+['Tang, Tran, Han and van Vliet, "Design Reasoning Improves Software Design Quality", 2008. A user interface task, scored on usability.','https://www.academia.edu/80926719/Design_Reasoning_Improves_Software_Design_Quality']
+],'Notes 1 to 13 are about software design and change. Most cover a handful of systems, so they show what can happen, not what always does. The rest are about learning.');
 $('sitting').innerHTML=sitting();$('routes').innerHTML=routes();
 views([['start','Start'],['board-1','Board 1'],['board-2','Board 2'],['board-3','Board 3'],['board-4','Board 4'],['board-5','Board 5'],['lesson-1','Lesson 1'],['check-1','Check 1'],['map','Course map'],['evidence','Evidence']]);
-gate('gate','body','open','arch100-l1');
+gate('gate','body','open','arch100-l1-shop');
+gate('gate-check','body-check','open-check','arch100-l1-shop');
+$('open').addEventListener('click',()=>$('open-check').click());
 }
 </script>
 </body>
