@@ -15,14 +15,15 @@ const sitting=()=>rows([
 ['Draw first','Nothing looked up. Eight minutes a board is a rough guide, so take longer if you need it. Mark where you got stuck.'],
 ['Say how sure you are','A number from 0 to 100 beside each answer. Sure and wrong needs a different lesson from right but guessing.'],
 ['Post the photos','In this course\'s thread. Leave the crossings-out in.'],
-['Get the next lesson','You hear what each board shows and where it would break first. What comes next is written from that.']]);
+['Get your route','You hear what each board shows and where it would break first, and which parts of the course to read.']]);
 const routes=()=>rows([
-['Everything clear','Skip the lesson. Its check returns later.'],
-['One gap','A short lesson that starts at the gap.'],
-['More than one gap','The full lesson: one example worked through, one with pieces left out, one of your own.'],
-['Sure, and wrong','The lesson opens with a case where that belief fails.']])
-+'<p style="margin-top:14px">Later lessons open with an old board, from memory. A passed check returns after a week, then three to five weeks later, confident mistakes first.</p>';
-/* own: the course's sources, [text, link] each. They come first in the numbering.
+['Everything clear','Go straight to the lesson\'s check. Read the lesson only if the check finds a gap.'],
+['One gap','Start at the section your marks name, then do the problems for it.'],
+['More than one gap','The whole lesson and all its problems.'],
+['Sure, and wrong','You first get a case where that belief fails. Then the lesson.']])
++'<p style="margin-top:14px">A passed check returns after a week, then three to five weeks later, confident mistakes first.</p>';
+/* own: the course's sources, [text, link, key] each. They come first in the numbering.
+   In a page, <sup data-s="key key"></sup> becomes the numbered notes for those keys. Call evidence last.
    about: one or two sentences on how far to trust them, shown above the list. */
 const evidence=(own=[],about='')=>{const n=i=>`<sup><a href="#evidence">${i+own.length}</a></sup>`;
 $('v-evidence').innerHTML=`<h1>Why it works this way</h1><p>Most steps come from methods tested on learners. Each result has a limit.</p><div class="steps">`+rows([
@@ -44,7 +45,8 @@ $('v-evidence').innerHTML=`<h1>Why it works this way</h1><p>Most steps come from
 ['Kalyuga, "Expertise Reversal Effect and Its Implications for Learner-Tailored Instruction", 2007.','https://www.uky.edu/~gmswan3/EDC608/Kalyuga2007_Article_ExpertiseReversalEffectAndItsI.pdf'],
 ['Cepeda and others, "Spacing Effects in Learning: A Temporal Ridgeline of Optimal Retention", 2008. Abstract read.','https://pubmed.ncbi.nlm.nih.gov/19076480/'],
 ['"The Effect of Spaced Repetition on Learning and Knowledge Transfer in a Large Cohort of Practicing Physicians", Academic Medicine, 2025. Abstract read.','https://pubmed.ncbi.nlm.nih.gov/39250798/']
-]).map(([a,b])=>`<li>${a} <a href="${b}">${b.replace('https://','')}</a></li>`).join('')+'</ol>'};
+]).map(([a,b])=>`<li>${a} <a href="${b}">${b.replace('https://','')}</a></li>`).join('')+'</ol>';
+document.querySelectorAll('[data-s]').forEach(e=>e.innerHTML=e.dataset.s.split(' ').map(k=>{const i=own.findIndex(o=>o[2]===k)+1;if(!i)console.error('no source',k);return`<a href="#evidence">${i}</a>`}).join(' '))};
 
 /* ---------- views: [[id, tab name, parent], ...], each a <section id="v-id">.
    A null name means no tab: the view opens from a link and marks its parent's tab. ---------- */

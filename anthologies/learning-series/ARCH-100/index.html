@@ -60,6 +60,24 @@ button:disabled{opacity:.45;cursor:default}
 .stairs p{margin:0;font-size:16px}
 sup a{text-decoration:none;padding:0 2px}
 #notes li{font-size:15px;overflow-wrap:anywhere}
+/* definition, worked steps, proof, table, problems, readings, back and next */
+.def{border:2px solid var(--blue);border-radius:4px;padding:12px 18px;margin:0 0 20px;max-width:calc(66ch + 40px)}
+.def p{margin:0 0 6px}.def p:last-child{margin:0}
+.work{list-style:none;counter-reset:w;padding:0;max-width:none}
+.work>li{counter-increment:w;position:relative;padding:2px 0 2px 46px;margin:0 0 12px}
+.work>li::before{content:counter(w);position:absolute;left:0;top:0;font:400 28px/1.1 "Patrick Hand","Comic Sans MS",cursive;color:var(--orange)}
+.eq{font-family:"Patrick Hand","Comic Sans MS",cursive;font-size:23px;line-height:1.35;margin:0 0 16px;padding-left:18px;border-left:4px solid var(--orange)}
+.scroll{overflow-x:auto;margin:0 0 20px}
+table{border-collapse:collapse;font-size:16px;line-height:1.4;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:9px 18px 9px 0;border-top:2px solid var(--line)}
+thead th{border-top:0;color:var(--soft)}
+.proof td:first-child{color:var(--soft);width:2.5em}.proof td:last-child{color:var(--orange)}
+.problems{padding-left:1.6em;max-width:calc(66ch + 1.6em)}.problems>li{padding:14px 0 6px;margin:0;border-top:2px solid var(--line)}
+.kind{color:var(--soft);font-size:15px}
+summary{cursor:pointer;color:var(--blue);min-height:44px;display:flex;align-items:center}
+details>div{background:var(--wash);padding:12px 16px;margin:0 0 12px;border-radius:4px}details>div>:last-child{margin-bottom:0}
+.pager{margin-top:36px;border-top:2px solid var(--line);padding-top:12px}
+pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;font-size:15px;line-height:1.5;margin:0 0 18px;max-width:calc(66ch + 32px)}
 @media(max-width:760px){.two,.parts,.steps>div{grid-template-columns:minmax(0,1fr)}.stairs{grid-template-columns:minmax(0,1fr);gap:0}.stairs div{padding-top:12px!important;border-bottom:0;border-radius:0}.out{gap:12px}.out strong{font-size:27px}}
 /* shared/course.css: end */
 </style>
@@ -246,14 +264,15 @@ const sitting=()=>rows([
 ['Draw first','Nothing looked up. Eight minutes a board is a rough guide, so take longer if you need it. Mark where you got stuck.'],
 ['Say how sure you are','A number from 0 to 100 beside each answer. Sure and wrong needs a different lesson from right but guessing.'],
 ['Post the photos','In this course\'s thread. Leave the crossings-out in.'],
-['Get the next lesson','You hear what each board shows and where it would break first. What comes next is written from that.']]);
+['Get your route','You hear what each board shows and where it would break first, and which parts of the course to read.']]);
 const routes=()=>rows([
-['Everything clear','Skip the lesson. Its check returns later.'],
-['One gap','A short lesson that starts at the gap.'],
-['More than one gap','The full lesson: one example worked through, one with pieces left out, one of your own.'],
-['Sure, and wrong','The lesson opens with a case where that belief fails.']])
-+'<p style="margin-top:14px">Later lessons open with an old board, from memory. A passed check returns after a week, then three to five weeks later, confident mistakes first.</p>';
-/* own: the course's sources, [text, link] each. They come first in the numbering.
+['Everything clear','Go straight to the lesson\'s check. Read the lesson only if the check finds a gap.'],
+['One gap','Start at the section your marks name, then do the problems for it.'],
+['More than one gap','The whole lesson and all its problems.'],
+['Sure, and wrong','You first get a case where that belief fails. Then the lesson.']])
++'<p style="margin-top:14px">A passed check returns after a week, then three to five weeks later, confident mistakes first.</p>';
+/* own: the course's sources, [text, link, key] each. They come first in the numbering.
+   In a page, <sup data-s="key key"></sup> becomes the numbered notes for those keys. Call evidence last.
    about: one or two sentences on how far to trust them, shown above the list. */
 const evidence=(own=[],about='')=>{const n=i=>`<sup><a href="#evidence">${i+own.length}</a></sup>`;
 $('v-evidence').innerHTML=`<h1>Why it works this way</h1><p>Most steps come from methods tested on learners. Each result has a limit.</p><div class="steps">`+rows([
@@ -275,7 +294,8 @@ $('v-evidence').innerHTML=`<h1>Why it works this way</h1><p>Most steps come from
 ['Kalyuga, "Expertise Reversal Effect and Its Implications for Learner-Tailored Instruction", 2007.','https://www.uky.edu/~gmswan3/EDC608/Kalyuga2007_Article_ExpertiseReversalEffectAndItsI.pdf'],
 ['Cepeda and others, "Spacing Effects in Learning: A Temporal Ridgeline of Optimal Retention", 2008. Abstract read.','https://pubmed.ncbi.nlm.nih.gov/19076480/'],
 ['"The Effect of Spaced Repetition on Learning and Knowledge Transfer in a Large Cohort of Practicing Physicians", Academic Medicine, 2025. Abstract read.','https://pubmed.ncbi.nlm.nih.gov/39250798/']
-]).map(([a,b])=>`<li>${a} <a href="${b}">${b.replace('https://','')}</a></li>`).join('')+'</ol>'};
+]).map(([a,b])=>`<li>${a} <a href="${b}">${b.replace('https://','')}</a></li>`).join('')+'</ol>';
+document.querySelectorAll('[data-s]').forEach(e=>e.innerHTML=e.dataset.s.split(' ').map(k=>{const i=own.findIndex(o=>o[2]===k)+1;if(!i)console.error('no source',k);return`<a href="#evidence">${i}</a>`}).join(' '))};
 
 /* ---------- views: [[id, tab name, parent], ...], each a <section id="v-id">.
    A null name means no tab: the view opens from a link and marks its parent's tab. ---------- */
