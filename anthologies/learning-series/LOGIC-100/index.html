@@ -68,8 +68,8 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 .row{display:flex;flex-wrap:wrap;gap:0 20px}
 .out.one{grid-template-columns:minmax(0,1fr)}
 #fig-b svg{max-width:900px}svg .far{font-size:17px}
-@media(max-width:600px){#fig-b text{font-size:33px}#fig-b .far{display:none}#fig-b .few text{font-size:27px}}
-#fig-b text{paint-order:stroke;stroke:var(--bg);stroke-width:7px;stroke-linejoin:round}
+@media(max-width:600px){#fig-b text{font-size:33px}#fig-b .far{display:none}#fig-b .few text{font-size:27px}#fig-b .sign text{transform:translateY(-3px)}#fig-b .sign .s{transform:translateY(6px)}}
+#fig-b text{paint-order:stroke;stroke:var(--bg);stroke-width:7px;stroke-linejoin:round}#fig-b .few text{stroke:none}
 #b-guess{max-width:260px;margin:0 0 12px}
 #dots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0 0 12px;max-width:440px}
 #dots button{margin:0;padding:4px 2px;min-height:64px;background:none;color:var(--green);box-shadow:inset 0 0 0 3px var(--green);font-size:15px;line-height:1.2}
@@ -85,13 +85,13 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 <div class="two">
 <div>
 <h1>Does the conclusion follow?</h1>
-<p>Errors spiked two minutes after the deploy, so the deploy caused the outage. Maybe it did. What would have to be true for that to hold up, and what would knock it down?</p>
-<p>You work that out on a whiteboard, for the arguments people make in design and incident reviews. It starts from intro logic. All the examples are invented.</p>
+<p>The street is wet this morning, so it rained last night. Maybe it did. What would have to be true for that to hold up, and what would knock it down?</p>
+<p>You work that out on a whiteboard, starting from intro logic. The examples are everyday ones, all invented, so you can keep your eye on the reasoning.</p>
 <a class="btn" href="#board-1">Start with board 1</a>
 </div>
 <div id="hero"></div>
 </div>
-<h2>The first sitting: three boards, 25 minutes</h2>
+<h2>The first three boards</h2>
 <div class="steps" id="sit"></div>
 </section>
 
@@ -99,9 +99,9 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 <h1>Board 1: Four arguments</h1>
 <div class="two"><div>
 <p>Take this rule as true, with no exceptions:</p>
-<div class="change"><b>The rule</b>If the deploy is bad, the error rate rises.</div>
+<div class="change"><b>The rule</b>If it rained last night, the street is wet this morning.</div>
 <p>Four people use it.</p>
-<ul><li><b>A.</b> The deploy is bad. So the error rate rises.</li><li><b>B.</b> The error rate rose. So the deploy is bad.</li><li><b>C.</b> The deploy is fine. So the error rate won't rise.</li><li><b>D.</b> The error rate didn't rise. So the deploy isn't bad.</li></ul>
+<ul><li><b>A.</b> It rained. So the street is wet.</li><li><b>B.</b> The street is wet. So it rained.</li><li><b>C.</b> It didn't rain. So the street isn't wet.</li><li><b>D.</b> The street isn't wet. So it didn't rain.</li></ul>
 </div><div id="fig1"></div></div>
 <h3>On your board</h3>
 <ol><li>For each one, write whether the conclusion has to be true.</li><li>For each that doesn't, sketch a situation where the rule and the fact both hold and the conclusion is still false.</li><li>Now suppose the rule only holds most of the time. Which of your answers change, and to what?</li><li>Write how sure you are beside each.</li></ol>
@@ -111,23 +111,23 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 <section id="v-board-2">
 <h1>Board 2: The missing piece</h1>
 <div class="two"><div>
-<p>Somebody says this in an incident review:</p>
-<div class="change"><b>The argument</b>Errors spiked two minutes after the deploy. So the deploy caused the outage.</div>
-<p>The fact is right. Everybody can see it on the graph. One person still isn't convinced.</p>
+<p>Somebody looks out of the window and says:</p>
+<div class="change"><b>The argument</b>The street is wet this morning. So it rained last night.</div>
+<p>The fact is right. Everybody can see the street. One person still isn't convinced.</p>
 </div><div id="fig2"></div></div>
 <h3>On your board</h3>
-<ol><li>Draw the fact, the conclusion, and what has to hold between them. Write that middle piece as a general rule, one that would cover other incidents too.</li><li>What could you show the doubter to make them believe the rule?</li><li>Say the spike is real and your rule is usually right. What else could have happened today that would still leave the cause open?</li><li>Rewrite the conclusion at the strength you could defend. Write how sure you are of each answer.</li></ol>
+<ol><li>Draw the fact, the conclusion, and what has to hold between them. Write that middle piece as a general rule, one that would cover other mornings too.</li><li>What could you show the doubter to make them believe the rule?</li><li>Say the street is wet and your rule is usually right. What else could have happened this time that would still leave the rain in doubt?</li><li>Rewrite the conclusion at the strength you could defend. Write how sure you are of each answer.</li></ol>
 <a class="btn" href="#board-3">Board 3</a>
 </section>
 
 <section id="v-board-3">
 <h1>Board 3: Four objections</h1>
-<div class="change"><b>The proposal</b>Billing changes held up four of our last six releases. So we should split billing into its own service.</div>
+<div class="change"><b>The proposal</b>The bus made Sam late on four of the last six days. So Sam should cycle instead.</div>
 <div class="parts">
-<div><h3>Objection A</h3><p>Two of those four were test environment failures.</p></div>
-<div><h3>Objection B</h3><p>Billing and orders share a database, so splitting billing out wouldn't stop it holding up releases.</p></div>
-<div><h3>Objection C</h3><p>The split takes two engineers a quarter, and the audit is due that quarter.</p></div>
-<div><h3>Objection D</h3><p>Who says a part that holds up releases should be split out at all?</p></div>
+<div><h3>Objection A</h3><p>On two of those four days the bus was on time and Sam left home late.</p></div>
+<div><h3>Objection B</h3><p>Roadworks are holding up bikes too, so cycling wouldn't stop Sam being late.</p></div>
+<div><h3>Objection C</h3><p>The bike needs a repair that would take most of Sam's spare money this month.</p></div>
+<div><h3>Objection D</h3><p>Who says changing how you travel stops you being late?</p></div>
 </div>
 <h3>On your board</h3>
 <ol><li>Draw the proposal as an argument, including anything it leaves unsaid. Mark where each objection lands.</li><li>Suppose each objection is right. What's left of the argument?</li><li>Write the reply each one needs, in a few words.</li><li>Write how sure you are beside each.</li></ol>
@@ -140,32 +140,32 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 <div id="body-1" hidden>
 <h1>Lesson 1: If-then runs one way</h1>
 <div class="two"><div>
-<p>"A bad deploy makes errors rise. Errors rose, so the deploy is bad." It sounds right, and people roll back deploys on it. It doesn't follow, and a drawing shows why.</p>
+<p>"Rain makes the street wet. The street is wet, so it rained." It sounds right. It still doesn't follow. In one study, 60 students were told to take the rules as always true. They still called this kind of conclusion certain 30% of the time.<sup><a href="#evidence">1</a></sup></p>
 <p>The reasons an argument gives are its <b>premises</b>. What they're meant to show is its <b>conclusion</b>.</p>
-<p>A deploy is bad or fine, and errors rise or stay flat. That makes four situations. The rule from board 1 forbids just one of them: a bad deploy with flat errors.</p>
+<p>It rained or it didn't, and the street is wet or dry. That makes four situations. The rule from board 1 forbids just one of them: rain and a dry street.</p>
 <p>Board 1's four arguments each add one fact. Pick each and compare it with your board. The conclusion follows only when every situation left agrees with it.</p>
 <fieldset id="w-pick"><legend>Add one fact</legend>
-<label><input type="radio" name="w" value="A" id="w-A">A. The deploy is bad</label>
-<label><input type="radio" name="w" value="B" id="w-B" checked>B. The error rate rose</label>
-<label><input type="radio" name="w" value="C" id="w-C">C. The deploy is fine</label>
-<label><input type="radio" name="w" value="D" id="w-D">D. The error rate didn't rise</label>
+<label><input type="radio" name="w" value="A" id="w-A">A. It rained</label>
+<label><input type="radio" name="w" value="B" id="w-B" checked>B. The street is wet</label>
+<label><input type="radio" name="w" value="C" id="w-C">C. It didn't rain</label>
+<label><input type="radio" name="w" value="D" id="w-D">D. The street isn't wet</label>
 </fieldset>
 </div><div><div id="fig-w"></div><p id="w-say" class="say" aria-live="polite"></p></div></div>
 <h2>What the rule doesn't say</h2>
-<p>It says nothing about a fine deploy. Errors can still rise for another reason, which is why B and C fail.</p>
-<p>Flip it around and negate both sides, and it's the same rule: if errors don't rise, the deploy isn't bad. That's what D uses. Flip it without negating and it's a different rule: if errors rise, the deploy is bad. B needs that one, and nobody has given it.</p>
-<p>B is easy to miss when the news is good: "If the fix works, the numbers improve. They improved, so the fix worked." That's a clue worth having. It isn't proof.</p>
+<p>It says nothing about nights without rain. A street can still get wet another way, which is why B and C fail.</p>
+<p>Flip it around and negate both sides, and it's the same rule: if the street isn't wet, it didn't rain. That's what D uses. Flip it without negating and it's a different rule: if the street is wet, it rained. B needs that one, and nobody has given it.</p>
+<p>B is easy to miss when the news is good: "If the medicine works, the headache goes. It went, so the medicine worked." That's a clue worth having. It isn't proof.</p>
 <a class="btn" href="#check-1">Check 1</a><a class="btn plain" href="#lesson-2">Lesson 2</a>
 </div>
 </section>
 
 <section id="v-check-1">
-<h1>Check 1: The late email</h1>
-<p>About eight minutes, with the lesson closed.</p>
-<div class="change"><b>The rule, with no exceptions</b>If the queue is backed up, the nightly email goes out late.</div>
-<p>Last night's email was late. The person on call says the queue must have been backed up, and restarts it.</p>
+<h1>Check 1: The car that won't start</h1>
+<p>With the lesson closed. Take the time you need.</p>
+<div class="change"><b>The rule, with no exceptions</b>If the battery is flat, the car won't start.</div>
+<p>This morning the car won't start. The driver says the battery must be flat, and buys a new one.</p>
 <h3>On your board</h3>
-<ol><li>Draw all four situations. Cross out the one the rule forbids, then the ones last night rules out.</li><li>Does "the queue was backed up" follow? Point to the situation that decides it.</li><li>What second rule would make it follow? Would you believe that rule?</li><li>Say the first rule backwards so that it's still true.</li><li>Write how sure you are.</li></ol>
+<ol><li>Draw all four situations. Cross out the one the rule forbids, then the ones this morning rules out.</li><li>Does "the battery is flat" follow? Point to the situation that decides it.</li><li>What second rule would make it follow? Would you believe that rule?</li><li>Say the first rule backwards so that it's still true.</li><li>Write how sure you are.</li></ol>
 </section>
 
 <section id="v-lesson-2">
@@ -173,46 +173,46 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 <div id="body-2" hidden>
 <h1>Lesson 2: Valid, sound and "usually"</h1>
 <p>It's easy to think an argument is good when its conclusion has to follow. But a conclusion can follow from something false, and many good arguments only make theirs likely.</p>
-<p>"Every outage comes from a deploy. This is an outage. So a deploy caused it." The conclusion does follow, so the argument is <b>valid</b>. But the first premise is false, so it isn't <b>sound</b>. Sound means valid, with premises that are true.</p>
+<p>"Every bird can fly. A penguin is a bird. So a penguin can fly." The conclusion does follow, so the argument is <b>valid</b>. But the first premise is false, so it isn't <b>sound</b>. Sound means valid, with premises that are true.<sup><a href="#evidence">2</a></sup></p>
 <h2>Where do rules come from?</h2>
 <div class="two"><div>
-<p>Here are twelve past error spikes that came right after a change. Click one to switch what caused it. First, guess how many have to switch before "probably the change" is lost.</p>
-<div id="dots" role="group" aria-label="Twelve past spikes"></div>
-<p class="small">The twelve cases are invented.</p>
-</div><div><div class="out one"><div><p>The rule you can state</p><strong id="d-rule"></strong></div><div><p>What it says about the next spike</p><strong id="d-next"></strong></div></div><p id="d-say" class="say" aria-live="polite"></p></div></div>
+<p>Here are twelve past mornings with a wet street. Click one to switch what wet it. First, guess how many have to switch before "probably rain" is lost.</p>
+<div id="dots" role="group" aria-label="Twelve wet mornings"></div>
+<p class="small">"Cleaner" is the street cleaning truck.</p>
+</div><div><div class="out one"><div><p>The rule you can state</p><strong id="d-rule"></strong></div><div><p>What it says about the next wet morning</p><strong id="d-next"></strong></div></div><p id="d-say" class="say" aria-live="polite"></p></div></div>
 <h2>Board 1 again, with "usually"</h2>
-<p>Say a bad deploy <i>usually</i> makes errors rise. A becomes "probably". D no longer has to be true, because this could be a bad deploy that didn't raise errors. How likely that is depends on things the rule doesn't give, such as how common bad deploys are. B and C still don't follow.</p>
+<p>Say rain <i>usually</i> leaves the street wet by morning. A becomes "probably". D no longer has to be true, because this could be a night when the rain dried up.<sup><a href="#evidence">4</a></sup> How likely that is depends on things the rule doesn't give, such as how often it rains. B and C still don't follow.</p>
 <h2>Three ways to reach a conclusion</h2>
 <div class="steps">
-<div><h3>Deduction</h3><p>The conclusion can't be false if the premises are true. The schema requires an id and this payload has none, so it breaks the schema.</p></div>
-<div><h3>Induction</h3><p>Past cases make it likely. This test passed the last 500 times, so it'll probably pass again.</p></div>
-<div><h3>Abduction</h3><p>It's the best explanation so far. Errors began at the deploy, so the deploy is the likely cause.</p></div>
+<div><h3>Deduction</h3><p>The conclusion can't be false if the premises are true. Every square has four sides and this is a square, so it has four sides.<sup><a href="#evidence">3</a></sup></p></div>
+<div><h3>Induction</h3><p>Past cases make it likely. The kettle worked the last 500 mornings, so it'll probably work tomorrow.<sup><a href="#evidence">3</a></sup></p></div>
+<div><h3>Abduction</h3><p>It's the best explanation so far. The street is wet, so it probably rained.<sup><a href="#evidence">3</a></sup></p></div>
 </div>
-<p>Most diagnoses and estimates are the second or third kind. None of them is valid as stated, including the good ones, so they need other questions. Those start in lesson 3.</p>
+<p>A guess about a cause, or about tomorrow, is the second or third kind. None of them is valid as stated, including the good ones, so they need other questions. Those start in lesson 3.</p>
 <a class="btn" href="#check-2">Check 2</a><a class="btn plain" href="#lesson-3">Lesson 3</a>
 </div>
 </section>
 
 <section id="v-check-2">
-<h1>Check 2: The tenth migration</h1>
-<p>About eight minutes, with the lesson closed.</p>
-<div class="change"><b>The argument</b>Our last nine migrations finished on time. So this one will finish on time.</div>
+<h1>Check 2: The tenth parcel</h1>
+<p>With the lesson closed. Take the time you need.</p>
+<div class="change"><b>The argument</b>The last nine parcels from this shop came on time. So this one will come on time.</div>
 <h3>On your board</h3>
-<ol><li>From memory: draw one argument that's valid but not sound.</li><li>Is this one deduction, induction or abduction? Say how you know.</li><li>Add one premise that makes it valid. Is it sound now?</li><li>Rewrite the original so that it claims only what nine cases can support.</li><li>What would you ask about those nine before relying on them? Give two questions, and say how each answer would move you.</li><li>Write how sure you are.</li></ol>
+<ol><li>From memory: draw one argument that's valid but not sound.</li><li>Is this one deduction, induction or abduction? Say how you know.</li><li>Add one premise that makes it valid. Is it sound now?</li><li>Rewrite the original so that it claims only what nine parcels can support.</li><li>What would you ask about those nine before relying on them? Give two questions, and say how each answer would move you.</li><li>Write how sure you are.</li></ol>
 </section>
 
 <section id="v-lesson-3">
 <div id="shut-3"><h1>Lesson 3: The argument as a bridge</h1><p>This lesson gives away board 2. If you haven't drawn it yet, draw it first. Then write, from memory, one reason twelve good cases don't prove an "always".</p><button id="open-3">Board 2 is photographed. Show me</button><a class="btn plain" href="#board-2">Back to board 2</a></div>
 <div id="body-3" hidden>
 <h1>Lesson 3: The argument as a bridge</h1>
-<p>"Look at the graph" feels like enough, because everybody can see the errors start at the deploy. The graph shows when. It doesn't show why. Something unstated gets people from one to the other.</p>
-<p>Logic calls facts and rules both "premises". In 1958 the philosopher Stephen Toulmin asked whether they should share a name, since they do different jobs.<sup><a href="#evidence">1</a></sup> A fact is what you stand on. A rule gets you from there to the claim. He called the rule a <b>warrant</b>, and said warrants "can act as bridges".</p>
+<p>"Look at the street" feels like enough, because everybody can see it's wet. That shows the street is wet. It doesn't show why. Something unstated gets people from one to the other. It's hard to spot even when it's written down. Before training, 53 psychology students labelled that part of a text correctly 35% of the time.<sup><a href="#evidence">6</a></sup></p>
+<p>Logic calls facts and rules both "premises". In 1958 the philosopher Stephen Toulmin asked whether they should share a name, since they do different jobs.<sup><a href="#evidence">5</a></sup> A fact is what you stand on. A rule gets you from there to the claim. He called the rule a <b>warrant</b>, and said warrants "can act as bridges".<sup><a href="#evidence">5</a></sup></p>
 <div id="fig-b"></div>
 <div class="two"><div>
 <fieldset><legend>The bridge</legend>
-<label><input type="checkbox" id="b-warrant" checked><span><b>Warrant:</b> a spike right after a change usually comes from it</span></label>
-<label><input type="checkbox" id="b-backing" checked><span><b>Backing:</b> most past spikes like this one did</span></label>
-<label><input type="checkbox" id="b-flood"><span><b>Rebuttal comes true:</b> a dependency failed in the same minute</span></label>
+<label><input type="checkbox" id="b-warrant" checked><span><b>Warrant:</b> a wet street in the morning usually means it rained</span></label>
+<label><input type="checkbox" id="b-backing" checked><span><b>Backing:</b> most wet mornings so far came after rain</span></label>
+<label><input type="checkbox" id="b-flood"><span><b>Rebuttal comes true:</b> the street cleaner came through at dawn</span></label>
 </fieldset>
 </div><div>
 <fieldset><legend>Qualifier: how sure do you say you are?</legend><div class="row">
@@ -224,50 +224,50 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 <button id="b-go" disabled>Drive across</button>
 </div></div>
 <p id="b-say" class="say" aria-live="polite"></p>
-<p class="small">Possibly, probably, certainly is a scale made up for teaching. Toulmin gives no formula.</p>
+<p class="small">The scale of possibly, probably and certainly is ours, not Toulmin's.</p>
 <h2>All six, in one breath</h2>
-<p>Errors spiked after the deploy (<b>grounds</b>), so <b>probably</b> (qualifier) the deploy caused the outage (<b>claim</b>), since a spike right after a change usually comes from it (<b>warrant</b>), as most past ones did (<b>backing</b>), unless a dependency failed too (<b>rebuttal</b>).</p>
-<p>People usually say the grounds and the claim, and leave the warrant out. To find it, ask what general rule would make this step reasonable. "If errors spiked, the deploy did it" only repeats the argument. A warrant covers other cases too.</p>
-<p>This runs from errors back to the deploy, like B in lesson 1. Two things differ. The backward rule is stated, so somebody can question it. And the claim says "probably", which is all a "usually" can support.</p>
+<p>The street is wet (<b>grounds</b>), so it <b>probably</b> (qualifier) rained last night (<b>claim</b>), since a wet street in the morning usually means it rained (<b>warrant</b>), as most wet mornings so far came after rain (<b>backing</b>), unless the street cleaner came through (<b>rebuttal</b>).<sup><a href="#evidence">8</a></sup></p>
+<p>The warrant is often left unsaid.<sup><a href="#evidence">6</a></sup> To find it, ask what general rule would make this step reasonable. "If the street is wet today, it rained last night" only repeats the argument.<sup><a href="#evidence">7</a></sup> A warrant covers other mornings too.</p>
+<p>This runs from the wet street back to the rain, like B in lesson 1. Two things differ. The backward rule is stated, so somebody can question it. And the claim says "probably", which is all a "usually" can support.</p>
 <a class="btn" href="#check-3">Check 3</a><a class="btn plain" href="#lesson-4">Lesson 4</a>
 </div>
 </section>
 
 <section id="v-check-3">
-<h1>Check 3: Forty thousand stars</h1>
-<p>About ten minutes, with the lesson closed.</p>
-<div class="change"><b>The argument</b>This library has 40,000 stars on GitHub. So it's safe to depend on.</div>
+<h1>Check 3: Four thousand reviews</h1>
+<p>With the lesson closed. Take the time you need.</p>
+<div class="change"><b>The argument</b>This restaurant has 4,000 good reviews. So we'll have a good dinner there.</div>
 <h3>On your board</h3>
-<ol><li>Draw the bridge from memory and name its six parts.</li><li>Fill in all six for this argument. Write the warrant so that it covers other libraries too.</li><li>Take away the backing. What can you still say?</li><li>Say the whole argument once, at the strength you'd defend in front of your team.</li><li>Write how sure you are of each part.</li></ol>
+<ol><li>Draw the bridge from memory and name its six parts.</li><li>Fill in all six for this argument. Write the warrant so that it covers other restaurants too.</li><li>Take away the backing. What can you still say?</li><li>Say the whole argument once, at the strength you'd defend to the friends you're taking.</li><li>Write how sure you are of each part.</li></ol>
 </section>
 
 <section id="v-lesson-4">
 <div id="shut-4"><h1>Lesson 4: Where an objection lands</h1><p>This lesson gives away board 3. If you haven't drawn it yet, draw it first. Then draw, from memory, the bridge and name its six parts.</p><button id="open-4">Board 3 is photographed. Show me</button><a class="btn plain" href="#board-3">Back to board 3</a></div>
 <div id="body-4" hidden>
 <h1>Lesson 4: Where an objection lands</h1>
-<p>A good objection seems to sink the whole proposal. It rarely does. Here's the billing argument with its warrant written in. Objections A, B and C hit three different places, leave different things standing, and need different replies. Pick each and compare it with your board.</p>
+<p>A good objection can seem to sink the whole proposal. Each one below hits only one part. People are also better and faster at doubting a fact or a claim than the step between them.<sup><a href="#evidence">9</a></sup> Here's Sam's argument with its warrant written in. Objections A, B and C hit three different places, leave different things standing, and need different replies. Pick each and compare it with your board.</p>
 <div class="two"><div>
 <fieldset><legend>Raise an objection</legend>
-<label><input type="radio" name="o" value="A" id="o-A" checked>A. Two of those four were test environment failures</label>
-<label><input type="radio" name="o" value="B" id="o-B">B. They share a database, so a split wouldn't stop the holdups</label>
-<label><input type="radio" name="o" value="C" id="o-C">C. The split takes two engineers a quarter, and the audit is due then</label>
+<label><input type="radio" name="o" value="A" id="o-A" checked>A. On two of those days the bus was on time and Sam left late</label>
+<label><input type="radio" name="o" value="B" id="o-B">B. Roadworks hold up bikes too</label>
+<label><input type="radio" name="o" value="C" id="o-C">C. The repair takes most of this month's spare money</label>
 </fieldset>
 </div><div id="fig-o"></div></div>
 <div class="steps" id="o-out" aria-live="polite"></div>
 <h2>B and C are easy to mix up</h2>
-<p>B attacks the step. If it's right, this reason for splitting is gone, and nothing has been said against splitting. Philosophers call that <b>undercutting</b>. C leaves the step alone and gives a separate reason for the opposite. They call that <b>rebutting</b>.<sup><a href="#evidence">3</a></sup></p>
-<p>To tell them apart, look at what each says. B says this reason doesn't work. C says there's a reason not to split, whatever you think of the first one.</p>
-<p>One trap in the names: Toulmin's rebuttal, the flood in lesson 3, is closer to undercutting.</p>
+<p>B attacks the step. If it's right, this reason for cycling is gone. Sam might still cycle for the exercise. Philosophers call that <b>undercutting</b>. C leaves the step alone and gives a separate reason for the opposite. They call that <b>rebutting</b>.<sup><a href="#evidence">10</a></sup></p>
+<p>To tell them apart, look at what each says. B says this reason doesn't work. C says there's a reason not to cycle, whatever you think of the first one.</p>
+<p>One trap in the names: what Toulmin calls a rebuttal covers several kinds of objection.<sup><a href="#evidence">11</a></sup> The street cleaner in lesson 3 is the undercutting kind.</p>
 <a class="btn" href="#check-4">Check 4</a><a class="btn plain" href="#lesson-5">Lesson 5</a>
 </div>
 </section>
 
 <section id="v-check-4">
-<h1>Check 4: More people</h1>
-<p>About ten minutes, with the lesson closed.</p>
-<div class="change"><b>The argument</b>We missed our last two deadlines. So the team needs more people.</div>
+<h1>Check 4: A new goalkeeper</h1>
+<p>With the lesson closed. Take the time you need.</p>
+<div class="change"><b>The argument</b>The team lost its last two matches. So it needs a new goalkeeper.</div>
 <h3>On your board</h3>
-<ol><li>From memory: draw the billing argument, and where objections A, B and C land.</li><li>Draw this argument and write its missing warrant.</li><li>Write three objections of your own: one that hits the grounds, one that hits the step, and one that hits the claim directly.</li><li>For each, say what's left of the argument if the objection is right.</li><li>Pick the one you'd least like to hear. Write the honest reply.</li><li>Write how sure you are that each lands where you put it.</li></ol>
+<ol><li>From memory: draw Sam's argument about the bus, and where objections A, B and C land.</li><li>Draw this argument and write its missing warrant.</li><li>Write three objections of your own: one that hits the grounds, one that hits the step, and one that hits the claim directly.</li><li>For each, say what's left of the argument if the objection is right.</li><li>Pick the one you'd least like to hear. Write the honest reply.</li><li>Write how sure you are that each lands where you put it.</li></ol>
 </section>
 
 <section id="v-lesson-5">
@@ -276,22 +276,22 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 <h1>Lesson 5: When the rule itself is questioned</h1>
 <div class="two"><div>
 <p>It can seem that a good argument needs an answer to every "why?". None has one. It only needs enough answers for the people deciding.</p>
-<p>Objection D asks why anybody should believe the warrant. That's a request for backing, and sometimes one line of it is enough.</p>
+<p>Objection D asks why anybody should believe the warrant. That's a request for backing,<sup><a href="#evidence">8</a></sup> and sometimes one line of it is enough.</p>
 <p>When it isn't, the warrant becomes a claim, with grounds and a warrant of its own. Keep asking, and see what happens to the rule.</p>
 <button id="k-ask">How do you know?</button><button id="k-back" class="plain">Start over</button>
 <p id="k-say" class="say" aria-live="polite"></p>
 </div><div id="fig-k"></div></div>
 <h2>Where to stop</h2>
-<p>You can always ask again. Toulmin's answer was that some warrants have to go unchallenged, or nobody could argue at all.<sup><a href="#evidence">2</a></sup> In practice, stop at the first rule that the people deciding already accept.</p>
-<h2>In a decision record</h2>
-<p>Write the top argument, its rebuttals, and one level under any warrant a reader is likely to doubt. A year from now the facts can still be looked up. The reason they seemed to matter usually can't.</p>
+<p>You can always ask again. Toulmin's answer was that some warrants must be left unchallenged.<sup><a href="#evidence">8</a></sup> Our advice is to stop at the first rule that the people deciding already accept.</p>
+<h2>When you write a decision down</h2>
+<p>Write the top argument, its rebuttals, and one level under any warrant a reader is likely to doubt. The course suggests this. No study here tested it.</p>
 <a class="btn" href="#check-5">Check 5</a><a class="btn plain" href="#map">Course map</a>
 </div>
 </section>
 
 <section id="v-check-5">
 <h1>Check 5: One of yours</h1>
-<p>About fifteen minutes. Pick a decision you're making now, or one you made in the last few months. Change or leave out anything private before you photograph it.</p>
+<p>Pick any decision you're making now or made lately, at work or not. Change or leave out anything private before you photograph it.</p>
 <h3>On your board</h3>
 <ol><li>Write the claim, at the strength you'd defend.</li><li>Draw the other five parts around it.</li><li>Ask "how do you know?" of the warrant once, and draw the answer as an argument of its own.</li><li>Write the strongest objection you can think of, and mark where it lands.</li><li>Now change one thing: the claim, its strength, or the evidence you'd go and get. Say why.</li></ol>
 </section>
@@ -372,59 +372,62 @@ const gate=(shut,body,button,key)=>{const open=()=>{$(shut).hidden=true;$(body).
 
 /* ---------- start and boards ---------- */
 const big=(x,y,s,c=P)=>`<text x="${x}" y="${y}" text-anchor="middle" style="font-size:${s}px;fill:${c}">?</text>`;
-$('hero').innerHTML=svg(440,330,'A whiteboard sketch. Errors spiked, on the left, points to the deploy did it, on the right. A question mark sits under the arrow.',
- box(8,110,166,76,'Errors spiked','after the deploy',B,4)+box(266,110,166,76,'The deploy','caused the outage',G,4)+ar(180,148,258,148)+big(220,262,96,O)+tx(220,70,'so','',O));
-$('fig1').innerHTML=svg(440,240,'The rule drawn as an arrow from bad deploy to errors rise.',
- box(10,76,160,72,'Bad deploy')+box(270,76,160,72,'Errors rise')+ar(178,112,262,112,O)+tx(220,94,'always','',O));
-$('fig2').innerHTML=svg(440,250,'Errors over time. A flat line jumps up just after a dashed line marked deploy.',
- ar(40,210,40,20)+ar(40,210,425,210)+ln(210,206,210,40,O,3,'stroke-dasharray="7 7"')+tx(204,34,'deploy','',O)
- +ln(44,184,130,178,B,4)+ln(130,178,232,182,B,4)+ln(232,182,262,72,B,4)+ln(262,72,330,62,B,4)+ln(330,62,412,70,B,4)+tx(336,48,'errors','',B)+tx(380,234,'time','s'));
+$('hero').innerHTML=svg(440,330,'A whiteboard sketch. The street is wet, on the left, points to it rained, on the right. A question mark sits under the arrow.',
+ box(8,110,166,76,'Street is wet','this morning',B,4)+box(266,110,166,76,'It rained','last night',G,4)+ar(180,148,258,148)+big(220,262,96,O)+tx(220,70,'so','',O));
+$('fig1').innerHTML=svg(440,240,'The rule drawn as an arrow from it rained to the street is wet.',
+ box(10,76,160,72,'It rained')+box(270,76,160,72,'Street is wet')+ar(178,112,262,112,O)+tx(220,94,'always','',O));
+const puddle=(x,y,a,b)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="none" stroke="${B}" stroke-width="4"/>`+ln(x-a*.45,y-1,x+a*.2,y-2,B,3);
+$('fig2').innerHTML=svg(440,250,'A street in the morning. The sun is out and there are puddles on the road.',
+ `<circle cx="372" cy="52" r="20" fill="none" stroke="var(--ink)" stroke-width="3"/>`+[0,45,90,135,180,225,270,315].map(d=>{const a=d*Math.PI/180;return ln(372+28*Math.cos(a),52+28*Math.sin(a),372+38*Math.cos(a),52+38*Math.sin(a))}).join('')
+ +box(40,60,90,80,'')+ln(32,62,85,20)+ln(85,20,138,62)+box(74,104,22,36,'')+box(176,76,80,64,'')+ln(168,78,216,40)+ln(216,40,264,78)+box(204,106,22,34,'')
+ +ln(6,142,434,142,'var(--ink)',4)+ln(6,232,434,232,'var(--ink)',4)+[20,130,240,350].map(x=>ln(x,187,x+50,187,S,3)).join('')
+ +puddle(100,168,40,10)+puddle(292,210,54,12)+puddle(330,163,30,8)+tx(192,217,'wet','',B));
 
 /* ---------- lesson 1: four situations ---------- */
-const WORLDS=[['bad','up'],['bad','flat'],['fine','up'],['fine','flat']];
-const FACT={A:w=>w[0]==='bad',B:w=>w[1]==='up',C:w=>w[0]==='fine',D:w=>w[1]==='flat'};
-const WS={A:'<b class="ok">It follows.</b> One situation survives, and errors rise in it. This form is called modus ponens.',
-B:'<b class="bad">It doesn\'t follow.</b> Two survive. The deploy is bad in one and fine in the other. This mistake is called affirming the consequent.',
-C:'<b class="bad">It doesn\'t follow.</b> Two survive. Errors rise in one and stay flat in the other. This mistake is called denying the antecedent.',
-D:'<b class="ok">It follows.</b> One situation survives, and the deploy is fine in it. This form is called modus tollens.'};
+const WORLDS=[['rain','wet'],['rain','dry'],['none','wet'],['none','dry']];
+const FACT={A:w=>w[0]==='rain',B:w=>w[1]==='wet',C:w=>w[0]==='none',D:w=>w[1]==='dry'};
+const WS={A:'<b class="ok">It follows.</b> One situation survives, and the street is wet in it. This form is called modus ponens.',
+B:'<b class="bad">It doesn\'t follow.</b> Two survive. It rained in one and not in the other. This mistake is called affirming the consequent.',
+C:'<b class="bad">It doesn\'t follow.</b> Two survive. The street is wet in one and dry in the other. This mistake is called denying the antecedent.',
+D:'<b class="ok">It follows.</b> One situation survives, and it didn\'t rain in it. This form is called modus tollens.'};
 const worlds=()=>{const f=document.querySelector('[name=w]:checked').value;seed=7;
  const cell=(w,i)=>{const x=20+(i%2)*210,y=44+(i>>1)*132,rule=i===1,gone=!rule&&!FACT[f](w),live=!rule&&!gone,c=live?G:S;
-  return box(x,y,190,112,w[0]==='bad'?'bad deploy':'fine deploy',w[1]==='up'?'errors rise':'errors flat',c,live?5:2)
+  return box(x,y,190,112,w[0]==='rain'?'it rained':'no rain',w[1]==='wet'?'street wet':'street dry',c,live?5:2)
    +(rule||gone?ln(x+6,y+8,x+184,y+104,rule?O:S,3)+ln(x+184,y+8,x+6,y+104,rule?O:S,3):'')};
- $('fig-w').innerHTML=svg(440,344,'Four situations. The rule crosses out a bad deploy with flat errors. Your fact crosses out others. '+WORLDS.filter((w,i)=>i!==1&&FACT[f](w)).map(w=>w[0]+' deploy, errors '+w[1]).join('; ')+' survives.',
+ $('fig-w').innerHTML=svg(440,344,'Four situations. The rule crosses out rain with a dry street. Your fact crosses out others. '+WORLDS.filter((w,i)=>i!==1&&FACT[f](w)).map(w=>(w[0]==='rain'?'rain':'no rain')+', street '+w[1]).join('; ')+' survives.',
   WORLDS.map(cell).join('')+tx(220,30,'the rule forbids this one','',O,'start'));
  $('w-say').innerHTML=WS[f]};
 document.querySelectorAll('[name=w]').forEach(i=>i.addEventListener('change',worlds));worlds();
 
-/* ---------- lesson 2: twelve spikes ---------- */
+/* ---------- lesson 2: twelve wet mornings ---------- */
 const odd=new Set([4]);
 $('dots').innerHTML=Array.from({length:12},(_,i)=>`<button type="button" data-i="${i}"></button>`).join('');
-const spikes=()=>{const n=12-odd.size;
- $('dots').querySelectorAll('button').forEach((b,i)=>{const o=odd.has(i);b.setAttribute('aria-pressed',o);b.innerHTML=o?'some&shy;thing else':'change';b.setAttribute('aria-label',`Spike ${i+1}: caused by ${o?'something else':'the change'}`)});
- const [r,x,s]=n===12?['Every spike so far','Very probably the change','It\'s tempting to write "always". But twelve cases can\'t promise the thirteenth, so this is still a "usually" with a perfect record. An "always" has to come from how something is built or defined.']
- :n>6?[`Usually: ${n} of 12`,'Probably the change','A single exception ends "every". From "usually", no form of argument forces the conclusion about the next spike. It can still be a good argument.']
- :n===6?['No rule: 6 of 12','Could go either way','Half came from the change and half didn\'t, so the timing alone settles nothing.']
- :[`Usually not: ${n} of 12`,'Probably something else','The same method now supports the opposite conclusion.'];
+const mornings=()=>{const n=12-odd.size;
+ $('dots').querySelectorAll('button').forEach((b,i)=>{const o=odd.has(i);b.setAttribute('aria-pressed',o);b.textContent=o?'cleaner':'rain';b.setAttribute('aria-label',`Wet morning ${i+1}: ${o?'the street cleaner':'rain'}`)});
+ const [r,x,s]=n===12?['Every wet morning so far','Very probably rain','It\'s tempting to write "always". But twelve cases can\'t promise the thirteenth, so this is still a "usually" with a perfect record. An "always" has to come from how something is built or defined.']
+ :n>6?[`Usually: ${n} of 12`,'Probably rain','A single exception ends "every". From "usually", no form of argument forces the conclusion about the next one. It can still be a good argument.']
+ :n===6?['No rule: 6 of 12','Could go either way','Half were rain and half weren\'t, so a wet street alone settles nothing.']
+ :[`Usually not: ${n} of 12`,'Probably the cleaner','The same method now supports the opposite conclusion.'];
  $('d-rule').textContent=r;$('d-next').textContent=x;$('d-say').textContent=s};
-$('dots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;odd.has(i)?odd.delete(i):odd.add(i);spikes()});spikes();
+$('dots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;odd.has(i)?odd.delete(i):odd.add(i);mornings()});mornings();
 
 /* ---------- lesson 3: the bridge ---------- */
 const words=['','possibly','probably','certainly'],still=matchMedia('(prefers-reduced-motion: reduce)');let raf=0;
 const st=()=>({w:$('b-warrant').checked,b:$('b-backing').checked,f:$('b-flood').checked,q:+document.querySelector('[name=q]:checked').value});
 const most=s=>!s.w||s.f?0:s.b?2:1;
 const verdict=s=>!s.w?['gap','<b class="bad">No way across.</b> The evidence is real and the claim may be true, but nothing says why one should lead to the other.']
- :s.f?['gate','<b class="bad">Bridge closed.</b> The evidence is still true and so is the rule in general. It can\'t settle this case, because the failed dependency could explain the spike too. The deploy may still be to blame.']
+ :s.f?['gate','<b class="bad">Bridge closed.</b> The evidence is still true and so is the rule in general. It can\'t settle this case, because the cleaner could explain the wet street too. It may still have rained.']
  :s.q<=most(s)?['over',s.b?(s.q===2?'<b class="ok">It holds.</b> A backed "usually" supports a "probably".':'<b class="ok">It holds, with room to spare.</b> This bridge would carry "probably".'):'<b class="ok">It holds, just.</b> With no backing, a doubter has only your word for the rule.']
  :['drop',s.q===3?'<b class="bad">Too heavy.</b> A rule that says "usually" can\'t carry "certainly". Only a rule with no exceptions could.':'<b class="bad">Too heavy.</b> The rule may be right, but nothing here shows it. Add the backing, or say "possibly".'];
 const scene=(s,x=110,y=0,turn=0,broke=0,sign=0)=>{seed=7;const L=broke*38,R=s.b?0:-L;
  return svg(900,380,'A bridge from the bank marked grounds to the bank marked claim. The deck is the warrant, the pier is the backing, the flood is the rebuttal, and the truck carries the qualifier.',
- (s.f?[178,214,250,286,322]:[322,350]).map(v=>ln(300,v,600,v,s.f?P:S,s.f?3:2)).join('')
- +(s.b?ln(434,206,424,364,O,4)+ln(466,206,476,364,O,4)+ln(429,280,471,280,O)+tx(490,262,'Backing','',O,'start'):'')
- +(s.w?`<g transform="rotate(${L} 292 198)">`+ln(290,194,450,194,O,6)+ln(290,204,450,204,O,3)+`</g><g transform="rotate(${R} 608 198)">`+ln(450,194,610,194,O,6)+ln(450,204,610,204,O,3)+'</g>'+(broke?'':tx(350,234,'Warrant','',O)):'')
- +ln(8,196,290,196,B,5)+ln(290,196,280,366,B,5)+tx(140,254,'Grounds','',B)+tx(140,282,'errors spiked','s far')+tx(140,304,'after the deploy','s far')
- +ln(610,196,892,196,G,5)+ln(610,196,620,366,G,5)+tx(754,254,'Claim','',G)+tx(754,282,'the deploy caused','s far')+tx(754,304,'the outage','s far')
- +ln(262,192,262,96)+'<g class="few">'+box(190,34,144,62,!sign||most(s)?'holds':s.f?'bridge':'no',!sign?'?':most(s)?'"'+words[most(s)]+'"':s.f?'closed':'bridge')+'</g>'
- +(s.f?ln(296,192,296,150,P,5)+ln(296,154,356,154,P,5)+tx(364,164,'Rebuttal: a dependency failed','',P,'start'):'')
+ (s.f?[178,258,290,322]:[322,350]).map(v=>ln(300,v,600,v,s.f?P:S,s.f?3:2)).join('')
+ +(s.b?ln(434,206,424,364,O,4)+ln(466,206,476,364,O,4)+ln(429,280,471,280,O)+tx(490,240,'Backing','',O,'start'):'')
+ +(s.w?`<g transform="rotate(${L} 292 198)">`+ln(290,194,450,194,O,6)+ln(290,204,450,204,O,3)+`</g><g transform="rotate(${R} 608 198)">`+ln(450,194,610,194,O,6)+ln(450,204,610,204,O,3)+'</g>'+(broke?'':tx(350,240,'Warrant','',O)):'')
+ +ln(8,196,290,196,B,5)+ln(290,196,280,366,B,5)+tx(140,254,'Grounds','',B)+tx(140,282,'the street is wet','s far')+tx(140,304,'this morning','s far')
+ +ln(610,196,892,196,G,5)+ln(610,196,620,366,G,5)+tx(754,254,'Claim','',G)+tx(754,282,'it rained','s far')+tx(754,304,'last night','s far')
+ +ln(262,192,262,96)+'<g class="few sign">'+box(190,34,144,62,!sign||most(s)?'holds':s.f?'bridge':'no',!sign?'?':most(s)?'"'+words[most(s)]+'"':s.f?'closed':'bridge')+'</g>'
+ +(s.f?ln(296,192,296,150,P,5)+ln(296,154,356,154,P,5)+tx(364,164,'Rebuttal: the cleaner came','',P,'start'):'')
  +`<g class="few" transform="translate(${x} ${186+y}) rotate(${turn})">`+box(-78,-58,104,46,words[s.q])+box(30,-40,30,28,'')+[-38,4,44].map(c=>`<circle cx="${c}" cy="-6" r="9" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>`).join('')+'</g>')};
 const idle=()=>{cancelAnimationFrame(raf);$('fig-b').innerHTML=scene(st());$('b-guess').value='';$('b-go').disabled=true;$('b-say').textContent='The word on the truck is how sure you say you are. The sign fills in after you drive, with the most this bridge can hold.'};
 const drive=()=>{const s=st(),g=$('b-guess').value,[end,text]=verdict(s),stop={gap:324,gate:216,drop:410,over:780}[end],falls=end==='gap'||end==='drop';
@@ -437,30 +440,30 @@ const drive=()=>{const s=st(),g=$('b-guess').value,[end,text]=verdict(s),stop={g
 ['b-warrant','b-backing','b-flood','q1','q2','q3'].forEach(i=>$(i).addEventListener('change',idle));$('b-guess').addEventListener('change',()=>{const g=$('b-guess').value;idle();$('b-guess').value=g;$('b-go').disabled=!g});$('b-go').addEventListener('click',drive);idle();
 
 /* ---------- lesson 4: objections ---------- */
-const OBJ={A:['It hits the grounds','The fact shrinks from four releases to two. The rule isn\'t touched.','Check the record. If it was two, say two, and see whether that still counts as "keeps holding up".'],
-B:['It hits the step','The fact stands and the rule is fine in general. It doesn\'t get you to a split here, so this reason is gone. The claim could still be right.','Deal with the exception, by splitting the data first, or find another reason.'],
-C:['It hits the claim','Everything you said still stands. Now there\'s also a reason not to do it.','Weigh the two against each other. Repeating the four releases won\'t settle it.']};
+const OBJ={A:['It hits the grounds','The bus is to blame for two days, not four. The rule isn\'t touched.','Check what happened. If it was two days, say two, and see whether that still counts as "keeps making you late".'],
+B:['It hits the step','The fact stands and the rule is fine in general. It doesn\'t lead to cycling here, because cycling would be late too. So this reason is gone.','Find a way round the roadworks, or give another reason to cycle.'],
+C:['It hits the claim','Everything Sam said still stands. Now there\'s also a reason not to cycle.','Weigh the two against each other. Repeating the four late days won\'t settle it.']};
 const object=()=>{const k=document.querySelector('[name=o]:checked').value;seed=7;const hit=(x,y)=>ln(x-22,y-22,x+22,y+22,P,6)+ln(x+22,y-22,x-22,y+22,P,6);
- $('fig-o').innerHTML=svg(440,330,'The billing argument: grounds lead to the claim, and the warrant supports the step. '+OBJ[k][0]+'.',
- box(6,24,168,80,'Grounds','held up 4 of 6',B,4)+box(266,24,168,80,'Claim','split billing out',G,4)+ar(180,64,258,64)
- +box(6,180,294,104,'','',O,4)+tx(153,212,'Warrant')+tx(153,240,'a part that keeps holding up','s')+tx(153,262,'releases should ship on its own','s')+ar(220,174,220,74,O)
- +(k==='A'?hit(168,28):k==='B'?hit(220,64):box(320,180,114,104,'','',P,4)+tx(377,212,'Audit due')+tx(377,240,'and it takes','s')+tx(377,262,'a quarter','s')+ar(377,174,377,112,P)));
+ $('fig-o').innerHTML=svg(440,330,'Sam\'s argument: grounds lead to the claim, and the warrant supports the step. '+OBJ[k][0]+'.',
+ box(6,24,168,80,'Grounds','bus late 4 days of 6',B,4)+box(266,24,168,80,'Claim','cycle instead',G,4)+ar(180,64,258,64)
+ +box(6,180,294,104,'','',O,4)+tx(153,212,'Warrant')+tx(153,240,'if your way of travelling keeps','s')+tx(153,262,'making you late, try another','s')+ar(220,174,220,74,O)
+ +(k==='A'?hit(168,28):k==='B'?hit(220,64):box(320,180,114,104,'','',P,4)+tx(377,212,'Repair')+tx(377,240,'takes most','s')+tx(377,262,'of the money','s')+ar(377,174,377,112,P)));
  const[a,b,c]=OBJ[k];$('o-out').innerHTML=`<div><h3>${a}</h3><p>${b}</p></div><div><h3>The reply it needs</h3><p>${c}</p></div>`};
 document.querySelectorAll('[name=o]').forEach(i=>i.addEventListener('change',object));object();
 
 /* ---------- lesson 5: digging ---------- */
 let depth=0;
 const DIG=['The warrant is only stated so far. Somebody asks how you know.',
-'The rule is now a claim. Search and email are its grounds, and it needs a warrant too: what worked for those two works for other parts. How do you know that?',
-'Only for parts like them. Search and email each had their own data, so the rule gets a limit. Billing shares its database with orders, so the rule no longer reaches it. Digging has turned up objection B.'];
+'Sam says: "I was always late for the gym and the shops too. I changed how I got there, and it stopped." So the rule is now a claim, with those two trips as its grounds. It needs a warrant too: what worked for those works for other trips. How do you know that?',
+'Only when the new way is clear. It was for those two, so the rule gets a limit. Roadworks slow bikes on this road, so the rule no longer reaches cycling. Digging has turned up objection B.'];
 const dig=()=>{seed=7;
- $('fig-k').innerHTML=svg(440,440,'The billing argument with '+depth+' levels under its warrant.',
- box(8,10,170,66,'Held up 4 of 6','grounds',B)+box(262,10,170,66,'Split billing out','claim',depth>1?P:G,4)+ar(184,43,256,43)
- +box(90,126,260,66,depth>1?'What holds up releases and has':'What holds up releases',depth>1?'its own data should ship alone':'should ship alone',O,4)
- +(depth>1?tx(236,106,'no longer reaches','',P,'start'):ar(220,122,220,52,O))+tx(358,165,depth?'a claim':'warrant','',O,'start')
- +(depth?box(8,250,176,66,'Search and email','it worked for both',B)+tx(96,342,'grounds','',B)+ar(100,246,140,198,B)
- +box(216,250,216,66,'What worked for those','works for other parts',depth>1?P:O,4)+tx(262,342,'warrant','',O)+ar(300,246,130,222,O):tx(220,240,'how do you know?','',P))
- +(depth>1?box(150,366,282,66,'They had their own data','billing shares its database',P,4)+ar(350,362,350,322,P):''));
+ $('fig-k').innerHTML=svg(440,440,'Sam\'s argument with '+depth+' levels under its warrant.',
+ box(8,10,170,66,'Bus late 4 of 6','grounds',B)+box(262,10,170,66,'Cycle instead','claim',depth>1?P:G,4)+ar(184,43,256,43)
+ +box(90,126,260,66,'If your way keeps making',depth>1?'you late, try another that\'s clear':'you late, try another',O,4)
+ +ar(220,122,220,52,O)+(depth>1?ln(206,76,234,104,P,5)+ln(234,76,206,104,P,5)+tx(246,106,'doesn\'t reach cycling','',P,'start'):'')+tx(358,165,depth?'a claim':'warrant','',O,'start')
+ +(depth?box(8,250,176,66,'Gym and shop trips','switching fixed both',B)+tx(96,342,'grounds','',B)+ar(100,246,140,198,B)
+ +box(216,250,216,66,'What worked for those','works for other trips',depth>1?P:O,4)+tx(262,342,'warrant','',O)+ar(300,246,130,222,O):tx(220,240,'how do you know?','',P))
+ +(depth>1?box(150,366,282,66,'Their new way was clear','roadworks slow bikes here',P,4)+ar(350,362,350,322,P):''));
  $('k-say').textContent=DIG[depth];$('k-ask').disabled=depth===2;$('k-ask').style.opacity=depth===2?.45:1};
 $('k-ask').addEventListener('click',()=>{if(depth<2)depth++;dig()});$('k-back').addEventListener('click',()=>{depth=0;dig()});dig();
 
@@ -468,12 +471,20 @@ $('k-ask').addEventListener('click',()=>{if(depth<2)depth++;dig()});$('k-back').
 $('lessons').innerHTML=[['1. If-then runs one way','Tell what follows from a rule and what only seems to.','Board 1 decides'],['2. Valid, sound and "usually"','Say how strongly past cases support a conclusion.','Board 1, question 3, decides'],['3. The argument as a bridge','Find the unstated rule, and claim only what it can carry.','Board 2 decides'],['4. Where an objection lands','Give each objection the reply it needs.','Board 3 decides'],['5. When the rule itself is questioned','Dig under a warrant, and know when to stop.','Board 3, objection D, decides. Everybody does check 5']]
  .map(([a,b,c],i)=>`<div><h3><a href="#lesson-${i+1}">${a}</a></h3><p>${b}<br><span class="small">${c}</span></p></div>`).join('');
 evidence([
-['Toulmin, "The Uses of Argument", 1958. Excerpt read: whether facts and rules should share the name "premiss" (page 89 in that edition), and warrants as bridges (page 91).','https://iphils.uj.edu.pl/~a.trybus/classes/ct/The.Uses.of.Argument.Excerpt.pdf'],
-['Verheij, on Toulmin\'s scheme, 2005: backing matters once a warrant is challenged (page 357), and some warrants must go unchallenged (note 10).','https://www.ai.rug.nl/~verheij/publications/pdf/toulmin2005.pdf'],
-['Verheij, on Toulmin and later work, 2009: Pollock\'s undercutting and rebutting (page 229), and how they compare with Toulmin\'s rebuttal (page 235).','https://www.ai.rug.nl/~verheij/publications/pdf/toulmin2009.pdf'],
-['Hitchcock, "Toulmin\'s Warrants": a warrant is a rule and not a premise. Toulmin wrote "data" in 1958 and "grounds" in his later textbook.','https://rozenbergquarterly.com/issa-proceedings-2002-toulmins-warrants/?print=pdf']
+['Markovits and Handley, "Is inferential reasoning just probabilistic reasoning in disguise?", 2005. Study 1, Table 1: 60 university students, four everyday rules.','https://link.springer.com/content/pdf/10.3758/BF03193231.pdf'],
+['"Validity and Soundness", Internet Encyclopedia of Philosophy. The definitions of valid and sound.','https://iep.utm.edu/val-snd'],
+['Douven, "Abduction", Stanford Encyclopedia of Philosophy, revised 2025. How deduction, induction and abduction differ.','https://plato.stanford.edu/entries/abduction'],
+['Sober, "Intelligent Design and Probability Reasoning". Pages 5 and 15: modus tollens has no version that works with probabilities.','https://courses.physics.illinois.edu/phys419/sp2011/lectures/Sober-Intelligent%20Design-27.pdf'],
+['Toulmin, "The Uses of Argument", first published 1958. Excerpt of the Updated Edition read: whether facts and rules should share the name "premiss" (page 89), and warrants as bridges (page 91).','https://iphils.uj.edu.pl/~a.trybus/classes/ct/The.Uses.of.Argument.Excerpt.pdf'],
+['Von der M\u00fchlen, Richter, Schmid and others, "How to improve argumentation comprehension in university students", 2019. Warrants found 35% of the time, and often left unstated.','https://link.springer.com/10.1007/s11251-018-9471-3'],
+['Hitchcock, "Toulmin\'s Warrants": a warrant is a general rule and not a premise. Toulmin wrote "data" in 1958 and "grounds" in his later textbook.','https://rozenbergquarterly.com/issa-proceedings-2002-toulmins-warrants/?print=pdf'],
+['Verheij, on Toulmin\'s scheme, 2005: backing matters once a warrant is challenged (page 357), and some warrants must be left unchallenged (note 10).','https://www.ai.rug.nl/~verheij/publications/pdf/toulmin2005.pdf'],
+['Richter and Tiffin-Richards, "Learning as an epistemic activity", 2024. Reports Shaw\'s 1996 experiments on objections. Shaw\'s own paper wasn\'t available to read.','https://journals.sagepub.com/doi/full/10.1177/02103702231224633'],
+['Koons, "Defeasible Reasoning", Stanford Encyclopedia of Philosophy. Pollock\'s two kinds of defeater (section 1.1).','https://plato.stanford.edu/archives/spr2019/entries/reasoning-defeasible/'],
+['Verheij, on Toulmin and later work, 2009: Toulmin\'s rebuttal covers several kinds of objection, and one matches Pollock\'s undercutting (page 235).','https://www.ai.rug.nl/~verheij/publications/pdf/toulmin2009.pdf']
 ]);
-$('sit').innerHTML=sitting();$('marks').innerHTML=routes();
+/* until the shared text says times are a rough guide */
+$('sit').innerHTML=sitting().replace(/<p>About eight minutes.*?<\/p>/,'<p>Nothing looked up, and no time limit. Mark the spot where you got stuck and move on.</p>');$('marks').innerHTML=routes();
 [1,2,3,4,5].forEach(n=>gate('shut-'+n,'body-'+n,'open-'+n,'logic100-l'+n));
 views([['start','Start'],['board-1','Board 1'],['board-2','Board 2'],['board-3','Board 3'],...[1,2,3,4,5].flatMap(n=>[['lesson-'+n,'Lesson '+n],['check-'+n,null,'lesson-'+n]]),['map','Course map'],['evidence','Evidence']]);
 }
