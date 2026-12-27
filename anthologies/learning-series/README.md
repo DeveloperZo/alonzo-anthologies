@@ -15,4 +15,4 @@ Created 2026-12-26. Every course follows the same [course guide](COURSE-GUIDE.md
 | Course | What it teaches | State |
 | --- | --- | --- |
 | [LOGIC-100](LOGIC-100/README.md) | Does the conclusion follow? If-then rules to Toulmin's argument model, with everyday examples | Boards ready for Zo |
-| [ARCH-100](ARCH-100/README.md) | Software architecture, starting with what one change costs, on a whiteboard, marked from photos | Five placement boards, lesson 1 and its check are ready. Lessons 2 to 6 wait for the boards |
+| [ARCH-100](ARCH-100/README.md) | Software architecture, starting with what one change costs, on a whiteboard, marked from photos | Ten lessons, checks, a review board and a project. Boards ready for Zo |

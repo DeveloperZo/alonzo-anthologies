@@ -29,11 +29,11 @@ A course is one page plus Zo's whiteboard.
 
 1. **Start.** What the course is for, one picture, how it goes.
 2. **Placement boards**, five at most. Drawn before any teaching, with a confidence number beside each answer.
-3. **Lessons**, as many as the subject needs, all written in full. A lesson that answers a board stays shut until that board is photographed.
+3. **Lessons**, as many as the subject needs, all written in full. Lessons, checks and the project stay shut until every placement board is photographed, because they build on the answers.
 4. **Checks**, one after each lesson, with the lesson closed. Part comes from memory, part is a case not seen before.
 5. **Review board**, halfway, mixing the lessons so far.
 6. **Final project**, with the marking criteria on the page.
-7. **Course map.** Outcomes, lessons, and what each mark does.
+7. **Course map.** Outcomes, lessons, and what each mark does. It's open from the start, so its wording gives no board away.
 8. **Evidence.** The research and its limits. The text about learning is shared.
 
 Boards decide which parts Zo reads and what to correct first. Nothing waits on them to be written.
