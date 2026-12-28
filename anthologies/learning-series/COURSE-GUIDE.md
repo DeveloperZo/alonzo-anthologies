@@ -6,7 +6,7 @@ Status: draft
 Owner: zo
 Human id: learning-course-guide
 Update trigger: when Zo changes the approach, the look or the standard
-Last updated: 2026-12-27
+Last updated: 2026-12-28
 -->
 
 Zo asked for one approach and theme across ARCH-100 and LOGIC-100 (2026-12-26), then for courses
@@ -20,8 +20,12 @@ A course should hold up beside a university course on the same subject.
 - **Outcomes.** Ten at most, each something you can do. Every lesson, problem and check serves one.
 - **Coverage.** The core concepts of the subject, checked against published university syllabi. The course README says what was left out, and why.
 - **Precision.** Terms are defined before they carry weight. Claims are ones a specialist would accept.
-- **Work.** Problems that need the idea, not the wording. Closed-book checks, a mixed review board halfway, and a final project on something real of Zo's.
-- **For a working adult.** No pep talk, no school framing, no recap of what ten years of practice already taught. Start at the hard part.
+- **Work.** Problems that need the idea, not the wording. Closed-book checks, a mixed review board halfway, and at least one project on something real of Zo's.
+- **For a working adult.** Zo has asked for this twice (2026-12-27, 2026-12-28). It applies to all of these:
+  - *Voice:* one experienced colleague to another. No pep talk, no school framing, no recap of what ten years of practice already taught. Use the professional term, defined once.
+  - *Examples:* systems, documents and decisions from working life, with believable amounts.
+  - *Work:* projects produce something Zo could use in a real meeting.
+  - *Look:* a professional reference, not a classroom. No handwriting, no wobbly lines, no cartoon props.
 
 ## The approach
 
@@ -32,7 +36,7 @@ A course is one page plus Zo's whiteboard.
 3. **Lessons**, as many as the subject needs, all written in full. Lessons, checks and the project stay shut until every placement board is photographed, because they build on the answers.
 4. **Checks**, one after each lesson, with the lesson closed. Part comes from memory, part is a case not seen before.
 5. **Review board**, halfway, mixing the lessons so far.
-6. **Final project**, with the marking criteria on the page.
+6. **Projects** on something Zo is responsible for, with the marking criteria on the page. The last one closes the course.
 7. **Course map.** Outcomes, lessons, and what each mark does. It's open from the start, so its wording gives no board away.
 8. **Evidence.** The research and its limits. The text about learning is shared.
 
@@ -47,8 +51,9 @@ Times are estimates, not limits. No study was used to set them, and nothing is m
 4. **A worked example**, every step shown.
 5. **The evidence, and the case against it.** For a theorem, the proof or the counterexample takes this place.
 6. **Where it stops working.**
-7. **Problems**, four to six: recall, apply, analyse, judge. Each answer sits closed under its problem, with the reasoning.
-8. **Reading**, one or two primary sources, with what to look for.
+7. **On the job** (ARCH): one thing to do with it at work this week. Practice advice, not a finding, unless a source is noted.
+8. **Problems**, four to six: recall, apply, analyse, judge. Each answer sits closed under its problem, with the reasoning.
+9. **Reading**, one or two primary sources, with what to look for.
 
 Answers to boards, checks and the review board are in `RUBRIC.md` only, and the page says so.
 
@@ -77,7 +82,8 @@ answers that were 80 or more sure and wrong first. The one-week gap is our judgm
 
 ## The look
 
-White board, marker lines, Patrick Hand for headings and drawings, Atkinson Hyperlegible for text. Colours mean the same thing everywhere:
+The whiteboard is Zo's. The page is typeset: Source Serif 4 for headings, Inter for text and
+drawings, thin straight lines. Colours mean the same thing everywhere:
 
 | Colour | Means |
 | --- | --- |
@@ -102,7 +108,7 @@ our own. If a finding would give away an undrawn board, keep it in `RUBRIC.md` u
 
 Examples are generic (Zo, 2026-12-26: "to demonstrate the core point"). Stay inside the subject: ARCH uses
 software systems. Use one anybody knows,
-such as a shop with orders and a report, in the fewest parts that still show the idea. No storyline,
+such as an order platform with a support console and a revenue report, in the fewest parts that still show the idea. No storyline,
 no industry detail. If a detail could change without changing the answer, cut it.
 
 Plain words, short sentences, no em dashes. Labels go on the drawing, beside the part.
@@ -113,7 +119,7 @@ The research behind these rules is in [How both courses should teach](https://cl
 
 ## The shared files
 
-`shared/course.css` holds the look. `shared/course.js` holds the marker drawing, the tabs, the
+`shared/course.css` holds the look. `shared/course.js` holds the drawing helpers, the top menu, the
 lesson gate, and the text all courses share. `node sync.mjs` writes both into each
 `<COURSE>/index.html` between its markers, so a page stays one file. `node sync.mjs --check`
 lists pages that are out of date. Edit the shared files, never the copies.
@@ -122,5 +128,6 @@ lists pages that are out of date. Edit the shared files, never the copies.
 `problems` the problem list with a closed `<details>` answer, `eq` a formula. Put wide tables in `scroll`.
 `<sup data-s="key">` becomes the number of the source with that key.
 
-`views([[id, tab, parent], ...])` builds the tabs. With `null` for the tab, the view has no
-tab but opens from a link, and `parent` names the tab to mark while it's open.
+`views([...])` builds the top menu. `['start','Start']` is a plain tab. `['Boards',['board-1','board-2']]`
+is a dropdown, and each entry takes its name from that view's `h1`. Anything with more than one page
+gets a dropdown (Zo, 2026-12-28). `lock` marks its views, and their dropdown says when they open.

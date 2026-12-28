@@ -6,7 +6,7 @@ Status: draft
 Owner: zo
 Human id: arch-100-readme
 Update trigger: when a lesson is written, a board changes, or the ladder changes
-Last updated: 2026-12-27
+Last updated: 2026-12-28
 -->
 
 The first question is what one change costs. A whiteboard course, written for somebody with ten
@@ -15,7 +15,7 @@ architecture research it rests on. The course is built on the thesis of the arch
 
 > The ultimate purpose of architecture is to understand, manipulate, and predict the cost of change.
 
-Five placement boards, ten lessons, ten checks, a review board and a final project. All of it is
+Five placement boards, ten lessons, ten checks, a review board and two projects. All of it is
 written. The boards decide what to read first and what to correct.
 
 The approach, look, marking rules and length limits are shared with every course:
@@ -25,18 +25,19 @@ see the [course guide](../COURSE-GUIDE.md). [RUBRIC.md](RUBRIC.md) gives the ans
 
 | # | Lesson | Core concept | Placed by |
 | --- | --- | --- | --- |
-| 1 | Follow the fact | Structures, change impact, logical dependency | Board 1 |
-| 2 | Say what good means | Quality attribute scenarios, drivers | Everybody reads it |
-| 3 | Who pays, and when | Break-even, uncertainty, options | Board 2 |
-| 4 | What each module keeps to itself | Information hiding, interfaces, coupling and cohesion | Board 3 |
-| 5 | When code matches | Duplicated rules, lookalikes, copied facts | Board 4 |
+| 1 | Change impact | Structures, change impact, logical dependency | Board 1 |
+| 2 | Quality attribute scenarios | Six-part scenarios, drivers | Everyone reads it |
+| 3 | The economics of change | Break-even, uncertainty, options | Board 2 |
+| 4 | Modules and interfaces | Information hiding, interfaces, coupling and cohesion | Board 3 |
+| 5 | Duplication | Duplicated rules, lookalikes, copied facts | Board 4 |
 |   | Review board | Lessons 1 to 5, mixed | |
-| 6 | Where the rules live | Feature interaction, facts and derived values | Board 5 |
-| 7 | Four shapes | Architectural styles | Everybody reads it |
-| 8 | Who has to talk | Conway's law, mirroring, ownership | Everybody reads it |
-| 9 | Keep it true | Erosion and drift, reflexion models, decision records | Everybody reads it |
-| 10 | Choose and defend | Trade-off analysis | Everybody reads it |
-|   | Final project | A real decision, using all ten | |
+|   | Project 1: Change audit | What changes cost in a system Zo runs, from its history | |
+| 6 | Business rules and state | Feature interaction, facts and derived values | Board 5 |
+| 7 | Architectural styles | Styles and layers, changing a public interface | Everyone reads it |
+| 8 | Conway's law and ownership | Conway's law, mirroring, ownership | Everyone reads it |
+| 9 | Erosion and decision records | Erosion and drift, reflexion models, decision records | Everyone reads it |
+| 10 | Trade-off analysis | Sensitivity, trade-off points, defending a choice | Everyone reads it |
+|   | Project 2: Decision dossier | A real decision, prepared for review, using all ten | |
 
 ## Checked against university courses
 
@@ -50,24 +51,31 @@ project are in all or most of them, and are here.
 
 Left out on purpose:
 
-- **Tactics for performance, availability and security.** ARCH-400.
-- **Deployment, cloud and microservices.** ARCH-200.
+- **Tactics for performance, availability and security.** ARCH-103, and ARCH-400 for failure at scale.
+- **Deployment and cloud.** ARCH-105. Microservices: ARCH-200.
 - **UML and other notations, formal specification.** Drawing on a board does the job at this level.
-- **Team assignments and presentations.** One learner. The three questions on the project stand in.
+- **Team assignments and presentations.** One learner. The review questions on project 2 stand in.
 
-## The ladder
+## The courses
 
-Each course follows one part of the architecture zoo series. A proposal until Zo confirms it.
+Zo asked for more courses between 100 and 200, kept high level so that progress decides the content
+(2026-12-28). So only ARCH-100 is written. The titles and the split are a proposal.
 
-| Course | Question | What gets harder | Last board |
-| --- | --- | --- | --- |
-| ARCH-100 | What does one change cost? | One system, one release | Two arrangements of a real system, compared over a list of changes |
-| ARCH-200 | What should have to change together? | Many modules, several teams: modular monoliths, vertical slices, microservices | Redraw a real system's boundaries, with the cost of moving there |
-| ARCH-300 | How does the way facts are kept affect change? | Time: stored history, CQRS, event sourcing, consistency | Decide what a real system must remember, and show it recovering from a wrong copy |
-| ARCH-400 | What happens when the environment changes first? | Failure and load: sagas, bulkheads, cells, when to leave things alone | Take a real system through a failure and a tenfold load, and defend what not to build |
+| Course | Subject |
+| --- | --- |
+| ARCH-100 Software Architecture | What one change costs, and how to know beforehand |
+| ARCH-101 Interfaces and Contracts | APIs and messages that other teams build on, and changing them safely |
+| ARCH-102 Data Architecture | Who owns which data, schema change, transactions and migration |
+| ARCH-103 Quality Attributes in Practice | Setting, measuring and budgeting performance, availability, security and observability |
+| ARCH-104 Existing Systems | Understanding, testing and replacing a system while it stays in service |
+| ARCH-105 Deployment and Operations | Environments, release strategies, infrastructure and running cost |
+| ARCH-106 Architecture Leadership | Reviews, technical strategy, and decisions made through other people |
+| ARCH-200 Drawing Boundaries | How to divide large systems across many modules and teams |
+| ARCH-300 What the System Knows | How a system's data model affects the cost of change |
+| ARCH-400 Surviving the Environment | What happens when load, failure or the market changes first |
 
-ARCH-200 opens when the final project is clear and an ARCH-100 board
-from about a month earlier still holds. The same rule applies further up.
+100 and 200 to 400 follow the four parts of the architecture zoo series. After each course, use the
+marks to pick the next one and to decide what goes in it.
 
 ## Files
 

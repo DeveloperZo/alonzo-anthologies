@@ -6,7 +6,7 @@ Status: draft
 Owner: zo
 Human id: learning-series-readme
 Update trigger: when a course is added, renamed or finished
-Last updated: 2026-12-27
+Last updated: 2026-12-28
 -->
 
 Visual refreshers on subjects Zo wants to be able to use, not only recognise.
@@ -15,4 +15,4 @@ Created 2026-12-26. Every course follows the same [course guide](COURSE-GUIDE.md
 | Course | What it teaches | State |
 | --- | --- | --- |
 | [LOGIC-100](LOGIC-100/README.md) | Logic and argument at college level: validity, proof, probability and Toulmin's argument model, with everyday examples | Eight lessons, checks, a review board and a project. Boards ready for Zo |
-| [ARCH-100](ARCH-100/README.md) | Software architecture, starting with what one change costs, on a whiteboard, marked from photos | Ten lessons, checks, a review board and a project. Boards ready for Zo |
+| [ARCH-100](ARCH-100/README.md) | Software architecture, starting with what one change costs, on a whiteboard, marked from photos | Ten lessons, checks, a review board and two projects. Boards ready for Zo. Later courses are outlined |
