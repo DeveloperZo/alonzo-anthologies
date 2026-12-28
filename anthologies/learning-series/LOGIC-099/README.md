@@ -17,6 +17,8 @@ A school of thought and a system of logic answer different questions, so the cou
 lessons and reviews" (2026-12-28). So it has no placement boards, checks, projects or marking guide,
 and nothing is locked. Answers are on the page, closed under each question.
 
+- **Take it:** [the course](https://claude.ai/artifact/2Ywj1DkK6ihN2r8Lo6uMF1) (private to Zo)
+
 ## Lessons
 
 | # | Lesson | You can then |
