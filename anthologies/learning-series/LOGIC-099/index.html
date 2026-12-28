@@ -395,7 +395,7 @@ input[type=range]{width:100%;max-width:440px;height:32px}
 <h2>Which one handles it?</h2>
 <div class="sort" id="sort-6"></div>
 <h2>1879: joining them up</h2>
-<p>Aristotle's logic handled classes and the Stoics' handled whole sentences, and neither dealt easily with relations between things. Gottlob Frege's short book of 1879 covered classes, sentences and relations with one set of rules.<sup data-s="frege"></sup> Hardly anybody understood it at first. George Boole had put part of logic into algebra in 1847, and Charles Peirce reached similar rules for "all" and "some" on his own in the 1880s. Reworked by others, Frege's system became the system taught today as <b>classical logic</b>. "Classical" here means standard, not ancient.</p>
+<p>Aristotle's logic handled classes and the Stoics' handled whole sentences, and neither dealt easily with relations between things. Gottlob Frege's short book of 1879 covered classes, sentences and relations with one set of rules.<sup data-s="frege"></sup> Hardly anybody understood it at first. George Boole had put part of logic into algebra in 1847,<sup data-s="boole"></sup> and Charles Peirce, who didn't know of Frege's work, reached his own full account of "all" and "some" by 1885.<sup data-s="peirce"></sup> Reworked by others, Frege's system became the system taught today as <b>classical logic</b>. "Classical" here means standard, not ancient.</p>
 <h2>Four habits of classical logic</h2>
 <div class="def">
 <p><b>Two values:</b> every statement is true or false, and never both.</p>
@@ -949,19 +949,19 @@ const G2=[['Earlier systems',[
 ['The standard animal',[
 ['Classical logic','Two values, excluded middle, explosion, no take-backs.','Nothing. It\'s the one the others change','Mathematics, contracts with clear terms, finished tables','6']]],
 ['Add words',[
-['Modal logic','Must and may, over situations. C. I. Lewis, then Kripke.','Nothing classical','What\'s possible given the constraints','7'],
-['Epistemic and doxastic logic','Knows and believes. Hintikka, 1962.','Nothing classical. "Knows" gives "is", and "believes" doesn\'t','Who knew what, and when','7'],
-['Deontic logic','Ought, may, must not. Von Wright, 1951.','Nothing classical. "Must" doesn\'t give "is"','Policies, regulations, contracts','7'],
-['Temporal logic','Always, eventually, until. Prior in the 1950s, Pnueli for programs.','Nothing classical','Promises about how a system behaves over time','7']]],
+['Modal logic','Must and may, over situations. C. I. Lewis from 1912, then Kripke from 1959.<sup data-s="modalorig"></sup>','Nothing classical','What\'s possible given the constraints','7'],
+['Epistemic and doxastic logic','Knows and believes. Von Wright, 1951, then Hintikka, 1962.<sup data-s="epistemic"></sup>','Nothing classical. "Knows" gives "is", and "believes" doesn\'t','Who knew what, and when','7'],
+['Deontic logic','Ought, may, must not. Von Wright, 1951, after an early try by Mally in 1926.<sup data-s="deontic"></sup>','Nothing classical. "Must" doesn\'t give "is"','Policies, regulations, contracts','7'],
+['Temporal logic','Always, eventually, until. Prior from the early 1950s, and Pnueli for programs in 1977.<sup data-s="temporal"></sup>','Nothing classical','Promises about how a system behaves over time','7']]],
 ['Give up a law',[
-['Kleene\'s three-valued logic','A gap: neither true nor false. Kleene, 1938.','Excluded middle','Databases with missing values','8'],
-['Logic of paradox','A glut: both true and false. Asenjo, then Priest in 1979.','Explosion, and ruling out half of an "or"','Records that conflict and must still be used','8'],
-['Intuitionistic logic','A claim needs a proof. Brouwer\'s idea, Heyting\'s system of 1930.','Excluded middle, as a free assumption','Proofs that have to show how, not just that','8'],
-['Fuzzy logic','Truth in degrees. Zadeh, from 1965.','Two values, and excluded middle','Control systems, vague scales','8'],
-['Relevant logic','"If" needs a connection. Anderson and Belnap.','Explosion, and ruling out half of an "or"','Asking whether a reason has anything to do with the claim','8']]],
+['Kleene\'s three-valued logic','A gap: neither true nor false. Kleene, 1938.<sup data-s="manyval"></sup>','Excluded middle','Databases with missing values','8'],
+['Logic of paradox','A glut: both true and false. Asenjo in 1966, then Priest in 1979.<sup data-s="paracons"></sup>','Explosion, and ruling out half of an "or"','Records that conflict and must still be used','8'],
+['Intuitionistic logic','A claim needs a proof. Brouwer\'s idea, Heyting\'s system of 1930.<sup data-s="intuition"></sup>','Excluded middle, as a free assumption','Proofs that have to show how, not just that','8'],
+['Fuzzy logic','Truth in degrees. It grew out of Zadeh\'s fuzzy sets, 1965.<sup data-s="fuzzy"></sup>','Two values, and excluded middle','Control systems, vague scales','8'],
+['Relevant logic','"If" needs a connection. Anderson and Belnap\'s book on it came out in 1975.<sup data-s="relevance"></sup>','Explosion, and ruling out half of an "or"','Asking whether a reason has anything to do with the claim','8']]],
 ['Can change its mind',[
-['Default logic','"Normally", with exceptions. Reiter, 1980.','No take-backs','Access rules, eligibility, standard terms','9'],
-['Closed-world reasoning','Not recorded, so not so. Reiter named the assumption in 1978.','No take-backs','Timetables, access lists','9']]]];
+['Default logic','"Normally", with exceptions. Reiter, 1980.<sup data-s="nonmono"></sup>','No take-backs','Access rules, eligibility, standard terms','9'],
+['Closed-world reasoning','Not recorded, so not so. Reiter named the assumption in 1977.<sup data-s="cwa"></sup>','No take-backs','Timetables, access lists','9']]]];
 $('g-logics').innerHTML=G2.map(([h,a])=>`<h2>${h}</h2><div class="guide">${a.map(([n,s,g,w,l])=>`<div><h3>${n}</h3><p><b>Built for:</b> ${s}</p><p><b>Gives up:</b> ${g}</p><p><b>Seen at work in:</b> ${w}</p><p class="small"><a href="#lesson-${l}">Lesson ${l}</a></p></div>`).join('')}</div>`).join('');
 
 /* ---------- map, courses ---------- */
@@ -1084,6 +1084,10 @@ SEP('Ancient Logic','logic-ancient','ancient','Introduction and sections 2, 5 an
 ['Dasti, "Nyāya", Internet Encyclopedia of Philosophy.','https://iep.utm.edu/nyaya/','nyaya'],
 SEP('Ibn Sina\'s Logic','ibn-sina-logic','ibnsina','Introduction and section 3.1.1.'),
 SEP('Gottlob Frege','frege','frege','Sections 1 and 2.'),
+SEP('George Boole','boole','boole','The 1847 book.'),
+SEP('Peirce\'s Logic','peirce-logic','peirce','The dates of the work on quantifiers, and its independence from Frege.'),
+SEP('Modern Origins of Modal Logic','logic-modal-origins','modalorig','Lewis and Kripke.'),
+['Reiter, "On Closed World Data Bases", 1977. A technical report, published as a book chapter in 1978. Abstract and definition read.','https://www.cs.ubc.ca/tr/1977/tr-77-16','cwa'],
 SEP('Non-monotonic Logic','logic-nonmonotonic','nonmono','Sections 1 to 3.'),
 SEP('Modal Logic','logic-modal','modal','Sections 1 to 7.'),
 SEP('Epistemic Logic','logic-epistemic','epistemic','Section 2.'),
