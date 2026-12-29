@@ -6,12 +6,15 @@ Status: draft
 Owner: zo
 Human id: logic-099-readme
 Update trigger: when a lesson, an interactive or a source changes
-Last updated: 2026-12-28
+Last updated: 2026-12-29
 -->
 
 The course before LOGIC-100. Zo asked for "the pre-req schools of logic (existentialism etc) and a
 strong clear understanding of the schools of thought or the logic zoo of animals" (2026-12-28).
-A school of thought and a system of logic answer different questions, so the course has two halves.
+
+**One frame holds it together.** The course opens with a three-sentence memo about switching suppliers
+and three questions: How do you know? What matters? Does it follow? Schools of thought answer the first
+two, and systems of logic settle the third. The memo runs through every part.
 
 **It differs from the [course guide](../COURSE-GUIDE.md) on purpose.** Zo: "no boards for 099 just
 lessons and reviews" (2026-12-28). So it has no placement boards, checks, projects or marking guide,
@@ -21,20 +24,33 @@ and nothing is locked. Answers are on the page, closed under each question.
 
 ## Lessons
 
-| # | Lesson | You can then |
-| --- | --- | --- |
-| 1 | Two kinds of answer | Tell a school of thought from a system of logic, and name the question each one answers |
-| 2 | How we can know | Say what would settle a claim: thinking, looking, or neither |
-| 3 | What a claim has to earn | Test whether a claim says anything, and rewrite one that can't lose |
-| 4 | What to do | Give the strongest reason from results, from duty and from character, and see where they part |
-| 5 | Existentialism and its neighbors | Explain what existentialists claim, and spot a hidden choice |
-| 6 | Where logic came from | Place the main traditions, and state the habits of classical logic |
-| 7 | Logics that add words | Read "must" and "may" exactly, and say what follows from each reading |
-| 8 | Logics that give up a law | Say what each rival gives up, what it gains and what that costs |
-| 9 | Logics that can change their mind | Handle defaults, exceptions and missing records on purpose |
-| 10 | Choosing, and where schools meet logics | Pick a logic for a job, and state both sides of the argument over whether one is correct |
+| Part | # | Lesson | You can then |
+| --- | --- | --- | --- |
+| | 1 | The three questions | Say whether a disagreement is about what's true, what matters or what follows |
+| 1. How do you know? | 2 | Thinking or looking? | Say what would settle a claim: thinking, looking, or neither |
+| | 3 | Does the claim say anything? | Test whether a claim could turn out wrong, and rewrite one that can't lose |
+| 2. What matters? | 4 | What makes it right? | Give the strongest reason from results, from the act and from the person |
+| | 5 | Existentialism: who's choosing? | Spot a hidden choice, and say whose it is |
+| 3. Does it follow? | 6 | What "follows" means | Break an argument with one case, and find the sentence it left out |
+| | 7 | Adding words: must, may, knows | Read "must" exactly, and say what follows from each reading |
+| | 8 | More than true and false | Tell missing, conflicting and borderline apart, and name what each repair costs |
+| | 9 | Taking it back: normally, unless | Handle defaults, exceptions and missing records on purpose |
+| Together | 10 | Putting it back together | Take an argument apart with all three questions, and choose a logic when one is needed |
 
-Review 1 follows lesson 5 and review 2 follows lesson 10. The field guide has an entry for each school and each logic.
+Review 1 follows lesson 5 and review 2 follows lesson 10. The look-up pages describe the schools and the logics.
+
+## How it's laid out, and why
+
+Zo on the first version (2026-12-29): "Your 099 reads like a detached torso. You introduce list in an
+orthogonal way to clarity and understanding. You should be more general and take care to introduce and
+compartmentalize to aid focus." These rules came out of that. Keep them when editing.
+
+1. **The whole before the parts.** The three questions come first and stay at the top of every lesson, with the current one marked.
+2. **No list before its reason.** A set of schools or logics appears only as answers to a problem the reader has just met.
+3. **The idea, then the case, then the name.** A technical term comes last.
+4. **One idea to a section, and each example beside the idea it shows.** History, criticism and extra terms go in closed folds under "Going deeper". A problem that needs a fold is tagged "Deeper".
+
+The Evidence view cites the studies behind these rules and says which are thin.
 
 ## Against college courses
 
@@ -44,7 +60,7 @@ Compared on 2026-12-28 with [MIT 24.00 Problems of Philosophy](https://ocw.mit.e
 
 | Topic | Here |
 | --- | --- |
-| Many-valued, modal, epistemic, temporal, intuitionistic, relevant and paraconsistent logics | Lessons 7 and 8: what each changes and costs. No proofs or formal semantics |
+| Many-valued, modal, epistemic, temporal, intuitionistic, relevant and paraconsistent logics | Lessons 7 and 8, some of it under Going deeper: what each changes and costs. No proofs or formal semantics |
 | Ethics and the meaning of life | Lessons 4 and 5 |
 | Knowledge and meaning | Lessons 2 and 3 |
 | Conditional logics and counterfactuals | Left out. They need more formal work first |
