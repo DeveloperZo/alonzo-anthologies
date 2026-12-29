@@ -6,7 +6,7 @@ Status: draft
 Owner: zo
 Human id: arch-100-readme
 Update trigger: when a lesson is written, a board changes, or the ladder changes
-Last updated: 2026-12-28
+Last updated: 2026-12-29
 -->
 
 The first question is what one change costs. A whiteboard course, written for somebody with ten
@@ -22,6 +22,9 @@ The approach, look, marking rules and length limits are shared with every course
 see the [course guide](../COURSE-GUIDE.md). [RUBRIC.md](RUBRIC.md) gives the answers, so draw first.
 
 ## Lessons
+
+Three questions hold the course together: What will it cost? (1 to 3) What design would make it
+cheaper? (4 to 7) Will the design hold up? (8 to 10)
 
 | # | Lesson | Core concept | Placed by |
 | --- | --- | --- | --- |

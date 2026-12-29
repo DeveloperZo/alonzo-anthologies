@@ -26,6 +26,8 @@ const routes=()=>rows([
    about: one or two sentences on how far to trust them, shown above the list. */
 const evidence=(own=[],about='')=>{const n=i=>`<sup><a href="#evidence">${i+own.length}</a></sup>`;
 $('v-evidence').innerHTML=`<h1>Why it works this way</h1><p>Most steps come from methods tested on learners. Each result has a limit.</p><div class="steps">`+rows([
+['See the whole first',`Students shown 112 words in labeled groups recalled 73 on the first try. Shown the same words scrambled, others recalled about 21.${n(10)} Lessons that open with an overview show a general benefit, though studies differ in what counts as one.${n(11)}`],
+['One idea at a time',`Material split into meaningful segments was remembered and applied better, across 56 investigations.${n(12)}`],
 ['Try before the lesson',`Problem first, teaching second, beat the reverse in a review of 53 studies (g = 0.36).${n(1)} It didn't help second to fifth graders.`],
 ['Draw from memory',`Practice tests beat rereading (g = 0.51).${n(2)} The gain can carry over to new questions (d = 0.40), though not always.${n(3)}`],
 ['Say why',`Explaining it to yourself helped across 64 studies (g = 0.55).${n(4)} Some of that may be extra time spent.`],
@@ -43,14 +45,17 @@ $('v-evidence').innerHTML=`<h1>Why it works this way</h1><p>Most steps come from
 ['Wisniewski, Zierer and Hattie, "The Power of Feedback Revisited", 2020.','https://pmc.ncbi.nlm.nih.gov/articles/PMC6987456'],
 ['Kalyuga, "Expertise Reversal Effect and Its Implications for Learner-Tailored Instruction", 2007.','https://www.uky.edu/~gmswan3/EDC608/Kalyuga2007_Article_ExpertiseReversalEffectAndItsI.pdf'],
 ['Cepeda and others, "Spacing Effects in Learning: A Temporal Ridgeline of Optimal Retention", 2008. Abstract read.','https://pubmed.ncbi.nlm.nih.gov/19076480/'],
-['"The Effect of Spaced Repetition on Learning and Knowledge Transfer in a Large Cohort of Practicing Physicians", Academic Medicine, 2025. Abstract read.','https://pubmed.ncbi.nlm.nih.gov/39250798/']
+['"The Effect of Spaced Repetition on Learning and Knowledge Transfer in a Large Cohort of Practicing Physicians", Academic Medicine, 2025. Abstract read.','https://pubmed.ncbi.nlm.nih.gov/39250798/'],
+['Bower, Clark, Lesgold and Winzenz, "Hierarchical Retrieval Schemes in Recall of Categorized Word Lists", 1969. Experiment 1, two groups of eight students.','https://peda.net/p/Markus%20Lajunen/pmp3/internal-assessment/fofia/hrsirocwl2:file/download/00109652ad8078fc66e2ed29f4a97803f8cf5242/Bower1969.pdf'],
+['Mahar, "Thirty Years After Ausubel: An Updated Meta-Analysis of Advance Organizer Research", 1992. A dissertation. Abstract read.','https://www.ideals.illinois.edu/items/20405'],
+['Rey and others, "A Meta-Analysis of the Segmenting Effect", 2019. Abstract read.','https://is.mpg.de/publications/rey2018segmenting']
 ]).map(([a,b])=>`<li>${a} <a href="${b}">${b.replace('https://','')}</a></li>`).join('')+'</ol>';
 document.querySelectorAll('[data-s]').forEach(e=>e.innerHTML=e.dataset.s.split(' ').map(k=>{const i=own.findIndex(o=>o[2]===k)+1;if(!i)console.error('no source',k);return`<a href="#evidence">${i}</a>`}).join(' '))};
 
 /* ---------- views: each view is a <section id="v-id">, and #id opens it.
    ['start','Start'] is a plain tab. ['Boards',['board-1','board-2']] is a menu, and each entry
-   is named by its section's h1. ['id',null,'tab'] puts a view in that tab's menu. ---------- */
-const views=V=>{const T=[];V.forEach(([a,b,c])=>Array.isArray(b)?T.push([a,b]):b?T.push([b,[a]]):T.find(t=>t[1].includes(c))[1].push(a));
+   is named by its section's h1. {head:'Part 1'} among them is a heading. ['id',null,'tab'] puts a view in that tab's menu. ---------- */
+const views=V=>{const T=[];V.forEach(([a,b,c])=>Array.isArray(b)?T.push([a,b.filter(i=>!i.head),b]):b?T.push([b,[a]]):T.find(t=>t[1].includes(c))[1].push(a));
  const nav=$('nav'),ids=T.flatMap(t=>t[1]),name=i=>$('v-'+i).querySelector('h1').textContent,panel=document.createElement('div');
  panel.className='menu';panel.id='menu';panel.hidden=true;
  nav.innerHTML=T.map(([t,v],i)=>v.length>1?`<button data-t="${i}" aria-expanded="false" aria-controls="menu">${t}</button>`:`<a data-t="${i}" href="#${v[0]}">${t}</a>`).join('');nav.append(panel);
@@ -60,8 +65,8 @@ const views=V=>{const T=[];V.forEach(([a,b,c])=>Array.isArray(b)?T.push([a,b]):b
   tabs.forEach((t,i)=>T[i][1].includes(k)?t.setAttribute('aria-current',T[i][1].length>1?'true':'page'):t.removeAttribute('aria-current'));scrollTo(0,0)};
  nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.closest('a'))close();return}
   const was=b.getAttribute('aria-expanded')==='true';close();if(was)return;
-  const v=T[b.dataset.t][1],shut=v.find(i=>$('v-'+i).dataset.shut);
-  panel.innerHTML=(shut?`<p>${$('v-'+shut).dataset.shut}</p>`:'')+v.map(i=>`<a href="#${i}" ${i===here()?'aria-current="page"':''}>${name(i)}</a>`).join('');
+  const[,v,all=v]=T[b.dataset.t],shut=v.find(i=>$('v-'+i).dataset.shut);
+  panel.innerHTML=(shut?`<p>${$('v-'+shut).dataset.shut}</p>`:'')+all.map(i=>i.head?`<h2>${i.head}</h2>`:`<a href="#${i}" ${i===here()?'aria-current="page"':''}>${name(i)}</a>`).join('');
   b.after(panel);panel.hidden=false;b.setAttribute('aria-expanded','true');panel.style.left=Math.max(16,Math.min(b.offsetLeft,nav.clientWidth-panel.offsetWidth-16))+'px'});
  document.addEventListener('click',e=>{if(!nav.contains(e.target))close()});
  nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget))close()});

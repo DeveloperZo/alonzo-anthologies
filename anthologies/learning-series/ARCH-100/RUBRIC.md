@@ -6,10 +6,10 @@ Status: draft
 Owner: zo
 Human id: arch-100-rubric
 Update trigger: when a board changes, or a photo shows a good answer this guide missed
-Last updated: 2026-12-28
+Last updated: 2026-12-29
 -->
 
-**Zo: this file gives the answers. Read it after your boards are photographed.**
+**Zo: this file gives the answers. Read the answers for a piece of work only after it's marked.**
 
 How to mark, and what the marks do, is in the [course guide](../COURSE-GUIDE.md#marking-a-photo).
 Boards place lessons 1 and 3 to 6. Everyone reads lessons 2 and 7 to 10. Problem answers are on the page,

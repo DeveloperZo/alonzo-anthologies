@@ -54,7 +54,7 @@ You should be more general and take care to introduce and compartmentalize to ai
 4. **One idea to a section,** with its example beside it. History and side issues go in a closed fold.
 
 The studies behind these, and which are thin, are on the Evidence view of [LOGIC-099](https://claude.ai/artifact/2Ywj1DkK6ihN2r8Lo6uMF1) (private to Zo).
-ARCH-100 and LOGIC-100 were written before this. Most of their lessons still give the definitions first.
+ARCH-100 was reordered this way on 2026-12-29. LOGIC-100 was written before it, and most of its lessons still give the definitions first.
 
 ## A lesson
 
@@ -137,7 +137,7 @@ lesson gate, and the text all courses share. `node sync.mjs` writes both into ea
 `<COURSE>/index.html` between its markers, so a page stays one file. `node sync.mjs --check`
 lists pages that are out of date. Edit the shared files, never the copies.
 
-`class="def"` is a definition box, `work` numbered steps, `proof` a proof table (line, statement, rule),
+`class="def"` is a definition box, `where` the strip of course questions, `lead` the line under a title, `work` numbered steps, `proof` a proof table (line, statement, rule),
 `problems` the problem list with a closed `<details>` answer, `eq` a formula. Put wide tables in `scroll`.
 `<sup data-s="key">` becomes the number of the source with that key.
 
