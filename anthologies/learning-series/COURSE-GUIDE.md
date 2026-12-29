@@ -6,7 +6,7 @@ Status: draft
 Owner: zo
 Human id: learning-course-guide
 Update trigger: when Zo changes the approach, the look or the standard
-Last updated: 2026-12-28
+Last updated: 2026-12-29
 -->
 
 Zo asked for one approach and theme across ARCH-100 and LOGIC-100 (2026-12-26), then for courses
@@ -19,7 +19,7 @@ A course should hold up beside a university course on the same subject.
 
 - **Outcomes.** Ten at most, each something you can do. Every lesson, problem and check serves one.
 - **Coverage.** The core concepts of the subject, checked against published university syllabi. The course README says what was left out, and why.
-- **Precision.** Terms are defined before they carry weight. Claims are ones a specialist would accept.
+- **Precision.** A term is defined where it's first needed, before an argument rests on it. Claims are ones a specialist would accept.
 - **Work.** Problems that need the idea, not the wording. Closed-book checks, a mixed review board halfway, and at least one project on something real of Zo's.
 - **For a working adult.** Zo has asked for this twice (2026-12-27, 2026-12-28). It applies to all of these:
   - *Voice:* one experienced colleague to another. No pep talk, no school framing, no recap of what ten years of practice already taught. Use the professional term, defined once.
@@ -43,11 +43,24 @@ A course is one page plus Zo's whiteboard.
 Boards decide which parts Zo reads and what to correct first. Nothing waits on them to be written.
 Times are estimates, not limits. No study was used to set them, and nothing is marked on speed.
 
+## Order and focus
+
+Zo on LOGIC-099 (2026-12-29): "You introduce list in an orthogonal way to clarity and understanding.
+You should be more general and take care to introduce and compartmentalize to aid focus." So, in every course:
+
+1. **The whole before the parts.** Open with the few questions the course answers, and show where each lesson sits.
+2. **No list before its reason.** A set of terms or options appears only as the answer to a problem the reader has just met.
+3. **The idea, then the case, then the name.** The technical term comes last.
+4. **One idea to a section,** with its example beside it. History and side issues go in a closed fold.
+
+The studies behind these, and which are thin, are on the Evidence view of [LOGIC-099](https://claude.ai/artifact/2Ywj1DkK6ihN2r8Lo6uMF1) (private to Zo).
+ARCH-100 and LOGIC-100 were written before this. Most of their lessons still give the definitions first.
+
 ## A lesson
 
 1. **The question** it answers, opened with the wrong belief a board tends to show.
-2. **Definitions**, short, in a box.
-3. **The core idea**, built up with a figure. Something to operate or break, where doing beats looking. It asks for a guess before it shows a result.
+2. **The core idea**, built up with a figure. Something to operate or break, where doing beats looking. It asks for a guess before it shows a result.
+3. **Definitions**, short, in a box, once the reader has seen what they name.
 4. **A worked example**, every step shown.
 5. **The evidence, and the case against it.** For a theorem, the proof or the counterexample takes this place.
 6. **Where it stops working.**
