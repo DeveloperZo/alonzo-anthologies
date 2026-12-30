@@ -1,0 +1,89 @@
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17201d);--ink:light-dark(#20262b,#eef3ef);--soft:light-dark(#56616b,#aebbb4);--line:light-dark(#cfd6db,#41504a);--wash:light-dark(#f3f6f7,#1f2b27);
+--blue:light-dark(#1c5db8,#8dbdf7);--green:light-dark(#1d7440,#86d6a1);--orange:light-dark(#b85300,#ffb266);--pink:light-dark(#bd2058,#ff94b5);--strip:light-dark(#ffe8cf,#4a3015)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+/* blue: given or recorded. orange: moving or connecting. green: holds. pink: goes wrong or unknown. */
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+nav{border-bottom:1px solid var(--line);background:var(--bg);position:relative;z-index:5}
+nav>div{max-width:1080px;margin:auto;padding:0 16px;display:flex;flex-wrap:wrap;gap:0 4px;position:relative}
+nav a,nav button{font:500 15.5px/1.3 Inter,system-ui,"Segoe UI",sans-serif;color:var(--soft);background:none;text-decoration:none;border:0;border-radius:0;margin:0;min-height:46px;padding:12px 11px 10px;border-bottom:3px solid transparent;cursor:pointer}
+nav a:hover,nav button:hover{color:var(--ink)}
+nav [aria-current]{color:var(--ink);font-weight:600;border-color:var(--orange)}
+nav button::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 3px 8px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
+nav button[aria-expanded=true]::after{transform:rotate(225deg);margin-bottom:0}
+.menu{position:absolute;top:100%;left:0;width:min(400px,calc(100vw - 32px));max-height:min(70vh,560px);overflow-y:auto;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:0 0 6px 6px;box-shadow:0 12px 28px rgb(0 0 0/.18)}
+.menu[hidden]{display:none}
+.menu a{display:flex;align-items:center;min-height:44px;padding:8px 12px;border:0;border-radius:4px;color:var(--ink);font-weight:400}
+.menu a:hover,.menu a[aria-current]{background:var(--wash)}
+.menu h2{font:600 14px/1.3 Inter,system-ui,"Segoe UI",sans-serif;color:var(--soft);margin:0;padding:12px 12px 4px}
+.menu p{margin:0;padding:8px 12px;font-size:14.5px;color:var(--soft)}
+main{max-width:1080px;margin:auto;padding:clamp(20px,4vw,44px) 16px 72px}
+section[hidden]{display:none}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-weight:600;line-height:1.18;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,42px);margin:0 0 14px}
+h2{font-size:25px;margin:44px 0 10px}
+h3{font-size:18.5px;margin:0 0 6px}
+p{margin:0 0 14px;max-width:66ch}
+ol,ul{margin:0 0 14px;padding-left:1.4em;max-width:66ch}li{margin:0 0 8px}
+a{color:var(--blue)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 44px;align-items:start}
+svg{display:block;width:100%;max-width:560px;margin:0 auto;height:auto}
+svg text{font-family:Inter,system-ui,"Segoe UI",sans-serif;fill:var(--ink);font-size:16px;font-weight:500}
+svg .s{font-size:14px;fill:var(--soft);font-weight:400}
+.change{background:var(--strip);padding:14px 18px;margin:0 0 20px;font-size:18px;border-radius:4px}
+.change b{font:600 18.5px/1.2 "Source Serif 4",Georgia,"Times New Roman",serif;display:block;margin-bottom:4px}
+.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;margin:0 0 20px}
+.parts div{border-top:1px solid var(--line);padding:10px 0 12px}
+.parts p{margin:0}
+.btn,button{display:inline-block;font:600 16px Inter,system-ui,"Segoe UI",sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:11px 20px;min-height:46px;text-decoration:none;cursor:pointer;margin:6px 10px 0 0}
+.plain{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+input{width:21px;height:21px;margin:0;flex:none;accent-color:var(--orange)}
+fieldset{border:0;margin:0 0 10px;padding:0}legend{font-weight:700;padding:0}
+select{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--ink);border-radius:6px;min-height:46px;padding:0 10px;width:100%}
+button:disabled{opacity:.45;cursor:default}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;border-top:1px solid var(--line);padding-top:12px}
+.out strong{font:600 25px/1.2 "Source Serif 4",Georgia,"Times New Roman",serif;display:block}
+.out p{margin:0 0 8px}
+.bad{color:var(--pink)}.ok{color:var(--green)}
+#say{min-height:5em;margin-top:8px}
+.steps>div{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr);gap:4px 28px;border-top:1px solid var(--line);padding:14px 0}
+.steps p{margin:0}
+.steps>.now{background:var(--strip);padding-inline:12px;margin-inline:-12px;border-radius:4px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px;margin:0 0 24px}
+.small{font-size:15px;color:var(--soft)}
+.stairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;margin:0 0 20px}
+.stairs div{border:1px solid var(--line);border-bottom:0;padding:12px 12px 16px;border-radius:6px 6px 0 0}
+.stairs div:first-child{border-color:var(--orange)}
+.stairs p{margin:0;font-size:16px}
+sup a{text-decoration:none;padding:0 2px}
+#notes li{font-size:15px;overflow-wrap:anywhere}
+.lead{font-size:18.5px;line-height:1.55}
+/* the course's main questions, on top of each lesson, the current one marked */
+.where{list-style:none;display:flex;flex-wrap:wrap;gap:6px 0;padding:0;margin:0 0 26px;max-width:none;font-size:14.5px;color:var(--soft)}
+.where li{margin:0;border-top:3px solid var(--line);padding:7px 18px 0 0;flex:1 1 90px}
+.where .on{border-color:var(--orange);color:var(--ink);font-weight:600}
+/* definition, worked steps, proof, table, problems, readings, back and next */
+.def{border:1px solid var(--blue);border-radius:4px;padding:12px 18px;margin:0 0 20px;max-width:calc(66ch + 40px)}
+.def p{margin:0 0 6px}.def p:last-child{margin:0}
+.work{list-style:none;counter-reset:w;padding:0;max-width:none}
+.work>li{counter-increment:w;position:relative;padding:2px 0 2px 46px;margin:0 0 12px}
+.work>li::before{content:counter(w);position:absolute;left:0;top:0;font:600 21px/1.25 "Source Serif 4",Georgia,"Times New Roman",serif;color:var(--orange)}
+.eq{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-size:19px;line-height:1.45;margin:0 0 16px;padding-left:22px}
+.scroll{overflow-x:auto;margin:0 0 20px}
+table{border-collapse:collapse;font-size:16px;line-height:1.4;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:9px 18px 9px 0;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--soft)}
+.proof td:first-child{color:var(--soft);width:2.5em}.proof td:last-child{color:var(--orange)}
+.problems{padding-left:1.6em;max-width:calc(66ch + 1.6em)}.problems>li{padding:14px 0 6px;margin:0;border-top:1px solid var(--line)}
+.kind{color:var(--soft);font-size:15px}
+summary{cursor:pointer;color:var(--blue);min-height:44px;display:flex;align-items:center}
+details>div{background:var(--wash);padding:12px 16px;margin:0 0 12px;border-radius:4px}details>div>:last-child{margin-bottom:0}
+/* the answer to a board or a check, closed until the drawing is done */
+.mark{border-top:3px solid var(--green);margin:30px 0 0;padding-top:4px;max-width:calc(66ch + 40px)}.mark>summary{font-weight:600;font-size:17.5px;color:var(--ink)}
+.mark li{margin-bottom:12px}
+.crumb{font-size:15px;color:var(--soft)}
+.pager{margin-top:36px;border-top:1px solid var(--line);padding-top:12px}
+pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;font-size:15px;line-height:1.5;margin:0 0 18px;max-width:calc(66ch + 32px)}
+@media(max-width:760px){nav>div{padding:0 8px;gap:0}nav a,nav button{padding-inline:8px;font-size:14.5px}nav button::after{margin-left:5px}.two,.parts,.steps>div{grid-template-columns:minmax(0,1fr)}.stairs{grid-template-columns:minmax(0,1fr);gap:0}.stairs div{padding-top:12px!important;border-bottom:0;border-radius:0}.out{gap:12px}.out strong{font-size:22px}}

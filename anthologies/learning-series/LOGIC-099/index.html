@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LOGIC-099: Schools of thought and the logic zoo</title>
+<meta name="description" content="One argument and three questions: how do you know, what matters, and does it follow? Schools of thought answer the first two. Systems of logic settle the third.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600&display=swap">
+<style>
+/* shared/course.css: start */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17201d);--ink:light-dark(#20262b,#eef3ef);--soft:light-dark(#56616b,#aebbb4);--line:light-dark(#cfd6db,#41504a);--wash:light-dark(#f3f6f7,#1f2b27);
+--blue:light-dark(#1c5db8,#8dbdf7);--green:light-dark(#1d7440,#86d6a1);--orange:light-dark(#b85300,#ffb266);--pink:light-dark(#bd2058,#ff94b5);--strip:light-dark(#ffe8cf,#4a3015)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+/* blue: given or recorded. orange: moving or connecting. green: holds. pink: goes wrong or unknown. */
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+nav{border-bottom:1px solid var(--line);background:var(--bg);position:relative;z-index:5}
+nav>div{max-width:1080px;margin:auto;padding:0 16px;display:flex;flex-wrap:wrap;gap:0 4px;position:relative}
+nav a,nav button{font:500 15.5px/1.3 Inter,system-ui,"Segoe UI",sans-serif;color:var(--soft);background:none;text-decoration:none;border:0;border-radius:0;margin:0;min-height:46px;padding:12px 11px 10px;border-bottom:3px solid transparent;cursor:pointer}
+nav a:hover,nav button:hover{color:var(--ink)}
+nav [aria-current]{color:var(--ink);font-weight:600;border-color:var(--orange)}
+nav button::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 3px 8px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
+nav button[aria-expanded=true]::after{transform:rotate(225deg);margin-bottom:0}
+.menu{position:absolute;top:100%;left:0;width:min(400px,calc(100vw - 32px));max-height:min(70vh,560px);overflow-y:auto;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:0 0 6px 6px;box-shadow:0 12px 28px rgb(0 0 0/.18)}
+.menu[hidden]{display:none}
+.menu a{display:flex;align-items:center;min-height:44px;padding:8px 12px;border:0;border-radius:4px;color:var(--ink);font-weight:400}
+.menu a:hover,.menu a[aria-current]{background:var(--wash)}
+.menu h2{font:600 14px/1.3 Inter,system-ui,"Segoe UI",sans-serif;color:var(--soft);margin:0;padding:12px 12px 4px}
+.menu p{margin:0;padding:8px 12px;font-size:14.5px;color:var(--soft)}
+main{max-width:1080px;margin:auto;padding:clamp(20px,4vw,44px) 16px 72px}
+section[hidden]{display:none}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-weight:600;line-height:1.18;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,42px);margin:0 0 14px}
+h2{font-size:25px;margin:44px 0 10px}
+h3{font-size:18.5px;margin:0 0 6px}
+p{margin:0 0 14px;max-width:66ch}
+ol,ul{margin:0 0 14px;padding-left:1.4em;max-width:66ch}li{margin:0 0 8px}
+a{color:var(--blue)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 44px;align-items:start}
+svg{display:block;width:100%;max-width:560px;margin:0 auto;height:auto}
+svg text{font-family:Inter,system-ui,"Segoe UI",sans-serif;fill:var(--ink);font-size:16px;font-weight:500}
+svg .s{font-size:14px;fill:var(--soft);font-weight:400}
+.change{background:var(--strip);padding:14px 18px;margin:0 0 20px;font-size:18px;border-radius:4px}
+.change b{font:600 18.5px/1.2 "Source Serif 4",Georgia,"Times New Roman",serif;display:block;margin-bottom:4px}
+.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;margin:0 0 20px}
+.parts div{border-top:1px solid var(--line);padding:10px 0 12px}
+.parts p{margin:0}
+.btn,button{display:inline-block;font:600 16px Inter,system-ui,"Segoe UI",sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:11px 20px;min-height:46px;text-decoration:none;cursor:pointer;margin:6px 10px 0 0}
+.plain{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+input{width:21px;height:21px;margin:0;flex:none;accent-color:var(--orange)}
+fieldset{border:0;margin:0 0 10px;padding:0}legend{font-weight:700;padding:0}
+select{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--ink);border-radius:6px;min-height:46px;padding:0 10px;width:100%}
+button:disabled{opacity:.45;cursor:default}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;border-top:1px solid var(--line);padding-top:12px}
+.out strong{font:600 25px/1.2 "Source Serif 4",Georgia,"Times New Roman",serif;display:block}
+.out p{margin:0 0 8px}
+.bad{color:var(--pink)}.ok{color:var(--green)}
+#say{min-height:5em;margin-top:8px}
+.steps>div{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr);gap:4px 28px;border-top:1px solid var(--line);padding:14px 0}
+.steps p{margin:0}
+.steps>.now{background:var(--strip);padding-inline:12px;margin-inline:-12px;border-radius:4px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px;margin:0 0 24px}
+.small{font-size:15px;color:var(--soft)}
+.stairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;margin:0 0 20px}
+.stairs div{border:1px solid var(--line);border-bottom:0;padding:12px 12px 16px;border-radius:6px 6px 0 0}
+.stairs div:first-child{border-color:var(--orange)}
+.stairs p{margin:0;font-size:16px}
+sup a{text-decoration:none;padding:0 2px}
+#notes li{font-size:15px;overflow-wrap:anywhere}
+.lead{font-size:18.5px;line-height:1.55}
+/* the course's main questions, on top of each lesson, the current one marked */
+.where{list-style:none;display:flex;flex-wrap:wrap;gap:6px 0;padding:0;margin:0 0 26px;max-width:none;font-size:14.5px;color:var(--soft)}
+.where li{margin:0;border-top:3px solid var(--line);padding:7px 18px 0 0;flex:1 1 90px}
+.where .on{border-color:var(--orange);color:var(--ink);font-weight:600}
+/* definition, worked steps, proof, table, problems, readings, back and next */
+.def{border:1px solid var(--blue);border-radius:4px;padding:12px 18px;margin:0 0 20px;max-width:calc(66ch + 40px)}
+.def p{margin:0 0 6px}.def p:last-child{margin:0}
+.work{list-style:none;counter-reset:w;padding:0;max-width:none}
+.work>li{counter-increment:w;position:relative;padding:2px 0 2px 46px;margin:0 0 12px}
+.work>li::before{content:counter(w);position:absolute;left:0;top:0;font:600 21px/1.25 "Source Serif 4",Georgia,"Times New Roman",serif;color:var(--orange)}
+.eq{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-size:19px;line-height:1.45;margin:0 0 16px;padding-left:22px}
+.scroll{overflow-x:auto;margin:0 0 20px}
+table{border-collapse:collapse;font-size:16px;line-height:1.4;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:9px 18px 9px 0;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--soft)}
+.proof td:first-child{color:var(--soft);width:2.5em}.proof td:last-child{color:var(--orange)}
+.problems{padding-left:1.6em;max-width:calc(66ch + 1.6em)}.problems>li{padding:14px 0 6px;margin:0;border-top:1px solid var(--line)}
+.kind{color:var(--soft);font-size:15px}
+summary{cursor:pointer;color:var(--blue);min-height:44px;display:flex;align-items:center}
+details>div{background:var(--wash);padding:12px 16px;margin:0 0 12px;border-radius:4px}details>div>:last-child{margin-bottom:0}
+/* the answer to a board or a check, closed until the drawing is done */
+.mark{border-top:3px solid var(--green);margin:30px 0 0;padding-top:4px;max-width:calc(66ch + 40px)}.mark>summary{font-weight:600;font-size:17.5px;color:var(--ink)}
+.mark li{margin-bottom:12px}
+.crumb{font-size:15px;color:var(--soft)}
+.pager{margin-top:36px;border-top:1px solid var(--line);padding-top:12px}
+pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;font-size:15px;line-height:1.5;margin:0 0 18px;max-width:calc(66ch + 32px)}
+@media(max-width:760px){nav>div{padding:0 8px;gap:0}nav a,nav button{padding-inline:8px;font-size:14.5px}nav button::after{margin-left:5px}.two,.parts,.steps>div{grid-template-columns:minmax(0,1fr)}.stairs{grid-template-columns:minmax(0,1fr);gap:0}.stairs div{padding-top:12px!important;border-bottom:0;border-radius:0}.out{gap:12px}.out strong{font-size:22px}}
+/* shared/course.css: end */
+/* this course only */
+.say{min-height:5.5em;margin-top:10px}
+.sort{border:1px solid var(--line);border-radius:4px;padding:16px 18px;margin:0 0 24px}
+.sort .q{font-size:18.5px;font-weight:600;margin:4px 0 10px}
+.sort .opts{display:flex;flex-wrap:wrap;gap:8px}
+.sort .opts button,.opts button{margin:0;background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);font-size:15.5px;padding:9px 14px}
+.sort .opts button:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.sort .opts button:disabled{opacity:1}
+.sort .opts .yes{color:var(--green);box-shadow:inset 0 0 0 3px var(--green)}
+.sort .opts .no{color:var(--pink);box-shadow:inset 0 0 0 3px var(--pink)}
+.sort .why{min-height:6.2em;margin:12px 0 0}
+.lab{border:1px solid var(--line);border-radius:4px;padding:16px 18px;margin:0 0 24px}
+.lab select{max-width:440px;margin:0 0 12px}
+.lab table{width:100%}
+.next[hidden]{display:none}.wide{overflow-x:auto;margin:0 0 24px}#fig-ex,#fig-ind{margin-bottom:22px}.wide svg{max-width:1000px;min-width:720px}
+.guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:0 36px;margin:0 0 16px}
+.guide>div{border-top:2px solid var(--ink);padding:12px 0 18px}
+.guide h3{font-size:20px}
+.guide p{margin:0 0 6px;font-size:15.5px}
+.guide b{font-weight:600}
+input[type=range]{width:100%;max-width:440px;height:32px}
+.lead{font-size:19px;line-height:1.55}
+.where{list-style:none;display:flex;flex-wrap:wrap;gap:6px 0;padding:0;margin:0 0 26px;max-width:none;font-size:14.5px}
+.where li{margin:0;border-top:3px solid var(--line);padding:7px 18px 0 0;flex:1 1 150px}
+.where a{color:var(--soft);text-decoration:none}.where a:hover{text-decoration:underline}
+.where .on{border-color:var(--orange)}.where .on a{color:var(--ink);font-weight:600}
+.ans{border-top:1px solid var(--line);padding:18px 0 8px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,250px);gap:8px 40px;align-items:center;max-width:960px}
+.ans.one{display:block}
+.ans h3{font-size:20px}.ans p{margin:0 0 9px}
+.name{border-left:3px solid var(--blue);padding-left:12px}
+.ans .two{margin:6px 0 12px}.ans .lab{margin:0 0 14px}
+.short{border-left:4px solid var(--green);background:var(--wash);padding:14px 20px;margin:38px 0 0}
+.short h2{margin:0 0 6px;font-size:20px}.short p{margin:0}
+.fold{border-top:1px solid var(--line)}.fold>summary{font-weight:600;color:var(--ink)}
+.fold>div{background:none;padding:4px 0 12px}
+#fig-frame svg+svg{display:none}@media(max-width:600px){#fig-frame svg{display:none}#fig-frame svg+svg{display:block;min-width:0;max-width:420px}}
+@media(max-width:760px){.ans{grid-template-columns:minmax(0,1fr)}.where li{flex:1 1 90px;padding-right:10px}}
+</style>
+</head>
+<body>
+<nav aria-label="Course"><div id="nav"></div></nav>
+<main>
+
+<section id="v-start">
+<p class="crumb"><a href="../">Learning series</a> / LOGIC-099</p>
+<h1>Schools of thought and the logic zoo</h1>
+<p class="lead">When people disagree about what to do, the disagreement is usually about one of three things: what's true, what matters, or whether the conclusion follows. Philosophers have worked on all three for more than 2,000 years. They left behind a great many names, such as empiricism, existentialism and fuzzy logic. The ones in this course make sense once you know which of the three a name belongs to.</p>
+<h2>One memo, three questions</h2>
+<p>A company buys 2,000 units a year from a supplier, and has promised that supplier it will stay through June. A new supplier charges $20 less a unit. A manager writes a memo: two reasons and a conclusion. You can challenge the first reason, the second reason, or the step from both of them to the conclusion. Those are three different kinds of challenge.</p>
+<div id="fig-frame" class="wide"></div>
+<p>That picture is the whole course. Each part takes one of its questions, and the supplier decision runs through all of them.</p>
+<h2>Two kinds of name</h2>
+<div class="parts">
+<div><h3>A school of thought</h3><p>A named answer to question 1 or question 2, shared by a group of thinkers. Empiricism is an answer to the first, and utilitarianism to the second. You can agree with a school or not.</p></div>
+<div><h3>A system of logic</h3><p>A set of exact rules for question 3, whatever you believe about the other two. One standard logic, called classical, handles most arguments. The others, such as fuzzy logic, exist because some sentences don't fit it.</p></div>
+</div>
+<p>So a school and a logic don't compete. Two people from opposite schools can reason by the same rules, and end up apart because they started apart.</p>
+<h2>The course, in three parts</h2>
+<div class="steps">
+<div><h3><a href="#part-1">Part 1: How do you know?</a></h3><p>Where knowledge comes from, and how to tell when a sentence only sounds like a claim. Lessons 2 and 3.</p></div>
+<div><h3><a href="#part-2">Part 2: What matters?</a></h3><p>What makes an act right, and why "we had no choice" is seldom the whole story. Lessons 4 and 5.</p></div>
+<div><h3><a href="#part-3">Part 3: Does it follow?</a></h3><p>The standard logic, and the main ways people have changed it. There are enough of these that the course calls them a zoo. Lessons 6 to 9.</p></div>
+</div>
+<p>There's a review after part 2 and another at the end.</p>
+<a class="btn" href="#lesson-1">Lesson 1</a>
+</section>
+
+<section id="v-lesson-1">
+<h1>Lesson 1: The three questions</h1>
+<h2>The question</h2>
+<p>Three colleagues read the memo, and all three say no. It sounds like one objection. It's three.</p>
+<div class="change"><b>The memo</b>Switching will save us $40,000 next year. A saving that size matters more than what we promised our current supplier. So we should switch.</div>
+<div class="steps">
+<div><h3>"Are we sure we'd save that much?"</h3><p>This is about the first sentence. Is it true, and how would anybody know? <b>Question 1.</b></p></div>
+<div><h3>"We gave them our word."</h3><p>This colleague may accept the saving. They think that keeping your word counts for more. <b>Question 2.</b></p></div>
+<div><h3>"Even if both of those are right, what if the new units fail inspection?"</h3><p>This colleague grants both sentences and still doesn't get to "switch". Something is missing from the step. <b>Question 3.</b></p></div>
+</div>
+<p>An answer to one usually isn't an answer to another. A better spreadsheet won't move the colleague who's thinking about the promise.</p>
+<h2>The words for this</h2>
+<div class="def">
+<p><b>Premise:</b> a sentence offered as a reason. The memo has two.</p>
+<p><b>Conclusion:</b> the sentence they're meant to support. Here, "we should switch".</p>
+<p><b>Argument:</b> premises and a conclusion together. It doesn't have to be a quarrel.</p>
+</div>
+<h2>Try it</h2>
+<p>Which question is each remark about?</p>
+<div class="sort" id="sort-1"></div>
+<h2>Worked example: the same logic, two starting points</h2>
+<div class="change"><b>The case</b>A team can meet a deadline only by dropping a feature that a small number of disabled customers rely on. Should it?</div>
+<ol class="work">
+<li><p><b>First colleague.</b> "If dropping it does more good than harm overall, we should drop it. It does. So we should drop it."</p></li>
+<li><p><b>Second colleague.</b> "If dropping it breaks a commitment we made, we should keep it. It does. So we should keep it."</p></li>
+<li><p><b>Question 3 first.</b> Both say: if P, then Q. P. So Q. In both, the conclusion follows. They use the same logic.</p></li>
+<li><p><b>So look at the premises.</b> The first takes results to settle what's right. The second takes a commitment to settle it. That's question 2, and a difference between schools.</p></li>
+<li><p><b>What this shows.</b> Neither has to be told to "be logical". They need to talk about which kind of reason wins here. Part 2 is about that.</p></li>
+</ol>
+<div class="short"><h2>In short</h2>
+<p>Ask of any argument: how do you know, what matters, and does it follow? Schools of thought answer the first two. Logics settle the third. The next lesson starts with the first.</p></div>
+<h2>Going deeper</h2>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>Sometimes it's only a word.</b> Two people can agree on all three questions and mean different things by "quality". Settle that first. Lesson 3 has a way, under "William James and the squirrel" in Going deeper.</li>
+<li><b>The three questions are one way to arrange things.</b> Philosophers also ask what there is, which they call metaphysics. It's left out here.</li>
+<li><b>Schools aren't teams.</b> Knowing somebody's school doesn't tell you their view on the next question. Ask.</li>
+<li><b>This is a selection.</b> The course covers the schools you're likeliest to meet by name in English, with some from India, China and the Islamic world. Marxism, critical theory, structuralism, feminist philosophy, African, Buddhist and Daoist philosophy, and medieval scholasticism are among those left out.</li>
+</ul></div></details>
+<h2>Problems</h2>
+<ol class="problems" id="p-1"></ol>
+</section>
+
+<section id="v-part-1">
+<h1>Part 1: How do you know?</h1>
+<p class="lead">The memo opens with a claim: "Switching will save us $40,000 next year." Before anyone weighs it, there are two things to ask about it.</p>
+<div id="fig-part1" class="wide"></div>
+<div class="steps">
+<div><h3><a href="#lesson-2">Lesson 2</a></h3><p>What could support it? Some claims are settled by thinking, some by looking, and some by neither. The schools here disagree about how far thinking alone can go.</p></div>
+<div><h3><a href="#lesson-3">Lesson 3</a></h3><p>Does it say anything? Some sentences look like claims, but nothing that happened could ever count against them. You'll get three tests.</p></div>
+</div>
+<p>By the end you can take a sentence from a proposal, say what would settle it, and tell whether it could turn out wrong. Philosophers call this subject <b>epistemology</b>.</p>
+</section>
+
+<section id="v-lesson-2">
+<h1>Lesson 2: Thinking or looking?</h1>
+<h2>The question</h2>
+<p>"Switching will save us $40,000 next year" looks like one claim. It's at least three, and they need different kinds of support.</p>
+<div class="scroll"><table><thead><tr><th>Part of the claim</th><th>How anyone could know it</th></tr></thead><tbody>
+<tr><td>The new supplier charges $20 less a unit</td><td><b>Looking.</b> Somebody has to have read two quotes</td></tr>
+<tr><td>2,000 units at $20 comes to $40,000</td><td><b>Thinking.</b> No quote or order history could make it come to anything else</td></tr>
+<tr><td>We'll buy 2,000 units next year</td><td><b>Neither finishes the job.</b> Past orders have been seen. Next year hasn't</td></tr>
+</tbody></table></div>
+<p>It also assumes that both prices hold and that switching costs nothing in itself. Those need looking too.</p>
+<p>The first two rows raise an old question: how much can be known by thinking alone? Most people on both sides grant the arithmetic. The argument is about whether thinking can go further, and tell you what the world is like.</p>
+<h2>Three answers, one at a time</h2>
+<div class="ans"><div><h3>1. To learn about the world, you have to look</h3>
+<p>Thinking can unpack what we already mean, as in arithmetic. For everything else the only source is experience. David Hume drew the line that way: some things are "discoverable by the mere operation of thought", and matters of fact aren't.<sup data-s="ratemp"></sup></p>
+<p><b>On the memo:</b> check the quotes and the order history. No clever reasoning replaces them.</p>
+<p class="name">This is <b>empiricism</b>.</p></div><div id="fig-k1"></div></div>
+<div class="ans"><div><h3>2. Thinking alone can tell you more than that</h3>
+<p>Some of what we know, or some of the concepts we know it with, couldn't have come from the senses.<sup data-s="ratemp"></sup> Mathematics is the favorite example. Some add basic moral truths.</p>
+<p><b>On the memo:</b> the quotes still have to be read. But the arithmetic does more than unpack what we mean by the words. It's a discovery about numbers, made by thinking, and there may be more like it.</p>
+<p class="name">This is <b>rationalism</b>.</p></div><div id="fig-k2"></div></div>
+<div class="ans"><div><h3>3. You need both at once</h3>
+<p>Experience supplies the material and the mind supplies the concepts that organize it. Neither gives knowledge of the world without the other, and reason can't reach past what could be experienced.<sup data-s="kant"></sup></p>
+<p><b>On the memo:</b> the quotes show two prices. To say that switching will <i>cause</i> a saving takes the idea of a cause. Kant held that we bring that idea to experience and don't find it there.</p>
+<p class="name">This is <b>Immanuel Kant's</b> answer, from the 1780s.<sup data-s="kant"></sup></p></div><div id="fig-k3"></div></div>
+<h2>The words for this</h2>
+<div class="def">
+<p><b>Empiricism about a subject:</b> we have no source of knowledge there other than experience.<sup data-s="ratemp"></sup></p>
+<p><b>Rationalism about a subject:</b> some of our concepts or knowledge there can't come from sense experience alone.<sup data-s="ratemp"></sup></p>
+</div>
+<p>Each definition says "about a subject". Someone can be a rationalist about mathematics and an empiricist about customers. In everyday use "empirical" tends to mean careful and "rational" sensible. As names of schools they mean only what the box says.</p>
+<h2>The third row: next year</h2>
+<p>We've bought about 2,000 units every year, so we'll buy about 2,000 next year. That assumes that cases we haven't seen will resemble the ones we have. Hume asked what supports the assumption. That it has worked so far? That's the same step again, "taking that for granted, which is the very point in question".<sup data-s="induction"></sup> This is the <b>problem of induction</b>, and it has many replies and no agreed one.</p>
+<p>At work it's a reminder: when a claim goes past what's been seen, say what would have to stay the same.</p>
+<h2>Try it</h2>
+<p>What would settle each one?</p>
+<div class="sort" id="sort-2"></div>
+<div class="short"><h2>In short</h2>
+<p>Split a claim into parts and ask of each: thinking, looking, or a step beyond what's been seen? Empiricists say that knowledge of the world comes only from looking. Rationalists say thinking adds some. Kant says it takes both together. All of them assume that the sentence says something. The next lesson checks.</p></div>
+<h2>Going deeper</h2>
+<details class="fold"><summary>The case against each side</summary><div>
+<p>The quarrel hasn't been settled. In the 2020 survey 44% of philosophers accepted or leaned toward empiricism and 34% toward rationalism, while 36% gave another answer. People could choose more than one, so the figures add up to more than 100%.<sup data-s="survey"></sup> The usual story, with Descartes, Spinoza and Leibniz on one side and Locke, Berkeley and Hume on the other, is a later tidying up. Several of them held views from both sides.<sup data-s="ratemp"></sup></p>
+<p>Kant held that some claims about the world, such as "every event has a cause", are known without waiting for experience, because we couldn't have experience of events without them.<sup data-s="kant"></sup> Hume thought that neither thinking nor looking could prove that one.</p>
+<p>"It's wrong to keep money you know was paid by mistake" divides them too. Some rationalists hold that basic moral truths can be seen by reflection. Hume traced morals to feeling.</p></div></details>
+<details class="fold"><summary>Hume's circle, drawn</summary><div><div id="fig-ind"></div></div></details>
+<details class="fold"><summary>Skepticism: maybe we know much less</summary><div>
+<p><b>Skepticism about a subject</b> says that we don't know the things about it that we ordinarily think we know.<sup data-s="skepticism"></sup> It's a school of its own, and goes back to ancient Greece.</p>
+<p>Its weakness in practice is that it can prove too much. A doubt that applies equally to every claim gives you no reason to prefer one supplier to another.</p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>Most knowledge is secondhand.</b> You didn't see the deliveries yourself. An empiricist can count a trusted report as experience at one remove. That moves the question to when a source deserves trust.</li>
+<li><b>Seeing uses concepts.</b> "The order is late" takes more than looking. You need the idea of a due date.</li>
+</ul></div></details>
+<details class="fold"><summary>Reading</summary><div>
+<p><a href="https://plato.stanford.edu/entries/rationalism-empiricism/">"Rationalism vs. Empiricism"</a>, Stanford Encyclopedia of Philosophy, section 1. Look for how carefully each view is tied to a subject.</p></div></details>
+<h2>Problems</h2>
+<ol class="problems" id="p-2"></ol>
+</section>
+
+<section id="v-lesson-3">
+<h1>Lesson 3: Does the claim say anything?</h1>
+<h2>The question</h2>
+<p>Lesson 2 asked what would settle a claim. Some sentences can't be settled at all, because there's nothing in them to settle. The new supplier's brochure has one:</p>
+<div class="change"><b>The brochure</b>We are a quality-first partner.</div>
+<p>It sounds like a claim. It's hard to say what would be different if it were false. Two schools and one philosopher each proposed a test that helps. The first two ask whether a sentence has a clear meaning. The third asks something narrower: whether it belongs to science.</p>
+<h2>Three tests, one at a time</h2>
+<div class="ans one"><div><h3>1. What difference would it make in practice?</h3>
+<p>To make an idea clear, work out what you'd expect or do differently if it were true.<sup data-s="pragmatism"></sup></p>
+<p><b>On the brochure:</b> would we inspect fewer units, or sign for longer? If nothing changes either way, set the sentence aside.</p>
+<p class="name">This is <b>pragmatism</b>. Charles Peirce and William James began it in the United States around 1870.<sup data-s="pragmatism"></sup></p></div></div>
+<div class="ans one"><div><h3>2. What could you observe that would establish it?</h3>
+<p>In its strict early form: a claim about the world has a meaning only if some set of observations would establish it.<sup data-s="logemp"></sup></p>
+<p><b>On the brochure:</b> it names nothing to observe, so by this test it says nothing about the world.</p>
+<p class="name">This is <b>logical empiricism</b>, a movement of the 1920s to 1950s.</p></div></div>
+<div class="ans one"><div><h3>3. What could show it false?</h3>
+<p>For a claim to be scientific, some possible observation must be able to count against it.<sup data-s="popper"></sup></p>
+<p><b>On the brochure:</b> nothing could. "Fewer than 1 unit in 200 fails our inspection in the first year" is different. One count could sink it.</p>
+<p class="name">This is <b>falsifiability</b>, Karl Popper's test.</p></div></div>
+<h2>Side by side</h2>
+<div class="scroll"><table><thead><tr><th></th><th>It asks</th><th>A sentence that fails is</th></tr></thead><tbody>
+<tr><td><b>Pragmatism</b></td><td>What would we do differently?</td><td>not yet clear</td></tr>
+<tr><td><b>Logical empiricism</b></td><td>What would establish it?</td><td>saying nothing about the world</td></tr>
+<tr><td><b>Falsifiability</b></td><td>What would refute it?</td><td>not science, though it may still matter</td></tr>
+</tbody></table></div>
+<p>The memo's own claim passes all three. If next year's orders and invoices show a saving of $10,000, "$40,000" was wrong.</p>
+<h2>Try it</h2>
+<div class="lab"><label for="c-pick" class="small">A claim</label><select id="c-pick"></select>
+<label for="c-guess" class="small">Your answer first: could an observation show it false?</label><select id="c-guess"><option value="">Your answer...</option><option value="1">Yes</option><option value="0">No</option></select>
+<div id="c-out" class="scroll" aria-live="polite"></div></div>
+<h2>Worked example: a claim that can't lose</h2>
+<div class="change"><b>The claim</b>The new process works if people really commit to it.</div>
+<ol class="work">
+<li><p><b>Look for a failure.</b> A team adopts it and gets slower. "They didn't really commit."</p></li>
+<li><p><b>See why nothing counts against it.</b> Commitment is being judged by the result. So no result can count against the process.</p></li>
+<li><p><b>Fix the term in advance.</b> "Commit" means every request goes through the new queue for eight weeks.</p></li>
+<li><p><b>State what would count.</b> "Teams that do that will cut their median turnaround by at least two days." Now it can be wrong, so it says something.</p></li>
+</ol>
+<div class="short"><h2>In short</h2>
+<p>Ask what you'd do differently, what would establish it, and what would refute it. The third is the quickest to use at work: if nothing could count against a claim, it isn't telling you how things will go. It may still say what matters. That's a different kind of sentence, and part 2 is about it.</p></div>
+<h2>Going deeper</h2>
+<details class="fold"><summary>William James and the squirrel</summary><div>
+<p>James showed the first test on a small case.<sup data-s="pragmatism"></sup> A squirrel clings to a tree trunk. A man walks around the tree, and the squirrel keeps moving so that the trunk is always between them. Does the man go around the squirrel?</p>
+<div id="fig-sq"></div>
+<ol class="work">
+<li><p>If "around" means passing to the north, east, south and west of it, he does.</p></li>
+<li><p>If it means passing in front of it, beside it and behind it, he doesn't. It always faces him.</p></li>
+<li><p>Nothing is left over. Both sides expect to see exactly the same events. They were using one word for two things.</p></li>
+</ol>
+<p>"Is this a platform or a product?" can be the same kind of question. Ask what you'd do differently on each answer. If the lists match, there's nothing to settle.</p></div></details>
+<details class="fold"><summary>The case against each test</summary><div>
+<p><b>Pragmatism.</b> James wrote that the true is "whatever proves itself to be good in the way of belief". Bertrand Russell objected that this would make "Santa Claus exists" true wherever believing it does good.<sup data-s="pragmatism"></sup> The reference entry calls that unfair to James, who counted usefulness as one part of the matter. Asking for practical differences survives either way.</p>
+<p><b>Logical empiricism.</b> No set of observations finishes establishing a law that covers every case, so the strict test threw out the laws of nature. A looser version by A. J. Ayer turned out to let in any sentence at all.<sup data-s="logemp"></sup> Critics also asked what observations would establish the test itself. Its defenders replied that it was a proposal about how to use "meaning" and not a claim about the world.<sup data-s="logemp"></sup> That answers the charge, and leaves open why anyone should accept the proposal.</p>
+<p><b>Falsifiability.</b> When a prediction fails, something else can always be blamed: the instrument, the sample, a side assumption. Imre Lakatos called these a "protective belt". Popper accepted that the test alone wasn't enough, and asked also whether a rescue was made only to save the theory.<sup data-s="popper"></sup></p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>Failing Popper's test isn't being meaningless.</b> It was a line around science. "Slavery is wrong" is on the other side of it, and matters a great deal.<sup data-s="popper"></sup> Part 2 is about claims of that kind.</li>
+<li><b>Passing isn't being right.</b> "Sales will triple by Friday" is falsifiable. It's also false.</li>
+<li><b>Plans carry side conditions.</b> Write them down before the result is in.</li>
+</ul></div></details>
+<details class="fold"><summary>Reading</summary><div>
+<p><a href="https://plato.stanford.edu/entries/pragmatism/">"Pragmatism"</a>, Stanford Encyclopedia of Philosophy, section 2. Look for what Peirce wanted the method to do, and what James added.</p></div></details>
+<h2>Problems</h2>
+<ol class="problems" id="p-3"></ol>
+</section>
+
+<section id="v-part-2">
+<h1>Part 2: What matters?</h1>
+<p class="lead">The memo's second sentence is of another kind: "A saving that size matters more than what we promised our current supplier." You could check every quote and every invoice and still not know whether it's right.</p>
+<div id="fig-part2" class="wide"></div>
+<div class="steps">
+<div><h3><a href="#lesson-4">Lesson 4</a></h3><p>What makes an act right? The results, the act itself, or the kind of person who'd do it. Most people use all three in one meeting, and three schools each put one of them first.</p></div>
+<div><h3><a href="#lesson-5">Lesson 5</a></h3><p>Who's choosing? The memo says "we should", but not who puts the saving first. Existentialism starts from the fact that somebody has to.</p></div>
+</div>
+<p>By the end you can give the best reason from each side of a decision, and notice when a choice is being described as if it weren't one. Philosophers call this subject <b>ethics</b>.</p>
+</section>
+
+<section id="v-lesson-4">
+<h1>Lesson 4: What makes it right?</h1>
+<h2>The question</h2>
+<p>The company told its supplier it would stay through June. Switching in March saves money and breaks its word. Three people in the meeting think that something obvious settles this, and each means a different thing.</p>
+<h2>Three answers, one at a time</h2>
+<div class="ans one"><div><h3>1. Look at the results</h3>
+<p>What's right depends only on what comes of it, counting everyone affected.<sup data-s="conseq"></sup></p>
+<p><b>On the memo:</b> add up who gains and who loses, the old supplier's staff included, and what a broken promise does to the next deal. If switching still does more good, switch.</p>
+<p class="name">This is <b>consequentialism</b>. Its best-known kind is <b>utilitarianism</b>: do what brings the most happiness, or well-being, counting everyone equally.</p></div></div>
+<div class="ans one"><div><h3>2. Look at the act</h3>
+<p>Some acts are required or forbidden for reasons other than their results.<sup data-s="deont"></sup> Lying and breaking promises are the usual examples.</p>
+<p><b>On the memo:</b> we said June. A better offer doesn't release us. Only they can.</p>
+<p class="name">This is <b>deontology</b>, from the Greek for duty. Strict versions allow no exceptions. Others let a duty give way to a weightier one, or to disaster.</p></div></div>
+<div class="ans one"><div><h3>3. Look at the person</h3>
+<p>Start from character. Ask what an honest, fair or generous person would do here.<sup data-s="virtue"></sup></p>
+<p><b>On the memo:</b> a trustworthy company would call the supplier now, say plainly what it has been offered, and ask whether they'd agree to end early.</p>
+<p class="name">This is <b>virtue ethics</b>.</p></div></div>
+<h2>Side by side</h2>
+<p>Each school starts at a different point in the same event. The three answers above run from right to left.</p>
+<div id="fig-eth" class="wide"></div>
+<p>They often agree. Take somebody who plainly needs help. A utilitarian points to the good it will do, a deontologist to a rule such as treating others as you'd want to be treated, and a virtue ethicist to the kindness of it.<sup data-s="virtue"></sup> Agreement like that hides the difference until a fact changes.</p>
+<h2>Try it: change a fact</h2>
+<p>A new case. You've found that a client was overcharged by $3,000 two years ago. All three schools begin by saying: tell them.</p>
+<div class="lab"><label for="e-pick" class="small">Now suppose</label><select id="e-pick"></select>
+<label for="e-guess" class="small">Whose advice changes?</label><select id="e-guess"><option value="">Your answer...</option><option value="c">Results</option><option value="d">Act</option><option value="v">Person</option><option value="n">Nobody's</option><option value="a">Everyone's</option></select>
+<div id="e-out" class="scroll" aria-live="polite"></div></div>
+<h2>Worked example: the reference</h2>
+<div class="change"><b>The case</b>A former employee asks for a reference. They were often late, and a frank reference will probably cost them the job. They have a family to support. The new employer asks directly about reliability.</div>
+<ol class="work">
+<li><p><b>Results.</b> Count everyone: the applicant, the new employer, whoever would get the job instead, and the worth of references in general if people shade them. This doesn't settle quickly, and saying so is honest.</p></li>
+<li><p><b>Act.</b> You were asked directly, and a false answer is a lie. That rules out "always on time". It doesn't require you to volunteer everything.</p></li>
+<li><p><b>Person.</b> Honest and kind pull apart here. The virtue view calls the skill of doing justice to both <b>practical wisdom</b>, and says it comes with experience.<sup data-s="virtue"></sup></p></li>
+<li><p><b>What they share.</b> None allows the lie easily. "Reliable once we moved the start time, and good with clients", if true, passes all three.</p></li>
+<li><p><b>What stays open.</b> If no such true sentence exists, the schools split. Then you have to choose, and it helps to know which reason you're acting on.</p></li>
+</ol>
+<div class="short"><h2>In short</h2>
+<p>Results, act, person. When a meeting goes in circles over what's right, ask which of the three each side is starting from. None of them makes the decision, though. Somebody has to, and the next lesson is about that.</p></div>
+<h2>Going deeper</h2>
+<details class="fold"><summary>Older answers, and answers from other places</summary><div>
+<div class="steps">
+<div><h3>Kant's ethics</h3><p>The best-known deontology. Act only on a principle you could will everybody to act on. "I'll keep quiet when a mistake favors me" fails. The plan works only while people trust invoices. If everybody followed it, nobody would trust them, and the plan would defeat itself.<sup data-s="deont"></sup></p></div>
+<div><h3>Stoicism</h3><p>Only virtue is good. Health, wealth and reputation are "indifferent": worth choosing in normal circumstances, but not what makes a life go well.<sup data-s="stoicism"></sup> Losing a contract is a setback. Lying to keep it is a harm to you.</p></div>
+<div><h3>Confucian ethics</h3><p>Often read as a virtue ethic, though scholars dispute the fit. Relationships are at the center: everyone is owed concern, and some are owed more, such as parents. Conduct is learned through <i>li</i>, the proper forms of dealing with one another.<sup data-s="chinese"></sup></p></div>
+<div><h3>Mohism</h3><p>China, from the fifth century BCE. The Mohists asked what benefits everyone, counted as wealth, population and social order, and urged similar moral concern for all. It's a form of consequentialism, more than 2,000 years before the word.<sup data-s="mohism"></sup></p></div>
+</div></div></details>
+<details class="fold"><summary>The case against each school</summary><div>
+<p>None has won. In the 2020 survey 37% of philosophers accepted or leaned toward virtue ethics, 32% deontology and 31% consequentialism.<sup data-s="survey"></sup> Each has a known hard case.</p>
+<ul>
+<li><b>Consequentialism</b> can ask too much of people, and in principle can justify any act if the result is good enough.<sup data-s="deont"></sup></li>
+<li><b>Deontology</b>, in its strict versions, can demand keeping a rule even where that ends in disaster, and duties can conflict.<sup data-s="deont"></sup></li>
+<li><b>Virtue ethics</b> has been criticized for not saying what to do. Its defenders answer that "do what's honest" is guidance.<sup data-s="virtue"></sup></li>
+</ul></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>Every school has room for all three.</b> A consequentialist can value honesty, and a deontologist can care about results. The difference is which one explains the others.</li>
+<li><b>The school doesn't supply the facts.</b> Many arguments at work are about what will happen, and that's question 1.</li>
+<li><b>Picking the school that suits you each time is not a view.</b> If you look only at results when the rule is inconvenient, the reason is the inconvenience.</li>
+</ul></div></details>
+<details class="fold"><summary>Reading</summary><div>
+<p><a href="https://plato.stanford.edu/entries/ethics-virtue/">"Virtue Ethics"</a>, Stanford Encyclopedia of Philosophy, the introduction. Look for how one act is explained three ways.</p></div></details>
+<h2>Problems</h2>
+<ol class="problems" id="p-4"></ol>
+</section>
+
+<section id="v-lesson-5">
+<h1>Lesson 5: Existentialism: who's choosing?</h1>
+<h2>The question</h2>
+<p>Lesson 4 gave three kinds of reason. Which one wins isn't settled by listing them. Somebody has to decide which one to act on, and the memo's "we should" doesn't say who.</p>
+<p>The supplier calls to ask why it's being dropped. The manager says: "I had no choice. Our policy is lowest price." There is such a policy. It's also true that a person read it, thought about June, and went ahead. The answer mentions the policy and leaves out the person.</p>
+<p>Existentialism is about that person. It's often summed up as "life is meaningless, so do what you like". What the existentialists said is nearly the reverse: you're answerable for what you do, with nobody else to point to.</p>
+<h2>The idea, in two steps</h2>
+<div class="ans one"><div><h3>1. A person isn't made for a purpose</h3>
+<p>A chair begins as an idea of what it's for. On this view a person has no such idea behind them. You're here first, and what you are gets settled by what you do.</p>
+<div id="fig-ex" class="two"></div>
+<p class="name">Jean-Paul Sartre's phrase for this is <b>existence precedes essence</b>.<sup data-s="existentialism"></sup></p></div></div>
+<div class="ans one"><div><h3>2. So there are two ways to hide</h3>
+<p>Some things are given: your past, the policy, the price. And you can always respond to them in more than one way. You can pretend the choice away: "I had no choice." Or you can pretend the facts away: "Policy? I'll do what I want."</p>
+<p class="name">Both are <b>bad faith</b>. Facing the facts and the choice together is <b>authenticity</b>.<sup data-s="existentialism sartre"></sup></p></div></div>
+<p>Sartre put it that there are "no excuses behind us nor justifications before us".<sup data-s="existentialism"></sup></p>
+<h2>Try it</h2>
+<p>Does the remark hide the speaker's freedom, hide the facts, or neither?</p>
+<div class="sort" id="sort-5"></div>
+<h2>Worked example: "It's policy"</h2>
+<div class="change"><b>The scene</b>A customer in real difficulty asks for two more weeks to pay. The account manager says: "I'm sorry, my hands are tied. It's policy."</div>
+<ol class="work">
+<li><p><b>The facts that are given.</b> There is a policy. The account manager didn't write it, and ignoring it has a price.</p></li>
+<li><p><b>What's hidden.</b> They could ask for an exception, bend the rule and answer for it, or enforce it. Enforcing it is something they're doing.</p></li>
+<li><p><b>Rewrite it honestly.</b> "There's a policy, and I've decided to follow it here." It may be the right decision. Now it says who made it.</p></li>
+<li><p><b>Check the other side.</b> "Forget the policy" hides the job, the promise made on joining, and the colleagues who'll deal with the result. That's bad faith too.</p></li>
+</ol>
+<div class="short"><h2>In short</h2>
+<p>Some things are given, and what you do about them is still yours. "I had no choice" hides the second. "The facts don't matter" hides the first. That closes part 2. Review 1 mixes everything so far.</p></div>
+<h2>Going deeper</h2>
+<details class="fold"><summary>Existentialism, nihilism, absurdism</summary><div>
+<p>Existentialism is easily mixed up with the schools beside it. Two questions keep them apart.</p>
+<div class="scroll"><table><thead><tr><th></th><th>Is there a meaning to life?</th><th>So what?</th></tr></thead><tbody>
+<tr><td><b>Existentialism</b></td><td>None is given. It's made, by committing to something</td><td>You're responsible for what you make<sup data-s="existentialism"></sup></td></tr>
+<tr><td><b>Nihilism</b></td><td>No, and nothing has real value</td><td>No way of living is really better than another</td></tr>
+<tr><td><b>Absurdism</b>, Albert Camus</td><td>We can't stop asking, and get no adequate answer</td><td>Live in defiance of that, without false hope<sup data-s="camus"></sup></td></tr>
+</tbody></table></div>
+<p>Philosophers are split on the first question. In 2020, 33% said the meaning of life is subjective, 32% objective, and 16% that there's none.<sup data-s="survey"></sup></p>
+</div></details>
+<details class="fold"><summary>More of its vocabulary</summary><div>
+<p>What's given and not chosen is called <b>facticity</b>. Your capacity to interpret it and respond is <b>transcendence</b>.<sup data-s="existentialism"></sup> The unease that comes with noticing both is what existentialists call <b>anxiety</b>.<sup data-s="existentialism"></sup></p></div></details>
+<details class="fold"><summary>Who the existentialists were</summary><div>
+<p>It was never an organized school. Gabriel Marcel coined the word in 1943, and only Sartre and Simone de Beauvoir openly took the name.<sup data-s="existentialism"></sup> Martin Heidegger, whose work Sartre drew on, didn't take it, and Camus denied being one.<sup data-s="camus"></sup> Søren Kierkegaard and Friedrich Nietzsche wrote before the word existed.</p>
+<div id="fig-people" style="margin:0 0 22px"></div>
+<p>Several of them worked by <b>phenomenology</b>: describing experience exactly as it's lived. That's a method, and not an answer about the meaning of life.<sup data-s="phenom"></sup></p></div></details>
+<details class="fold"><summary>The case against it</summary><div>
+<p>The strongest criticism came from close by. If everyone is always free, what do we say to people whose options were taken away? Beauvoir argued that oppression can shut people in, that it's kept up by human choices, and so it can be changed. Frantz Fanon's "Black Skin, White Masks" (1952) showed what racism and colonial rule do to a person's lived experience, and helped give rise to Black existentialism.<sup data-s="existentialism"></sup> Sartre's own later work gave social and material conditions far more weight.<sup data-s="sartre"></sup></p>
+</div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>It gives no list of duties.</b> It says you'll have to answer for the choice. For which choice, go back to lesson 4.</li>
+<li><b>It isn't a logic.</b> Existentialists argue with the same "if" and "so" as anybody. What they reject is a system that claims to explain a life from the outside.</li>
+<li><b>Don't use it on others as a weapon.</b> "You always have a choice" is a hard thing to say to someone with two bad ones.</li>
+</ul></div></details>
+<details class="fold"><summary>Reading</summary><div>
+<p><a href="https://plato.stanford.edu/entries/existentialism/">"Existentialism"</a>, Stanford Encyclopedia of Philosophy, sections 3 to 5. Look for how freedom and circumstance are held together.</p></div></details>
+<h2>Problems</h2>
+<ol class="problems" id="p-5"></ol>
+</section>
+
+<section id="v-review-1">
+<h1>Review 1: Knowing and choosing</h1>
+<p>Lesson 1 and parts 1 and 2, mixed. The questions don't say which lesson they use. Leave a day or more after lesson 5, answer each one before opening its answer, and go back to a lesson only for the ones you missed.</p>
+<ol class="problems" id="r-1"></ol>
+</section>
+
+<section id="v-part-3">
+<h1>Part 3: Does it follow?</h1>
+<p class="lead">Parts 1 and 2 tested the memo's two sentences. Now suppose both survive: the saving is real, and it matters more than June. Does "we should switch" have to be right too? That's a question about the step, and logic is the study of steps like that.</p>
+<div id="fig-part3" class="wide"></div>
+<p>One standard logic handles most arguments. Some sentences don't fit it, for the three reasons in the picture, and each reason has led to logics of its own. Together they're the <b>logic zoo</b>.</p>
+<div class="steps">
+<div><h3><a href="#lesson-6">Lesson 6</a></h3><p>What it means for a conclusion to follow. This is the standard logic.</p></div>
+<div><h3><a href="#lesson-7">Lesson 7</a></h3><p>What to do with words such as "should", "must" and "may".</p></div>
+<div><h3><a href="#lesson-8">Lesson 8</a></h3><p>What to do when a statement isn't plainly true or false.</p></div>
+<div><h3><a href="#lesson-9">Lesson 9</a></h3><p>What to do when a new fact changes the answer.</p></div>
+</div>
+<p>By the end you can look at a rule or an argument and say whether the standard logic will do, and if not, which change it needs.</p>
+</section>
+
+<section id="v-lesson-6">
+<h1>Lesson 6: What "follows" means</h1>
+<h2>The question</h2>
+<div class="change"><b>The memo's step</b>Switching will save $40,000. A saving that size matters more than what we promised our supplier. So we should switch.</div>
+<p>Grant both sentences. Now look for a situation where they're true and the conclusion is still wrong. There's one. The new units really do cost $40,000 less, even after every other expense, and they fail a safety inspection. The saving is real, it outweighs the promise, and we still shouldn't switch, because the units could hurt somebody. So the conclusion doesn't follow.</p>
+<h2>Repairing it</h2>
+<p>The memo has left a sentence out: "If a saving outweighs what we promised our supplier, we should switch." Add it, and the conclusion follows. No situation makes all three sentences true and the conclusion false.</p>
+<p>The failed inspection hasn't gone away. It's now a case where the added sentence is false. That's the gain: the weak point is in plain view, and somebody has to defend it or fix it. "If a saving outweighs what we promised our supplier, <i>and the units are safe</i>, we should switch." Now the memo needs one more premise, "The units are safe", and somebody has to go and check it.</p>
+<h2>The words for this</h2>
+<div class="def">
+<p><b>Follows:</b> a conclusion follows when no possible case makes the premises true and the conclusion false.<sup data-s="classical"></sup> An argument like that is called <b>valid</b>.</p>
+<p><b>Counterexample:</b> a case that does. One is enough.</p>
+<p><b>Classical logic:</b> the standard system, dating from work published by Gottlob Frege in 1879.<sup data-s="frege"></sup> "Classical" here means standard, not ancient.</p>
+</div>
+<p>"Follows" says nothing about whether the premises are right. Whether they are is up to questions 1 and 2. It's possible to reason perfectly from a false start.</p>
+<h2>Try it</h2>
+<p>Grant the premises. Does the conclusion follow?</p>
+<div class="sort" id="sort-6"></div>
+<h2>Worked example: the payments team</h2>
+<div class="change"><b>The argument</b>Skipping code review makes a team ship more faults than it otherwise would. The payments team ships more faults than any other. So the payments team skips code review.</div>
+<ol class="work">
+<li><p><b>Grant the premises.</b> Suppose skipping review does add faults, and the count is right.</p></li>
+<li><p><b>Look for a counterexample.</b> The payments team reviews everything, and its faults come from an old system it has to connect to. Both premises are still true.</p></li>
+<li><p><b>So it doesn't follow.</b> The first premise says what skipping review leads to. It doesn't say that nothing else leads there.</p></li>
+<li><p><b>Find the missing sentence.</b> "Only teams that skip review have the most faults." With that, the conclusion follows. Said aloud, it's hard to believe.</p></li>
+</ol>
+<div class="short"><h2>In short</h2>
+<p>A conclusion follows when no case makes the premises true and the conclusion false. If you find such a case, look for the sentence that was left out. The standard logic takes "we should switch" as one solid block. The next lesson looks inside it.</p></div>
+<h2>Going deeper</h2>
+<details class="fold"><summary>Where logic came from: four traditions before 1879</summary><div>
+<p>Logic is often described as a single Greek invention that grew steadily. Greece alone had two systems, and India worked out its own. Ibn Sina started from Aristotle's and rebuilt it.</p>
+<div id="fig-time" class="wide"></div>
+<div class="steps">
+<div><h3>Aristotle: terms</h3><p>Fourth century BCE. He studied how <i>classes</i> of things relate, such as all, some or none.<sup data-s="ancient"></sup> "Every auditor is certified. Everyone certified is insured. So every auditor is insured."</p></div>
+<div><h3>The Stoics: whole sentences</h3><p>Third century BCE, above all Chrysippus. They studied how <i>statements</i> connect.<sup data-s="ancient"></sup> "If the first, then the second. The first. So the second." It faded from view and was recognized for what it was only in the 20th century.<sup data-s="ancient"></sup></p></div>
+<div><h3>Nyāya: reaching knowledge in debate</h3><p>India, with a founding text from about 200 CE. An inference had to give its reason and a case that both sides accept, because the aim was a <i>true belief</i>, not just a correct form.<sup data-s="nyaya"></sup></p></div>
+<div><h3>Ibn Sina: time and necessity</h3><p>Central Asia and Persia, around 1020 to 1030, known in Latin as Avicenna. He read "every A is B" as carrying a hidden "for how long": as long as the thing exists, or only while it's A.<sup data-s="ibnsina"></sup> Later logic in Arabic divides into before and after him.</p></div>
+</div>
+<p>Aristotle's logic handled classes and the Stoics' handled whole sentences, and neither dealt easily with relations between things. Frege's short book covered all three with one set of rules.<sup data-s="frege"></sup> George Boole had put part of logic into algebra in 1847,<sup data-s="boole"></sup> and Charles Peirce, who didn't know of Frege's work, reached his own full account of "all" and "some" by 1885.<sup data-s="peirce"></sup></p>
+<p>This history is short. There was major work in China, medieval Europe and Tibet too, and more in India than one school.</p></div></details>
+<details class="fold"><summary>Worked example: an inference in five Nyāya steps</summary><div>
+<p>The traditional example is a hill with smoke on it.<sup data-s="nyaya"></sup></p>
+<div class="scroll"><table class="proof"><thead><tr><th></th><th>Step</th><th>Its job</th></tr></thead><tbody>
+<tr><td>1</td><td>There's fire on the hill</td><td>the thesis</td></tr>
+<tr><td>2</td><td>Because there's smoke on the hill</td><td>the reason</td></tr>
+<tr><td>3</td><td>Wherever there's smoke there's fire, as in a kitchen</td><td>the rule, with a case everyone accepts</td></tr>
+<tr><td>4</td><td>This hill is smoky in the same way</td><td>the application</td></tr>
+<tr><td>5</td><td>So there's fire on the hill</td><td>the conclusion</td></tr>
+</tbody></table></div>
+<p>To a modern logician, steps 3 and 4 already give step 5, so steps 1 and 2 are repetition. As a way to persuade somebody in the room, they aren't. Step 1 says what's at stake, and the kitchen shows that the rule rests on something.</p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>Following is a high bar.</b> Many good arguments only make their conclusion likely. <a href="../LOGIC-100/">LOGIC-100</a> covers those.</li>
+<li><b>The older systems aren't failed attempts at Frege's.</b> Each fits what it was for.</li>
+</ul></div></details>
+<details class="fold"><summary>Reading</summary><div>
+<p><a href="https://iep.utm.edu/nyaya/">"Nyāya"</a>, Internet Encyclopedia of Philosophy, the part on inference. Look for what counts as an acceptable example.</p></div></details>
+<h2>Problems</h2>
+<ol class="problems" id="p-6"></ol>
+</section>
+
+<section id="v-lesson-7">
+<h1>Lesson 7: Adding words: must, may, knows</h1>
+<h2>The question</h2>
+<p>The memo ends "we should switch". That doesn't say that anyone will. The current supplier's contract has a sentence of the same kind:</p>
+<div class="change"><b>The contract</b>The customer must give 60 days' notice before leaving.</div>
+<p>We're the customer. Have we given notice? The sentence doesn't say. Yet "must" clearly means something, and people reason with it all day. The standard logic can't help, because it treats "the customer must give notice" as one block, with no connection to "the customer gave notice".</p>
+<p>The first kind of change opens that block. It keeps every rule of the standard logic and adds the words.</p>
+<h2>The idea: other situations</h2>
+<p>To say that something <i>must</i> be so is to say more than that it is so. It's so in every situation that counts. To say that it <i>may</i> be so is to say that it's so in at least one of them.</p>
+<div class="def">
+<p><b>Must P:</b> P is true in every situation that counts.</p>
+<p><b>May P:</b> P is true in at least one of them. So "may P" is the same as "not: must not P".<sup data-s="modal"></sup></p>
+<p><b>Possible worlds:</b> the usual name for the situations.</p>
+</div>
+<p>Everything then turns on which situations count. For the contract, it's the ones where everybody does what they've agreed to. The actual one may not be among them. That's why "must" doesn't tell you what happened.</p>
+<h2>Which situations count?</h2>
+<p>The same word can point at different situations, so the first thing to ask is which kind of "must" it is. Other words work the same way. "We know" looks at every situation that fits what we know. "Always" looks at every later moment, and "in the end" at one or more of them.</p>
+<div class="scroll"><table><thead><tr><th>Kind</th><th>An example</th><th>Situations that count</th><th>So is it the case?</th></tr></thead><tbody>
+<tr><td><b>Duty</b></td><td>You must give notice</td><td>those where all duties are met</td><td class="bad">Not necessarily. "Obligations can be violated"<sup data-s="modal"></sup></td></tr>
+<tr><td><b>Necessity</b></td><td>A total must equal the sum of its parts</td><td>every possible one</td><td class="ok">Yes</td></tr>
+<tr><td><b>Knowledge</b></td><td>We know they got the letter</td><td>all that fit what we know</td><td class="ok">Yes. You can't know what's false</td></tr>
+</tbody></table></div>
+<p>Each has a logic with its own name: <b>deontic</b> logic for duty, <b>modal</b> logic for necessity, and <b>epistemic</b> logic for knowledge.<sup data-s="deontic modal epistemic"></sup> "Modal logic" is also used for the whole family.</p>
+<h2>Try it: break "must, so is"</h2>
+<p>Look for a setting where "must" is true and the report still isn't filed. Some readings have one and some don't.</p>
+<div class="lab"><div class="two"><div>
+<label for="m-read" class="small">Reading</label><select id="m-read"></select>
+<fieldset><legend>Where is the report filed?</legend>
+<label><input type="checkbox" id="m-0" checked>Here, as things are</label>
+<label><input type="checkbox" id="m-1" checked>Situation A</label>
+<label><input type="checkbox" id="m-2" checked>Situation B</label></fieldset>
+<p id="m-say" class="say" aria-live="polite"></p></div><div id="fig-m7"></div></div></div>
+<h2>Worked example: three readings of one sentence</h2>
+<div class="change"><b>The sentence</b>The backup must have finished.</div>
+<ol class="work">
+<li><p><b>As a duty.</b> The rules require a finished backup. If it hasn't finished, the sentence is still true, and somebody has broken a rule.</p></li>
+<li><p><b>As a conclusion from evidence.</b> "The light is green, so it must have finished." The claim is that it's so in every situation that fits what the speaker knows. If it hasn't finished, that claim was false, and the speaker knew less than they thought.</p></li>
+<li><p><b>As a condition.</b> "For the upgrade to start, the backup must have finished." This says nothing about whether it has.</p></li>
+<li><p><b>The cost of mixing them.</b> An auditor reads the first and hears the second: "it must have finished, so it did". Write "is required to" for a duty, and "we conclude that" for the second.</p></li>
+</ol>
+<div class="short"><h2>In short</h2>
+<p>"Must" means true in every situation that counts, and "may" means true in at least one. Ask which situations those are. If the actual one might not be among them, "must" doesn't tell you what is. Adding words left the old rules alone. The next lesson has a file where the old rules themselves get stuck.</p></div>
+<h2>Going deeper</h2>
+<details class="fold"><summary>Two more readings: belief and time</summary><div>
+<p><b>Belief.</b> "She believes that P" looks at every situation that fits what she believes. The actual one may not be among them, so P may be false.<sup data-s="epistemic"></sup> That's what separates belief from knowledge. The logic is called doxastic.</p>
+<p><b>Time.</b> "From now on, always P" looks at now and every later moment, in the version used for programs, so P holds now.<sup data-s="temporal"></sup> The logic is called temporal.</p></div></details>
+<details class="fold"><summary>In use: promises about time</summary><div>
+<p>Temporal logic is a working tool for specifying and checking programs, an idea that goes back to Amir Pnueli's paper of 1977.<sup data-s="temporal"></sup> Two kinds of promise matter most. <b>Safety</b> says that something bad never happens. <b>Liveness</b> says that something good eventually does. A system that never replies is perfectly safe, and fails the second.</p>
+<p>Amazon's engineers reported using a specification language that describes every possible history of a system on ten large systems. In one, it found a way to lose data that took 35 steps to reach and had passed design review, code review and testing. In another, a liveness fault got through, because liveness hadn't been checked.<sup data-s="amazon"></sup></p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>Duty behaves oddly inside "or".</b> If you must mail the letter, standard deontic logic says you must mail it or burn it, since every situation with it mailed has one or the other. Nobody hears it as leave to burn it. This is Ross's paradox, from 1941.<sup data-s="deontic"></sup></li>
+<li><b>Duties for when duty fails.</b> "Don't be late. If you're late, call." The second applies only where the first is broken, and the simple systems handle it badly.<sup data-s="deontic"></sup></li>
+<li><b>It idealizes knowers.</b> In the standard system you know everything that follows from what you know.<sup data-s="epistemic"></sup> Nobody does.</li>
+</ul></div></details>
+<details class="fold"><summary>Reading</summary><div>
+<p><a href="https://plato.stanford.edu/entries/logic-modal/">"Modal Logic"</a>, Stanford Encyclopedia of Philosophy, sections 1 to 3. Look at the table of logics, and at why the rule from "must" to "is" is dropped for duty.</p></div></details>
+<h2>Problems</h2>
+<ol class="problems" id="p-7"></ol>
+</section>
+
+<section id="v-lesson-8">
+<h1>Lesson 8: More than true and false</h1>
+<h2>The question</h2>
+<p>The company opens its file on the new supplier and finds three problems.</p>
+<div class="scroll"><table><thead><tr><th>In the file</th><th>What's wrong</th></tr></thead><tbody>
+<tr><td>Insured: <i>(blank)</i></td><td>Something is missing</td></tr>
+<tr><td>Passed inspection: yes in one report, no in another</td><td>Two records conflict</td></tr>
+<tr><td>Delivery: "fast"</td><td>The word has no sharp edge</td></tr>
+</tbody></table></div>
+<p>The standard logic assumes that every statement is simply true or simply false, and never both. None of these entries gives you a plain true or a plain false, each for a different reason. In the first two the trouble is in the record: the supplier is insured or it isn't, whatever the file says. In the third it's in the word.</p>
+<p>The second kind of change drops that assumption. All three repairs below allow more than true and false. Each then loses something else that people take for granted, so each has a price.</p>
+<h2>Repair 1. Missing: allow "neither"</h2>
+<p>Give the entry "the supplier is insured" a third value, for undefined or unknown.</p>
+<p><b>The price:</b> in the standard logic "it is, or it isn't" always holds. That rule is called <b>excluded middle</b>. Here, for the blank field, "insured, or not insured" is itself unknown.</p>
+<p><b>In use:</b> SQL works with true, false and null, "which represents 'unknown'".<sup data-s="postgres"></sup></p>
+<p class="name">A statement that's neither is a <b>gap</b>. The system is <b>Kleene's logic</b>.<sup data-s="manyval"></sup></p>
+<h4>Worked example: the missing ten</h4>
+<div class="change"><b>The report</b>A table has 100 customers. 60 have region East, 30 have region West, and 10 have no region recorded.</div>
+<ol class="work">
+<li><p><b>Ask for East.</b> 60 rows.</p></li>
+<li><p><b>Ask for everything that isn't East.</b> 30 rows. Not 40.</p></li>
+<li><p><b>Ask for "East, or not East".</b> 90 rows. In classical logic that condition is true of everything. Here ten customers are missing.</p></li>
+<li><p><b>Find the rule that went.</b> For a blank region, "is East" is unknown. "Isn't East" is unknown too, and unknown or unknown is unknown. A query keeps only the rows where the condition is true.</p></li>
+<li><p><b>Say which was meant.</b> Ask for "East, or not East, or region missing" and you get 100. A report that says 40% of customers are outside the East has counted the blanks as outside. One that says 30% has counted them in the total but not as outside. One that says 33% has left them out altogether. Each should say so.</p></li>
+</ol>
+<h2>Repair 2. Conflicting: allow "both"</h2>
+<p>In the standard logic a contradiction is worse than it looks. From "it passed, and it didn't" you can derive anything at all.<sup data-s="classical"></sup> The rule is called <b>explosion</b>, and the example below shows how it happens. This repair lets the entry be both true and false, and stops the clash from spreading to the rest of the file.</p>
+<p><b>The price:</b> you can no longer go from "A or B" and "not A" to B.<sup data-s="paracons"></sup></p>
+<p><b>In use:</b> stores of information that already hold a conflict and still have to be used.</p>
+<p class="name">A statement that's both is a <b>glut</b>. The system is the <b>logic of paradox</b>. Any logic without explosion is called <b>paraconsistent</b>.</p>
+<h4>Worked example: how one contradiction spreads</h4>
+<div class="scroll"><table class="proof"><thead><tr><th></th><th>Line</th><th>Why</th></tr></thead><tbody>
+<tr><td>1</td><td>The unit passed, and it didn't pass</td><td>the conflict in the file</td></tr>
+<tr><td>2</td><td>The unit passed</td><td>half of line 1</td></tr>
+<tr><td>3</td><td>The unit passed, or the supplier is bankrupt</td><td>line 2 is enough to make an "or" true</td></tr>
+<tr><td>4</td><td>The unit didn't pass</td><td>the other half of line 1</td></tr>
+<tr><td>5</td><td>The supplier is bankrupt</td><td>line 3, with its first half ruled out by line 4</td></tr>
+</tbody></table></div>
+<p>Nothing in the file says anything about bankruptcy, and any other sentence could have stood in its place. Each step looks harmless. The logic of paradox refuses line 5. Losing that step is the price of this repair. Stopping this kind of spread is what it buys.</p><h2>Repair 3. Borderline: allow degrees</h2>
+<p>Let truth run from 0 to 1, so that "delivery is fast" can be true to degree 0.7.<sup data-s="fuzzy"></sup></p>
+<p><b>The price</b>, in the common version: "fast, or not fast" stops being fully true, and "fast and not fast" stops being fully false. The slider shows how much.</p>
+<div class="lab"><div class="two"><div>
+<label for="f-x" style="display:block">"Delivery is fast" is true to degree <b id="f-v"></b></label><input type="range" id="f-x" min="0" max="10" value="7">
+<p id="f-say" class="say" aria-live="polite"></p></div><div id="fig-f"></div></div></div>
+<p><b>In use:</b> control systems, such as heating that responds to "a bit cold".</p>
+<p class="name">This is <b>fuzzy logic</b>. The rules themselves are exact.</p><h2>Try it</h2>
+<p>More entries from the supplier file. Which kind of trouble is each one?</p>
+<div class="sort" id="sort-8"></div>
+<div class="short"><h2>In short</h2>
+<p>When a statement isn't plainly true or false, ask why. Missing calls for a gap, conflicting for a glut, borderline for degrees. Then ask what the repair stops you from concluding. All of this was about what the file says today. The next lesson is about what happens when it changes.</p></div>
+<h2>Going deeper</h2>
+<details class="fold"><summary>What each repair costs, law by law</summary><div>
+<p>Here are five laws of the standard logic, run through the first two repairs. Both give "and", "or" and "not" the same tables: "and" takes the lower of two values, "or" the higher, with the third value halfway. They differ in one thing. Kleene's logic lets you assert only what's true. The logic of paradox also lets you assert what's both.</p>
+<ol><li>"P or not P" always holds.</li><li>P and "not P" can never both be asserted.</li><li>From P and "not P", anything follows.</li><li>P or Q. Not P. So Q.</li><li>If P then Q. P. So Q. Here "if P then Q" means "not P, or Q".</li></ol>
+<div class="lab"><label for="z-pick" class="small">System</label><select id="z-pick"></select>
+<label for="z-guess" class="small">Your answer first: how many of the five laws survive?</label><select id="z-guess"><option value="">Your answer...</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+<div id="z-out" class="scroll" aria-live="polite"></div></div></div></details>
+<details class="fold"><summary>Two logics changed for other reasons</summary><div>
+<div class="steps">
+<div><h3>Intuitionistic logic</h3><p>The trouble here is a claim nobody has proved. To assert "P or Q" you need a proof of P or a proof of Q.<sup data-s="intuition"></sup> So "P or not P" isn't free: for an open question you have neither. There's no third value. This logic never says that "it is, or it isn't" is false, only that it hasn't been earned.</p></div>
+<div><h3>Relevant logic</h3><p>The trouble here is an "if" with no connection behind it. "If P then Q" can be a law only if P and Q share some content.<sup data-s="relevance"></sup> That blocks "if the moon is cheese, it's raining or it isn't", which classical logic allows.</p></div>
+</div></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>Tolerating a contradiction isn't believing one.</b> A paraconsistent logic only stops the damage from spreading. The view that some contradictions are true is a separate one, called dialetheism.<sup data-s="paracons"></sup></li>
+<li><b>A degree of truth isn't a chance.</b> A glass that's exactly half full makes "it's full" half true. That isn't a 50% chance of a full glass.</li>
+<li><b>Most vagueness needs a definition, not a new logic.</b> If "fast" is causing trouble, write down a number of days.</li>
+</ul></div></details>
+<details class="fold"><summary>Reading</summary><div>
+<p><a href="https://plato.stanford.edu/entries/logic-paraconsistent/">"Paraconsistent Logic"</a>, Stanford Encyclopedia of Philosophy, sections 1 and 2. Look for the reasons that have nothing to do with true contradictions.</p></div></details>
+<h2>Problems</h2>
+<ol class="problems" id="p-8"></ol>
+</section>
+
+<section id="v-lesson-9">
+<h1>Lesson 9: Taking it back: normally, unless</h1>
+<h2>The question</h2>
+<div class="change"><b>Monday</b>Orders from this supplier normally arrive within a week. We ordered on Friday. So it'll be here by next Friday.</div>
+<p>On Tuesday the news reports a strike at the port. You withdraw the conclusion. Your reasons on Monday are still true, and it wasn't a mistake to rely on them. You learned something.</p>
+<p>The standard logic has no room for that. By lesson 6's test Monday's conclusion never followed, because a strike was always possible. And when a conclusion does follow, it's safe forever: learning more never undoes it. (The name for this is <b>monotony</b>.) So the standard logic can't describe a conclusion that was reasonable on Monday and withdrawn on Tuesday.</p><p> The third kind of change allows take-backs.</p>
+<h2>Two ways to conclude with the right to take it back</h2>
+<div class="ans one"><div><h3>1. Normally, unless</h3>
+<p>Use a rule that applies until something blocks it. "Orders normally arrive within a week" holds until you hear about a strike.</p>
+<p class="name">The rule is a <b>default</b>, and this is <b>default logic</b>.<sup data-s="nonmono"></sup></p></div></div>
+<div class="ans one"><div><h3>2. Not on the list, so no</h3>
+<p>Lesson 8 treated a blank as unknown. Sometimes a missing entry should count as no. The difference is whether the record is meant to be complete. The company's list of approved suppliers doesn't include the new one, so it isn't approved. If you then learn that it was approved last week and nobody updated the list, you take the conclusion back.</p>
+<p class="name">This is the <b>closed-world assumption</b>.<sup data-s="cwa"></sup></p></div></div>
+<p>A conclusion drawn on those terms is called <b>defeasible</b>, and the logics built for it are <b>non-monotonic</b>, which means that they allow take-backs.<sup data-s="nonmono"></sup></p>
+<h2>Try it: watch a conclusion go</h2>
+<p>The purchasing system has two defaults and one strict rule.</p>
+<div class="lab"><div class="two"><div>
+<ol><li>Orders from approved suppliers normally go straight through.</li><li>Orders over $50,000 normally don't.</li><li>Orders from a blocked supplier never do.</li></ol>
+<fieldset><legend>What you know about the order</legend>
+<label><input type="checkbox" id="n-fin" checked>The supplier is approved</label>
+<label><input type="checkbox" id="n-con">It's over $50,000</label>
+<label><input type="checkbox" id="n-sus">The supplier is blocked</label></fieldset>
+<label><input type="checkbox" id="n-cwa">If no answer can be settled, treat it as no</label>
+</div><div>
+<label for="n-guess" class="small">Your answer first: does it go straight through?</label><select id="n-guess"><option value="">Your answer...</option><option value="y">Yes</option><option value="n">No</option><option value="u">Not settled</option></select>
+<div id="n-out" aria-live="polite"></div></div></div></div>
+<p>When two defaults collide there are two policies. A <b>skeptical</b> reasoner concludes only what holds on every way of resolving the clash, so here nothing. A <b>credulous</b> one picks a way and goes with it.<sup data-s="nonmono"></sup> Neither is a mistake. A system that hasn't chosen between them has a gap in its specification.</p>
+<h2>Worked example: no flight listed</h2>
+<div class="change"><b>The question</b>A client asks a travel agent for a direct flight between two small cities. The agent checks the database, finds none, and says: "There isn't one."</div>
+<div id="fig-cwa" class="wide"></div>
+<ol class="work">
+<li><p><b>What was found.</b> No record of a flight. That's all the database said.</p></li>
+<li><p><b>What was added.</b> "If there were one, it would be listed." That's what turns "not found" into "no".<sup data-s="nonmono"></sup></p></li>
+<li><p><b>Is it earned here?</b> For scheduled airlines, nearly. The record is meant to be complete.</p></li>
+<li><p><b>The same step on a weaker record.</b> "There's no record of a complaint, so nobody has complained." Now it depends on whether complaints get recorded. The step is the same and the support is gone.</p></li>
+<li><p><b>Write it down.</b> For each list, say whether missing means no, or means unknown. An access list should mean no. A list of known defects shouldn't.</p></li>
+</ol>
+<div class="short"><h2>In short</h2>
+<p>Much everyday reasoning is "normally" and "not on the list". Both give conclusions you can take back. Say which rules are defaults, which are strict, and what a missing record means. That's the last of the three changes, and lesson 10 puts the whole course to work on the memo.</p></div>
+<h2>Going deeper</h2>
+<details class="fold"><summary>Do people reason this way?</summary><div>
+<p>They do, even with arguments that classical logic calls settled. In a study by Ruth Byrne, people were told: "If she has an essay to finish, she will stay late in the library. She has an essay to finish." 96% concluded that she'll stay late. When a further sentence was added, "If the library is open, she will stay late in the library", 38% did.<sup data-s="byrne"></sup> Nothing had been taken away. A possible obstacle had been brought to mind.</p>
+</div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>Not everything should be open to revision.</b> "Nobody approves their own payment" shouldn't give way to a special case. Decide which rules are strict.</li>
+<li><b>"Normally" has no number.</b> A default doesn't say whether it holds 99 times in 100 or 60. When that matters you need probability, which <a href="../LOGIC-100/">LOGIC-100</a> covers.</li>
+<li><b>Exceptions have exceptions.</b> Once there are dozens of defaults, nobody can predict the result by reading them. Test it with cases.</li>
+</ul></div></details>
+<details class="fold"><summary>Reading</summary><div>
+<p><a href="https://plato.stanford.edu/entries/logic-nonmonotonic/">"Non-monotonic Logic"</a>, Stanford Encyclopedia of Philosophy, sections 1 to 3. Look for the travel agent.</p></div></details>
+<h2>Problems</h2>
+<ol class="problems" id="p-9"></ol>
+</section>
+
+<section id="v-lesson-10">
+<h1>Lesson 10: Putting it back together</h1>
+<h2>The memo, one last time</h2>
+<div class="change"><b>As it was written</b>Switching will save us $40,000 next year. A saving that size matters more than what we promised our current supplier. So we should switch.</div>
+<ol class="work">
+<li><p><b>How do you know?</b> The price difference was looked up, and the multiplication needs no looking. The order for next year is a step beyond what's been seen. Say so: "if we buy as many". A count could show the claim false, so it says something.</p></li>
+<li><p><b>What matters?</b> The memo weighs the promise against the saving and says that the saving wins. It doesn't say why. Somebody who starts from the act will ask whether a lower price can ever outweigh your word. Somebody who starts from the person will ask what a trustworthy company would do. It also weighs the wrong amount. Keeping the promise doesn't cost $40,000. It costs what we'd have saved on units bought before July. And nobody in the memo is choosing.</p></li>
+<li><p><b>Does it follow?</b> Not as it stands. The units might fail inspection, and the memo has no sentence that rules that out. It also skips two rules we met along the way: the contract's 60 days' notice, which is a duty, and delivery within a week, which is a default.</p></li>
+</ol>
+<div class="change"><b>As it could be written</b>If we buy as many units as this year, and both prices hold, switching saves about $40,000 a year. We promised our current supplier we'd stay through June, and we'll keep to that unless they release us. If the new units pass our inspection, no other cost cancels the saving, and we've kept our word, we should switch. So I recommend inspecting the units now. If they pass and no such cost turns up, we give our 60 days' notice by May 1 and switch on July 1. Orders normally arrive within a week, but we'll hold some stock in case the first one doesn't. This is my recommendation, and I'll answer for it.</div>
+<p>It uses no names of schools or logics. That's how most of this course is meant to show up at work.</p>
+<h2>Choosing a logic</h2>
+<p>Only question 3 needs a logic, and usually the standard one will do. Three checks tell you when it won't. If none applies, stay with it.</p>
+<div id="fig-choose" class="wide"></div>
+<p>Changing the logic is the last thing to try. When two people disagree, look first at what the words mean, then at the facts, then at what each thinks matters.</p>
+<h2>Try it</h2>
+<p>Which logic does each case need?</p>
+<div class="sort" id="sort-10"></div>
+<h2>Worked example: a leave policy</h2>
+<div class="change"><b>The policy</b>Staff normally get their first choice of dates. Requests must be answered within five days. A team is never left with nobody on duty. Leave is refused if the request is unreasonable.</div>
+<ol class="work">
+<li><p><b>"Normally".</b> A default. It needs a list of what overrides it, and a rule for when two people's first choices clash.</p></li>
+<li><p><b>"Must be answered".</b> A duty. The policy also has to say what happens when it's broken: does silence after five days mean yes?</p></li>
+<li><p><b>"Never left with nobody".</b> A promise about every moment. It's strict, so it beats the default.</p></li>
+<li><p><b>"Unreasonable".</b> Borderline. You could use degrees. It's cheaper to write three examples on each side of the line.</p></li>
+<li><p><b>What's silent.</b> A request with no dates filled in. Is it refused, or unanswered? The policy never says whether missing means no.</p></li>
+</ol>
+<div class="short"><h2>In short</h2>
+<p>Three questions: how do you know, what matters, does it follow. Schools answer the first two. For the third, start with the standard logic, and change it only when a word, a gap or a "normally" makes you. <a href="../LOGIC-100/">LOGIC-100</a> takes up the third question in full.</p></div>
+<h2>Going deeper</h2>
+<details class="fold"><summary>Is there one correct logic?</summary><div>
+<p>The course has kept two kinds of name apart. There's one place where they touch: is there a single correct logic, or are there several? That's a question <i>about</i> logic. Using one logic to settle it would take that logic for granted, and here there are schools again.</p>
+<div class="def">
+<p><b>Logical monism:</b> exactly one logic is correct.<sup data-s="pluralism"></sup></p>
+<p><b>Logical pluralism:</b> more than one is.<sup data-s="pluralism"></sup></p>
+<p><b>Logical nihilism:</b> none is.<sup data-s="classical"></sup></p>
+</div>
+<p>The 2020 survey asked a nearby question: classical or non-classical? 54% accepted or leaned toward classical logic, 26% toward a non-classical one, and 30% gave another answer. Again, some chose more than one. It didn't ask whether only one logic is correct.<sup data-s="survey"></sup> You can leave the question open and still use the chart.</p>
+</div></details>
+<details class="fold"><summary>Three schools that made logic</summary><div>
+<p>Around 1900 the question was what mathematics rests on. Three schools answered, and each left something behind in the zoo.<sup data-s="mathphil"></sup></p>
+<div id="fig-sch" class="wide"></div>
+<div class="steps">
+<div><h3>Logicism</h3><p>Mathematics, or at least arithmetic, is logic. Frege tried to show it for arithmetic, and in 1902 a letter from Bertrand Russell showed that one of his basic laws led to a contradiction.<sup data-s="mathphil frege"></sup> By explosion, a system with one contradiction proves everything, so it proves nothing worth having.</p></div>
+<div><h3>Intuitionism</h3><p>Mathematics is something people construct, so a claim is true only when there's a construction for it. L. E. J. Brouwer rejected excluded middle on those grounds, and Arend Heyting and others turned the result into a system.<sup data-s="intuition"></sup> Here a school produced a logic.</p></div>
+<div><h3>Formalism</h3><p>Treat higher mathematics as a set of exact rules for working with symbols. David Hilbert wanted to prove, by means nobody could doubt, that rules like these never lead to a contradiction. Kurt Gödel's theorems of 1931 are generally taken to show that the plan can't work as he meant it.<sup data-s="mathphil"></sup></p></div>
+</div>
+<p>Rudolf Carnap, a logical empiricist, thought the schools didn't have to fight it out. "In logic there are no morals": anyone may build a system, as long as they state its rules clearly.<sup data-s="pluralism"></sup></p></div></details>
+<details class="fold"><summary>The case against having several correct logics</summary><div>
+<p>Suppose two correct logics disagree about one argument, and you accept its premises. Should you accept the conclusion? If the answer is yes, the logic that said no seems to have been overruled, and there was only one in charge all along. This is known as the collapse argument.<sup data-s="pluralism"></sup></p>
+<p>The argument assumes that logic tells you what you ought to believe, and some pluralists deny that.<sup data-s="pluralism"></sup> Another reply is that each logic is correct for its own subject. Critics answer that this may just be monism with a longer rule book.<sup data-s="pluralism"></sup></p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>Mixing has a price.</b> Put defaults, duties and gaps in one rule book and nobody can say in advance what follows. Keep the kinds apart and label them.</li>
+</ul></div></details>
+<details class="fold"><summary>Reading</summary><div>
+<p><a href="https://plato.stanford.edu/entries/logical-pluralism/">"Logical Pluralism"</a>, Stanford Encyclopedia of Philosophy, the introduction and section 1. Look for how one definition of "follows" can give several logics.</p></div></details>
+<h2>Problems</h2>
+<ol class="problems" id="p-10"></ol>
+</section>
+
+<section id="v-review-2">
+<h1>Review 2: The whole course</h1>
+<p>Mostly part 3, with some that reach back. Come back to both reviews after about a month, and answer from memory.</p>
+<ol class="problems" id="r-2"></ol>
+</section>
+
+<section id="v-guide-schools">
+<h1>Look up a school</h1>
+<p>The main schools in the course, one entry each, grouped by the question they answer. Falsifiability is one philosopher's test and not a school, so it's in <a href="#lesson-3">lesson 3</a>. The third group is about logic and mathematics themselves, from lesson 10.</p>
+<div class="wide fig-schools"></div>
+<div id="g-schools"></div>
+</section>
+
+<section id="v-guide-logics">
+<h1>Look up a logic</h1>
+<p>Every logic in the course, grouped as in part 3: the standard one, then the three kinds of change, and two logics changed for other reasons. The systems that came before the standard one are at the top. Ibn Sina's is described in <a href="#lesson-6">lesson 6</a>, under Going deeper.</p>
+<div class="wide fig-zoo"></div>
+<div id="g-logics"></div>
+</section>
+
+<section id="v-sources"></section>
+</main>
+<script>
+{
+/* shared/course.js: start */
+const $=i=>document.getElementById(i);
+/* ---------- drawing. Weights run from 2 (quiet) to 5 (marked). ---------- */
+const ln=(x1,y1,x2,y2,c='var(--ink)',w=3,x='')=>`<path d="M${x1} ${y1}L${x2} ${y2}" fill="none" stroke="${c}" stroke-width="${w*.6}" ${x}/>`;
+const box=(x,y,w,h,t,s='',c='var(--ink)',lw=3,x2='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="none" stroke="${c}" stroke-width="${lw*.6}" ${x2}/>`+tx(x+w/2,y+h/2+(s?-4:6),t)+(s?tx(x+w/2,y+h/2+16,s,'s'):'');
+const tx=(x,y,t,k='',c='',a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${k}" ${c?`style="fill:${c}"`:''}>${t}</text>`;
+const ar=(x1,y1,x2,y2,c='var(--ink)',x='')=>{const a=Math.atan2(y2-y1,x2-x1),h=d=>x2-11*Math.cos(a+d)+' '+(y2-11*Math.sin(a+d));return ln(x1,y1,x2-8*Math.cos(a),y2-8*Math.sin(a),c,3,x)+`<path d="M${x2} ${y2}L${h(.4)}L${h(-.4)}Z" fill="${c}"/>`};
+const svg=(w,h,label,b)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${b}</svg>`;
+/* colour roles, see COURSE-GUIDE.md */
+const O='var(--orange)',P='var(--pink)',G='var(--green)',B='var(--blue)',S='var(--soft)';
+
+/* ---------- lists and sources ---------- */
+const rows=a=>a.map(([h,p,k],i)=>`<div${k==='now'?' class="now"':''}><h3>${h}</h3><p>${p}</p></div>`).join('');
+/* own: the course's sources, [text, link, key] each. In a page, <sup data-s="key key"></sup> becomes
+   the numbered notes for those keys. Call sources last. about: how far to trust them, shown above the list. */
+const sources=(own,about='')=>{$('v-sources').innerHTML=`<h1>Sources</h1>${about&&`<p>${about}</p>`}<ol id="notes">`+own.map(([a,b])=>`<li>${a} <a href="${b}">${b.replace('https://','')}</a></li>`).join('')+'</ol>';
+document.querySelectorAll('[data-s]').forEach(e=>e.innerHTML=e.dataset.s.split(' ').map(k=>{const i=own.findIndex(o=>o[2]===k)+1;if(!i)console.error('no source',k);return`<a href="#sources" aria-label="Source ${i}">${i}</a>`}).join(' '));
+own.forEach(o=>{if(!document.querySelector(`[data-s~="${o[2]}"]`))console.error('source never cited',o[2])})};
+
+/* ---------- views: each view is a <section id="v-id">, and #id opens it.
+   ['start','Start'] is a plain tab. ['Boards',['board-1','board-2']] is a menu, and each entry
+   is named by its section's h1. {head:'Part 1'} among them is a heading. ['id',null,'tab'] puts a view in that tab's menu. ---------- */
+const views=V=>{const T=[];V.forEach(([a,b,c])=>Array.isArray(b)?T.push([a,b.filter(i=>!i.head),b]):b?T.push([b,[a]]):T.find(t=>t[1].includes(c))[1].push(a));
+ const nav=$('nav'),ids=T.flatMap(t=>t[1]),name=i=>$('v-'+i).querySelector('h1').textContent,panel=document.createElement('div');
+ panel.className='menu';panel.id='menu';panel.hidden=true;
+ nav.innerHTML=T.map(([t,v],i)=>v.length>1?`<button data-t="${i}" aria-expanded="false" aria-controls="menu">${t}</button>`:`<a data-t="${i}" href="#${v[0]}">${t}</a>`).join('');nav.append(panel);
+ const tabs=[...nav.querySelectorAll('[data-t]')],here=()=>ids.includes(location.hash.slice(1))?location.hash.slice(1):ids[0];
+ const close=()=>{panel.hidden=true;tabs.forEach(t=>t.ariaExpanded&&t.setAttribute('aria-expanded','false'))};
+ const go=()=>{const k=here();close();ids.forEach(v=>$('v-'+v).hidden=v!==k);
+  tabs.forEach((t,i)=>T[i][1].includes(k)?t.setAttribute('aria-current',T[i][1].length>1?'true':'page'):t.removeAttribute('aria-current'));scrollTo(0,0)};
+ nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.closest('a'))close();return}
+  const was=b.getAttribute('aria-expanded')==='true';close();if(was)return;
+  const[,v,all=v]=T[b.dataset.t],shut=v.find(i=>$('v-'+i).dataset.shut);
+  panel.innerHTML=(shut?`<p>${$('v-'+shut).dataset.shut}</p>`:'')+all.map(i=>i.head?`<h2>${i.head}</h2>`:`<a href="#${i}" ${i===here()?'aria-current="page"':''}>${name(i)}</a>`).join('');
+  b.after(panel);panel.hidden=false;b.setAttribute('aria-expanded','true');panel.style.left=Math.max(16,Math.min(b.offsetLeft,nav.clientWidth-panel.offsetWidth-16))+'px'});
+ document.addEventListener('click',e=>{if(!nav.contains(e.target))close()});
+ nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget))close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){const b=nav.querySelector('[aria-expanded=true]');close();b.focus()}});
+ addEventListener('hashchange',go);go()};
+/* Views that give away boards stay shut until one button is pressed. It opens all the views in the list. */
+const lock=(ids,why,button,key,back)=>{const all=ids.map(i=>{const v=$('v-'+i),b=document.createElement('div'),g=document.createElement('div');b.append(...v.childNodes);
+  g.innerHTML=`<h1>${b.querySelector('h1').innerHTML.replace('<br>',' ')}</h1><p>${why}</p><button>${button}</button><a class="btn plain" href="#${back}">Back to the boards</a>`;
+  b.hidden=true;v.append(g,b);v.dataset.shut='These open once you\'ve drawn the placement boards.';return[g,b,v]}),open=()=>all.forEach(([g,b,v])=>{g.hidden=true;b.hidden=false;delete v.dataset.shut});
+ all.forEach(([g])=>g.querySelector('button').addEventListener('click',()=>{open();scrollTo(0,0);try{localStorage.setItem(key,'1')}catch{}}));
+ try{if(localStorage.getItem(key))open()}catch{}};
+/* shared/course.js: end */
+/* ---------- figures: start and boards ---------- */
+const lines=(x,y,a,k='',c='',an='middle',h=21)=>a.map((t,i)=>tx(x,y+i*h,t,k,c,an)).join('');
+const dot=(x,y,r,c,f='none')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${c}" stroke-width="1.8"/>`;
+/* ---------- the frame: one argument, three questions ---------- */
+const who=(x,y,w,n,t,c)=>`<rect x="${x}" y="${y}" width="${w}" height="34" rx="17" fill="${c}"/>`+`<text x="${x+w/2}" y="${y+22}" text-anchor="middle" style="fill:var(--bg);font-weight:600">${n}. ${t}</text>`;
+$('fig-frame').innerHTML=svg(1000,372,'The memo as a picture. First sentence: switching will save us 40,000 dollars next year. Question 1, how do you know? Second sentence: a saving that size matters more than what we promised our current supplier. Question 2, what matters? Both lead by an arrow to the conclusion: so we should switch. Question 3, on the arrow, does it follow?',
+ `<rect x="10" y="52" width="420" height="92" rx="4" fill="none" stroke="${B}" stroke-width="2"/>`+lines(220,92,['Switching will save us','$40,000 next year.'],'','','middle',24)+who(10,10,230,1,'How do you know?',B)
+ +`<rect x="10" y="232" width="420" height="92" rx="4" fill="none" stroke="${B}" stroke-width="2"/>`+lines(220,272,['A saving that size matters more than','what we promised our current supplier.'],'','','middle',24)+who(10,190,190,2,'What matters?',B)
+ +ln(430,98,520,98,O,4)+ln(430,278,520,278,O,4)+ln(520,98,520,278,O,4)+ar(520,188,742,188,O)+who(548,136,176,3,'Does it follow?',O)
+ +`<rect x="750" y="142" width="240" height="92" rx="4" fill="none" stroke="${G}" stroke-width="2"/>`+lines(870,194,['So we should switch.'])
+ +tx(10,356,'Schools of thought answer questions 1 and 2.','',B,'start')+tx(990,356,'Systems of logic settle question 3.','',O,'end'))
+ /* the same picture, stacked for a narrow screen */
+ +svg(360,560,'The memo as a picture, stacked. Questions 1 and 2 are about its two reasons. Question 3 is about the arrow from the reasons to the conclusion.',
+ who(10,6,206,1,'How do you know?',B)+`<rect x="10" y="46" width="340" height="80" rx="4" fill="none" stroke="${B}" stroke-width="2"/>`+lines(180,81,['Switching will save us','$40,000 next year.'],'','','middle',24)
+ +who(10,146,170,2,'What matters?',B)+`<rect x="10" y="186" width="340" height="80" rx="4" fill="none" stroke="${B}" stroke-width="2"/>`+lines(180,221,['A saving that size matters more than','what we promised our current supplier.'],'','','middle',24)
+ +tx(180,294,'Schools of thought answer questions 1 and 2.','',B)
+ +ar(180,308,180,436,O)+`<rect x="95" y="342" width="170" height="40" fill="var(--bg)"/>`+who(95,345,170,3,'Does it follow?',O)
+ +`<rect x="10" y="442" width="340" height="60" rx="4" fill="none" stroke="${G}" stroke-width="2"/>`+lines(180,478,['So we should switch.'])
+ +tx(180,532,'Systems of logic settle question 3.','',O));
+const fork=(id,label,root,a)=>$(id).innerHTML=svg(1000,190,label,box(10,58,300,74,root[0],root[1],B,4)+a.map(([t,s,l],i)=>{const y=10+i*98;return ar(318,95,392,y+36,O)+box(400,y,400,72,t,s)+tx(820,y+42,l,'s','','start')}).join(''));
+fork('fig-part1','The memo\'s first sentence leads to two questions. What could support it, lesson 2. Does it say anything, lesson 3.',['"It will save','$40,000 next year"'],[['What could support it?','thinking, looking, or neither','Lesson 2'],['Does it say anything?','could it turn out wrong?','Lesson 3']]);
+fork('fig-part2','The memo\'s second sentence leads to two questions. What makes an act right, lesson 4. Who is choosing, lesson 5.',['"The saving matters','more than June"'],[['What makes it right?','results, act, or person','Lesson 4'],['Who\'s choosing?','and are they saying so?','Lesson 5']]);
+$('fig-part3').innerHTML=svg(1000,300,'The standard logic, lesson 6, with three arrows to three changes. Add words, lesson 7. More than true and false, lesson 8. Allow take-backs, lesson 9.',
+ box(10,106,250,84,'The standard logic','lesson 6','var(--ink)',4)+[['The sentence says must, may or knows','Add words','lesson 7'],['Something is missing, in conflict','More than true and false','lesson 8'],['A new fact could change your mind','Allow take-backs','lesson 9']].map(([w,t,l],i)=>{const y=14+i*98;return ar(268,148,372,y+36,O)+box(380,y,330,72,w,i===1?'or borderline':'','',2).replace('stroke=""','stroke="'+S+'"')+ar(718,y+36,762,y+36,O)+box(770,y,220,72,t,l,G,4)}).join(''));
+
+/* ---------- one card at a time: choose, then see why ---------- */
+const sorter=(id,opts,items)=>{const el=$(id);let i=0,right=0;
+ const show=()=>{const[t,k,why]=items[i],ok=[].concat(k);
+  el.innerHTML=`<p class="small">${i+1} of ${items.length}</p><p class="q">${t}</p><div class="opts">${opts.map((o,j)=>`<button type="button" data-j="${j}">${o}</button>`).join('')}</div><p class="why" aria-live="polite"></p><button type="button" class="next plain" hidden>${i<items.length-1?'Next':'Start again'}</button>`;
+  const b=[...el.querySelectorAll('.opts button')],n=el.querySelector('.next');
+  b.forEach((x,j)=>x.addEventListener('click',()=>{const y=ok.includes(j);if(y)right++;b.forEach((z,m)=>{z.disabled=true;if(ok.includes(m))z.classList.add('yes');else if(m===j)z.classList.add('no')});
+   el.querySelector('.why').innerHTML=`<b class="${y?'ok">Correct.':'bad">Not correct.'}</b> ${why}${i===items.length-1?` <br>${right} of ${items.length} on the first try.`:''}`;n.hidden=false;n.focus({preventScroll:true})}));
+  n.addEventListener('click',()=>{if(i<items.length-1)i++;else{i=0;right=0}show()})};show()};
+
+/* ---------- lesson 1 ---------- */
+sorter('sort-1',['1. How do you know?','2. What matters?','3. Does it follow?'],[
+['"Where did the $40,000 come from?"',0,'It asks what supports the first sentence.'],
+['"Our reputation is worth more than one year\'s saving."',1,'The saving isn\'t disputed. What it should count for is.'],
+['"Fine, it\'s cheaper and cheaper matters most. We could still ask the old supplier to match the price."',2,'Both sentences are granted, and the conclusion still isn\'t forced. There\'s another way to get the saving.'],
+['"We won\'t need 2,000 units next year."',0,'It says that part of the first sentence isn\'t true.'],
+['"Saving money isn\'t the point of this company."',1,'It\'s about what the company is for.'],
+['"Say the saving is real, and say it outweighs June. That answers one reason against switching. There could be others."',2,'Both sentences are granted. Beating one reason against isn\'t the same as beating all of them, so the conclusion isn\'t forced.'],
+['"A lower price isn\'t a good enough reason to break your word."',1,'It rejects the second sentence. The saving may be real. This person denies that it outweighs a promise.']]);
+const bars=(q,a,y)=>tx(0,y,q,'','','start')+a.map(([n,v],i)=>{const Y=y+14+i*28,o=n==='other';return tx(190,Y+15,n,'s','','end')+`<rect x="200" y="${Y}" width="${v*9}" height="20" fill="${o?S:B}" fill-opacity="${o?.35:.8}"/>`+tx(208+v*9,Y+15,v+'%','s','','start')}).join('');
+
+/* ---------- lesson 2 ---------- */
+const pic=(t,b)=>svg(300,204,t,b),K=box(80,140,140,54,'Knowledge','',G,4);
+$('fig-k1').innerHTML=pic('One arrow, from experience to knowledge.',box(80,14,140,54,'Experience','',B)+ar(150,72,150,132,O)+K);
+$('fig-k2').innerHTML=pic('Two arrows to knowledge, one from experience and one from reason.',box(4,14,136,54,'Experience','',B)+box(160,14,136,54,'Reason','',B)+ar(84,72,126,132,O)+ar(220,72,176,132,O)+K);
+$('fig-k3').innerHTML=pic('Experience and concepts join first, and one arrow leads from both together to knowledge.',box(4,14,136,54,'Experience','',B)+box(160,14,136,54,'Concepts','',B)+ln(72,72,72,98,O)+ln(228,72,228,98,O)+ln(72,98,228,98,O)+ar(150,98,150,132,O)+K);
+sorter('sort-2',['Thinking alone','Looking','A step beyond what\'s been seen'],[
+['2,000 units at $20 less each comes to $40,000 less.',0,'It\'s settled by working it out. Hume, the best-known empiricist, allowed that too.'],
+['The new supplier delivered on time all last year.',1,'No amount of thinking gets you there. Somebody has to check deliveries.'],
+['No unpaid invoice has been paid.',0,'It\'s true because of what "unpaid" means. It also tells you nothing about any invoice.'],
+['The new supplier will still be in business in two years.',2,'You can look at its accounts and its customers. That supports the claim and can\'t finish it.'],
+['Our three largest clients are all within 50 miles.',1,'A matter of fact, however easy it is to look up.'],
+['Prices will go up again next year, as they have for ten years.',2,'The ten years have been seen. The claim is about the eleventh.'],
+['Last year, signed contracts were kept more often than spoken promises.',1,'It can sound too obvious to check. It\'s still a matter of fact, and could turn out false.']]);
+$('fig-ind').innerHTML=svg(560,210,'A circle of support. It has worked so far leads to it will go on working, which needs the rule that unseen cases resemble seen ones, and that rule is supported by it has worked so far.',
+ box(6,20,200,64,'It has worked so far','',B)+box(354,20,200,64,'It will go on working','',G)+ar(212,52,346,52)+box(150,136,260,64,'Unseen cases resemble','the ones we\'ve seen',O,4)+ar(280,132,280,60,O)+ar(106,90,170,132,P)+tx(20,124,'its only support?','s',P,'start'));
+
+/* ---------- lesson 3 ---------- */
+const CL=[
+['Our service is the best in its class.',0,'Hardly any. Until "best" is tied to something, nobody would act differently.','Fails. No observations are named that would establish it.','Fails, until somebody says how "best" is measured.'],
+['Tickets will fall by a fifth within 90 days of the change.',1,'Clear. It tells you what to expect and when to look.','Passes. Count the tickets.','Passes. Day 90 can prove it wrong.'],
+['Every contract we ever sign will be reviewed by legal.',1,'Clear. You know what to do with the next contract.','Trouble. No finite number of contracts establishes "every", and the future ones aren\'t in yet.','Passes. One unreviewed contract refutes it. This is the difference between the last two tests.'],
+['The strategy works, if people truly believe in it.',0,'Little. It doesn\'t say what to do if it seems to be failing.','Fails, because "truly believe" is judged by the result.','Fails. Every bad result becomes a lack of belief.'],
+['It\'s wrong to mislead a client.',0,'A great deal. It changes what you\'d say tomorrow.','Fails the strict test. The strict view was that it states no fact about the world, and people have argued ever since about what it does instead.','Fails, and wasn\'t meant to pass. It isn\'t a claim of science, and it still matters.'],
+['Either the client will renew or they won\'t.',0,'None. It\'s the same whatever happens.','Counted apart. It\'s true by its form, not by what the world is like.','Fails. No possible event is excluded.']];
+$('c-pick').innerHTML=CL.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('');
+const claim=()=>{const c=CL[$('c-pick').value],g=$('c-guess').value;$('c-out').innerHTML=g===''?'<p class="small">Choose a claim and give your answer.</p>':`<p>${+g===c[1]?'<b class="ok">Correct.</b>':'<b class="bad">Not correct.</b>'} ${c[1]?'Something could show it false.':'Nothing could show it false as it stands.'}</p><table><tbody><tr><th>Pragmatism: what difference does it make?</th><td>${c[2]}</td></tr><tr><th>Logical empiricism: what would establish it?</th><td>${c[3]}</td></tr><tr><th>Popper: what would refute it?</th><td>${c[4]}</td></tr></tbody></table>`};
+$('c-pick').addEventListener('change',()=>{$('c-guess').value='';claim()});$('c-guess').addEventListener('change',claim);claim();
+$('fig-sq').innerHTML=svg(400,340,'Seen from above. A tree trunk in the middle. The man is on the outer circle and the squirrel is on the opposite side of the trunk. Both move around together.',
+ `<circle cx="200" cy="170" r="130" fill="none" stroke="${S}" stroke-width="1.8" stroke-dasharray="6 6"/>`+dot(200,170,44,'var(--ink)')+tx(200,176,'tree')+dot(200,40,12,B,B)+tx(222,36,'man','',B,'start')+dot(200,226,8,O,O)+tx(216,244,'squirrel','',O,'start')+ar(310,96,326,134,B)+ar(150,204,138,178,O)+tx(200,330,'the trunk is always between them','s'));
+
+/* ---------- lesson 4 ---------- */
+$('fig-eth').innerHTML=svg(1000,180,'A person, an act and its results in a row. Virtue ethics starts from the person, deontology from the act, consequentialism from the results.',
+ box(20,20,240,64,'The person')+ar(266,52,374,52)+box(380,20,240,64,'The act')+ar(626,52,734,52)+box(740,20,240,64,'The results')
+ +[['Virtue ethics','starts here',140],['Deontology','starts here',500],['Consequentialism','starts here',860]].map(([a,b,x])=>ar(x,126,x,90,O)+tx(x,148,a,'',O)+tx(x,168,b,'s')).join(''));
+const EV=[
+['nobody would ever find out if you kept quiet','c','Less clear now. Paying it back moves $3,000 from you to them, so the money alone cancels out. The harm to trust was the stronger reason, and it\'s gone. What\'s left is who needs the money more, and what keeping quiet does to your habits.','Tell them. The money isn\'t yours, whoever knows.','Tell them. Honesty that needs an audience isn\'t honesty.','The first school loses its strongest reason. The other two never relied on being found out.'],
+['telling them would cost both sides far more than $3,000','c','Don\'t, or find a cheaper way to repay it. If telling them really leaves everyone worse off, this school has no reason left to do it.','Tell them. Keeping quiet about their money isn\'t made right by being cheaper. They can decide what to do about the cost.','Tell them, with care about how. A fair person doesn\'t settle somebody else\'s loss for them.','This is the kind of fact that separates the first school from the others. Test it hard, because it\'s also the most convenient thing to believe.'],
+['the contract says you\'ll report any billing error','n','Tell them, a little more firmly. Broken promises make contracts worth less.','Tell them. Now there are two reasons: the money is theirs, and you gave your word.','Tell them. A trustworthy firm does what it signed.','No advice changes. The duty gets stronger, and an old promise is a stronger reason for the second school than for the first.'],
+['you\'d be telling them mainly to impress a new client who\'s watching','n','Tell them. The result is as good as before, or better.','Tell them. The act is still required. Kant would add that done for that reason it earns no moral credit.','Tell them. It\'s the right act, and not yet honesty.','The advice stays the same. What changes is what the act says about you, and the third school cares about that most.'],
+['the client has gone out of business and has no successor','a','There may be nobody to benefit. Look for creditors, and correct your books.','You still owe it. Find out who is entitled to it.','Do what an honest firm does with money that isn\'t its own.','There\'s no client left to tell, so all three turn to who the money belongs to now. That\'s a question of fact and law, and no school answers it.']];
+$('e-pick').innerHTML=EV.map((e,i)=>`<option value="${i}">${e[0]}</option>`).join('');
+const eth=()=>{const e=EV[$('e-pick').value],g=$('e-guess').value;$('e-out').innerHTML=!g?'<p class="small">Choose a fact and give your answer.</p>':`<p>${g===e[1]?'<b class="ok">Correct.</b>':'<b class="bad">Not correct.</b>'} ${e[5]}</p><table><tbody><tr><th>Results</th><td${e[1]==='c'?' class="bad"':''}>${e[2]}</td></tr><tr><th>Act</th><td>${e[3]}</td></tr><tr><th>Person</th><td>${e[4]}</td></tr></tbody></table>`};
+$('e-pick').addEventListener('change',()=>{$('e-guess').value='';eth()});$('e-guess').addEventListener('change',eth);eth();
+
+/* ---------- lesson 5 ---------- */
+$('fig-ex').innerHTML=`<div>${svg(440,120,'For a chair: the design comes first, then the chair.',box(6,30,180,60,'What it\'s for','',B)+ar(192,60,248,60,O)+box(254,30,180,60,'The chair'))}<p>A made thing: the purpose comes first.</p></div><div>${svg(440,120,'For a person: the person comes first, then what they do, then what they are.',box(2,30,120,60,'A person')+ar(126,60,154,60,O)+box(160,30,120,60,'What they do','',O)+ar(284,60,312,60,O)+box(318,30,120,60,'What they are','',B))}<p>A person, on this view: the purpose comes last, and is never finished.</p></div>`;
+sorter('sort-5',['Hides the freedom','Hides the facts','Neither'],[
+['"That\'s just how purchasing works."',0,'The process is a fact. Going along with it is something the speaker does.'],
+['"I could run this company tomorrow if I felt like it."',1,'It treats experience, trust and other people\'s consent as if they weren\'t there.'],
+['"I\'m just not a numbers person."',0,'It turns a history of avoiding numbers into a fixed nature, like the hardness of a stone.'],
+['"I\'ve missed four deadlines. I\'m going to change how I plan, and you\'ve no reason to believe it yet."',2,'It owns the record and the ability to respond to it.'],
+['"What happened last year has nothing to do with me. That was the old me."',1,'What you\'ve done is among the facts about you. You can answer it. You can\'t cancel it.'],
+['"The rent is due and I have two children, so I\'m staying in this job for now."',2,'Real limits, stated, and a decision made inside them. A choice between hard options is still described as a choice.'],
+['"A manager has to keep a distance. That\'s simply what a manager is."',0,'Sartre\'s own example was a waiter who plays at being a waiter as if it were his whole nature.']]);
+const PEO=[['Kierkegaard','1813 to 1855',1813,1855],['Nietzsche','1844 to 1900',1844,1900],['Heidegger','1889 to 1976',1889,1976],['Sartre','1905 to 1980',1905,1980],['Beauvoir','1908 to 1986',1908,1986],['Camus','1913 to 1960',1913,1960],['Fanon','1925 to 1961',1925,1961]];
+const px=y=>108+(y-1800)*1.8;
+$('fig-people').innerHTML=svg(460,330,'Lifespans of seven writers, with the year 1943, when the word existentialism was coined, marked. Kierkegaard and Nietzsche had died long before.',
+ PEO.map(([n,d,a,b],i)=>tx(98,34+i*38,n,'','','end')+`<rect x="${px(a)}" y="${20+i*38}" width="${(b-a)*1.8}" height="20" fill="${b<1943?S:B}" fill-opacity="${b<1943?.35:.7}"/>`).join('')+ln(px(1943),8,px(1943),286,O,4)+tx(px(1943),308,'1943: the word','',O)+[1800,1850,1900].map(y=>tx(px(y),308,y,'s')).join(''));
+
+/* ---------- lesson 6 ---------- */
+const X=y=>70+(y+400)*.375;
+$('fig-time').innerHTML=svg(1000,330,'A time line from 400 BCE to 2000. Aristotle, about 350 BCE. The Stoics, about 230 BCE, forgotten until the 20th century. The Nyaya text, about 200. Ibn Sina, about 1025. Frege, 1879.',
+ ln(X(-400),290,X(2000),290,S,3)+[[-400,'400 BCE'],[0,'0'],[500,'500'],[1000,'1000'],[1500,'1500'],[2000,'2000']].map(([y,t])=>ln(X(y),284,X(y),296,S,3)+tx(X(y),318,t,'s')).join('')
+ +[['Aristotle: terms',-350,40,X(2000)],['The Stoics: sentences',-230,92,X(400)],['Nyāya: debate',200,144,X(2000)],['Ibn Sina: time',1025,196,X(2000)]].map(([n,y,h,e],i)=>dot(X(y),h,6,B,B)+ln(X(y)+6,h,e,h,B,4)+tx(X(y),h-14,n,'','','start')).join('')
+ +ln(X(400),92,X(1925),92,B,3,'stroke-dasharray="3 9"')+tx(X(1150),82,'mostly forgotten','s')+dot(X(1925),92,6,B,B)+dot(X(1879),240,7,G,G)+tx(X(1879)-14,246,'Frege, 1879: classical logic','',G,'end'));
+sorter('sort-6',['It follows','It doesn\'t'],[
+['If the units pass inspection, we switch. They passed. So we switch.',0,'No case makes both premises true and leaves you not switching.'],
+['If the units pass inspection, we switch. We switched. So they passed.',1,'There\'s a counterexample: the company switched for some other reason, and the units failed.'],
+['Every approved supplier is insured. This one is approved. So it\'s insured.',0,'It holds because of "every", whatever the names are.'],
+['Every approved supplier is insured. This one is insured. So it\'s approved.',1,'Plenty of insured companies may never have been approved. One such company is the counterexample.'],
+['All our suppliers are on the moon. This one is ours. So it\'s on the moon.',0,'It follows, and the first premise is false. Following is about the step. Whether the premises are true is question 1.'],
+['It ships from the north warehouse or the south one. The north one is closed and ships nothing. So it ships from the south one.',0,'Ruling out one half of an "or" leaves the other. Lesson 8 has a logic where this step is lost.']]);
+
+/* ---------- lesson 7 ---------- */
+const MR=[['It\'s necessary that it\'s filed',1,'every possible situation','She or he'],['We know that it\'s filed',1,'every situation that fits what we know'],['She believes that it\'s filed',0,'every situation that fits what she believes'],['It\'s obligatory that it\'s filed',0,'every situation where all duties are met'],['From now on, it\'s always filed',1,'now and every later moment']];
+$('m-read').innerHTML=[3,0,1].map(i=>`<option value="${i}">${MR[i][0]}</option>`).join('');
+const must=()=>{const r=MR[$('m-read').value],v=[0,1,2].map(i=>$('m-'+i).checked),c=r[1]?v:v.slice(1),m=c.every(Boolean),y=c.some(Boolean),bad=m&&!v[0];
+ const W=[['Here',v[0]],['Situation A',v[1]],['Situation B',v[2]]];
+ $('fig-m7').innerHTML=svg(440,250,`Three situations. Filed here: ${v[0]?'yes':'no'}. In A: ${v[1]?'yes':'no'}. In B: ${v[2]?'yes':'no'}. The reading looks at ${r[1]?'all three':'A and B only'}.`,
+  `<rect x="${r[1]?8:156}" y="34" width="${r[1]?424:276}" height="128" rx="4" fill="none" stroke="${O}" stroke-width="2" stroke-dasharray="6 5"/>`+tx(r[1]?220:294,24,'the situations that count','s',O)
+  +W.map(([t,f],i)=>box(20+i*140,56,120,84,t,f?'filed':'not filed',f?G:P,4)).join('')+tx(20,194,'"Must" is '+(m?'true':'false'),'',m?G:P,'start')+tx(230,194,'"May" is '+(y?'true':'false'),'',y?G:P,'start')+tx(20,226,'It\'s filed: '+(v[0]?'true':'false'),'',v[0]?G:P,'start'));
+ $('m-say').innerHTML=bad?'<b class="bad">Broken.</b> "Must" is true and it isn\'t filed. So on this reading you can\'t go from "must" to "is".'
+ :r[1]?`On this reading "here" is one of the situations that count (${r[2]}). So no setting can make "must" true while it isn't filed. ${m?'Try to find one.':'"Must" is false now, because one situation that counts lacks it.'}`
+ :`This reading looks at ${r[2]}, and here may not be one of them. ${m?'"Must" is true at the moment, and so is "is". Can you keep the first and lose the second?':'"Must" is false now, because A or B lacks it.'}`};
+['m-read','m-0','m-1','m-2'].forEach(i=>$(i).addEventListener('change',must));must();
+
+sorter('sort-8',['Missing','Conflicting','Borderline'],[
+['Tax number: left empty.',0,'Nothing is recorded either way.'],
+['One form gives the owner as a bank. Another says that it isn\'t owned by a bank.',1,'There\'s too much information, and it can\'t all be right.'],
+['Rated "reliable" after two late deliveries in fifty.',2,'The record is complete. What\'s unclear is where "reliable" stops.'],
+['Did it reply to our safety questions? The form has a box for "yes" and one for "no", and neither is ticked.',0,'A blank isn\'t a no. Perhaps nobody asked.'],
+['Payment terms: 30 days in the contract, and "not 30 days" in an email a week later.',1,'Two records clash. Finding out which came last and which counts is better than living with it.'],
+['"A local company." Its office is 90 miles away.',2,'Whether 90 miles is local has no sharp answer. Writing down a distance would settle it.']]);
+
+/* ---------- lesson 8: the laws are computed, not written down ---------- */
+const nt=x=>1-x,an=Math.min,oo=Math.max;
+const SYS={c:['Classical: true, false',[1,0],[1],{1:'true',0:'false'},'Nothing breaks. That\'s what the other systems are measured against.'],
+k:['Kleene: true, false, neither',[1,.5,0],[1],{1:'true',.5:'neither',0:'false'},'Of these five, only "P or not P" goes. The other four are about what you may assert or infer, and a gap is never good enough to assert. The loss is bigger than it looks: no sentence built from "and", "or", "not" and this "if" is true in every case, not even "if P then P".'],
+l:['Logic of paradox: true, false, both',[1,.5,0],[1,.5],{1:'true',.5:'both',0:'false'},'Excluded middle survives, and so does every other sentence that classical logic makes always true. What goes is some steps from premises. Two of them hurt: ruling out one half of an "or", and going from "if P then Q" and P to Q.']};
+const LAWS=[['"P or not P" always holds',(p,q)=>[[],oo(p,nt(p))]],['P and "not P" can never both be asserted',(p,q)=>[[p,nt(p)],null]],['From P and "not P", anything follows',(p,q)=>[[p,nt(p)],q]],['P or Q. Not P. So Q',(p,q)=>[[oo(p,q),nt(p)],q]],['If P then Q. P. So Q',(p,q)=>[[oo(nt(p),q),p],q]]];
+const run=k=>{const[,V,D]=SYS[k];return LAWS.map(([n,f])=>{for(const p of V)for(const q of V){const[a,c]=f(p,q);if(a.every(x=>D.includes(x))&&!(c!==null&&D.includes(c)))return[n,[p,q]]}return[n,null]})};
+$('z-pick').innerHTML=Object.entries(SYS).map(([k,s])=>`<option value="${k}"${k==='k'?' selected':''}>${s[0]}</option>`).join('');
+const zoo=()=>{const k=$('z-pick').value,g=$('z-guess').value,s=SYS[k];if(!g){$('z-out').innerHTML='<p class="small">Choose a system and give your answer.</p>';return}
+ const r=run(k),n=r.filter(x=>!x[1]).length;
+ $('z-out').innerHTML=`<p>${+g===n?'<b class="ok">Correct.</b>':'<b class="bad">Not correct.</b>'} ${n} of 5 survive.</p><table><thead><tr><th>Law</th><th></th><th>The case that breaks it</th></tr></thead><tbody>${r.map(([t,b],i)=>`<tr><td>${t}</td><td class="${b?'bad">Fails':'ok">Holds'}</td><td>${b?`P is ${s[3][b[0]]}${i>1?`, Q is ${s[3][b[1]]}`:''}`:''}</td></tr>`).join('')}</tbody></table><p>${s[4]}</p><p class="small">"If P then Q" is read here as "not P, or Q", as in classical logic. Other systems choose a different "if" to keep the last law.</p>`};
+$('z-pick').addEventListener('change',()=>{$('z-guess').value='';zoo()});$('z-guess').addEventListener('change',zoo);zoo();
+const fz=()=>{const x=$('f-x').value/10,n=+(1-x).toFixed(1),b=(t,v,i,c)=>tx(0,34+i*56,t,'','','start')+`<rect x="190" y="${16+i*56}" width="200" height="26" fill="none" stroke="${S}"/><rect x="190" y="${16+i*56}" width="${v*200}" height="26" fill="${c}" fill-opacity=".75"/>`+tx(400,35+i*56,v,'','','start');
+ $('f-v').textContent=x;$('fig-f').innerHTML=svg(440,240,`Fast ${x}. Not fast ${n}. Fast or not fast ${Math.max(x,n)}. Fast and not fast ${Math.min(x,n)}.`,b('fast',x,0,B)+b('not fast',n,1,B)+b('fast or not fast',Math.max(x,n),2,O)+b('fast and not fast',Math.min(x,n),3,O));
+ $('f-say').innerHTML=x===0||x===1?'At the ends it behaves exactly like classical logic. "Or" is fully true and "and" is fully false.':`In the commonest version, "or" takes the larger degree and "and" the smaller. So "fast or not fast" is only ${Math.max(x,n)} true, and the contradiction is ${Math.min(x,n)} true.${x===.5?' In the middle the two are the same.':''}`};
+$('f-x').addEventListener('input',fz);fz();
+
+/* ---------- lesson 9 ---------- */
+const dana=()=>{const f=$('n-fin').checked,c=$('n-con').checked,s=$('n-sus').checked,w=$('n-cwa').checked,g=$('n-guess').value;if(!g){$('n-out').innerHTML='<p class="small">Set the facts and give your answer.</p>';return}
+ let a,why;if(s){a='n';why='Rule 3 is strict, so it beats any default. '+(f&&c?'Without the block the answer wasn\'t settled. The strict rule settles it.':f?'"Yes" was a fair conclusion before you knew about the block, and it\'s withdrawn now.':'')}
+ else if(f&&c){a=w?'n':'u';why='Rules 1 and 2 both apply and disagree. '+(w?'The cautious setting turns "not settled" into no. That\'s a decision by whoever wrote the setting, not something the rules said.':'A skeptical reasoner stops here. A credulous one picks a rule.')}
+ else if(f){a='y';why='Rule 1 applies and nothing known blocks it. Add a fact and see whether it lasts.'}
+ else if(c){a='n';why='Rule 2 applies and nothing known blocks it.'}
+ else{a=w?'n':'u';why=w?'No rule applies, so the setting decides. This is the closed world: nothing says yes, so it\'s no.':'No rule applies. "Nothing says it can" isn\'t the same as "it can\'t".'}
+ $('n-out').innerHTML=`<p><strong class="${a==='y'?'ok':a==='n'?'bad':''}">${{y:'Yes',n:'No',u:'Not settled'}[a]}</strong></p><p>${g===a?'<b class="ok">Correct.</b>':'<b class="bad">Not correct.</b>'} ${why}</p>`};
+['n-fin','n-con','n-sus','n-cwa'].forEach(i=>$(i).addEventListener('change',()=>{$('n-guess').value='';dana()}));$('n-guess').addEventListener('change',dana);dana();
+$('fig-cwa').innerHTML=svg(900,180,'Not found in the record leads to it isn\'t so only through the assumption that the record is complete. Without it, not found leads to we don\'t know.',
+ box(10,56,210,66,'Not in the record','',B)+ar(226,76,600,40,O)+ar(226,104,600,140,S)+box(610,10,280,60,'So it isn\'t so','',G,4)+box(610,112,280,60,'So we don\'t know','','var(--ink)')+tx(400,40,'if the record is complete','',O)+tx(400,150,'if it might not be','s'));
+
+/* ---------- lesson 10 and the zoo ---------- */
+$('fig-sch').innerHTML=svg(1000,210,'Logicism led to classical logic as we have it. Intuitionism led to intuitionistic logic. Formalism led to the study of proofs themselves.',
+ [['Logicism','mathematics is logic','Classical logic','in its modern form'],['Intuitionism','mathematics is constructed','Intuitionistic logic','drops excluded middle'],['Formalism','prove mathematics safe','The study of proofs','what a system can show']].map(([a,b,c,d],i)=>{const x=10+i*340;return box(x,10,300,70,a,b,B,4)+ar(x+150,86,x+150,124,O)+box(x,130,300,70,c,d,G,4)}).join(''));
+$('fig-choose').innerHTML=svg(1000,380,'Start with classical logic. Four questions, each with a system to use when the answer is yes.',
+ box(10,150,190,80,'The standard logic','lesson 6','var(--ink)',4)+[['Does it say must, may, ought,','knows or always?','Add words','lesson 7'],['Can something be missing,','borderline or in conflict?','Allow a gap, a degree or a glut','lesson 8'],['Could a new fact make you','withdraw the conclusion?','Use defaults','lesson 9'],['None of these?','','Stay with it','']].map(([a,b,c,d],i)=>{const y=10+i*94;return ar(206,190,276,y+36,O)+box(282,y,320,72,a,b)+ar(608,y+36,656,y+36,O)+box(662,y,328,72,c,d,G,i===3?4:3)}).join(''));
+sorter('sort-10',['The standard one','Add words','Allow a gap','Allow a conflict','Use degrees','Use defaults'],[
+['No two rows of the price table may share a customer and a date. Do any?',0,'A finished table and a yes-or-no question about it. Although the rule says "may", all you\'re asking is whether the rows are distinct.'],
+['Every request is answered in the end.',1,'"In the end" is about time. Every later moment counts, so it needs a word for time.'],
+['A survey where one person in ten skipped the question.',2,'Skipped isn\'t no. Three values keep the difference visible.'],
+['Two merged records disagree about one phone number, and the rest of the record has to stay usable.',3,'You want to go on reasoning without the clash spreading. Repairing it is better, when you can.'],
+['The heating should respond more the colder it feels.',4,'"Cold" comes in degrees, and the response can follow them.'],
+['New staff normally get the standard laptop.',5,'"Normally" marks a default whose exceptions aren\'t listed. You may withdraw the conclusion about a new designer when you learn more about the role.'],
+['An auditor must not be the person who approved the payment.',1,'A duty. It can be broken, so it doesn\'t tell you what happened.']]);
+const pen=(x,y,w,h,t,c,a)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="none" stroke="${c}" stroke-width="2"/>`+tx(x+16,y+26,t,'',c,'start')+a.map((n,i)=>box(x+16,y+42+i*50,w-32,40,n,'',S,2)).join('');
+const zmap=svg(1000,640,'A map of the zoo. Earlier systems at the top: Aristotle, the Stoics, Nyaya and Ibn Sina. Classical logic in the center. On the left, logics that add words: modal, epistemic, deontic, temporal. On the right, logics that give up a law: Kleene, logic of paradox, intuitionistic, fuzzy, relevant. Below, logics that can change their mind: default logic and closed world.',
+ `<rect x="230" y="10" width="540" height="92" rx="6" fill="none" stroke="${S}" stroke-width="2" stroke-dasharray="6 5"/>`+tx(246,34,'Earlier systems','','','start')+['Aristotle','Stoics','Nyāya','Ibn Sina'].map((n,i)=>box(246+i*129,48,120,40,n,'',S,2)).join('')
+ +box(370,212,260,130,'')+tx(500,244,'Classical')+lines(500,268,['every statement true or false,','and conclusions stay put'],'s')
+ +pen(20,150,260,254,'Add words',B,['Modal','Epistemic, doxastic','Deontic','Temporal'])+ar(364,276,288,276,O)
+ +pen(720,146,260,204,'More than true and false',P,['Kleene: gaps','Logic of paradox: gluts','Fuzzy: degrees'])+pen(720,440,260,154,'Changed for other reasons',S,['Intuitionistic','Relevant'])+ar(600,348,712,470,O)+ar(636,276,712,276,O)
+ +pen(350,440,300,154,'Allow take-backs',G,['Default logic','Closed world'])+ar(500,348,500,432,O)+tx(500,622,'The arrows run from classical logic to the groups that change it','s'));
+
+document.querySelectorAll('.fig-zoo').forEach(e=>e.innerHTML=zmap);
+const smap=svg(1000,452,'Schools of thought in three groups. How we can know: rationalism, empiricism, Kant, skepticism, pragmatism, logical empiricism, phenomenology. How to live: consequentialism, deontology, virtue ethics, Confucian ethics, Mohism, Stoicism, existentialism, absurdism, nihilism. What mathematics and logic rest on: logicism, intuitionism, formalism, pluralism.',
+ [[10,270,1,'1. How do you know?',B,['Rationalism','Empiricism','Kant','Skepticism','Pragmatism','Logical empiricism','Phenomenology']],[300,410,2,'2. What matters?',O,['Consequentialism','Deontology','Virtue ethics','Confucian ethics','Mohism','Stoicism','Existentialism','Absurdism','Nihilism']],[730,260,1,'About logic and math',G,['Logicism','Intuitionism','Formalism','Logical pluralism']]].map(([x,w,n,t,c,a])=>`<rect x="${x}" y="10" width="${w}" height="430" rx="6" fill="none" stroke="${c}" stroke-width="2"/>`+tx(x+16,38,t,'',c,'start')+a.map((s,i)=>{const W=(w-32-(n-1)*14)/n,r=Math.ceil(a.length/n);return box(x+16+Math.floor(i/r)*(W+14),54+(i%r)*54,W,42,s,'',S,2)}).join('')).join(''));
+document.querySelectorAll('.fig-schools').forEach(e=>e.innerHTML=smap);
+
+/* ---------- field guides ---------- */
+const G1=[['Question 1: How do you know?',[
+['Rationalism','Some knowledge doesn\'t come from the senses alone.','Descartes, Spinoza, Leibniz','Rational in the everyday sense, or rational-choice models','2'],
+['Empiricism','For the subject in question, experience is the only source.','Locke, Hume','Using data, which rationalists do too','2'],
+['Kant\'s critical philosophy','Knowledge of the world needs experience and concepts together, and stops where experience does.','Immanuel Kant','A compromise that takes half of each','2'],
+['Skepticism','We don\'t know what we ordinarily think we know, or should suspend judgment about it.','Sextus Empiricus, who suspended judgment; Hume, about induction. Descartes raised the doubt to answer it','Asking for evidence, which every school does','2'],
+['Pragmatism','An idea is made clear by the practical difference it makes.','Peirce, James, Dewey','"Whatever works", or being practical','3'],
+['Logical empiricism','Claims about the world answer to observation. The rest is logic, definition or something else.','Schlick, Carnap, Hempel; Ayer in Britain','A system of logic','3'],
+['Phenomenology','Describe experience exactly as it\'s lived, from the first person.','Husserl; then Heidegger, Merleau-Ponty','Phenomenalism, a view about what objects are','5']]],
+['Question 2: What matters?',[
+['Consequentialism','Only results make an act right. Utilitarianism is the best-known kind.','Bentham, Mill, Sidgwick','Egoism. Everyone\'s good counts, not just yours','4'],
+['Deontology','Some acts are required or forbidden for reasons other than their results.','Kant; W. D. Ross','Following orders','4'],
+['Virtue ethics','Start from good character and practical wisdom.','Aristotle; in recent times Anscombe, Hursthouse','Praising good behavior. Every school does that','4'],
+['Confucian ethics','Become good through relationships and their proper forms.','Confucius, Mencius','Plain obedience. Rulers and parents have duties too','4'],
+['Mohism','Do what benefits everyone, with concern for all.','Mozi','Utilitarianism. The Mohists counted several goods, not only happiness','4'],
+['Stoicism','Only virtue is good. Work on what\'s up to you.','Zeno, Chrysippus; Epictetus, Marcus Aurelius','"Stoic" in the sense of showing no feeling','4'],
+['Existentialism','You aren\'t made to a design. What you do settles what you are.','Sartre, Beauvoir; Kierkegaard and Nietzsche before them','Nihilism. Existentialists think meaning can be made','5'],
+['Absurdism','We want an ultimate answer and can\'t get one. Live in defiance of that.','Camus','Existentialism, a name Camus refused','5'],
+['Nihilism','There\'s no meaning and no real value.','Diagnosed by Nietzsche, who wanted a way past it','Existentialism','5']]],
+['About logic and mathematics',[
+['Logicism','Mathematics, or at least arithmetic, is logic.','Frege, Russell','A logic','10'],
+['Intuitionism','Mathematics is constructed, so truth needs a construction.','Brouwer, Heyting','Going by hunches, or a view in ethics with the same name','10'],
+['Formalism','Treat higher mathematics as rules for symbols, and prove by elementary means that they never contradict each other.','Hilbert','Formal logic in general','10'],
+['Logical pluralism','More than one logic is correct.','Beall and Restall; Carnap before them','"Anything goes"','10']]]];
+$('g-schools').innerHTML=G1.map(([h,a])=>`<h2>${h}</h2><div class="guide">${a.map(([n,s,w,x,l])=>`<div><h3>${n}</h3><p>${s}</p><p><b>Who:</b> ${w}</p><p><b>Not to be confused with:</b> ${x}</p><p class="small"><a href="#lesson-${l}">Lesson ${l}</a></p></div>`).join('')}</div>`).join('');
+const G2=[['Earlier systems',[
+['Aristotle\'s syllogistic','Classes of things: all, some, none.','Relations between things, such as "taller than"','Sorting rules: "every A is B"','6'],
+['Stoic logic','Whole statements: if, or, not.','What\'s inside a statement','Any chain of ifs','6'],
+['Nyāya inference','A reason, a rule and an accepted case.','Arguments correct in form that don\'t aim at a true belief','Making a case to people who disagree','6']]],
+['The standard logic',[
+['Classical logic','Two values, excluded middle, explosion, no take-backs.','Nothing. It\'s the one the others change','Mathematics, contracts with clear terms, finished tables','6']]],
+['Add words',[
+['Modal logic','Must and may, over situations. C. I. Lewis from 1912, then Kripke from 1959.<sup data-s="modalorig"></sup>','Nothing classical','What\'s possible given the constraints','7'],
+['Epistemic and doxastic logic','Knows and believes. Von Wright, 1951, then Hintikka, 1962.<sup data-s="epistemic"></sup>','Nothing classical. "Knows" gives "is", and "believes" doesn\'t','Who knew what, and when','7'],
+['Deontic logic','Ought, may, must not. Von Wright, 1951, after an early try by Mally in 1926.<sup data-s="deontic"></sup>','Nothing classical. "Must" doesn\'t give "is"','Policies, regulations, contracts','7'],
+['Temporal logic','Always, eventually, until. Prior from the early 1950s, and Pnueli for programs in 1977.<sup data-s="temporal"></sup>','Nothing classical','Promises about how a system behaves over time','7']]],
+['More than true and false',[
+['Kleene\'s three-valued logic','A gap: neither true nor false. Kleene, 1938.<sup data-s="manyval"></sup>','Two values, and excluded middle','Databases with missing values','8'],
+['Logic of paradox','A glut: both true and false. Asenjo in 1966, then Priest in 1979.<sup data-s="paracons"></sup>','Two values, explosion, and ruling out half of an "or"','Records that conflict and must still be used','8'],
+['Fuzzy logic','Truth in degrees. It grew out of Zadeh\'s fuzzy sets, 1965.<sup data-s="fuzzy"></sup>','Two values, and in the common version excluded middle','Control systems, vague scales','8']]],
+['Changed for other reasons',[
+['Intuitionistic logic','A claim needs a proof. Brouwer\'s idea, Heyting\'s system of 1930.<sup data-s="intuition"></sup>','Excluded middle, as a free assumption','Proofs that have to show how, not just that','8'],
+['Relevant logic','"If" needs a connection. Anderson and Belnap\'s book on it came out in 1975.<sup data-s="relevance"></sup>','Explosion, and ruling out half of an "or"','Asking whether a reason has anything to do with the claim','8']]],
+['Allow take-backs',[
+['Default logic','"Normally", with exceptions. Reiter, 1980.<sup data-s="nonmono"></sup>','The rule that a conclusion is never withdrawn','Access rules, eligibility, standard terms','9'],
+['Closed-world reasoning','Not recorded, so not so. Reiter named the assumption in 1977.<sup data-s="cwa"></sup>','The rule that a conclusion is never withdrawn','Timetables, access lists','9']]]];
+$('g-logics').innerHTML=G2.map(([h,a])=>`<h2>${h}</h2><div class="guide">${a.map(([n,s,g,w,l])=>`<div><h3>${n}</h3><p><b>Built for:</b> ${s}</p><p><b>${h==='Earlier systems'?'Leaves out':'Gives up'}:</b> ${g}</p><p><b>Seen at work in:</b> ${w}</p><p class="small"><a href="#lesson-${l}">Lesson ${l}</a></p></div>`).join('')}</div>`).join('');
+
+/* ---------- problems and reviews: [kind, question, answer] ---------- */
+const PROB={'p-1':[
+['Recall','What are the three questions, and which of them does a school of thought answer?','How do you know? What matters? Does it follow? Schools answer the first two. A system of logic settles the third.'],
+['Apply','A proposal says: "Remote teams write more documentation. Documentation is the thing we need most. So we should go remote." Write one objection of each kind.','For example. Question 1: who measured that, and in which teams? Question 2: we need faster decisions more than documents. Question 3: even if both are right, we could get the documentation without going remote.'],
+['Apply','School or system? (a) "Every statement is true, false or undefined, and here are the tables." (b) "Knowledge starts with the senses." (c) "What matters is whether the act does good."','(a) A system of logic, since it gives exact rules whatever the subject. (b) A school, on question 1. (c) A school, on question 2.'],
+['Analyze','Two people agree on every fact about a layoff and still disagree about whether it was right. Is one of them being illogical?','Not necessarily. Write out both arguments. If each conclusion follows, they differ on question 2, or they mean different things by "right". If one conclusion doesn\'t follow, there\'s a mistake in logic too.'],
+['Judge','Someone says, "The logic of the market forced our hand." Is that logic in the sense used here?','No. It means pressures, or a pattern of incentives. No conclusion is being shown to follow from premises. It also hides somebody\'s decision, which lesson 5 comes to.']],
+'p-2':[
+['Recall','Can one person be a rationalist and an empiricist? Explain.','Yes, about different subjects. Someone might think mathematics is known by reason and everything about customers by experience. They can\'t be both about the same subject.'],
+['Apply','What would settle each? (a) A 5% discount on $400 is $20. (b) Clients prefer the shorter form. (c) Clients will still prefer it next year.','(a) Thinking alone. (b) Looking. (c) Looking gives support and can\'t finish the job, because next year hasn\'t been seen.'],
+['Apply','A forecast says, "By definition, loyal customers come back, so our loyal customers will be back in March." What went wrong?','If loyal <i>means</i> "comes back", the first part is safe and empty. You can\'t know who is loyal until they\'ve come back. If loyal means "has bought three times", it\'s a matter of fact, and could be false.'],
+['Analyze','"Induction is justified, because every time we\'ve relied on it, it worked." What would Hume say?','That it\'s circular. The argument goes from past successes of induction to future ones, which is induction. It assumes what it set out to support.'],
+['Judge','Does the problem of induction mean you should ignore ten years of data?','No. It shows that the step beyond the data has no proof that doesn\'t already assume the step. That leaves open that ten years is far better support than one, which nearly everybody accepts. Its practical use is as a reminder to ask what would have to stay the same.']],
+'p-3':[
+['Recall','Lesson 3 gave three tests. What does each one test for?','Pragmatism tests what an idea amounts to in practice. Logical empiricism, in its strict early form, tested whether a claim about the world has a meaning. Falsifiability tests whether a claim is scientific.'],
+['Apply','Which can be shown false as it stands? (a) "We aim for excellence." (b) "No refund has ever taken more than ten days." (c) "Our culture is our strategy."','Only (b). One refund that took eleven days refutes it. (a) reports an aim and names no result. (c) has no agreed way to fail.'],
+['Apply','Rewrite so that it could lose: "Good managers communicate well."','For example: "Teams whose managers hold a weekly one-to-one will have lower resignations over the next year than teams whose managers don\'t." The measure, the comparison and the period are all fixed beforehand.'],
+['Analyze','A forecast misses. The analyst says, "The model is fine. The holiday calendar was wrong." Fair, or a dodge?','It could be either. It\'s fair if the calendar can be checked on its own and the corrected model makes a new prediction that could fail. It\'s a dodge if a new excuse turns up after every miss.'],
+['Judge','Someone rejects a company\'s ethics policy because "it isn\'t falsifiable". Is that a good objection?','No. Falsifiability marks off science. A policy says what to do and isn\'t offered as a finding. Better objections: it\'s vague, it\'s unfair, or people don\'t follow it.']],
+'p-4':[
+['Recall','What does each school look at first?','Consequentialism: the results. Deontology: the act. Virtue ethics: the person, and the character the act shows.'],
+['Apply','Which school is speaking? (a) "We said Friday, so it\'s Friday." (b) "A decent firm wouldn\'t do that." (c) "Nobody is worse off, so where\'s the harm?"','(a) Deontology: a promise binds. (b) Virtue ethics. (c) Consequentialism.'],
+['Apply','"Don\'t accept gifts from suppliers." Give a reason for this rule from each school.','Results: gifts bias decisions, and that costs the firm. Duty: you owe your employer an unbiased judgment, and a gift puts that in doubt. Character: a person of integrity avoids even owing a favor.'],
+['Deeper','Mohists and Confucians both cared about family and society. Where do they part?','The Confucian view gives closer relationships greater claims on you. The Mohists urged similar moral concern for everyone, judged by what benefits all. They\'d differ over favoring a relative at a cost to strangers.'],
+['Deeper','"Stoics don\'t care whether they lose their job." Is that right?','Not quite. A job is a "preferred" thing: worth choosing and worth working to keep. They deny that losing it makes your life go badly, since only your own conduct does that. You can care about the outcome and still not stake yourself on it.']],
+'p-5':[
+['Recall','Explain "existence precedes essence" without using either word.','People are here first, with no built-in purpose, and what they are is settled by what they do.'],
+['Apply','Rewrite without bad faith: "I\'m not a morning person, so I can\'t make the 8 a.m. call."','For example: "I find mornings hard, and I\'d rather not do 8 a.m. calls." The difficulty is a fact. Missing the call is a decision.'],
+['Apply','"Anyone can start a business. Money is just an excuse." Which side is being hidden?','The facts. Money, time and who will lend to you are part of the situation.'],
+['Deeper','What\'s the difference between a nihilist and an existentialist who both say that life has no given meaning?','The nihilist stops there: nothing has real value. The existentialist says that meaning can be made by what you commit to, and that you answer for it. They share a premise and draw different conclusions, with the existentialist adding another premise.'],
+['Judge','A leader facing a budget cut can close one of two teams. They say, "I had no choice." Is it bad faith?','Partly. The cut may be a fact they couldn\'t change, and saying so is honest. Which team to close was a choice, and so was staying in the post. An honest version: "I couldn\'t avoid a cut. I chose this team, for these reasons."']],
+'p-6':[
+['Recall','When does a conclusion follow, and what does it take to show that it doesn\'t?','It follows when no possible case makes the premises true and the conclusion false. One counterexample shows that it doesn\'t.'],
+['Apply','"Our best people work late. Sam works late. So Sam is one of our best people." Does it follow? If not, give the case.','No. Suppose Sam works late because Sam is behind. Both premises can be true and the conclusion false.'],
+['Deeper','What did the Stoics\' logic study that Aristotle\'s didn\'t?','Connections between whole statements, such as "if" and "or". Aristotle studied relations between classes, such as "all" and "some".'],
+['Deeper','Set out in five Nyāya steps: the office is empty, because all the lights are off.','1. The office is empty. 2. Because all its lights are off. 3. Whenever all the lights are off, an office is empty, as ours was last Sunday. 4. The lights are off here in the same way. 5. So the office is empty. Writing step 3 shows the weak point: someone may be working in daylight.'],
+['Analyze','"Every item on the list was inspected. This item failed later. So the inspection was careless." What sentence is missing, and would you defend it?','Something like: "An item that was inspected carefully never fails later." With it, the conclusion follows. It\'s hard to defend, since parts wear out and some faults can\'t be seen.'],
+['Judge','A colleague says, "Your argument is valid, so I have to agree." Do they?','No. "Valid" means that the conclusion follows. They can still reject a premise, on question 1 or question 2. What they can\'t do is accept every premise and reject the conclusion.'],
+['Deeper','"Classical logic is the oldest, so it has stood the test of time." Reply.','It dates from 1879. "Classical" means standard, and there were other systems long before. Age wouldn\'t show that it\'s right in any case. Its record in mathematics is a better argument.']],
+'p-7':[
+['Recall','Define "may" by means of "must".','"May P" is "it\'s not the case that must not P". Something is possible if its opposite isn\'t necessary, and permitted if its opposite isn\'t required.'],
+['Deeper','Which readings let you go from "must P" to P: necessity, duty, knowledge, belief, always from now on, counting now?','Necessity, knowledge, and always from now on. In each, things as they are count among the situations. Duty can be broken and belief can be wrong.'],
+['Deeper','Safety or liveness? (a) No order is charged twice. (b) Each refund is paid in the end. (c) The door never opens without a badge.','(a) and (c) are safety: something bad never happens. (b) is liveness: something good eventually does. No single moment can show that (b) has failed, unless you add a deadline.'],
+['Analyze','"All staff must complete the training. So by now all staff have completed it." Which situation breaks this?','One where the duty stands and somebody hasn\'t done it. The step works for "it\'s necessary that" and not for "it\'s obligatory that".'],
+['Judge','A contract says, "The supplier must deliver by March 1 or pay a penalty." Has a supplier who pays the penalty kept the contract?','The sentence allows both readings. Read as one duty with two ways to meet it, yes. Read as a duty to deliver, with a second duty that starts when the first is broken, no: paying repairs a breach. Logic shows the two readings. The contract should say which is meant.']],
+'p-8':[
+['Recall','What\'s the difference between a gap and a glut?','A gap is a statement that\'s neither true nor false. A glut is one that\'s both.'],
+['Apply','A table of 500 orders has 320 marked shipped, 150 marked not shipped, and 30 blank. How many rows does "shipped, or not shipped" return in SQL?','470. For the 30 blanks each half is unknown, so the whole is unknown, and a query keeps only rows where the condition is true.'],
+['Apply','"Urgent" is true of a request to degree 0.8. With the usual rules, how true is "urgent and not urgent"? And "urgent or not urgent"?','"Not urgent" is 0.2. "And" takes the smaller, so 0.2. "Or" takes the larger, so 0.8.'],
+['Apply','You\'re told that the door is locked and that it isn\'t. Show that the building is on fire, in the standard logic.','1. Locked, and not locked. 2. Locked. 3. Locked, or the building is on fire. 4. Not locked. 5. So the building is on fire.'],
+['Deeper','An intuitionist refuses "P or not P" for an open question. Does it follow that they think it\'s false?','No. To call it false they\'d need to show that it leads to a contradiction, and it doesn\'t. In fact intuitionistic logic proves that it can\'t be refuted. They say only that nobody has earned it yet.'],
+['Judge','A firm\'s records contain contradictions. Someone proposes "moving to a paraconsistent logic". What would you ask?','What would be done with the conflicts. It keeps one clash from infecting the rest, and doesn\'t say which record is right. Ask who repairs conflicts, and how soon. Ask too which ordinary steps would be lost, such as ruling out one half of an "or".']],
+'p-9':[
+['Recall','State monotony, and say which kind of logic lacks it.','If a conclusion follows from some premises, it still follows when you add more. Non-monotonic logics lack it.'],
+['Apply','"She said yes, so it\'s agreed. Wait, that was before she saw the price. So it isn\'t." Why can\'t the standard logic describe this?','In the standard logic a conclusion that follows is never withdrawn. Here a reasonable conclusion was drawn, something new was learned, and the conclusion was taken back. That takes a default: a yes normally settles it.'],
+['Apply','Missing means no, or missing means unknown? (a) The guest list at the door. (b) A patient\'s list of allergies. (c) A train timetable. (d) A log of near misses.','(a) No. (b) Unknown: nobody may have asked. (c) No, for scheduled trains. (d) Unknown: people under-report. The question is whether the record is kept so as to be complete.'],
+['Apply','"Members normally get the discount. Sale items normally don\'t." A member buys a sale item. Give the skeptical answer, the credulous ones, and a rule that settles it.','Skeptical: not settled. Credulous: discount, or no discount. A rule that settles it: "The sale rule beats the member rule." Either order would do, as long as it\'s written down.'],
+['Deeper','In Byrne\'s study fewer people drew the conclusion after hearing about the library being open. Were they wrong?','In classical logic, yes: both premises were still there and the conclusion still followed. If they took the first sentence as "normally she\'ll stay late", no: they\'d been given a reason to doubt that things were normal.'],
+['Judge','A policy has 40 defaults and exceptions. Is adding a 41st the right answer to a new problem?','Seldom. Each one can collide with the others, and nobody can foresee every case. Try to replace several with one strict rule, or put the defaults in a clear order. Then keep a set of test cases with their agreed results.']],
+'p-10':[
+['Apply','Take this apart with the three questions: "Our competitor closed its office and its costs fell. Lower costs are what matters this year. So we should close ours."','Question 1: did the costs fall because of the closure, and would ours? That\'s a step beyond what\'s been seen. Question 2: who says lower costs outweigh what the office is for, and what was promised to the staff? Question 3: grant both, and it still doesn\'t follow. There may be a cheaper cut that does less damage.'],
+['Deeper','Name the three schools about the basis of mathematics, and what each held.','Logicism: mathematics, or at least arithmetic, is logic. Intuitionism: mathematics is constructed, so truth needs a construction. Formalism: set higher mathematics out as formal rules, and prove that they never contradict each other.'],
+['Apply','Which addition or change does each need? (a) "A manager may approve up to $5,000." (b) "Blank means the customer didn\'t answer." (c) "New accounts are usually approved."','(a) A word for permission: deontic. (b) A gap: three values. (c) A default that can be withdrawn.'],
+['Deeper','Why was one contradiction enough to sink Frege\'s system?','In classical logic a contradiction proves everything. A system that proves every statement can\'t tell true from false.'],
+['Deeper','A pluralist says that classical and intuitionistic logic are both correct. You accept "it can\'t be that not P". May you conclude P?','Classical logic says yes, and intuitionistic logic doesn\'t allow it. The pluralist has to say which answer guides you. If classical always wins, critics say it was the one correct logic all along. If it depends on the subject, the pluralist has to say how to tell.'],
+['Judge','"There are lots of logics, so nobody can say my argument is wrong." Reply.','Each logic has exact rules, and an argument can fail all of them. Someone who appeals to another logic has to name it, accept what it gives up, and say why it fits the subject. Most bad arguments fail in every system in the zoo.']],
+'r-1':[
+['1','"I\'m an empiricist, so I can\'t accept that 17 is prime until somebody shows me." What has this person misunderstood?','Empiricism is held about a subject. Hume, the best-known empiricist, allowed that arithmetic is "discoverable by the mere operation of thought". Someone could be an empiricist about mathematics too, but being one about the world doesn\'t require it.'],
+['2','A training catalog says: "This module compares four logics: classical logic, pragmatism, fuzzy logic and existentialism." Correct it.','Classical and fuzzy logic are systems, and settle what follows. Pragmatism is a school on question 1, about when an idea is clear. Existentialism is a school on question 2. Two modules would work: one comparing systems, and one comparing schools that answer the same question.'],
+['3','A vendor says, "Every customer who uses our tool properly sees value." Find the word that protects the claim, and rewrite it so that it could lose.','"Properly" does the protecting, and "value" helps. For example: "Customers who enter every order in it for three months will close their books at least a day sooner." Any customer who does that and sees no gain counts against it.'],
+['4','A manager keeps a promise to a supplier although a cheaper offer has come in. Explain that act in one sentence for each of the three schools of ethics.','Results: being known to keep its word is worth more to the firm than the saving. Duty: the promise was made, and a better offer doesn\'t release them. Character: that\'s what a trustworthy person does.'],
+['5','An announcement reads: "The market has decided. We had no option but to close the team. Everyone affected is free to become whatever they want next." Find bad faith twice.','"We had no option" hides the leaders\' freedom: they chose, under pressure. "Free to become whatever they want" hides the facts facing the people affected, such as rent, age and the job market. One denies choice where there was some, and the other exaggerates it where there\'s less.'],
+['6','"The survey says staff are happy, and happy staff are what matters, so we don\'t need to raise pay." Which of the three questions would you press first, and why?','There\'s a case for each. The third is the quickest: grant both sentences, and pay may still need to rise, because the law, the market or fairness may require it. Pressing the first means checking the survey, and pressing the second means a longer argument about what the company owes people.'],
+['7','"Ten years without an outage, so we\'re safe next year." Whose problem is this, and do the ten years count for nothing?','Hume\'s problem of induction: the step assumes that next year will resemble the past. The ten years are still good support. The question is what kept the system safe, and whether that\'s about to change.'],
+['8','"You can\'t test whether lying is wrong, so it\'s just an opinion." Answer it.','It fails Popper\'s test, which only says that it isn\'t science. Going from there to "just an opinion" needs another premise: that only testable claims can be better or worse supported. That premise isn\'t testable either.']],
+'r-2':[
+['1','Name three things the standard logic takes for granted, and a logic that drops each.','Every statement is simply true or false: dropped by Kleene\'s logic, the logic of paradox and fuzzy logic. From a contradiction anything follows: dropped by the logic of paradox. A conclusion that follows is never taken back: dropped by default logic and closed-world reasoning.'],
+['2','A policy says: (a) Visitors must be escorted. (b) Every request is answered in the end. (c) Staff may work from home. (d) Reception always knows who\'s in the building. Name the reading of each.','(a) Duty. (b) Time. (c) Permission. (d) Knowledge and time together. As written it could be a statement of fact or a duty on reception. The policy should say which.'],
+['3','For which of those can you go from the sentence to a fact about today?','Not (a), since a visitor may be walking around alone in breach of it. Not (b), since today\'s request may be answered tomorrow. Not (c), since a permission needn\'t be used. For (d), only if it\'s meant as a statement of fact and it\'s true: then reception knows now who\'s in the building.'],
+['4','Two customer lists are merged. One says an address is confirmed and the other says it isn\'t. For 200 more customers the field is blank. What\'s different about the two problems?','The first is a conflict, a glut: too much information. The 200 are gaps: too little. Treat the conflict as a blank and you lose the fact that somebody vouched for the address. Treat the blanks as conflicts and you go looking for a clash that isn\'t there.'],
+['5','Orders over $100 normally ship free. Oversized items normally don\'t. Nothing ships to an address that failed verification. An order is $140. Then you learn that it\'s oversized. Then the address fails. What do you conclude at each point?','First: it ships free. Next: not settled, because two defaults collide, unless a rule says which wins. Last: it doesn\'t ship, because the third rule is strict. Each conclusion was right for what was known.'],
+['6','"There\'s no entry in the visitor log, so nobody came in." Name the assumption, and give a case where it\'s safe.','The closed world: the record is complete. It\'s safe where nobody can get in without being logged, such as a door that opens only after sign-in.'],
+['7','Someone argues, "Staff aren\'t forbidden to work from home, so they must." Find the mistake.','"Not forbidden" means permitted, and permitted isn\'t required. In situations: at least one acceptable situation has them at home, which doesn\'t put them at home in every one.'],
+['8','A supplier\'s memo reads: "Customers normally renew. Renewal is what matters. So Acme must renew." Find the problem with each of the three sentences.','"Normally" is a default, so it can be withdrawn when you learn something about Acme. "Renewal is what matters" needs a reason: results for whom? And "must" slides from what\'s expected to what\'s certain. At best Acme will normally renew.'],
+['9','A design uses true, false and unknown for "is the customer an adult". One developer calls this "rejecting classical logic". Is it?','Not as a belief. The developer can think that every customer either is an adult or isn\'t, and that the record sometimes doesn\'t say. The third value describes the record. Rejecting two values would be a claim about the customers.'],
+['10','You\'re handed a leave policy that people keep arguing about. In what order would you look for the cause?','The meanings of words such as "reasonable" first, then the facts, then what each side thinks matters. Next, which kind of rule each sentence is: a duty, a default or a strict limit. Then what happens when information is missing or rules collide. Another logic comes last, and usually isn\'t needed.']]};
+Object.entries(PROB).forEach(([n,a])=>$(n).innerHTML=a.map(([k,q,r])=>`<li><p>${n[0]==='p'?`<span class="kind">${k}.</span> `:''}${q}</p><details><summary>Answer</summary><div><p>${r}</p></div></details></li>`).join(''));
+
+const N=[1,2,3,4,5,6,7,8,9,10],foot=(v,h)=>$('v-'+v).insertAdjacentHTML('beforeend',`<p class="pager">${h}</p>`),bt=(h,t,k='')=>`<a class="btn ${k}" href="#${h}">${t}</a>`;
+const W=[['part-1','1. How do you know?',[2,3]],['part-2','2. What matters?',[4,5]],['part-3','3. Does it follow?',[6,7,8,9]]],SEQ=['start','lesson-1','part-1','lesson-2','lesson-3','part-2','lesson-4','lesson-5','review-1','part-3','lesson-6','lesson-7','lesson-8','lesson-9','lesson-10','review-2'];
+/* where am I: the three questions, with the current one marked, above every lesson and part */
+SEQ.slice(1).filter(v=>v[0]!=='r').forEach(v=>{const n=+v.split('-')[1],on=v[0]==='p'?p=>p[0]===v:p=>p[2].includes(n)||n===1||n===10;
+ $('v-'+v).insertAdjacentHTML('afterbegin','<ol class="where" aria-label="The three questions">'+W.map(p=>`<li${on(p)?' class="on"':''}><a href="#${p[0]}">${p[1]}</a></li>`).join('')+'</ol>')});
+const TT=v=>v.replace(/^(.)(.*)-(\d+)$/,(_,a,b,n)=>a.toUpperCase()+b+' '+n);
+SEQ.forEach((v,i)=>{if(!i)return;const nx=SEQ[i+1];foot(v,(nx?bt(nx,'Next: '+TT(nx)):'<a class="btn" href="../LOGIC-100/">Next course: LOGIC-100</a>')+bt(SEQ[i-1],'Back','plain'))});
+views([['Start',['start','lesson-1']],['Part 1',['part-1','lesson-2','lesson-3']],['Part 2',['part-2','lesson-4','lesson-5','review-1']],['Part 3',['part-3','lesson-6','lesson-7','lesson-8','lesson-9']],['Together',['lesson-10','review-2']],['Look up',['guide-schools','guide-logics']],['sources','Sources']]);
+const SEP=(t,u,k,x='')=>[`"${t}", Stanford Encyclopedia of Philosophy.${x?' '+x:''}`,`https://plato.stanford.edu/entries/${u}/`,k];
+const OWN=[
+SEP('Classical Logic','logic-classical','classical','What a logic consists of, explosion (section 3), and whether one logic is right (section 6).'),
+SEP('Philosophy of Mathematics','philosophy-mathematics','mathphil','Section 2: logicism, intuitionism and formalism.'),
+SEP('Intuitionistic Logic','logic-intuitionistic','intuition','Sections 1 and 2.'),
+SEP('Stoicism','stoicism','stoicism','Sections 1.2 and 4.3.'),
+['Bourget and Chalmers, the 2020 PhilPapers Survey. 1,785 philosophers answered, and between 1,415 and 1,741 of them the questions used here. We quote the share who accept or lean toward a view, including those who chose more than one.','https://survey2020.philpeople.org/survey/results/all','survey'],
+SEP('Rationalism vs. Empiricism','rationalism-empiricism','ratemp','Sections 1 and 2.'),
+SEP('Skepticism','skepticism','skepticism','Sections 1 and 2.'),
+SEP('Kant\'s Account of Reason','kant-reason','kant','Sections 1 and 2.'),
+SEP('The Problem of Induction','induction-problem','induction','Hume is quoted from there.'),
+SEP('Pragmatism','pragmatism','pragmatism','Sections 2 and 3. James and Russell are quoted from there.'),
+SEP('Logical Empiricism','logical-empiricism','logemp','Section 4.1.'),
+SEP('Karl Popper','popper','popper','Sections 2, 3 and 12.'),
+SEP('Consequentialism','consequentialism','conseq','Introduction and section 1.'),
+SEP('Deontological Ethics','ethics-deontological','deont','Sections 1 to 3.'),
+SEP('Virtue Ethics','ethics-virtue','virtue','Introduction, and sections 1.2 and 3.'),
+SEP('Chinese Ethics','ethics-chinese','chinese','Section 2.'),
+SEP('Mohism','mohism','mohism','Section 7.'),
+SEP('Existentialism','existentialism','existentialism','Introduction and sections 3 to 7. Sartre is quoted from there.'),
+SEP('Jean-Paul Sartre','sartre','sartre','Sections 4 and 6.'),
+SEP('Albert Camus','camus','camus','Sections 1 and 3.'),
+SEP('Phenomenology','phenomenology','phenom','Introduction.'),
+SEP('Ancient Logic','logic-ancient','ancient','Introduction and sections 2, 5 and 7.'),
+['Dasti, "Nyāya", Internet Encyclopedia of Philosophy.','https://iep.utm.edu/nyaya/','nyaya'],
+SEP('Ibn Sina\'s Logic','ibn-sina-logic','ibnsina','Introduction and section 3.1.1.'),
+SEP('Gottlob Frege','frege','frege','Sections 1 and 2.'),
+SEP('George Boole','boole','boole','The 1847 book.'),
+SEP('Peirce\'s Logic','peirce-logic','peirce','The dates of the work on quantifiers, and its independence from Frege.'),
+SEP('Modern Origins of Modal Logic','logic-modal-origins','modalorig','Lewis and Kripke.'),
+['Reiter, "On Closed World Data Bases", 1977. A technical report, published as a book chapter in 1978. Abstract and definition read.','https://www.cs.ubc.ca/tr/1977/tr-77-16','cwa'],
+SEP('Non-monotonic Logic','logic-nonmonotonic','nonmono','Sections 1 to 3.'),
+SEP('Modal Logic','logic-modal','modal','Sections 1 to 7.'),
+SEP('Epistemic Logic','logic-epistemic','epistemic','Section 2.'),
+SEP('Deontic Logic','logic-deontic','deontic','Sections 1.2, 4 and 6.3.'),
+SEP('Temporal Logic','logic-temporal','temporal','Section 4.'),
+['Newcombe and others, on formal methods at Amazon Web Services.','https://6826.csail.mit.edu/2019/papers/formal-methods-amazon.pdf','amazon'],
+SEP('Paraconsistent Logic','logic-paraconsistent','paracons','Sections 1 to 3.'),
+SEP('Many-Valued Logic','logic-manyvalued','manyval','Sections 1 and 2.'),
+['PostgreSQL documentation, "Logical Operators".','https://www.postgresql.org/docs/current/functions-logical.html','postgres'],
+SEP('Fuzzy Logic','logic-fuzzy','fuzzy','Introduction and section 1.'),
+SEP('Relevance Logic','logic-relevance','relevance','Introduction and section 6.'),
+['Byrne, "Suppressing Valid Inferences with Conditionals", 1989. The figures are from a later paper that reports them. It doesn\'t give the number of people, and Byrne\'s own paper wasn\'t read.','https://iccl.inf.tu-dresden.de/w/images/7/77/BST.pdf','byrne'],
+SEP('Logical Pluralism','logical-pluralism','pluralism','Introduction and sections 1, 2, 4 and 6. Carnap is quoted from there.')];
+sources(OWN,'Most lessons rest on reference works written and reviewed by specialists. The note on each entry gives the sections used, or says that only an abstract or a summary was read. Examples, problems and drawings without a note are our own, and the companies in them are invented.');
+}
+</script>
+</body>
+</html>
