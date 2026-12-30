@@ -6,7 +6,7 @@ Status: draft
 Owner: zo
 Human id: logic-099-readme
 Update trigger: when a lesson, an interactive or a source changes
-Last updated: 2026-12-29
+Last updated: 2026-12-30
 -->
 
 The course before LOGIC-100. Zo asked for "the pre-req schools of logic (existentialism etc) and a
@@ -17,10 +17,10 @@ and three questions: How do you know? What matters? Does it follow? Schools of t
 two, and systems of logic settle the third. The memo runs through every part.
 
 **It differs from the [course guide](../COURSE-GUIDE.md) on purpose.** Zo: "no boards for 099 just
-lessons and reviews" (2026-12-28). So it has no placement boards, checks, projects or marking guide,
+lessons and reviews" (2026-12-28). So it has no placement boards, checks, or projects,
 and nothing is locked. Answers are on the page, closed under each question.
 
-- **Take it:** [the course](https://claude.ai/artifact/2Ywj1DkK6ihN2r8Lo6uMF1) (private to Zo)
+- **Take it:** [the course](https://alonzo-anthologies.pages.dev/learning-series/LOGIC-099/)
 
 ## Lessons
 
@@ -50,8 +50,6 @@ compartmentalize to aid focus." These rules came out of that. Keep them when edi
 3. **The idea, then the case, then the name.** A technical term comes last.
 4. **One idea to a section, and each example beside the idea it shows.** History, criticism and extra terms go in closed folds under "Going deeper". A problem that needs a fold is tagged "Deeper".
 
-The Evidence view cites the studies behind these rules and says which are thin.
-
 ## Against college courses
 
 Compared on 2026-12-28 with [MIT 24.00 Problems of Philosophy](https://ocw.mit.edu/courses/linguistics-and-philosophy/24-00-problems-of-philosophy-fall-2019/syllabus),
@@ -74,4 +72,4 @@ philosophy, and medieval scholasticism. Quantum and linear logic are left out of
 
 [index.html](index.html) is the whole course. Its shared blocks come from `../shared` through `node sync.mjs`.
 The laws in lesson 8 are computed by the page from the truth tables, not typed in.
-The Evidence view lists every source. Most are Stanford Encyclopedia of Philosophy entries, some read in part.
+The Sources view lists every one. Most are Stanford Encyclopedia of Philosophy entries, some read in part.

@@ -28,6 +28,9 @@ const isSamePage = (url: URL): boolean => {
 const isInteractiveResumeUrl = (url: URL): boolean =>
   url.pathname === "/resume" || url.pathname.startsWith("/resume/")
 
+/** Courses at `/learning-series/<COURSE>/` are standalone pages with their own scripts, so they full-load too. */
+const isCourseUrl = (url: URL): boolean => /^\/learning-series\/[^/]+/.test(url.pathname)
+
 const getOpts = ({ target }: Event): { url: URL; scroll?: boolean } | undefined => {
   if (!isElement(target)) return
   if (target.attributes.getNamedItem("target")?.value === "_blank") return
@@ -37,7 +40,7 @@ const getOpts = ({ target }: Event): { url: URL; scroll?: boolean } | undefined 
   const { href } = a
   if (!isLocalUrl(href)) return
   const url = new URL(href)
-  if (isInteractiveResumeUrl(url)) return
+  if (isInteractiveResumeUrl(url) || isCourseUrl(url)) return
   return { url, scroll: "routerNoscroll" in a.dataset ? false : undefined }
 }
 

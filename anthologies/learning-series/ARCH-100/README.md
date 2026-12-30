@@ -1,25 +1,26 @@
 # ARCH-100: Software Architecture
 
 <!--
-Purpose: What ARCH-100 is, how it adapts, how to change it, and where ARCH-200 to 400 go.
+Purpose: What ARCH-100 covers and leaves out, and how to change it.
 Status: draft
 Owner: zo
 Human id: arch-100-readme
-Update trigger: when a lesson is written, a board changes, or the ladder changes
-Last updated: 2026-12-29
+Update trigger: when a lesson is written, a board changes, or a source changes
+Last updated: 2026-12-30
 -->
 
-The first question is what one change costs. A whiteboard course, written for somebody with ten
+The first question is what one change costs. Answered on a whiteboard or paper, for somebody with ten
 years of practice. The systems in it are invented and plain. Each lesson cites the software
 architecture research it rests on. The course is built on the thesis of the architecture zoo series:
 
 > The ultimate purpose of architecture is to understand, manipulate, and predict the cost of change.
 
-Five placement boards, ten lessons, ten checks, a review board and two projects. All of it is
-written. The boards decide what to read first and what to correct.
+Five placement boards, ten lessons, ten checks, a review board and two projects.
 
-The approach, look, marking rules and length limits are shared with every course:
-see the [course guide](../COURSE-GUIDE.md). [RUBRIC.md](RUBRIC.md) gives the answers, so draw first.
+- **Take it:** [the course](https://alonzo-anthologies.pages.dev/learning-series/ARCH-100/)
+
+The approach, look and length limits are shared with every course:
+see the [course guide](../COURSE-GUIDE.md).
 
 ## Lessons
 
@@ -34,7 +35,7 @@ cheaper? (4 to 7) Will the design hold up? (8 to 10)
 | 4 | Modules and interfaces | Information hiding, interfaces, coupling and cohesion | Board 3 |
 | 5 | Duplication | Duplicated rules, lookalikes, copied facts | Board 4 |
 |   | Review board | Lessons 1 to 5, mixed | |
-|   | Project 1: Change audit | What changes cost in a system Zo runs, from its history | |
+|   | Project 1: Change audit | What changes cost in a system you run, from its history | |
 | 6 | Business rules and state | Feature interaction, facts and derived values | Board 5 |
 | 7 | Architectural styles | Styles and layers, changing a public interface | Everyone reads it |
 | 8 | Conway's law and ownership | Conway's law, mirroring, ownership | Everyone reads it |
@@ -54,38 +55,16 @@ project are in all or most of them, and are here.
 
 Left out on purpose:
 
-- **Tactics for performance, availability and security.** ARCH-103, and ARCH-400 for failure at scale.
-- **Deployment and cloud.** ARCH-105. Microservices: ARCH-200.
+- **Tactics for performance, availability and security.** They need a course of their own.
+- **Deployment, cloud and microservices.** Named where they come up, and not taught.
 - **UML and other notations, formal specification.** Drawing on a board does the job at this level.
-- **Team assignments and presentations.** One learner. The review questions on project 2 stand in.
-
-## The courses
-
-Zo asked for more courses between 100 and 200, kept high level so that progress decides the content
-(2026-12-28). So only ARCH-100 is written. The titles and the split are a proposal.
-
-| Course | Subject |
-| --- | --- |
-| ARCH-100 Software Architecture | What one change costs, and how to know beforehand |
-| ARCH-101 Interfaces and Contracts | APIs and messages that other teams build on, and changing them safely |
-| ARCH-102 Data Architecture | Who owns which data, schema change, transactions and migration |
-| ARCH-103 Quality Attributes in Practice | Setting, measuring and budgeting performance, availability, security and observability |
-| ARCH-104 Existing Systems | Understanding, testing and replacing a system while it stays in service |
-| ARCH-105 Deployment and Operations | Environments, release strategies, infrastructure and running cost |
-| ARCH-106 Architecture Leadership | Reviews, technical strategy, and decisions made through other people |
-| ARCH-200 Drawing Boundaries | How to divide large systems across many modules and teams |
-| ARCH-300 What the System Knows | How a system's data model affects the cost of change |
-| ARCH-400 Surviving the Environment | What happens when load, failure or the market changes first |
-
-100 and 200 to 400 follow the four parts of the architecture zoo series. After each course, use the
-marks to pick the next one and to decide what goes in it.
+- **Team assignments and presentations.** People study it alone. The questions on project 2 stand in.
 
 ## Files
 
 | File | What it is |
 | --- | --- |
 | [index.html](index.html) | The course page. One file, opens from disk. The shared parts are written in by `../sync.mjs` |
-| [RUBRIC.md](RUBRIC.md) | The answers for the boards, checks and review board |
 | [specimen.mjs](specimen.mjs) | The small system behind lesson 1. `node specimen.mjs` prints its numbers |
 
 Photos and results are not stored here. This repo is public.

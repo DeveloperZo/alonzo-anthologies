@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LOGIC-100: Does the conclusion follow?</title>
-<meta name="claude:search" content="A college-level course in logic and argument for a working adult. Five placement boards drawn on a whiteboard, eight lessons from truth tables and proof to base rates, Toulmin warrants and judging a whole argument, with problems, checks and two projects.">
+<meta name="description" content="A college-level course in logic and argument for working adults: what must follow and how to prove it, how likely the rest is, and how to judge a whole argument.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600&display=swap">
 <style>
 /* shared/course.css: start */
@@ -90,6 +90,10 @@ thead th{border-top:0;color:var(--soft)}
 .kind{color:var(--soft);font-size:15px}
 summary{cursor:pointer;color:var(--blue);min-height:44px;display:flex;align-items:center}
 details>div{background:var(--wash);padding:12px 16px;margin:0 0 12px;border-radius:4px}details>div>:last-child{margin-bottom:0}
+/* the answer to a board or a check, closed until the drawing is done */
+.mark{border-top:3px solid var(--green);margin:30px 0 0;padding-top:4px;max-width:calc(66ch + 40px)}.mark>summary{font-weight:600;font-size:17.5px;color:var(--ink)}
+.mark li{margin-bottom:12px}
+.crumb{font-size:15px;color:var(--soft)}
 .pager{margin-top:36px;border-top:1px solid var(--line);padding-top:12px}
 pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;font-size:15px;line-height:1.5;margin:0 0 18px;max-width:calc(66ch + 32px)}
 @media(max-width:760px){nav>div{padding:0 8px;gap:0}nav a,nav button{padding-inline:8px;font-size:14.5px}nav button::after{margin-left:5px}.two,.parts,.steps>div{grid-template-columns:minmax(0,1fr)}.stairs{grid-template-columns:minmax(0,1fr);gap:0}.stairs div{padding-top:12px!important;border-bottom:0;border-radius:0}.out{gap:12px}.out strong{font-size:22px}}
@@ -100,7 +104,7 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 .row{display:flex;flex-wrap:wrap;gap:0 20px}
 .out.one{grid-template-columns:minmax(0,1fr)}
 .cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:480px}
-#cards{grid-template-columns:repeat(4,minmax(0,1fr));max-width:420px;margin:0 0 10px}#cards button{min-height:96px;font:400 44px/1 "Patrick Hand","Comic Sans MS",cursive}
+#cards{grid-template-columns:repeat(4,minmax(0,1fr));max-width:420px;margin:0 0 10px}#cards button{min-height:96px;font:600 38px/1 "Source Serif 4",Georgia,"Times New Roman",serif}
 .cells button,.row .pick{margin:0;background:none;color:var(--ink);box-shadow:inset 0 0 0 3px var(--line);line-height:1.3}
 .cells button{min-height:78px;padding:8px}.row .pick{margin:0 8px 8px 0;box-shadow:inset 0 0 0 2px var(--ink)}#pf-b{gap:0}
 .cells button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--orange)}
@@ -126,17 +130,20 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 <section id="v-start">
 <div class="two">
 <div>
-<p class="small">LOGIC-100: Logic and argument</p>
+<p class="crumb"><a href="../">Learning series</a> / LOGIC-100: Logic and argument</p>
 <h1>Does the conclusion follow?</h1>
 <p>Costs are down, so the new process works. An argument like that can end in the truth and still not support it, and it can support something that turns out to be false.</p>
-<p>Formal logic answers half of that: what must follow, and how to prove it. The other half is what most real arguments need: how likely, on what unstated rule, and against which objections. This course covers both.</p>
-<p>Five boards show which lessons you need. The examples come from ordinary working life, and all are invented.</p>
+<p>So for any argument there are three things to ask. Does the conclusion <b>have</b> to be true if the reasons are? If it doesn't, how likely do they make it? And what unstated rule is holding the step up, and what could knock it over?</p>
+<p>The course takes those three in order. By the end you can prove or break an argument, put a number on weak evidence, and give a fair verdict on a real proposal.</p>
 <a class="btn" href="#board-1">Start with board 1</a>
 </div>
 <div id="hero"></div>
 </div>
-<h2>How it goes</h2>
-<div class="steps" id="sit"></div>
+<h2>The course, in three parts</h2>
+<div id="lessons"></div>
+<h2>Start with five boards</h2>
+<p>A board is a short problem that you answer by drawing, on a whiteboard or paper, before you read anything. Take them one at a time, without looking things up. Beside each answer write how sure you are, from 0 to 100. Then open the comparison under the board. It says which lessons you can skip.</p>
+<div class="steps" id="use"></div>
 </section>
 
 <section id="v-board-1">
@@ -149,6 +156,13 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 </div><div id="fig1"></div></div>
 <h3>On your board</h3>
 <ol><li>For each one, write whether the conclusion has to be true.</li><li>For each that doesn't, sketch a situation where the rule and the fact both hold and the conclusion is still false.</li><li>Rewrite the rule with "only if" in it, so that it still says the same thing.</li><li>Record your confidence beside each.</li></ol>
+<details class="mark"><summary>Compare your board, once it's drawn</summary><div>
+<ul>
+<li><b>A and D follow. B and C don't.</b> One picture breaks both: a client who's staying and whose usage has dropped, such as in a quiet season.</li>
+<li><b>"A client is leaving only if their usage has dropped."</b> If you wrote "usage drops only if the client is leaving", you turned the rule round. That's a different rule, and it's the one B needs.</li>
+</ul>
+<p>All of that right: go to <a href="#check-1">check 1</a> and <a href="#check-2">check 2</a>. Missed "only if": <a href="#lesson-1">lesson 1</a>. Missed which ones follow: <a href="#lesson-2">lesson 2</a>.</p>
+</div></details>
 <a class="btn" href="#board-2">Board 2</a>
 </section>
 
@@ -161,6 +175,15 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 </div><div id="fig2"></div></div>
 <h3>On your board</h3>
 <ol><li>Contracts: does it follow that some fourth-quarter contracts are with overseas clients? Draw what decides it.</li><li>Write exactly what it takes for "every contract signed in the fourth quarter has a renewal clause" to be false.</li><li>The approval: show where it is, one small step at a time. Beside each step, write what it uses.</li><li>Signatures: does it follow that there's one manager who can sign off every department's spending? Does it follow the other way round?</li><li>Record your confidence beside each.</li></ol>
+<details class="mark"><summary>Compare your board, once it's drawn</summary><div>
+<ul>
+<li><b>Contracts: it doesn't follow.</b> The overseas contracts with the clause may all come from other quarters.</li>
+<li><b>What makes "every" false: one fourth-quarter contract with no renewal clause.</b> "No fourth-quarter contract has one" says far more than you need.</li>
+<li><b>The approval is with finance.</b> It isn't in the log, so it isn't with legal. It isn't with legal, so it's with finance. Each step should say which statements it used.</li>
+<li><b>Signatures: it doesn't follow.</b> Each department may have a different manager. The other way round it does follow.</li>
+</ul>
+<p>Missed the approval, or couldn't say what each step used: <a href="#lesson-3">lesson 3</a>. Missed any of the others: <a href="#lesson-4">lesson 4</a>. Otherwise go to <a href="#check-3">check 3</a> and <a href="#check-4">check 4</a>.</p>
+</div></details>
 <a class="btn" href="#board-3">Board 3</a>
 </section>
 
@@ -172,6 +195,14 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 </div><div id="fig3"></div></div>
 <h3>On your board</h3>
 <ol><li>First, your estimate before calculating: how likely is it that this invoice is fraudulent?</li><li>Now work it out. Draw how you got there.</li><li>Training: draw every other way the same quarters could have come about.</li><li>Go back to the client. Say a client who's leaving <i>usually</i> shows a drop in usage, not always. This client's usage is steady. Are they staying? What else would you need to know?</li><li>Record your confidence beside each.</li></ol>
+<details class="mark"><summary>Compare your board, once it's drawn</summary><div>
+<ul>
+<li><b>The invoice: about 8%.</b> Of 1,000 invoices, 10 are fraudulent and 9 of those are flagged. 990 are genuine and 99 of those are flagged. That's 9 out of 108. A first estimate near 90% is very common.</li>
+<li><b>Training: at least three other ways.</b> Resignations create training for the replacements. Something else, such as fast growth, raises both. Or it's chance, or only some quarters were looked at.</li>
+<li><b>The steady client: you can't say yet.</b> Steady usage points toward staying if it's more common among clients who stay. Whether they're <i>probably</i> staying also depends on how many clients leave. You'd need three rates: how many clients leave, how often usage stays steady when they're leaving, and how often it's steady when they aren't.</li>
+</ul>
+<p>Missed the invoice or the steady client: <a href="#lesson-5">lesson 5</a>. Found fewer than two of the other ways: <a href="#lesson-6">lesson 6</a>. Otherwise go to <a href="#check-5">check 5</a> and <a href="#check-6">check 6</a>.</p>
+</div></details>
 <a class="btn" href="#board-4">Board 4</a>
 </section>
 
@@ -184,6 +215,15 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 </div><div id="fig4"></div></div>
 <h3>On your board</h3>
 <ol><li>Draw the fact, the conclusion, and what has to hold between them. Write that middle piece as a general rule, one that would cover other clients too.</li><li>What could you show the doubter to make them believe the rule?</li><li>Say the usage has dropped and your rule is usually right. What else could be going on with this client that would leave the conclusion in doubt?</li><li>Rewrite the conclusion at the strength you could defend. Record your confidence beside each answer.</li></ol>
+<details class="mark"><summary>Compare your board, once it's drawn</summary><div>
+<ul>
+<li><b>The middle piece covers other clients:</b> "a drop in usage usually means the client is leaving". "If this client's usage dropped, they're leaving" only repeats the argument. "Clients who are leaving use the product less" runs the wrong way, from the conclusion to the fact.</li>
+<li><b>What supports the rule is about other clients too:</b> past ones whose usage dropped, and what they did next. More detail about this client doesn't support the rule.</li>
+<li><b>The doubt leaves the fact and the rule standing:</b> for example, this client's busy season has just ended.</li>
+<li><b>The conclusion comes down to "probably".</b></li>
+</ul>
+<p>All four: <a href="#check-7">check 7</a>. Any one missing: <a href="#lesson-7">lesson 7</a>.</p>
+</div></details>
 <a class="btn" href="#board-5">Board 5</a>
 </section>
 
@@ -197,21 +237,23 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 <div><h3>Objection D</h3><p>Who says changing supplier stops late deliveries?</p></div>
 </div>
 <h3>On your board</h3>
-<ol><li>Draw the proposal as an argument, including anything it leaves unsaid. Mark where each objection lands.</li><li>Suppose each objection is right. What's left of the argument?</li><li>Write the reply each one needs, in a few words.</li><li>Record your confidence beside each.</li></ol>
-<p>That's all five. Photograph them and post them in the LOGIC-100 thread.</p>
-<a class="btn" href="#map">See the course</a>
+<ol><li>Draw the proposal as an argument, including anything it leaves unsaid. Mark where each objection lands.</li><li>Suppose A, B and C are right, and nobody can answer D. What's left of the argument each time?</li><li>Write the reply each one needs, in a few words.</li><li>Record your confidence beside each.</li></ol>
+<details class="mark"><summary>Compare your board, once it's drawn</summary><div>
+<ul>
+<li><b>A hits the fact.</b> Two late orders, not four. Reply: check the order records.</li>
+<li><b>B hits the step.</b> The fact stands, but it's no longer a reason to switch to this supplier. Switching could still be right for another reason. Reply: find a supplier with another route, or give that other reason.</li>
+<li><b>C hits the conclusion.</b> The argument still stands, and now there's a reason against. Reply: weigh one against the other.</li>
+<li><b>D asks why anyone should believe the unstated rule.</b> Until somebody answers, the fact stands and the step rests on your word. Reply: show support for it, such as two earlier switches after which the lateness stopped.</li>
+</ul>
+<p>The hard part is telling B from C. Mixed those up, or misplaced A: <a href="#lesson-8">lesson 8</a>. Missed D: <a href="#lesson-9">lesson 9</a>. Otherwise go to <a href="#check-8">check 8</a> and <a href="#check-9">check 9</a>.</p>
+</div></details>
+<p>That's all five. Start with the earliest lesson your boards sent you to.</p>
+<a class="btn plain" href="#start">The course, in three parts</a>
 </section>
 
 <section id="v-lesson-1">
 <h1>Lesson 1: What a sentence rules out</h1>
 <p>"You're admitted if you have a badge" and "you're admitted only if you have a badge" differ by one word, and they're easy to treat as the same policy. The first doesn't rule out a visitor without a badge. The second doesn't rule out turning a badge holder away. The way to tell them apart is to ask what each sentence <b>rules out</b>.</p>
-<div class="def">
-<p><b>Statement:</b> a sentence that's either true or false. "The invoice was paid" is one. "Was it paid?" isn't.</p>
-<p><b>Not P:</b> true exactly when P is false.</p>
-<p><b>P and Q:</b> true when both are.</p>
-<p><b>P or Q:</b> true when at least one is. In logic, "or" allows both.<sup data-s="forallx"></sup></p>
-<p><b>If P, then Q:</b> false only when P is true and Q is false. P is the <b>antecedent</b> and Q is the <b>consequent</b>.</p>
-</div>
 <h2>Which situations does it forbid?</h2>
 <p>There's a badge or there isn't, and you're admitted or you aren't. That makes four situations. Pick a sentence, click every situation it forbids, then check.</p>
 <div class="two"><div>
@@ -222,6 +264,15 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 <label><input type="radio" name="s" value="3">You're admitted if, and only if, you have a badge</label>
 </fieldset>
 </div><div><div id="s-cells" class="cells" role="group" aria-label="Four situations. Press the ones the sentence forbids"></div><button id="s-go">Check</button><p id="s-say" class="say" aria-live="polite"></p></div></div>
+<h2>The words for this</h2>
+<p>What a sentence forbids is exact, so the joining words can be defined by it.</p>
+<div class="def">
+<p><b>Statement:</b> a sentence that's either true or false. "The invoice was paid" is one. "Was it paid?" isn't.</p>
+<p><b>Not P:</b> true exactly when P is false.</p>
+<p><b>P and Q:</b> true when both are.</p>
+<p><b>P or Q:</b> true when at least one is. In logic, "or" allows both.<sup data-s="forallx"></sup></p>
+<p><b>If P, then Q:</b> false only when P is true and Q is false. P is the <b>antecedent</b> and Q is the <b>consequent</b>.</p>
+</div>
 <h2>"If" gives a promise, "only if" gives a requirement</h2>
 <p>"If P, then Q" says P is <b>enough</b> for Q. Logicians say P is <b>sufficient</b>. "P only if Q" says P can't happen without Q, so Q is <b>necessary</b>. Both forbid the same situation: P without Q. So "P only if Q" and "if P, then Q" say the same thing.<sup data-s="forallx"></sup></p>
 <div class="scroll"><table><thead><tr><th>You read</th><th>Rewrite it as</th><th>It forbids</th></tr></thead><tbody>
@@ -261,18 +312,22 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 <div class="change"><b>The policy</b>Contractors enter the site only if an employee is with them. Nobody enters unless they've signed in.</div>
 <h3>On your board</h3>
 <ol><li>From memory: draw the four situations for any "if P, then Q" and cross out what it forbids.</li><li>Rewrite both parts of the policy as if-then sentences.</li><li>A contractor is with an employee and has signed in. The guard still turns them away. Has the policy been broken?</li><li>Is signing in necessary for entering, sufficient, both or neither? And an employee, for a contractor?</li><li>Write a sentence that would guarantee the contractor entry.</li><li>Record your confidence.</li></ol>
+<details class="mark"><summary>Compare your answers, once they're written</summary><div>
+<ol>
+<li>An if-then forbids only P without Q.</li>
+<li>If a contractor enters, an employee is with them. If anybody enters, they've signed in.</li>
+<li>No. Both parts are requirements. Neither promises entry.</li>
+<li>Signing in is necessary and not sufficient. So is an employee, for a contractor.</li>
+<li>A guarantee runs the other way: "If a contractor is with an employee and has signed in, they'll be admitted."</li>
+</ol>
+</div></details>
 </section>
 
 <section id="v-lesson-2">
 <h1>Lesson 2: Valid, and how to show it isn't</h1>
 <p>"Clients who are leaving use the product less. This client is using it less, so they're leaving." It sounds right, and the conclusion may even be true. It still doesn't follow. Whether an argument works and whether its conclusion is true are two separate questions.</p>
-<div class="def">
-<p><b>Argument:</b> some statements, the <b>premises</b>, offered as reasons for another, the <b>conclusion</b>.</p>
-<p><b>Valid:</b> no possible case makes every premise true and the conclusion false.<sup data-s="forallx iep"></sup></p>
-<p><b>Counterexample:</b> one such case. A single one proves an argument invalid.</p>
-<p><b>Sound:</b> valid, with premises that are all true.<sup data-s="iep"></sup></p>
-</div>
-<h2>Board 1's four arguments</h2>
+<h2>Four arguments from one rule</h2>
+<p>The rule is board 1's: if a client is leaving, their usage drops.</p>
 <div class="two"><div>
 <p>The rule forbids one situation: a client who's leaving and whose usage isn't down. Each argument then adds one fact, which rules out more. The conclusion follows only when every situation left agrees with it. Pick each and compare it with your board.</p>
 <fieldset id="w-pick"><legend>Add one fact</legend>
@@ -283,21 +338,27 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 </fieldset>
 </div><div><div id="fig-w"></div><p id="w-say" class="say" aria-live="polite"></p></div></div>
 <p>D works because an if-then can be flipped if you also negate both halves. "If they're leaving, usage is down" and "if usage isn't down, they aren't leaving" forbid the same situation, so they're one rule in two forms. The second is called the <b>contrapositive</b>. Flip without negating and you get the <b>converse</b>, a different rule: "if usage is down, they're leaving". B needs that one, and nobody has given it.</p>
+<h2>The words for this</h2>
+<div class="def">
+<p><b>Argument:</b> some statements, the <b>premises</b>, offered as reasons for another, the <b>conclusion</b>.</p>
+<p><b>Valid:</b> no possible case makes every premise true and the conclusion false.<sup data-s="forallx iep"></sup></p>
+<p><b>Counterexample:</b> one such case. A single one proves an argument invalid.</p>
+<p><b>Sound:</b> valid, with premises that are all true.<sup data-s="iep"></sup></p>
+</div>
 <h2>Worked example: a truth table</h2>
 <div class="change"><b>The argument</b>The deposit was paid by card or by transfer. If it was paid by card, it's on the card statement. It isn't on the statement. So it was paid by transfer.</div>
 <ol class="work">
-<li><p><b>Name the parts.</b> C: paid by card. T: paid by transfer. S: it's on the card statement.</p></li>
+<li><p><b>Name the parts.</b> C: paid by card. B: paid by bank transfer. S: it's on the card statement.</p></li>
 <li><p><b>List every case.</b> Three statements, each true or false, make 2 × 2 × 2 = 8 rows.</p></li>
 <li><p><b>Work out each premise in each row.</b></p><div class="scroll" id="tt"></div></li>
 <li><p><b>Keep the rows where every premise is true.</b> Only row 6 survives.</p></li>
-<li><p><b>Look at the conclusion there.</b> T is true. No row has true premises and a false conclusion, so the argument is valid.</p></li>
+<li><p><b>Look at the conclusion there.</b> B is true. No row has true premises and a false conclusion, so the argument is valid.</p></li>
 </ol>
 <p>There's a shorter way. Try to build a counterexample. Make the conclusion false, so there was no transfer. Then the first premise needs the card. The second then needs it to be on the statement. The third says it isn't. The attempt runs into a contradiction, so there's no counterexample.</p>
-<h2>What people do with it</h2>
-<p>Each card has a letter on one side and a number on the other. The claim: <b>if there's a vowel on one side, there's an even number on the other.</b> Which cards must you turn over to find out whether it's true of these four? Turn no more than you need.</p>
+<h2>Try it on four cards</h2>
+<p>This is a well-known test of reasoning.<sup data-s="ragni20"></sup> Each card has a letter on one side and a number on the other. The claim: <b>if there's a vowel on one side, there's an even number on the other.</b> Which cards must you turn over to find out whether it's true of these four? Turn no more than you need.</p>
 <div id="cards" class="cells" role="group" aria-label="Four cards"></div><button id="c-go">Check</button><p id="c-say" class="say" aria-live="polite"></p>
-<p>Accepting B as certain is common too. In one study, 60 students were told to take the rules as always true, and they still did it 30% of the time. They accepted A 83% of the time, and D, which is just as valid, only 50%.<sup data-s="markovits"></sup></p>
-<p>These results aren't fixed. A review of 228 card experiments found that the content, the instructions and the way the task was framed all changed how often people picked possible counterexamples.<sup data-s="ragni17"></sup></p>
+<p>Turning the 4 is the mistake argument B made at the top of this lesson: it reads the rule backward. In one study 60 students were told to take the rules as always true. They still accepted arguments like B 30% of the time, and accepted arguments like D, which are valid, only 50% of the time.<sup data-s="markovits"></sup> So don't go by feel. Look for the counterexample.</p>
 <h2>Where this stops working</h2>
 <ul>
 <li><b>Valid isn't the same as good.</b> "Every profitable company pays a dividend. This one is profitable. So it pays a dividend" is valid and not sound, because the first premise is false. "Sales fell, so sales fell" is valid and useless.</li>
@@ -318,11 +379,30 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 <p>This morning the page won't load. The engineer on call says the certificate must have expired, and orders a new one.</p>
 <h3>On your board</h3>
 <ol><li>Draw all four situations. Cross out the one the rule forbids, then the ones this morning rules out.</li><li>Does "the certificate has expired" follow? Point to the situation that decides it.</li><li>Write the converse and the contrapositive of the rule. Which one would make the engineer right, and would you believe it?</li><li>Now add: "The certificate has expired or the database is down. The database isn't down." Test the engineer's conclusion again.</li><li>Write a valid argument with a false conclusion.</li><li>Record your confidence.</li></ol>
+<details class="mark"><summary>Compare your answers, once they're written</summary><div>
+<ol>
+<li>The rule forbids "expired, loads". This morning rules out both situations where the page loads. Two are left.</li>
+<li>It doesn't follow. "Certificate fine, page won't load" decides it.</li>
+<li>Converse: if the page won't load, the certificate has expired. Contrapositive: if the page loads, the certificate hasn't expired. The engineer needs the converse. It's hard to believe, since a database that's down does the same.</li>
+<li>Now it follows, from the new premises alone: expired or down, not down, so expired.</li>
+<li>For example: every month has 31 days, June is a month, so June has 31 days. Check two things in yours. The conclusion is false, and nothing could make the premises true without it. Then at least one premise is false. A false premise alone isn't enough, because the conclusion could still happen to be true.</li>
+</ol>
+</div></details>
 </section>
 
 <section id="v-lesson-3">
 <h1>Lesson 3: Proof, one step at a time</h1>
 <p>A proof can look like a feat of insight. It's closer to bookkeeping. You use a few steps that can't go wrong, and you write down which one you used. Then nobody has to trust your insight. They can check each line.</p>
+<h2>Where is the approval?</h2>
+<p>The approval is with legal or with finance. If it's with legal, it's in the shared log. It isn't in the log. Here is the way to finance, one step at a time. L: the approval is with legal. F: it's with finance. S: it's in the shared log.</p>
+<div class="scroll"><table class="proof"><tbody>
+<tr><td>1</td><td>L or F</td><td>premise</td></tr>
+<tr><td>2</td><td>If L, then S</td><td>premise</td></tr>
+<tr><td>3</td><td>Not S</td><td>premise</td></tr>
+<tr><td>4</td><td>Not L</td><td>if L were true, S would be. It isn't. From 2 and 3</td></tr>
+<tr><td>5</td><td>F: it's with finance</td><td>one of the two holds, and it isn't L. From 1 and 4</td></tr>
+</tbody></table></div>
+<h2>The words for this</h2>
 <div class="def">
 <p><b>Proof:</b> a numbered list of statements. Each is a premise, an assumption, or follows from earlier lines by a named rule. The last line is the conclusion.</p>
 <p><b>Rule of inference:</b> a small pattern that's valid whatever you put in it.</p>
@@ -330,6 +410,7 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 <p><b>Contradiction:</b> a statement together with its negation.</p>
 </div>
 <h2>Eight rules</h2>
+<p>Line 4 above used the second rule in this table, and line 5 used the third. Each is a step you'd take anyway. The name lets a reader check which one you meant.</p>
 <div class="scroll"><table><thead><tr><th>Rule</th><th>From</th><th>You may write</th></tr></thead><tbody>
 <tr><td>Modus ponens</td><td>If P then Q. P.</td><td>Q</td></tr>
 <tr><td>Modus tollens</td><td>If P then Q. Not Q.</td><td>Not P</td></tr>
@@ -340,16 +421,7 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 <tr><td>Conditional proof</td><td>Assume P. Reach Q.</td><td>If P then Q, with the assumption closed</td></tr>
 <tr><td>Reductio</td><td>Assume P. Reach a contradiction.</td><td>Not P, with the assumption closed. (Or: assume not P, and write P.)</td></tr>
 </tbody></table></div>
-<p>You can check the first six with truth tables, as in lesson 2. The last two borrow a premise and then give it back. The textbook in the reading has other names for some of them.</p>
-<h2>Board 2's approval</h2>
-<p>L: the approval is with legal. F: it's with finance. S: it's in the shared log.</p>
-<div class="scroll"><table class="proof"><tbody>
-<tr><td>1</td><td>L or F</td><td>premise</td></tr>
-<tr><td>2</td><td>If L, then S</td><td>premise</td></tr>
-<tr><td>3</td><td>Not S</td><td>premise</td></tr>
-<tr><td>4</td><td>Not L</td><td>modus tollens, 2 and 3</td></tr>
-<tr><td>5</td><td>F: it's with finance</td><td>disjunctive syllogism, 1 and 4</td></tr>
-</tbody></table></div>
+<p>You can check the first six with truth tables, as in lesson 2. The last two borrow a premise and then give it back. The textbook in the reading has other names for some of them, and a few more rules. One is worth knowing: from P you may write "P or Q", whatever Q is.</p>
 <h2>Build one</h2>
 <p>We renew the lease or we move. If we renew, the landlord signs a new contract. If the landlord signs a new contract, the rent goes up. The rent isn't going up. <b>Prove that we move.</b></p>
 <div class="scroll"><table class="proof"><tbody id="pf"></tbody></table></div>
@@ -396,11 +468,27 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 <div class="change"><b>What's known</b>Ana or Ben gave the final approval. If Ana gave it, her code was logged. If her code was logged, the audit flag is on. The audit flag isn't on. If Ben gave it, the payment went out.</div>
 <h3>On your board</h3>
 <ol><li>From memory: write modus ponens, modus tollens and disjunctive syllogism in letters.</li><li>Prove that the payment went out. Number the lines and name the rule for each.</li><li>From memory: prove "if P, then R" from "if P, then Q" and "if Q, then R", without using hypothetical syllogism.</li><li>Somebody adds: "The payment went out. So Ben gave the approval, by the last premise." The conclusion is right. What's wrong with the step?</li><li>Record your confidence.</li></ol>
+<details class="mark"><summary>Compare your answers, once they're written</summary><div>
+<ol>
+<li>If P then Q, P, so Q. If P then Q, not Q, so not P. P or Q, not P, so Q.</li>
+<li>A: Ana approved. B: Ben approved. S: her code was logged. L: the flag is on. W: the payment went out.
+<div class="scroll"><table class="proof"><tbody>
+<tr><td>1</td><td>A or B</td><td>premise</td></tr><tr><td>2</td><td>If A, then S</td><td>premise</td></tr><tr><td>3</td><td>If S, then L</td><td>premise</td></tr><tr><td>4</td><td>Not L</td><td>premise</td></tr><tr><td>5</td><td>If B, then W</td><td>premise</td></tr>
+<tr><td>6</td><td>Not S</td><td>modus tollens, 3 and 4</td></tr><tr><td>7</td><td>Not A</td><td>modus tollens, 2 and 6</td></tr><tr><td>8</td><td>B</td><td>disjunctive syllogism, 1 and 7</td></tr><tr><td>9</td><td>W</td><td>modus ponens, 5 and 8</td></tr></tbody></table></div>
+Joining 2 and 3 first, by hypothetical syllogism, is just as good.</li>
+<li>Assume P, reach Q, reach R, then close the assumption. It's the first borrowed proof in lesson 3.</li>
+<li>It runs line 5 backward. A payment could go out some other way. Ben did approve it, but lines 6 to 8 are the reason.</li>
+</ol>
+</div></details>
 </section>
 
 <section id="v-lesson-4">
 <h1>Lesson 4: All, some and none</h1>
 <p>"Every fourth-quarter contract has a renewal clause. Some contracts with that clause are overseas. So some fourth-quarter contracts are overseas." Each sentence leads into the next, so it feels like a chain. It isn't one. The overseas contracts with the clause may all have been signed in the second quarter.</p>
+<h2>Break the argument</h2>
+<p>Four contracts. Switch their properties until both premises are true and the conclusion is false.</p>
+<div class="two"><div id="tk" class="tk"></div><div><div id="tk-t" class="steps"></div><p id="tk-say" class="say" aria-live="polite"></p></div></div>
+<h2>The words for this</h2>
 <div class="def">
 <p><b>Domain:</b> the things you're talking about. Here, the contracts.</p>
 <p><b>All F are G:</b> nothing in the domain is F without being G.</p>
@@ -412,9 +500,6 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 <p>A cross means nothing is there. A tick means something is. An empty region is unknown.</p>
 <div id="fig-v" class="four"></div>
 <p>The exact opposite is the negation from lesson 1: one of the pair is true and the other false, always. The opposite of "all F are G" isn't "no F are G". It's "some F isn't G". One fourth-quarter contract with no renewal clause ends the claim about all of them. That's why an "all" is cheap to refute and hard to establish, and a "some" is the other way round.</p>
-<h2>Break the argument</h2>
-<p>Four contracts. Switch their properties until both premises are true and the conclusion is false.</p>
-<div class="two"><div id="tk" class="tk"></div><div><div id="tk-t" class="steps"></div><p id="tk-say" class="say" aria-live="polite"></p></div></div>
 <h2>Worked example: proving an "all"</h2>
 <div class="change"><b>Show</b>Every fourth-quarter contract has a renewal clause. Legal reviewed every contract with a renewal clause. So legal reviewed every fourth-quarter contract.</div>
 <p>You can't go through every contract. Take one, and use nothing about it except that it's a fourth-quarter contract.</p>
@@ -432,10 +517,9 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 <h2>The order of "every" and "some"</h2>
 <div class="two"><div id="fig-key1"></div><div id="fig-key2"></div></div>
 <p>If one manager can sign for every department, then every department has a manager who can sign for it. The other direction fails. Swapping the two is called the <b>quantifier shift fallacy</b>.<sup data-s="forallx"></sup> Ordinary English hides it: "everyone loves someone" can be read either way.<sup data-s="forallx"></sup></p>
-<h2>How hard is this for people?</h2>
-<p>It varies enormously with the form. Across arguments with two premises like these, some forms get 90% correct answers and others get 1%, according to a review that combined six studies.<sup data-s="khemlani"></sup> So don't trust how easy one feels. Try to build the counterexample.</p>
 <h2>Where this stops working</h2>
 <ul>
+<li><b>How easy it feels.</b> Across six studies of two-premise arguments like these, some forms got 90% correct answers and others 1%.<sup data-s="khemlani"></sup> Try to build the counterexample every time.</li>
 <li><b>Empty groups.</b> "Every fourth-quarter contract has a renewal clause" is true if no contracts were signed that quarter, because nothing breaks it. So "all F are G" doesn't promise that there are any F.<sup data-s="forallx"></sup> Everyday listeners usually assume there are.</li>
 <li><b>"Most" and "usually".</b> Neither chains the way "all" does. Problem 4 shows a case where most A are B, most B are C, and no A is C.</li>
 <li><b>Open-ended groups.</b> You can check every contract in the archive. You can't check every client you'll ever have, so past clients can refute an "all" about clients but never prove it.</li>
@@ -452,17 +536,20 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 <div class="change"><b>What's known</b>No archived file can be edited. Every template can be edited. Some old files are archived.</div>
 <h3>On your board</h3>
 <ol><li>From memory: write "all F are G", "some F are G" and "no F are G", each with its exact opposite.</li><li>Does it follow that some old files aren't templates? Prove it or break it. Templates count as files here.</li><li>Does it follow that some templates aren't old? Prove it or break it.</li><li>"Every client has an account manager." Write its two readings, and say which one implies the other.</li><li>What would you have to find to show that "every template can be edited" is false?</li><li>Record your confidence.</li></ol>
+<details class="mark"><summary>Compare your answers, once they're written</summary><div>
+<ol>
+<li>All F are G: some F isn't G. Some F are G: no F are G. No F are G: some F are G.</li>
+<li>It follows. Take an old file that's archived. It can't be edited. Every template can be, so it isn't a template.</li>
+<li>It doesn't follow. Every template may be old, or there may be no templates.</li>
+<li>"Each client has some account manager, maybe a different one each." "One account manager looks after every client." The second implies the first.</li>
+<li>One template that can't be edited.</li>
+</ol>
+</div></details>
 </section>
 
 <section id="v-lesson-5">
-<h1>Lesson 5: How likely, and why</h1>
+<h1>Lesson 5: How far evidence moves you</h1>
 <p>The check flags nine fraudulent invoices in ten. This one is flagged. "So it's 90% likely to be fraud" swaps two different questions. How often fraud gets flagged isn't how often a flag means fraud. The second also depends on how many invoices are fraudulent to begin with.</p>
-<div class="def">
-<p><b>Strong argument:</b> if the premises are true, the conclusion is likely. It isn't guaranteed.</p>
-<p><b>Base rate:</b> how common the thing is before you look at this case.</p>
-<p><b>Hit rate:</b> how often the evidence shows up when the thing is there.</p>
-<p><b>False alarm rate:</b> how often it shows up when the thing isn't.</p>
-</div>
 <h2>Follow a thousand invoices</h2>
 <p>Set the three rates and your estimate, then run the check.</p>
 <div class="two"><div>
@@ -472,13 +559,20 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 <label class="sl"><span>Your estimate: a flagged invoice is fraudulent <b id="r-g"></b> times in 100</span><input type="range" id="i-g" min="0" max="100" value="50"></label>
 <button id="i-go">Run the check</button>
 </div><div><div id="fig-f"></div><p id="i-say" class="say" aria-live="polite"></p></div></div>
+<h2>The words for this</h2>
+<div class="def">
+<p><b>Strong argument:</b> if the premises are true, the conclusion is likely. It isn't guaranteed.</p>
+<p><b>Base rate:</b> how common the thing is before you look at this case.</p>
+<p><b>Hit rate:</b> how often the evidence shows up when the thing is there.</p>
+<p><b>False alarm rate:</b> how often it shows up when the thing isn't.</p>
+</div>
 <h2>Worked example: the flagged invoice, then a second check</h2>
 <ol class="work">
 <li><p><b>Turn the rates into counts.</b> Of 1,000 invoices, 10 are fraudulent and 990 are genuine.</p></li>
 <li><p><b>Find the ones that are flagged.</b> 90% of 10 is 9. 10% of 990 is 99.</p></li>
 <li><p><b>Look only at those.</b> 108 are flagged, and 9 of them are fraudulent.</p><p class="eq">9 ÷ 108 = 8.3%</p></li>
-<li><p><b>Do it again with odds.</b> Before the check, the odds of fraud were 10 to 990, or 1 to 99. A flag is 90 ÷ 10 = 9 times as common on fraudulent invoices, so it multiplies the odds by 9.</p><p class="eq">odds after = odds before × (hit rate ÷ false alarm rate)</p><p>That gives 9 to 99, the same 8.3%. This rule is a form of <b>Bayes' theorem</b>.<sup data-s="joyce"></sup></p></li>
-<li><p><b>Add a second check.</b> A check on the bank details has the same two rates, and its mistakes have nothing to do with the first one's. It flags the invoice too. Multiply by 9 again: 81 to 99, which is 45%.</p></li>
+<li><p><b>Do it again with odds.</b> Before the check, the odds of fraud were 10 to 990, or 1 to 99. A flag is 90 ÷ 10 = 9 times as common on fraudulent invoices, so it multiplies the odds by 9.</p><p class="eq">odds after = odds before × (hit rate ÷ false alarm rate)</p><p>That gives 9 to 99. To turn odds into a share, divide the first number by the two added together: 9 ÷ (9 + 99) = 8.3%, the same as before. This rule is a form of <b>Bayes' theorem</b>.<sup data-s="joyce"></sup></p></li>
+<li><p><b>Add a second check.</b> A check on the bank details has the same two rates, and its mistakes have nothing to do with the first one's. It flags the invoice too. Multiply by 9 again: 81 to 99, and 81 ÷ 180 = 45%.</p></li>
 </ol>
 <p>The first flag moved the odds ninefold and still left fraud unlikely. Both are true. How much evidence moves you is one question. Where it leaves you is another. So one flag is a good reason to look at the invoice, and a poor reason to accuse anybody.</p>
 <h2>Rules that say "usually"</h2>
@@ -486,26 +580,8 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 <div class="scroll"><table><thead><tr><th>Clients who leave</th><th>B. Usage down, so leaving</th><th>D. Usage not down, so staying</th></tr></thead><tbody>
 <tr><td>5%</td><td>32%</td><td>99%</td></tr><tr><td>20%</td><td>69%</td><td>97%</td></tr><tr><td>80%</td><td>97%</td><td>69%</td></tr></tbody></table></div>
 <p>With "always", D was valid and needed no base rate. With "usually", it's an argument like B, and in a group where most are leaving, it's much weaker. There's no version of modus tollens that keeps its force once the rule is only probable.<sup data-s="sober"></sup></p>
-<h2>Where does a "usually" come from?</h2>
-<div class="two"><div>
-<p>These are twelve past clients whose usage dropped. Select one to switch what was behind it. Before you start, estimate how many have to switch before "probably leaving" is lost.</p>
-<div id="dots" role="group" aria-label="Twelve clients whose usage dropped"></div>
-<p class="small">"Quiet" means a slow period, after which usage came back.</p>
-</div><div><div class="out one"><div><p>The rule you can state</p><strong id="d-rule"></strong></div><div><p>What it says about the next client like this</p><strong id="d-next"></strong></div></div><p id="d-say" class="say" aria-live="polite"></p></div></div>
-<p>Before you lean on past cases, ask three things. How many were there? Were they picked in a way that hides the bad ones? Is the next case like them?</p>
-<h2>Two things that go together</h2>
-<p>More training spend, more resignations. The barometer falls, and a storm follows. Falling air pressure causes both the low barometer and the storm, so one is a sign of the other and doesn't cause it.<sup data-s="causes"></sup> When A and B go together, check all four.</p>
-<div id="fig-c" class="four"></div>
-<p>If a common cause is the whole story, the link should vanish once you hold it fixed. Compare quarters of fast growth only with each other. If training no longer goes with resignations, that fits growth as the cause. It isn't proof. The link would also vanish if C were a step between A and B, so you need to know that C came first.</p>
-<p>An experiment does better. Decide at random who gets A, then compare. Random choice means no common cause can line up with A, except by chance. Without one, you compare like with like, and causes you didn't think of stay possible.</p>
-<h2>Three kinds of argument</h2>
-<div class="steps">
-<div><h3>Deduction</h3><p>The conclusion can't be false if the premises are true. The contract runs for twelve months from March 1, so it ends on the last day of February.<sup data-s="abduction"></sup></p></div>
-<div><h3>Induction</h3><p>Past or sampled cases make it likely. Payroll has run on time for 40 months, so it'll run on time this month.<sup data-s="abduction"></sup></p></div>
-<div><h3>Abduction</h3><p>It's the best explanation on offer. Usage has dropped, so the client is leaving.<sup data-s="abduction"></sup> It's only as good as the list of explanations you compared.</p></div>
-</div>
-<h2>The evidence, and the case against it</h2>
-<p>Counts beat percentages. A meta-analysis found that 4% of people solve problems like the invoice when they get percentages, and 24% when they get counts. That's a big gain, and three in four still miss it. In a later study of 180 people the gap was smaller, 20% against 36%, and many who were given counts turned them back into percentages.<sup data-s="weber"></sup></p>
+<h2>Use counts, not percentages</h2>
+<p>"9 of these 108" is easier to get right than "90% of 1%". Across the studies in one review, 4% of people solved problems like the invoice when they were given percentages, and 24% when they were given counts.<sup data-s="weber"></sup> Three in four still missed it, so write the counts down.</p>
 <h2>Where this stops working</h2>
 <ul>
 <li><b>The base rate has to fit the case.</b> One invoice in 100 across the whole company may be one in 10 from new suppliers. Choosing the group is a judgment the formula can't make.</li>
@@ -518,18 +594,94 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 <p><a href="https://plato.stanford.edu/entries/bayes-theorem/supplement.html">James Joyce, examples for "Bayes' Theorem"</a>, Stanford Encyclopedia of Philosophy, examples 1 and 2. A test that's right at least 90% of the time comes back positive and leaves a 23% chance. Look for the split between how far evidence moves you and where you end up.</p>
 </section>
 
+
 <section id="v-check-5">
 <h1>Check 5: The renewal alert</h1>
 <p>With the lesson closed.</p>
 <div class="change"><b>The alert</b>In any quarter, 5 clients in 100 cancel. A dashboard alert fires for 80% of those who will cancel, and for 20% of those who won't. It has fired for your largest client.</div>
 <h3>On your board</h3>
-<ol><li>From memory: write the rule for odds after evidence.</li><li>Work out how likely a cancellation is, with counts. Then get the same answer with odds.</li><li>A second alert, independent and with the same rates, also fires. What now?</li><li>Give a reason the two alerts might not be independent. Which way does that move your answer?</li><li>"Clients who get a call from an account manager cancel more often. So the calls make them cancel." Give three other ways that could come about.</li><li>Record your confidence.</li></ol>
-<a class="btn" href="#project-1">Project 1</a><a class="btn plain" href="#review">Review board</a>
+<ol><li>From memory: write the rule for odds after evidence.</li><li>Work out how likely a cancellation is, with counts. Then get the same answer with odds.</li><li>A second alert, independent and with the same rates, also fires. What now?</li><li>Give a reason the two alerts might not be independent. Which way does that move your answer?</li><li>The alert stays silent for another client. How likely is it that they'll cancel?</li><li>Record your confidence.</li></ol>
+<details class="mark"><summary>Compare your answers, once they're written</summary><div>
+<ol>
+<li>Odds after = odds before × (hit rate ÷ false alarm rate).</li>
+<li>Of 1,000 clients, 50 will cancel and 40 of those set off the alert. 950 won't, and 190 of those set it off. 40 ÷ 230 = 17%. In odds: 5 to 95, times 80 ÷ 20 = 4, is 20 to 95. The same.</li>
+<li>Times 4 again: 80 to 95, and 80 ÷ 175 = 46%.</li>
+<li>Both may read the same usage data, so one quiet month sets off both. Then the second flag adds less than a factor of 4, and the answer stays nearer 17%.</li>
+<li>Of the 1,000, 10 who will cancel stay silent, and so do 760 who won't. 10 ÷ 770 = 1.3%.</li>
+</ol>
+<p>Saying that your largest client may not have the average base rate is a good sign.</p>
+</div></details>
+</section>
+
+<section id="v-lesson-6">
+<h1>Lesson 6: From past cases to causes</h1>
+<p>In quarters when a company spends more on training, more people resign. "So training makes people leave" gets there in two jumps. It takes some past quarters as a pattern, and then takes the pattern as a cause. Each jump can fail by itself, so take them one at a time.</p>
+<h2>Where a "usually" comes from</h2>
+<div class="two"><div>
+<p>These are twelve past clients whose usage dropped. Select one to switch what was behind it. Before you start, estimate how many have to switch before "probably leaving" is lost.</p>
+<div id="dots" role="group" aria-label="Twelve clients whose usage dropped"></div>
+<p class="small">"Quiet" means a slow period, after which usage came back.</p>
+</div><div><div class="out one"><div><p>The rule you can state</p><strong id="d-rule"></strong></div><div><p>What it says about the next client like this</p><strong id="d-next"></strong></div></div><p id="d-say" class="say" aria-live="polite"></p></div></div>
+<p>Before you lean on past cases, ask three things. How many were there? Were they picked in a way that hides the bad ones? Is the next case like them?</p>
+<h2>Four ways two things can go together</h2>
+<p>The barometer falls, and a storm follows. Falling air pressure causes both the low barometer and the storm, so one is a sign of the other and doesn't cause it.<sup data-s="causes"></sup> When A and B go together, check all four.</p>
+<div id="fig-c" class="four"></div>
+<h2>Worked example: does the onboarding course keep clients?</h2>
+<div class="change"><b>The claim</b>Of the clients who took our onboarding course, 80% renewed. Of those who didn't, 50% renewed. So the course makes clients stay.</div>
+<ol class="work">
+<li><p><b>Run through the other three.</b> Reversed: clients who already mean to stay sign up for the course. Common cause: something about the client leads to both. Chance or selection: only some clients were counted.</p></li>
+<li><p><b>Pick the likeliest and hold it fixed.</b> Large clients have staff to send on a course, and they also renew more. So compare large with large, and small with small.</p>
+<div class="scroll"><table><thead><tr><th></th><th>Took the course</th><th>Didn't</th></tr></thead><tbody>
+<tr><td>Large clients</td><td>72 of 80 renewed, 90%</td><td>18 of 20 renewed, 90%</td></tr>
+<tr><td>Small clients</td><td>8 of 20 renewed, 40%</td><td>32 of 80 renewed, 40%</td></tr>
+<tr><td><b>All clients</b></td><td><b>80 of 100, 80%</b></td><td><b>50 of 100, 50%</b></td></tr></tbody></table></div></li>
+<li><p><b>Read it.</b> Inside each group the course goes with no difference at all. The 30 points came from who took it: 80 of the 100 on the course were large.</p></li>
+<li><p><b>Say what that shows.</b> It fits client size as the common cause, and leaves the course with nothing to explain. It isn't proof. The link would also vanish if size were a step in between, so check the order. Here that's easy: a course doesn't make a client large.</p></li>
+<li><p><b>Say what would settle it.</b> Offer the course to clients picked at random, and compare the two groups. Then size can't line up with the offer except by chance, and neither can anything you didn't think of.</p></li>
+</ol>
+<h2>The words for this</h2>
+<p>You now have three ways for reasons to support a conclusion.</p>
+<div class="steps">
+<div><h3>Deduction</h3><p>The conclusion can't be false if the premises are true. The contract runs for twelve months from March 1, so it ends on the last day of February.<sup data-s="abduction"></sup></p></div>
+<div><h3>Induction</h3><p>Past or sampled cases make it likely. Payroll has run on time for 40 months, so it'll run on time this month.<sup data-s="abduction"></sup></p></div>
+<div><h3>Abduction</h3><p>It's the best explanation on offer. Usage has dropped, so the client is leaving.<sup data-s="abduction"></sup> It's only as good as the list of explanations you compared.</p></div>
+</div>
+<h2>Where this stops working</h2>
+<ul>
+<li><b>You can only hold fixed what you thought of and recorded.</b> The table rules out size. It says nothing about which clients had a keen manager. Random choice is what covers the causes nobody listed.</li>
+<li><b>Holding the wrong thing fixed hides a real effect.</b> If the course works by getting clients to use more features, comparing only clients with equal feature use will make it look useless.</li>
+<li><b>An experiment answers for the people in it.</b> Whether it carries over to next year's clients is the first question again: how many, how picked, how alike.</li>
+</ul>
+<h2>Problems</h2>
+<ol class="problems" id="p-6"></ol>
+<h2>Reading</h2>
+<p><a href="https://plato.stanford.edu/entries/physics-Rpcc/">"Reichenbach's Common Cause Principle"</a>, Stanford Encyclopedia of Philosophy, the introduction and section 1. Look at what holding the common cause fixed does to the link between its two effects.</p>
+</section>
+
+<section id="v-check-6">
+<h1>Check 6: The calls</h1>
+<p>With the lesson closed.</p>
+<div class="change"><b>The claim</b>Of 200 clients who got a call from an account manager, 58 cancelled. Of 200 who didn't get one, 30 cancelled. So the calls make clients cancel.</div>
+<div class="scroll"><table><thead><tr><th></th><th>Called</th><th>Not called</th></tr></thead><tbody>
+<tr><td>Had an outage that month</td><td>54 of 150 cancelled</td><td>18 of 50 cancelled</td></tr>
+<tr><td>No outage</td><td>4 of 50 cancelled</td><td>12 of 150 cancelled</td></tr></tbody></table></div>
+<h3>On your board</h3>
+<ol><li>From memory: draw the four ways two things can go together, using this claim.</li><li>Work out the cancellation rates for all clients, then for each row.</li><li>What does the table support, and what doesn't it prove?</li><li>Design a test that would settle whether calls do harm.</li><li>"Nine of the ten clients I called back last year are still with us, so calling back works." What three things would you ask?</li><li>Record your confidence.</li></ol>
+<details class="mark"><summary>Compare your answers, once they're written</summary><div>
+<ol>
+<li>Calls cause cancellations. Clients who have said they're leaving get a call. A common cause, such as an outage, leads to both. Chance, or only some calls were recorded.</li>
+<li>Overall 29% against 15%. With an outage, 36% against 36%. Without one, 8% against 8%.</li>
+<li>Once outages are held fixed, calls go with no difference. That fits outages as the common cause: they lead to calls and to cancellations. It doesn't prove it. Something not in the table could still hide an effect, and you should check that the outage came before the call.</li>
+<li>Choose at random who gets a call, separately among clients with an outage and clients without. Compare cancellations after a fixed time.</li>
+<li>How many were there, and is ten enough? How were they picked: did you call back the ones you expected to keep? Is the next client like them? "How many stay without a call?" is the strongest question, because with no comparison nine in ten may be ordinary.</li>
+</ol>
+</div></details>
+<a class="btn plain" href="#lesson-6">Back to lesson 6</a><a class="btn" href="#review">Review board</a>
 </section>
 
 <section id="v-review">
-<h1>Review board: Lessons 1 to 5, mixed</h1>
-<p>Leave at least a day after lesson 5, then do this with everything closed. The questions don't say which lesson they use. Choosing the method is part of the work.</p>
+<h1>Review board: Lessons 1 to 6, mixed</h1>
+<p>Leave at least a day after lesson 6, then do this with everything closed. The questions don't say which lesson they use. Choosing the method is part of the work.</p>
 <ol>
 <li>"Approved vendors are paid within 30 days. Dana's firm was paid within 30 days. So Dana's firm is an approved vendor." Valid, strong or neither? Show it.</li>
 <li>"The project starts only if the board agrees. The board agrees or the budget is cut. The project starts." Can you prove that the budget isn't cut? If you can't, what would you need?</li>
@@ -540,22 +692,36 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 <li>Write the exact opposite of: "Every team has a member who can approve leave."</li>
 <li>Write one argument that's valid and unsound, and one that's strong and invalid.</li>
 </ol>
-<p>Photograph it. The marks name the sections to go back to before lesson 6.</p>
-<a class="btn" href="#lesson-6">Lesson 6</a>
+<details class="mark"><summary>Compare your answers, once they're written</summary><div>
+<ol>
+<li>Not valid: other firms may also be paid within 30 days. Whether it's strong depends on how many firms paid that fast are approved, and you aren't told. <span class="small">Lessons 2 and 5</span></li>
+<li>No. You can prove that the board agrees. The "or" allows both, so the budget may still be cut. You'd need something like "if the board agrees, the budget isn't cut". <span class="small">Lessons 1 and 2</span></li>
+<li>Assume it went through. Then it's in the main account or the reserve. It isn't in the main account, so it's in the reserve. It isn't there either. Contradiction, so it didn't go through. <span class="small">Lesson 3</span></li>
+<li>It doesn't follow. The audited overseas projects may all be unprofitable ones. <span class="small">Lesson 4</span></li>
+<li>Of 1,000 claims, 20 break the policy and 18 of those are flagged. 980 don't, and about 39 of those are flagged. 18 ÷ 57 is about 31%. <span class="small">Lesson 5</span></li>
+<li>Induction. Ask how many started, because those who gave up aren't in the count. <span class="small">Lesson 6</span></li>
+<li>Some team has no member who can approve leave. <span class="small">Lesson 4</span></li>
+<li>The first needs a false premise and a conclusion that must follow from it. For example, every month has 31 days, June is a month, so June has 31 days. The second needs a counterexample that's possible and unlikely. For example, 95 of the last 100 deliveries came on time, so the next one will. <span class="small">Lessons 2 and 5</span></li>
+</ol>
+<p>Go back to the lessons behind any you missed before you go on.</p>
+</div></details>
+<a class="btn" href="#lesson-7">Lesson 7</a>
 </section>
 
-<section id="v-lesson-6">
-<h1>Lesson 6: The rule behind the step</h1>
+<section id="v-lesson-7">
+<h1>Lesson 7: The rule behind the step</h1>
 <p>"Look at the chart" feels like enough, because everybody can see that usage has dropped. That shows the drop. It doesn't show that the client is leaving. Something unstated gets people from one to the other, and that's usually what the doubter is doubting.</p>
 <p>Logic calls facts and rules both "premises". In 1958 the philosopher Stephen Toulmin asked whether they should share a name, since they do different jobs. A fact is what you start from. A rule gets you from there to the claim. He called the rule a <b>warrant</b>, and said warrants "can act as bridges".<sup data-s="toulmin"></sup></p>
-<div class="def">
-<p><b>Claim:</b> what you want accepted.</p>
-<p><b>Grounds:</b> the facts you start from.</p>
-<p><b>Warrant:</b> a general rule that lets you go from facts like these to claims like this one.<sup data-s="hitchcock"></sup></p>
-<p><b>Backing:</b> what supports the rule itself.</p>
-<p><b>Qualifier:</b> how strongly you make the claim, such as "probably".</p>
-<p><b>Rebuttal:</b> exceptions, the conditions in which the rule wouldn't carry you to the claim.<sup data-s="verheij05"></sup></p>
-</div>
+<h2>Six questions for one argument</h2>
+<p>Put six questions to somebody who says "usage has dropped, so the client is leaving". Each answer is a part of the argument, and Toulmin gave each part a name.<sup data-s="hitchcock verheij05"></sup></p>
+<div class="scroll"><table><thead><tr><th>You ask</th><th>They answer</th><th>Its name</th></tr></thead><tbody>
+<tr><td>What do you want me to accept?</td><td>The client is leaving</td><td><b>Claim</b></td></tr>
+<tr><td>What have you got to go on?</td><td>Their usage has dropped</td><td><b>Grounds</b></td></tr>
+<tr><td>How does that get you there?</td><td>A drop in usage usually means a client is leaving</td><td><b>Warrant:</b> a general rule from facts like these to claims like this</td></tr>
+<tr><td>Why believe that rule?</td><td>Most past clients whose usage dropped did leave</td><td><b>Backing</b></td></tr>
+<tr><td>How sure are you?</td><td>Probably</td><td><b>Qualifier</b></td></tr>
+<tr><td>When wouldn't it hold?</td><td>If their busy season has just ended</td><td><b>Rebuttal</b></td></tr>
+</tbody></table></div>
 <h2>How strong a claim will it support?</h2>
 <p>Set the parts of the argument and the strength of the claim. Decide whether the argument supports it, then test it.</p>
 <div id="fig-b"></div>
@@ -570,14 +736,12 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 <label><input type="radio" name="q" value="1" id="q1">possibly</label>
 <label><input type="radio" name="q" value="2" id="q2" checked>probably</label>
 <label><input type="radio" name="q" value="3" id="q3">certainly</label></div></fieldset>
-<p>Try it with every part in place, then with the backing gone.</p>
+<p>Test it as it stands. Then untick the backing. Then put the backing back and tick the rebuttal.</p>
 <select id="b-guess" aria-label="Your answer"><option value="">Your answer...</option><option>Supported</option><option>Not supported</option></select>
 <button id="b-go" disabled>Test the claim</button>
 </div></div>
 <p id="b-say" class="say" aria-live="polite"></p>
-<p class="small">The scale of possibly, probably and certainly is ours, not Toulmin's.</p>
-<p>As one statement: usage has dropped (<b>grounds</b>), so the client is <b>probably</b> (qualifier) leaving (<b>claim</b>), since a drop in usage usually means that (<b>warrant</b>), as most clients whose usage dropped did leave (<b>backing</b>), unless their busy season has just ended (<b>rebuttal</b>).</p>
-<p>At lesson 5's rates, that "usually" is true only where more than one client in ten leaves. That's what the backing has to show.</p>
+<p>Lesson 5 shows why the backing matters. At its rates, if fewer than one client in ten leaves, most drops come from clients who are staying, and the "usually" is false.</p>
 <p>This runs from the drop back to its cause, like B in lesson 2. Two things differ. The backward rule is stated, so somebody can question it. And the claim says "probably", which is all a "usually" can support.</p>
 <h2>Worked example: find the unstated rule</h2>
 <div class="change"><b>The argument</b>This candidate has been promoted three times. So they must be a good manager.</div>
@@ -597,37 +761,39 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 <tr><td>How it fails</td><td>One exception makes it false</td><td>An exception limits where it applies</td></tr>
 <tr><td>Suits</td><td>Definitions, contracts, mathematics</td><td>"Usually", causes, forecasts, decisions</td></tr>
 </tbody></table></div>
-<p>Philosophers still disagree about whether a warrant is really a separate kind of thing. Hitchcock argues that it is: a rule, not a premise.<sup data-s="hitchcock"></sup> The table is our summary of when each is handier. There's a middle way too. A "usually" premise survives an exception, and gives you a strong argument, not a valid one.</p>
-<h2>The evidence, and the case against it</h2>
-<p>Warrants are hard to spot even when they're written down. Fifty-three psychology students labelled them correctly 35% of the time. Fifteen minutes after a training session, the trained group reached 64% and a comparison group 41%.<sup data-s="muhlen"></sup> Four weeks later the study couldn't find the training's effects again.<sup data-s="muhlen"></sup> With so few people, that doesn't show they were gone. It's still a reason to expect to relearn this one, and to do check 6 again later.</p>
+<p>Philosophers still disagree about whether a warrant is really a separate kind of thing. Hitchcock argues that it is: a rule, not a premise.<sup data-s="hitchcock"></sup> There's a middle way too. A "usually" premise survives an exception, and gives you a strong argument, not a valid one.</p>
 <h2>Where this stops working</h2>
 <ul>
 <li><b>More than one warrant can fit.</b> The person may not know which they meant. Offer the most sensible one and ask.</li>
-<li><b>One statement can change jobs.</b> The warrant of one argument is the claim of the next. Lesson 8 follows that down.</li>
+<li><b>One statement can change jobs.</b> The warrant of one argument is the claim of the next. Lesson 9 follows that down.</li>
 <li><b>The model has no numbers in it.</b> It tells you what to ask for. How strong the answer is comes from lesson 5.</li>
 </ul>
 <h2>Problems</h2>
-<ol class="problems" id="p-6"></ol>
+<ol class="problems" id="p-7"></ol>
 <h2>Reading</h2>
 <p><a href="https://iphils.uj.edu.pl/~a.trybus/classes/ct/The.Uses.of.Argument.Excerpt.pdf">Toulmin, "The Uses of Argument"</a>, the excerpt from page 89. Look for the question he uses to separate data from warrants: "What have you got to go on?" against "How do you get there?"</p>
 </section>
 
-<section id="v-check-6">
-<h1>Check 6: Four thousand reviews</h1>
+<section id="v-check-7">
+<h1>Check 7: Four thousand reviews</h1>
 <p>With the lesson closed.</p>
 <div class="change"><b>The argument</b>This hotel has 4,000 good reviews. So it'll be a good place for the client conference.</div>
 <h3>On your board</h3>
 <ol><li>From memory: draw Toulmin's model and name its six parts.</li><li>Fill in all six for this argument. Write the warrant so that it covers other hotels too.</li><li>Take away the backing. What can you still say?</li><li>Rewrite the argument so that it's valid. What did you have to add, and do you believe it?</li><li>Say the whole argument once, at the strength you'd defend to whoever is paying.</li><li>Record your confidence in each part.</li></ol>
+<details class="mark"><summary>Compare your answers, once they're written</summary><div>
+<ol>
+<li>Claim, grounds, warrant, backing, qualifier, rebuttal.</li>
+<li>Warrant: "a hotel with that many good reviews is usually a good place for a conference". Backing: how conferences at such hotels turned out. Rebuttal: the reviews come from tourists, or the meeting rooms are being rebuilt. The strongest boards notice that guests review rooms, not conferences.</li>
+<li>"Possibly", at most.</li>
+<li>Add "every hotel with 4,000 good reviews is a good place for a client conference". Nobody should believe it.</li>
+<li>It needs a qualifier, and at least one exception said aloud. For example: "It's possibly a good choice, since 4,000 guests liked it. But they were reviewing rooms, so let's see the meeting space before we pay."</li>
+</ol>
+</div></details>
 </section>
 
-<section id="v-lesson-7">
-<h1>Lesson 7: Where an objection lands</h1>
+<section id="v-lesson-8">
+<h1>Lesson 8: Where an objection lands</h1>
 <p>A good objection can seem to sink the whole proposal. Usually it hits one part and leaves the rest standing. Find the part, and you know both what's left and what reply is owed.</p>
-<div class="def">
-<p><b>Attack on the grounds:</b> the fact is wrong.</p>
-<p><b>Undercut:</b> the fact may be right, but here it doesn't support the claim.</p>
-<p><b>Rebut:</b> a separate reason to think the claim is false or the action is wrong. The first argument is left alone.<sup data-s="koons"></sup></p>
-</div>
 <h2>Three objections to switching supplier</h2>
 <div class="two"><div>
 <fieldset><legend>Raise an objection</legend>
@@ -637,8 +803,14 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 </fieldset>
 </div><div id="fig-o"></div></div>
 <div class="steps" id="o-out" aria-live="polite"></div>
+<h2>The words for this</h2>
+<div class="def">
+<p><b>Attack on the grounds:</b> the fact is wrong.</p>
+<p><b>Undercut:</b> the fact may be right, but here it doesn't support the claim.</p>
+<p><b>Rebut:</b> a separate reason to think the claim is false or the action is wrong. The first argument is left alone.<sup data-s="koons"></sup></p>
+</div>
 <p>B and C are easy to mix up. B says <b>this reason</b> doesn't work. If it's right, switching might still make sense on price. C says there's a reason <b>not to switch</b>, whatever you think of the first one. So an undercut puts you back where you were before the argument. A rebuttal gives you something to weigh.</p>
-<p>One trap in the names: what Toulmin calls a rebuttal covers several kinds of objection.<sup data-s="verheij09"></sup> The end of the busy season in lesson 6 is the undercutting kind.</p>
+<p>One trap in the names: what Toulmin calls a rebuttal covers several kinds of objection.<sup data-s="verheij09"></sup> The end of the busy season in lesson 7 is the undercutting kind.</p>
 <h2>Questions that find the weak spot</h2>
 <p>Many arguments follow a known pattern, and each pattern has its usual ways to fail. The argument theorist Douglas Walton collected such patterns with <b>critical questions</b> for each. These are his six for "an expert says so".<sup data-s="wagemans"></sup></p>
 <div class="scroll"><table><thead><tr><th>Question</th><th>If the answer is bad</th></tr></thead><tbody>
@@ -649,7 +821,7 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 <tr><td>Does it fit with what other experts say?</td><td>Rebut</td></tr>
 <tr><td>Is it based on evidence?</td><td>Undercut</td></tr>
 </tbody></table></div>
-<p class="small">The second column is ours. Two more patterns have theirs in lesson 5: past cases (how many, how picked, how alike) and causes (reversed, shared cause, chance or selection).</p>
+<p>Two more patterns had their questions in lesson 6: past cases (how many, how picked, how alike) and causes (reversed, shared cause, chance or selection).</p>
 <h2>Worked example: the chief executive's advice</h2>
 <div class="change"><b>The argument</b>A well-known chief executive says open offices raise productivity. So they do.</div>
 <ol class="work">
@@ -662,54 +834,59 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 </ol>
 <h2>Named mistakes</h2>
 <p>A <b>fallacy</b> is a common way for an argument to go wrong. The names are useful if you can also say which part fails.</p>
-<div class="scroll"><table><thead><tr><th>Name</th><th>What happens<sup data-s="hansen"></sup></th><th>Example</th></tr></thead><tbody>
-<tr><td>Straw man</td><td>The view is distorted so it's easier to knock down</td><td>"Let's cut travel." "So we should never meet a client?"</td></tr>
-<tr><td>Begging the question</td><td>The conclusion is already among the premises</td><td>"It's the best option, because it beats all the others."</td></tr>
-<tr><td>Equivocation</td><td>A word changes meaning halfway</td><td>"We have a right to raise prices. So raising them is the right thing to do."</td></tr>
-<tr><td>False cause</td><td>One thing came after another, so it was caused by it</td><td>"We changed the logo, and then sales rose."</td></tr>
-<tr><td>Against the person</td><td>Something bad about the speaker is used against the view</td><td>"You would say that. Your own project ran over."</td></tr>
-<tr><td>Appeal to ignorance</td><td>It's taken as true because nothing has been shown against it</td><td>"Nobody has complained, so nobody minds."</td></tr>
+<div class="scroll"><table><thead><tr><th>Name</th><th>What happens<sup data-s="hansen"></sup></th><th>Example</th><th>What fails</th></tr></thead><tbody>
+<tr><td>Straw man</td><td>The view is distorted so it's easier to knock down</td><td>"Let's cut travel." "So we should never meet a client?"</td><td>Nothing in the real argument. It was never touched</td></tr>
+<tr><td>Begging the question</td><td>The conclusion is already among the premises</td><td>"It's the best option, because it beats all the others."</td><td>The grounds. They're the claim again</td></tr>
+<tr><td>Equivocation</td><td>A word changes meaning halfway</td><td>"We have a right to raise prices. So raising them is the right thing to do."</td><td>The step. It works only if the word keeps one meaning</td></tr>
+<tr><td>False cause</td><td>One thing came after another, so it was caused by it</td><td>"We changed the logo, and then sales rose."</td><td>The step. Coming after isn't being caused by</td></tr>
+<tr><td>Against the person</td><td>Something bad about the speaker is used against the view</td><td>"You would say that. Your own project ran over."</td><td>The step, unless the argument rests on the speaker's word</td></tr>
+<tr><td>Appeal to ignorance</td><td>It's taken as true because nothing has been shown against it</td><td>"Nobody has complained, so nobody minds."</td><td>The step, unless somebody looked properly</td></tr>
 </tbody></table></div>
 <p>A name proves nothing by itself. Show which part fails. Even then only the argument has failed, and its conclusion may still be true. A pattern on such lists can also be reasonable. Trusting an expert is fine when the six questions have good answers.</p>
-<h2>The evidence, and the case against it</h2>
-<p>Objecting to the step is harder than objecting to a fact. In experiments reported by Richter and Tiffin-Richards, people were better and faster at objecting that a statement was false than at attacking the link or offering another explanation.<sup data-s="richter"></sup> So when an argument feels wrong and you can't say why, look at the link first. That advice is ours. The experiments show the gap, not a cure.</p>
 <h2>Where this stops working</h2>
 <ul>
 <li><b>An objection can fit in two places.</b> "The other supplier uses the same port" undercuts "ours is late, so switch". Add "and it has twice lost goods there" and it also rebuts. Say what it leaves standing, and the label matters less.</li>
+<li><b>The link is harder to attack than the fact.</b> In experiments people were better and faster at objecting that a statement was false than at questioning the step.<sup data-s="richter"></sup> When an argument feels wrong and you can't say why, look at the step.</li>
 <li><b>Asking isn't refuting.</b> "How do you know?" can be asked of anything. A question has force when there's some reason to expect a bad answer.</li>
 </ul>
 <h2>Problems</h2>
-<ol class="problems" id="p-7"></ol>
+<ol class="problems" id="p-8"></ol>
 <h2>Reading</h2>
 <p><a href="https://plato.stanford.edu/entries/fallacies/">Hans Hansen, "Fallacies"</a>, Stanford Encyclopedia of Philosophy, section 1. Look for the entries where the author isn't sure that the pattern is a fallacy at all.</p>
 </section>
 
-<section id="v-check-7">
-<h1>Check 7: Two lost bids</h1>
+<section id="v-check-8">
+<h1>Check 8: Two lost bids</h1>
 <p>With the lesson closed.</p>
 <div class="change"><b>The argument</b>We lost the last two bids. So we need a new head of sales.</div>
 <h3>On your board</h3>
 <ol><li>From memory: draw the argument for switching supplier, and where objections A, B and C land.</li><li>Draw this argument and write its missing warrant.</li><li>Write three objections of your own: one that hits the grounds, one that undercuts, and one that rebuts.</li><li>For each, say what's left of the argument if the objection is right.</li><li>A retired head of engineering tells you that the head of sales is the problem. Ask the two critical questions that matter most here.</li><li>Record how confident you are that each lands where you put it.</li></ol>
+<details class="mark"><summary>Compare your answers, once they're written</summary><div>
+<ol>
+<li>A on the grounds, B on the step, C on the claim.</li>
+<li>Something general: "a company that keeps losing bids usually needs a better head of sales".</li>
+<li>For example. Grounds: "the client withdrew one of the two, so we lost only one". Undercut: "both were lost on price, and finance sets the price". Rebut: "this head of sales has won more than anybody else in the region". "Two bids is too few to show a pattern" also undercuts.</li>
+<li>Grounds: one lost bid, and a weaker case. Undercut: the losses stand and give no reason to replace anybody. Rebut: the reason still counts, and has to be weighed against the record.</li>
+<li>Is it their field? Engineering isn't sales. And what are they basing it on? Asking whether they're reliable is fair too, if there's an old dispute.</li>
+</ol>
+</div></details>
 </section>
 
-<section id="v-lesson-8">
-<h1>Lesson 8: Judging a whole argument</h1>
+<section id="v-lesson-9">
+<h1>Lesson 9: Judging a whole argument</h1>
 <p>Five reasons can look stronger than one. It depends on how they're joined. Knock out one of five separate reasons and four remain. Knock out one of five steps in a row and nothing gets through.</p>
-<div class="def">
-<p><b>Linked:</b> reasons that support the claim only when taken together.</p>
-<p><b>Convergent:</b> separate reasons for the same claim.<sup data-s="plantin"></sup></p>
-<p><b>Chain:</b> one reason supports a second, which supports the claim.</p>
-<p><b>Principle of charity:</b> read somebody's argument in the way that makes the most logical sense.<sup data-s="charity"></sup></p>
-</div>
+<h2>Three ways to join reasons</h2>
 <div id="fig-j" class="three"></div>
-<p>To tell linked from convergent, cover one reason and ask whether the other still gives any support.</p>
+<p>Reasons for the same claim that work separately are called <b>convergent</b>.<sup data-s="plantin"></sup> To tell linked from convergent, cover one reason and ask whether the other still gives any support.</p>
 <h2>Ask "how do you know?" all the way down</h2>
 <div class="two"><div>
 <p>Objection D on board 5 asks why anybody should believe the proposal's warrant. That's a request for backing,<sup data-s="verheij05"></sup> and one line may be enough. When it isn't, the warrant becomes a claim, with grounds and a warrant of its own.</p>
 <button id="k-ask">How do you know?</button><button id="k-back" class="plain">Start over</button>
 <p id="k-say" class="say" aria-live="polite"></p>
 </div><div id="fig-k"></div></div>
-<p>You can always ask again, so no argument answers every "why?". Toulmin accepted that some warrants must be left unchallenged.<sup data-s="verheij05"></sup> Our advice is to stop at the first rule that the people deciding already accept.</p>
+<p>You can always ask again, so no argument answers every "why?". Toulmin accepted that some warrants must be left unchallenged.<sup data-s="verheij05"></sup> Stop at the first rule that the people deciding already accept.</p>
+<h2>Read it at its best first</h2>
+<p>Before you judge an argument, read it in the way that makes the most sense. This is the <b>principle of charity</b>.<sup data-s="charity"></sup> It isn't politeness. If you knock down a weak version, the strong one is still standing.</p>
 <h2>Worked example: open on Saturdays</h2>
 <div class="change"><b>The argument</b>The support desk should open on Saturdays. Most of our customers trade on Saturdays, so problems that day wait until Monday. The building is open on Saturdays anyway. And a competitor started opening on Saturdays and its complaints fell. Some say the staff will resent it, but the shifts would be paid extra.</div>
 <div id="fig-m"></div>
@@ -722,8 +899,8 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 <li><p><b>Find the weakest part that matters.</b> The chain runs from when customers trade to when they need help, and nobody has shown the second. If few problems come up on Saturdays, or they can wait, opening helps almost nobody. The competitor's case needs its customers to be like ours, and needs nothing else to have changed at the same time.</p></li>
 <li><p><b>Give a verdict at the right strength.</b> "There's a fair case for a trial of four Saturdays. Before that, count how many Monday calls are about Saturday problems, because that could turn it around."</p></li>
 </ol>
-<h2>The evidence, and the case against it</h2>
-<p>People leave out the other side. In one study, 34 of 86 student essays, 40%, never mentioned an opposing point. It depended on how they were asked. When told to read enough for a balanced understanding of both sides, 27.5% left the other side out. When told to follow as many or as few links as they wished, 50% did.<sup data-s="wolfe"></sup> These were short essays on an assigned side of a campus question, so take the direction from it and not the numbers.</p>
+<h2>Write the other side down</h2>
+<p>In one study, 40% of student essays never mentioned an opposing point. Among those told to aim for a balanced understanding of both sides it was 27.5%, against 50% of those told to read as they liked.<sup data-s="wolfe"></sup> So make the case against a step of its own, and don't trust yourself to get to it.</p>
 <h2>Where this stops working</h2>
 <ul>
 <li><b>Diagrams don't weigh.</b> A map shows what depends on what. How much each reason counts is lesson 5's question, or a matter of what people value.</li>
@@ -731,23 +908,32 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 <li><b>Some disagreements aren't about reasons.</b> Two people can accept the same map and weigh staff goodwill against customer service differently. The map shows them exactly where they part.</li>
 </ul>
 <h2>Problems</h2>
-<ol class="problems" id="p-8"></ol>
+<ol class="problems" id="p-9"></ol>
 <h2>Reading</h2>
 <p><a href="https://iphils.uj.edu.pl/~a.trybus/classes/logic/cs/16.Wolfe.Locus.Of.Myside.pdf">Wolfe and Britt, "The Locus of the Myside Bias in Written Argumentation"</a>, 2008. Read Experiment 1. Look for what the two groups were told, and what that did to their essays.</p>
 </section>
 
-<section id="v-check-8">
-<h1>Check 8: The four-day week</h1>
+<section id="v-check-9">
+<h1>Check 9: The four-day week</h1>
 <p>With the lesson closed.</p>
 <div class="change"><b>The argument</b>We should move to a four-day week. People are exhausted, because the workload has grown all year. Two firms nearby tried it and nobody complained. Clients will say we're hard to reach, but they can call the duty phone.</div>
 <h3>On your board</h3>
 <ol><li>From memory: draw linked, convergent and chain. Beside each, write what's left if one reason fails.</li><li>Map this argument, with every missing warrant written in.</li><li>Take the warrant you doubt most. Ask "how do you know?" and draw the answer as an argument of its own.</li><li>Write the strongest case against a four-day week, one that people who want it would accept as fair.</li><li>Give your verdict in one sentence, at the right strength, with the one fact that could change it.</li><li>Record your confidence.</li></ol>
-<a class="btn" href="#project-2">Project 2</a>
+<details class="mark"><summary>Compare your answers, once they're written</summary><div>
+<ol>
+<li>Linked: nothing. Convergent: the other reason still counts. Chain: nothing gets through.</li>
+<li>Workload has grown, so people are exhausted, so move to four days: a chain. The two firms are a separate reason, so they converge with it. "Hard to reach" rebuts, and the duty phone answers part of it. Missing warrants: exhaustion is best treated by fewer days, not by less work. What worked at those firms would work here. No complaints means it worked.</li>
+<li>The last warrant is the easiest to doubt. It's an appeal to ignorance, since people may not have been asked. As an argument of its own: no complaints means it worked (claim), because here people complain quickly when a change goes badly (grounds), and staff at those firms would speak up as readily (warrant). Now you can see what to ask: did anybody ask them?</li>
+<li>It should be one a supporter would call fair, such as the same workload squeezed into four longer days.</li>
+<li>One sentence, with a qualifier and the one fact that could turn it. For example: "There's probably a case for a three-month trial in one team, unless the work can't be cut to fit four days."</li>
+</ol>
+</div></details>
+<a class="btn plain" href="#lesson-9">Back to lesson 9</a><a class="btn" href="#project-2">Project 2</a>
 </section>
 
 <section id="v-project-1">
 <h1>Project 1: Claim audit</h1>
-<p>Use this after lesson 5. Find one claim that people around you are acting on and that rests on a signal: a dashboard alert, a screening test, a vendor's accuracy figure, a forecast, or "every time we do X, Y happens". Replace names, and leave out anything confidential.</p>
+<p>Use this after lesson 6. Find one claim that people around you are acting on and that rests on a signal: a dashboard alert, a screening test, a vendor's accuracy figure, a forecast, or "every time we do X, Y happens". Replace names, and leave out anything confidential.</p>
 <h2>Deliverables</h2>
 <ol class="work">
 <li><p><b>The claim, stated exactly.</b> If it's a rule, write it with if-then, "all" or "some", and name the one case that would break it. If it's a rate, give the number and the group it covers, and say what measured figure would show it's wrong.</p></li>
@@ -757,12 +943,13 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 <li><p><b>The other explanations.</b> If the claim says one thing causes another, take the other three in turn and say what would tell them apart.</p></li>
 <li><p><b>A half-page note</b> to whoever relies on the claim: what it supports, what it doesn't, and the one figure worth getting.</p></li>
 </ol>
-<h2>How it's marked</h2>
+<h2>How to judge it</h2>
 <div class="scroll"><table><thead><tr><th>Criterion</th><th>Clear</th><th>Not there yet</th></tr></thead><tbody>
 <tr><td><b>Claim</b></td><td>What would show it's wrong is named: one case for a rule, a figure for a rate</td><td>Still says "generally" or "tends to" with no rate</td></tr>
 <tr><td><b>Test</b></td><td>Every line names its rule, or the counterexample makes all the premises true</td><td>The letters don't match the sentences</td></tr>
 <tr><td><b>Rates</b></td><td>Each has a source or is marked as an estimate</td><td>The hit rate is used as the answer</td></tr>
 <tr><td><b>Sensitivity</b></td><td>Says whether the conclusion survives the change</td><td>One figure, with no range</td></tr>
+<tr><td><b>Other explanations</b> (skip it if the claim isn't about a cause)</td><td>Reversed, common cause, and chance or selection each get a line, with what would tell them apart</td><td>Names one and stops</td></tr>
 <tr><td><b>Note</b></td><td>The reader could act on it without knowing any logic</td><td>Explains the method</td></tr>
 </tbody></table></div>
 <a class="btn" href="#review">Review board</a>
@@ -779,8 +966,8 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 <li><p><b>The strongest case against,</b> as its best-informed opponent would put it. At least one undercut and one rebuttal, with the reply each deserves.</p></li>
 <li><p><b>The memo.</b> One page: the decision needed, from whom and by when; the recommendation with its qualifier; what it costs; the alternatives, including doing nothing, and why they lose; the reasons that carry it; the objection you take most seriously; and the fact that would change your mind.</p></li>
 </ol>
-<p>Draw 2 on a board. Type the memo, so that it can be sent. You can submit it in stages and have each one marked before going on.</p>
-<h2>How it's marked</h2>
+<p>Draw 2 on a board. Type the memo, so that it can be sent. </p>
+<h2>How to judge it</h2>
 <div class="scroll"><table><thead><tr><th>Criterion</th><th>Clear</th><th>Not there yet</th></tr></thead><tbody>
 <tr><td><b>Restated</b></td><td>Its author would agree with every line</td><td>Weaker than the original, or missing a reason</td></tr>
 <tr><td><b>Map</b></td><td>Removing any reason has the effect the map says it does</td><td>All the reasons in one list</td></tr>
@@ -790,29 +977,11 @@ code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--wash);padd
 <tr><td><b>Memo</b></td><td>Somebody who missed the meeting could decide from it</td><td>Needs you in the room</td></tr>
 <tr><td><b>Under questions</b></td><td>Holds, or changes for a stated reason</td><td>Repeated without a new reason</td></tr>
 </tbody></table></div>
-<p>For the last row, you'll get three hard questions of the kind a skeptical executive would ask. "I can't recommend either yet, and here's what would settle it" can meet every criterion.</p>
-<a class="btn plain" href="#courses">What comes next</a>
+<p>For the last row, give the memo to somebody who disagrees and ask them for three questions: one on the step that carries most, one on the best objection, and one on what happens if your qualifier turns out wrong. "I can't recommend this yet, and here's what would settle it" can meet every criterion.</p>
+<a class="btn" href="../ARCH-100/">Next course: ARCH-100</a>
 </section>
 
-<section id="v-map">
-<h1>LOGIC-100 at a glance</h1>
-<h2>What you'll be able to do</h2>
-<div class="steps" id="lessons"></div>
-<h2>Also here</h2>
-<p><a href="#project-1">Project 1</a> and the <a href="#review">review board</a>, after lesson 5. <a href="#project-2">Project 2</a>, after lesson 8.</p>
-<h2>What your marks do</h2>
-<div class="steps" id="marks"></div>
-<p>Answers to problems are on the page, closed under each one. Answers to boards, checks and the review board are in the marking guide, which is best left alone until your photo is posted.</p>
-<p>ARCH-100 uses lessons 6 to 8. Its last board and last lesson ask you to argue for a design.</p>
-</section>
-
-<section id="v-courses">
-<h1>All courses</h1>
-<p>LOGIC-099 and LOGIC-100 are written. The others are an outline. Your boards, checks and projects decide which one comes next and what goes in it.</p>
-<div class="steps" id="later"></div>
-</section>
-
-<section id="v-evidence"></section>
+<section id="v-sources"></section>
 </main>
 <script>
 {
@@ -827,49 +996,13 @@ const svg=(w,h,label,b)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${
 /* colour roles, see COURSE-GUIDE.md */
 const O='var(--orange)',P='var(--pink)',G='var(--green)',B='var(--blue)',S='var(--soft)';
 
-/* ---------- text every course shares ---------- */
+/* ---------- lists and sources ---------- */
 const rows=a=>a.map(([h,p,k],i)=>`<div${k==='now'?' class="now"':''}><h3>${h}</h3><p>${p}</p></div>`).join('');
-const sitting=()=>rows([
-['Draw first','Work without references. Allow roughly eight minutes a board, or longer if it needs it, and mark the point where you got stuck.'],
-['Record your confidence','Put a number from 0 to 100 beside each answer. A confident error needs different treatment from a lucky guess.'],
-['Post the photos','Use this course\'s thread. Leave your corrections visible, because they show the reasoning.'],
-['Get your route','The reply covers what each board shows, where the design would fail first, and which parts of the course are worth your time.']]);
-const routes=()=>rows([
-['Everything clear','Go straight to the check. Read the lesson only if the check finds a gap.'],
-['One gap','Start at the section your marks name, then do the problems for it.'],
-['More than one gap','The whole lesson and all its problems.'],
-['Confident, and wrong','Start with a case where the belief fails, then read the lesson.']])
-+'<p style="margin-top:14px">A passed check returns after a week, then three to five weeks later, confident mistakes first.</p>';
-/* own: the course's sources, [text, link, key] each. They come first in the numbering.
-   In a page, <sup data-s="key key"></sup> becomes the numbered notes for those keys. Call evidence last.
-   about: one or two sentences on how far to trust them, shown above the list. */
-const evidence=(own=[],about='')=>{const n=i=>`<sup><a href="#evidence">${i+own.length}</a></sup>`;
-$('v-evidence').innerHTML=`<h1>Why it works this way</h1><p>Most steps come from methods tested on learners. Each result has a limit.</p><div class="steps">`+rows([
-['See the whole first',`Students shown 112 words in labeled groups recalled 73 on the first try. Shown the same words scrambled, others recalled about 21.${n(10)} Lessons that open with an overview show a general benefit, though studies differ in what counts as one.${n(11)}`],
-['One idea at a time',`Material split into meaningful segments was remembered and applied better, across 56 investigations.${n(12)}`],
-['Try before the lesson',`Problem first, teaching second, beat the reverse in a review of 53 studies (g = 0.36).${n(1)} It didn't help second to fifth graders.`],
-['Draw from memory',`Practice tests beat rereading (g = 0.51).${n(2)} The gain can carry over to new questions (d = 0.40), though not always.${n(3)}`],
-['Say why',`Explaining it to yourself helped across 64 studies (g = 0.55).${n(4)} Some of that may be extra time spent.`],
-['Draw, then compare',`Drawing beats reading alone. Against a good picture you're handed, results are mixed.${n(5)}`],
-['Marks you can use',`Feedback about the task and your approach helps more than praise. Results vary widely.${n(6)}`],
-['Fit the next lesson',`In a few small studies, choosing the next step from a quick test beat a fixed order (0.46 to 0.58).${n(7)}`],
-['Come back to it',`Family doctors and residents, retested on questions they'd missed, got 62% right after two repeats, 52% after one and 43% after none.${n(9)} For facts kept a year, a gap of three to five weeks worked best.${n(8)}`]])
-+`</div><h2>What hasn't been shown</h2><p>Nobody has tested this whole loop. The doctors come closest to experienced engineers, and that trial tested medical knowledge, not design. The one-week return is a judgment. The numbers can't be ranked, because each compares against something different. Writing how sure you are is this course's own choice.</p><h2>Sources</h2>${about&&`<p>${about}</p>`}<ol id="notes">`
-+own.concat([
-['Sinha and Kapur, "When Problem Solving Followed by Instruction Works", 2021. Abstract read.','https://ouci.dntb.gov.ua/works/4KnMgZq7'],
-['Adesope, Trevisan and Sundararajan, "Rethinking the Use of Tests", 2017.','https://education.wsu.edu/documents/2018/01/rethinking-use-tests.pdf/'],
-['Pan and Rickard, "Transfer of Test-Enhanced Learning", 2018.','https://sc-pan.github.io/pdf/PR_2018.pdf'],
-['Bisra and others, "Inducing Self-Explanation: a Meta-Analysis", 2018. Read in the British Psychological Society\'s summary.','https://www.bps.org.uk/research-digest/self-explanation-powerful-learning-technique-according-meta-analysis-64-studies'],
-['Fiorella and Zhang, "Drawing Boundary Conditions for Learning by Drawing", 2018. Abstract read.','https://ecrhub.org/publications/drawing-boundary-conditions-learning-drawing'],
-['Wisniewski, Zierer and Hattie, "The Power of Feedback Revisited", 2020.','https://pmc.ncbi.nlm.nih.gov/articles/PMC6987456'],
-['Kalyuga, "Expertise Reversal Effect and Its Implications for Learner-Tailored Instruction", 2007.','https://www.uky.edu/~gmswan3/EDC608/Kalyuga2007_Article_ExpertiseReversalEffectAndItsI.pdf'],
-['Cepeda and others, "Spacing Effects in Learning: A Temporal Ridgeline of Optimal Retention", 2008. Abstract read.','https://pubmed.ncbi.nlm.nih.gov/19076480/'],
-['"The Effect of Spaced Repetition on Learning and Knowledge Transfer in a Large Cohort of Practicing Physicians", Academic Medicine, 2025. Abstract read.','https://pubmed.ncbi.nlm.nih.gov/39250798/'],
-['Bower, Clark, Lesgold and Winzenz, "Hierarchical Retrieval Schemes in Recall of Categorized Word Lists", 1969. Experiment 1, two groups of eight students.','https://peda.net/p/Markus%20Lajunen/pmp3/internal-assessment/fofia/hrsirocwl2:file/download/00109652ad8078fc66e2ed29f4a97803f8cf5242/Bower1969.pdf'],
-['Mahar, "Thirty Years After Ausubel: An Updated Meta-Analysis of Advance Organizer Research", 1992. A dissertation. Abstract read.','https://www.ideals.illinois.edu/items/20405'],
-['Rey and others, "A Meta-Analysis of the Segmenting Effect", 2019. Abstract read.','https://is.mpg.de/publications/rey2018segmenting']
-]).map(([a,b])=>`<li>${a} <a href="${b}">${b.replace('https://','')}</a></li>`).join('')+'</ol>';
-document.querySelectorAll('[data-s]').forEach(e=>e.innerHTML=e.dataset.s.split(' ').map(k=>{const i=own.findIndex(o=>o[2]===k)+1;if(!i)console.error('no source',k);return`<a href="#evidence">${i}</a>`}).join(' '))};
+/* own: the course's sources, [text, link, key] each. In a page, <sup data-s="key key"></sup> becomes
+   the numbered notes for those keys. Call sources last. about: how far to trust them, shown above the list. */
+const sources=(own,about='')=>{$('v-sources').innerHTML=`<h1>Sources</h1>${about&&`<p>${about}</p>`}<ol id="notes">`+own.map(([a,b])=>`<li>${a} <a href="${b}">${b.replace('https://','')}</a></li>`).join('')+'</ol>';
+document.querySelectorAll('[data-s]').forEach(e=>e.innerHTML=e.dataset.s.split(' ').map(k=>{const i=own.findIndex(o=>o[2]===k)+1;if(!i)console.error('no source',k);return`<a href="#sources" aria-label="Source ${i}">${i}</a>`}).join(' '));
+own.forEach(o=>{if(!document.querySelector(`[data-s~="${o[2]}"]`))console.error('source never cited',o[2])})};
 
 /* ---------- views: each view is a <section id="v-id">, and #id opens it.
    ['start','Start'] is a plain tab. ['Boards',['board-1','board-2']] is a menu, and each entry
@@ -891,14 +1024,10 @@ const views=V=>{const T=[];V.forEach(([a,b,c])=>Array.isArray(b)?T.push([a,b.fil
  nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget))close()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){const b=nav.querySelector('[aria-expanded=true]');close();b.focus()}});
  addEventListener('hashchange',go);go()};
-/* A lesson that answers a board stays shut until its button is pressed. */
-const gate=(shut,body,button,key)=>{const open=()=>{$(shut).hidden=true;$(body).hidden=false};
- $(button).addEventListener('click',()=>{open();scrollTo(0,0);try{localStorage.setItem(key,'1')}catch{}});
- try{if(localStorage.getItem(key))open()}catch{}};
 /* Views that give away boards stay shut until one button is pressed. It opens all the views in the list. */
 const lock=(ids,why,button,key,back)=>{const all=ids.map(i=>{const v=$('v-'+i),b=document.createElement('div'),g=document.createElement('div');b.append(...v.childNodes);
   g.innerHTML=`<h1>${b.querySelector('h1').innerHTML.replace('<br>',' ')}</h1><p>${why}</p><button>${button}</button><a class="btn plain" href="#${back}">Back to the boards</a>`;
-  b.hidden=true;v.append(g,b);v.dataset.shut='These open once the placement boards are photographed.';return[g,b,v]}),open=()=>all.forEach(([g,b,v])=>{g.hidden=true;b.hidden=false;delete v.dataset.shut});
+  b.hidden=true;v.append(g,b);v.dataset.shut='These open once you\'ve drawn the placement boards.';return[g,b,v]}),open=()=>all.forEach(([g,b,v])=>{g.hidden=true;b.hidden=false;delete v.dataset.shut});
  all.forEach(([g])=>g.querySelector('button').addEventListener('click',()=>{open();scrollTo(0,0);try{localStorage.setItem(key,'1')}catch{}}));
  try{if(localStorage.getItem(key))open()}catch{}};
 /* shared/course.js: end */
@@ -952,14 +1081,14 @@ document.querySelectorAll('[name=w]').forEach(i=>i.addEventListener('change',wor
 /* ---------- lesson 2: truth table and cards ---------- */
 const T3=[];for(const b of [1,0])for(const t of [1,0])for(const s of [1,0])T3.push([b,t,s]);
 const tf=v=>v?'T':'<span class="bad">F</span>';
-$('tt').innerHTML='<table><thead><tr><th></th><th>C</th><th>T</th><th>S</th><th>C or T</th><th>If C, then S</th><th>Not S</th></tr></thead><tbody>'+T3.map(([b,t,s],i)=>{const p=[b||t,!b||s,!s];
+$('tt').innerHTML='<table><thead><tr><th></th><th>C</th><th>B</th><th>S</th><th>C or B</th><th>If C, then S</th><th>Not S</th></tr></thead><tbody>'+T3.map(([b,t,s],i)=>{const p=[b||t,!b||s,!s];
  return`<tr${p.every(Boolean)?' class="hit"':''}><td>${i+1}</td>${[b,t,s,...p].map(v=>`<td>${tf(v)}</td>`).join('')}</tr>`}).join('')+'</tbody></table>';
 $('cards').innerHTML=['A','K','4','7'].map(t=>`<button type="button" aria-pressed="false">${t}</button>`).join('');
 const cards=[...$('cards').children];cards.forEach(b=>b.addEventListener('click',()=>{cards.forEach(c=>c.className='');press(b,!pressed(b));$('c-say').textContent=''}));
 $('c-go').addEventListener('click',()=>{const got=cards.filter(pressed).map(b=>b.textContent).join('');
  if(!got){$('c-say').textContent='Pick at least one card first.';return}
  cards.forEach(b=>{const need='A7'.includes(b.textContent);b.className=need?'yes':pressed(b)?'no':''});
- $('c-say').innerHTML=(got==='A7'?'<b class="ok">A and 7.</b> ':'<b class="bad">It\'s A and 7.</b> ')+'Only a vowel with an odd number breaks the claim, so turn the cards that could be hiding one. The 4 can\'t break it, whatever is behind it. In the first four studies of this task, 4% of people picked exactly these two. The most common choice was A and 4, at 46%.<sup><a href="#evidence">4</a></sup>'});
+ $('c-say').innerHTML=(got==='A7'?'<b class="ok">A and 7.</b> ':'<b class="bad">It\'s A and 7.</b> ')+'Only a vowel with an odd number breaks the claim, so turn the cards that could be hiding one. The 4 can\'t break it, whatever is behind it. In the first four studies of this task, 4% of people picked exactly these two. The most common choice was A and 4, at 46%.'});
 
 /* ---------- lesson 3: build a proof ---------- */
 const PF=[['R or M: we renew, or we move','premise'],['If R, then L: the landlord signs','premise'],['If L, then U: the rent goes up','premise'],['Not U','premise']],
@@ -1006,7 +1135,7 @@ const way=(t,s,b)=>`<div><h3>${t}</h3>${svg(240,170,t+'. '+s,b)}<p class="small"
 seed=7;$('fig-c').innerHTML=way('A causes B','Training gives people somewhere else to go.',AB(60)+ar(82,87,158,87,O))+way('B causes A','People leave, so their replacements need training.',AB(60)+ar(158,87,82,87,O))
  +way('A common cause','Fast growth brings new staff to train and more strain.',AB(108)+box(84,8,72,50,'C','',O)+ar(94,62,52,102,O)+ar(146,62,188,102,O))+way('Chance or selection','A few odd quarters, or only some quarters counted.',AB(60)+tx(120,98,'?','',P));
 
-/* ---------- lesson 5: twelve clients ---------- */
+/* ---------- lesson 6: twelve clients ---------- */
 const odd=new Set([4]);
 $('dots').innerHTML=Array.from({length:12},(_,i)=>`<button type="button" data-i="${i}"></button>`).join('');
 const clients=()=>{const n=12-odd.size;
@@ -1019,7 +1148,7 @@ const clients=()=>{const n=12-odd.size;
 $('dots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;odd.has(i)?odd.delete(i):odd.add(i);clients()});clients();
 
 
-/* ---------- lesson 6: what the argument supports ---------- */
+/* ---------- lesson 7: what the argument supports ---------- */
 const words=['nothing','possibly','probably','certainly'];
 const st=()=>({w:$('b-warrant').checked,b:$('b-backing').checked,f:$('b-rebuttal').checked,q:+document.querySelector('[name=q]:checked').value});
 const most=s=>!s.w||s.f?0:s.b?2:1;
@@ -1048,7 +1177,7 @@ const idle=()=>{$('fig-b').innerHTML=model(st());$('b-guess').value='';$('b-go')
 $('b-go').addEventListener('click',()=>{const v=st(),ok=v.q<=most(v),g=$('b-guess').value;$('fig-b').innerHTML=model(v,1);$('b-say').innerHTML=verdict(v)+(g===(ok?'Supported':'Not supported')?' Your answer agrees.':' Your answer was the other one.')});
 ['b-warrant','b-backing','b-rebuttal','q1','q2','q3'].forEach(i=>$(i).addEventListener('change',idle));phone.addEventListener('change',idle);$('b-guess').addEventListener('change',()=>{$('b-go').disabled=!$('b-guess').value});idle();
 
-/* ---------- lesson 7: objections ---------- */
+/* ---------- lesson 8: objections ---------- */
 const OBJ={A:['It hits the grounds','The supplier is to blame for two orders, not four. The rule isn\'t touched.','Check the order records. If it was two, say two, and see whether that still counts as "keeps delivering late".'],
 B:['It hits the step','The fact stands and the rule is fine in general. It doesn\'t lead to switching here, because the other supplier would be late too. So this reason is gone.','Find a supplier with another route, or give another reason to switch.'],
 C:['It hits the claim','The whole argument still stands. Now there\'s also a reason not to switch.','Weigh the cost of late orders against the fee. Repeating the four late orders won\'t settle it.']};
@@ -1061,7 +1190,7 @@ const object=()=>{const k=document.querySelector('[name=o]:checked').value;seed=
 document.querySelectorAll('[name=o]').forEach(i=>i.addEventListener('change',object));object();
 
 
-/* ---------- lesson 8: digging ---------- */
+/* ---------- lesson 9: digging ---------- */
 let depth=0;
 const DIG=['The warrant is only stated so far. Somebody asks how you know.',
 '"We had the same trouble with the courier and the packaging firm. We switched both, and it stopped." So the rule is now a claim, with those two switches as its grounds. It needs a warrant too: what worked for those works for this one. How do you know that?',
@@ -1078,11 +1207,11 @@ const dig=()=>{seed=7;
 $('k-ask').addEventListener('click',()=>{if(depth<2)depth++;dig()});$('k-back').addEventListener('click',()=>{depth=0;dig()});dig();
 
 
-/* ---------- lesson 8: joined reasons and the Saturday map ---------- */
+/* ---------- lesson 9: joined reasons and the Saturday map ---------- */
 const join=(t,s,b)=>`<div><h3>${t}</h3>${svg(300,230,t+'. '+s,b)}<p>${s}</p></div>`;
-seed=7;$('fig-j').innerHTML=join('Linked','Lose one and nothing is left.',box(10,14,120,54,'Reason','',B)+box(170,14,120,54,'Reason','',B)+ln(70,74,70,104,O)+ln(230,74,230,104,O)+ln(70,104,230,104,O)+ar(150,104,150,158,O)+box(90,166,120,54,'Claim','',G))
- +join('Convergent','Lose one and the other still counts.',box(10,14,120,54,'Reason','',B)+box(170,14,120,54,'Reason','',B)+ar(70,74,126,158,O)+ar(230,74,174,158,O)+box(90,166,120,54,'Claim','',G))
- +join('Chain','Lose any link and nothing gets through.',box(90,6,120,46,'Reason','',B)+ar(150,56,150,84,O)+box(90,90,120,46,'Reason','',B)+ar(150,140,150,168,O)+box(90,174,120,46,'Claim','',G));
+seed=7;$('fig-j').innerHTML=join('Linked','The invoice is over $5,000. Those need two signatures. So this one does. Lose one reason and nothing is left.',box(10,14,120,54,'Reason','',B)+box(170,14,120,54,'Reason','',B)+ln(70,74,70,104,O)+ln(230,74,230,104,O)+ln(70,104,230,104,O)+ar(150,104,150,158,O)+box(90,166,120,54,'Claim','',G))
+ +join('Convergent','She has done this job before. Her team asked for her. So give her the role. Lose one reason and the other still counts.',box(10,14,120,54,'Reason','',B)+box(170,14,120,54,'Reason','',B)+ar(70,74,126,158,O)+ar(230,74,174,158,O)+box(90,166,120,54,'Claim','',G))
+ +join('Chain','The part is late, so the build is late, so the launch slips. Lose any link and nothing gets through.',box(90,6,120,46,'Reason','',B)+ar(150,56,150,84,O)+box(90,90,120,46,'Reason','',B)+ar(150,140,150,168,O)+box(90,174,120,46,'Claim','',G));
 $('fig-m').innerHTML=svg(900,430,'A map of the Saturday argument. Most customers trade on Saturdays, so their problems wait until Monday, which supports opening on Saturday. A competitor\'s complaints fell, a separate reason. The building is open, which removes an obstacle. Staff resentment is an objection, answered in part by extra pay.',
  box(16,20,230,64,'Most trade on Saturdays','',B)+ar(130,90,130,142,O)+box(16,150,230,64,'Problems wait to Monday','',B)+ar(190,220,330,312,O)
  +box(330,20,240,64,'A competitor opened','and its complaints fell',B)+ar(450,90,450,306,O)+tx(464,190,'what worked there','s',O,'start')+tx(464,212,'would work here','s',O,'start')
@@ -1091,16 +1220,18 @@ $('fig-m').innerHTML=svg(900,430,'A map of the Saturday argument. Most customers
  +box(660,20,224,64,'Shifts are paid extra','',B)+ar(772,90,772,142,O)+tx(786,122,'answers part','s','','start')+box(660,150,224,64,'Staff will resent it','',P)+ar(740,220,580,330,P));
 
 /* ---------- review, map and sources ---------- */
-$('lessons').innerHTML=[['1. What a sentence rules out','Turn "only if", "unless" and "or" into exact claims, and name the one case that breaks each.',1],['2. Valid, and how to show it isn\'t','Test whether a conclusion has to follow, and break an argument with a counterexample.',1],['3. Proof, one step at a time','Prove a conclusion in steps somebody else can check.',2],['4. All, some and none','Say exactly what "all", "some" and "every" claim, and refute them with a case.',2],['5. How likely, and why','Work out how far evidence should move you, and tell a sign from a cause.',3],['6. The rule behind the step','Find the unstated rule, and claim no more than it can carry.',4],['7. Where an objection lands','Place an objection, say what\'s left, and give the reply it needs.',5],['8. Judging a whole argument','Map a full argument, state it fairly, and give a verdict at the right strength.',5]]
- .map(([a,b,c],i)=>`<div><h3><a href="#lesson-${i+1}">${a}</a></h3><p>${b}<br><span class="small">Board ${c} decides how much of it you read. <a href="#check-${i+1}">Check ${i+1}</a></span></p></div>`).join('');
-$('later').innerHTML=rows([['LOGIC-099: Schools of thought and the logic zoo','Before this course: what the schools of thought claim, and the systems of logic beyond the one used here. Written.'],['LOGIC-101: Formal Logic','Symbols, longer proofs, and proofs with "all" and "some" combined.'],['LOGIC-102: Evidence and Probability','Bigger questions about how far data should move you, and how to decide when it can\'t settle things.'],['LOGIC-103: Causes and Experiments','Finding out what made something happen, with an experiment and without one.'],['LOGIC-104: Argument in Practice','Writing, meetings and negotiation, where the other side answers back.'],['200 level','Set once the 100 level shows where the depth is worth it.']]);
-$('sit').innerHTML=sitting();$('marks').innerHTML=routes();
+const PART=[['1. What has to follow?',[['What a sentence rules out','Turn "only if", "unless" and "or" into exact claims, and name the one case that breaks each.'],['Valid, and how to show it isn\'t','Test whether a conclusion has to follow, and break an argument with a counterexample.'],['Proof, one step at a time','Prove a conclusion in steps somebody else can check.'],['All, some and none','Say exactly what "all", "some" and "every" claim, and refute them with a case.']]],
+['2. How likely is it?',[['How far evidence moves you','Work out what a flag, a test or an alert should make you believe.'],['From past cases to causes','Judge a pattern from past cases, and tell a sign from a cause.']]],
+['3. What holds it up, and what knocks it over?',[['The rule behind the step','Find the unstated rule, and claim no more than it can carry.'],['Where an objection lands','Place an objection, say what\'s left, and give the reply it needs.'],['Judging a whole argument','Map a full argument, state it fairly, and give a verdict at the right strength.']]]];
+let no=0;$('lessons').innerHTML=PART.map(([q,a],p)=>`<h3 style="margin:22px 0 8px;font-size:21px">${q}</h3><div class="steps">`+a.map(([t,c])=>{const n=++no;return`<div><h3><a href="#lesson-${n}">${n}. ${t}</a></h3><p>${c}</p></div>`}).join('')
+ +(p===1?'<div><h3><a href="#review">Review board</a></h3><p>Lessons 1 to 6, mixed.</p></div><div><h3><a href="#project-1">Project 1</a></h3><p>Audit a claim that people around you are acting on.</p></div>':p===2?'<div><h3><a href="#project-2">Project 2</a></h3><p>Write the memo for a decision that isn\'t settled.</p></div>':'')+'</div>').join('');
+$('use').innerHTML=rows([['Everything right','Skip the lesson, but read its new terms and tables. The check asks for them. Then close everything and do the check.'],['Something missing','Read the lesson and do its problems. A day later, do the check.'],['Sure, and wrong','Start there, whatever its number. A belief you\'re sure of is the hardest to notice.'],['Weeks later','Do each check again from memory, after a week and after about a month.']]);
 /* ---------- problems: [kind, question, answer], each serving its lesson's outcome ---------- */
 const PROB={1:[
 ['Recall',`Write the four situations for "if P, then Q" and mark which ones make it true.`,`P and Q: true. P without Q: false. Q without P: true. Neither: true. Only one situation can break it.`],
 ['Apply',`Rewrite each as an if-then. (a) You can vote on the board only if you're a director. (b) The payment is released unless legal objects. (c) Ten years of service is enough for the extra leave.`,`(a) If you can vote on the board, you're a director. (b) If legal doesn't object, the payment is released. (c) If you have ten years of service, you get the extra leave. In (b), the sentence doesn't say what happens when legal <b>does</b> object.`],
 ['Apply',`A loan needs a guarantor. Is a guarantor necessary for the loan, sufficient, both or neither? Write the if-then.`,`Necessary, and not sufficient from what's said. If there's a loan, there's a guarantor. A guarantor with a poor credit record may still be turned down.`],
-['Analyze',`A policy says "No refund without a receipt". A customer brings a receipt and is refused. Did the shop break its policy?`,`No. The policy says that if you get a refund, you had a receipt. It forbids a refund without one. It never says a receipt is enough. The customer heard "if you have a receipt, you get a refund", which is the converse.`],
+['Analyze',`A policy says "No refund without a receipt". A customer brings a receipt and is refused. Did the shop break its policy?`,`No. The policy says that if you get a refund, you had a receipt. It forbids a refund without one. It never says a receipt is enough. The customer heard "if you have a receipt, you get a refund". That turns the rule round, and it's a different rule.`],
 ['Judge',`"If you cover Friday, I'll cover Monday." You don't cover Friday, and your colleague covers Monday anyway. Was the sentence false? Was it misleading?`,`It wasn't false. It forbids only one case: you cover Friday and they don't cover Monday. Whether it misled is a separate question. Most people would hear "and otherwise I won't", so a colleague who meant only the logical version should have said so. A good answer keeps the two questions apart.`]],
 2:[
 ['Recall',`Can a valid argument have a false conclusion? Give an example, or say why it can't.`,`Yes, if a premise is false. "Every month has 31 days. June is a month. So June has 31 days." It can't happen when all the premises are true, because that's exactly what validity rules out.`],
@@ -1126,23 +1257,29 @@ const PROB={1:[
 ['Recall',`"The screening is 90% accurate and it came back positive, so there's a 90% chance." What two things are being mixed up, and what's missing?`,`How often the evidence appears when the thing is there, and how often the thing is there when the evidence appears. Two things are missing: the base rate and the false alarm rate. "90% accurate" doesn't even say which rate it means.`],
 ['Apply',`2 applicants in 100 have a false qualification. A check catches 80% of those and wrongly flags 5% of the rest. An applicant is flagged. How likely is it that the qualification is false?`,`Of 1,000 applicants, 20 have one and 16 of those are flagged. 980 don't and 49 of those are flagged. 16 ÷ (16 + 49) = 16 ÷ 65, about 25%. With odds: 2 to 98, times 80 ÷ 5 = 16, gives 32 to 98. Same answer. Three in four flagged applicants did nothing wrong, so ask before you reject.`],
 ['Apply',`The same applicant is flagged again, by a different check with the same rates and independent mistakes. How likely is it now?`,`Multiply the odds by 16 again: 32 × 16 = 512 to 98. That's 512 ÷ 610, about 84%. Two modest checks did what one couldn't, but only because their mistakes are independent.`],
-['Analyze',`Offices with more security staff have more thefts. Go through all four explanations. How would you test the likeliest?`,`Security staff cause thefts: hard to believe. Thefts cause more staff: plausible, since offices respond to a problem. Common cause: likely, because bigger offices have more of both. Chance or selection: possible, if only a few offices were counted. To test the common cause, compare offices of the same size. If the link vanishes there, that fits size as the common cause.`],
-['Analyze',`A company surveys the members of its loyalty program, and 95% of them like the company. So most customers like it. Which of the three questions about past cases does this fail?`,`How they were picked. People who dislike the company rarely join its program, so the survey hides the bad cases. Asking more members wouldn't help. Asking a random sample of all customers would. "Is the next case like them?" is a fair answer too, because members differ from other customers for the same reason.`],
+['Analyze',`Of 100 clients, 30 will leave. Usage drops for 80% of those, and for 20% of the rest. This client's usage is steady. How likely are they to stay? What would the answer be if usage <b>always</b> dropped before a client left?`,`Steady and leaving: 6 of the 30. Steady and staying: 56 of the 70. 56 ÷ 62 = 90%. With "always", no leaving client is steady, so it's 100%, and you don't need the base rate. That's modus tollens.`],
 ['Judge',`Argument 1 is valid, and you're 60% sure of its only premise. Argument 2 has premises you're certain of, and they make the conclusion 95% likely. Which should convince you more?`,`The second. From one premise you're 60% sure of, a valid argument makes you at least 60% sure of its conclusion, and promises no more. The second gives 95%. "Valid" sounds like the higher praise, but it describes the step. What you end up believing depends on the step and the premises together.`]],
 6:[
+['Recall',`Two things go together. Name the four ways that can come about, and say what you'd ask about past cases before relying on them.`,`A causes B. B causes A. Something else causes both. Chance or selection. About the cases: how many, how they were picked, and whether the next one is like them.`],
+['Apply',`Deduction, induction or abduction? (a) The lights are off and the car park is empty, so they've gone home. (b) Every invoice over $5,000 needs two signatures. This one is $7,000, so it needs two. (c) The last 30 deliveries came before noon, so the next one will.`,`(a) Abduction: going home explains both facts best. A power cut would explain the lights and not the car park. (b) Deduction. (c) Induction.`],
+['Analyze',`Offices with more security staff have more thefts. Go through all four explanations. How would you test the likeliest?`,`Security staff cause thefts: hard to believe. Thefts cause more staff: plausible, since offices respond to a problem. Common cause: likely, because bigger offices have more of both. Chance or selection: possible, if only a few offices were counted. To test the common cause, compare offices of the same size. If the link vanishes there, that fits size as the common cause.`],
+['Analyze',`A company surveys the members of its loyalty program, and 95% of them like the company. So most customers like it. Which of the three questions about past cases does this fail?`,`How they were picked. People who dislike the company rarely join its program, so the survey hides the bad cases. Asking more members wouldn't help. Asking a random sample of all customers would. "Is the next case like them?" is a fair answer too, because members differ from other customers for the same reason.`],
+['Apply',`A manager holds "time spent on the ticket" fixed and finds that senior engineers are no quicker to close tickets than juniors. What went wrong?`,`Time spent is how seniority would make tickets close sooner. Hold it fixed and the effect disappears, whether or not it's real. Hold fixed what comes before both, such as how hard the ticket was, and not a step in between.`],
+['Judge',`Ten teams volunteered to try a new tool. They now close tickets 20% faster than the other teams. "So the tool makes teams faster." What does this support, and what would you do next?`,`It's a reason to look further, and not much more. Teams that volunteer may be keener, less busy or already faster. First check how those ten compared before the tool. Then offer it to teams chosen at random, or bring it in at random times, and compare. If you can't, say "teams that chose it are faster" and stop there.`]],
+7:[
 ['Recall',`Which part of Toulmin's model does each question ask for? (a) What are you going on? (b) How does that get you there? (c) How do you know that rule holds? (d) How sure? (e) What would change it?`,`(a) Grounds. (b) Warrant. (c) Backing. (d) Qualifier. (e) Rebuttal. The claim is what all five are asked about.`],
 ['Apply',`Label the parts. "Sales are up and cash is down, so customers are probably paying late, since that pattern usually means slow collections. That's what the last five years of accounts show. Unless we've just bought a lot of stock."`,`Grounds: sales are up and cash is down. Qualifier: probably. Claim: customers are paying late. Warrant: that pattern usually means slow collections. Backing: five years of accounts. Rebuttal: we've just bought a lot of stock.`],
 ['Apply',`"She speaks fluent Spanish, so she must have lived in Spain." Write the most sensible warrant you can. Then restate the claim at the strength it supports.`,`Something like: "people who learned a language as adults and speak it fluently have often lived where it's spoken". That needs a new fact, that she learned it as an adult. It doesn't point to Spain either, because Spanish is spoken in many countries. So: "she may well have lived somewhere Spanish is spoken".`],
 ['Analyze',`"That firm is by far the cheapest bidder, so let's not hire them." Give two different warrants. For each, write a rebuttal that wouldn't touch the other.`,`For example. Warrant 1: a very cheap firm usually does poor work. Rebuttal: we inspect the work before we pay. Warrant 2: a very low bid usually means they've misread the scope and will ask for more later. Rebuttal: they've priced every line of the scope with us. Inspection doesn't stop a dispute about scope, and a priced scope doesn't make the work good. Until you know which warrant was meant, you can't tell which reply counts.`],
 ['Judge',`A colleague says that a price rise will "almost certainly" lose customers. The backing is that it happened after three of the last four rises. Is the qualifier earned? What would earn it?`,`Not by three in four, which supports "usually so far" and rests on four cases. But there may be better backing that wasn't given, such as contracts that let customers leave when the price changes. A stronger qualifier is earned by more cases, or by knowing how it works. Say which one you have.`]],
-7:[
+8:[
 ['Recall',`What's left of an argument after a successful undercut? After a successful rebuttal?`,`After an undercut, the facts stand but this reason gives no support, so you're back where you were before it. After a rebuttal, the first reason still counts, and you weigh it against the new one.`],
 ['Apply',`"The dashboard shows costs up 12% this month, so we're overspending." Place each objection. (a) A full year of licenses was booked this month. (b) You misread it. It says 1.2%. (c) The bank balance and the quarterly report both show us under budget.`,`(a) Undercut. The reading is right and doesn't show overspending this time. (b) Attack on the grounds. (c) Rebuttal: separate evidence that we aren't overspending. It also gives a reason to doubt the dashboard, so it undercuts as well. Saying both is the full answer.`],
 ['Apply',`"A celebrated investor says this drug works." Which two of the six questions do the most damage, and where do they land?`,`Field: an investor isn't an expert on whether drugs work. Reliability: they may hold shares in the maker. Both undercut. The drug could still work. If you chose "is it based on evidence?" and said what evidence would count, that works too.`],
 ['Analyze',`A says: "We should hire more slowly." B says: "So you're happy for the team to burn out." Name the mistake. Then write the objection B could fairly make.`,`A straw man. "More slowly" became "let the team burn out", which A never said. A fair version: "The team is already stretched, so hiring more slowly probably means more overtime." That rebuts, and it can be answered: cut some work at the same time.`],
 ['Analyze',`"This vendor's report can be trusted, because it says it was independently checked, and it wouldn't say so if it weren't true." What's wrong? Is the argument valid?`,`It begs the question. "It wouldn't say so if it weren't true" already assumes the report can be trusted. The argument can be put in a valid form, so invalidity isn't the problem. It gives no reason to somebody who doubts the conclusion.`],
 ['Judge',`Somebody shows that your only argument for a plan contains a fallacy, and says the plan is therefore wrong. What do you accept, and what don't you?`,`Accept that the argument gives no support, and stop using it. Don't accept that the plan is wrong. That needs a reason of its own. But if it was your only argument, you now have no reason for the plan either. The honest position is "I don't know yet".`]],
-8:[
+9:[
 ['Recall',`Three reasons support a claim, and one turns out to be false. What's left if they were linked? Convergent? A chain?`,`Linked: nothing, until the missing part is replaced. Convergent: the other two, as strong as before. Chain: nothing gets through, though the parts above the break may be supported some other way.`],
 ['Apply',`Linked, convergent or chain? (a) The second office is cheaper. It's also closer to our clients. So let's take it. (b) Applications close at six. It's a quarter past. So we've missed it. (c) The data arrives late, so the report will be late, so the board will decide without it.`,`(a) Convergent. Each is a reason alone. (b) Linked. Cover either one and the other says nothing about whether we've missed it. (c) Chain.`],
 ['Apply',`Map this. "We should hire the second candidate. She has run a team this size, so she'll be able to run ours. The role has been empty for six months. She's asking for more than the budget, but there's no agency fee."`,`Claim: hire the second candidate. Reason 1 is a chain: has run a team this size, so can run ours, so hire her. Reason 2, the empty role, supports hiring somebody soon, and supports her only if she's the best person available now. Missing warrants: running one team of this size usually carries over to another, and we should hire whoever can do the job soonest. Her price rebuts. The missing fee answers part of that, once. The higher salary comes back every year.`],
@@ -1150,19 +1287,18 @@ const PROB={1:[
 ['Judge',`"Nobody here can concentrate any more. It's the chat tool. Get rid of it." Write the most charitable version. Where does charity stop and your own argument begin?`,`Something like: "Messages interrupt work that needs long stretches. Most of that work happens before noon. So let's mute the chat until noon." It drops the claim about everybody and the claim that chat is the only cause, which the proposal doesn't need. It also adds a fact, that the work happens before noon, which you'd have to check. And it changes the proposal, from removing the tool to muting it. If the author would say "that isn't what I'm asking for", it has become your argument, and you should say so.`]]};
 Object.entries(PROB).forEach(([n,a])=>$('p-'+n).innerHTML=a.map(([k,q,r])=>`<li><p><span class="kind">${k}.</span> ${q}</p><details><summary>Answer</summary><div><p>${r}</p></div></details></li>`).join(''));
 
-const N=[1,2,3,4,5,6,7,8];
+const N=[1,2,3,4,5,6,7,8,9];
 const foot=(v,h)=>$('v-'+v).insertAdjacentHTML('beforeend',`<p class="pager">${h}</p>`);
-N.forEach(n=>{foot('lesson-'+n,`<a class="btn" href="#check-${n}">Check ${n}</a>${n<8?`<a class="btn plain" href="#lesson-${n+1}">Lesson ${n+1}</a>`:''}<a class="btn plain" href="#map">The course</a>`);
- if(n!==5&&n!==8)foot('check-'+n,`<a class="btn plain" href="#lesson-${n}">Back to lesson ${n}</a><a class="btn" href="#lesson-${n+1}">Lesson ${n+1}</a>`)});
-lock([...N.flatMap(n=>['lesson-'+n,'check-'+n]),'review','project-1','project-2'],'This gives away answers to boards 1 to 5. Draw all five first.','All five are photographed. Show me','logic100-boards','board-1');
+N.forEach(n=>{foot('lesson-'+n,`<a class="btn" href="#check-${n}">Check ${n}</a>${n<9?`<a class="btn plain" href="#lesson-${n+1}">Lesson ${n+1}</a>`:''}`);
+ if(n!==6&&n!==9)foot('check-'+n,`<a class="btn plain" href="#lesson-${n}">Back to lesson ${n}</a><a class="btn" href="#lesson-${n+1}">Lesson ${n+1}</a>`)});
+lock([...N.flatMap(n=>['lesson-'+n,'check-'+n]),'review','project-1','project-2'],'This gives away answers to boards 1 to 5. Draw all five first.','I\'ve drawn all five','logic100-boards','board-1');
 const all=k=>N.map(n=>k+'-'+n);
-views([['start','Start'],['Boards',[1,2,3,4,5].map(n=>'board-'+n)],['Lessons',all('lesson')],['Checks',[...all('check').slice(0,5),'review',...all('check').slice(5)]],['Projects',['project-1','project-2']],['Courses',['map','courses']],['evidence','Evidence']]);
-evidence([
+views([['start','Start'],['Boards',[1,2,3,4,5].map(n=>'board-'+n)],['Lessons',PART.flatMap(([q],p)=>[{head:q},...all('lesson').slice([0,4,6][p],[4,6,9][p])])],['Checks',[...all('check').slice(0,6),'review',...all('check').slice(6)]],['Projects',['project-1','project-2']],['sources','Sources']]);
+sources([
 ['"forall x: Calgary", an open logic textbook. Chapters 5 (or, only if, unless), 12 (valid), 22 (soundness and completeness), 24 and 25 (all, some and their order).','https://forallx.openlogicproject.org/forallxyyc.pdf','forallx'],
 ['"Validity and Soundness", Internet Encyclopedia of Philosophy.','https://iep.utm.edu/val-snd','iep'],
 ['Markovits and Handley, "Is inferential reasoning just probabilistic reasoning in disguise?", 2005. Study 1, Table 1: 60 university students, four everyday rules.','https://link.springer.com/content/pdf/10.3758/BF03193231.pdf','markovits'],
 ['Ragni and Johnson-Laird, "Explanation or Modeling: a Reply to Kellen and Klauer", 2020. Gives the choices made in the first four card studies.','https://link.springer.com/article/10.1007/s42113-020-00077-9','ragni20'],
-['Ragni, Kola and Johnson-Laird, a review of 228 card experiments. Read in the authors\' own summary.','https://www.modeltheory.org/?p=954','ragni17'],
 ['Khemlani and Johnson-Laird, "Theories of the Syllogism: A Meta-Analysis", 2012. Table 2: from 1% to 90% correct.','https://modeltheory.org/papers/ssk/ssk2012syllogisms-meta-analysis.pdf','khemlani'],
 ['Joyce, "Bayes\' Theorem", Stanford Encyclopedia of Philosophy, 2003, and its page of examples.','https://plato.stanford.edu/entries/bayes-theorem/','joyce'],
 ['Weber, Binder and Krauss, on problems given as rates and as counts, 2018. Reports McDowell and Jacobs\'s 2017 meta-analysis (4% and 24%) and a study of its own (20% and 36%).','https://pmc.ncbi.nlm.nih.gov/articles/PMC6194348/','weber'],
@@ -1172,16 +1308,15 @@ evidence([
 ['Toulmin, "The Uses of Argument", first published 1958. Excerpt of the Updated Edition read: whether facts and rules should share a name (page 89), and warrants as bridges (page 91).','https://iphils.uj.edu.pl/~a.trybus/classes/ct/The.Uses.of.Argument.Excerpt.pdf','toulmin'],
 ['Hitchcock, "Toulmin\'s Warrants", 2002. Toulmin wrote "data" in 1958 and "grounds" in his later textbook.','https://rozenbergquarterly.com/issa-proceedings-2002-toulmins-warrants/?print=pdf','hitchcock'],
 ['Verheij, on Toulmin\'s scheme, 2005: the six parts, backing once a warrant is challenged (page 357), rebuttal (page 358), and warrants left unchallenged (note 10).','https://www.ai.rug.nl/~verheij/publications/pdf/toulmin2005.pdf','verheij05'],
-['Von der M\u00fchlen, Richter, Schmid and others, "How to improve argumentation comprehension in university students", 2019.','https://link.springer.com/10.1007/s11251-018-9471-3','muhlen'],
 ['Koons, "Defeasible Reasoning", Stanford Encyclopedia of Philosophy. Pollock\'s two kinds of defeater (section 1.1).','https://plato.stanford.edu/archives/spr2019/entries/reasoning-defeasible/','koons'],
 ['Verheij, on Toulmin and later work, 2009: Toulmin\'s rebuttal covers several kinds of objection, and one matches Pollock\'s undercutting (page 235).','https://www.ai.rug.nl/~verheij/publications/pdf/toulmin2009.pdf','verheij09'],
 ['Wagemans, "The Assessment of Argumentation from Expert Opinion", 2011. Quotes Walton\'s six questions, reworded here.','https://link.springer.com/article/10.1007/s10503-011-9225-8','wagemans'],
 ['Hansen, "Fallacies", Stanford Encyclopedia of Philosophy, revised 2024. Section 1.','https://plato.stanford.edu/entries/fallacies/','hansen'],
 ['Richter and Tiffin-Richards, "Learning as an epistemic activity", 2024. Reports Shaw\'s 1996 experiments on objections. Shaw\'s own paper wasn\'t available to read.','https://journals.sagepub.com/doi/full/10.1177/02103702231224633','richter'],
 ['Plantin, "Linked Argumentation", in his dictionary of argumentation, 2021.','https://icar.cnrs.fr/dicoplantin/linked-argumentation-e/','plantin'],
-['"Rational Reconstruction and the Principle of Charity", California State University, Sacramento, course notes.','https://www.csus.edu/indiv/m/mayesgr/phl4/tutorial/phl4charity.htm','charity'],
+['"The Principle of Charity in Philosophy", Lander University, course notes.','https://philosophy.lander.edu/oriental/charity.html','charity'],
 ['Wolfe and Britt, "The Locus of the Myside Bias in Written Argumentation", 2008. Experiment 1, 86 essays.','https://iphils.uj.edu.pl/~a.trybus/classes/logic/cs/16.Wolfe.Locus.Of.Myside.pdf','wolfe']
-],'The first 23 back the lessons. Several were read in part, not cover to cover. The examples, problems and boards are our own, and the companies in them are invented.');
+],'Several were read in part, and the note says so where that matters. Examples and problems are our own, and the companies in them are invented. The scale of possibly, probably and certainly in lesson 7 is ours, not Toulmin\'s.');
 }
 </script>
 </body>

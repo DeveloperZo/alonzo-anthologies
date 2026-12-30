@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ARCH-100: Software Architecture</title>
-<meta name="claude:search" content="A software architecture course for experienced engineers and engineering managers. Five placement boards to draw and photograph, ten lessons on change impact, quality scenarios, cost, modularity, duplication, business rules, styles, ownership, erosion and trade-offs, with worked examples, problems, closed-book checks, two projects on a real system, an outline of later courses, and cited research.">
+<meta name="description" content="A software architecture course for experienced engineers and engineering managers: what a change costs, what design makes it cheaper, and whether the design will hold up.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600&display=swap">
 <style>
 /* shared/course.css: start */
@@ -90,6 +90,10 @@ thead th{border-top:0;color:var(--soft)}
 .kind{color:var(--soft);font-size:15px}
 summary{cursor:pointer;color:var(--blue);min-height:44px;display:flex;align-items:center}
 details>div{background:var(--wash);padding:12px 16px;margin:0 0 12px;border-radius:4px}details>div>:last-child{margin-bottom:0}
+/* the answer to a board or a check, closed until the drawing is done */
+.mark{border-top:3px solid var(--green);margin:30px 0 0;padding-top:4px;max-width:calc(66ch + 40px)}.mark>summary{font-weight:600;font-size:17.5px;color:var(--ink)}
+.mark li{margin-bottom:12px}
+.crumb{font-size:15px;color:var(--soft)}
 .pager{margin-top:36px;border-top:1px solid var(--line);padding-top:12px}
 pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;font-size:15px;line-height:1.5;margin:0 0 18px;max-width:calc(66ch + 32px)}
 @media(max-width:760px){nav>div{padding:0 8px;gap:0}nav a,nav button{padding-inline:8px;font-size:14.5px}nav button::after{margin-left:5px}.two,.parts,.steps>div{grid-template-columns:minmax(0,1fr)}.stairs{grid-template-columns:minmax(0,1fr);gap:0}.stairs div{padding-top:12px!important;border-bottom:0;border-radius:0}.out{gap:12px}.out strong{font-size:22px}}
@@ -101,7 +105,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <main>
 
 <section id="v-start">
-<p class="small">ARCH-100: Software Architecture</p>
+<p class="crumb"><a href="../">Learning series</a> / ARCH-100: Software architecture</p>
 <h1>What does one change cost?</h1>
 <p class="lead">A change request can look small on the ticket. What it really takes depends on decisions made long before it arrived: how the system was divided, who owns each part, and which of those choices can still be undone. This course is about making those decisions on purpose.</p>
 <h2>One request, three questions</h2>
@@ -120,16 +124,12 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <h2>What this has to do with architecture</h2>
 <p>You can't answer any of the three without knowing how the parts of the system relate. That is what the word covers. Software architecture is the set of structures you need to reason about a system. Those structures are made of elements, the relations among them, and the properties of both.<sup data-s="sei"></sup></p>
 <h2>The course, in three parts</h2>
-<div class="steps">
-<div><h3>1. What will it cost?</h3><p>Lessons 1 to 3: reach, requirements and money.</p></div>
-<div><h3>2. What design would make it cheaper?</h3><p>Lessons 4 to 7: modules, matching code, business rules and overall shape.</p></div>
-<div><h3>3. Will the design hold up?</h3><p>Lessons 8 to 10: teams, time and competing demands.</p></div>
-</div>
+<div id="lessons"></div>
 <p>It assumes you've shipped and run production systems. Each lesson has problems and a closed-book check, and two projects apply the course to a system you're responsible for.</p>
 <h2>Start with five boards</h2>
-<p>A board is a short design problem that you answer by drawing on a whiteboard or paper. You do five before you read anything, so that the course can skip what you already know.</p>
-<div class="steps" id="sitting"></div>
-<p style="margin-top:14px"><a class="btn" href="#board-1">Board 1</a><a class="btn plain" href="#map">Course overview</a></p>
+<p>A board is a short design problem that you answer by drawing, on a whiteboard or paper, before you read anything. Take them one at a time, without looking things up. Beside each answer write how sure you are, from 0 to 100. Then open the comparison under the board. It says which lessons you can skip.</p>
+<div class="steps" id="use"></div>
+<p style="margin-top:14px"><a class="btn" href="#board-1">Board 1</a></p>
 </section>
 
 <section id="v-board-1">
@@ -146,6 +146,15 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <div class="change"><b>The change request</b>Customers who cancel now pay a 50% cancellation fee, so half is refunded. When an agent cancels, the refund is still in full.</div>
 <h3>On your board</h3>
 <ol><li>Circle each component whose <b>code</b> has to change. Put an X on the rest.</li><li>Draw how the change reaches each circle.</li><li>Which one is most likely to be missed in planning? What fails, and who finds out?</li></ol>
+<details class="mark"><summary>Compare your board, once it's drawn</summary><div>
+<ul>
+<li><b>Orders is circled.</b> It refunds half, and writes down the amount.</li>
+<li><b>The report is circled.</b> It has always taken "cancelled" to mean "paid back in full". Forget it and the totals are wrong with no error, so finance finds out, late.</li>
+<li><b>Support is dealt with.</b> Either it changes, because the report now needs an amount from it, or it stays still and your board shows how the report would know. No amount could mean a full refund, for example.</li>
+<li><b>Checkout and the gateway stay still.</b> The gateway accepts any amount. The record gains a field, but storage already saves whatever it's given.</li>
+</ul>
+<p>Got all of these, with the reasons? You can skip lesson 1 and do check 1. If not, read lesson 1. Note which. Both open once all five boards are drawn.</p>
+</div></details>
 <a class="btn" href="#board-2">Board 2</a>
 </section>
 
@@ -159,6 +168,15 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 </div><div id="fig2"></div></div>
 <h3>On your board</h3>
 <ol><li>Plot cumulative hours for both options over the first year, with one price change a month.</li><li>Plot it again for two changes a week. Mark roughly where the lines cross, if they do.</li><li>Name two costs these figures leave out. Who bears each one, and when?</li><li>Make the call. What would you want to know first?</li></ol>
+<details class="mark"><summary>Compare your board, once it's drawn</summary><div>
+<ul>
+<li><b>Once a month: 72 hours for the copies, 230 for the service.</b> The service is 120 to build, 104 to run and 6 for changes. The lines never cross, because upkeep is 2 hours a week and the saving is about 1.3.</li>
+<li><b>Twice a week: 624 against 276.</b> The lines cross after about 13 weeks.</li>
+<li><b>Two costs with a payer and a time.</b> For example, one outage now stops all three applications at once. Or one copy is missed in a release and customers are billed the old price.</li>
+<li><b>The call depends on a forecast.</b> What you'd want first is how often prices really change. "A shared service is better" with no rate isn't an answer.</li>
+</ul>
+<p>Got all of these, with the reasons? You can skip lesson 3 and do check 3. If not, read lesson 3. Note which. Both open once all five boards are drawn.</p>
+</div></details>
 <a class="btn" href="#board-3">Board 3</a>
 </section>
 
@@ -172,6 +190,14 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 </div><div id="fig3"></div></div>
 <h3>On your board</h3>
 <ol><li>For each change, mark which of the three modules would have to be edited.</li><li>Divide the same system a second way, so that each change stays inside one module. State what each module keeps to itself.</li><li>Mark the same three changes on your new design.</li><li>What did your design make worse?</li></ol>
+<details class="mark"><summary>Compare your board, once it's drawn</summary><div>
+<ul>
+<li><b>The first cut isn't bad at everything.</b> A touches Import only, if it converts the new format to the same layout. C touches Render only. B touches all three.</li>
+<li><b>Your second cut hides a decision.</b> One module owns how the list is kept and offers operations to the rest, so B stays inside it. If its interface gives away the layout, or that the list is in memory, B still gets out.</li>
+<li><b>You named a price.</b> There's an interface to agree on, there are extra calls, and a sort can no longer reach into the list.</li>
+</ul>
+<p>Got all of these, with the reasons? You can skip lesson 4 and do check 4. If not, read lesson 4. Note which. Both open once all five boards are drawn.</p>
+</div></details>
 <a class="btn" href="#board-4">Board 4</a>
 </section>
 
@@ -181,6 +207,15 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <div id="fig4"></div>
 <h3>On your board</h3>
 <ol><li>For each pair, choose: merge it, leave it as two, or go and ask first.</li><li>For each, name who could request a change to one side. Draw what should happen to the other side.</li><li>Pick the merge that would do the most damage. Draw what breaks, and for whom.</li><li>Write one question for the review that would settle any pair like these.</li></ol>
+<details class="mark"><summary>Compare your board, once it's drawn</summary><div>
+<ul>
+<li><b>Pair one is one rule.</b> The amount shown has to be the amount charged. Merging works. So does calculating it once and passing it along.</li>
+<li><b>Pair two is two rules</b> that share a number. This is the merge that does the most damage: a new discount level would silently change who gets a credit check.</li>
+<li><b>Pair three can't be settled from the code.</b> Ask whether there's one agreed cutoff, or each side sets its own.</li>
+<li><b>The review question:</b> if one changes, must the other change for the business to stay right?</li>
+</ul>
+<p>Got all of these, with the reasons? You can skip lesson 5 and do check 5. If not, read lesson 5. Note which. Both open once all five boards are drawn.</p>
+</div></details>
 <a class="btn" href="#board-5">Board 5</a>
 </section>
 
@@ -193,7 +228,15 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <div class="change"><b>Then finance changes the policy</b>The $1,000 credit no longer applies to items on promotion.</div>
 <h3>On your board</h3>
 <ol><li>Draw where you'd put each rule, and what you'd persist when the order is placed.</li><li>Apply the new policy. Mark every component you'd have to change.</li><li>The policy took effect this morning. A customer ordered yesterday and wants a refund today. Show how you get the right amount, and anything the rules leave undecided.</li><li>Defend it in four lines: claim, facts, the rule that links them, and what would change your mind.</li></ol>
-<p>That's all five. Photograph them before going on.</p>
+<details class="mark"><summary>Compare your board, once it's drawn</summary><div>
+<ul>
+<li><b>One place works out the price</b> when the order is placed, so the new policy touches that place and its tests. A function, an object or a service would all do.</li>
+<li><b>What was paid is stored for each item.</b> The refund reads it, and doesn't work the price out again under today's rules.</li>
+<li><b>You noticed what's undecided.</b> A $1,000 credit comes off the whole order, so somebody has to say how much of it belongs to each item.</li>
+</ul>
+<p>All three: do <a href="#check-6">check 6</a>. Otherwise read <a href="#lesson-6">lesson 6</a>. Keep your four-line defense. Lesson 10 comes back to it.</p>
+</div></details>
+<p>That's all five. If you were sure of an answer and it was wrong, start with that lesson. Otherwise start with the earliest one your boards sent you to. Everyone reads lessons 2 and 7 to 10.</p>
 <a class="btn" href="#lesson-1">Lesson 1</a>
 </section>
 
@@ -217,7 +260,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <button id="run" disabled>Run it</button>
 <p id="say" aria-live="polite"></p>
 </div><div id="fig-b"></div></div>
-<p class="small">Recorded by running a small JavaScript program, all eight versions. Another language might stop with an error instead.</p>
+<p class="small">All eight versions were run in JavaScript, where a missing amount turns the total into "not a number". Other tools differ. A SQL SUM skips the missing amount, so the total is wrong and nothing fails.</p>
 <p>If your board differs:</p>
 <ul><li><b>You circled the payment gateway?</b> It gets a different number, but it already accepts any amount.</li><li><b>You put an X on Support?</b> That can be right, if your board shows how the report learns what an agent refunded.</li></ul>
 
@@ -232,7 +275,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 </div>
 
 <h2>Six questions that find the path</h2>
-<p>These are ours, not a study's. They take a few minutes in refinement, before anyone commits to an estimate.</p>
+<p>They take a few minutes in refinement, before anyone commits to an estimate.</p>
 <div class="steps" id="five"></div>
 
 <h2>Three ways to look at a system</h2>
@@ -257,7 +300,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <p>Two numbers describe a method like this. <b>Recall</b> is the share of what needed changing that it found: 0 of 2 from Orders, 3 of 3 from the record. <b>Precision</b> is the share of what it flagged that needed changing: 0 of 1, then 3 of 4. (Orders was the starting point, so it isn't counted the first time. The record needs no code, so all three count the second time.) The graph was the same both times. What changed was naming the fact first.</p>
 
 <h2>One number for the whole system</h2>
-<p>The same graph can answer a broader question: how far could an average change travel? For each component, count everything it depends on, directly or through others, and add one for itself. From the top of the table that's 4 + 3 + 3 + 2 + 1 + 1 = 14, out of a possible 6 × 6 = 36. So 39% of the platform could be affected by a change to an average component. This share is called <b>propagation cost</b>.<sup data-s="mozilla"></sup></p>
+<p>The same graph can answer a broader question: how far could an average change travel? For each component, count everything it depends on, directly or through others, and add one for itself. A change travels the other way, to whatever depends on the component. But each pair is counted once whichever end you start from, so the total is the same. From the top of the table that's 4 + 3 + 3 + 2 + 1 + 1 = 14, out of a possible 6 × 6 = 36. So 39% of the platform could be affected by a change to an average component. This share is called <b>propagation cost</b>.<sup data-s="mozilla"></sup></p>
 
 <h2>The evidence, and the case against it</h2>
 <p>In five open source C systems, following calls and data use found 42% of what else had to change. Following past changes found 87%. Components that keep changing together in the commit history have a <b>logical dependency</b>, and a hidden assumption like the Report's is one cause. Both methods were poor at precision: 2% and 6%.<sup data-s="hassan"></sup> In another study, logical dependencies explained faults better than code dependencies did.<sup data-s="cataldo"></sup></p>
@@ -274,12 +317,12 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <li><span class="kind">Recall</span><p>Name the three kinds of structure, and one question about a change that each can answer and the other two can't.</p><details><summary>Answer</summary><div><p>Module: which code won't compile or will misbehave if this interface changes? Runtime: which running parts receive this message? Allocation: which team has to release, and where? Any three questions pass if each really needs its own structure.</p></div></details></li>
 <li><span class="kind">Apply</span><p>Add an Emails component. When Orders sends the message <b>order cancelled</b>, Emails writes "Your full refund is on its way." Orders knows nothing about Emails. Which structure shows the link, and what does the partial refund do to Emails?</p><details><summary>Answer</summary><div><p>The runtime structure shows it: the message travels from Orders to Emails. In the module structure both depend only on the message format. Emails must change, because its text assumes a full refund. No test in Orders would fail. The message also has to carry the amount, or Emails has to look it up.</p></div></details></li>
 <li><span class="kind">Apply</span><p>Move all refunds into a new Refunds component. Orders and Support both call it, and it alone calls Payment. It writes refunds to the record. Orders still writes to the record, and Support no longer does. Work out the new propagation cost. Is the design better?</p><details><summary>Answer</summary><div><p>Reach out from each: Checkout 5 (Checkout, Orders, Refunds, Payment, Record), Orders 4, Support 4, Refunds 3, Report 2, Payment 1, Record 1. That's 20 of 49, or 41%. The measure got slightly worse.</p><p>For this change the design is better: one component now decides and writes the amount, so Support can't forget to. Propagation cost treats every link and every change as equally likely. It's useful for comparing whole systems, and weak evidence about one change.</p></div></details></li>
-<li><span class="kind">Analyse</span><p>A tool built on past changes has the study's averages, 87% recall and 6% precision. Your change really needs four more edits. About how many will it find, and how many will it flag? What would you use it for?</p><details><summary>Answer</summary><div><p>It finds about 0.87 × 4 = 3.5 of them, and flags about 3.5 / 0.06 = 58. That's fine as a list to scan before a risky change, and hopeless as a rule that blocks a release. These are averages over five systems, so your own numbers could differ a lot.</p></div></details></li>
+<li><span class="kind">Analyze</span><p>A tool built on past changes has the study's averages, 87% recall and 6% precision. Your change really needs four more edits. About how many will it find, and how many will it flag? What would you use it for?</p><details><summary>Answer</summary><div><p>It finds about 0.87 × 4 = 3.5 of them, and flags about 3.5 / 0.06 = 58. That's fine as a list to scan before a risky change, and hopeless as a rule that blocks a release. These are averages over five systems, so your own numbers could differ a lot.</p></div></details></li>
 <li><span class="kind">Judge</span><p>A colleague proposes a rule: no two components may read the same record. Each must ask the owner. What does it buy, what does it cost, and would it have caught the refund problem?</p><details><summary>Answer</summary><div><p>It buys one place that knows the format, so storage can change alone. It costs calls, an interface to maintain, and an owner everyone waits for. It wouldn't have caught the problem by itself. If the owner still answers "cancelled", readers still assume "in full". It helps only if the owner offers the meaning, such as <b>amount refunded</b>, instead of the raw status.</p></div></details></li>
 </ol>
 
 <h2>Reading</h2>
-<ul><li>Hassan and Holt, 2004.<sup data-s="hassan"></sup> Read how they define recall and precision for a change, then Table 3. Look for the third method, code in the same file, which did almost as well as history.</li><li>MacCormack, Rusnak and Baldwin, 2006.<sup data-s="mozilla"></sup> Read the six-element example of the visibility matrix.</li></ul>
+<ul><li>Hassan and Holt, 2004.<sup data-s="hassan"></sup> Read how they define recall and precision for a change, then Table 3. Look for the third method, code in the same file, which did almost as well as history.</li><li>MacCormack, Rusnak and Baldwin, 2006.<sup data-s="mozilla"></sup> Read the six-element example of the visibility matrix, a table of which element can reach which.</li></ul>
 <div class="pager"><a class="btn" href="#check-1">Check 1</a><a class="btn plain" href="#lesson-2">Lesson 2</a></div>
 </section>
 
@@ -302,6 +345,16 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <div class="change"><b>The change request</b>Some equipment now carries a refundable deposit, collected with the order. It isn't revenue, and it isn't taxed.</div>
 <h3>On your board</h3>
 <ol><li>Draw two designs that differ in where the deposit is recorded.</li><li>On each, circle the code that changes, X the rest, and label how the change gets there.</li><li>On each, what fails without raising an error? Who finds out?</li><li>Choose one. What does it cost that the other doesn't?</li><li>Which question can only a person answer, and who?</li></ol>
+<details class="mark"><summary>Compare your answers, once they're written</summary><div>
+<p><b>From memory.</b> The report now adds up recorded amounts, so everything that cancels has to record one. If a missing amount meant "full refund", Support could stay as it was.</p>
+<ol>
+<li>Three common designs: the deposit is another <b>item</b>, it's added into the <b>total</b>, or it has its <b>own field</b>.</li>
+<li>In all three, something has to know which equipment carries a deposit, and checkout has to show it. <b>As an item:</b> pricing must not tax it, the pick list must not send it to be packed, and the revenue report must leave it out. <b>In the total:</b> pricing changes, and so does the report, because "total" now means something else. <b>In its own field:</b> payment has to charge total plus deposit, and the report and pick list stay still. In every design the amount charged goes into the message, so commission needs a decision too.</li>
+<li><b>As an item:</b> customers see tax on the deposit, and the warehouse sees something it can't pack. <b>In the total:</b> deposits count as revenue, and finance finds out at month end or later. <b>In its own field:</b> if payment isn't edited, the deposit is never collected and nothing fails. In all three, commission is overpaid, and a partner has little reason to say so.</li>
+<li>Any choice passes if you name its cost. Fewest edits isn't the same as cheapest: putting it in the total moves the cost to finance.</li>
+<li>Is commission due on a deposit? That's for whoever owns the partner agreement. If it isn't, two teams have to agree on a new message and the order of release. Asking who records the deposit's return is worth extra.</li>
+</ol>
+</div></details>
 <div class="pager"><a class="btn plain" href="#lesson-2">Lesson 2</a></div>
 </section>
 
@@ -356,7 +409,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <li><span class="kind">Recall</span><p>"When traffic is heavy, the report must load quickly for managers." Which of the six parts are here, and which are missing or too vague to test?</p><details><summary>Answer</summary><div><p>Source: managers. Stimulus: opening the report, implied. Artifact: the report. Environment: "heavy traffic", too vague until someone gives a rate. Response: it loads. Measure: missing, since "quickly" has no number.</p></div></details></li>
 <li><span class="kind">Apply</span><p>Turn "the platform must be reliable" into two scenarios that a design could pass one of and fail the other.</p><details><summary>Answer</summary><div><p>For example: (1) The payment gateway stops answering for ten minutes on a normal day. Customers can still place orders, and every one is charged within an hour of it coming back. (2) The machine holding the order record is lost. The platform takes orders again within 15 minutes and loses none already confirmed. A queue in front of payment helps the first and does nothing for the second.</p></div></details></li>
 <li><span class="kind">Apply</span><p>Three applications can each keep a copy of the price list, or all ask one price service. Say which design each scenario favors. (a) A price change is live everywhere within an hour. (b) Ordering keeps working while any other application is down.</p><details><summary>Answer</summary><div><p>(a) favors the service: one change, half an hour. Three copies need three releases. (b) favors copies: Ordering needs nothing else. With the service, Ordering stops when it does, unless Ordering keeps the last prices it saw. That fix brings back a copy, and with it the question in (a). The scenarios conflict, so someone with the authority has to rank them.</p></div></details></li>
-<li><span class="kind">Analyse</span><p>A team lists 25 scenarios, all rated high for need. What has gone wrong, and how would you fix it in one meeting?</p><details><summary>Answer</summary><div><p>The rating isn't separating anything, so it can't drive a choice. Force a ranking: give each person a few votes, fewer than the number of scenarios, or ask of each pair which they'd give up first. Then rate difficulty separately, with the people who'd build it.</p></div></details></li>
+<li><span class="kind">Analyze</span><p>A team lists 25 scenarios, all rated high for need. What has gone wrong, and how would you fix it in one meeting?</p><details><summary>Answer</summary><div><p>The rating isn't separating anything, so it can't drive a choice. Force a ranking: give each person a few votes, fewer than the number of scenarios, or ask of each pair which they'd give up first. Then rate difficulty separately, with the people who'd build it.</p></div></details></li>
 <li><span class="kind">Judge</span><p>A manager says scenarios are paperwork and the team should "just keep it flexible". Give the strongest case for that view, then say when it fails.</p><details><summary>Answer</summary><div><p>For it: most imagined changes never come, small systems are cheap to restructure, and no controlled evidence shows the paperwork pays. It fails when a choice is costly to undo, such as a data format, a public interface or a split between teams. There, "flexible" hides a bet on which changes will come. A few scenarios put the bet where people can argue with it.</p></div></details></li>
 </ol>
 <h2>Reading</h2>
@@ -373,6 +426,15 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <div class="change"><b>What the stakeholders said</b>An approvals system for purchase requests. Finance wants it "reliable and auditable". Security wants it "locked down". Department heads want it "quick, from a phone". The team wants it "simple to extend".</div>
 <h3>On your board</h3>
 <ol><li>Write three full scenarios, from three different stakeholders. Mark every number you invented.</li><li>Rate each twice: business need, and difficulty.</li><li>Draw two designs that your scenarios would separate. Show which one passes which.</li><li>Find two scenarios that conflict. Who has the authority to rank them?</li></ol>
+<details class="mark"><summary>Compare your answers, once they're written</summary><div>
+<p><b>From memory.</b> Source, stimulus, environment, artifact, response, response measure. The measure makes the rest testable.</p>
+<ol>
+<li>Each scenario has a number and a condition, so it could fail. "An approval can be recorded while the finance system is down" is clear. "Works 99.9% of the time" isn't yet: when, and for whom?</li>
+<li>If everything is rated high, rank again.</li>
+<li>At least one scenario passes on one design and fails on the other. If none does, your scenarios aren't choosing anything.</li>
+<li>Locked down against quick from a phone is the usual pair. "The team" isn't an answer to who ranks them. Name a role.</li>
+</ol>
+</div></details>
 <div class="pager"><a class="btn plain" href="#lesson-3">Lesson 3</a></div>
 </section>
 
@@ -414,7 +476,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <p>The second step is the useful one. Waiting has a price, 72 hours here, and it buys information. Economists call the right to decide later an <b>option</b>, and it has been used to value module boundaries.<sup data-s="sullivan"></sup> It's worth most when you're unsure, when you'll learn soon, and when waiting is cheap.</p>
 
 <h2>How long are you counting?</h2>
-<p>All of this stops counting after one year, and a service usually lives longer. Over two years the busy case saves 816 hours and the quiet case loses 196, so building now needs only a 19% chance of the busy case. State how long you're counting before you state the answer.</p>
+<p>All of this stops counting after one year, and a service usually lives longer. Over two years the busy case saves 816 hours and the quiet case loses 196, so against never building, building now needs only a 19% chance of the busy case. Against waiting eight weeks it needs 73%, because waiting still costs only 72 hours and a wrong build now costs 196. State how long you're counting, and what you're comparing with, before you state the answer.</p>
 
 <h2>What the model leaves out</h2>
 <p>Hours aren't the only currency, and the payer isn't always the one who gains. One team builds the service and three teams save. One wrong price now reaches all three. Write each as a cost with a name beside it: who pays, and when.</p>
@@ -434,9 +496,9 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <li><span class="kind">Recall</span><p>Which of F, r, c and n does each of these change? (a) Writing automated tests for a release. (b) Moving a rule into a settings screen. (c) A new sales region with its own prices.</p><details><summary>Answer</summary><div><p>(a) Raises F, adds a little r to keep them working, lowers c. (b) Raises F, lowers c for changes the screen can express, and does nothing for the rest. (c) Raises n. It may also raise c for the copies, if there are now four.</p></div></details></li>
 <li><span class="kind">Apply</span><p>A tool costs 60 hours to build and 1 hour a week to run. It cuts a change from 5 hours to 1. When does it pay off at one change a week? What's the lowest rate at which it ever does?</p><details><summary>Answer</summary><div><p>It gains 4 × 1 − 1 = 3 hours a week, so 60 / 3 = 20 weeks. It never pays below 1 / 4 = 0.25 changes a week, about 13 a year.</p></div></details></li>
 <li><span class="kind">Apply</span><p>The shared price service will fail about twice a year, and each failure costs the business the equivalent of 40 hours. Redo the break-even at two changes a week.</p><details><summary>Answer</summary><div><p>Failures add 80 / 52 = 1.54 hours a week. The gain falls from 9 to 7.46, so 120 / 7.46 = 16 weeks. The conclusion survives. At one change a month it was already a loss, and now it's a bigger one.</p></div></details></li>
-<li><span class="kind">Analyse</span><p>A lead gives you a range for the build, 100 to 140 hours, and says they're 90% sure. What do you do with it?</p><details><summary>Answer</summary><div><p>Treat it as nearer 60 to 70% sure, going by the study. Test whether the decision survives a build well outside it, say 200 hours. At two changes a week that's 200 / 9 = 22 weeks, still within the year. The build cost isn't what this decision turns on. The change rate is, so ask about that.</p></div></details></li>
+<li><span class="kind">Analyze</span><p>A lead gives you a range for the build, 100 to 140 hours, and says they're 90% sure. What do you do with it?</p><details><summary>Answer</summary><div><p>Treat it as nearer 60 to 70% sure, going by the study. Test whether the decision survives a build well outside it, say 200 hours. At two changes a week that's 200 / 9 = 22 weeks, still within the year. The build cost isn't what this decision turns on. The change rate is, so ask about that.</p></div></details></li>
 <li><span class="kind">Judge</span><p>"If we don't restructure now, it will cost ten times more next year." What would you need to see?</p><details><summary>Answer</summary><div><p>What exactly grows, and why: more data to convert, more callers to move, people leaving? Then a cost for the same kind of change last year and this year, from this system. The general claim isn't safe, since 171 projects showed no consistent effect. A specific one can still be true: a public interface with a new customer each week does get more expensive to change.</p></div></details></li>
-<li><span class="kind">Analyse</span><p>A shared part costs 100 to 200 hours to build and 1 to 4 hours a week to keep. It saves 5.5 hours a change, and there will be 20 to 100 changes a year. Find the best and worst result over two years. Then find which of the three ranges can flip the decision by itself.</p><details><summary>Answer</summary><div><p>Best: 200 changes save 1,100 hours, less 100 to build and 104 to keep, so 896 ahead. Worst: 40 changes save 220, less 200 and 416, so 396 behind.</p><p>Now hold two at their middle and move the third. The middle is 150 hours, 2.5 a week and 60 changes a year, which ends 250 ahead. Moving the build cost gives 200 to 300 ahead. Moving upkeep gives 94 to 406 ahead. Moving the rate gives 190 behind to 690 ahead. Only the rate flips it, at about 37 changes a year. Spend your effort there.</p></div></details></li>
+<li><span class="kind">Analyze</span><p>A shared part costs 100 to 200 hours to build and 1 to 4 hours a week to keep. It saves 5.5 hours a change, and there will be 20 to 100 changes a year. Find the best and worst result over two years. Then find which of the three ranges can flip the decision by itself.</p><details><summary>Answer</summary><div><p>Best: 200 changes save 1,100 hours, less 100 to build and 104 to keep, so 896 ahead. Worst: 40 changes save 220, less 200 and 416, so 396 behind.</p><p>Now hold two at their middle and move the third. The middle is 150 hours, 2.5 a week and 60 changes a year, which ends 250 ahead. Moving the build cost gives 200 to 300 ahead. Moving upkeep gives 94 to 406 ahead. Moving the rate gives 190 behind to 690 ahead. Only the rate flips it, at about 37 changes a year. Spend your effort there.</p></div></details></li>
 </ol>
 <h2>Reading</h2>
 <ul><li>Kazman and others, 2015, the institute's summary.<sup data-s="kazman15"></sup> List the assumptions behind the saving, and which one you'd check first.</li><li>Menzies and others, 2016.<sup data-s="menzies"></sup> Look for the kinds of project where the authors think the effect may still hold.</li></ul>
@@ -452,6 +514,16 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <div class="change"><b>The proposal</b>Each new client report takes an engineer 16 hours. A self-service report builder would take 200 hours to make and 3 hours a week to maintain. A report would then take 4 hours. Last year the team delivered 20 reports.</div>
 <h3>On your board</h3>
 <ol><li>Plot both options over two years at last year's rate. Do they cross?</li><li>Find the lowest rate at which the builder ever pays.</li><li>Find the rate at which it pays back within a year.</li><li>Sales says demand "will probably triple". What could you do in the next two months, and what would it cost you to wait?</li><li>Name two costs outside the calculation, with who bears them.</li></ol>
+<details class="mark"><summary>Compare your answers, once they're written</summary><div>
+<p><b>From memory.</b> Total cost = F + r·t + c·n·t: setup, upkeep, cost per change, change rate. The rate is always a forecast.</p>
+<ol>
+<li>They don't cross within two years: 640 hours by hand, 672 with the builder. The builder gains 12 × 0.385 − 3 = 1.6 hours a week, so it pays back after about 124 weeks.</li>
+<li>12 × n = 3, so n = 0.25 a week, or 13 a year.</li>
+<li>12 × n − 3 = 200 / 52, so n = 0.57 a week, or about 30 a year.</li>
+<li>Count the requests, or ask sales to name the clients and the reports. At 60 a year the builder gains about 11 hours a week, so waiting eight weeks costs about 87. Building now and staying at 20 leaves you 32 behind after two years. Neither mistake is large, and saying so is part of a good answer.</li>
+<li>For example: clients wait during the build, or one bug is now in every report.</li>
+</ol>
+</div></details>
 <div class="pager"><a class="btn plain" href="#lesson-4">Lesson 4</a></div>
 </section>
 
@@ -525,7 +597,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <li><span class="kind">Recall</span><p>State the difference between "a module does one step" and "a module hides one decision". Which change shows it best on board 3?</p><details><summary>Answer</summary><div><p>A step describes when something happens. A decision is something you might choose differently later. Moving the list to a database shows it: the step-based design spreads that one decision over three modules.</p></div></details></li>
 <li><span class="kind">Apply</span><p>Which of these gives away more than it should, and what? (a) <b>FindOrder(id)</b> returns an order. (b) <b>RunQuery(sql)</b> returns rows. (c) <b>OrdersPage(n)</b> returns the nth block of 4096 bytes.</p><details><summary>Answer</summary><div><p>(b) gives away that storage is an SQL database, and its table layout. (c) gives away how the data is laid out in the file. (a) is fine if an order holds facts callers need, and leaks if it exposes storage details such as a row version.</p></div></details></li>
 <li><span class="kind">Apply</span><p>Two new changes arrive for the second design. D: statements can be ordered by merchant as well as by date. E: there are now too many transactions to fit in memory. Which modules change, and does the interface survive?</p><details><summary>Answer</summary><div><p>D changes Store's interface, for example <b>ReadByAsync(SortKey key)</b>, and Render, which needs a way to ask. It's a new need, so it crosses the boundary. E stays inside Store, because transactions are streamed one at a time. With <b>List&lt;Transaction&gt;</b>, E would have reached every caller.</p></div></details></li>
-<li><span class="kind">Analyse</span><p>An assembly called Common holds date formatting, a tax table and a retry loop. Every other module uses it. Describe its cohesion and coupling. What happens when the tax table changes?</p><details><summary>Answer</summary><div><p>Low cohesion: the three have nothing to do with each other. Everything is coupled to it, though each user needs one part. A tax change means rebuilding and retesting modules that only format dates. Split it by decision, and put the tax table with the rules that own it.</p></div></details></li>
+<li><span class="kind">Analyze</span><p>An assembly called Common holds date formatting, a tax table and a retry loop. Every other module uses it. Describe its cohesion and coupling. What happens when the tax table changes?</p><details><summary>Answer</summary><div><p>Low cohesion: the three have nothing to do with each other. Everything is coupled to it, though each user needs one part. A tax change means rebuilding and retesting modules that only format dates. Split it by decision, and put the tax table with the rules that own it.</p></div></details></li>
 <li><span class="kind">Judge</span><p>A company has used one payment gateway for eight years. A developer wants an interface around it in case the vendor changes. Argue both sides, then decide.</p><details><summary>Answer</summary><div><p>For: the vendor's format otherwise spreads through Orders and Support, and a wrapper gives one place to test and to handle failure. Against: no switch in eight years suggests a low rate, and an interface guessed from one vendor often doesn't fit the next.</p><p>A fair decision: wrap it thinly, in our words, for the benefits we get today. Don't design for an imagined second vendor. The reason is what counts here, not the choice.</p></div></details></li>
 <li><span class="kind">Apply</span><p>Orders calls Invoices to create an invoice. Invoices calls Orders to get the customer's name. Remove the loop in two ways and say what each one costs.</p><details><summary>Answer</summary><div><p>Pass it in: Orders sends the name with the request. It's the cheapest fix, and the invoice keeps the name as it was on the day. The cost is a wider call, which grows if Invoices keeps needing more.</p><p>Move it out: a Customers module that both call. One owner for the name, at the price of another module and a lookup, and old invoices may change when a name does. Turning the arrow round also works: Invoices states the interface <b>INameLookup</b> and Orders supplies it. That's the most code, and worth it if several kinds of caller need invoices.</p></div></details></li>
 </ol>
@@ -546,6 +618,15 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <div class="change"><b>Likely changes</b>The certificates will come from a cloud provider's API. Some teams will want a ticket in place of an email. The lead time will differ by team. Security will reword the notice every month.</div>
 <h3>On your board</h3>
 <ol><li>Mark which modules each change reaches today.</li><li>Divide it again, and name the decision each module hides.</li><li>Write the interface of the module you're least sure of. Test it against one of the changes.</li><li>Which of the four changes would you not design for? Use lesson 3.</li></ol>
+<details class="mark"><summary>Compare your answers, once they're written</summary><div>
+<p><b>From memory.</b> One decision that's hard or likely to change. An interface that only looks like it hides something: a repository that returns a queryable, or a method that takes SQL.</p>
+<ol>
+<li>The provider's API reaches the reading module only, if it converts to the same list. The lead time reaches the picking module, and the wording reaches the writing module. Tickets reach the sending module. They also reach the reading module, which has to put each team's channel and destination on the shared list. Marking everything as bad is the usual mistake.</li>
+<li>Where certificates are listed. When a team is due a warning. What it says. How it's delivered.</li>
+<li><b>Warn(team, notice)</b> hides the channel. <b>SendEmail(address, text)</b> doesn't.</li>
+<li>Any choice passes with a rate behind it. The new source arrives once. The wording changes monthly, but may need only a template file.</li>
+</ol>
+</div></details>
 <div class="pager"><a class="btn plain" href="#lesson-5">Lesson 5</a></div>
 </section>
 
@@ -583,7 +664,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <h2>Data can match too</h2>
 <p>A product's name is in the catalog and on last year's invoice. The product is renamed. A search page should show the new name. The invoice should keep the old one, because it says what was sold. So the same question applies to data. When the original changes, should this copy follow it, or keep what was true at the time?</p>
 <div class="def">
-<p><b>Copied fact:</b> a value kept in two places. It's a <b>cache</b> if it should always match the original, and a <b>record</b> if it says what was true at a moment.</p>
+<p><b>Copied fact:</b> a value kept in two places. It's a <b>cache</b> if it should follow the original, even a little late, and a <b>record</b> if it says what was true at a moment.</p>
 </div>
 
 <h2>The evidence, and the case against it</h2>
@@ -598,10 +679,10 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 
 <h2>Problems</h2>
 <ol class="problems">
-<li><span class="kind">Recall</span><p>What does each move in the table tie together that was free before?</p><details><summary>Answer</summary><div><p>Passing the result ties the order: the first must run before the second. A module ties releases. A service ties uptime, and adds a network call. A contract ties meaning, and needs a test both sides run. Leaving them apart ties nothing, and risks drift if you were wrong.</p></div></details></li>
+<li><span class="kind">Recall</span><p>What does each move in the table tie together that was free before?</p><details><summary>Answer</summary><div><p>Passing the result ties the value, and it also means the first must run before the second. A module ties releases. A service ties uptime, and adds a network call. A contract ties meaning, and needs a test both sides run. Leaving them apart ties nothing, and risks drift if you were wrong.</p></div></details></li>
 <li><span class="kind">Apply</span><p>Same rule, lookalike, or ask? (a) The minimum password length, checked in the browser and on the server. (b) 30 days to return an item, and 30 days to pay an invoice. (c) The sales tax rate at checkout and in the accounting export. (d) At most 10 of an item per order, and 10 to a shelf box.</p><details><summary>Answer</summary><div><p>(a) Same rule. The server's answer is the one that counts, and the browser's copy is for convenience. (b) Lookalikes: a customer promise and a credit term. (c) Same rule, but watch time. Accounting needs the rate used on the day of sale, so pass the tax charged. (d) Probably lookalikes. It's worth asking, since the limit may have been set to the box size.</p></div></details></li>
 <li><span class="kind">Apply</span><p>A system has 200 groups of copied code. Using the study's averages, about how many hide a fault? What would you check before quoting that number?</p><details><summary>Answer</summary><div><p>200 × 0.52 = 104 have drifted. 28% of those, about 29, by accident. Half of those, about 15, are faults. Check how "group" was counted, since a different tool finds different groups. The five systems also varied: accidental drift ranged from 10% to 37% of the drifted groups. Your system could sit outside that.</p></div></details></li>
-<li><span class="kind">Analyse</span><p>Someone merged the $5,000 pair as <b>IsLargeOrder(order, bool forCredit)</b>, and the body now branches on the second argument. What does that tell you?</p><details><summary>Answer</summary><div><p>The two have already moved apart. The flag is each caller telling the function which rule it wants, so it's two functions sharing a name and a release. Split it and rename. Undoing a merge is cheap now, and gets more expensive with each caller.</p></div></details></li>
+<li><span class="kind">Analyze</span><p>Someone merged the $5,000 pair as <b>IsLargeOrder(order, bool forCredit)</b>, and the body now branches on the second argument. What does that tell you?</p><details><summary>Answer</summary><div><p>The two have already moved apart. The flag is each caller telling the function which rule it wants, so it's two functions sharing a name and a release. Split it and rename. Undoing a merge is cheap now, and gets more expensive with each caller.</p></div></details></li>
 <li><span class="kind">Judge</span><p>Two teams run separate services. Both need the same Customer data type, so someone proposes a shared NuGet package. What do you ask, and what might you do instead?</p><details><summary>Answer</summary><div><p>Do both mean the same thing by "customer"? Billing may mean whoever pays, and shipping whoever receives. How often does it change, and must both release together when it does? If the meanings differ, each keeps its own type and they agree only on the message between them. If the meaning is truly shared and rarely changes, a small package is fine, provided both teams can take new versions on their own schedule.</p></div></details></li>
 </ol>
 <h2>Reading</h2>
@@ -622,6 +703,15 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 </div>
 <h3>On your board</h3>
 <ol><li>For each pair: join, leave or ask. Give the reason in one line.</li><li>For each one you'd join, choose how, and name what it ties together.</li><li>For pair three, a customer changes their email. Draw what each design does in the next minute.</li><li>Which copy would you accept drifting, and how would you detect that it had?</li></ol>
+<details class="mark"><summary>Compare your answers, once they're written</summary><div>
+<p><b>From memory.</b> If one changes, must the other change for the business to stay right? Pass the result (ties the value), shared module (code and release), shared service (being up), shared contract (meaning).</p>
+<ol>
+<li>One: join, if customers and partners are promised the same thing. "Ask" is also right, since a partner contract may set its own time. Two: leave, they're lookalikes. Three: ask first, because the billing contact may be a different person.</li>
+<li>For pair one, put the calculation in a shared module if the portal and the API are released together. That ties code and release. Use a shared service if they aren't. That ties being up. Passing the result doesn't fit, because neither runs before the other.</li>
+<li>If billing asks the owner each time, it's right but fails when the owner is down. If it keeps a copy updated by a message, one email may go to the old address.</li>
+<li>The copied address, say. A nightly comparison would find a copy that drifted.</li>
+</ol>
+</div></details>
 <div class="pager"><a class="btn plain" href="#review">Review board</a></div>
 </section>
 
@@ -648,6 +738,17 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <li>Your redraw takes 30 hours. It cuts a change to payment terms from 9 hours to 3 and needs no upkeep. When is it worth it? What don't you know?</li>
 <li>Name the weakest part of your answer.</li>
 </ol>
+<details class="mark"><summary>Compare your answers, once they're written</summary><div>
+<ol>
+<li>For example: finance changes the payment terms, one developer releases it within a day, one module is edited, and no customer gets a wrong letter. <span class="small">Lesson 2</span></li>
+<li>Invoicing gains the extension and moves the due date. Something has to show the one extension was used. Collections fails without an error: it counts 30 days itself, so customers with an extension get letters, and they notice first. Late fees is safe if Invoicing works out lateness from the new date. The finance report is safe only if it reads the due date, and you can't tell, so ask. Accounts stays still. <span class="small">Lesson 1</span></li>
+<li>One rule. A letter goes out because the invoice is overdue. Collections should read the due date and never know the number. <span class="small">Lesson 5</span></li>
+<li>For example <b>DueDate(invoice)</b>, <b>Extend(invoice)</b> and <b>IsOverdue(invoice, day)</b>. Handing out "30" or "days allowed" leaks the decision. <span class="small">Lesson 4</span></li>
+<li>30 / (9 − 3) = 5 changes. With no upkeep it always pays in the end. What you don't know is how long five changes take to arrive. <span class="small">Lesson 3</span></li>
+<li>A real one names an assumption, such as who else reads the invoice record.</li>
+</ol>
+<p>Go back to the lessons behind any you missed before you go on.</p>
+</div></details>
 <div class="pager"><a class="btn" href="#project-1">Project 1</a><a class="btn plain" href="#lesson-6">Lesson 6</a></div>
 </section>
 
@@ -664,7 +765,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <li><b>Notice what didn't change.</b> The total is still $4,000. Any reconciliation on order totals passes.</li>
 <li><b>Refund A for yesterday's order.</b> Worked out again under today's rule, it's $2,000. The customer paid $1,600. The company loses $400, with no error anywhere.</li>
 </ol>
-<p>The price paid for each item looked like something you could always work out again. That stopped being true the moment a rule could change. So it has to be recorded when the order is placed.</p>
+<p>The price paid for each item looked like something you could always work out again. That stopped being true the moment a rule could change. So it has to be recorded when the order is placed. The two kinds of value have names.</p>
 
 <h2>Try both policies</h2>
 <div class="two"><div>
@@ -679,11 +780,10 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <p><b>Fact:</b> something that happened, or was decided at the time. It can't be worked out later from today's rules.</p>
 <p><b>Derived value:</b> something you can work out again whenever you need it, from stored facts and a rule.</p>
 </div>
-<p>The price paid for each item looked like a derived value. It's a fact.</p>
 
 <h2>What to store</h2>
 <p>Ben Moseley and Peter Marks argue that state, which is whatever a system remembers, is the main source of complexity in large systems, and that anything derived shouldn't be kept, since it can be worked out again.<sup data-s="tarpit"></sup> The refund shows the limit of that. It can be worked out again only if you still have the inputs <b>and</b> the rule that was in force. So for each value, ask:</p>
-<ul><li>Could the rule behind it change? Then store the result, or store which version of the rule applied.</li><li>Will it never differ from the stored inputs? Then derive it, and store a copy only if it's too slow.</li><li>Has anyone acted on it, by paying, signing or shipping? Then it's a fact. Store it and never overwrite it.</li></ul>
+<ul><li>Could the rule behind it change? Then store the result, or store which version of the rule applied.</li><li>Does it follow from stored inputs by a rule that can't change, such as counting the lines? Then derive it, and store a copy only if deriving is too slow.</li><li>Has anyone acted on it, by paying, signing or shipping? Then it's a fact. Store it and never overwrite it.</li></ul>
 
 <h2>Where to put the rules</h2>
 <p>Storing what was paid protects yesterday's orders. It doesn't make the next rule safe to add. For that, someone has to be able to see which other rules it touches, and that depends on where the rules live. There are two common homes.</p>
@@ -712,7 +812,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <li><span class="kind">Recall</span><p>Store it or work it out? (a) Order total at the time of sale. (b) Number of items in the order. (c) How many days since it shipped. (d) The tax rate used. (e) The customer's current address.</p><details><summary>Answer</summary><div><p>(a) Store: someone paid it. (b) Work it out from the lines. (c) Work it out from the ship date. (d) Store: the rate can change. (e) Store once as the current address. The address the parcel went to is a separate fact, stored with the order.</p></div></details></li>
 <li><span class="kind">Apply</span><p>Item A is $10,000 and on promotion at half price. Item B is $2,000 with no promotion. The $1,000 credit is applied. Find what was paid for each item under the old rule and the new one, splitting by price. What does refunding B cost if you use the wrong rule?</p><details><summary>Answer</summary><div><p>Old rule: A $5,000, B $2,000, so the credit splits 5/7 and 2/7. A carries $714.29 and B $285.71. Paid: $4,285.71 and $1,714.29. New rule: B carries all $1,000. Paid: $5,000 and $1,000. Both total $6,000. For an order placed under the old rule, refunding B at $1,000 underpays the customer by $714.29.</p></div></details></li>
 <li><span class="kind">Apply</span><p>A 10% contract discount joins the $1,000 credit on a $10,000 order. Work out both orders of applying them. Who decides?</p><details><summary>Answer</summary><div><p>Credit first: (10,000 − 1,000) × 0.9 = $8,100. Discount first: 10,000 × 0.9 − 1,000 = $8,000. The sequence is a business rule nobody wrote down. Finance or sales decides, and Pricing records the answer as a named rule with a test.</p></div></details></li>
-<li><span class="kind">Analyse</span><p>A team has four price rules and is adding a fifth. Which pairs are new? Name one that needs a decision and one that doesn't, using a rule of your own.</p><details><summary>Answer</summary><div><p>Four new pairs, one with each existing rule, taking the total from 6 to 10. Say the new rule is a volume discount over $5,000. With the credit it needs a decision: is $5,000 measured before or after the credit? With "a refund returns what was paid" it also needs one: does a refund that takes the order under $5,000 claw back the discount? With a rule about which payment methods are accepted, it needs none.</p></div></details></li>
+<li><span class="kind">Analyze</span><p>A team has four price rules and is adding a fifth. Which pairs are new? Name one that needs a decision and one that doesn't, using a rule of your own.</p><details><summary>Answer</summary><div><p>Four new pairs, one with each existing rule, taking the total from 6 to 10. Say the new rule is a volume discount over $5,000. With the credit it needs a decision: is $5,000 measured before or after the credit? With "a refund returns what was paid" it also needs one: does a refund that takes the order under $5,000 claw back the discount? With a rule about which payment methods are accepted, it needs none.</p></div></details></li>
 <li><span class="kind">Judge</span><p>A product manager proposes moving all price rules into an admin screen, so the business can change them without a release. What's gained, what's lost, and what would you insist on?</p><details><summary>Answer</summary><div><p>Gained: a faster change, by the people who own the rule. Lost: tests, review and history, unless you build them for settings too. New combinations can reach customers without anyone having looked at the pairs. Insist on versions with dates, a preview against real past orders, and what was paid stored on every order. If the rules change three times a year, lesson 3 probably says no.</p></div></details></li>
 </ol>
 
@@ -732,6 +832,15 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <div class="change"><b>The rules</b>Nonprofits pay 20% less. The first month is half price. A customer who cancels in the first week of a month gets that month back.<br><br><b>Then the policy changes</b>The nonprofit discount no longer applies to the first month.</div>
 <h3>On your board</h3>
 <ol><li>Price a nonprofit's first month at a $500 fee, under the old rules and the new ones. State what you assumed.</li><li>Draw where each rule lives and what gets stored.</li><li>The new policy took effect this morning. A nonprofit subscribed yesterday and cancels today. Show the refund.</li><li>List every pair of rules. Mark the ones that need a business decision, and whose.</li></ol>
+<details class="mark"><summary>Compare your answers, once they're written</summary><div>
+<p><b>From memory.</b> The credit moved from one item to another, so the total stayed the same while each item's share changed. A refund that recalculates uses today's share.</p>
+<ol>
+<li>Old rules: 20% off and then half is $200. Taking both off the full fee is $150. The rules don't say which, so say what you assumed. New rules: $250.</li>
+<li>One place prices a month, once, when that month is billed. The price is stored. The invoice shows it, and the refund returns what was paid against it.</li>
+<li>$200, or $150, whichever they paid. Not $250.</li>
+<li>Three rules make three pairs. Nonprofit with first month needed a decision, and the new policy settles it. First month with cancelling needs one: is "the first week of a month" the calendar's or the subscription's? Nonprofit with cancelling needs none if refunds return what was paid. Name who in the business decides.</li>
+</ol>
+</div></details>
 <div class="pager"><a class="btn plain" href="#lesson-7">Lesson 7</a></div>
 </section>
 
@@ -771,7 +880,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <p>The style you've probably met most isn't in that comparison, though the same paper describes it.<sup data-s="garlan"></sup> Each layer serves the one above and calls only the one below. That makes it cheap to swap a layer or test one alone, since a change should reach its neighbors at most. It makes a feature expensive when it needs a new field on the screen, in the logic and in the database: every layer changes for one idea. Speed can suffer too, and people then skip a layer. The pluses and minuses here are our reading, not the paper's table.</p>
 
 <h2>Mixing them</h2>
-<p>Real systems combine styles: a pipeline whose stages each hide their data, or direct calls inside a service and events between services. Say which style applies where, and what may cross the line. "Microservices" is mostly a choice about deployment and ownership, so it belongs to ARCH-200. Each service still has a style inside it.</p>
+<p>Real systems combine styles: a pipeline whose stages each hide their data, or direct calls inside a service and events between services. Say which style applies where, and what may cross the line. "Microservices" is mostly a choice about deployment and ownership. Each service still has a style inside it.</p>
 
 <h2>Changing a message that others already read</h2>
 <p>Step 4 of the worked example left a problem: once a message is out, it has readers that Orders can't list. Say the cancellation message carries the refund in dollars, and now it needs a currency too. The readers release on their own days, so there's no moment when everyone switches. Change it in three steps.</p>
@@ -797,12 +906,12 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <li><span class="kind">Recall</span><p>For the pipeline style, give the component, the connector, one constraint, and the benefit that constraint buys.</p><details><summary>Answer</summary><div><p>Component: a filter that reads input and writes output. Connector: a pipe carrying a stream. Constraint: filters share no state and don't know their neighbors. Benefit: you can insert, remove, reorder or test one alone, as long as the stream's format holds.</p></div></details></li>
 <li><span class="kind">Apply</span><p>Users of the indexing program now want to delete single lines while it runs. Which style is hurt most, and why?</p><details><summary>Answer</summary><div><p>The pipeline. Data flows through once and nobody holds it, so there's nothing to delete from. You'd have to add shared storage, which breaks the constraint, or run everything again. The styles that keep the data somewhere can do it.</p></div></details></li>
 <li><span class="kind">Apply</span><p>Your two top scenarios are "change how data is stored without touching other parts" and "stay fast". Pick from the table. Now a third scenario, "add functions often", becomes just as important. What do you do?</p><details><summary>Answer</summary><div><p>Hidden data has a plus on both. With the third it has a minus, and no column has all three pluses. So the choice is no longer a lookup. Keep hidden data and announce events from it, so new functions subscribe. Then check whether the added messages still meet the speed scenario's number.</p></div></details></li>
-<li><span class="kind">Analyse</span><p>In the events design, Payment sends <b>order paid</b> with the amount charged to the card. Customers can now pay part of an order from a prepaid balance, so that amount gets smaller. List who might be affected, and how you'd find out.</p><details><summary>Answer</summary><div><p>Every subscriber that reads the amount as "sales": reports, commission, perhaps tax. The sender's code doesn't list them, so look at the message system's subscriptions, search other teams' code for the message name, and ask. The field's meaning was "charged to the card", and readers took it as "what the order was worth". The safer change adds a separate field for the order's worth and moves readers to it.</p></div></details></li>
+<li><span class="kind">Analyze</span><p>In the events design, Payment sends <b>order paid</b> with the amount charged to the card. Customers can now pay part of an order from a prepaid balance, so that amount gets smaller. List who might be affected, and how you'd find out.</p><details><summary>Answer</summary><div><p>Every subscriber that reads the amount as "sales": reports, commission, perhaps tax. The sender's code doesn't list them, so look at the message system's subscriptions, search other teams' code for the message name, and ask. The field's meaning was "charged to the card", and readers took it as "what the order was worth". The safer change adds a separate field for the order's worth and moves readers to it.</p></div></details></li>
 <li><span class="kind">Judge</span><p>"Everything should be event-driven, so teams never wait for each other." When is that right, and when is it a mistake?</p><details><summary>Answer</summary><div><p>Right when the sender truly doesn't need an answer, when reactions multiply, and when a delay is harmless. A mistake when the sender needs the result to go on, such as "is it in stock?", when the order of steps matters, or when someone must be able to say what happened to one order. Teams still depend on each other through the message's meaning. They've only stopped seeing it.</p></div></details></li>
-<li><span class="kind">Apply</span><p>Orders sends the address as one line. Shipping needs street, city and postcode apart. Orders releases daily and Shipping monthly. Write the release order, and what's true after each step. What goes wrong if Orders simply replaces the line?</p><details><summary>Answer</summary><div><p>(1) Orders sends both the line and the three parts. Shipping hasn't changed and still works. (2) Shipping's next monthly release reads the parts, and falls back to the line for messages sent before step 1. (3) When no reader is left on the line, Orders drops it. That takes at least a month, and longer if a second reader turns up.</p><p>If Orders replaces the line, Shipping fails at once and can't release for up to a month. Orders would have to go back. That's the better failure, too: it's loud.</p></div></details></li>
+<li><span class="kind">Apply</span><p>Orders sends the address as one line. Shipping needs street, city and postcode apart. Orders releases daily and Shipping monthly. Write the release order, and what's true after each step. What goes wrong if Orders simply replaces the line?</p><details><summary>Answer</summary><div><p>(1) Orders sends both the line and the three parts. Shipping hasn't changed and still works. (2) Shipping's next monthly release reads the parts, and falls back to the line for messages sent before step 1. (3) When no reader is left on the line, Orders drops it. That takes at least a month, and longer if a second reader turns up.</p><p>If Orders replaces the line, Shipping breaks at once and can't release for up to a month, so Orders has to go back. If you're lucky it stops with an error. If its reader treats a missing field as empty, labels print with no address.</p></div></details></li>
 </ol>
 <h2>Reading</h2>
-<ul><li>Garlan and Shaw, 1994, the sections on common styles and the Key Word in Context case.<sup data-s="garlan"></sup> Argue with one cell of the table.</li></ul>
+<ul><li>Garlan and Shaw, 1994, the sections on common styles and the Key Word in Context case, which is the indexing program above.<sup data-s="garlan"></sup> Argue with one cell of the table.</li></ul>
 <div class="pager"><a class="btn" href="#check-7">Check 7</a><a class="btn plain" href="#lesson-8">Lesson 8</a></div>
 </section>
 
@@ -815,6 +924,15 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <div class="change"><b>The system</b>Signed contracts are uploaded. Each is scanned for malware, converted to PDF, has its text extracted, is classified, and is indexed for search. New processing steps are added about once a month. Users expect to find a contract within ten seconds of uploading it. Legal can order one deleted at any time.</div>
 <h3>On your board</h3>
 <ol><li>Write the two scenarios that matter most.</li><li>Draw it in two styles. Name the components, the connectors and the constraint.</li><li>Run "delete" through both. Where does each struggle?</li><li>Choose, or combine. Say what got worse, and how you'd detect it in production.</li></ol>
+<details class="mark"><summary>Compare your answers, once they're written</summary><div>
+<p><b>From memory.</b> For each style, the cheap change and the expensive one should both follow from the constraint you wrote.</p>
+<ol>
+<li>Adding a step without editing the others, and finding a contract within ten seconds. Deletion is a fair choice too.</li>
+<li>A pipeline and events are the usual pair. Shared storage or an owner also works.</li>
+<li>In a pipeline nobody holds the contract, and a step still running can put a deleted one back. With events every listener must handle "deleted", perhaps before it has handled "uploaded". With an owner, delete is one call.</li>
+<li>One good answer: an owner for contracts that announces uploads, where each step hands its result back to the owner, and the owner refuses it if the contract has been deleted. The search index needs the same rule. Checking first and writing after isn't enough, because the delete can land in between. Worse: more messages, and no single place that shows progress. Detect it by timing upload to searchable, and by searching for contracts that were deleted.</li>
+</ol>
+</div></details>
 <div class="pager"><a class="btn plain" href="#lesson-8">Lesson 8</a></div>
 </section>
 
@@ -857,8 +975,8 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <ol class="problems">
 <li><span class="kind">Recall</span><p>Explain Conway's law through how interfaces get made, without using the word "copy".</p><details><summary>Answer</summary><div><p>Parts meet at interfaces, and interfaces come from agreements between people. Where two groups must agree through a formal channel, they fix a narrow interface. Inside one group nobody needs to, so the parts grow together. The system's seams end up where conversation was hard.</p></div></details></li>
 <li><span class="kind">Apply</span><p>Add a fourth change to the table: store all dates in a new format. Count teams for each division, and redo the totals.</p><details><summary>Answer</summary><div><p>By layer: 1 or 2. The database team changes storage, and the logic team does too if the format shows through. By capability: 3, since each team stores dates. Totals: 9 or 10 against 8. Technical changes favor layers. The answer depends on your mix.</p></div></details></li>
-<li><span class="kind">Analyse</span><p>7.7% against 47.1%. A colleague concludes: "Open source developers write better code." List what the comparison can't show.</p><details><summary>Answer</summary><div><p>It measures how far changes could travel through calls, not quality, faults or cost. The products were matched on purpose and rough size, not on features. Some company products were stand-ins released later. And it can't say which came first, the loose team or the modular design.</p></div></details></li>
-<li><span class="kind">Analyse</span><p>Two teams own Orders and Payments. They sit together and work well. A year later one of them moves to another country. What would you expect to happen to the interface, and what could you do before the move?</p><details><summary>Answer</summary><div><p>Things settled in conversation were never written down, so expect breakage where each side assumed something. Before the move, find the assumptions: list recent changes that needed both teams, write the interface with its meanings, and add tests both sides run. Afterwards expect a narrower, slower-moving interface.</p></div></details></li>
+<li><span class="kind">Analyze</span><p>7.7% against 47.1%. A colleague concludes: "Open source developers write better code." List what the comparison can't show.</p><details><summary>Answer</summary><div><p>It measures how far changes could travel through calls, not quality, faults or cost. The products were matched on purpose and rough size, not on features. Some company products were stand-ins released later. And it can't say which came first, the loose team or the modular design.</p></div></details></li>
+<li><span class="kind">Analyze</span><p>Two teams own Orders and Payments. They sit together and work well. A year later one of them moves to another country. What would you expect to happen to the interface, and what could you do before the move?</p><details><summary>Answer</summary><div><p>Things settled in conversation were never written down, so expect breakage where each side assumed something. Before the move, find the assumptions: list recent changes that needed both teams, write the interface with its meanings, and add tests both sides run. Afterwards expect a narrower, slower-moving interface.</p></div></details></li>
 <li><span class="kind">Judge</span><p>Your company plans to split one team of nine into three, one for each planned service. The services don't exist yet. What would you advise?</p><details><summary>Answer</summary><div><p>Splitting first fixes the boundaries before anyone knows whether they're right, and moving a boundary between teams is expensive. Take the last 20 or so changes and count how many would cross the planned lines. If most would, the lines are wrong. If few would, splitting is reasonable, and mirroring suggests the services will follow. Say plainly that the evidence for organizing first is thin.</p></div></details></li>
 <li><span class="kind">Judge</span><p>Refund rules change weekly, and each change takes 4 hours from each of three teams. One Refunds component would cost 120 hours and 1 hour a week to keep, and then a change would take 4 hours in one team. No team wants to own it. Lesson 3 gives a clear answer. Does ownership change it?</p><details><summary>Answer</summary><div><p>The calculation: a change goes from 12 hours to 4, less 1 of upkeep, so 7 hours a week. It pays back in 17 weeks.</p><p>Without an owner the calculation is wrong. Upkeep doesn't get done, and each change waits in some team's queue. Waiting isn't in the 4 hours. So price it: if Support owns Refunds, how long do Orders' changes wait? Put it with the team that asks for most of the rule changes. If nobody will take it, bring that to whoever sets the teams' priorities. Don't build it and hope.</p></div></details></li>
 </ol>
@@ -873,9 +991,18 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <h2>From memory</h2>
 <p>State Conway's observation and the reason behind it. Then give one finding that supports it and one that limits it.</p>
 <h2>A system you know</h2>
-<p>Use a system you've worked on. Change names and leave out anything private before you photograph it.</p>
+<p>Use a system you've worked on. Change names, and leave out anything private.</p>
 <h3>On your board</h3>
 <ol><li>Draw its main parts and who owns each.</li><li>Take five real changes from the last few months. Count the teams each one needed.</li><li>Find the boundary that was crossed most. Is it the design, the ownership or both?</li><li>Propose one move: change the design, change the ownership, or accept it. What would the count be then?</li></ol>
+<details class="mark"><summary>Compare your answers, once they're written</summary><div>
+<p><b>From memory.</b> Designs copy communication, because interfaces come from agreements between people. For: the matched pairs of products. Limits: open collaborative projects didn't fit, or the direction isn't known.</p>
+<ol>
+<li>Every part has an owner. "Shared" or a blank is a finding.</li>
+<li>The changes are real ones you looked up, not typical ones you imagined.</li>
+<li>If the design spreads one rule, moving people won't help. If one module has two owners, give it one, or split it where their work divides.</li>
+<li>You redid the count for the move you propose. "Accept it" passes if the crossings are rare.</li>
+</ol>
+</div></details>
 <div class="pager"><a class="btn plain" href="#lesson-9">Lesson 9</a></div>
 </section>
 
@@ -939,7 +1066,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <li><span class="kind">Recall</span><p>Erosion or drift? (a) The rules say Support goes through Orders. A new developer who hasn't read them makes Support call the store directly. (b) A new team adds a third way to send emails, unaware of the other two.</p><details><summary>Answer</summary><div><p>(a) Erosion: a stated rule is broken, whether or not the developer knew it. (b) Drift: no stated rule was broken, but the design's intent was lost. A build check can catch (a). (b) needs someone to look at the whole, or a record that says how emails are sent and why.</p></div></details></li>
 <li><span class="kind">Apply</span><p>Planned: A to B, B to C, D to C. In the code: A to B 20 calls, A to C 1, B to C 7, C to A 2. Sort every arrow. Which would you look at first?</p><details><summary>Answer</summary><div><p>Convergences: A to B, B to C. Divergences: A to C, C to A. Absence: D to C. Start with C to A. It closes a loop, A to B to C to A, so none of the three can now be understood, tested or released alone. The number of calls, two, says nothing about how much it matters.</p></div></details></li>
 <li><span class="kind">Apply</span><p>Write a decision record for board 2's choice, at one price change a month.</p><details><summary>Answer</summary><div><p>A good one has: the rate and where it came from, both options with their yearly hours (72 and 230), a decision in one active sentence ("We will keep three copies"), the bad results as well (three releases, a copy can be missed), and what would reopen it, such as changes passing 19 a year, when the service starts to cover its upkeep. (It pays back its build within a year only at about 41.)</p></div></details></li>
-<li><span class="kind">Analyse</span><p>A team's build check has 340 listed exceptions. What does that tell you, and what would you do in the first week?</p><details><summary>Answer</summary><div><p>The rule and the code disagree so much that the rule isn't describing this system. Group the exceptions by which two boxes they join. A few pairs probably hold most of them. For each pair, decide whether the plan was wrong or the code is. Freeze the list, so it can shrink and not grow, and start with the pair your top scenario depends on.</p></div></details></li>
+<li><span class="kind">Analyze</span><p>A team's build check has 340 listed exceptions. What does that tell you, and what would you do in the first week?</p><details><summary>Answer</summary><div><p>The rule and the code disagree so much that the rule isn't describing this system. Group the exceptions by which two boxes they join. A few pairs probably hold most of them. For each pair, decide whether the plan was wrong or the code is. Freeze the list, so it can shrink and not grow, and start with the pair your top scenario depends on.</p></div></details></li>
 <li><span class="kind">Judge</span><p>"Good code documents itself, so we don't need decision records." Where's that true, and where does it fail?</p><details><summary>Answer</summary><div><p>Code shows what was built, and a tool can recover its structure. So don't write that down twice. Code can't show what was rejected, what rate was assumed, or which constraint has since gone away. Record those, for the few decisions that are costly to reverse.</p></div></details></li>
 <li><span class="kind">Judge</span><p>A build check forbids screens from reading the store. A list page that goes through Orders takes 1.2 seconds. Reading the store directly takes 0.3. A scenario ranked high says lists open within 1 second. The team lead says a rule is a rule. What do you do?</p><details><summary>Answer</summary><div><p>The rule exists to serve scenarios, so ask which one it protects: probably that storage can change without touching screens. Now two scenarios compete, and someone has to rank them for this page.</p><p>First check whether Orders can be made quick enough, for example with one call built for lists. If not, allow a narrow exception: reading only, for named pages, through one place, listed in the build check, with a record of why and the 1.2 seconds. Dropping the rule everywhere and refusing the exception are both easier to say and worse.</p></div></details></li>
 </ol>
@@ -959,6 +1086,16 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <div class="change"><b>Planned</b>Web and Mobile call Reservations. Reservations calls Inventory, Notifications and Ledger.<br><br><b>Counted</b>Web to Reservations 22. Web to Inventory 6. Mobile to Reservations 4. Mobile to Inventory 9. Reservations to Inventory 11. Reservations to Notifications 3. Notifications to Reservations 5.</div>
 <h3>On your board</h3>
 <ol><li>Draw it, and sort every arrow.</li><li>Mobile uses both Reservations and Inventory. Give two explanations, and the evidence that would tell them apart.</li><li>Reservations never calls Ledger. Is the drawing wrong, or the code? How would you find out?</li><li>Which finding comes first, and why? Fix, redraw or allow?</li><li>Write a decision record for one you'd allow. Include the drawbacks, and when to revisit it.</li></ol>
+<details class="mark"><summary>Compare your answers, once they're written</summary><div>
+<p><b>From memory.</b> Convergence, divergence, absence. It can't find a change of meaning, such as "cancelled" in lesson 1.</p>
+<ol>
+<li>Agree: Web to Reservations, Mobile to Reservations, Reservations to Inventory, Reservations to Notifications. Not planned: Web to Inventory, Mobile to Inventory, Notifications to Reservations. Planned and unused: Reservations to Ledger.</li>
+<li>Mobile may only read stock levels for a list, or it may reserve stock by its own rules. Look at which calls write, and whether it repeats a check that Reservations makes.</li>
+<li>Look for another route, such as a message or a direct write. Then ask whether the feature was ever built.</li>
+<li>If Mobile writes, it comes first: two sets of rules can sell the same stock twice. If it only reads, start with the loop between Reservations and Notifications.</li>
+<li>A likely one is Web reading Inventory for a list. It needs a context with a reason, one decision, at least one drawback, and a date or condition for looking again.</li>
+</ol>
+</div></details>
 <div class="pager"><a class="btn plain" href="#lesson-10">Lesson 10</a></div>
 </section>
 
@@ -969,7 +1106,8 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <h2>Worked example: how many servers?</h2>
 <p>This case comes from the paper that introduced a well-known review method.<sup data-s="atam98"></sup> Sixteen furnaces send temperature readings through a server to 16 clients. Readings must arrive evenly. The unevenness is called jitter, and it must stay under 20 seconds.</p>
 <p>Three other things matter: how long a control message takes, how many hours a year the system is down, and whether an attacker could pose as the server, which is called spoofing. Three designs are on the table.</p>
-<div class="scroll"><table><thead><tr><th></th><th>One server</th><th>Two servers</th><th>One server, clients keep a cache</th></tr></thead><tbody><tr><td>Slowest control message</td><td>41.1 s</td><td>20.6 s</td><td>41.1 s</td></tr><tr><td>Jitter</td><td>20.4 s</td><td>9.5 s</td><td>held down by the cache</td></tr><tr><td>Repair downtime per year</td><td>279 h</td><td>17.7 h</td><td>277 h</td></tr><tr><td>Exposure to server spoofing</td><td>fewest</td><td>more</td><td>not compared here</td></tr></tbody></table></div>
+<div class="scroll"><table><thead><tr><th></th><th>One server</th><th>Two servers</th><th>One server, clients keep a cache</th></tr></thead><tbody><tr><td>Slowest control message</td><td>41.1 s</td><td>20.6 s</td><td>41.1 s</td></tr><tr><td>Jitter</td><td>20.4 s</td><td>9.5 s</td><td>held down by the cache</td></tr><tr><td>Repair downtime per year</td><td>279 h</td><td>17.7 h</td><td>277 h</td></tr><tr><td>Exposure to server spoofing</td><td>least</td><td>more</td><td>not compared here</td></tr></tbody></table></div>
+<p>The cache holds jitter down by giving the client an estimated reading when the real one is late. So the client sometimes sees a guess.</p>
 <ol class="work">
 <li><b>Test each design against the scenario.</b> One server misses the jitter limit, by 0.4 seconds. The other two meet it.</li>
 <li><b>Find what each quality depends on.</b> Speed and time down both depend on the number of servers. The cache fixes jitter and does almost nothing for time down.</li>
@@ -1009,7 +1147,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <p>The last line does the most. It turns a disagreement into something to watch.</p>
 
 <h2>The evidence, and the case against it</h2>
-<p>In the institute's 18 reviews, risks from things left out were about twice as common as risks from poor choices.<sup data-s="themes"></sup> That's why step 6 asks what nobody has decided.</p>
+<p>Lesson 2 found that most risks came from things nobody had decided. That's why step 6 asks what's missing.</p>
 <p>Does reasoning step by step give better designs? In one experiment 20 designers were split in two, and those told to work through their reasoning scored 9.1 out of 12 against 7.1. But the task was a user interface, and the gain was mostly among people with five years or less.<sup data-s="tang"></sup> For someone with ten years, the case for writing it down is mainly that other people can check it.</p>
 
 <h2>Where it stops working</h2>
@@ -1021,11 +1159,11 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <h2>Problems</h2>
 <ol class="problems">
 <li><span class="kind">Recall</span><p>Give one decision on the order platform that's a sensitivity point but not a trade-off point, and one that's both.</p><details><summary>Answer</summary><div><p>For example: the hour the nightly report runs strongly affects how fresh the report is, and touches nothing else you've ranked, so it's a sensitivity point. Whether checkout calls a price service live affects how quickly prices update, how fast checkout is, and what happens when the service is down. That's a trade-off point.</p></div></details></li>
-<li><span class="kind">Apply</span><p>The furnace owner now says: at most 24 hours down for repairs a year, and never more than 20 seconds of jitter, even while a server is being repaired. Does any of the three designs pass? What would you try?</p><details><summary>Answer</summary><div><p>No. Two servers meet the 24 hours, at 17.7, but miss the jitter limit while one is out. The cache holds jitter and is down 277 hours. Combine them: two servers, and a cache on each client. Then check the new costs, since clients now carry both the switch and the cache, and the security opening is still there.</p></div></details></li>
+<li><span class="kind">Apply</span><p>The furnace owner now says: at most 24 hours down for repairs a year, and never more than 20 seconds of jitter, even while a server is being repaired. Does any of the three designs pass? What would you try?</p><details><summary>Answer</summary><div><p>No. Two servers meet the 24 hours, at 17.7, but miss the jitter limit while one is out. The cache holds jitter and is down 277 hours. Combine them: two servers, and a cache on each client. Then check the new costs, since clients now carry both the switch and the cache, some readings are estimates, and the security opening is still there.</p></div></details></li>
 <li><span class="kind">Apply</span><p>Rewrite this so it could be proved wrong: "We should use events because they're more scalable and decoupled."</p><details><summary>Answer</summary><div><p>For example. Claim: announce order cancellations as events. Facts: four teams asked to react to them this year, and each took an edit and a release of Orders. Rule: when unrelated reactions keep being added, the sender shouldn't have to change for each. Overturned if: fewer than two new reactions come next year, or support can't trace what happened to an order within ten minutes.</p></div></details></li>
-<li><span class="kind">Analyse</span><p>Two designs score 71 and 68 on a sheet of eight weighted criteria. The lead wants to go with 71. What do you check?</p><details><summary>Answer</summary><div><p>Whether the gap survives. Move the largest weight up and down by a little, and any score that was a guess by one point. If the winner flips, the sheet says "too close to call". Then look for a criterion where one design simply fails, because a total can hide that. And ask when the weights were set.</p></div></details></li>
+<li><span class="kind">Analyze</span><p>Two designs score 71 and 68 on a sheet of eight weighted criteria. The lead wants to go with 71. What do you check?</p><details><summary>Answer</summary><div><p>Whether the gap survives. Move the largest weight up and down by a little, and any score that was a guess by one point. If the winner flips, the sheet says "too close to call". Then look for a criterion where one design simply fails, because a total can hide that. And ask when the weights were set.</p></div></details></li>
 <li><span class="kind">Judge</span><p>A colleague with 20 years of practice dislikes the design your analysis chose, and can't say why. What do you do with that?</p><details><summary>Answer</summary><div><p>Treat it as evidence with a missing scenario. Ask what they picture going wrong, and to whom. Often a scenario comes out that wasn't on the list, and then the analysis can test it. If nothing comes out after a real try, note the doubt as a risk with something to watch, and go ahead. Don't count seniority as a fact, and don't throw the doubt away.</p></div></details></li>
-<li><span class="kind">Judge</span><p>Reporting code lives inside Orders. It reads Orders' private tables, and a table change broke it twice this year, at 10 hours each. Splitting it out costs 80 hours, plus 1 hour a week. The same two people own both. Lesson 4 says split, lesson 3 says no, and lesson 8 says there's no boundary between the people. Decide, and defend it in four parts.</p><details><summary>Answer</summary><div><p>The calculation: 20 hours a year saved against 52 of upkeep. A full split never pays at this rate. But the problem was a leak, and a leak can be fixed without a split.</p><p>One sound defense. <b>Claim:</b> keep it in Orders, and make reports read through one small interface over the tables. <b>Facts:</b> two breaks, 20 hours, one team. <b>Rule:</b> hide a decision where it keeps leaking, and pay for a separate release only when separate people need one. <b>Overturned if:</b> another team takes over reports, or table changes break them more than about five times a year. That's where 10 hours a break passes the 52 of upkeep.</p></div></details></li>
+<li><span class="kind">Judge</span><p>Reporting code lives inside Orders. It reads Orders' private tables, and a table change broke it twice this year, at 10 hours each. Splitting it out costs 80 hours, plus 1 hour a week. The same two people own both. Lesson 4 says split, lesson 3 says no, and lesson 8 says there's no boundary between the people. Decide, and defend it in four parts.</p><details><summary>Answer</summary><div><p>The calculation: 20 hours a year saved against 52 of upkeep. A full split never pays at this rate. But the problem was a leak, and a leak can be fixed without a split.</p><p>One sound defense. <b>Claim:</b> keep it in Orders, and make reports read through one small interface over the tables. <b>Facts:</b> two breaks, 20 hours, one team. <b>Rule:</b> hide a decision where it keeps leaking, and pay for a separate release only when separate people need one. <b>Overturned if:</b> another team takes over reports, or table changes break them more than about nine times a year. Above five, 10 hours a break covers the 52 of upkeep. At nine, it also pays back the 80 hours in about two years. Estimate the small interface too. If it costs anything like 80 hours, this defense fails its own test.</p></div></details></li>
 </ol>
 <h2>Reading</h2>
 <ul><li>Kazman and others, 1998.<sup data-s="atam98"></sup> Follow one quality through all three designs. Notice how many inputs are assumptions, and that they're listed.</li></ul>
@@ -1042,13 +1180,22 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <div class="scroll"><table><thead><tr><th></th><th>Separate copy</th><th>Tune the database</th></tr></thead><tbody><tr><td>Search time</td><td>0.2 s, measured in a trial</td><td>0.8 s, one engineer's estimate</td></tr><tr><td>Time to place an order</td><td>unchanged</td><td>up to 30% slower, guessed</td></tr><tr><td>Freshness</td><td>up to 5 minutes old</td><td>always current</td></tr><tr><td>Work</td><td>4 weeks, plus upkeep</td><td>1 week</td></tr></tbody></table></div>
 <h3>On your board</h3>
 <ol><li>Mark each cell: measured, calculated or guessed.</li><li>Name a trade-off point and the qualities on it.</li><li>What has nobody said yet? List at least two risks from things left out.</li><li>Choose, and defend it in four parts: claim, facts, rule, and what would overturn it.</li></ol>
+<details class="mark"><summary>Compare your answers, once they're written</summary><div>
+<p><b>From memory.</b> One decision that moves two qualities you care about, with both named.</p>
+<ol>
+<li>0.2 seconds was measured. 0.8 is an estimate and 30% a guess, and both belong to the design that looks cheaper. Weeks of work are estimates too. "Unchanged" is a guess: the refresh has to read the order database. Five minutes comes from the schedule, and leaves out how long a refresh takes. "Always current" follows from the design.</li>
+<li>Where search reads its data. It moves search speed, order speed, freshness and upkeep.</li>
+<li>For example: what the 4 seconds is made of, whether anybody minds results five minutes old, what happens when a refresh fails, and deleted items still showing up.</li>
+<li>Any choice passes if its last line names a number that would overturn it. A strong answer may be to spend one week testing the guess first.</li>
+</ol>
+</div></details>
 <div class="pager"><a class="btn plain" href="#project-2">Project 2</a></div>
 </section>
 
 <section id="v-project-1">
 <h1>Project 1: Change audit</h1>
 <p>After the review board. Find out what changes really cost in a system you're responsible for, from its own history. The result should be something you could take into a planning meeting.</p>
-<p>Use a system with at least a year of commits. Everything you hand in can be typed, apart from the map. Replace names, and leave out anything confidential, before you photograph or post it.</p>
+<p>Use a system with at least a year of commits. Everything can be typed, apart from the map. Replace names, and leave out anything confidential.</p>
 <h2>Deliverables</h2>
 <ol class="work">
 <li><b>A map on one board.</b> The main modules, who owns each, and the facts that more than one module reads.</li>
@@ -1058,7 +1205,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <li><b>The most expensive boundary.</b> Name the pair of modules whose joint changes cost the most hours, and say how many of the 15 involved both. Say whether the cause is a shared rule, a leaked decision or something else, and show the evidence.</li>
 <li><b>A one-page brief</b> for the person who sets the team's priorities. State the finding, what it costs a year as a range, one proposed change, and what it would take to pay back. "Leave it alone" is a legitimate recommendation.</li>
 </ol>
-<h2>How it's marked</h2>
+<h2>How to judge it</h2>
 <div class="scroll"><table><thead><tr><th>Criterion</th><th>Clear</th><th>Not there yet</th></tr></thead><tbody>
 <tr><td><b>Sample</b></td><td>The rule for picking is stated, and its bias is named</td><td>Changes that support a view already held</td></tr>
 <tr><td><b>Prediction</b></td><td>Made before the commits were opened. Misses are explained</td><td>Reconstructed afterwards</td></tr>
@@ -1083,8 +1230,8 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <li><b>A decision record</b> of one page: the decision, its drawbacks, what's still undecided, and what would overturn it.</li>
 <li><b>The objection.</b> Write the strongest case against your choice, as its best-informed opponent would put it. Then answer it.</li>
 </ol>
-<p>Draw 1 and 3 on boards. Type the rest, so the dossier can be circulated before a review. You can submit it in stages and have each one marked before going on.</p>
-<h2>How it's marked</h2>
+<p>Draw 1 and 3 on boards. Type the rest, so the dossier can be circulated before a review.</p>
+<h2>How to judge it</h2>
 <div class="scroll"><table><thead><tr><th>Criterion</th><th>Clear</th><th>Not there yet</th></tr></thead><tbody>
 <tr><td><b>Scenarios</b></td><td>Each could fail, and at least one separates the designs</td><td>Every design passes them all</td></tr>
 <tr><td><b>Designs</b></td><td>Each is the best answer to some ranking of the scenarios</td><td>One is never the best answer</td></tr>
@@ -1093,33 +1240,11 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <tr><td><b>Decision</b></td><td>States its drawbacks, and what would overturn it</td><td>Lists benefits</td></tr>
 <tr><td><b>Objection</b></td><td>An opponent would agree that it's their argument</td><td>Easy to dismiss</td></tr>
 <tr><td><b>Under questions</b></td><td>Holds, or changes for a stated reason</td><td>Repeated without a new reason</td></tr></tbody></table></div>
-<p>For the last row, you'll get three hard questions of the kind a review panel would ask. Answer them on the board or in writing.</p>
+<p>For the last row, give the dossier to somebody who will have to live with the decision. Ask them for three questions: one on your least certain number, one on a team or reader that isn't on the board, and one that ranks the scenarios another way.</p>
 <p>The course is complete when all seven are clear.</p>
-<div class="pager"><a class="btn plain" href="#courses">What comes next</a></div>
 </section>
 
-<section id="v-map">
-<h1>ARCH-100 overview</h1>
-<p>Ten lessons under three questions. The line under each lesson is what you can do after it.</p>
-<div id="lessons"></div>
-<h2>Where the answers are</h2>
-<p>Problems have their answers on the page. For checks, the review board and the projects, post your work in this course's thread. Their answers are in the marking guide, so leave that closed until yours are marked.</p>
-<h2>What your boards decide</h2>
-<div class="steps" id="routes"></div>
-</section>
-
-<section id="v-courses">
-<h1>All courses</h1>
-<p>ARCH-100 is written. The others are an outline. Your boards, checks and projects decide which one comes next and what goes in it.</p>
-<h2>100 level: foundations</h2>
-<div class="steps" id="level1"></div>
-<h2>200 level and up</h2>
-<div class="steps" id="level2"></div>
-</section>
-
-<section id="v-evidence">
-
-</section>
+<section id="v-sources"></section>
 </main>
 <script>
 /* shared/course.js: start */
@@ -1133,49 +1258,13 @@ const svg=(w,h,label,b)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${
 /* colour roles, see COURSE-GUIDE.md */
 const O='var(--orange)',P='var(--pink)',G='var(--green)',B='var(--blue)',S='var(--soft)';
 
-/* ---------- text every course shares ---------- */
+/* ---------- lists and sources ---------- */
 const rows=a=>a.map(([h,p,k],i)=>`<div${k==='now'?' class="now"':''}><h3>${h}</h3><p>${p}</p></div>`).join('');
-const sitting=()=>rows([
-['Draw first','Work without references. Allow roughly eight minutes a board, or longer if it needs it, and mark the point where you got stuck.'],
-['Record your confidence','Put a number from 0 to 100 beside each answer. A confident error needs different treatment from a lucky guess.'],
-['Post the photos','Use this course\'s thread. Leave your corrections visible, because they show the reasoning.'],
-['Get your route','The reply covers what each board shows, where the design would fail first, and which parts of the course are worth your time.']]);
-const routes=()=>rows([
-['Everything clear','Go straight to the check. Read the lesson only if the check finds a gap.'],
-['One gap','Start at the section your marks name, then do the problems for it.'],
-['More than one gap','The whole lesson and all its problems.'],
-['Confident, and wrong','Start with a case where the belief fails, then read the lesson.']])
-+'<p style="margin-top:14px">A passed check returns after a week, then three to five weeks later, confident mistakes first.</p>';
-/* own: the course's sources, [text, link, key] each. They come first in the numbering.
-   In a page, <sup data-s="key key"></sup> becomes the numbered notes for those keys. Call evidence last.
-   about: one or two sentences on how far to trust them, shown above the list. */
-const evidence=(own=[],about='')=>{const n=i=>`<sup><a href="#evidence">${i+own.length}</a></sup>`;
-$('v-evidence').innerHTML=`<h1>Why it works this way</h1><p>Most steps come from methods tested on learners. Each result has a limit.</p><div class="steps">`+rows([
-['See the whole first',`Students shown 112 words in labeled groups recalled 73 on the first try. Shown the same words scrambled, others recalled about 21.${n(10)} Lessons that open with an overview show a general benefit, though studies differ in what counts as one.${n(11)}`],
-['One idea at a time',`Material split into meaningful segments was remembered and applied better, across 56 investigations.${n(12)}`],
-['Try before the lesson',`Problem first, teaching second, beat the reverse in a review of 53 studies (g = 0.36).${n(1)} It didn't help second to fifth graders.`],
-['Draw from memory',`Practice tests beat rereading (g = 0.51).${n(2)} The gain can carry over to new questions (d = 0.40), though not always.${n(3)}`],
-['Say why',`Explaining it to yourself helped across 64 studies (g = 0.55).${n(4)} Some of that may be extra time spent.`],
-['Draw, then compare',`Drawing beats reading alone. Against a good picture you're handed, results are mixed.${n(5)}`],
-['Marks you can use',`Feedback about the task and your approach helps more than praise. Results vary widely.${n(6)}`],
-['Fit the next lesson',`In a few small studies, choosing the next step from a quick test beat a fixed order (0.46 to 0.58).${n(7)}`],
-['Come back to it',`Family doctors and residents, retested on questions they'd missed, got 62% right after two repeats, 52% after one and 43% after none.${n(9)} For facts kept a year, a gap of three to five weeks worked best.${n(8)}`]])
-+`</div><h2>What hasn't been shown</h2><p>Nobody has tested this whole loop. The doctors come closest to experienced engineers, and that trial tested medical knowledge, not design. The one-week return is a judgment. The numbers can't be ranked, because each compares against something different. Writing how sure you are is this course's own choice.</p><h2>Sources</h2>${about&&`<p>${about}</p>`}<ol id="notes">`
-+own.concat([
-['Sinha and Kapur, "When Problem Solving Followed by Instruction Works", 2021. Abstract read.','https://ouci.dntb.gov.ua/works/4KnMgZq7'],
-['Adesope, Trevisan and Sundararajan, "Rethinking the Use of Tests", 2017.','https://education.wsu.edu/documents/2018/01/rethinking-use-tests.pdf/'],
-['Pan and Rickard, "Transfer of Test-Enhanced Learning", 2018.','https://sc-pan.github.io/pdf/PR_2018.pdf'],
-['Bisra and others, "Inducing Self-Explanation: a Meta-Analysis", 2018. Read in the British Psychological Society\'s summary.','https://www.bps.org.uk/research-digest/self-explanation-powerful-learning-technique-according-meta-analysis-64-studies'],
-['Fiorella and Zhang, "Drawing Boundary Conditions for Learning by Drawing", 2018. Abstract read.','https://ecrhub.org/publications/drawing-boundary-conditions-learning-drawing'],
-['Wisniewski, Zierer and Hattie, "The Power of Feedback Revisited", 2020.','https://pmc.ncbi.nlm.nih.gov/articles/PMC6987456'],
-['Kalyuga, "Expertise Reversal Effect and Its Implications for Learner-Tailored Instruction", 2007.','https://www.uky.edu/~gmswan3/EDC608/Kalyuga2007_Article_ExpertiseReversalEffectAndItsI.pdf'],
-['Cepeda and others, "Spacing Effects in Learning: A Temporal Ridgeline of Optimal Retention", 2008. Abstract read.','https://pubmed.ncbi.nlm.nih.gov/19076480/'],
-['"The Effect of Spaced Repetition on Learning and Knowledge Transfer in a Large Cohort of Practicing Physicians", Academic Medicine, 2025. Abstract read.','https://pubmed.ncbi.nlm.nih.gov/39250798/'],
-['Bower, Clark, Lesgold and Winzenz, "Hierarchical Retrieval Schemes in Recall of Categorized Word Lists", 1969. Experiment 1, two groups of eight students.','https://peda.net/p/Markus%20Lajunen/pmp3/internal-assessment/fofia/hrsirocwl2:file/download/00109652ad8078fc66e2ed29f4a97803f8cf5242/Bower1969.pdf'],
-['Mahar, "Thirty Years After Ausubel: An Updated Meta-Analysis of Advance Organizer Research", 1992. A dissertation. Abstract read.','https://www.ideals.illinois.edu/items/20405'],
-['Rey and others, "A Meta-Analysis of the Segmenting Effect", 2019. Abstract read.','https://is.mpg.de/publications/rey2018segmenting']
-]).map(([a,b])=>`<li>${a} <a href="${b}">${b.replace('https://','')}</a></li>`).join('')+'</ol>';
-document.querySelectorAll('[data-s]').forEach(e=>e.innerHTML=e.dataset.s.split(' ').map(k=>{const i=own.findIndex(o=>o[2]===k)+1;if(!i)console.error('no source',k);return`<a href="#evidence">${i}</a>`}).join(' '))};
+/* own: the course's sources, [text, link, key] each. In a page, <sup data-s="key key"></sup> becomes
+   the numbered notes for those keys. Call sources last. about: how far to trust them, shown above the list. */
+const sources=(own,about='')=>{$('v-sources').innerHTML=`<h1>Sources</h1>${about&&`<p>${about}</p>`}<ol id="notes">`+own.map(([a,b])=>`<li>${a} <a href="${b}">${b.replace('https://','')}</a></li>`).join('')+'</ol>';
+document.querySelectorAll('[data-s]').forEach(e=>e.innerHTML=e.dataset.s.split(' ').map(k=>{const i=own.findIndex(o=>o[2]===k)+1;if(!i)console.error('no source',k);return`<a href="#sources" aria-label="Source ${i}">${i}</a>`}).join(' '));
+own.forEach(o=>{if(!document.querySelector(`[data-s~="${o[2]}"]`))console.error('source never cited',o[2])})};
 
 /* ---------- views: each view is a <section id="v-id">, and #id opens it.
    ['start','Start'] is a plain tab. ['Boards',['board-1','board-2']] is a menu, and each entry
@@ -1197,14 +1286,10 @@ const views=V=>{const T=[];V.forEach(([a,b,c])=>Array.isArray(b)?T.push([a,b.fil
  nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget))close()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){const b=nav.querySelector('[aria-expanded=true]');close();b.focus()}});
  addEventListener('hashchange',go);go()};
-/* A lesson that answers a board stays shut until its button is pressed. */
-const gate=(shut,body,button,key)=>{const open=()=>{$(shut).hidden=true;$(body).hidden=false};
- $(button).addEventListener('click',()=>{open();scrollTo(0,0);try{localStorage.setItem(key,'1')}catch{}});
- try{if(localStorage.getItem(key))open()}catch{}};
 /* Views that give away boards stay shut until one button is pressed. It opens all the views in the list. */
 const lock=(ids,why,button,key,back)=>{const all=ids.map(i=>{const v=$('v-'+i),b=document.createElement('div'),g=document.createElement('div');b.append(...v.childNodes);
   g.innerHTML=`<h1>${b.querySelector('h1').innerHTML.replace('<br>',' ')}</h1><p>${why}</p><button>${button}</button><a class="btn plain" href="#${back}">Back to the boards</a>`;
-  b.hidden=true;v.append(g,b);v.dataset.shut='These open once the placement boards are photographed.';return[g,b,v]}),open=()=>all.forEach(([g,b,v])=>{g.hidden=true;b.hidden=false;delete v.dataset.shut});
+  b.hidden=true;v.append(g,b);v.dataset.shut='These open once you\'ve drawn the placement boards.';return[g,b,v]}),open=()=>all.forEach(([g,b,v])=>{g.hidden=true;b.hidden=false;delete v.dataset.shut});
  all.forEach(([g])=>g.querySelector('button').addEventListener('click',()=>{open();scrollTo(0,0);try{localStorage.setItem(key,'1')}catch{}}));
  try{if(localStorage.getItem(key))open()}catch{}};
 /* shared/course.js: end */
@@ -1352,30 +1437,20 @@ const LES=[["Change impact", "How far does this change reach?", "Trace the reach
 ["Erosion and decision records", "How do you keep a design true over time?", "Compare a planned structure with the code, and record a decision so others can revisit it.", 0],
 ["Trade-off analysis", "How do you choose when two good qualities conflict?", "Evaluate competing designs, name the trade-off, and defend a choice that could be proved wrong.", 0]];
 const link=(id,t)=>`<a href="#${id}">${t}</a>`;
-$('lessons').innerHTML=PART.map(([q,a,z],p)=>`<h2>${p+1}. ${q}</h2><div class="steps">`+rows([...LES.slice(a-1,z).flatMap(([t,,can,b],i)=>[[`${a+i}. ${t}`,`${can} ${b?`Board ${b} decides how much of it you read.`:'Read in full, whatever the boards show.'}<br>${link('lesson-'+(a+i),'Lesson')} &nbsp; ${link('check-'+(a+i),'Check')}`],
- ...(a+i===5?[['Review board','Lessons 1 to 5, mixed. Do it before lesson 6.<br>'+link('review','Open')],['Project 1','Change audit: what changes really cost in a system you run. Do it after the review board.<br>'+link('project-1','Open')]]:[])]),
- ...(p===2?[['Project 2','Decision dossier: a real structural decision, prepared for review.<br>'+link('project-2','Open')]]:[])])+'</div>').join('');
+$('lessons').innerHTML=PART.map(([q,a,z],p)=>`<h3 style="margin:22px 0 8px;font-size:21px">${p+1}. ${q}</h3><div class="steps">`+rows([...LES.slice(a-1,z).flatMap(([t,,can,b],i)=>[[link('lesson-'+(a+i),`${a+i}. ${t}`),`${can} ${b?'':'<br><span class="small">Read this one whatever your boards show.</span>'}`],
+ ...(a+i===5?[[link('review','Review board'),'Lessons 1 to 5, mixed. Do it before lesson 6.'],[link('project-1','Project 1'),'Change audit: what changes really cost in a system you run.']]:[])]),
+ ...(p===2?[[link('project-2','Project 2'),'Decision dossier: a real structural decision, prepared for review.']]:[])])+'</div>').join('');
 /* every lesson shows which of the three questions it belongs to */
 LES.forEach(([,q],i)=>{const n=i+1;$('v-lesson-'+n).querySelector('h1').insertAdjacentHTML('afterend',`<p class="lead">${q}</p>`)});
 const where=(v,n)=>$('v-'+v).insertAdjacentHTML('afterbegin','<ol class="where" aria-label="The three questions of the course">'+PART.map(([q,a,z],p)=>{const on=n>=a&&n<=z;return`<li${on?' class="on"':''}>${p+1}. ${q}</li>`}).join('')+'</ol>');
-$('level1').innerHTML=rows([['ARCH-100: Software Architecture','What one change costs, and how to know beforehand.<br>'+link('map','Overview'),'now'],
-['ARCH-101: Interfaces and Contracts','APIs and messages that other teams build on, and changing them safely.'],
-['ARCH-102: Data Architecture','Who owns which data, schema change, transactions and migration.'],
-['ARCH-103: Quality Attributes in Practice','Setting, measuring and budgeting performance, availability, security and observability.'],
-['ARCH-104: Existing Systems','Understanding, testing and replacing a system while it stays in service.'],
-['ARCH-105: Deployment and Operations','Environments, release strategies, infrastructure and running cost.'],
-['ARCH-106: Architecture Leadership','Reviews, technical strategy, and decisions made through other people.']]);
-$('level2').innerHTML=rows([['ARCH-200: Drawing Boundaries','How to divide large systems across many modules and teams.'],
-['ARCH-300: What the System Knows','How a system\'s data model affects the cost of change.'],
-['ARCH-400: Surviving the Environment','What happens when load, failure or the market changes first.']]);
-$('sitting').innerHTML=sitting();$('routes').innerHTML=routes();
-evidence([
+$('use').innerHTML=rows([['Everything right','Skip the lesson, but read its definitions and tables. The check asks for them. Then close everything and do the check.'],['Something missing','Read the lesson and do its problems. A day later, do the check.'],['Sure, and wrong','Start there, whatever its number. A belief you\'re sure of is the hardest to notice.'],['Weeks later','Do each check again from memory, after a week and after about a month.']]);
+sources([
 ["Clements and others, \"Documenting Software Architectures\", 2010, as quoted in \"Introduction to Software Architecture\", Carnegie Mellon University, 2018.", "https://apps.dtic.mil/sti/pdfs/AD1088515.pdf", "sei"],
 ["Lindvall and Sandahl, \"How Well Do Experienced Software Developers Predict Software Change?\", 1998. One project, release R4. Abstract and excerpts read.", "https://www.sciencedirect.com/science/article/abs/pii/S0164121298100195", "lindvall"],
 ["MacCormack, Rusnak and Baldwin, \"Exploring the Structure of Complex Software Designs\", 2006. Working paper read. It compares Mozilla and Linux, by calls between files.", "https://www.hbs.edu/ris/Publication%20Files/05-016.pdf", "mozilla"],
 ["Hassan and Holt, \"Predicting Change Propagation in Software Systems\", 2004. NetBSD, FreeBSD, OpenBSD, Postgres and GCC. Looking in the same file found 83%, and 12% of that was right.", "https://sailresearch.github.io/sail-website/data/pdfs/ICSM-ICSME2004_PredictingChangePropagationInSoftwareSystems.pdf", "hassan"],
 ["Cataldo, Mockus, Roberts and Herbsleb, \"Software Dependencies, Work Dependencies, and Their Impact on Failures\", 2009. Abstract read.", "https://bibbase.org/network/publication/cataldo-mockus-roberts-herbsleb-softwaredependenciesworkdependenciesandtheirimpactonfailures", "cataldo"],
-["Geipel and Schweitzer, \"The Link between Dependency and Cochange: Empirical Evidence\", 2012. Abstract read.", "https://bvbvf1.bib-bvb.de/vufind/PrimoRecord/cdi_ieee_primary_6363462", "geipel"],
+["Geipel and Schweitzer, \"The Link between Dependency and Cochange: Empirical Evidence\", 2012. Abstract read.", "https://www.sg.ethz.ch/publications/2012/geipel2012the-link-between/", "geipel"],
 ["Bass, Clements and Kazman, \"Software Architecture in Practice\", 2nd edition, 2003, section 4.3.", "https://people.ece.ubc.ca/matei/EECE417/BASS/ch04lev1sec3.html", "scenario"],
 ["Bass, Clements and Kazman, \"Software Architecture in Practice\", 2nd edition, 2003, section 11.3.", "https://people.ece.ubc.ca/matei/EECE417/BASS/ch11lev1sec3.html", "utility"],
 ["Bass, Nord, Wood and Zubrow, \"Risk Themes Discovered Through Architecture Evaluations\", 2006. Abstract read.", "https://sei.cmu.edu/library/risk-themes-discovered-through-architecture-evaluations/", "themes"],
@@ -1399,18 +1474,18 @@ evidence([
 ["Conway, \"How Do Committees Invent?\", Datamation, April 1968.", "https://fermatslibrary.com/s/how-do-committees-invent", "conway"],
 ["Colfer and Baldwin, \"The Mirroring Hypothesis: Theory, Evidence, and Exceptions\", 2016. Abstract read.", "https://dash.harvard.edu/entities/publication/73120379-10f0-6bd4-e053-0100007fdf3b", "colfer"],
 ["MacCormack, Baldwin and Rusnak, \"Exploring the Duality between Product and Organizational Architectures\", 2012. Five kinds of product.", "https://dash.harvard.edu/bitstream/handle/1/34403525/maccormack,baldwin,rusnak_exploring-the-duality.pdf", "duality"],
-["Perry and Wolf, \"Foundations for the Study of Software Architecture\", 1992.", "https://www.ics.uci.edu/~andre/informatics223s2017/perrywolf.pdf", "perry"],
+["Perry and Wolf, \"Foundations for the Study of Software Architecture\", 1992.", "https://users.ece.utexas.edu/~perry/work/papers/swa-sen.pdf", "perry"],
 ["Murphy, Notkin and Sullivan, \"Software Reflexion Models: Bridging the Gap between Source and High-Level Models\", 1995.", "https://www.cs.kent.edu/~jmaletic/cs63902/Papers/Murphy95.pdf", "reflexion"],
 ["Nygard, \"Documenting Architecture Decisions\", 2011.", "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions", "nygard"],
 ["Knodel, Muthig and Rost, \"Constructive Architecture Compliance Checking\", 2008. Abstract read.", "https://search.isc.ac/inventory/49/3197818.htm", "knodel"],
 ["Kazman, Klein, Barbacci, Longstaff, Lipson and Carriere, \"The Architecture Tradeoff Analysis Method\", 1998.", "https://www.pst.ifi.lmu.de/Lehre/WS0102/architektur/VL9/ATAM.pdf", "atam98"],
 ["Tang, Tran, Han and van Vliet, \"Design Reasoning Improves Software Design Quality\", 2008. A user interface task, scored on usability.", "https://www.academia.edu/80926719/Design_Reasoning_Improves_Software_Design_Quality", "tang"]
-],'Notes 1 to 35 are about software. Most cover a handful of systems, so they show what can happen, not what always does. The rest are about learning.');
+],'Most of these studies cover a handful of systems, so they show what can happen, not what always does. Where only an abstract or a summary was read, the entry says so. Examples and figures without a note are our own, and the companies in them are invented.');
 const N=[1,2,3,4,5,6,7,8,9,10];
 const all=k=>N.map(n=>k+'-'+n);
-lock([...all('lesson'),...all('check'),'review','project-1','project-2'],'This gives away answers to boards 1 to 5. Draw all five first.','All five are photographed. Show me','arch100-boards','board-1');
+lock([...all('lesson'),...all('check'),'review','project-1','project-2'],'This gives away answers to boards 1 to 5. Draw all five first.','I\'ve drawn all five','arch100-boards','board-1');
 N.forEach(n=>where('lesson-'+n,n));
-views([['start','Start'],['Boards',[1,2,3,4,5].map(n=>'board-'+n)],['Lessons',PART.flatMap(([q,a,z])=>[{head:q},...all('lesson').slice(a-1,z)])],['Checks',[...all('check').slice(0,5),'review',...all('check').slice(5)]],['Projects',['project-1','project-2']],['Courses',['map','courses']],['evidence','Evidence']]);
+views([['start','Start'],['Boards',[1,2,3,4,5].map(n=>'board-'+n)],['Lessons',PART.flatMap(([q,a,z])=>[{head:q},...all('lesson').slice(a-1,z)])],['Checks',[...all('check').slice(0,5),'review',...all('check').slice(5)]],['Projects',['project-1','project-2']],['sources','Sources']]);
 }
 </script>
 </body>
