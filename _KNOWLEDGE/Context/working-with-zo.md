@@ -248,3 +248,15 @@ Sources and length, from Zo (2026-12-20): cite every source with a superscript
 number and list them in an appendix at the end, with no source links in the
 body. Zo also cut a nine-sentence industry story to "two sentences max", so
 keep stories like that short.
+
+Outlines, from Zo (2026-12-22): a text Zo hands over as an outline sets the
+direction of the piece. It is not finished text to ship word for word, and
+it's not text that has to stay untouched. How to apply: build the full piece
+on it. Ask Zo only strategic questions, not small ones Zo can fix by hand.
+
+Leave it to the reader, from Zo (2027-01-01): "Almost always leave to reader
+unless we are being grounded and factual." Zo also said the added prose read
+as "plastic AI speak". How to apply: report facts plainly. Don't add morals,
+punchline fragments ("A week of work that took a year."), stated links
+between stories, or lines that announce what comes next. Keep only the
+technical terms the argument uses again.
