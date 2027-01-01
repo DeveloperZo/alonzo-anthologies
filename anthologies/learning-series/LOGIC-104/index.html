@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LOGIC-104: How do we settle this together?</title>
+<meta name="description" content="How to argue with other people so that the joint reasoning holds: find the real question, settle who must show what, test reasons, numbers and sources, and finish with a record.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600&display=swap">
+<style>
+/* shared/course.css: start */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17201d);--ink:light-dark(#20262b,#eef3ef);--soft:light-dark(#56616b,#aebbb4);--line:light-dark(#cfd6db,#41504a);--wash:light-dark(#f3f6f7,#1f2b27);
+--blue:light-dark(#1c5db8,#8dbdf7);--green:light-dark(#1d7440,#86d6a1);--orange:light-dark(#b85300,#ffb266);--pink:light-dark(#bd2058,#ff94b5);--strip:light-dark(#ffe8cf,#4a3015)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+/* blue: given or recorded. orange: moving or connecting. green: holds. pink: goes wrong or unknown. */
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+nav{border-bottom:1px solid var(--line);background:var(--bg);position:relative;z-index:5}
+nav>div{max-width:1080px;margin:auto;padding:0 16px;display:flex;flex-wrap:wrap;gap:0 4px;position:relative}
+nav a,nav button{font:500 15.5px/1.3 Inter,system-ui,"Segoe UI",sans-serif;color:var(--soft);background:none;text-decoration:none;border:0;border-radius:0;margin:0;min-height:46px;padding:12px 11px 10px;border-bottom:3px solid transparent;cursor:pointer}
+nav a:hover,nav button:hover{color:var(--ink)}
+nav [aria-current]{color:var(--ink);font-weight:600;border-color:var(--orange)}
+nav button::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 3px 8px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
+nav button[aria-expanded=true]::after{transform:rotate(225deg);margin-bottom:0}
+.menu{position:absolute;top:100%;left:0;width:min(400px,calc(100vw - 32px));max-height:min(70vh,560px);overflow-y:auto;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:0 0 6px 6px;box-shadow:0 12px 28px rgb(0 0 0/.18)}
+.menu[hidden]{display:none}
+.menu a{display:flex;align-items:center;min-height:44px;padding:8px 12px;border:0;border-radius:4px;color:var(--ink);font-weight:400}
+.menu a:hover,.menu a[aria-current]{background:var(--wash)}
+.menu h2{font:600 14px/1.3 Inter,system-ui,"Segoe UI",sans-serif;color:var(--soft);margin:0;padding:12px 12px 4px}
+.menu p{margin:0;padding:8px 12px;font-size:14.5px;color:var(--soft)}
+main{max-width:1080px;margin:auto;padding:clamp(20px,4vw,44px) 16px 72px}
+section[hidden]{display:none}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-weight:600;line-height:1.18;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,42px);margin:0 0 14px}
+h2{font-size:25px;margin:44px 0 10px}
+h3{font-size:18.5px;margin:0 0 6px}
+p{margin:0 0 14px;max-width:66ch}
+ol,ul{margin:0 0 14px;padding-left:1.4em;max-width:66ch}li{margin:0 0 8px}
+a{color:var(--blue)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 44px;align-items:start}
+svg{display:block;width:100%;max-width:560px;margin:0 auto;height:auto}
+svg text{font-family:Inter,system-ui,"Segoe UI",sans-serif;fill:var(--ink);font-size:16px;font-weight:500}
+svg .s{font-size:14px;fill:var(--soft);font-weight:400}
+.change{background:var(--strip);padding:14px 18px;margin:0 0 20px;font-size:18px;border-radius:4px}
+.change b{font:600 18.5px/1.2 "Source Serif 4",Georgia,"Times New Roman",serif;display:block;margin-bottom:4px}
+.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;margin:0 0 20px}
+.parts div{border-top:1px solid var(--line);padding:10px 0 12px}
+.parts p{margin:0}
+.btn,button{display:inline-block;font:600 16px Inter,system-ui,"Segoe UI",sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:11px 20px;min-height:46px;text-decoration:none;cursor:pointer;margin:6px 10px 0 0}
+.plain{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+input{width:21px;height:21px;margin:0;flex:none;accent-color:var(--orange)}
+fieldset{border:0;margin:0 0 10px;padding:0}legend{font-weight:700;padding:0}
+select{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--ink);border-radius:6px;min-height:46px;padding:0 10px;width:100%}
+button:disabled{opacity:.45;cursor:default}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;border-top:1px solid var(--line);padding-top:12px}
+.out strong{font:600 25px/1.2 "Source Serif 4",Georgia,"Times New Roman",serif;display:block}
+.out p{margin:0 0 8px}
+.bad{color:var(--pink)}.ok{color:var(--green)}
+#say{min-height:5em;margin-top:8px}
+.steps>div{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr);gap:4px 28px;border-top:1px solid var(--line);padding:14px 0}
+.steps p{margin:0}
+.steps>.now{background:var(--strip);padding-inline:12px;margin-inline:-12px;border-radius:4px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px;margin:0 0 24px}
+.small{font-size:15px;color:var(--soft)}
+.stairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;margin:0 0 20px}
+.stairs div{border:1px solid var(--line);border-bottom:0;padding:12px 12px 16px;border-radius:6px 6px 0 0}
+.stairs div:first-child{border-color:var(--orange)}
+.stairs p{margin:0;font-size:16px}
+sup a{text-decoration:none;padding:0 2px}
+#notes li{font-size:15px;overflow-wrap:anywhere}
+.lead{font-size:18.5px;line-height:1.55}
+/* the course's main questions, on top of each lesson, the current one marked */
+.where{list-style:none;display:flex;flex-wrap:wrap;gap:6px 0;padding:0;margin:0 0 26px;max-width:none;font-size:14.5px;color:var(--soft)}
+.where li{margin:0;border-top:3px solid var(--line);padding:7px 18px 0 0;flex:1 1 90px}
+.where .on{border-color:var(--orange);color:var(--ink);font-weight:600}
+/* definition, worked steps, proof, table, problems, readings, back and next */
+.def{border:1px solid var(--blue);border-radius:4px;padding:12px 18px;margin:0 0 20px;max-width:calc(66ch + 40px)}
+.def p{margin:0 0 6px}.def p:last-child{margin:0}
+.work{list-style:none;counter-reset:w;padding:0;max-width:none}
+.work>li{counter-increment:w;position:relative;padding:2px 0 2px 46px;margin:0 0 12px}
+.work>li::before{content:counter(w);position:absolute;left:0;top:0;font:600 21px/1.25 "Source Serif 4",Georgia,"Times New Roman",serif;color:var(--orange)}
+.eq{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-size:19px;line-height:1.45;margin:0 0 16px;padding-left:22px}
+.scroll{overflow-x:auto;margin:0 0 20px}
+table{border-collapse:collapse;font-size:16px;line-height:1.4;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:9px 18px 9px 0;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--soft)}
+.proof td:first-child{color:var(--soft);width:2.5em}.proof td:last-child{color:var(--orange)}
+.problems{padding-left:1.6em;max-width:calc(66ch + 1.6em)}.problems>li{padding:14px 0 6px;margin:0;border-top:1px solid var(--line)}
+.kind{color:var(--soft);font-size:15px}
+summary{cursor:pointer;color:var(--blue);min-height:44px;display:flex;align-items:center}
+details>div{background:var(--wash);padding:12px 16px;margin:0 0 12px;border-radius:4px}details>div>:last-child{margin-bottom:0}
+/* an exercise is tactical (use it now) or strategic (judgment, over a longer horizon) */
+.sort-of{margin:26px 0 10px;padding-left:12px;border-left:4px solid var(--blue)}.sort-of.strategic{border-color:var(--orange)}
+.part{margin:22px 0 8px;font-size:21px}
+/* one closed answer under a whole case, in a review or a project */
+.mark{border-top:3px solid var(--green);margin:30px 0 0;padding-top:4px;max-width:calc(66ch + 40px)}.mark>summary{font-weight:600;font-size:17.5px;color:var(--ink)}
+.mark li{margin-bottom:12px}
+.crumb{font-size:15px;color:var(--soft)}
+.pager{margin-top:36px;border-top:1px solid var(--line);padding-top:12px}
+pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;font-size:15px;line-height:1.5;margin:0 0 18px;max-width:calc(66ch + 32px)}
+@media(max-width:760px){nav>div{padding:0 8px;gap:0}nav a,nav button{padding-inline:8px;font-size:14.5px}nav button::after{margin-left:5px}.two,.parts,.steps>div{grid-template-columns:minmax(0,1fr)}.stairs{grid-template-columns:minmax(0,1fr);gap:0}.stairs div{padding-top:12px!important;border-bottom:0;border-radius:0}.out{gap:12px}.out strong{font-size:22px}}
+/* shared/course.css: end */
+.say{margin-top:10px}.row{display:flex;flex-wrap:wrap;gap:0 20px}.out.one{grid-template-columns:minmax(0,1fr)}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 20px;margin:0 0 20px}
+.sl{display:block;padding:4px 0}.sl span{display:block}input[type=range]{width:100%;height:32px}input[type=range].unset{opacity:.4}
+.pick{display:block;width:100%;text-align:left;margin:0 0 8px;background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);font-weight:500;line-height:1.35;padding:10px 14px}
+.pick:hover{box-shadow:inset 0 0 0 2px var(--ink)}.pick.on{box-shadow:inset 0 0 0 3px var(--orange)}.pick.yes{box-shadow:inset 0 0 0 3px var(--green)}.pick.no{box-shadow:inset 0 0 0 3px var(--pink)}
+[hidden]{display:none!important}
+#fig-k p{margin:6px 0 0}#h-sheet{list-style:none;padding:0}#h-g{margin:0}#m-log strong{font-weight:600}
+@media(max-width:760px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+.scroll thead{display:none}.scroll table,.scroll tbody,.scroll tr,.scroll td{display:block}.scroll tr{border-top:1px solid var(--line);padding:10px 0}.scroll td{border:0;padding:3px 0}.scroll td[data-l]::before{content:attr(data-l) ": ";color:var(--soft);font-weight:600}}
+</style>
+</head>
+<body>
+<nav aria-label="Course"><div id="nav"></div></nav>
+<main>
+
+<section id="v-start">
+<div class="two"><div>
+<p class="crumb"><a href="../">Learning series</a> / LOGIC-104: Argument with other people</p>
+<h1>How do we settle this together?</h1>
+<p>An hour in, the same five points are going round for the third time. Everybody in the room is competent, and most of what they say is true. It still isn't settling, because one person is arguing about what happened and the other about what to do next.</p>
+<p>An argument can be sound on paper and still fail between people. They may be answering different questions, or disagree about who owes the proof. A misleading number may have gone unchallenged. Or the fact that decides the matter may be known to one person, who hasn't said it.</p>
+<p>This course is about the quality of reasoning that several people do together: how to set a dispute up, how to test what each side puts forward, and how to end it with something you can rely on. It assumes the parts of an argument and the kinds of objection from <a href="../LOGIC-100/#lesson-7">LOGIC-100, lessons 7 to 9</a>.</p>
+<a class="btn" href="#lesson-1">Lesson 1</a>
+</div><div id="hero"></div></div>
+<h2>The course, in three parts</h2>
+<div id="lessons"></div>
+</section>
+
+<section id="v-lesson-1">
+<h1>Lesson 1: What exactly is in dispute</h1>
+<p>When two people can't agree, each tends to think the other has got something wrong. Often neither has. They're answering different questions, and a good answer to one question can't refute an answer to another.</p>
+<h2>Six remarks from one argument</h2>
+<div class="change"><b>The dispute</b>A support agreement promises a first reply within four hours to any ticket marked urgent, or the client gets a $3,000 credit. One ticket in March waited most of a day. Ana wants to pay the credit. Ben doesn't. The first remark has been sorted for you.</div>
+<div class="two"><div>
+<p id="q-who" class="kind"></p>
+<p id="q-text" class="lead"></p>
+<p id="q-ask">What kind of question does this remark answer?</p>
+<div id="q-b" role="group" aria-label="Kind of question"></div>
+<p id="q-say" class="say" aria-live="polite"></p>
+</div><div id="fig-q"></div></div>
+<div data-after="q" hidden><p>Every remark is reasonable. Only one question has both of them on it and also decides whether the credit is owed: does a ticket that was logged wrongly count as urgent? They disagree about the hours too, but eight or nine makes no difference when the limit is four. That's a real dispute, and an idle one.</p></div>
+<p>So there are two steps before anybody argues. Find the questions on which the two sides really differ. Then, among those, find the one that the decision turns on.</p>
+<h2>Each kind is settled in its own way</h2>
+<div class="scroll"><table><thead><tr><th>Kind</th><th>It asks</th><th>What can settle it</th><th>What can't</th></tr></thead><tbody>
+<tr><td><b>Fact</b></td><td>Did it happen? Is it so?</td><td>Looking: a log, a count, a witness</td><td>How bad it would be if true</td></tr>
+<tr><td><b>Definition</b></td><td>Does it count as one of these?</td><td>The agreed wording and what it was for</td><td>More measurement</td></tr>
+<tr><td><b>Value</b></td><td>How good, bad or serious is it?</td><td>Standards both sides accept, and comparison with other cases</td><td>A definition</td></tr>
+<tr><td><b>Policy</b></td><td>What should be done?</td><td>Comparing the options, with their costs</td><td>Any one of the other three alone</td></tr>
+</tbody></table></div>
+<p>The order matters, loosely. Facts usually come first, because you can't classify or judge an event you can't agree on. Policy comes last, because it draws on the other three. A meeting that opens with "so what are we going to do?" often finds itself back at "what actually happened?" half an hour later.</p>
+<h2>The words for this</h2>
+<div class="def">
+<p><b>Issue:</b> a question that the two sides answer differently.</p>
+<p><b>Stasis</b> (plural stases): the point where the two sides meet head on. Ancient Greek teachers of rhetoric sorted disputes by fact, definition and quality.<sup data-s="stasis"></sup> Writing courses still teach those, with policy as a fourth.<sup data-s="owl"></sup></p>
+<p><b>Verbal dispute:</b> two sides who seem to disagree about the world, and really differ only over what a word means.</p>
+</div>
+<h2>Is it only a word?</h2>
+<p>"The migration is done." "No, it isn't." One means that the data has moved. The other means that the old system is switched off. To test for this, bar the word. Have both say what they mean without "done". If they then agree on everything, the dispute was probably verbal.<sup data-s="chalmers"></sup> If something is left over, you've found the real issue, stated better than before.</p>
+<p>A dispute over a word still matters when something hangs on the word. Whether the ticket was "urgent" decides who owes $3,000. So barring the word isn't the end of it there. You also have to ask what the clause was meant to do.</p>
+<h2>Worked example: was it a security incident?</h2>
+<div class="change"><b>The argument</b>A laptop with client files was left in a taxi and came back 40 minutes later. Policy says clients are told about any security incident within a day. Priya says the clients must be told. Marc says that's absurd, because the disk is encrypted and nobody lost anything.</div>
+<ol class="work">
+<li><p><b>List what both accept.</b> The laptop was out of our hands for 40 minutes. The disk is encrypted. It came back. So there's no dispute about these facts.</p></li>
+<li><p><b>Go down the kinds.</b> Definition: Priya counts any loss of control over client data as an incident. Marc counts only loss of the data. They differ. Value: Marc says no harm was done. Priya hasn't denied it. Policy: tell, or don't.</p></li>
+<li><p><b>Find the one that carries the decision.</b> If it's an incident, the policy already says what to do. So the definition decides it. Marc's point about harm doesn't answer Priya, unless harm is part of what "incident" means.</p></li>
+<li><p><b>Rewrite the question.</b> "Does our policy's word 'incident' cover a period when client data was out of our control but unreadable?"</p></li>
+<li><p><b>Say what would settle it.</b> The policy's own definition, if there is one. Then its purpose, and how earlier cases were treated. Asking the taxi driver what happened wouldn't help.</p></li>
+<li><p><b>Keep the other dispute, separately.</b> If the policy does cover it and telling clients seems pointless, then "should the policy say this?" is a good policy question. It's for next month, and it doesn't change what's owed today.</p></li>
+</ol>
+<h2>Where this stops working</h2>
+<ul>
+<li><b>One sentence can raise several.</b> "He abandoned the project" claims a fact, puts it under a name and condemns it. Take the parts one at a time.</li>
+<li><b>The kinds lean on each other.</b> Which facts are worth checking depends on what you think matters. So expect to go back up the list.</li>
+<li><b>There's a question before all four:</b> is this ours to decide? If it belongs to somebody else, a perfect answer changes nothing.</li>
+<li><b>It's a tool for sorting.</b> It comes from practice in courts and classrooms. It doesn't tell you who's right, and the sources here offer no measurement of how much time it saves.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-1"></div>
+<h2>Reading</h2>
+<p><a href="https://owl.purdue.edu/owl/general_writing/the_writing_process/stasis_theory/index.html">Purdue Online Writing Lab, "Stasis Theory"</a>. Look at the questions listed under each of the four, and try them on a dispute of your own. For how to spot a dispute that's only about words, read the first sections of <a href="https://consc.net/papers/verbal.pdf">Chalmers, "Verbal Disputes"</a>.</p>
+</section>
+
+<section id="v-lesson-2">
+<h1>Lesson 2: What kind of conversation this is</h1>
+<p>It's easy to assume that a good point is a good point wherever it's made. But "I'll agree to your date if you take the migration off my team" is a perfectly good move in one conversation and no reason at all in another. It can get you a signature. It can't make the date achievable.</p>
+<h2>Find the line where it changes</h2>
+<p>Lena and Omar are working out whether a new invoice system can take over all the open invoices by March 1. They begin by finding out. Somewhere the conversation turns into a different kind. Pick the first line of the new kind.</p>
+<div class="two"><div id="t-lines" role="group" aria-label="Lines of the conversation"></div>
+<div><div id="fig-t"></div><p id="t-say" class="say" aria-live="polite"></p></div></div>
+<h2>Four conversations, four aims</h2>
+<p>A conversation starts from some gap between the people in it, and each kind closes a different gap.<sup data-s="walton07"></sup></p>
+<div id="fig-k" class="four"></div>
+<p>The aim decides which moves count. In an inquiry, only evidence counts, and a fact that hurts your side has to go on the table. In a negotiation you may keep your limit to yourself, and an offer needs no justification. Trouble comes when two people are holding each other to different ones, or when a result from one gets used as a result from the other.</p>
+<h2>The words for this</h2>
+<div class="def">
+<p><b>Dialectical shift:</b> a change from one kind to another partway through. It's legitimate when the second conversation serves the first, and illegitimate when it's used to win the first by other means.<sup data-s="walton07"></sup></p>
+</div>
+<p>The four kinds come from the argument theorists Douglas Walton and Erik Krabbe. Theirs has two more: seeking information, where one person knows and the other asks, and the quarrel.<sup data-s="walton07"></sup></p>
+<h2>A shift can be the right move</h2>
+<p>Suppose two firms are stuck on the price of an extension, because neither knows how much work it is. They stop bargaining, and ask an engineer for an estimate. That's a shift to inquiry, and it lets the negotiation go on. What makes it legitimate is that both know they've shifted, both would accept the result, and they come back.</p>
+<p>So announce a shift when you make one, and carry back only what the second conversation can really deliver.</p>
+<h2>Worked example: a hiring panel</h2>
+<div class="change"><b>The case</b>Three interviewers meet about a candidate for a senior role. Within ten minutes, one is arguing that the candidate is weak on databases, one is offering to drop her objection if the next opening goes to her team, and one is asking what salary would get a yes.</div>
+<ol class="work">
+<li><p><b>Name the questions.</b> Can this person do the job? Should we hire them? On what terms?</p></li>
+<li><p><b>Give each its kind.</b> The first is an inquiry. The second is a deliberation. The third is a negotiation, and it's with the candidate.</p></li>
+<li><p><b>Spot the move that's in the wrong place.</b> Dropping an objection in return for the next opening is a bargain. It tells you nothing about databases. Treat her objection as withdrawn and the panel has lost evidence and thinks it has gained agreement.</p></li>
+<li><p><b>Put them in order.</b> Inquiry first, because people who have begun to bargain have a reason to shade what they report. Then deliberate. Negotiate last.</p></li>
+<li><p><b>Say when you move on.</b> "We've finished with what we saw. Two of three think the databases are weak. Now, given that, do we hire?" The weakness stays on the record, whatever is decided.</p></li>
+</ol>
+<h2>What the aim does to the people arguing</h2>
+<div class="two"><div><p>Matthew Fisher and colleagues paired 130 people online with somebody who took the opposite view on a contested public question. Some were told to outperform the other person, and some to learn as much as they could. Then each was asked how far they agreed that, since people hold opposite views, at least one side must be wrong.</p>
+<p>Those who'd argued to learn agreed less. People who hadn't argued at all answered much like the ones who'd argued to win, so it was arguing to learn that had moved people. Two later experiments found smaller gaps in the same direction, even when people only expected to argue.<sup data-s="fisher"></sup></p>
+<p>These were strangers, on moral and political topics, and the effects were small to moderate. So take a narrow point from it: the conversation people think they're in can change how they see the question itself.</p></div><div id="fig-fi"></div></div>
+<h2>Where this stops working</h2>
+<ul>
+<li><b>Real meetings mix them.</b> A quarterly review is an inquiry and a negotiation over next year's budget in the same hour. You can't always separate them. You can always ask which one a given remark belongs to.</li>
+<li><b>People don't always say which one they're in.</b> If somebody gains by keeping it vague, naming it helps the others more than it helps them.</li>
+<li><b>A deal can change the facts.</b> An extra person makes a date more achievable. That's a new plan, and it needs a new check.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-2"></div>
+<h2>Reading</h2>
+<p><a href="https://philarchive.org/archive/WALTOD-2">Walton and Macagno, "Types of Dialogue, Dialectical Relevance and Textual Congruity"</a>, 2007. Read table 1 and case 6, where a union leader's threat turns persuasion into negotiation. Look for the test that separates a legitimate shift from the other kind.</p>
+</section>
+
+<section id="v-lesson-3">
+<h1>Lesson 3: Who has to show what</h1>
+<p>"Prove that it isn't safe." "No, you prove that it is." Both sides can have a fair point, and the argument still goes to whoever gets to sit back and wait. So before the evidence, settle three things: who has to show something, how much is enough, and what happens if nobody manages it.</p>
+<h2>Who loses if the talking stops now?</h2>
+<p>A supplier bills 92 hours at $200. The contract pays for hours that the supplier can show were worked. At each move, decide who'd lose the point if nobody said another word. That side is the one that has to answer. Move 1 is done: the supplier has claimed 92 hours and shown nothing, so the supplier would lose them.</p>
+<div class="two"><div><p id="u-move" class="lead"></p><p id="u-q"></p><div id="u-b"></div><p id="u-say" class="say" aria-live="polite"></p></div><div id="fig-u"></div></div>
+<p data-after="u" hidden>Two different things are going on. What you need to do next keeps changing sides. What has to be shown by the end, and by whom, never changed: the supplier has to show the hours. That's fixed by the contract, and it decides the matter if the evidence ends up balanced.</p>
+<h2>The words for this</h2>
+<div class="def">
+<p><b>Burden of proof</b> (in law, the burden of persuasion): the duty to have shown a claim, to the required degree, by the end. If it isn't met, that side loses the point.</p>
+<p><b>Tactical burden:</b> the need to answer now, because you'd lose if things stopped here. It can change sides any number of times. The burden of proof stays put.<sup data-s="prakken"></sup></p>
+<p><b>Presumption:</b> what stands unless somebody shows otherwise.</p>
+<p><b>Standard of proof:</b> how much showing is enough.</p>
+</div>
+<h2>How much is enough depends on what a mistake costs</h2>
+<div class="two"><div id="fig-s"></div><div>
+<p>Courts use different standards for different stakes. An ordinary civil claim has to be more likely true than not. Some weightier ones need clear and convincing evidence. A criminal conviction has to be beyond reasonable doubt.<sup data-s="lii"></sup></p>
+<p>The same evidence can pass one and fail the next. A log that makes it 70% likely that somebody shared a password is enough to reset the password. It isn't enough to dismiss them. A needless reset costs two minutes, and a wrongful dismissal costs a career.</p>
+<p>So set the standard by asking which mistake would be worse, and by how much. Set it before you see the evidence. Otherwise people raise the bar for conclusions they dislike.</p>
+</div></div>
+<h2>Worked example: must the old approval step stay?</h2>
+<div class="change"><b>The argument</b>Every purchase over $500 needs a director's signature. Kim proposes $2,500. Lee says, "It'll be abused. Show me that it won't." Kim says, "Show me that the rule has ever caught anything."</div>
+<ol class="work">
+<li><p><b>Separate the claims.</b> Kim claims that the change is better. Lee claims that it'll be abused. Each is a claim, so each needs support from the person who makes it.</p></li>
+<li><p><b>Ask what stands by default.</b> The present rule. It's in force, so the one who wants the change has the burden of proof on the whole question.</p></li>
+<li><p><b>Ask whether that default is earned.</b> A rule can be in place because somebody weighed it, or because nobody looked. This one dates from when the firm had 30 staff. That's a reason to keep the standard light.</p></li>
+<li><p><b>Turn "prove it won't" into something that can be shown.</b> Nobody can show that abuse will never happen. Kim can show what the signature caught. Last year directors signed 1,140 requests between $500 and $2,500 and refused 3, worth $4,100 together.</p></li>
+<li><p><b>See who has to answer now.</b> Lee does. "It deterred the bad ones, so they were never sent" is a fair reply. It's also a claim, and the test for it is the years before the rule, or a three-month trial.</p></li>
+<li><p><b>Fix the standard.</b> The change can be reversed in a day, and no single order can lose more than $2,500. "More likely better than not" is enough. For a change you couldn't undo, it wouldn't be. Two safeguards keep the loss small: watch for orders split to stay under the limit, and cap the total for each person each month.</p></li>
+</ol>
+<h2>"Nobody has shown that it's wrong"</h2>
+<p>A lack of evidence against a claim isn't evidence for it, unless somebody looked in the place where it would have shown up. <a href="../LOGIC-100/#lesson-8">LOGIC-100, lesson 8</a> calls the mistake an appeal to ignorance. A burden of proof makes that step look legitimate: "you haven't proved it, so it's false". What the rule gives you is a decision for now. It doesn't give you a fact. After a failed claim for the 92 hours you may refuse to pay, and you still don't know that the hours weren't worked.</p>
+<h2>What the research found</h2>
+<p>People don't place the burden neutrally. Jeremy Bailenson gave 48 students nine short written arguments, built so that both speakers' claims were equally convincing. Asked which speaker had more of the burden, they named the one who spoke first in 58% of cases.<sup data-s="bail"></sup> That's a modest tilt in one small study, with everything else held level. It still gives a reason to ask why somebody is being made to prove something. The duty comes from making a claim, whoever spoke first.</p>
+<p>There's also an argument against leaning on burdens at all. Ulrike Hahn and Mike Oaksford point out that a court has to reach a decision, so it needs a threshold and somebody who loses when it isn't reached. Many discussions only need to make a belief stronger or weaker. There, evidence that falls short of the threshold still counts for what it's worth.<sup data-s="hahn"></sup> So ask about the burden when something must be decided, and ask how far the evidence moves you when it mustn't.</p>
+<h2>Where this stops working</h2>
+<ul>
+<li><b>It can be used to stall.</b> Asking "can you prove that?" costs nothing, and answering can take a week. Ask for what the decision needs, and no more.</li>
+<li><b>The default favors whoever wrote it.</b> "We've always done it this way" puts the whole burden on the newcomer. Doing nothing is an option with costs of its own, so make it defend itself when those costs are high.</li>
+<li><b>Access to the evidence counts.</b> If only one side can see the records, it may be fair to ask that side to produce them, whoever carries the burden.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-3"></div>
+<h2>Reading</h2>
+<p><a href="https://www.ai.rug.nl/~verheij/sysu2018/readings/PrakkenSartor2009ALogicalAnalysisofBurdensofProof.pdf">Prakken and Sartor, "A Logical Analysis of Burdens of Proof"</a>, 2009, section 4. Look for the self-defense case, where one side must produce some evidence and the other must then disprove it. It shows why "who has the burden?" can have two right answers.</p>
+</section>
+
+<section id="v-lesson-4">
+<h1>Lesson 4: Familiar patterns and their weak points</h1>
+<p>"It's just like the Lisbon office, and that worked." "Allow one exception and there'll be fifty." "We want faster releases, so let's drop the review." Each of these can be a good argument or an empty one, and you can't tell which from its shape. People who know the shape often stop there and call it a fallacy, or else they nod. The shape tells you something more useful: which questions to ask.</p>
+<h2>It worked there, so it'll work here</h2>
+<div class="two"><div>
+<p>In Lisbon, teams took over their own expense approvals, and processing time fell from nine days to two. Denver has about as many staff, the same software and the same policy. So it'll work in Denver.</p>
+<p>A long list of similarities feels like strength. But most of them had nothing to do with the result. What made Lisbon fast was a finance clerk who sat with the teams and answered questions the same day. Denver has nobody like that.</p>
+<p>So don't count similarities. Ask what produced the result there, and check whether that's here. One difference outweighs ten matches if it's the one that did the work. <a href="../LOGIC-103/#lesson-10">LOGIC-103, lesson 10</a> shows how to find out what a result depended on.</p>
+</div><div id="fig-a"></div></div>
+<h2>You did it for them, so do it for us</h2>
+<p>A <b>precedent</b> looks the same and works differently. "You gave the Oslo team an extension" doesn't say that it turned out well. It says that you decided it, so like cases should be treated alike. In law a precedent binds the later court even if that court thinks it was decided wrongly, unless it has the power to overrule it. An analogy has only as much weight as the likeness gives it.<sup data-s="precedent"></sup> You answer a precedent by showing a difference that matters to the reason behind the first decision.</p>
+<h2>One step leads to the next</h2>
+<p>"If one team skips the security review, the next will ask. Then it'll be normal. Then something serious gets through." Set how likely you think each step is, <b>given that the one before it has happened</b>. Then guess how likely the last one is before you look.</p>
+<div class="two"><div>
+<div id="sl-in"></div>
+<label class="sl"><span>Your guess for the whole slide: <b id="sl-gv"></b>%</span><input type="range" id="sl-g" min="0" max="100" step="5" value="50"></label>
+<button id="sl-go">Show the slide</button>
+</div><div><div id="fig-l"></div><p id="sl-say" class="say" aria-live="polite"></p></div></div>
+<div data-after="sl" hidden><p>Each step can be likely while the whole slide isn't, because every link has to hold. That doesn't make the argument worthless. A small chance of a very bad end can be a good reason to stop at the top. Readers treat it that way. In one experiment, 60 students rated slippery slope arguments as more convincing when the end was more likely, and also when it was worse.<sup data-s="corner"></sup></p>
+<p>The sum covers this one route. The same bad end can come by others, so also ask how likely it is if you refuse the exception.</p></div>
+<p>There's a second way down a slope, with no chain of events in it. Once a borderline case is let in, the next one looks more like the cases already accepted.<sup data-s="corner"></sup> To stop that, write down why this one was an exception.</p>
+<h2>The questions, pattern by pattern</h2>
+<p>Patterns like these are called <b>argument schemes</b>, and each comes with <b>critical questions</b>. LOGIC-100 gave the ones for expert opinion. These are the other four that do most of the work in a working week.</p>
+<div class="scroll"><table><thead><tr><th>Pattern</th><th>It says</th><th>Ask</th></tr></thead><tbody>
+<tr><td><b>Analogy</b></td><td>It held there, and this is alike</td><td>What produced the result there? Is that here? Is there an equally close case that went the other way?</td></tr>
+<tr><td><b>Sign</b></td><td>We see the mark, so the thing is there</td><td>How often does the mark appear with the thing, and how often without it? (<a href="../LOGIC-100/#lesson-5">LOGIC-100, lesson 5</a> does the sum)</td></tr>
+<tr><td><b>Slippery slope</b></td><td>The first step leads by stages to a bad end</td><td>What drives each step? How likely is it, given the last? Where could you stop? How likely is the same end if you refuse?<sup data-s="slope"></sup></td></tr>
+<tr><td><b>Practical reasoning</b></td><td>We want G, and A gets us G, so do A</td><td>What other goals does A hurt? What else would get us G? Is A the best of them? Can we do it? What are its side effects?<sup data-s="okstate"></sup></td></tr>
+</tbody></table></div>
+<p>A bad answer hurts in different places. "A clerk made it work in Lisbon" <b>undercuts</b> the argument: its facts may be right, and they no longer support the claim. "It would double the error rate" <b>rebuts</b> the claim: the first argument is left alone, and there's now a separate reason against. Say which, because they need different replies.</p>
+<h2>Worked example: drop the second reviewer</h2>
+<div class="change"><b>The argument</b>We want releases to go out faster. Waiting for a second reviewer adds a day and a half. So we should drop the second reviewer. The payments team did, and nothing broke.</div>
+<ol class="work">
+<li><p><b>Name the patterns.</b> The first three sentences are practical reasoning. The last is an analogy. They're separate reasons for one claim.</p></li>
+<li><p><b>Question the first.</b> Other goals: fewer faults reach clients. Other ways: most of that day and a half may be waiting, so a rule that reviews are picked up within two hours could save most of it and keep the check.</p></li>
+<li><p><b>Question the second.</b> What kept the payments team safe? It has an automated test for nearly every rule it ships. If this team doesn't, the thing that did the work is missing.</p></li>
+<li><p><b>Question "nothing broke".</b> In how many releases, and over how long? If one release in 40 breaks and they've made 12 since the change, a clean run was likely either way: 0.975 multiplied by itself 12 times is 74%.</p></li>
+<li><p><b>Say what's left.</b> The goal stands, and so does the delay. Neither reason supports this way of cutting it. The better proposal is the two-hour rule, tried for a month.</p></li>
+</ol>
+<h2>Where this stops working</h2>
+<ul>
+<li><b>The lists aren't complete.</b> Theorists sort the patterns differently and give different questions. Use them as prompts. An unlisted question can be the one that matters.</li>
+<li><b>One argument can fit two patterns.</b> "They've gone quiet, as Norwood did before it cancelled" is both a sign and an analogy. Ask both sets.</li>
+<li><b>Asking isn't answering.</b> Raising all five questions about every proposal is a way to stop anything from happening. Ask the one whose answer you have a reason to doubt.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-4"></div>
+<h2>Reading</h2>
+<p><a href="https://distantreader.org/stacks/journals/il/il-2489.pdf">Van der Burg, on Walton's "Slippery Slope Arguments"</a>, 1993. Look for the six ways to answer a slippery slope, and for the ones that accept the bad end and still go ahead. For precedent, read the first sections of <a href="https://plato.stanford.edu/archives/sum2020/entries/legal-reas-prec/">"Precedent and Analogy in Legal Reasoning"</a> in the Stanford Encyclopedia of Philosophy.</p>
+</section>
+
+<section id="v-lesson-5">
+<h1>Lesson 5: Numbers in an argument</h1>
+<p>"Complaints are up 13%." A number like that tends to end the discussion, since disputing it sounds like disputing arithmetic. The arithmetic is usually right. What deserves the argument is everything that was chosen before the sum was done.</p>
+<h2>One record, opposite headlines</h2>
+<p>This is a support desk's complaint count over 18 months. Nothing in the record will change. Before you touch it, decide whether service is getting worse. Then try to make the headline say that complaints are up by more than 10%, and after that, that they're down by more than 20%.</p>
+<div class="two"><div>
+<label class="sl"><span>Count from: <b id="n-m"></b></span><input type="range" id="n-s" min="0" max="16" value="0"></label>
+<label><input type="checkbox" id="n-c">Cut the axis just below the lowest bar</label>
+<label><input type="checkbox" id="n-p">Show complaints per 100 clients</label>
+<div class="out one"><div><p>The headline</p><strong id="n-h"></strong></div><div><p>How tall the last bar looks beside the first</p><strong id="n-l"></strong></div></div>
+</div><div><div id="fig-n"></div><p id="n-say" class="say" aria-live="polite"></p></div></div>
+<div data-after="n" hidden><p>All of those headlines are true. They answer different questions, and the person who picked the start month picked the answer.</p>
+<p>A fairer comparison sets June against the June before, so that a busy season can't decide it. The count went from 405 to 426, up 5%. Over the same year the desk gained 240 clients, so complaints per 100 clients went from 36.8 to 31.8, down 14%. The rate is the better guide to service, because more clients should bring more complaints. You can say both reasons aloud, to people who'd prefer a different number.</p></div>
+<h2>Up 50%, of what?</h2>
+<div class="two"><div>
+<p>Faulty shipments went from 2 in 1,000 to 3 in 1,000. You can say they're up by 50%. You can also say they're up by a tenth of a percentage point. Both are right.</p>
+<p>The first is a <b>relative</b> change: it compares the new rate with the old one. The second is an <b>absolute</b> change: it gives how many more there are in every 1,000. To work out what a fix is worth, you need the absolute one.</p>
+<p>When you're given one, ask for the other. If you can't get it, ask for the starting rate, and work it out.</p>
+</div><div id="fig-r"></div></div>
+<h2>Which average?</h2>
+<div class="two"><div id="fig-v"></div><div>
+<p>Ten contract changes were approved. Nine took two days each and one took 92. The average is 11 days, if that means the total shared out. It's two days, if it means the one in the middle. Nobody waited 11 days.</p>
+<p>Use the <b>mean</b> when the total is what matters, such as staff time to budget for. Use the <b>median</b> when you want to know what a typical case is like. If the two are far apart, the cases are uneven, often because of a few very large ones. Look at those before you argue about the average.</p>
+</div></div>
+<h2>The words for this</h2>
+<div class="def">
+<p><b>Denominator:</b> the number you divide by. It's what the figure is "per" or "out of".</p>
+<p><b>Relative change:</b> the change divided by the starting value.</p>
+<p><b>Absolute change:</b> the change itself. Between two percentages it's given in <b>percentage points</b>.</p>
+<p><b>Mean and median:</b> the total shared equally, and the middle value once they're in order.</p>
+</div>
+<h2>Worked example: "cuts losses by 40%"</h2>
+<div class="change"><b>The claim</b>A packaging firm says its new box cuts breakages by 40%. It costs $1.50 more a shipment. You send 12,000 shipments a year, and a breakage costs you $250.</div>
+<ol class="work">
+<li><p><b>40% of what?</b> Ask for the starting rate. In the firm's trial, breakages went from 5 in 1,000 to 3 in 1,000. So 40% is right, and it's a fifth of a percentage point.</p></li>
+<li><p><b>Turn it into your numbers.</b> If your rate is like theirs, you have 60 breakages a year and would have 36.</p></li>
+<li><p><b>Price it.</b> 24 fewer, at $250, saves $6,000 a year.</p></li>
+<li><p><b>Set the cost beside it.</b> $1.50 on 12,000 shipments is $18,000. The box loses $12,000 a year.</p></li>
+<li><p><b>Find what would turn it around.</b> The saving per shipment has to reach $1.50. At a 40% cut and $250 a time, that needs a starting rate of 15 in 1,000. So the useful question is, "Do we have any route that breaks 15 or more in 1,000?"</p></li>
+<li><p><b>Ask about the trial.</b> How many shipments, how picked, and compared with what? With 1,000 in each group, 5 against 3 could easily be luck. <a href="../LOGIC-103/">LOGIC-103</a> covers how to tell.</p></li>
+</ol>
+<h2>What the research found</h2>
+<p>A Cochrane review pooled 35 studies of how health figures are put to patients and professionals. The same benefit was more persuasive as a relative reduction than as an absolute one, by 0.66 of a standard deviation, which is a sizeable gap. People understood the two about equally well, so understanding didn't protect them. None of the studies looked at what people then did.<sup data-s="akl"></sup></p>
+<p>Cut axes have an effect too. In five studies, 84% of people judged the differences in bar charts to be larger when the axis was cut. A warning shrank the effect without removing it, and it also showed up in people doing doctorates in quantitative subjects.<sup data-s="yang"></sup></p>
+<p>It doesn't follow that every axis must start at zero. Michael Correll and colleagues found the same exaggeration in line charts, and marking the cut on the chart didn't reliably cure it. They still argue against a ban. When small changes matter, or the zero means nothing, as with a temperature, a full axis hides what the reader needs to see. Nobody can say how big an effect should look without knowing how big an effect matters.<sup data-s="correll"></sup></p>
+<h2>Where this stops working</h2>
+<ul>
+<li><b>Choosing isn't cheating.</b> Every chart starts somewhere. What matters is whether the reason for the choice would survive being said aloud.</li>
+<li><b>A sound figure can still be beside the point.</b> Complaints per 100 clients says nothing about how serious they were. That's lesson 1 again.</li>
+<li><b>Rates can hide size.</b> One site with 2 accidents among 10 staff looks far worse than another with 30 among 1,000. Small groups swing widely by luck, so ask for the counts as well.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-5"></div>
+<h2>Reading</h2>
+<p><a href="https://www.cochrane.org/CD006776">"Using different statistical formats for presenting health information"</a>, the plain summary of the Cochrane review. Look for the gap between what people understood and what persuaded them.</p>
+</section>
+
+<section id="v-lesson-6">
+<h1>Lesson 6: Trusting what you can't check</h1>
+<p>Two specialists disagree, and you don't know enough to say who's right. It's tempting to give up, to go with the one who sounds surest, or to count heads. You can't judge the subject. You can still judge a good deal about the people and how they came to their answers.</p>
+<h2>Two views of a roof</h2>
+<div class="change"><b>The dispute</b>A roofing firm says that the warehouse roof has to be replaced now, for $140,000. A surveyor says that a $22,000 repair will give it five more years. You can't judge the roof yourself.</div>
+<div class="two"><div><p>Here are five questions that you could put to both. Pick the one you'd ask first, and then try the others.</p>
+<div id="e-b" role="group" aria-label="Questions to both experts"></div></div>
+<div><div id="fig-w"></div><p id="e-say" class="say" aria-live="polite">Ask a question to fill in its row.</p></div></div>
+<div data-after="e" hidden><p>None of these needs any knowledge of roofs. The philosopher Alvin Goldman lists five places for an outsider to look: how each side argues and answers the other, who else agrees, who vouches for them, what they stand to gain, and their record. He thinks that the record may be the best of the five.<sup data-s="goldman"></sup> The first and last questions above are our additions.</p></div>
+<h2>Who else agrees?</h2>
+<div class="two"><div id="fig-four"></div><div>
+<p>Suppose that three more advisers back the roofing firm. That's impressive only if they looked for themselves. If all three read the firm's report, you still have one look at the roof, with four signatures.</p>
+<p>Goldman's version: a further expert who'd agree with the first whether or not the claim is true adds nothing.<sup data-s="goldman"></sup> So before you count heads, ask each one, "How did you find out?" <a href="../LOGIC-102/#lesson-5">LOGIC-102, lesson 5</a> shows how much separate looks are worth, and what's lost when they share a source.</p>
+</div></div>
+<h2>The words for this</h2>
+<div class="def">
+<p><b>Testimony:</b> what you accept because somebody told you.</p>
+<p><b>Independent sources:</b> each one's mistakes have nothing to do with the other's. If one is wrong, that doesn't make the other more likely to be wrong.</p>
+<p><b>Conflict of interest:</b> a source gains from one answer.</p>
+</div>
+<h2>Worked example: from five answers to a decision</h2>
+<ol class="work">
+<li><p><b>Find what they disagree about.</b> The firm says that most of the boards under the tiles are rotten. The surveyor says that about a tenth are. So it's a question of fact, and somebody could look.</p></li>
+<li><p><b>Weigh the evidence before the motives.</b> Fourteen places with the tiles lifted count for more than two seen from a ladder. That would hold even if nobody were being paid.</p></li>
+<li><p><b>Use the motive for what it's worth.</b> The firm earns $140,000 from one answer. That lowers the weight of its word. It doesn't show that it's wrong.</p></li>
+<li><p><b>Test the prediction.</b> Have a third roofer lift tiles at the north end, with both present, and send you photographs. You can't judge the theory. You can see whether the boards are rotten.</p></li>
+<li><p><b>Say what each mistake costs.</b> Replacing early means spending $118,000 more now than you need to, though you do get a new roof. Repairing wrongly wastes $22,000 and puts the stock at risk.</p></li>
+<li><p><b>Decide at the right strength.</b> Repair, unless the north end is rotten, and put a second look in the calendar for two years from now.</p></li>
+</ol>
+<h2>Leave the page to judge the page</h2>
+<p>Ten professional fact checkers, 10 historians with doctorates and 25 students at Stanford were asked to judge websites. The historians and students mostly stayed on the site and studied how it looked and read. The fact checkers left it almost at once, and opened other tabs to see who was behind it and what others said. They reached better judgments, and did it faster.<sup data-s="lateral"></sup> That's a small study of a few sites. The habit fits vendor papers and consultants' reports as well: first find out who's talking.</p>
+<h2>How much does money bend an answer?</h2>
+<p>A Cochrane review brought together 75 papers comparing drug and device studies by who paid. Studies paid for by the manufacturer reached favorable conclusions 1.34 times as often as others, and favorable results 1.27 times as often. The usual checks on study quality didn't account for the gap.<sup data-s="lundh"></sup></p>
+<p>Read that both ways. A sponsor is a real reason to discount, even where the method looks clean. And 1.34 times as often is far from always. Throwing out every interested source would throw out a lot that's true. Discount it, and look for the same finding from somebody with nothing to gain.</p>
+<h2>Where this stops working</h2>
+<ul>
+<li><b>A whole field can lean.</b> If everybody who studies a method also sells it, there's no disinterested voice to compare with. Goldman notes that this kind of bias is much harder for an outsider to see.<sup data-s="goldman"></sup></li>
+<li><b>Agreement is only evidence if disagreement was possible.</b> Ask whether anybody who said no would still have been invited.</li>
+<li><b>Some questions have no experts yet.</b> Forecasts about a new market may have no track record behind them at all. Then treat confident answers as opinions, and say so.</li>
+<li><b>Discounting a source isn't refuting it.</b> If you could check the claim directly, do that. Motives matter only while you're relying on somebody's word.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-6"></div>
+<h2>Reading</h2>
+<p><a href="https://core.ac.uk/download/207789751.pdf">Goldman, "Experts: Which Ones Should You Trust?"</a>, 2001. Read section 4, on the numbers of experts. Look for the guru whose followers believe whatever the guru believes.</p>
+</section>
+
+<section id="v-lesson-7">
+<h1>Lesson 7: Moves that break the discussion</h1>
+<p>Some remarks stop a discussion from testing reasons at all. Calling one a fallacy is usually the next such move: it scores a point, and the person who made the remark now has to defend themselves. It's more use to know what the remark broke, and what would put it right.</p>
+<h2>What each move breaks</h2>
+<p>Here's an exchange about a weekly meeting that goes wrong five times. A discussion rests on a few things that both sides have to keep to. For each move, pick the one it broke.</p>
+<div class="two"><div>
+<div id="m-log" class="change"></div>
+<div id="m-b" role="group" aria-label="What did it break?"></div>
+</div><div><div id="fig-m"></div><p id="m-say" class="say" aria-live="polite"></p></div></div>
+<h2>The words for this</h2>
+<div class="def">
+<p><b>Critical discussion:</b> an exchange whose only aim is to resolve a difference of opinion on its merits, by testing the reasons. It's an ideal to measure real discussions against. A vote or a ruling can settle a matter without resolving it. This course uses "settle" for both.</p>
+<p><b>Fallacy,</b> in this sense: a move that breaks one of the rules and so gets in the way of that aim.</p>
+</div>
+<p>This view is called <b>pragma-dialectics</b>. Frans van Eemeren and Rob Grootendorst worked it out in Amsterdam, with ten rules.<sup data-s="rules"></sup> The five above are the ones that come up most at work, in plainer words. It explains something a plain list of fallacies doesn't: the same sentence can be fine in one place and foul in another. "You've never run a warehouse", said in reply to an argument, attacks the speaker's standing to make it, and that breaks the first rule, the freedom to put a view forward. The same words are fair if the only support for the claim was the speaker's experience.</p>
+<h2>Two that are easy to miss</h2>
+<div class="two"><div>
+<h3>The retreat and return</h3>
+<p>"Agile teams don't need documentation." When somebody objects, it becomes "I only mean that documents shouldn't be longer than they're useful." Nobody disagrees with that. Ten minutes later, documentation is being cut from the budget.</p>
+<p>The philosopher Nicholas Shackel named it after a castle. The <b>bailey</b> is the pleasant land you want to live on. The <b>motte</b> is the cramped tower that you can defend. You run to the tower when attacked and go back to the land when it's quiet.<sup data-s="shackel"></sup></p>
+<p><b>To repair it,</b> write down both claims, and ask which one the decision rests on.</p>
+</div><div id="fig-mb"></div></div>
+<div class="two"><div>
+<h3>"What about...?"</h3>
+<p>"Your project went over budget." "What about yours?" It's called <b>whataboutism</b>, and the older name for the personal kind is <b>tu quoque</b>, "you too". If the claim is that the project went over, then the other project is beside the point.</p>
+<p>It isn't always foul. If the claim is "your project should lose its funding because it went over", then a second project that went over and kept its funding is a proper question. It asks whether the rule is applied evenly. Axel Barceló draws the line there: the charge is fair when there's good reason to suspect bias, such as two cases that look alike and no explanation for the different treatment. Without that, it only derails the discussion.<sup data-s="barc"></sup></p>
+<p><b>To repair it,</b> ask, "Is that a reason to think I'm wrong, or a second case we should treat the same way?" Then take the two in turn.</p>
+</div><div><h3>Same words, two claims</h3><table><tbody><tr><td>"It went over budget."</td><td>"What about yours?" leaves that untouched</td></tr><tr><td>"It went over budget, <b>so cut its funding</b>."</td><td>"What about yours?" tests the rule behind the "so"</td></tr></tbody></table></div></div>
+<h2>What the research found</h2>
+<div class="two"><div id="fig-e"></div><div><p>Van Eemeren, Bart Garssen and Bert Meuffels had people rate remarks from short dialogues, from 1, very unreasonable, to 7, very reasonable. The chart shows the averages. People who've never heard of the rules do tell most fouls from fair moves. But "you too" came out on the reasonable side of the middle. In a scientific setting, the authors report, it was always judged unreasonable.<sup data-s="eemeren"></sup> So the insult gets noticed, and the quieter move gets through. These are ratings of written dialogues by people who weren't in the argument.</p></div></div>
+<h2>Worked example: put it back on track</h2>
+<div class="change"><b>The exchange</b>Dana: "The new ticket form is slowing the desk down. Average handling time went from 11 to 14 minutes." Raj: "The desk always complains about change. Anyway, you signed off on the old form, and that was a mess."</div>
+<ol class="work">
+<li><p><b>Find what was claimed.</b> The form is slowing the desk down. The reason: three more minutes a ticket.</p></li>
+<li><p><b>Take the first reply.</b> "Always complains" is about the people. It tells Dana that the desk has no standing to complain, so it breaks "each is free to claim and to doubt". The 14 minutes are untouched.</p></li>
+<li><p><b>Take the second.</b> "You signed off on the old one" is a "you too". It's an attack on Dana's standing again, by way of her past. It would bear on whether she should design forms, and nobody has claimed that.</p></li>
+<li><p><b>Look for the fair point inside.</b> Raj may mean that handling time goes up whenever anything changes, and then comes down. That's a good objection. It undercuts the step from "slower now" to "the form is slower".</p></li>
+<li><p><b>Offer it back.</b> "You may be right that it's only the change. If so, it should be falling by now. Shall we look at it week by week?" No fallacy has been named, and the discussion has a next step that both can accept.</p></li>
+</ol>
+<h2>Where this stops working</h2>
+<ul>
+<li><b>The rules assume both want to settle it by reasons.</b> In a negotiation, holding to your position after losing the argument is allowed. Lesson 2 comes first.</li>
+<li><b>Some people won't be repaired.</b> If each offer to return to the point gets a new dodge, stop trying to settle it with them. Write down the open question and take it to whoever decides.</li>
+<li><b>Repair can be overdone.</b> A chair who corrects every remark is now the one preventing the discussion. Step in for the moves that change where it's going.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-7"></div>
+<h2>Reading</h2>
+<p><a href="https://open.oregonstate.education/goodargument/chapter/ten-rules-for-ethical-arguments/">"Ten Rules for Ethical Arguments"</a>, from an open textbook by Oregon State University. All ten rules, with examples. Look for the closure rule, and think of the last time you saw it kept.</p>
+</section>
+
+<section id="v-lesson-8">
+<h1>Lesson 8: What groups do to reasoning</h1>
+<p>Three people who've each studied two suppliers meet to choose one. All three arrive preferring Norwood. They compare notes, find that they agree, and sign with Norwood. Agreement among three informed people looks like strong evidence.</p>
+<h2>Three sheets, one choice</h2>
+<p>Each of the three has read a file. Every point counts the same, for or against. Read the sheets one at a time, as they'd have to, and decide which supplier is better. Then lay the sheets side by side.</p>
+<div class="two"><div>
+<fieldset><legend>Whose sheet?</legend><div class="row">
+<label><input type="radio" name="h" value="0" checked>Ana</label><label><input type="radio" name="h" value="1">Bo</label><label><input type="radio" name="h" value="2">Cy</label></div></fieldset>
+<ul id="h-sheet"></ul>
+<p id="h-net" aria-live="polite"></p>
+<select id="h-g" aria-label="Your choice of supplier"><option value="">The better supplier is...</option><option>Norwood</option><option>Kestrel</option></select>
+<button id="h-go" disabled>Lay them side by side</button>
+</div><div><div id="fig-h"></div><p id="h-say" class="say" aria-live="polite"></p></div></div>
+<p data-after="h" hidden>Nobody hid anything. Each simply reported what led them to their view, and what they reported was mostly what all three had already read. There's plain arithmetic behind it. If each person has a 40% chance of mentioning any given point, a point that all three know comes up 78% of the time (1 &minus; 0.6 &times; 0.6 &times; 0.6). A point that one person knows comes up 40% of the time. And when a shared point is mentioned, the others nod, so it gets repeated.</p>
+<h2>The words for this</h2>
+<div class="def">
+<p><b>Hidden profile:</b> a decision where the facts that are shared point one way and all the facts together point another.</p>
+<p><b>Group polarization:</b> after discussion, a group that already leaned one way ends up further that way.</p>
+<p><b>Truth wins:</b> one member who has the right answer, and can show why, brings the group round.</p>
+</div>
+<h2>When talking helps, and when it doesn't</h2>
+<div class="two"><div id="fig-d"></div><div>
+<p>You met the four-card task in <a href="../LOGIC-100/#lesson-2">LOGIC-100, lesson 2</a>, where hardly anybody picks the right cards alone. In a study of 143 students, 9% of those working alone got it right, and 75% of the groups did.<sup data-s="moshman"></sup> There's an answer that can be shown to be right, and everybody has all the information. In another experiment 25 small groups worked on a logic puzzle. In 11 of them somebody had the right answer at the start, and all 11 groups ended with it, although in four that person wasn't the most confident.<sup data-s="trouche"></sup></p>
+<p>Now spread the facts out. A review of 65 studies found that groups whose key facts were spread out were eight times less likely to find the best option than groups where everybody had everything.<sup data-s="lu"></sup> In the study in the lower part of the chart, groups of three chose a pilot for an airline. If all three came in with the same wrong favorite, 7% found the right one. Disagreement at the start helped, even when everybody was wrong: those groups talked for longer and brought up more of what they knew.<sup data-s="schulz"></sup></p>
+</div></div>
+<h2>Surer, with nothing new</h2>
+<p>When most of a group leans one way, most of the arguments that come up lean that way too, and people like to be seen on the right side of their group. In the early experiments on this, 12 of the 13 groups moved toward more risk than their members had favored before.<sup data-s="sunstein"></sup></p>
+<p>So when everybody is surer after an hour, ask what they learned. Hearing that four colleagues reached the same view separately is a reason to be surer. Hearing four readings of the same sheet isn't.</p>
+<p>A common remedy is to ask somebody to argue the other side. In one study a person who really disagreed led the others to more and better solutions than any of three kinds of devil's advocate,<sup data-s="nemeth"></sup> though in another an advocate still beat having no conflict at all.<sup data-s="valacich"></sup> So find somebody who really disagrees if you can, and appoint one if you can't.</p>
+<h2>Worked example: run the supplier meeting again</h2>
+<ol class="work">
+<li><p><b>Collect before you talk.</b> Each sends in, separately, the points for and against both suppliers, and a ranking. Now nobody's list has been shaped by the first speaker.</p></li>
+<li><p><b>Sort by how many people had each point.</b> Read out the ones that only one person had. They're the ones a discussion would miss.</p></li>
+<li><p><b>Discuss the facts before the preferences.</b> Once "I'd go with Norwood" has been said three times, every later fact is a reason to reopen something that feels closed.</p></li>
+<li><p><b>Look for real disagreement.</b> Did anybody rank Kestrel first, or come close? Ask that person to start.</p></li>
+<li><p><b>Choose, then ask what each person moved on.</b> If nobody can name a new fact, the meeting has added nothing to what the lists already showed.</p></li>
+</ol>
+<p>These steps follow from the findings above. The studies didn't test this exact routine.</p>
+<h2>Where this stops working</h2>
+<ul>
+<li><b>Most of this comes from the laboratory.</b> The groups were mostly students, with an answer fixed in advance. Your colleagues know who tends to be right about what, and that can help or harm.</li>
+<li><b>If nobody has the missing fact, pooling can't find it.</b> A group that shares everything can still be wrong together.</li>
+<li><b>It takes time.</b> For a choice that you can undo next week, one person deciding is usually enough.</li>
+</ul>
+<details><summary>A theory that would explain it: is reasoning made for arguing?</summary><div>
+<p>Hugo Mercier and Dan Sperber think that people reason poorly alone because reasoning is for exchanging reasons with others. We're good at producing arguments for our own side, and better at judging other people's. A group with real disagreement in it has both.<sup data-s="mercier"></sup></p>
+<p>The theory is disputed. Sinan Dogramaci asks why it should benefit me to bring you round to my view, when I'm as likely as you to be the biased one, and why reasoning alone wouldn't have been useful too. He calls the account incomplete.<sup data-s="dogramaci"></sup></p></div></details>
+<h2>Exercises</h2>
+<div id="x-8"></div>
+<h2>Reading</h2>
+<p><a href="https://www.psy.lmu.de/wirtschaftspsychologie/forschung/working_paper/wop_2006_3.pdf">Schulz-Hardt and others, "Group Decision Making in Hidden Profile Situations"</a>, 2006, the introduction and the results on decision quality. Look for what disagreement did to how long the groups talked and which facts they repeated.</p>
+</section>
+
+<section id="v-lesson-9">
+<h1>Lesson 9: Finding the crux</h1>
+<p>When people disagree, they usually argue about whatever was said last, or about the point on which they feel strongest. Both are poor guides. A dispute can have five disagreements in it, and winning four of them may change nobody's mind about what to do.</p>
+<h2>Which one is worth checking?</h2>
+<p>Ana wants to bring the support desk in-house. Ben doesn't. They've listed five statements behind their views. You can have one of them checked. Pick the one you'd check first, and see what each of them would do if it came out against them. Then try the rest.</p>
+<div class="two"><div><div id="c-b" role="group" aria-label="Statements to check"></div></div>
+<div><div id="fig-c"></div><p id="c-say" class="say" aria-live="polite">Pick a statement to see what each of them would do if it came out the other way.</p></div></div>
+<p>To find this in a real dispute, ask each person the same question about each statement: "If you turned out to be wrong about this, would you change your mind about what we should do?" The answers can surprise the person who gives them. A point that they've defended hard may turn out to carry no weight.</p>
+<h2>The words for this</h2>
+<div class="def">
+<p><b>Crux:</b> a statement such that, if you changed your mind about it, you'd change your mind about the conclusion.</p>
+<p><b>Double crux:</b> one statement that's a crux for both sides, and that they disagree about.<sup data-s="crux"></sup></p>
+</div>
+<p>A double crux is worth a lot, because one answer moves somebody. Whichever way the check comes out, either Ana or Ben changes their view, and both agreed beforehand that it should.</p>
+<h2>What to do with each statement</h2>
+<div class="scroll"><table><thead><tr><th></th><th>They agree on it</th><th>They disagree on it</th></tr></thead><tbody>
+<tr><td><b>Crux for both</b></td><td>Write it down. It holds up both views, so both fall if it's wrong</td><td>Check this first</td></tr>
+<tr><td><b>Crux for one</b></td><td>Note whose view rests on it</td><td>Check it if that person could be wrong, and if it's cheap</td></tr>
+<tr><td><b>Crux for neither</b></td><td>Leave it</td><td>Leave it, however lively the argument gets</td></tr>
+</tbody></table></div>
+<p>The crux that both agree on is the one people skip. A statement that everybody takes for granted, and that everything rests on, never comes up in the argument. Nobody is there to question it.</p>
+<h2>Worked example: should we raise the price?</h2>
+<div class="change"><b>The dispute</b>Sol wants to raise the service price by 8%. Ines is against it. So far they've argued about whether the competitor is "really" comparable.</div>
+<ol class="work">
+<li><p><b>Have each list what their view rests on.</b> Sol: costs are up 11%. Clients won't leave over 8%. The competitor charges more. Ines: clients are already unhappy. Two big ones renew this quarter. The competitor isn't comparable.</p></li>
+<li><p><b>Ask the question of each.</b> If the competitor charged less, would Sol drop it? No, costs are still up. If it's fully comparable, would Ines agree? No, she's worried about the two renewals. So the thing they've argued about for half an hour is a crux for neither.</p></li>
+<li><p><b>Find what would move each.</b> Sol would drop it if more than about 7% of revenue left, since beyond that the rise brings in less than it loses. (Almost none of the firm's costs fall when a client leaves. If they did, his limit would be higher.) Ines would accept it if the two big clients stayed.</p></li>
+<li><p><b>Make them meet.</b> The two big clients are 9% of revenue each. So "would either of those two leave over 8%?" moves both: if yes, Sol loses more than his limit, and if no, Ines has her answer.</p></li>
+<li><p><b>Make it checkable.</b> By whom, how, and what counts. "Offer both the renewal at the new price this month. It counts as a yes if either hasn't signed by the 30th." Asking them how they feel about the price would only open the bargaining.</p></li>
+<li><p><b>Agree on the result in advance.</b> Each says what they'll do in each case. Without this, a result becomes one more thing to argue about.</p></li>
+</ol>
+<h2>What's known about how well it works</h2>
+<p>The method was worked out by people who run reasoning workshops. Its best-known description says that it's still changing and offers no formal test of it.<sup data-s="crux"></sup></p>
+<p>A crux may not exist in a form that you can check. Then the search still gives you something: an exact account of where the two of you part. Lesson 10 is about what to do with it.</p>
+<details><summary>A careful attempt that found no such crux</summary><div><p>Twenty-two people spent eight weeks looking for the questions that divided them. Half were worried about a long-term risk from artificial intelligence, and half were skeptical. The typical estimates for the year 2100 began at 25% and 0.1%, and ended at 20% and 0.12%. The best question they found would have closed about 5% of the gap between two typical members, if it had been answered.<sup data-s="fri"></sup></p><p>It's a hard case: a forecast for a date 75 years off, with no way to look.</p></div></details>
+<h2>Where this stops working</h2>
+<ul>
+<li><b>Views often rest on many small things.</b> If ten points each move you a little, no one of them is a crux. Look for the group of them that share a source.</li>
+<li><b>The answer may be unavailable in time.</b> Then ask for the nearest thing that you can check, and agree on how far it should move each of you.</li>
+<li><b>People can misjudge what would move them.</b> So write the answers down before you check.</li>
+<li><b>It needs good faith.</b> Somebody who names a new crux each time the last one is answered had some other reason all along. Ask for it.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-9"></div>
+<h2>Reading</h2>
+<p><a href="https://forum.effectivealtruism.org/posts/orhjaZ3AJMHzDzckZ/results-from-an-adversarial-collaboration-on-ai-risk-fri">"Results from an Adversarial Collaboration on AI Risk"</a>, the Forecasting Research Institute. Read the summary. Look for how they worked out what a question is worth: how far its answer would move each side.</p>
+</section>
+
+<section id="v-lesson-10">
+<h1>Lesson 10: When it doesn't settle</h1>
+<p>Two careful people share every fact and argue fairly, and they still disagree. It's natural to conclude that one of them is being unreasonable. Sometimes that's so. There are also ordinary reasons for it, and what you do next depends on which one you have.</p>
+<h2>Same facts, different weights</h2>
+<p>A system can be moved in one weekend, or in four stages. Ana and Ben agree on all the scores out of ten. In one weekend: 9 on cost and 3 on safety. In stages: 5 on cost and 8 on safety. They differ only in how much safety should count. Guess the weight at which the better option changes, and then show it.</p>
+<div class="two"><div>
+<label class="sl"><span>Ana gives safety <b id="w-av"></b>% of the weight</span><input type="range" id="w-a" min="0" max="100" step="5" value="25"></label>
+<label class="sl"><span>Ben gives safety <b id="w-bv"></b>%</span><input type="range" id="w-b" min="0" max="100" step="5" value="65"></label>
+<label class="sl"><span>Your guess for where it changes: <b id="w-gv"></b>%</span><input type="range" id="w-g" min="0" max="100" value="50"></label>
+<button id="w-go">Show where it changes</button>
+</div><div><div id="fig-x"></div><p id="w-say" class="say" aria-live="polite"></p></div></div>
+<p data-after="w" hidden>More facts won't help these two, because they don't disagree about any. But the picture helps in two ways. They may be on the same side of the line already, and then the difference in weights doesn't matter to this decision. If they aren't, they know what they're really deciding: whether the extra safety is worth the extra cost here. That's a question for whoever answers for both.</p>
+<p>A weight means nothing until you've said what a 3 and an 8 stand for. Here both had agreed on that. <a href="../LOGIC-105/#lesson-8">LOGIC-105, lesson 8</a> shows how to set scores and weights.</p>
+<h2>The fact that would settle it isn't here yet</h2>
+<p>Sometimes you know exactly what would settle it, and it arrives after the decision is due. Then decide on what there is, and name the fact you're waiting for. It belongs on the record, with what you'll do when it comes.</p>
+<details><summary>Two harder cases: an equal who disagrees, and a disagreement that goes all the way down</summary><div>
+<p><b>An equal who disagrees.</b> Two analysts total the same budget. One gets $4.3 million and the other $4.5 million. They're equally good at this, and neither has made an obvious slip. Should each stay with their own figure?</p>
+<p><b>Conciliationism</b> says no. An equally able person who reached another answer is a sign that one of you has slipped, and nothing says it's the other one. So both should become less sure, and go through it again. The <b>steadfast</b> view says that you may sometimes keep your confidence. One reason given is that if your reasoning was in fact good, an equal's disagreement doesn't undo it.<sup data-s="peer"></sup> Philosophers haven't settled it. In politics and ethics it's often hard to say who's an equal, so the first view may ask less of you there than it seems to.</p>
+<p>A test for either: would you have called this person as good a judge as yourself before you heard their answer? If so, their disagreement is evidence. Deciding afterward that they can't be that good, because they disagree with you, doesn't count.</p>
+<p><b>Deep disagreement.</b> Robert Fogelin thought that where the sides don't share the commitments that arguing needs, such as what counts as evidence, argument becomes pointless. Dana Phillips replies that they need to share much less than he supposed: enough words to understand each other, and a willingness to defend claims and allow questions. On her view the obstacles are practical.<sup data-s="phillips"></sup></p></div></details>
+<h2>Deciding without agreeing</h2>
+<p>The group that sets the internet's technical standards doesn't decide by vote. Its chairs look for <b>rough consensus</b>, and its guide makes a distinction that's useful anywhere. Every objection has to be <b>addressed</b>: understood, and answered with reasons. It doesn't have to be <b>accommodated</b>.<sup data-s="rfc"></sup></p>
+<div id="fig-hd"></div>
+<p>Both results look odd, and the guide states both. A hundred for and five against might not be rough consensus, if the five have raised a problem that nobody has answered. Five for and a hundred against might be, if the hundred have only repeated an objection that's been answered.<sup data-s="rfc"></sup></p>
+<h2>The words for this</h2>
+<div class="def">
+<p><b>Rough consensus:</b> every objection has been addressed, and the group goes ahead although some still disagree.</p>
+<p><b>Addressed:</b> answered with reasons that meet the point.</p>
+<p><b>Accommodated:</b> the decision was changed to suit it.</p>
+</div>
+<h2>Worked example: one weekend or four stages</h2>
+<div class="change"><b>The case</b>Ana is still for one weekend, and Ben for four stages. The operations director has to choose by Friday.</div>
+<ol class="work">
+<li><p><b>Say why it's still open.</b> Two reasons, and they're different kinds. They weigh safety differently. And nobody knows how long a rollback takes.</p></li>
+<li><p><b>Separate what can be checked.</b> A test rollback takes a day, so do it before Friday. It takes three hours. Both had said that under four hours they'd raise the weekend's safety score from 3 to 5.</p></li>
+<li><p><b>See what's left.</b> At 5, the weekend scores 9 and 5 against 5 and 8. The line moves from 44% to 57%. Ana, at 25%, is still for the weekend. Ben, at 65%, is still against. What remains is only the weight.</p></li>
+<li><p><b>Address the objection.</b> Ben's best point: a failed weekend hits every client at once. The director answers: with a three-hour rollback, they'd be back before Monday. Ben thinks that's a real answer. He'd still choose stages.</p></li>
+<li><p><b>Decide, and record it.</b> One weekend. Ben's view and his reason are written down in his own words.</p></li>
+<li><p><b>Write what would reopen it.</b> "If the full rehearsal needs more than four hours to roll back, we go to stages." That was Ben's condition, and Ana has signed it.</p></li>
+</ol>
+<h2>Write down what was settled</h2>
+<div class="two"><div>
+<p>Many disputes come back because nobody recorded what was agreed, so the next time round nobody can say what was settled and what was merely dropped. This is the record of the meeting above. Five lines are enough.</p>
+<p>The fourth line turns "I still think you're wrong" into something specific that the other side accepted beforehand. Until it happens, the decision stays closed. A record like this holds an agreement. <a href="../LOGIC-105/">LOGIC-105</a> covers the record of a decision, with the forecasts behind it, so that you can learn from how it turned out.</p>
+</div><div id="fig-rec"></div></div>
+<h2>Where this stops working</h2>
+<ul>
+<li><b>Some disputes should end in an instruction.</b> If one person answers for the result, and it can be undone next week, a short discussion and a clear decision may be all it deserves.</li>
+<li><b>"Addressed" can become a formality.</b> The test is whether the person who objected would say that the answer met their point, even if it didn't change their mind.</li>
+<li><b>Some things shouldn't be settled by one side's authority.</b> If the objection is that the plan is unlawful or unsafe for somebody who isn't in the room, recording it isn't enough. Take it to whoever has the duty to rule on it.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-10"></div>
+<h2>Reading</h2>
+<p><a href="https://www.rfc-editor.org/rfc/rfc7282.html">"On Consensus and Humming in the IETF"</a>, RFC 7282. Read sections 3, 6 and 7. Look for what a chair has to show in order to go ahead over an objection. For the theory, see <a href="https://plato.stanford.edu/archives/fall2019/entries/disagreement/">"Disagreement"</a> in the Stanford Encyclopedia of Philosophy.</p>
+</section>
+
+<section id="v-review-1">
+<h1>Review 1: Lessons 1 to 7</h1>
+<p>The exercises don't say which lesson they use. Choosing the tool is part of the work. Each answer ends with the lessons behind it.</p>
+<div id="x-r1"></div>
+</section>
+
+<section id="v-review-2">
+<h1>Review 2: The whole course</h1>
+<p>Most of these need more than one lesson. Each answer ends with the lessons behind it.</p>
+<div id="x-r2"></div>
+</section>
+
+<section id="v-project">
+<h1>Project: Settle one real dispute, and the next ones</h1>
+<p>Take a disagreement that you're part of or responsible for, and that has come round at least twice: a standard nobody keeps, two teams and a boundary, a rule that half the group wants gone. It needs at least one person who disagrees with you or with the present answer, and who'll give you an hour. Replace names, and leave out anything confidential.</p>
+<h2>Tactical: settle this one</h2>
+<p>The result is a one-page record that both sides accept as a fair account, and that you can use now.</p>
+<ol class="work">
+<li><p><b>The issue sheet.</b> Every point on which the two sides differ, each marked fact, definition, value or policy. Mark the one the decision turns on, and write it as a question that both sides accept as worded.</p></li>
+<li><p><b>The ground rules.</b> What kind of conversation this is, and who decides. What stands if nothing is shown. Who has the burden of proof, and the standard, with the cost of each kind of mistake as your reason.</p></li>
+<li><p><b>Both cases, tested.</b> Each side's two best reasons, in words they'd sign. For each: its pattern, the critical question that matters most, and the answer to it. Any number given both as a relative and an absolute figure, with its denominator. For any source you can't check, how it knows and what it gains.</p></li>
+<li><p><b>The crux.</b> For each side, what would change their mind, in their own words, written before anybody checked. Then the check: what was done, by whom, and what it showed. If there's no crux that you can check, say what the nearest one is and why it falls short.</p></li>
+<li><p><b>The record.</b> One page: what was decided and by whom, what's settled, what isn't and of which kind, each objection with the answer it got, and what would reopen it.</p></li>
+</ol>
+<h2>Strategic: how your group settles disputes for the next year</h2>
+<p>Write one page that you'd put to whoever runs the group. Use the dispute above and two or three older ones as your evidence. Take a position on each of these.</p>
+<ol class="work">
+<li><p><b>Which disputes get a process,</b> and which go to one person. Draw the line by what can't be undone, and estimate how many a year fall on each side.</p></li>
+<li><p><b>The default and the burden.</b> What stands while a dispute is open, who has to show what, and how the standard rises with the stakes.</p></li>
+<li><p><b>Who decides when it doesn't settle,</b> and what they owe to the side that loses.</p></li>
+<li><p><b>What may reopen a closed matter,</b> and who can ask.</p></li>
+<li><p><b>The first change.</b> The one you'd make this quarter, the failure it's meant to prevent, and what you'd give up to pay for it.</p></li>
+<li><p><b>The test.</b> What you'll count over the year, and the result that would make you drop the idea.</p></li>
+</ol>
+<h2>How to judge it</h2>
+<div class="scroll"><table><thead><tr><th>Criterion</th><th>Clear</th><th>Not there yet</th></tr></thead><tbody>
+<tr><td><b>Tactical: issue</b></td><td>Both sides accept the wording, and answering it would decide the matter</td><td>The question already contains one side's answer</td></tr>
+<tr><td><b>Ground rules</b></td><td>The standard follows from what each mistake would cost, and was set before the evidence</td><td>"Whoever wants the change has to prove it", with no reason</td></tr>
+<tr><td><b>Fairness</b></td><td>The other side reads its case and would sign it</td><td>Their best reason is missing, or comes with your reply attached</td></tr>
+<tr><td><b>Tests</b></td><td>Each critical question is one there was a reason to ask, and it got an answer</td><td>A list of questions, or a list of fallacies</td></tr>
+<tr><td><b>Crux</b></td><td>Written before the check, and the check could have gone against you</td><td>It would move only the other side</td></tr>
+<tr><td><b>Record</b></td><td>Somebody who wasn't there could tell what's closed, what's open and what would reopen it</td><td>Says what was decided and leaves out what was objected</td></tr>
+<tr><td><b>Strategic: position</b></td><td>Says which disputes get less attention than now, as well as which get more</td><td>Every dispute gets the full process</td></tr>
+<tr><td><b>Evidence</b></td><td>Each rule answers a failure in one of your real cases</td><td>Good practice in general, such as "communicate better"</td></tr>
+<tr><td><b>Test</b></td><td>A count that could come out against you, with a date</td><td>"Review in a year"</td></tr>
+</tbody></table></div>
+<p>The person who disagreed with you should mark the fairness and record rows. "We still disagree, and here's exactly where" can meet every criterion.</p>
+</section>
+
+<section id="v-sources"></section>
+</main>
+<script>
+/* shared/course.js: start */
+const $=i=>document.getElementById(i);
+/* ---------- drawing. Weights run from 2 (quiet) to 5 (marked). ---------- */
+const ln=(x1,y1,x2,y2,c='var(--ink)',w=3,x='')=>`<path d="M${x1} ${y1}L${x2} ${y2}" fill="none" stroke="${c}" stroke-width="${w*.6}" ${x}/>`;
+const box=(x,y,w,h,t,s='',c='var(--ink)',lw=3,x2='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="none" stroke="${c}" stroke-width="${lw*.6}" ${x2}/>`+tx(x+w/2,y+h/2+(s?-4:6),t)+(s?tx(x+w/2,y+h/2+16,s,'s'):'');
+const tx=(x,y,t,k='',c='',a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${k}" ${c?`style="fill:${c}"`:''}>${t}</text>`;
+const ar=(x1,y1,x2,y2,c='var(--ink)',x='')=>{const a=Math.atan2(y2-y1,x2-x1),h=d=>x2-11*Math.cos(a+d)+' '+(y2-11*Math.sin(a+d));return ln(x1,y1,x2-8*Math.cos(a),y2-8*Math.sin(a),c,3,x)+`<path d="M${x2} ${y2}L${h(.4)}L${h(-.4)}Z" fill="${c}"/>`};
+const svg=(w,h,label,b)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${b}</svg>`;
+/* colour roles, see COURSE-GUIDE.md */
+const O='var(--orange)',P='var(--pink)',G='var(--green)',B='var(--blue)',S='var(--soft)';
+
+/* ---------- lists and sources ---------- */
+const rows=a=>a.map(([h,p,k],i)=>`<div${k==='now'?' class="now"':''}><h3>${h}</h3><p>${p}</p></div>`).join('');
+/* own: the course's sources, [text, link, key] each. In a page, <sup data-s="key key"></sup> becomes
+   the numbered notes for those keys. Call sources last. about: how far to trust them, shown above the list. */
+const sources=(own,about='')=>{$('v-sources').innerHTML=`<h1>Sources</h1>${about&&`<p>${about}</p>`}<ol id="notes">`+own.map(([a,b])=>`<li>${a} <a href="${b}">${b.replace('https://','')}</a></li>`).join('')+'</ol>';
+document.querySelectorAll('[data-s]').forEach(e=>e.innerHTML=e.dataset.s.split(' ').map(k=>{const i=own.findIndex(o=>o[2]===k)+1;if(!i)console.error('no source',k);return`<a href="#sources" aria-label="Source ${i}">${i}</a>`}).join(' '));
+own.forEach(o=>{if(!document.querySelector(`[data-s~="${o[2]}"]`))console.error('source never cited',o[2])})};
+
+/* ---------- views: each view is a <section id="v-id">, and #id opens it.
+   ['start','Start'] is a plain tab. ['Lessons',['lesson-1','lesson-2']] is a menu, and each entry
+   is named by its section's h1. {head:'Part 1'} among them is a heading. ['id',null,'tab'] puts a view in that tab's menu. ---------- */
+const views=V=>{number();const T=[];V.forEach(([a,b,c])=>Array.isArray(b)?T.push([a,b.filter(i=>!i.head),b]):b?T.push([b,[a]]):T.find(t=>t[1].includes(c))[1].push(a));
+ const nav=$('nav'),ids=T.flatMap(t=>t[1]),name=i=>$('v-'+i).querySelector('h1').textContent,panel=document.createElement('div');
+ panel.className='menu';panel.id='menu';panel.hidden=true;
+ nav.innerHTML=T.map(([t,v],i)=>v.length>1?`<button data-t="${i}" aria-expanded="false" aria-controls="menu">${t}</button>`:`<a data-t="${i}" href="#${v[0]}">${t}</a>`).join('');nav.append(panel);
+ const tabs=[...nav.querySelectorAll('[data-t]')],here=()=>ids.includes(location.hash.slice(1))?location.hash.slice(1):ids[0];
+ const close=()=>{panel.hidden=true;tabs.forEach(t=>t.ariaExpanded&&t.setAttribute('aria-expanded','false'))};
+ const go=()=>{const k=here();close();ids.forEach(v=>$('v-'+v).hidden=v!==k);
+  tabs.forEach((t,i)=>T[i][1].includes(k)?t.setAttribute('aria-current',T[i][1].length>1?'true':'page'):t.removeAttribute('aria-current'));scrollTo(0,0)};
+ nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.closest('a'))close();return}
+  const was=b.getAttribute('aria-expanded')==='true';close();if(was)return;
+  const[,v,all=v]=T[b.dataset.t];
+  panel.innerHTML=all.map(i=>i.head?`<h2>${i.head}</h2>`:`<a href="#${i}" ${i===here()?'aria-current="page"':''}>${name(i)}</a>`).join('');
+  b.after(panel);panel.hidden=false;b.setAttribute('aria-expanded','true');panel.style.left=Math.max(16,Math.min(b.offsetLeft,nav.clientWidth-panel.offsetWidth-16))+'px'});
+ document.addEventListener('click',e=>{if(!nav.contains(e.target))close()});
+ nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget))close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){const b=nav.querySelector('[aria-expanded=true]');close();b.focus()}});
+ addEventListener('hashchange',go);go()};
+
+/* ---------- exercises. Tactical first, then strategic, numbered as one list. See COURSE-GUIDE.md.
+   exercises('x-1',{tactical:[[kind,question,answer,label]],strategic:[...]}) fills <div id="x-1">. The label of the
+   closed answer is "Answer" unless given. Pages that write the same markup by hand look the same. ---------- */
+const exercises=(id,{tactical=[],strategic=[]})=>{const list=(k,t,a)=>a.length?`<h3 class="sort-of ${k}">${t}</h3><ol class="problems ${k}">`+a.map(([kind,q,ans,l='Answer'])=>`<li><span class="kind">${kind}</span>${/^\s*</.test(q)?q:`<p>${q}</p>`}<details><summary>${l}</summary><div>${/^\s*</.test(ans)?ans:`<p>${ans}</p>`}</div></details></li>`).join('')+'</ol>':'';
+ $(id).innerHTML=list('tactical','Tactical',tactical)+list('strategic','Strategic',strategic)};
+const number=()=>document.querySelectorAll('main>section').forEach(s=>{let n=1;s.querySelectorAll('.problems').forEach(o=>{o.start=n;n+=o.children.length})});
+
+/* ---------- the course map. parts: [{q:'What will it cost?',lessons:[[title,question,can]],after:[[view id,what it is]]}].
+   Fills <div id="lessons"> on Start, puts the strip of questions and the lesson's own question on each lesson, adds
+   back and next to every view, and returns the entries for the Lessons menu. Call it before views. ---------- */
+const outline=parts=>{let n=0;const seq=['start'],menu=[],html=[],name=i=>$('v-'+i).querySelector('h1').textContent,
+  strip=p=>`<ol class="where" aria-label="The questions of the course">${parts.map(({q},i)=>`<li${i===p?' class="on"':''}>${i+1}. ${q}</li>`).join('')}</ol>`;
+ parts.forEach(({q,lessons,after=[]},p)=>{menu.push({head:q});
+  html.push(`<h3 class="part">${p+1}. ${q}</h3><div class="steps">`+lessons.map(([t,ask,can])=>{const id='lesson-'+(++n),v=$('v-'+id);seq.push(id);menu.push(id);
+   v.insertAdjacentHTML('afterbegin',strip(p));v.querySelector('h1').insertAdjacentHTML('afterend',`<p class="lead">${ask}</p>`);
+   return`<div><h3><a href="#${id}">${n}. ${t}</a></h3><p>${can}</p></div>`}).join('')
+   +after.map(([id,d])=>{seq.push(id);return`<div><h3><a href="#${id}">${name(id)}</a></h3><p>${d}</p></div>`}).join('')+'</div>')});
+ $('lessons').innerHTML=html.join('');
+ seq.forEach((id,i)=>{const a=seq[i+1],b=seq[i-1];$('v-'+id).insertAdjacentHTML('beforeend',`<div class="pager">${a?`<a class="btn" href="#${a}">${name(a)}</a>`:''}${b?`<a class="btn plain" href="#${b}">${b==='start'?'Start':name(b)}</a>`:''}</div>`)});
+ return menu};
+/* shared/course.js: end */
+</script>
+<script>
+{/* ---------- shared bits for this page ---------- */
+const pick=(id,a,f)=>{const e=$(id);e.innerHTML=a.map((t,i)=>`<button type="button" class="pick" data-i="${i}">${t}</button>`).join('');e.onclick=v=>{const b=v.target.closest('button');if(b)f(+b.dataset.i,b)}};
+const dot=(x,y,c,r=7)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`,bar=(x,y,w,h,c,o=1)=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${h}" fill="${c}" opacity="${o}"/>`;
+const ok=t=>`<b class="ok">${t}</b> `,bad=t=>`<b class="bad">${t}</b> `,money=n=>'$'+n.toLocaleString('en-US');
+/* text that would give an answer away stays hidden until its interactive has been used */
+const open=k=>document.querySelectorAll(`[data-after="${k}"]`).forEach(e=>e.hidden=false);
+/* an estimate slider has no value until it's moved */
+const guess=(i,out,go)=>{const r=$(i);r.classList.add('unset');$(go).disabled=true;$(out).textContent='?';r.addEventListener('input',()=>{r.classList.remove('unset');$(go).disabled=false;$(out).textContent=r.value})};
+
+/* ---------- start ---------- */
+const Q4=['Did it happen?','Does it count?','How bad is it?','What should we do?'];
+$('hero').innerHTML=svg(440,330,'Two people argue. One is answering the question did it happen. The other is answering what should we do. Their arrows never meet.',
+ tx(44,28,'Ana','',B)+tx(396,28,'Ben','',O)+Q4.map((t,i)=>box(110,50+i*68,220,48,t,'',i===0?B:i===3?O:S,i%3?2:4)).join('')
+ +ar(44,40,104,74,B)+ar(396,40,336,272,O)+tx(220,326,'Both are right, and nothing is settled','s'));
+
+/* ---------- lesson 1: six remarks ---------- */
+const KIND=['Fact','Definition','Value','Policy'],REM=[['Ben','Pay this one, and every client will go back and relabel old tickets.',3,''],
+['Ana','It waited nine hours. It\'s in the log.',0,'The log can settle it.'],
+['Ben','It was logged as a question. The promise covers urgent tickets, so it doesn\'t cover this one.',1,'He accepts the wait. What he denies is that this was an urgent ticket.'],
+['Ana','Most of a day is a poor way to treat a client of six years.',2,'She\'s judging how bad it was. It would still be poor if no credit were owed.'],
+['Ben','We phoned them an hour before anybody logged the reply. So it was eight.',0,'He\'s disputing what the log shows. The limit is four, so eight or nine makes no difference.'],
+['Ana','Their whole site was down. That\'s urgent, whatever box they ticked.',1,'She brings in a fact, and uses it to say that the ticket belongs under "urgent". So this meets Ben\'s remark about the logging head on.']];
+let qi=1,qd=0;const qfig=()=>{const n=qd?qi+1:qi,end=n===6,c=[0,0,0,0].map(()=>({Ana:0,Ben:0}));let d='';
+ REM.slice(0,n).forEach(([w,,k],i)=>{const m=c[k][w]++;d+=dot((w==='Ana'?250:360)+m*26,62+k*64,w==='Ana'?B:O,10)+`<text x="${(w==='Ana'?250:360)+m*26}" y="${67+k*64}" text-anchor="middle" style="font-size:14px;fill:var(--bg);font-weight:700">${i+1}</text>`});
+ $('fig-q').innerHTML=svg(440,320,'Four kinds of question, with the remarks sorted so far under Ana and Ben.'+(end?' Both are on fact and on definition. Only definition decides the credit.':''),
+ tx(262,22,'Ana','',B)+tx(372,22,'Ben','',O)+KIND.map((k,i)=>(end&&i===1?`<rect x="4" y="${34+i*64}" width="432" height="56" rx="3" fill="var(--strip)"/>`:'')+ln(4,30+i*64,436,30+i*64,S,1.5)+tx(12,60+i*64,k,'','','start')+tx(12,80+i*64,Q4[i],'s','','start')).join('')+ln(4,286,436,286,S,1.5)+d
+ +tx(12,310,end?'Both are on "definition", and it decides the credit.':'Remark 1 is about what to do, so it\'s policy.','s',end?G:'','start'))};
+const qshow=()=>{const r=REM[qi];$('q-who').textContent=`Remark ${qi+1} of 6. ${r[0]}:`;$('q-text').textContent='"'+r[1]+'"';$('q-say').innerHTML='';qd=0;$('q-ask').hidden=false;pick('q-b',KIND,qans);qfig()};
+const qans=i=>{const r=REM[qi];qd=1;if(qi===5)open('q');$('q-ask').hidden=true;$('q-say').innerHTML=(i===r[2]?ok(KIND[i]+'.'):bad(`It's ${r[2]===0?'a question of fact':r[2]===1?'a question of definition':r[2]===2?'a question of value':'a question of policy'}.`))+r[3]+(qi===5?' That\'s all six. Look at which rows have both colors.':'');
+ pick('q-b',[qi===5?'Start again':'Next remark'],()=>{qi=qi===5?1:qi+1;qshow()});qfig()};qshow();
+
+/* ---------- lesson 2: the shift ---------- */
+const TL=['Lena: Can it take over all the open invoices by March 1?','Omar: The import fails on 6% of our test file. Each failure takes ten minutes by hand.','Lena: How many is that in all?','Omar: There are about 4,000. So 240 failures, or 40 hours by hand.','Lena: The board has been promised March 1. What would you need to say yes?','Omar: One more person, and the reports can slip to April.','Lena: Done. So it\'ll be ready.'];
+const tfig=g=>{const y=i=>58+i*42,X=i=>i<4||i===6?120:320;let p='';if(g>=0)for(let i=0;i<6;i++)p+=i===5?ar(X(5)-8,y(5)+4,X(6)+14,y(6)-2,P,'stroke-dasharray="6 5"'):ln(X(i),y(i),X(i+1),y(i+1),i<3?B:O,4);
+ $('fig-t').innerHTML=svg(440,350,g<0?'Seven lines, and two lanes: finding out and making a deal. Line 1 is in the first lane.':'Lines 1 to 4 are finding out. Lines 5 and 6 are making a deal. Line 7 goes back to the first lane, carrying the deal.',
+ tx(120,24,'Finding out','',B)+tx(320,24,'Making a deal','',O)+ln(120,36,120,324,S,1)+ln(320,36,320,324,S,1)+p
+ +TL.map((t,i)=>g<0&&i?tx(24,y(i)+5,i+1,'s'):dot(X(i),y(i),i===6?P:i<4?B:O,11)+`<text x="${X(i)}" y="${y(i)+5}" text-anchor="middle" style="font-size:14px;fill:var(--bg);font-weight:700">${i+1}</text>`).join('')
+ +(g<0?tx(220,345,'Line 1 is finding out. Which line changes lanes?','s'):tx(120,344,'a deal, used as a finding','s',P)))};
+pick('t-lines',TL.map((t,i)=>`${i+1}. ${t}`),(i,b)=>{tfig(1);[...$('t-lines').children].forEach((c,j)=>c.className='pick'+(j===4?' yes':j===i?' no':''));
+ $('t-say').innerHTML=(i===4?ok('Line 5.'):bad('It\'s line 5.')+(i<4?'Up to line 4 each line adds evidence, or asks for it. ':i===6?'Line 7 is where the damage shows. The change came earlier. ':'By line 6 they\'re already trading. '))+'"What would you need to say yes?" asks for terms. Then line 7 carries the deal back as if it were a finding. An extra person does change the facts, so the right last line is another question: with two people, can 40 hours of handwork be done by the 1st?'});
+tfig(-1);
+const kd=(t,s,b)=>`<div><h3>${t}</h3>${svg(240,150,t+'. '+s,b)}<p class="small">${s}</p></div>`;
+$('fig-k').innerHTML=kd('Persuasion','Two sides hold opposite views. Each tries to show the other, by reasons that the other accepts, that its view should stand.',box(4,46,80,54,'Yes','',B)+box(156,46,80,54,'No','',O)+ar(88,62,150,62,B)+ar(152,86,90,86,O))
+ +kd('Inquiry','Nobody knows yet, and everybody wants to find out.',`<text x="120" y="70" text-anchor="middle" style="font-size:64px;fill:${P}">?</text>`+dot(50,126,B,11)+dot(190,126,O,11)+ar(58,114,98,74,B)+ar(182,114,142,74,O))
+ +kd('Negotiation','The sides want different things, and each needs the other to agree. The aim is a deal.',bar(10,58,130,34,B,.35)+bar(140,58,90,34,O,.35)+ln(140,44,140,106,'var(--ink)',6)+ar(132,122,70,122,B)+ar(148,122,210,122,O)+tx(75,80,'yours')+tx(185,80,'mine'))
+ +kd('Deliberation','Something has to be done. The question is what.',dot(20,75,'var(--ink)',9)+ar(30,70,160,26,G)+ar(32,75,160,75,S)+ar(30,80,160,124,S)+tx(196,31,'this?')+tx(196,80,'that?')+tx(196,129,'wait?'));
+
+$('fig-fi').innerHTML=svg(440,270,'Agreement that at least one side must be wrong, out of seven. Argued to win 4.24, argued to learn 3.39, did not argue 4.44.',tx(10,20,'At least one side must be wrong','','','start')
+ +[['Argued to win',4.24,O],['Argued to learn',3.39,G],["Didn't argue",4.44,S]].map(([t,v,c],i)=>{const y=58+i*60;return tx(10,y-8,t,'','','start')+bar(10,y,420,24,S,.15)+bar(10,y,(v-1)*70,24,c,.7)+tx(18+(v-1)*70,y+18,v.toFixed(2),'','','start')}).join('')+tx(10,232,'1: strongly disagree','s','','start')+tx(430,232,'7: strongly agree','s','','end')+tx(10,256,'Average answers','s','','start'));
+
+/* ---------- lesson 3: who loses now ---------- */
+const UM=[['Supplier','"You owe us $18,400, for 92 hours."',0,'It\'s only a claim so far. Nothing has been shown, so nothing is payable. The supplier has to move.'],
+['Supplier','sends signed timesheets for all 92 hours.',18400,'That would be enough if nothing else were said. Now the buyer has to answer.'],
+['Buyer','"That seems like a lot of hours."',18400,'A doubt with nothing behind it changes nothing. The buyer still has to move.'],
+['Buyer','sends the site\'s door log. On two of the days, 16 hours in all, nobody from the supplier came in.',15200,'The other 76 hours still stand, at $15,200. The supplier stands to lose $3,200, and has to answer for it.'],
+['Supplier','sends the remote-access log. On those two days the work was done from outside.',18400,'The gap is explained. If the buyer has nothing more, all 92 hours have been shown.']];
+let ui=1,ud=0;const ufig=()=>{const n=ud?ui+1:ui,X=a=>90+a/18400*260,Y=i=>70+i*46;let s='';for(let i=0;i<n;i++){const a=UM[i][2];if(i)s+=ln(X(UM[i-1][2]),Y(i-1),X(a),Y(i),S,3);}
+ for(let i=0;i<n;i++){const a=UM[i][2],L=i===0||i===3;s+=dot(X(a),Y(i),L?O:B,9)+tx(a<9000?X(a)+14:L?X(a)-16:X(a)+14,Y(i)+(a<9000?-7:5),money(a),'','',L&&a>9000?'end':'start')+tx(4,Y(i)+5,'Move '+(i+1),'s','','start')}
+ $('fig-u').innerHTML=svg(440,320,`What would be payable if the talking stopped after each of ${n} moves: ${UM.slice(0,n).map(m=>money(m[2])).join(', ')}.`,tx(90,20,'nothing is paid','s')+tx(350,20,'all of it is paid','s')+ln(90,32,90,280,S,1)+ln(350,32,350,280,S,1)+s+(n?dot(96,304,O,7)+tx(110,309,'supplier must move','s','','start')+dot(270,304,B,7)+tx(284,309,'buyer must move','s','','start'):tx(220,160,'What\'s payable if it stops now','s')))};
+const ushow=()=>{const m=UM[ui];ud=0;$('u-move').innerHTML=`<b>Move ${ui+1}.</b> ${m[0]}${m[1][0]==='"'?':':''} ${m[1]}`;$('u-q').hidden=false;$('u-q').textContent=`If nobody said another word, who would lose the point about the ${ui<3?'92 hours':'16 hours now in doubt'}?`;$('u-say').innerHTML='';pick('u-b',['The supplier','The buyer'],i=>{const L=ui===0||ui===3?0:1;ud=1;open('u');$('u-q').hidden=true;
+ $('u-say').innerHTML=(i===L?ok('Yes, the '+['supplier','buyer'][L]+'.'):bad('No, the '+['supplier','buyer'][L]+'.'))+m[3];pick('u-b',[ui===4?'Start again':'Next move'],()=>{ui=ui===4?1:ui+1;ushow()});ufig()});ufig()};ushow();
+$('fig-s').innerHTML=svg(440,300,'The same evidence, at 70 percent, passes more likely than not and falls short of clear and convincing and of beyond reasonable doubt.',
+ [['More likely than not',50,G],['Clear and convincing',78,P],['Beyond reasonable doubt',95,P]].map(([t,v,c],i)=>{const y=52+i*72;return tx(10,y-10,t,'','','start')+bar(10,y,420,26,S,.18)+bar(10,y,294,26,c,.4)+ln(10+v*4.2,y-6,10+v*4.2,y+32,'var(--ink)',5)}).join('')
+ +tx(10,246,'Shaded: the same evidence, 70% likely.','s','','start')+tx(10,268,'Black line: what\'s needed. Only the first has an','s','','start')+tx(10,288,'exact place. The others are drawn to show the order.','s','','start'));
+
+/* ---------- lesson 4: the analogy and the slide ---------- */
+$('fig-a').innerHTML=svg(440,330,'Lisbon and Denver match on staff, software and policy. They differ on the clerk, which is what made Lisbon fast.',
+ tx(80,24,'Lisbon')+tx(360,24,'Denver')+[['40 staff','42 staff'],['Same software','Same software'],['Same policy','Same policy']].map(([a,b],i)=>box(10,40+i*58,140,42,a,'',S,2)+box(290,40+i*58,140,42,b,'',S,2)+ln(154,61+i*58,286,61+i*58,S,3)).join('')
+ +box(10,224,140,56,'Clerk on site','same-day answers',G,5)+box(290,224,140,56,'Nobody','',P,5)+ln(154,252,286,252,P,4,'stroke-dasharray="6 6"')+tx(220,240,'differs','s',P)+tx(220,312,'Only the last row explains the two days','s'));
+const SL=['Another team asks for the same','It becomes normal','Something serious gets through'],sv=[80,70,40];let sr=0;
+$('sl-in').innerHTML=SL.map((t,i)=>`<label class="sl"><span>${i+1}. ${t}: <b id="sl-v${i}"></b>%</span><input type="range" id="sl-${i}" min="0" max="100" step="5" value="${sv[i]}"></label>`).join('');
+const slide=()=>{const v=SL.map((_,i)=>+$('sl-'+i).value);v.forEach((x,i)=>$('sl-v'+i).textContent=x);let c=100;const q=[100,...v.map(x=>c=c*x/100)],r=x=>Math.round(x*10)/10<10?+(x.toFixed(1)):Math.round(x);
+ $('fig-l').innerHTML=svg(440,300,sr?`After each step, the chance of getting that far: ${q.map(r).join(', ')} percent.`:'A slide with four levels. The chances are hidden.',['The first exception',...SL].map((t,i)=>{const y=34+i*68;return tx(10,y-8,t,'','','start')+bar(10,y,420,26,S,.15)+(sr?bar(10,y,q[i]*4.2,26,i===3?P:O,.75)+(q[i]>88?`<text x="420" y="${y+19}" text-anchor="end" style="fill:var(--bg);font-weight:600">${r(q[i])}%</text>`:tx(18+q[i]*4.2,y+19,r(q[i])+'%','','','start')):tx(220,y+19,i?'?':'given'))}).join(''));
+ const e=r(q[3]),g=+$('sl-g').value;$('sl-say').innerHTML=sr?`<b class="${Math.abs(g-e)<=8?'ok':'bad'}">${e}%.</b> You guessed ${g}%. ${v.join('% × ')}% = ${e}%. ${v.every(x=>x===100)?'With every step certain, the slide is certain.':v.includes(0)?'One step that can\'t happen stops the slide.':'Halve any one step and the end is halved. So put a safeguard on the step that you control.'}`:''};
+[0,1,2].forEach(i=>$('sl-'+i).addEventListener('input',()=>{sr=0;slide()}));$('sl-g').addEventListener('input',()=>{sr=0;slide()});$('sl-go').addEventListener('click',()=>{sr=1;slide();open('sl')});guess('sl-g','sl-gv','sl-go');slide();
+
+/* ---------- lesson 5: one record ---------- */
+const ND=[412,398,441,463,428,405,377,390,421,455,470,438,409,384,402,431,449,426],NC=ND.map((_,i)=>1000+20*i),MO=['January','February','March','April','May','June','July','August','September','October','November','December'],mn=i=>MO[i%12]+(i<12?' last year':' this year');
+let nt=0;const record=()=>{const s=+$('n-s').value,per=$('n-p').checked,cut=$('n-c').checked,v=ND.map((d,i)=>per?d/NC[i]*100:d),sh=v.slice(s),f=cut?Math.min(...sh)*.97:0,mx=Math.max(...v),H=x=>Math.max(0,(x-f)/(mx-f)*200),ch=(v[17]/v[s]-1)*100,R=(v[17]-f)/(v[s]-f),a=Math.round(Math.abs(ch));
+ $('n-m').textContent=mn(s);$('n-h').textContent=`${per?'Complaints per 100 clients':'Complaints'} ${a===0?'flat':(ch>0?'up ':'down ')+a+'%'} since ${mn(s)}`;
+ $('n-l').textContent=R>=.995&&R<1.005?'The same height':R>1?`${R.toFixed(1)} times as tall`:`${Math.round(R*100)}% as tall`;
+ $('fig-n').innerHTML=svg(440,300,`Bars for 18 months, counted from ${mn(s)}. First bar ${v[s].toFixed(per?1:0)}, last bar ${v[17].toFixed(per?1:0)}.`,tx(10,22,per?'Complaints per 100 clients':'Complaints a month','','','start')
+ +v.map((x,i)=>i<s?'':bar(12+i*23.5,250-H(x),18,H(x),i===s||i===17?O:B,i===s||i===17?1:.45)).join('')+ln(8,250,436,250,'var(--ink)',3)+tx(21+Math.min(s,13)*23.5-9,272,v[s].toFixed(per?1:0)+' at start','s','','start')+(s<11?tx(432,272,v[17].toFixed(per?1:0)+' now','s','','end'):tx(432,292,v[17].toFixed(per?1:0)+' now','s','','end'))+(s<11?tx(8,294,cut?'The axis starts at '+f.toFixed(per?1:0):'The axis starts at 0','s',cut?P:'','start'):tx(8,294,cut?'Axis starts at '+f.toFixed(per?1:0):'Axis starts at 0','s',cut?P:'','start')));
+ const up=ch>10,dn=ch<-20;nt|=up?1:0;nt|=dn?2:0;
+ $('n-say').innerHTML=(up?ok('Up by more than 10%.'):dn?ok('Down by more than 20%.'):'')+(nt===3?'You\'ve now had both from one record, with no false statement in either.':up?'Starting from a low month does it. Now try for the other one.':dn?'It took the rate. Counting the same complaints over more clients does it.':'Move the start, and try the two boxes.')+(cut?' The cut axis changed the look and left the headline alone.':'')};
+['n-s','n-c','n-p'].forEach(i=>$(i).addEventListener('input',()=>{open('n');record()}));record();
+const grid=(y,k)=>{let o='';for(let i=0;i<1000;i++){const h=i<k;o+=`<circle cx="${8+(i%50)*8.6}" cy="${y+Math.floor(i/50)*7.2}" r="${h?4.6:2.1}" fill="${h?P:S}" opacity="${h?1:.45}"/>`}return o};
+$('fig-r').innerHTML=svg(440,390,'Two fields of 1,000 dots. Two are marked in the first and three in the second.',tx(4,18,'Before: 2 faulty in 1,000','','','start')+grid(36,2)+tx(4,212,'After: 3 faulty in 1,000. Up 50%','','','start')+grid(230,3));
+$('fig-v').innerHTML=svg(440,290,'Ten contract changes in days. Nine took 2 and one took 92. The median is 2 and the mean is 11.',tx(10,20,'Days to approve, ten contract changes','','','start')
+ +[2,2,2,2,2,2,2,2,2,92].map((d,i)=>bar(20,36+i*19,d*4.3,12,i===9?P:B)).join('')+ln(28.6,30,28.6,240,G,3)+ln(67.3,30,67.3,240,O,3,'stroke-dasharray="6 4"')+tx(14,260,'median 2','',G,'start')+tx(96,260,'mean 11','',O,'start')+tx(416,202,'92 days','s','','end'));
+
+/* ---------- lesson 6: two experts, five questions ---------- */
+const EQ=[['How do you know?',['How they','know'],['2 places, seen','from a ladder'],['14 places, with','the tiles lifted'],'Fourteen places with the tiles lifted is a much better look than two from a ladder. This tells you more than who sounds surer.'],
+['What do you gain from your answer?',['What they','stand to gain'],['$140,000, if','you replace it'],['a $900 fee','either way'],'The firm earns far more from one answer, so its word counts for less. That doesn\'t show that the roof is sound.'],
+['What\'s the other side\'s best point, and your reply?',['Reply to the','other side'],['repeats','its own case'],['explains the','stain: old leak'],'The surveyor took the firm\'s best evidence, a stain, and explained it. The firm didn\'t mention the 14 places. Watch for this, but remember that a good talker can look the same.'],
+['How have your past calls turned out?',['Their record'],['has never','gone back'],['9 of 11 repairs','lasted 5 years'],'You can count this without knowing roofs. The firm may be right every time. It can\'t tell you, and so you have only its word.'],
+['If you\'re right, what will we find at the north end?',['What\'s at the','north end'],['rotten boards'],['dry boards'],'They expect different things, and somebody can look. This is the one answer you can check without trusting either of them.']];
+const ea=new Set(),two=(x,y,a,c,k='')=>a.map((t,i)=>tx(x,y+(a.length>1?24:33)+i*19,t,k,c)).join('');
+const efig=()=>{$('fig-w').innerHTML=svg(440,388,`Two experts and five questions. ${ea.size} asked so far.${[...ea].map(i=>' '+EQ[i][1].join(' ')+': roofing firm '+EQ[i][2].join(' ')+', surveyor '+EQ[i][3].join(' ')+'.').join('')}`,
+ tx(206,18,'Roofing firm','',O)+tx(364,18,'Surveyor','',B)+tx(206,38,'replace, $140,000','s')+tx(364,38,'repair, $22,000','s')+EQ.map(([,l,f,v],i)=>{const y=50+i*67,on=ea.has(i);return ln(4,y,436,y,S,1.5)+l.map((t,j)=>tx(4,y+(l.length>1?28:38)+j*20,t,'','','start')).join('')
+ +(on?two(206,y+2,f,'var(--ink)','s')+two(364,y+2,v,'var(--ink)','s'):tx(206,y+40,'?','',S)+tx(364,y+40,'?','',S))}).join(''))};
+pick('e-b',EQ.map(q=>q[0]),i=>{ea.add(i);open('e');efig();[...$('e-b').children].forEach((x,j)=>x.className='pick'+(j===i?' on':''));$('e-say').innerHTML=EQ[i][4]});efig();
+$('fig-four').innerHTML=svg(440,290,'Three advisers all read the one report by the roofing firm. Only the report looked at the roof.',[0,1,2].map(i=>{const x=90+i*130;return dot(x,46,S,15)+tx(x,22,'Adviser '+(i+1),'s')+ln(x,64,220,124,S,3)}).join('')+`<rect x="150" y="124" width="140" height="44" rx="3" fill="var(--bg)" stroke="${O}" stroke-width="2"/>`+tx(220,152,"The firm's report")+ar(220,226,220,172,O)+bar(70,230,300,20,S,.35)+tx(220,276,'The roof, looked at once','s'));
+
+/* ---------- lesson 7: five broken rules ---------- */
+const RU=['Each is free to claim and to doubt','Whoever claims must defend','Reply to what was said','Reasons must bear on the claim','Let go when it\'s lost'],
+MV=[['<strong>Mia:</strong> We should stop the weekly status meeting. Most of it is reading out what\'s in the tracker.<br><strong>Tom:</strong> So nobody should ever speak to each other.',2,'Nobody said that. LOGIC-100 calls it a straw man. Repair: "I said one meeting. What would we lose if we stopped it?"'],
+['<strong>Mia:</strong> What would we lose?<br><strong>Tom:</strong> Do you know how hard it was to get that room every Tuesday?',3,'It\'s true, and it has nothing to do with whether the meeting is useful. Repair: "If the meeting were useless, would the room be a reason to hold it?"'],
+['<strong>Tom:</strong> It keeps everybody aligned.<br><strong>Mia:</strong> How do we know?<br><strong>Tom:</strong> You tell me how it doesn\'t.',1,'He made the claim, so he owes the reason. Repair: "I\'ve given my reason for stopping. What\'s yours for thinking that it aligns us?"'],
+['<strong>Mia:</strong> Let\'s skip it for a month. We\'ll agree now that if nothing slips, it isn\'t what aligns us.<br><strong>Tom:</strong> Agreed.<br><em>A month later:</em><br><strong>Mia:</strong> Nothing slipped.<br><strong>Tom:</strong> True. I still say it keeps people aligned.',4,'He agreed on the test, granted the result and kept the claim. Repair: "We said that this would decide it. Has something come up that we didn\'t think of?"'],
+['<strong>Mia:</strong> Then can we talk about stopping it for good?<br><strong>Tom:</strong> That\'s not up for discussion.',0,'He hasn\'t answered her. He has shut the question out. Repair: "You may want to keep it. Am I allowed to ask why we have it?"']];
+let mi=0,md=0;const mfig=()=>{const br=new Set(MV.slice(0,md?mi+1:mi).map(m=>m[1]));$('fig-m').innerHTML=svg(440,300,`Five things a discussion rests on. Broken so far: ${[...br].map(i=>RU[i].toLowerCase()).join(', ')||'none'}.`,RU.map((t,i)=>{const y=40+i*56,b=br.has(i);return tx(10,y-10,b?t:'holding','' +(b?'':'s'),b?P:'','start')+(b?ln(10,y,190,y,P,9)+ln(250,y+8,430,y+8,P,9):ln(10,y,430,y,S,9))}).join(''))};
+const mshow=()=>{md=0;$('m-log').innerHTML=`<b>Move ${mi+1} of 5</b>${MV[mi][0]}`;$('m-say').innerHTML='What did Tom\'s last line break?';pick('m-b',RU,i=>{const[,k,w]=MV[mi];md=1;$('m-say').innerHTML=(i===k?ok(RU[k]+'.'):bad('Closer to: '+RU[k].toLowerCase()+'.'))+w;pick('m-b',[mi===4?'Start again':'Next move'],()=>{mi=(mi+1)%5;mshow()});mfig()});mfig()};mshow();
+$('fig-mb').innerHTML=svg(440,300,'A wide claim on open land and a small safe claim in a tower. The speaker retreats to the tower when challenged and returns when it is quiet.',
+ `<path d="M300 230V70h12V58h16v12h20V58h16v12h20V58h16v12h12V230Z" fill="none" stroke="${G}" stroke-width="3"/>`+tx(356,112,'No longer','s')+tx(356,130,'than they\'re','s')+tx(356,148,'useful','s')+tx(356,206,'Motte','',G)
+ +`<path d="M10 230H300" stroke="${P}" stroke-width="3"/>`+bar(10,232,288,14,P,.25)+tx(130,166,'Teams don\'t need')+tx(130,188,'documentation')+tx(130,216,'Bailey','',P)+`<path d="M130 138C150 60 220 46 284 74" fill="none" stroke="${O}" stroke-width="2"/>`+ar(276,70,294,80,O)+tx(140,44,'when challenged','s',O)+ar(300,266,130,266,O)+tx(215,290,'when it\'s quiet','s',O));
+$('fig-e').innerHTML=svg(440,300,'Average ratings out of seven. Insult 2.91, hidden motive 3.89, you too 4.45, fair argument 5.29.',
+ [['An insult',2.91,P],['An accusation of a hidden motive',3.89,P],['"You too"',4.45,P],['A fair argument',5.29,G]].map(([t,v,c],i)=>{const y=36+i*60;return tx(10,y-8,t,'','','start')+bar(10,y,420,24,S,.15)+bar(10,y,(v-1)*70,24,c,.7)+ln(220,y-3,220,y+27,'var(--ink)',3)+tx((i===1?28:18)+(v-1)*70,y+18,v.toFixed(2),'','','start')}).join('')+tx(220,264,'4: neither','s')+tx(10,290,'1: very unreasonable','s','','start')+tx(430,290,'7: very reasonable','s','','end'));
+
+/* ---------- lesson 8: three sheets ---------- */
+const HF=[['Norwood costs 6% less','N',1,[1,1,1]],['Norwood has worked with us before','N',1,[1,1,1]],['Norwood is in our region','N',1,[1,1,1]],['Kestrel is easy to order from','K',1,[1,1,1]],['Kestrel is a small firm','K',-1,[1,1,1]],
+['Kestrel answers the same day','K',1,[1,0,0]],['Norwood failed a safety audit','N',-1,[1,0,0]],['Kestrel keeps spare stock','K',1,[0,1,0]],['Norwood was late on 1 order in 5','N',-1,[0,1,0]],['Kestrel has 40 happy clients like us','K',1,[0,0,1]],['Norwood\'s contract locks us in','N',-1,[0,0,1]]];
+const net=(s,m)=>HF.filter(f=>f[1]===s&&(m<0||f[3][m])).reduce((a,f)=>a+f[2],0),sg=n=>n>0?'+'+n:n<0?'\u2212'+-n:'0',who=['Ana','Bo','Cy'];
+const sheets=all=>{const m=+document.querySelector('[name=h]:checked').value;$('h-sheet').innerHTML=HF.filter(f=>f[3][m]).map(f=>`<li><b class="${f[2]>0?'ok':'bad'}">${f[2]>0?'For':'Against'}:</b> ${f[0]}</li>`).join('');
+ $('h-net').innerHTML=`On ${who[m]}'s sheet: Norwood ${sg(net('N',m))}, Kestrel ${sg(net('K',m))}.`;
+ $('fig-h').innerHTML=svg(440,390,all?`Eleven points against three people. Five are known to all three and six to one each. Together: Norwood ${net('N',-1)}, Kestrel ${net('K',-1)}.`:`The points on ${who[m]}'s sheet.`,
+ who.map((w,i)=>tx(306+i*50,20,w,all||i===m?'':'s')).join('')+HF.map((f,r)=>{const y=34+r*29,see=all||f[3][m];return tx(6,y+17,see?f[0]:'','s',see&&all&&r>4?'var(--ink)':'','start')+[0,1,2].map(i=>{const on=f[3][i]&&(all||i===m);return`<rect x="${288+i*50}" y="${y}" width="36" height="22" rx="2" fill="${on?(f[1]==='N'?B:O):'none'}" opacity="${on?.85:1}" stroke="${S}" stroke-width="${on?0:1}"/>`+(on?`<text x="${306+i*50}" y="${y+17}" text-anchor="middle" style="fill:var(--bg);font-weight:700">${f[2]>0?'+':'\u2212'}</text>`:'')}).join('')}).join('')
+ +tx(6,376,all?`All of it: Norwood ${sg(net('N',-1))}, Kestrel ${sg(net('K',-1))}`:'Blue: about Norwood. Orange: about Kestrel','',all?G:'','start'))};
+document.querySelectorAll('[name=h]').forEach(i=>i.addEventListener('change',()=>{sheets(0);$('h-say').innerHTML=''}));$('h-g').addEventListener('change',()=>{$('h-go').disabled=!$('h-g').value});
+$('h-go').addEventListener('click',()=>{sheets(1);open('h');$('h-say').innerHTML=($('h-g').value==='Kestrel'?ok('Kestrel.'):bad('It\'s Kestrel.'))+'Every sheet on its own favors Norwood, by 2 to 1. Norwood\'s three good points are on all three sheets, so they look like a lot. Its three bad ones are on one sheet each, and so are Kestrel\'s best. Each person saw two points that cut the other way, and took them for exceptions. Nobody saw that there were six.'});sheets(0);
+$('fig-d').innerHTML=svg(440,440,'Share who found the right answer. Four-card task, everybody has all the facts: alone 9 percent, groups 75. Choosing a pilot, facts spread out: 7, 26 and 62 percent, and 100 when everybody has all the facts.',tx(10,20,'The four-card task','','','start')+tx(10,172,'Choosing a pilot','','','start')
+ +[['Alone',9,S,54],['In groups of five or six',75,G,106],['Facts spread out, all prefer the same wrong one',7,P,206],['Spread out, all wrong, and they disagree',26,O,262],['Spread out, they disagree, and one is right',62,O,318],['Everybody has all the facts',100,G,374]].map(([t,v,c,y])=>tx(10,y-7,t,'s','','start')+bar(10,y,420,24,S,.15)+bar(10,y,v*4.2,24,c,.75)+(v>90?`<text x="420" y="${y+18}" text-anchor="end" style="fill:var(--bg);font-weight:600">${v}%</text>`:tx(18+v*4.2,y+18,v+'%','','','start'))).join('')+tx(10,424,'Share who found the right answer','s','','start'));
+
+/* ---------- lesson 9: the crux ---------- */
+const CX=[['Replies would be faster in-house',1,1,1,0,'They agree on it, so there\'s nothing to settle. But Ana\'s view rests on it, so write it down. If it ever turns out false, her reason goes.'],['We can hire four people by June',1,0,0,0,'They disagree, and it doesn\'t matter. Ana would start later. Ben thinks there\'s no need to hire anybody.'],['It costs $60,000 more a year',1,1,0,0,'They agree on this. Neither would change over it.'],['Slow replies are losing us clients',1,0,1,1,'This is the double crux. If it\'s false, Ana has no reason to spend the money. If it\'s true, Ben would spend it. One afternoon with the exit notes could settle it.'],['The present firm keeps losing staff',1,0,1,0,'Only Ana\'s view rests on it. If it\'s false, she\'d expect the firm to improve, and would wait. Ben wouldn\'t move either way.']];
+let cs=new Set(),cf=-1;const cfig=()=>{$('fig-c').innerHTML=svg(440,360,'Five statements, with what Ana and Ben think of each'+(cs.size?' and who would change their mind.':'.'),tx(268,20,'Ana','',B)+tx(380,20,'Ben','',O)+tx(268,40,'for in-house','s')+tx(380,40,'against','s')
+ +CX.map(([t,a,b,ca,cb],i)=>{const y=54+i*60,on=cs.has(i),c=(x,v,cr,col)=>`<rect x="${x-52}" y="${y+4}" width="104" height="44" rx="3" fill="${on&&cr?'var(--strip)':'none'}" stroke="${on&&cr?O:S}" stroke-width="${on&&cr?3:1}"/>`+tx(x,y+(on?23:32),v?'true':'false','',col)+(on?tx(x,y+41,cr?'would switch':'stays','s',cr?O:''):'');
+ const w=t.split(' '),m=Math.ceil(w.length/2);return ln(4,y-2,436,y-2,S,1)+tx(6,y+22,w.slice(0,m).join(' '),'','','start')+tx(6,y+42,w.slice(m).join(' '),'','','start')+c(268,a,ca,B)+c(380,b,cb,O)}).join(''))};
+pick('c-b',CX.map(c=>c[0]),(i,b)=>{const first=!cs.size;cs.add(i);if(first)cf=i;cfig();const[, ,,ca,cb,w]=CX[i];[...$('c-b').children].forEach((x,j)=>x.className='pick'+(j===i?(j===3?' yes':' on'):''));
+ $('c-say').innerHTML=(ca&&cb?ok(first?'You\'d check the right one first.':'This is the one to check first.'):ca||cb?'<b>A crux for one of them.</b> ':'<b>A crux for neither.</b> ')+w+(cs.size<5?'':' They disagree on three, and only one would move them both.')});cfig();
+
+/* ---------- lesson 10: weights, and the record ---------- */
+let xr=0;const cross=()=>{const a=+$('w-a').value,b=+$('w-b').value,g=+$('w-g').value,X=w=>44+w*3.6,Y=v=>268-(v-2)*26,one=w=>9-6*w/100,st=w=>5+3*w/100,f=400/9,H=c=>c+';paint-order:stroke;stroke:var(--bg);stroke-width:6px';$('w-av').textContent=a;$('w-bv').textContent=b;
+ const mark=(w,c,n,y)=>ln(X(w),60,X(w),268,c,2,'stroke-dasharray="4 4"')+tx(Math.min(390,Math.max(60,X(w))),y,n,'',c);
+ $('fig-x').innerHTML=svg(440,330,`Total score against the weight on safety. One weekend goes from 9 to 3. Four stages goes from 5 to 8.${xr?' They cross at 44 percent.':''}`,tx(4,14,'total score','s','','start')+ln(44,60,44,268,S,2)+ln(44,268,404,268,S,2)+(xr?bar(44,60,X(f)-44,208,B,.1)+bar(X(f),60,404-X(f),208,O,.1):'')+mark(a,S,'Ana',32)+mark(b,S,'Ben',50)
+ +(xr?ln(X(0),Y(9),X(100),Y(3),B,5)+ln(X(0),Y(5),X(100),Y(8),O,5)+dot(X(f),Y(one(f)),G,8):'')+[[0,9,B],[100,3,B],[0,5,O],[100,8,O]].map(([w,v,c])=>dot(X(w),Y(v),c)+tx(w?422:28,Y(v)+6,v)).join('')
+ +tx(396,Y(3)+20,'one weekend','s',H(B),'end')+tx(396,Y(8)-14,'four stages','s',H(O),'end')+tx(44,290,'0%','s')+tx(404,290,'100%','s')+tx(224,290,'weight on safety','s')+(xr?'':tx(220,320,'Where do the two options score the same?','s')));
+ const pa=a<f,pb=b<f;$('w-say').innerHTML=xr?`<b class="${Math.abs(g-f)<=5?'ok':'bad'}">It changes at 44%.</b> You guessed ${g}%. Below it one weekend wins, and above it four stages do. `+(pa===pb?`Ana and Ben are on the same side, so they agree on ${pa?'one weekend':'four stages'}, for different reasons. Their difference in weight doesn't matter here.`:`Ana gets ${pa?'one weekend':'four stages'}, and Ben gets ${pb?'one weekend':'four stages'}. Both have done the sum correctly.`):''};
+['w-a','w-b'].forEach(i=>$(i).addEventListener('input',cross));$('w-g').addEventListener('input',()=>{xr=0;cross()});$('w-go').addEventListener('click',()=>{xr=1;cross();open('w')});guess('w-g','w-gv','w-go');cross();
+$('fig-rec').innerHTML=svg(440,360,'A one-page record with five lines: decided, settled, still open, objection and answer, would reopen it.',`<rect x="10" y="10" width="420" height="340" rx="3" fill="none" stroke="var(--ink)" stroke-width="2"/>`
+ +[['Decided','One weekend. Operations director, Friday',S],['Settled','A rollback takes three hours',G],['Still open','How much safety should count (value)',P],['Would reopen it','A rehearsal that needs over four hours',O],['Objection and answer','A failure hits everyone. We\'d be back by Monday',B]].map(([a,b,c],i)=>{const y=24+i*65;return bar(24,y,5,46,c)+tx(42,y+18,a,'','','start')+tx(42,y+40,b,'s','','start')}).join(''));
+
+/* tables stack on a phone, so each cell carries its column's name */
+document.querySelectorAll('.scroll table').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(e=>e.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>{if(i&&h[i])c.dataset.l=h[i]}))});
+
+/* ---------- exercises ---------- */
+const CY='Compare your answer',GL='What good looks like';
+const P4=(a,b,c,d)=>`<p><b>A strong answer.</b> ${a}</p><p><b>Also right.</b> ${b}</p><p><b>What would change it.</b> ${c}</p><p><b>The usual miss.</b> ${d}</p>`;
+exercises('x-1',{tactical:[
+['Recall',`Name the four kinds of question, and what can settle each.`,`Fact: looking. Definition: the agreed wording and its purpose. Value: standards that both sides accept, and comparison. Policy: comparing the options and their costs.`],
+['Apply',`Sort these from a dispute over a contractor. (a) "She missed two of the five deadlines." (b) "Two days late isn't missed, it's late." (c) "For a launch, that's unforgivable." (d) "We shouldn't renew."`,`(a) Fact. (b) Definition: what counts as missed. (c) Value. (d) Policy. Remark (b) accepts the dates in (a) and disputes the word, so more evidence about dates won't answer it.`],
+['Analyze',`"The pilot succeeded." "It didn't. Only half the users came back." "Exactly. That's twice what we had before." Bar the word "succeeded". What's left to disagree about?`,`Nothing about the facts: half came back, and that's double. What's left is which standard applies, half of all users or better than before. You can call that a question of definition (what did we agree would count as success?) or of value (how good is half?). If a target was written down, read it, and the dispute is over. If none was, it's a question of value.`,CY],
+['This week',`Take a disagreement from a meeting or an email thread in the last few days. Write down the four kinds, and put each remark under one. Then write the one question that the decision turns on.`,`Done when you've sent the question to somebody on the other side, and they've said that it's the right question, or have given you a better one.`,GL]],
+strategic:[['Judge',`Design and engineering have fought over "ready" at four releases running. Twice the release went out late. Once it went out on time with a fault that reached 300 customers. Design's "ready" includes finished error messages and help text. Engineering's means that the tests pass. You run the product, and both leads report to you. Set how "ready" gets decided for the next year, and say what would make you drop the rule.`,
+P4(`Have both leads write one list of what "ready" means, now, when no release hangs on it. Split it in two. The first part is what holds a release, and it's short: anything that loses data, blocks a customer or breaks the law. The second part is what goes out unfinished with a date for the fix. One person decides where a new kind of fault belongs, and each ruling is added to the list.`,`Skip the list, and name one owner who decides at each release. That suits you if the cases are too varied for a list, and if both leads trust the same person.`,`Count late releases and faults that reach customers for two quarters. Drop the rule if neither falls, or if most disputes turn out to be about things that the list doesn't cover.`,`Ruling on the next release. That answers the policy question once. The definition is what the two groups have been fighting over, and it'll be back at the sixth release.`)
+,CY]]});
+exercises('x-2',{tactical:[
+['Recall',`What makes a shift from one kind of conversation to another legitimate?`,`The second conversation serves the aim of the first, both sides know it has happened, and what's carried back is something that the second can really deliver.`],
+['Apply',`Say which kind each belongs to. (a) "What did the error log show at 2:14?" (b) "Given all that, which of the three plans do we take?" (c) "I can live with June if you drop the penalty clause."`,`(a) Inquiry. (b) Deliberation. (c) Negotiation. If (c) is said while the group is on (a), the log hasn't changed, and somebody has started to treat its contents as open to trade.`],
+['Analyze',`An audit team and a department disagree about whether 14 payments broke the rules. They settle on "call it seven". What has gone wrong, and what could seven honestly mean?`,`A question of fact and definition was settled by splitting it. Each payment broke the rules or didn't, and there's no reason for the truth to lie in the middle. Seven could be honest if they went through them and seven turned out to be allowed. Or the two could agree to <b>pursue</b> only seven. That's a deal about what to do, and the report should say so and still list 14 as disputed.`],
+['Apply',`During a price negotiation, the supplier says, "Our steel costs are up 20%." You doubt it. Write one sentence that shifts to inquiry openly, and one that returns.`,`For example: "Can we stop bargaining for a minute and look at that figure, since we'd both use it?" And: "So we both have steel at 12% up, and it's a third of the cost. Back to the price." You may also answer, "Your costs are your affair." That stays in the negotiation and leaves the claim unexamined.`,CY]],
+strategic:[['Judge',`Every quarter your teams estimate how long their projects will take. Sponsors push back, the numbers shrink, and the projects run over. Last year 11 of 16 did, by about a third. You run the process. Redesign it for the coming year, so that estimating and bargaining stop contaminating each other. You can't add a layer of approval, and sponsors do have a right to push.`,
+P4(`Make two documents with two owners. The estimate belongs to the team. It's a range, and it changes only for a stated reason about the work. The plan is the agreement: scope, date and people. Sponsors may push on the plan as hard as they like, and may question an estimate only by asking what it assumes. If the plan is shorter than the estimate, the gap goes on the plan as a risk, with the sponsor's name on it.`,`Collect estimates before anybody hears the wanted date. Or have a second team estimate too, if the first has learned to pad. People pad when they know that an estimate will be bargained down.`,`After four quarters, compare the estimates with what happened. If the estimates themselves run a third short, then bargaining was never the main fault, and the teams need help with estimating.`,`Telling sponsors to stop pushing. They have real constraints. One number is being asked to do two jobs.`)
+,CY]]});
+exercises('x-3',{tactical:[
+['Recall',`What's the difference between the burden of proof and the tactical burden?`,`The burden of proof is who must have shown what by the end. It's fixed at the start. The tactical burden is who'd lose if things stopped now, so it moves with each good answer.`],
+['Apply',`A policy says a refund is due if the customer reports a fault within 30 days. The customer says she phoned on day 28. The shop has no record of a call. Who loses if it stops here? She then shows a phone bill with a six-minute call to the shop on day 28. Who now?`,`At first the customer does. She claims the refund, so she has to show the report, and she has only said it. After the bill, the shop does. The bill doesn't show what was said, but it makes her account more likely than not unless the shop has another explanation for the call. She has carried the burden of proof the whole way.`],
+['Analyze',`"We've had no security complaints about the vendor, so they're secure." What would have to be true for the silence to count as evidence?`,`That somebody would have noticed a problem, and would have told us. If the vendor has to report breaches by contract, and three customers of our size have audited them, then silence is worth something. If nobody has looked, it's worth almost nothing.`],
+['Analyze',`The same evidence makes it 75% likely that an employee copied a client list. HR suspends their access at once, and doesn't start a dismissal. They complain that this is inconsistent. Is it?`,`No. The two steps have different costs if they're mistaken. A day without access is a small harm that can be undone. A wrongful dismissal is neither. 75% can pass the first standard and fail the second. It'd be inconsistent to apply a lower standard to this employee than to others for the same step.`]],
+strategic:[['Judge',`Your architecture group turned down 21 of 40 proposals for new tools last year. Proposers say that the bar moves: each answer brings a new question. The group says that proposers don't do their homework. You chair it. Set the rules for the next year.`,
+P4(`Say what stands by default, and why: the current tool stays, because each extra tool costs something to support. Give the proposer two things to show: a job that the current tools do badly, with one measured case, and a way out if it fails. Scale the standard. A tool for one team that can be dropped in a week needs "probably better". One that holds client data needs much more. The group must list all its questions within five days, and whoever claims a risk has to support it.`,`Reverse the default for small tools: allowed unless somebody objects with a reason within a week. That's better when refusals cost more than mistakes do.`,`Every six months, look at the refused proposals. If many were bought anyway, or worked well at a company like yours, the bar is too high. If approved tools keep being abandoned, it's too low.`,`A longer template. It raises the standard for everybody, without fixing who owes what or stopping the bar from moving.`)
+,CY]]});
+exercises('x-4',{tactical:[
+['Recall',`What should you look for first when somebody argues from a similar case?`,`What produced the result there, and whether that's present here. The number of other similarities matters much less.`],
+['Apply',`"If we let sales discount one deal by 20% without approval, others will ask (90% likely), then it'll be the norm (60%, given that), then margins will fall below plan (50%, given that)." How likely is the end by this route? Which step would you work on?`,`0.9 × 0.6 × 0.5 = 27%. The first step is nearly certain, so fighting it is hard. The middle one is where a written limit helps, such as one exception a quarter, each with its reason on file. Cut it from 60% to 20%, and the end falls to 9%. Margins could still fall some other way.`],
+['Analyze',`"You let the Oslo team work from home on Fridays." "That was while their office was being repaired." Is the first remark an analogy or a precedent? What kind of reply is the second?`,`A precedent. It says that you decided it, so like cases should be treated alike. It makes no claim that it worked. The reply points to a difference that matters to the reason behind the decision. It's a good reply if the repairs really were the reason. If Oslo still does it a year after the repairs ended, the precedent is stronger than the excuse.`],
+['Analyze',`"Two of their directors have sold shares, so the company is in trouble." Name the pattern and ask the question that decides it.`,`A sign. How often do directors sell when nothing is wrong? They sell to buy houses and to pay tax. If directors at healthy firms sell just as often, the sign tells you nothing.`]],
+strategic:[['Judge',`About three times a year a large client asks you to skip the standard penetration test, because its own launch is close. So far you've said yes twice and no four times, with no written reason for any of them. Your account director says, "It's one client, once." Your security lead says, "Then it's every client, always." Write the policy you'd run for the next two years.`,
+P4(`Write down what an exception is before the next one is asked for. If the client shares a system with others, the answer is no, because the risk isn't the client's to accept. If its system is separate, it may delay the full test, and may not skip it: a limited test before launch and the full one within 30 days, signed for by the client. One person grants it. Each grant records the reason, so that the next request has to match it.`,`No exceptions at all. That's best if the clients are mostly on shared systems, or if two people already grant exceptions and can't agree on why.`,`Count them. If the number climbs past the present three a year, or if a delayed test is ever not done, go to no exceptions. If a year passes and delayed tests find nothing that matters, ask whether the standard test is the right one.`,`Arguing about whether slippery slopes are a fallacy. This one is as strong as its steps, and you control some of the steps. The two cases you've already allowed are also precedents, so say what was different about them.`)
+,CY]]});
+exercises('x-5',{tactical:[
+['Recall',`Faults fell from 4% to 3%. Give the relative and the absolute change.`,`Relative: down 25%. Absolute: down one percentage point. "Down 1%" is wrong, or at least unclear. It could mean from 4% to 3.96%.`],
+['Apply',`A training vendor says that its course "doubles the chance of promotion". In its study, 3 in 200 of those who didn't take it were promoted within a year, and 6 in 200 of those who did. You'd send 40 people at $900 each. What do you get for it, if the figures carry over? What else would you ask?`,`1.5% against 3%, so 1.5 percentage points. For 40 people that's 0.6 of an extra promotion, for $36,000. Then ask two things. Is it luck? Three against six people could easily be. And who took the course? If they were chosen because they were promising, the course may have added nothing.`],
+['Analyze',`A chart shows staff turnover "since the new manager arrived", with the axis running from 14% to 18%. It rises from 15% to 17%. List three things you'd ask for before you discuss the manager.`,`The axis from zero, where the rise looks modest. The two years before the manager came, to see whether it was already rising or jumps about. The counts: in a team of 60, going from 15% to 17% is nine people leaving and then ten. Comparing with other teams in the same period is just as good.`,CY],
+['This week',`Find one percentage in a report or slide that you've been sent. Get its denominator and its starting value. Rewrite it in a sentence that gives the relative change, the absolute change and the count.`,`Done when somebody who hasn't seen the report can work out your percentage from your sentence alone. If you couldn't get the starting value, the result is the question you sent to the author.`,GL]],
+strategic:[['Judge',`Your company's monthly report has become a contest. Six departments each pick their own start dates, bases and averages, and every slide shows progress. The board uses the report to divide next year's budget. You've been asked to fix it, without a fight over which departments are really doing well. What do you put in place?`,
+P4(`Fix the choices before anybody sees this month's numbers. Each department agrees on two or three measures, each with a denominator, a start date and an average. It writes the reason for each, and another department challenges it. All of them show the same 24 months. Changes come once a year, with the old and new versions side by side for three months. A department may add anything it likes, marked as its own choice. The argument is then about rules, at a moment when nobody knows whom they'll help.`,`Keep the free choice, and require the counts, the base and "why this start date" on each slide. That's quicker, and it suits a small company where people will ask. Or have finance produce the numbers, if it has the staff and the trust.`,`After a year, ask the board which figures it used. If it still asks for the old slides, the measures are the wrong ones. If a department's agreed figure and its real trouble part company, change the measure.`,`A rule that every axis starts at zero, and nothing else. It's the most visible choice. The start dates and the denominators do more.`)
+,CY]]});
+exercises('x-6',{tactical:[
+['Recall',`What are Goldman's five places to look when two experts disagree and you can't judge the content?`,`How each argues, and whether they answer the other. Who else agrees, and how independently. Who vouches for them. What they stand to gain. Their record.`],
+['Apply',`Three reviews recommend the same accounting package. The first two cite the third. How many separate looks have you got? What would you do to get another?`,`One. The third reviewer looked, and the other two passed it on. Ask the first two whether they used the package themselves, and for how long. If neither did, find somebody who did, such as a firm of your size that has closed a year's books with it.`],
+['Analyze',`"The study was paid for by the vendor, so ignore it." What's wrong with the last two words? What would you do instead?`,`Sponsorship shifts how often results come out well. It doesn't make them all false. Count it for less, and look at what an interested party could have chosen: what it was compared with, which outcomes were reported, when it stopped. Then look for the same result from somebody who didn't pay for it.`],
+['Apply',`Two engineers disagree about whether a bridge bearing will last another winter. You can't judge it. Write one question that would turn their disagreement into something you could see.`,`For example: "If you're right, what should we find when we measure the gap at each end next week?" Any question works if the two give different answers and somebody can look. "Who's more experienced?" goes back to comparing the people.`,CY]],
+strategic:[['Judge',`You're choosing a three-year contract for disaster recovery, at about $80,000 a year. Nobody in the company knows the field. You have the leading provider's own assessment, a consultant who resells two of the three options, and a peer at another company who's very happy. You also have $15,000 for checking. How do you choose, and what do you write into the contract?`,
+P4(`Sort the sources first. The provider and the consultant have something to gain. The peer is sincere, so ask, "Have you ever restored from it?" If not, the happiness is about the sales process. Spend most of the $15,000 on a trial restore of one real system on the two leading options, with the pass mark written beforehand. Then put the same test in the contract: one full restore a year, at the provider's cost, with a right to leave if it fails twice.`,`Spend it on an independent adviser who sells none of the options. Ask for their record, and for what would change their mind. Or sign for one year at a higher price, if the trial can't be made realistic.`,`In year two, look at the yearly restore and at how much your systems have changed. A failed restore, or a main system that the contract doesn't cover, reopens the choice. A better offer alone doesn't.`,`Collecting more opinions. Five more that go back to the provider's assessment are still one look.`)
+,CY]]});
+exercises('x-7',{tactical:[
+['Recall',`In pragma-dialectics, what makes something a fallacy?`,`It breaks a rule of a discussion that's meant to resolve a difference by reasons. So whether a sentence is a fallacy depends on where it's said and what it's doing there.`],
+['Apply',`Say what's broken, and write a one-line repair. "Our estimates are unreliable." "So you're saying the team is incompetent?"`,`It replies to something nobody said. Repair: "I'm saying that the last six ran over by about a third. Nobody called anybody incompetent. What do you think is behind it?"`,CY],
+['Analyze',`"This will transform how we work." Asked for evidence: "All I'm saying is that it's worth a look." The next slide asks for $200,000. Write down both claims. Which one does the money rest on?`,`Wide: it will transform how we work. Narrow: it's worth a look. The $200,000 rests on the wide one, and only the narrow one was defended. The narrow one supports a two-week trial. Saying exactly that is the repair: "Then let's fund a look."`],
+['Analyze',`The finance director: "Your department can't hire while its costs are above plan." You: "Legal is above plan, and hired two people in May." Is that a fair move?`,`Yes. The director's reason uses a rule, and you've asked whether the rule is applied evenly. It doesn't show that your costs are within plan, so don't claim that. The fair replies are a difference that matters (legal's two were agreed in the plan) or a change in how one of you is treated.`]],
+strategic:[['Judge',`In your design reviews, two senior people win most arguments by being quick: a sharp question, a story about a past disaster, and the discussion is over. They're often right. Juniors have stopped objecting. You don't want to lose the seniors' judgment. What do you change over the next year, and how will you know whether it worked?`,
+P4(`Two rules are being broken: people aren't free to doubt, and claims go undefended. Take written objections the day before, without names, and have the author answer each. In the room, a story about a past disaster has to end with the reason that it applies here. A concern stays open until whoever raised it says that it's been answered. Speak to the two seniors first, in private, and ask them to speak last.`,`Leave the meeting alone, and give each design one junior reviewer whose objections must be answered in writing. That's gentler, if the seniors would take the first plan as a rebuke.`,`Count the objections that juniors raise, and how many of them changed a design. If the first number rises and the second doesn't, people are speaking and nobody is listening. If good designs start to slip through with old faults, you've pushed the seniors too far back.`,`A talk about respect. Nobody was rude. The seniors will agree with every word, and nothing in the process will have changed.`)
+,CY]]});
+exercises('x-8',{tactical:[
+['Recall',`What two conditions did the tasks have in common where groups did far better than individuals?`,`There's an answer that can be shown to be right, and everybody has the information it needs.`],
+['Apply',`In a group of four, each person has a 30% chance of bringing up any given point they know. How likely is it that a point all four know comes up? And a point that one knows?`,`1 − 0.7 × 0.7 × 0.7 × 0.7 = 76%. For the point that one person knows, 30%. This assumes that each decides separately, which flatters the second figure: people often hold back a point that nobody else mentions.`],
+['Analyze',`A panel of five all leaned slightly toward rejecting a proposal. After an hour they're unanimous and certain. The chair says, "The discussion confirmed it." What would you ask?`,`"What did we learn in the hour that wasn't on the sheets?" If there are no new facts, ask how each reached the lean. Five separate looks justify more confidence than any one had, though not certainty. Five readings of the same sheet justify no more than one. Talking adds nothing beyond that count.`],
+['Analyze',`Your group will (a) work out why a calculation gives the wrong total, and (b) choose among three candidates whom different people have interviewed. In which would you let people talk freely from the start? Why?`,`(a). Once somebody finds the error, they can show it, so the right answer wins. In (b) the facts are spread out, and nobody can prove a choice. Collect notes and rankings separately first.`]],
+strategic:[['Judge',`Your leadership team of seven makes about 30 joint decisions a quarter. Two recent ones went badly, and in both, one person had known the decisive fact and mentioned it afterward. Change how decisions are made for the next year. You can't add more than an hour a week in total.`,
+P4(`Don't treat all 30 alike. Pick the four or five that are hard to reverse and where the facts are spread out. For those, each person sends two lines beforehand: what they'd choose, and the one thing they know that others may not. The chair reads the second list out first. If all seven choose the same, the chair asks who could make the best case for another option, and waits. Give the other 25 to one owner each, and that pays for the hour.`,`Have one person gather the facts. They talk to all seven separately, and bring one sheet. It's better for seven people who never read anything beforehand.`,`Ask the two who knew why they didn't say it. "I thought everybody knew" is fixed by this. "It wasn't welcome" isn't, and then you have a different problem. After two quarters, count how often the second list held something that changed the choice. If it never did, stop collecting it.`,`Appointing a devil's advocate and changing nothing else. That adds arguments about facts already on the table. The missing facts stay missing.`)
+,CY]]});
+exercises('x-9',{tactical:[
+['Apply',`Jo wants to renew a supplier. Max doesn't. Jo: they're cheap, they know our systems, and switching takes six months. Max: they missed three deadlines, and switching takes two months. Jo says, "If it took two months, I'd switch." Max says, "If it took six, I'd stay." What do you check?`,`How long switching takes. They disagree on it, and each has said it would move them. The missed deadlines aren't in dispute, and nobody has said that the price would change anything. Get two outside estimates, and agree beforehand on what four months would mean, since that's a likely answer.`],
+['Analyze',`Two managers have debated for an hour whether remote staff are less productive. You ask the one in favor of a return to the office, "If they were just as productive, would you still want them back?" "Yes." What have you learned, and what do you ask next?`,`Productivity isn't their crux, so no study of it will settle this. Ask, "Then what would change your mind?" The answer is likely to be something that nobody has mentioned yet, such as training new staff. That's the discussion to have.`],
+['Apply',`Both sides take it for granted that demand will keep growing. They disagree about where to build. Where does "demand will keep growing" belong in the lesson's table, and what should you do about it?`,`It's agreed, and a crux for both, because without growth neither site is needed. Write it on the record as the assumption that both views rest on, and say what figure would show it's failing. Nobody in the room has a reason to raise it.`],
+['This week',`Take one live disagreement. Ask each side, "What would have to turn out to be false for you to change your mind about what to do?" Get the answers in writing, yours included.`,`Done when each side has named one statement that would change their mind, and you've marked which of those the two of you disagree about. If somebody can't name one, write that down. It tells you that more evidence won't settle it.`,GL]],
+strategic:[['Judge',`Two directors have disagreed for a year about replacing the company's main system. Replacing it costs $2.4 million over two years. Keeping it costs $300,000 a year more than the new one would, and two of the four people who can maintain it retire within three years. Each director has a 30-page paper, and each says that the other "ignores the evidence". The chief executive will decide next quarter. How do you get the decision ready, and what would you recommend?`,
+P4(`See each director separately. Ask for the statements that their view rests on, and for each, "Would you change your mind if this were false?" Put both lists on one page. On these facts money alone doesn't decide it: $2.4 million against $300,000 a year takes eight years to come back. So the likely crux is whether the system can be maintained once two people have gone. Check that: try to hire or train one replacement in the next three months. If you can, keep it and review in two years. If you can't, start replacing it now, while all four are there.`,`Replace one part as a trial, if the system comes in parts. It gives evidence that neither paper has. Or commit to replacing it now, if an outage would cost more than the $2.4 million.`,`A third person leaving, a hire who can run it within six months, or a yearly saving well above $300,000. Write these down with the decision.`,`A third paper that weighs the first two. It makes three opinions, and gives neither director a reason to move.`)
+,CY]]});
+exercises('x-10',{tactical:[
+['Recall',`What's the difference between addressing an objection and accommodating it?`,`Addressing it means understanding it and answering it with reasons. Accommodating it means changing the decision to suit it. Rough consensus needs the first.`],
+['Apply',`Both sides score plan P at 8 on speed and 2 on cost, and plan Q at 4 on speed and 7 on cost. Speed gets a share <i>w</i> of the weight and cost the rest. Where does the choice change? One side puts speed at 60%, and the other at 75%. Do they really disagree?`,`P is 8w + 2(1 − w) = 2 + 6w. Q is 4w + 7(1 − w) = 7 − 3w. They're equal when 9w = 5, at about 56%. Above that, P wins. Both sides are above it, so they disagree about the weight and agree about the plan.`],
+['Analyze',`Nine of eleven people in a working group back a design. One of the two against says that it will lock out users of screen readers. Nobody has replied. The chair says, "Nine to two, we have consensus." Do they?`,`No. A specific problem has been raised and not addressed. The count doesn't touch it. If somebody shows that the design works with screen readers, or changes it so that it does, they could have rough consensus with the same two still against.`],
+['Apply',`You and a colleague whose forecasts have been as good as yours each estimate next year's sales. You say $4.0 million, and they say $5.2 million. You've both seen the same data. What should you do before you argue for yours?`,`Compare the steps and not the totals, to find where you part. One of you may have slipped. If you can't find it, give the average, $4.6 million, with a range that covers both. There's a practical reason for this, whichever view of equals you take: an average is never further from the truth than the two are on average, and nothing tells you beforehand whose figure is the closer one.`,CY]],
+strategic:[['Judge',`You advise a charity whose board split 5 to 4 on a gift from a company that some members consider harmful. It took the gift, which pays for a third of next year's program. Two members nearly resigned. More such offers are likely. Write the policy on gifts for the next three years, and say how the board should reach it.`,
+P4(`Say that this is a difference about values, and settle it while no offer is on the table. Ask each side for a gift they'd accept and one they'd refuse. That turns "tainted money" into conditions that can be tested: does the giver gain publicity, does its business work against the charity's purpose, can it influence the program? Check the trustees' legal duties first, because they limit what the board may refuse or accept. Members with a tie to a donor leave the room. Cap any one giver at a share of income that the charity could lose.`,`A short list of refused industries and nothing more. It's blunt, and it's quick to apply. It suits a board that can't spend meetings on each case.`,`Lost donors or staff over a gift, a giver that asks for a say, or income that falls so far that the cap would close a service. Put a review at 18 months, and record the objections in the members' own words.`,`Looking for the argument that will win. The nine agree on the facts. What's needed is a rule that the losing side can recognize as fair, and that both would want applied to the next giver.`)
+,CY]]});
+exercises('x-r1',{tactical:[
+['Analyze',`A vendor's slide: "Customers save 30% on average." You learn that there were eight customers. Seven saved between 2% and 5%, 24% in total, and one saved 216%, because of a refund. Check the average, and say what you'd tell your director.`,`(24 + 216) ÷ 8 = 30%, so the mean is right. The typical customer saved about 3% or 4%. Tell your director to expect that, and ask the vendor what was different about the eighth. A saving of more than 100% is a sign that something other than the product paid out. <span class="small">Lesson 5</span>`],
+['Analyze',`Two teams argue over whether an outage was "major". One says that 400 users were affected. The other says that it lasted six minutes. A major outage triggers a review within five days. What's the question, and where do you look for the answer?`,`Nobody disputes the 400 or the six minutes. The question is whether an outage with those facts counts as major. Look at the definition in the incident policy, then at what the review is for, then at earlier cases. If the policy is silent, that's a gap to fill, and the decision here is a precedent. <span class="small">Lessons 1 and 4</span>`],
+['Apply',`You say that a consultant's forecast shouldn't be used, because she took it from a report by the firm that sells the product. The project lead replies, "You've been against this from the start." Say what the reply breaks, whether your own point is any good, and what you'd say next.`,`The reply is about you. It denies your standing to object, and leaves the point untouched. Your point is good as far as it goes: her forecast and the firm's are one look, by somebody with something to gain. It doesn't show that the forecast is wrong. Next: "I may well be biased. Can we get one forecast from somebody who doesn't sell it?" <span class="small">Lessons 6 and 7</span>`,CY],
+['Analyze',`In the middle of a review of why a project failed, the sponsor says, "If we can agree that it was the supplier, I'll fund the next phase." What's wrong, and what do you say?`,`An offer has been made in a conversation that's meant to find something out. Agreeing would put a cause in the report that nobody has shown. For example: "Let's keep those apart. We'll finish what we can show about the cause, and then talk about funding with that in front of us." <span class="small">Lesson 2</span>`,CY]],
+strategic:[
+['Judge',`A regional head proposes closing 3 of 14 branches over the next two years. In those three, visits are down 35%. Two other regions have closed branches "with no problems". Staff say that one of the three is the best they've ever worked in. Each branch costs $400,000 a year, and a closed one can't be reopened for less than $1 million. You chair the decision. What do you need shown, by whom, and to what standard? What do you commit to now?`,
+P4(`The question is whether to close these three, and staff pride answers a different one. The regional head has the burden. Ask for the base of the 35%: since when, from what count, and compared with visits everywhere. If all 14 are down by a third, these three aren't special. Ask what "no problems" meant in the other regions, who would have noticed one, and whether customers there had another branch nearby. Closing is close to irreversible, so the case should be clear. Commit now to closing one, the one nearest to another branch, and measure what its customers do for a year before you choose on the others.`,`Shorter hours at all three first, if most of the cost is staff.`,`If more than a small share of the first branch's customers leave, keep the other two. If nearly all of them move to the next branch or online, go ahead. Fix the share before you close anything.`,`Arguing for and against with a figure that nobody has looked into. <span class="small">Lessons 1, 3, 4 and 5</span>`),CY],
+['Judge',`The product team wants customers to be able to delete their own accounts. Legal says, "Show us that it's lawful." Product says, "Show us that it isn't." They've exchanged 40 messages over three months. Both report to you, you aren't a lawyer, and customers are complaining. Settle what the product will offer over the next year, and who has to show what.`,
+P4(`Ask legal first whether you already owe deletion on request, and by when. If so, doing nothing is the riskier choice, and that changes the default. Then split "lawful" into the questions inside it: which records must be kept, for how long, and whether deletion would remove them. Legal can answer those fastest, so legal produces the list, whoever has the burden. Product shows that its design keeps what's on it. Set the standard by what can be undone. Hiding an account can be reversed, so it can go live early. Call it "deactivate", never "delete". Erasing records waits for a firm answer, with a date.`,`Pay an outside lawyer for a short opinion, if the two teams no longer trust each other.`,`A new law or market, or a count of deletion requests that staff can't handle by hand. Either one moves real deletion forward.`,`Ruling that one side has the burden, and waiting. Whoever loses that ruling still has to do work that only the other can do quickly. <span class="small">Lessons 1 and 3</span>`),CY]]});
+exercises('x-r2',{tactical:[
+['Analyze',`Six managers each scored two sites for a new depot. All six prefer the northern one. Five worked from the same consultant's summary. The sixth visited both sites. What is the agreement worth, and how do you open the meeting?`,`Two separate looks: the consultant's and the sixth manager's. That's worth something, and it's far from six. Open with what the sixth saw that isn't in the summary. Then ask each of the others for one thing they know that the summary leaves out. Hear preferences last. <span class="small">Lessons 6 and 8</span>`],
+['Apply',`Fay wants to close the second laboratory. Hugo doesn't. Both accept that it costs $1.2 million a year. Fay: "Most of the staff would move to the main site. If they wouldn't, I'd keep it." Hugo: "Most would leave. If they'd move, I'd close it. And it helps sales to have two." What do you check, and how do you keep the check honest?`,`Check whether most of the staff would move. They disagree about it, and it moves both. The cost is agreed, and Hugo hasn't said that sales would change his mind. A survey that asks "would you move?" invites bargaining, because "no" costs nothing. Offer real terms to a few people, or look at what happened at the last move. Both said "most", so agree beforehand that it means more than half. <span class="small">Lessons 2 and 9</span>`,CY],
+['Apply',`Rewrite these minutes. "After a good discussion the group agreed to go with the new payroll provider. Some concerns were raised. To be reviewed if circumstances change." You know that Jean objected: payroll runs on Saturdays, and the provider has no weekend support. Nobody answered.`,`<p>Decided: move to the new provider, and by whom and when. Still open: weekend support (a fact). Objection: "Payroll runs on Saturdays and nobody would pick up the phone" (Jean). Answer: none yet. Somebody named will get the provider's support hours in writing by a date. Would reopen it: no written promise of Saturday support.</p><p>The minutes called it agreement, but an objection that could decide the matter hadn't been addressed. Better still, don't sign until it has. <span class="small">Lesson 10</span></p>`,CY],
+['Apply',`Two managers agree on the scores. Option A gets 8 on quality and 4 on speed. Option B gets 5 on quality and 9 on speed. One gives quality 50% of the weight and the other 70%. Do they disagree about the choice? Where does it change?`,`A is 4 + 4w and B is 9 − 4w, where w is the weight on quality. They're equal at 8w = 5, so 62.5%. At 50%, A scores 6 and B scores 7. At 70%, A scores 6.8 and B 6.2. So they do disagree, and no more facts about the options will help. Whoever answers for the result has to choose the weight. <span class="small">Lesson 10</span>`]],
+strategic:[
+['Plan',`Your company has bought a smaller one. The two engineering groups, 60 people and 25, must work as one within a year. The larger requires two human reviewers for each change. The smaller requires one, plus automated tests, and releases three times as often. Each group says that its way is safer. The larger group's faults per release are lower. Plan how the two will settle on one practice, and commit to what stands in the meantime.`,
+P4(`Keep both practices running for now, each in its own group, so that neither side wins by default. Get "safer" defined first. Faults per release flatters a group that releases rarely with the same work, so agree on faults that reach customers per month, and their cost. Ask each side what result would make it switch, and write the answers down before the count. Then run six months, with two or three teams from each group trying the other's way. Collect what each person knows in writing, because 25 people will be outnumbered in any meeting. Name who decides at month nine.`,`Choose one practice now, if customers or a regulator need one answer. Then record the other group's objections, and say what would reopen it.`,`No difference after six months. Then the choice isn't about safety, and you can take the cheaper one. Or people leaving from the smaller group, which costs more than either kind of fault.`,`A vote, or a working group with members in proportion. Sixty to 25 settles who's larger. <span class="small">Lessons 3, 5, 8, 9 and 10</span>`),CY],
+['Judge',`Two founders own a firm half each. An offer of $9 million stands for 12 months. One wants to sell and retire. The other wants to stay independent. The first has an adviser who earns 3% of any sale, and who says that the market is falling. The second has the firm's accountant, on a fixed fee, who says that profits are steady. They've argued for two years. How would you have them spend the year, and what should be settled if they still disagree at the end?`,
+P4(`Separate what can be checked from what can't. "The market is falling" is a forecast by somebody who gains $270,000 from one answer. "Profits are steady" is about the past. Both may be true. Ask both advisers what they expect this year's orders to be, and look in six months. Then ask each founder what would change their mind. The first may only want the money and the time, and the second only the firm. If so, they aren't facing one question with two answers, and a buyout over several years could suit both. That's a negotiation, so say when it starts. Agree now on what happens in month 12 if nothing is settled: who may buy whom out, and how the price is fixed.`,`Sell, if neither can run or buy the firm alone. A fair reason is that each year of deadlock costs the firm too.`,`Orders that fall by more than a figure both have named, a lender that won't fund a buyout, or a change in the offer.`,`Hiring a third adviser to say who's right. The advisers disagree about the market. The founders disagree about what they want. <span class="small">Lessons 2, 6, 9 and 10</span>`),CY]]});
+
+/* ---------- map, sources, menu ---------- */
+const menu=outline([
+{q:'What are we arguing about?',lessons:[['What exactly is in dispute','What are the two sides really disagreeing about?','Find the one question on which both sides differ and the decision turns.'],['What kind of conversation this is','Are we finding something out, or making a deal?','Tell finding out from making a deal, and stop a bargain from being used as a finding.'],['Who has to show what','Who has to prove it, and how far?','Set the burden, the standard and the default, and say who has to answer now.']]},
+{q:'Is what\'s put forward any good?',lessons:[['Familiar patterns and their weak points','How good is a reason like "it worked there"?','Ask the question that decides an analogy, a slippery slope, a sign or a plan.'],['Numbers in an argument','What was chosen before this number was worked out?','Find the choices behind a figure, and restate it in terms you can use.'],['Trusting what you can\'t check','How do you choose between two experts when you can\'t judge the subject?','Weigh experts who disagree, and count separate looks at the facts.'],['Moves that break the discussion','A remark has derailed the discussion. What did it break?','Say what a remark broke, and repair it without starting a second fight.']],after:[['review-1','Lessons 1 to 7, mixed.']]},
+{q:'How do we finish it together?',lessons:[['What groups do to reasoning','When does talking it over make the answer better?','Tell when talking will help, and get the facts that only one person has.'],['Finding the crux','Which of our disagreements is worth checking?','Find the one statement whose answer would move somebody, and check that.'],['When it doesn\'t settle','We still disagree. How do we finish?','End a dispute that\'s still open, and record what would reopen it.']],after:[['review-2','The whole course, mixed, with more from lessons 8 to 10.'],['project','Settle one real dispute, and set how your group will settle the next ones.']]}]);
+sources([
+['Plantin, "Stasis", in his dictionary of argumentation, 2021. The named kinds of question in the ancient teachers Hermagoras and Hermogenes, and the examples. Read through a summary of the page.','https://icar.cnrs.fr/dicoplantin/stasis-e/','stasis'],
+['Purdue Online Writing Lab, "Stasis Theory". The four questions as they\'re taught now.','https://owl.purdue.edu/owl/general_writing/the_writing_process/stasis_theory/index.html','owl'],
+['Chalmers, "Verbal Disputes". Read in part: the definition, and the method of barring a term. He warns that a real dispute can also seem to vanish because too few words are left to state it.','https://consc.net/papers/verbal.pdf','chalmers'],
+['Walton and Macagno, "Types of Dialogue, Dialectical Relevance and Textual Congruity", 2007. Table 1, which is taken from Walton and Krabbe\'s book of 1995, the definition of a shift, and cases 2 and 6.','https://philarchive.org/archive/WALTOD-2','walton07'],
+['Fisher, Knobe, Strickland and Keil, "The Influence of Social Interaction on Intuitions of Objectivity and Subjectivity", 2016. Experiments 1a and 1b (130 and 100 people online), with 2, 3 and 5.','https://bpb-us-w2.wpmucdn.com/campuspress.yale.edu/dist/c/259/files/2015/03/Fisher-et-al.-2016-2g2fp0k.pdf','fisher'],
+['Prakken and Sartor, "A Logical Analysis of Burdens of Proof", 2009. Section 4. They treat a third kind as well, the burden of producing some evidence.','https://www.ai.rug.nl/~verheij/sysu2018/readings/PrakkenSartor2009ALogicalAnalysisofBurdensofProof.pdf','prakken'],
+['"Burden of proof", Legal Information Institute, Cornell Law School. United States law, and a longer list of standards than the three here.','https://www.law.cornell.edu/wex/burden_of_proof','lii'],
+['Bailenson, "Claim Strength and Burden of Proof in Interactive Arguments", 1997. 48 psychology students, nine arguments.','https://escholarship.org/content/qt5jp8023q/qt5jp8023q.pdf?t=sh6lyy','bail'],
+['Hahn and Oaksford, "The Burden of Proof and Its Role in Argumentation", 2007. Abstract only.','https://eprints.bbk.ac.uk/id/eprint/16126','hahn'],
+['Lamond, "Precedent and Analogy in Legal Reasoning", Stanford Encyclopedia of Philosophy. How the two differ, and distinguishing. It describes common law.','https://plato.stanford.edu/archives/sum2020/entries/legal-reas-prec/','precedent'],
+['Corner, Hahn and Oaksford, "The Slippery Slope Argument: Probability, Utility and Category Reappraisal", 2006. Two experiments with 60 students each. They go on to a longer paper in 2011.','https://escholarship.org/content/qt4m59x3cq/qt4m59x3cq.pdf?t=op2kje','corner'],
+['Van der Burg, a critical study of Walton\'s book "Slippery Slope Arguments", 1993. The parts of the basic pattern and the ways to counter it. The book itself wasn\'t read, and the three questions here are ours, built on the review.','https://distantreader.org/stacks/journals/il/il-2489.pdf','slope'],
+['"Practical reasoning", in an open textbook hosted by Oklahoma State University. Five critical questions, after Walton.','https://open.library.okstate.edu/kathye/?p=506','okstate'],
+['Akl and others, "Using alternative statistical formats for presenting risks and risk reductions", Cochrane review. The summary page: 35 studies, 83 comparisons.','https://www.cochrane.org/CD006776','akl'],
+['Yang, Vargas-Restrepo, Stanley and Marsh, "Truncating Bar Graphs Persistently Misleads Viewers", 2021. Five studies. The last had 330 doctoral students.','https://www.gwern.net/doc/psychology/cognitive-bias/2021-yang-4.pdf','yang'],
+['Correll, Bertini and Franconeri, "Truncating the Y-Axis: Threat or Menace?", 2019. Read through a summary of the paper. The temperature is our example.','https://ar5iv.arxiv.org/html/1907.02035','correll'],
+['Goldman, "Experts: Which Ones Should You Trust?", 2001. The five sources of evidence, and the section on numbers of experts.','https://core.ac.uk/download/207789751.pdf','goldman'],
+['Stanford Graduate School of Education, report on Wineburg and McGrew\'s study of how experts judge websites, 2017. The report gives no percentages. The paper itself wasn\'t read.','https://ed.stanford.edu/news/stanford-scholars-observe-experts-see-how-they-evaluate-credibility-information-online','lateral'],
+['Lundh and others, "Industry sponsorship and research outcome", Cochrane review, 2017. Main results: 29 papers on conclusions and 25 on results.','https://pmc.ncbi.nlm.nih.gov/articles/PMC8132492/','lundh'],
+['"Ten Rules for Ethical Arguments", in "A Dam Good Argument", Oregon State University, 2022. The ten rules, quoted from van Eemeren, Grootendorst and Snoeck Henkemans, 2002.','https://open.oregonstate.education/goodargument/chapter/ten-rules-for-ethical-arguments/','rules'],
+['Shackel, "The Vacuity of Postmodernist Methodology", 2005. The opening pages, where the motte and bailey are defined.','https://philarchive.org/archive/SHATVO-2','shackel'],
+['Barcel\u00f3 Aspeitia, "Whataboutisms and Inconsistency", 2020. He keeps the word "whataboutism" for the unfair kind.','https://philarchive.org/archive/BARWAI-4','barc'],
+['Van Eemeren, Garssen and Meuffels, "The Extended Pragma-Dialectical Argumentation Theory Empirically Interpreted", 2011. Table 1 and its notes. The average for "you too" varies with the setting.','https://pure.uva.nl/ws/files/1248743/128196_39_van_Eemeren_Garssen_Meuffels.pdf','eemeren'],
+['Moshman and Geil, "Collaborative Reasoning: Evidence for Collective Rationality", 1998. Abstract only.','https://digitalcommons.unl.edu/edpsychpapers/52','moshman'],
+['Trouche, Sander and Mercier, "Arguments, More Than Confidence, Explain the Good Performance of Reasoning Groups", 2014. Experiment 3. In experiment 4, with schoolchildren, the right answer won less often on the hardest problem (62%).','https://moodle2.units.it/pluginfile.php/745149/mod_resource/content/0/Trouche%2C%20Sanders%20%20Mercier%202014.pdf','trouche'],
+['Lu, Yuan and McLeod, "Twenty-Five Years of Hidden Profiles in Group Decision Making: A Meta-Analysis", 2012. Abstract only.','https://journals.sagepub.com/doi/10.1177/1088868311417243','lu'],
+['Schulz-Hardt, Brodbeck, Mojzisch, Kerschreiter and Frey, "Group Decision Making in Hidden Profile Situations", working paper of 2006. 135 groups of three students. The bars stand for 28, 46, 42 and 19 groups.','https://www.psy.lmu.de/wirtschaftspsychologie/forschung/working_paper/wop_2006_3.pdf','schulz'],
+['Sunstein, "The Law of Group Polarization", working paper, 1999. Read in part: the definition, the two causes, and Stoner\'s experiments on risk.','https://dash.harvard.edu/server/api/core/bitstreams/7312037d-39a8-6bd4-e053-0100007fdf3b/content','sunstein'],
+['Nemeth, Brown and Rogers, "Devil\'s Advocate Versus Authentic Dissent", 2001. Only the abstract was read, in a library index.','https://doi.org/10.1002/ejsp.58','nemeth'],
+['Schwenk and Valacich, "Effects of Devil\'s Advocacy and Dialectical Inquiry on Individuals Versus Groups", Organizational Behavior and Human Decision Processes, 1994. Abstract only.','https://experts.arizona.edu/en/publications/effects-of-devils-advocacy-and-dialectical-inquiry-on-individuals/','valacich'],
+['Mercier, "Reasoning and Argumentation", MIT Press Open Encyclopedia of Cognitive Science, 2025. The theory in its author\'s own words.','https://oecs.mit.edu/pub/wxnjre8g/download/pdf','mercier'],
+['Dogramaci, "What Is the Function of Reasoning? On Mercier and Sperber\'s Argumentative and Justificatory Theories", 2020.','https://philarchive.org/archive/DOGWIT','dogramaci'],
+['Sabien, "Double Crux: A Strategy for Mutual Understanding", 2017. A description by the people who teach it.','https://www.lesswrong.com/posts/exa5kmvopeRyfJgCy/double-crux-a-strategy-for-mutual-understanding','crux'],
+['Forecasting Research Institute, "Results from an Adversarial Collaboration on AI Risk", 2024. The summary. The estimates given here are medians.','https://forum.effectivealtruism.org/posts/orhjaZ3AJMHzDzckZ/results-from-an-adversarial-collaboration-on-ai-risk-fri','fri'],
+['Frances and Matheson, "Disagreement", Stanford Encyclopedia of Philosophy. Read in part: peers, the restaurant case, and the two views.','https://plato.stanford.edu/archives/fall2019/entries/disagreement/','peer'],
+['Phillips, "Investigating the Shared Background Required for Argument: A Critique of Fogelin\'s Thesis on Deep Disagreement", 2008. Fogelin\'s view is given as Phillips reports it.','https://distantreader.org/stacks/journals/il/il-541.pdf','phillips'],
+['Resnick, "On Consensus and Humming in the IETF", RFC 7282, 2014. Sections 2, 3, 6 and 7.','https://www.rfc-editor.org/rfc/rfc7282.html','rfc']
+],'Several works were read only in part or as an abstract, and the note says so. Cases and exercises are our own, and the people and companies in them are invented. So are the numbers in the interactive figures, unless a note is attached. The advice on how to run a meeting, a record or a process is our reading of the findings, and the studies didn\'t test it in that form.');
+views([['start','Start'],['Lessons',menu],['Reviews',['review-1','review-2']],['project','Project'],['sources','Sources']]);
+}
+</script>
+</body>
+</html>

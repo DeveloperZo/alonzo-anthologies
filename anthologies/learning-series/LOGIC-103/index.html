@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LOGIC-103: Causes and experiments</title>
+<meta name="description" content="How to tell whether a change worked: experiments, fair comparisons when you can't run one, and the causes of a single event. Eleven lessons with worked examples, exercises and a project.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600&display=swap">
+<style>
+/* shared/course.css: start */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17201d);--ink:light-dark(#20262b,#eef3ef);--soft:light-dark(#56616b,#aebbb4);--line:light-dark(#cfd6db,#41504a);--wash:light-dark(#f3f6f7,#1f2b27);
+--blue:light-dark(#1c5db8,#8dbdf7);--green:light-dark(#1d7440,#86d6a1);--orange:light-dark(#b85300,#ffb266);--pink:light-dark(#bd2058,#ff94b5);--strip:light-dark(#ffe8cf,#4a3015)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+/* blue: given or recorded. orange: moving or connecting. green: holds. pink: goes wrong or unknown. */
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+nav{border-bottom:1px solid var(--line);background:var(--bg);position:relative;z-index:5}
+nav>div{max-width:1080px;margin:auto;padding:0 16px;display:flex;flex-wrap:wrap;gap:0 4px;position:relative}
+nav a,nav button{font:500 15.5px/1.3 Inter,system-ui,"Segoe UI",sans-serif;color:var(--soft);background:none;text-decoration:none;border:0;border-radius:0;margin:0;min-height:46px;padding:12px 11px 10px;border-bottom:3px solid transparent;cursor:pointer}
+nav a:hover,nav button:hover{color:var(--ink)}
+nav [aria-current]{color:var(--ink);font-weight:600;border-color:var(--orange)}
+nav button::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 3px 8px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
+nav button[aria-expanded=true]::after{transform:rotate(225deg);margin-bottom:0}
+.menu{position:absolute;top:100%;left:0;width:min(400px,calc(100vw - 32px));max-height:min(70vh,560px);overflow-y:auto;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:0 0 6px 6px;box-shadow:0 12px 28px rgb(0 0 0/.18)}
+.menu[hidden]{display:none}
+.menu a{display:flex;align-items:center;min-height:44px;padding:8px 12px;border:0;border-radius:4px;color:var(--ink);font-weight:400}
+.menu a:hover,.menu a[aria-current]{background:var(--wash)}
+.menu h2{font:600 14px/1.3 Inter,system-ui,"Segoe UI",sans-serif;color:var(--soft);margin:0;padding:12px 12px 4px}
+.menu p{margin:0;padding:8px 12px;font-size:14.5px;color:var(--soft)}
+main{max-width:1080px;margin:auto;padding:clamp(20px,4vw,44px) 16px 72px}
+section[hidden]{display:none}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-weight:600;line-height:1.18;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,42px);margin:0 0 14px}
+h2{font-size:25px;margin:44px 0 10px}
+h3{font-size:18.5px;margin:0 0 6px}
+p{margin:0 0 14px;max-width:66ch}
+ol,ul{margin:0 0 14px;padding-left:1.4em;max-width:66ch}li{margin:0 0 8px}
+a{color:var(--blue)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 44px;align-items:start}
+svg{display:block;width:100%;max-width:560px;margin:0 auto;height:auto}
+svg text{font-family:Inter,system-ui,"Segoe UI",sans-serif;fill:var(--ink);font-size:16px;font-weight:500}
+svg .s{font-size:14px;fill:var(--soft);font-weight:400}
+.change{background:var(--strip);padding:14px 18px;margin:0 0 20px;font-size:18px;border-radius:4px}
+.change b{font:600 18.5px/1.2 "Source Serif 4",Georgia,"Times New Roman",serif;display:block;margin-bottom:4px}
+.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;margin:0 0 20px}
+.parts div{border-top:1px solid var(--line);padding:10px 0 12px}
+.parts p{margin:0}
+.btn,button{display:inline-block;font:600 16px Inter,system-ui,"Segoe UI",sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:11px 20px;min-height:46px;text-decoration:none;cursor:pointer;margin:6px 10px 0 0}
+.plain{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+input{width:21px;height:21px;margin:0;flex:none;accent-color:var(--orange)}
+fieldset{border:0;margin:0 0 10px;padding:0}legend{font-weight:700;padding:0}
+select{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--ink);border-radius:6px;min-height:46px;padding:0 10px;width:100%}
+button:disabled{opacity:.45;cursor:default}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;border-top:1px solid var(--line);padding-top:12px}
+.out strong{font:600 25px/1.2 "Source Serif 4",Georgia,"Times New Roman",serif;display:block}
+.out p{margin:0 0 8px}
+.bad{color:var(--pink)}.ok{color:var(--green)}
+#say{min-height:5em;margin-top:8px}
+.steps>div{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr);gap:4px 28px;border-top:1px solid var(--line);padding:14px 0}
+.steps p{margin:0}
+.steps>.now{background:var(--strip);padding-inline:12px;margin-inline:-12px;border-radius:4px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px;margin:0 0 24px}
+.small{font-size:15px;color:var(--soft)}
+.stairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;margin:0 0 20px}
+.stairs div{border:1px solid var(--line);border-bottom:0;padding:12px 12px 16px;border-radius:6px 6px 0 0}
+.stairs div:first-child{border-color:var(--orange)}
+.stairs p{margin:0;font-size:16px}
+sup a{text-decoration:none;padding:0 2px}
+#notes li{font-size:15px;overflow-wrap:anywhere}
+.lead{font-size:18.5px;line-height:1.55}
+/* the course's main questions, on top of each lesson, the current one marked */
+.where{list-style:none;display:flex;flex-wrap:wrap;gap:6px 0;padding:0;margin:0 0 26px;max-width:none;font-size:14.5px;color:var(--soft)}
+.where li{margin:0;border-top:3px solid var(--line);padding:7px 18px 0 0;flex:1 1 90px}
+.where .on{border-color:var(--orange);color:var(--ink);font-weight:600}
+/* definition, worked steps, proof, table, problems, readings, back and next */
+.def{border:1px solid var(--blue);border-radius:4px;padding:12px 18px;margin:0 0 20px;max-width:calc(66ch + 40px)}
+.def p{margin:0 0 6px}.def p:last-child{margin:0}
+.work{list-style:none;counter-reset:w;padding:0;max-width:none}
+.work>li{counter-increment:w;position:relative;padding:2px 0 2px 46px;margin:0 0 12px}
+.work>li::before{content:counter(w);position:absolute;left:0;top:0;font:600 21px/1.25 "Source Serif 4",Georgia,"Times New Roman",serif;color:var(--orange)}
+.eq{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-size:19px;line-height:1.45;margin:0 0 16px;padding-left:22px}
+.scroll{overflow-x:auto;margin:0 0 20px}
+table{border-collapse:collapse;font-size:16px;line-height:1.4;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:9px 18px 9px 0;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--soft)}
+.proof td:first-child{color:var(--soft);width:2.5em}.proof td:last-child{color:var(--orange)}
+.problems{padding-left:1.6em;max-width:calc(66ch + 1.6em)}.problems>li{padding:14px 0 6px;margin:0;border-top:1px solid var(--line)}
+.kind{color:var(--soft);font-size:15px}
+summary{cursor:pointer;color:var(--blue);min-height:44px;display:flex;align-items:center}
+details>div{background:var(--wash);padding:12px 16px;margin:0 0 12px;border-radius:4px}details>div>:last-child{margin-bottom:0}
+/* an exercise is tactical (use it now) or strategic (judgment, over a longer horizon) */
+.sort-of{margin:26px 0 10px;padding-left:12px;border-left:4px solid var(--blue)}.sort-of.strategic{border-color:var(--orange)}
+.part{margin:22px 0 8px;font-size:21px}
+/* one closed answer under a whole case, in a review or a project */
+.mark{border-top:3px solid var(--green);margin:30px 0 0;padding-top:4px;max-width:calc(66ch + 40px)}.mark>summary{font-weight:600;font-size:17.5px;color:var(--ink)}
+.mark li{margin-bottom:12px}
+.crumb{font-size:15px;color:var(--soft)}
+.pager{margin-top:36px;border-top:1px solid var(--line);padding-top:12px}
+pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;font-size:15px;line-height:1.5;margin:0 0 18px;max-width:calc(66ch + 32px)}
+@media(max-width:760px){nav>div{padding:0 8px;gap:0}nav a,nav button{padding-inline:8px;font-size:14.5px}nav button::after{margin-left:5px}.two,.parts,.steps>div{grid-template-columns:minmax(0,1fr)}.stairs{grid-template-columns:minmax(0,1fr);gap:0}.stairs div{padding-top:12px!important;border-bottom:0;border-radius:0}.out{gap:12px}.out strong{font-size:22px}}
+/* shared/course.css: end */
+/* this course only */
+.say{min-height:5.5em;margin-top:10px}
+.sl{display:block;padding:4px 0}.sl span{display:block}input[type=range]{width:100%;height:32px}
+select{max-width:360px;margin:0 0 12px;display:block}#fig-252 svg{margin-inline:0}
+.three h3{margin-bottom:8px}.three svg{margin:0 0 8px}.two>.scroll{margin:0}#o-c{min-height:170px}div[id^=fig-]{margin-bottom:16px}
+label[for]{cursor:default;min-height:0;margin:0 0 6px}#t-ten td,#t-ten th{padding-right:14px}
+button[hidden],.out>[hidden]{display:none}
+.plan{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 20px}.plan>div{border:1px solid var(--line);border-radius:8px;padding:12px}.plan span{display:block;font-size:14px}.plan b{display:block}@media(max-width:760px){.plan{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<nav aria-label="Course"><div id="nav"></div></nav>
+<main>
+
+<section id="v-start">
+<div class="two"><div>
+<p class="crumb"><a href="../">Learning series</a> / LOGIC-103: Causes and experiments</p>
+<h1>What would have happened otherwise?</h1>
+<p>Every claim that something worked compares what happened with something nobody saw: the same people, suppliers or branches in the same months, without the change. This course is about finding a fair stand-in for that missing half, by experiment when you can choose who gets the change, and by other designs when you can't.</p>
+<p>It starts where <a href="../LOGIC-100/#lesson-6">LOGIC-100, lesson 6</a> stops. That lesson covers the four ways two things can go together.</p>
+<a class="btn" href="#lesson-1">Lesson 1</a>
+</div><div id="hero"></div></div>
+<h2>The course, in five questions</h2>
+<div id="lessons"></div>
+</section>
+
+<section id="v-lesson-1">
+<h1>Lesson 1: What a cause is compared with</h1>
+<p>A company pays five of its ten suppliers early. Those five deliver in 9.6 days on average. The other five take 16. "So paying early saves 6.4 days." The subtraction is right. But it compares two sets of suppliers, and the claim is about the same suppliers, with early payment and without it.</p>
+<h2>The half you never see</h2>
+<p>Each supplier has two delivery times: one if it's paid early, and one if it isn't. You only ever see one. Here are the ten, each marked where it was seen.</p>
+<div class="two"><div>
+<fieldset><legend>Who gets paid early?</legend>
+<label><input type="radio" name="w1" value="b" checked>The five the buyers chose</label>
+<label><input type="radio" name="w1" value="r">Five picked at random</label></fieldset>
+<button id="p-draw" class="plain" disabled>Pick again</button>
+<label class="sl"><span>Your estimate: paying all ten early would save <b id="p-gv"></b></span><input type="range" id="p-g" min="0" max="8" step="0.5" value="0"></label>
+<button id="p-show" disabled>Show the missing half</button>
+</div><div><div id="fig-p"></div><p id="p-say" class="say" aria-live="polite"></p></div></div>
+<div id="after-1" hidden><p>The buyers had picked the five quickest suppliers. Those would have been quick anyway, so the 6.4 days has two parts.</p>
+<div id="fig-split"></div></div>
+<p>The same arithmetic holds for any comparison between those who got something and those who didn't.</p>
+<p class="eq">difference you see = effect on those who got it + difference there would have been anyway</p>
+<h2>The words for this</h2>
+<div class="def">
+<p><b>Potential outcomes:</b> what would happen to one case with the change, and what would happen to it without.</p>
+<p><b>Counterfactual:</b> whichever of the two didn't happen.</p>
+<p><b>Effect for one case:</b> the difference between its two potential outcomes.<sup data-s="whatif"></sup> It's never observed directly.</p>
+<p><b>Average effect:</b> the average of those differences over a named group. It equals the average with the change minus the average without it, over the same group, and that can be estimated.</p>
+<p><b>Selection bias:</b> the difference there would have been anyway between those who got the change and those who didn't. This course calls it the head start. Medical texts often say confounding.</p>
+</div>
+<h2>Worked example: split the 6.4 days</h2>
+<div id="t-ten" class="scroll"></div>
+<ol class="work">
+<li><p><b>State the comparison you want.</b> All ten paid early, against the same ten on normal terms: 11.0 against 13.0. The average effect is 2 days saved.</p></li>
+<li><p><b>State the comparison you have.</b> A to E paid early, against F to J on normal terms: 9.6 against 16.0.</p></li>
+<li><p><b>Find the effect on those who got it.</b> A to E would have averaged 10.0 on normal terms. They averaged 9.6. They saved 0.4 days.</p></li>
+<li><p><b>Find the head start.</b> On normal terms A to E average 10.0 and F to J average 16.0. That's 6.0 days, with no early payment involved.</p></li>
+<li><p><b>Add them.</b> 0.4 + 6.0 = 6.4.</p></li>
+<li><p><b>Look at who was left out.</b> F to J would have saved 3.6 days each on average. The buyers spent the money where it did least.</p></li>
+</ol>
+<p>You could do steps 3 and 4 only because this table is invented. With real suppliers one of the two rows is always blank. The rest of the course is about what can stand in for it.</p>
+<h2>How big the head start can be</h2>
+<div id="fig-well"></div>
+<p>In 2016 a US university offered a wellness program to 3,300 of 4,834 employees, chosen at random, and kept the rest out. In the first year, those who took part spent $137 a month less on medical care than those who didn't, in line with many earlier studies. But compare by who was <i>offered</i> a place, which was left to chance, and no saving can be seen. The reason shows up a year earlier: people who went on to take part were already spending $115 a month less.<sup data-s="wellness"></sup></p>
+<h2>Seeing and doing</h2>
+<p>"How fast do early-paid suppliers deliver?" is a question about your records. "How fast would this supplier deliver if we paid it early?" is a question about an action. The first needs only counting. The second needs the counting plus a reason to think that who got paid early had nothing to do with who was quick.</p>
+<h2>Where this stops working</h2>
+<ul>
+<li><b>The change has to be one thing.</b> "Better culture cuts resignations" can't be compared with anything, because nobody has said what would be done differently. Name the action, and when it starts.</li>
+<li><b>The group has to be named.</b> Early payment saved 0.4 days for the five who got it, 3.6 for the five who didn't, and 2.0 for all ten. "The effect" isn't a number until you say whose.</li>
+<li><b>One case can affect another.</b> Two potential outcomes each assumes that paying supplier A doesn't change what supplier B does. Lesson 3 covers what to do when it does.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-1"></div>
+<h2>Reading</h2>
+<p><a href="https://www.hsph.harvard.edu/miguel-hernan/wp-content/uploads/sites/1268/2024/04/hernanrobins_WhatIf_26apr24.pdf">Hernán and Robins, <i>Causal Inference: What If</i></a>, sections 1.1 to 1.5 (pages 3 to 12). Look for the table with both columns filled in, and how section 1.5 separates association from causation using the same twenty people.</p>
+</section>
+
+<section id="v-lesson-2">
+<h1>Lesson 2: What random assignment buys</h1>
+<p>"We can't trust the test. The new process happened to get the easier contracts." "It was random, so the groups were the same." Both are wrong. A single random split can be lopsided. But nothing about the contracts decided which way, and that lets you work out how far off the result is likely to be.</p>
+<h2>Run the same test 400 times</h2>
+<p>Contracts take about 20 days to sign. A new review step really does save 3 days. Half the contracts get it. Each dot is one whole test and the saving it reported. One has been run.</p>
+<div class="two"><div>
+<fieldset><legend>Who gets the new step?</legend>
+<label><input type="radio" name="w2" value="r" checked>Assigned at random</label>
+<label><input type="radio" name="w2" value="l">Team leads choose, and lean to easier contracts</label></fieldset>
+<fieldset><legend>Contracts in each test</legend>
+<label><input type="radio" name="n2" value="50" checked>50</label><label><input type="radio" name="n2" value="200">200</label><label><input type="radio" name="n2" value="800">800</label></fieldset>
+<label for="h-g">Going from 50 to 200 contracts, the spread of results will</label>
+<select id="h-g"><option value="">Choose first</option><option value="0">stay the same</option><option value="1">halve</option><option value="2">fall to a quarter</option></select>
+<button id="h-go" disabled>Run 400 tests</button>
+</div><div><div id="fig-h"></div><p id="h-say" class="say" aria-live="polite"></p></div></div>
+<div id="after-2" hidden><p>With random assignment, the pile sits on the true effect at every size, and a bigger test narrows it. When team leads choose, a bigger test narrows the pile around the wrong number. A larger test reduces chance error. It doesn't remove a difference that was there before.</p></div>
+<h2>Why it centers on the truth</h2>
+<p>Go back to the ten suppliers in lesson 1. There are 252 ways to choose five of ten. Work out the saving each choice would report, and the average over all 252 is exactly 2.0 days, the true average effect. That holds whatever the two rows contain, because each supplier is in each group half the time.</p>
+<div id="fig-252"></div>
+<p>The buyers' choice is one of those 252, and none reports a bigger saving. Random assignment could land on 6.4 as well. Two of the 252 do.</p>
+<h2>The words for this</h2>
+<div class="def">
+<p><b>Random assignment</b> (or randomizing): a device that knows nothing about the cases decides who gets the change.</p>
+<p><b>Unbiased:</b> right on average over all the assignments that could have been made. It doesn't say this one is right.</p>
+<p><b>Exchangeable:</b> the two groups could be swapped without changing the result you'd expect, because nothing that affects the outcome decided who went where.<sup data-s="whatif"></sup></p>
+<p><b>Block:</b> a set of similar cases, with the assignment made separately inside each one.</p>
+</div>
+<h2>Worked example: could chance alone have done this?</h2>
+<div class="change"><b>The test</b>Eight branches, four assigned at random to a new approval process. Days to approve: 11, 12, 13 and 16 with it, and 15, 17, 18 and 20 without.</div>
+<ol class="work">
+<li><p><b>Take the difference.</b> 13.0 against 17.5, so 4.5 days quicker.</p></li>
+<li><p><b>Suppose the process does nothing.</b> Then each branch would have had the same number in either group, and only the assignment put the low ones together.</p></li>
+<li><p><b>List every assignment.</b> There are 70 ways to pick four branches of eight. Work out the difference for each.</p></li>
+<li><p><b>Count the ones at least this large.</b> Two of the 70 show 4.5 days quicker or more. Two more show 4.5 days slower or more.</p></li>
+<li><p><b>Read it.</b> If the process did nothing, a gap this large in either direction would turn up in 4 of 70 assignments, about 6%. That's some evidence, from eight branches, and it used no assumption beyond the random assignment.</p></li>
+</ol>
+<p>The 6% isn't the chance that the process does nothing. For that you also need how plausible it was to start with (<a href="../LOGIC-100/#lesson-5">LOGIC-100, lesson 5</a>).</p>
+<h2>Do better than one big split</h2>
+<p>If you already know what makes cases differ, use it. Pair the ten suppliers by past speed, A with B, C with D and so on, and flip a coin inside each pair. The average over all the ways the coins can fall is still 2.0. The typical miss falls from <span id="sd-a"></span> days to <span id="sd-b"></span>. Block on what you know, and let chance handle what you don't.</p>
+<h2>The evidence, and the case against it</h2>
+<p>Angus Deaton and Nancy Cartwright object to treating random assignment as a promise of balance. It balances the other causes only on average over repeated assignments, and any one trial may be unbalanced on something that matters. So a small randomized test can be further from the truth than a careful larger comparison with a little bias in it. They also say that what you already know belongs in the design and the analysis.<sup data-s="deaton"></sup></p>
+<h2>Where this stops working</h2>
+<ul>
+<li><b>It has to be random.</b> Alternate days, odd account numbers and "whoever was free" can all be guessed, and then steered.</li>
+<li><b>It protects the groups as they were assigned.</b> Drop people afterward and the protection goes with them. Lesson 4 covers this.</li>
+<li><b>It can't rescue a tiny test.</b> With three sites of six, there are only 20 possible assignments, so the strongest result possible has a 1 in 20 chance of coming from the assignment alone.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-2"></div>
+<h2>Reading</h2>
+<p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6019115">Deaton and Cartwright, "Understanding and misunderstanding randomized controlled trials"</a>, 2018, the introduction and section 1. Look for the difference between an estimate that's right on average and one that's close.</p>
+</section>
+
+<section id="v-lesson-3">
+<h1>Lesson 3: Designing a test you'd believe</h1>
+<p>A support desk has a new intake form, meant to cut reopened tickets. "Let's give it to half the customers for a week and see." That plan doesn't say how large an improvement would matter, or whether a week could show it. If the week shows no difference, nobody will know whether the form failed or the test did.</p>
+<h2>How many cases it takes</h2>
+<p>One ticket in five is reopened today. Retraining the desk pays off if the form gets that down to 16%. Suppose it really does. The curve shows what tests report when a form does <i>nothing</i>: luck moves the result to either side of zero. To count as a real cut, a result has to clear the dashed line, which luck alone passes 2.5 times in 100. Luck the other way makes up the rest of the usual 5.</p>
+<div class="two"><div>
+<label for="z-g">With 400 customers in each group, a real 4-point cut will clear the line about</label>
+<select id="z-g"><option value="">Choose first</option><option value="1">1 time in 10</option><option value="3">3 times in 10</option><option value="6">6 times in 10</option><option value="9">9 times in 10</option></select>
+<button id="z-go" disabled>Show the real cut</button>
+<div id="z-more" hidden><label class="sl"><span>Customers in each group: <b id="z-nv"></b></span><input type="range" id="z-n" min="100" max="4000" step="100" value="400"></label>
+<label class="sl"><span>Real cut: <b id="z-dv"></b></span><input type="range" id="z-d" min="1" max="8" value="4"></label></div>
+</div><div><div id="fig-z"></div><p id="z-say" class="say" aria-live="polite"></p></div></div>
+<p>To have about four chances in five of catching a real difference, use this rule of thumb for a yes-or-no outcome.</p>
+<p class="eq">cases in each group ≈ 16 × share × (1 − share) ÷ (smallest difference worth having)²</p>
+<p>The share here is the one halfway between the two groups: for 20% falling to 16%, use 18%. Halve the difference and you need about four times the cases, so "any improvement" can't be the target.</p>
+<h2>What gets assigned</h2>
+<p>The thing that's put into one group or the other is the <b>unit</b>. It could be a ticket, a customer, an agent or a whole desk. The wrong choice can report a gain that isn't there, because cases can affect each other.</p>
+<div id="fig-int"></div>
+<p>The people who were helped found jobs. They found the ones the others would have had. When cases compete for the same thing, share a tool or copy each other, assign whole markets, teams or weeks. That has a price: cases in one team resemble each other, so each adds less than a separate case would.</p>
+<h2>The words for this</h2>
+<div class="def">
+<p><b>Unit:</b> what's assigned to one group or the other.</p>
+<p><b>Outcome:</b> the one measure that decides the result, with its time window.</p>
+<p><b>Power:</b> the chance that the test catches an effect of a given size, if it's there.</p>
+<p><b>Interference:</b> one case's treatment changes another case's outcome.</p>
+<p><b>Cluster:</b> a group assigned together, such as a team. Multiply the cases you need by 1 + (size of the group − 1) × the correlation inside it.</p>
+</div>
+<h2>Worked example: the intake form, planned</h2>
+<div class="plan">
+<div><span>Decision</span><b>Switch if it beats luck</b></div><div><span>Unit</span><b>The customer</b></div><div><span>Outcome</span><b>First ticket reopened in 14 days</b></div><div><span>Size</span><b>1,500 in each group</b></div><div><span>Stop</span><b>After four full weeks</b></div></div>
+<ol class="work">
+<li><p><b>Decision.</b> A true cut of 4 points is the smallest that repays the retraining, so size the test to catch that. Switch if the result clears the line. If it clears it with a cut under 4, the form probably works and may not pay: look at the range before deciding. If it doesn't clear it, keep the old form.</p></li>
+<li><p><b>Unit.</b> The customer. Assign by ticket, and somebody with three tickets meets both forms.</p></li>
+<li><p><b>Outcome.</b> Whether the customer's first ticket is reopened within 14 days. Also watched, so the form can't win by doing harm: the share of customers who give up before submitting.</p></li>
+<li><p><b>Size.</b> 16 × 0.18 × 0.82 ÷ 0.04² = 1,476 in each group. Say 1,500.</p></li>
+<li><p><b>Stop.</b> About 900 customers a week raise a ticket, so each group gets 450, and 1,500 takes 3.3 weeks. Run four full weeks, so each weekday counts equally, then wait 14 days for the last tickets.</p></li>
+<li><p><b>Price the other unit.</b> Suppose agents had to be assigned instead, at 30 tickets each, with a correlation of 0.05 between one agent's tickets. Multiply by 1 + 29 × 0.05 = 2.45. That's about 3,600 tickets in each group, from about 120 agents.</p></li>
+</ol>
+<p>Read the result once, at the end. Checking every day and stopping at the first good one makes luck look like a win, and <a href="../LOGIC-102/#lesson-9">LOGIC-102, lesson 9</a> shows how often.</p>
+<h2>The evidence</h2>
+<p>France tested help with job searches in 235 local job markets. It assigned two things at random: the share of jobseekers in each market who'd be offered help, and which ones. After eight months, those helped were more likely to have a stable job than those in the same market who weren't. Part of that gain came at the expense of the ones not helped, and the authors concluded that the net benefit was very small.<sup data-s="crepon"></sup> A test inside one market would have reported the gap as a gain. They could see it only because whole markets were assigned as well.</p>
+<h2>Where this stops working</h2>
+<ul>
+<li><b>Some outcomes come too late.</b> If renewal is a year away, you'll use a stand-in such as usage. That's only as good as the link between them, and the change may move one without the other.</li>
+<li><b>New things get a lift for being new.</b> A month's result includes the curiosity. Leave a small group on the old version for longer if the decision is expensive.</li>
+<li><b>One test, one question.</b> With 20 outcomes and no real effect, one will pass the usual bar on average. Name the one that decides, and call the rest leads.</li>
+<li><b>Harm can't wait for the end.</b> Write down beforehand what harm would stop the test early.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-3"></div>
+<h2>Reading</h2>
+<p><a href="https://www.nber.org/papers/w18597">Crépon and others, "Do labor market policies have displacement effects?"</a>, the abstract and introduction. Look at why they assigned shares of whole markets as well as people.</p>
+</section>
+
+<section id="v-lesson-4">
+<h1>Lesson 4: When people don't take what they were assigned</h1>
+<p>A retailer offers a mentor to 2,000 of 4,000 new hires, assigned at random. Only some accept. "Then compare the people who were actually mentored with the people who weren't." It sounds more accurate. But the hires decided who was mentored, so it's no longer a random comparison.</p>
+<h2>Three ways to count the same test</h2>
+<p>Hires who accept a mentor may have been likelier to stay anyway. Start with a mentor who does nothing at all, and say which comparison will show it.</p>
+<div class="two"><div>
+<label for="c-g">Which comparison will read zero?</label>
+<select id="c-g"><option value="">Choose first</option><option value="0">Mentored against everyone not mentored</option><option value="1">Offered and accepted, against not offered</option><option value="2">Offered against not offered</option></select>
+<button id="c-go" disabled>Show the results</button>
+<div id="c-more" hidden><label class="sl"><span>Accept the offer: <b id="c-uv"></b>%</span><input type="range" id="c-u" min="20" max="100" step="5" value="60"></label>
+<label class="sl"><span>Real effect on those who accept: <b id="c-ev"></b> points</span><input type="range" id="c-e" min="0" max="15" value="0"></label>
+<label class="sl"><span>Head start of those who accept: <b id="c-hv"></b> points</span><input type="range" id="c-h" min="0" max="25" value="20"></label></div>
+</div><div><div id="fig-c4"></div><p id="c-say" class="say" aria-live="polite"></p></div></div>
+<div id="after-4" hidden><p>Only the comparison between the groups as assigned is protected. It answers a real question too: what does <i>offering</i> a mentor do? If you want the effect of having one, work from that result.</p></div>
+<h2>From the offer to the thing itself</h2>
+<p>People who turned the offer down got no mentor, so the offer did nothing for them. The whole difference came from those who accepted. Spread it over them alone.</p>
+<p class="eq">effect on those who accept = effect of the offer ÷ share who accept because of it</p>
+<p>That needs the offer to work only through the mentor, so that being asked doesn't change anybody by itself. If some who weren't offered find a mentor anyway, divide by the difference in the share mentored between the two groups. That version also needs there to be nobody who'd do the opposite of what they were assigned: take a mentor only if not offered one.</p>
+<h2>The words for this</h2>
+<div class="def">
+<p><b>Intention to treat:</b> compare everyone by the group they were assigned to, whatever they went on to do.</p>
+<p><b>As treated, per protocol:</b> compare by what people did, or keep only those who followed the plan. Both bring back the head start.</p>
+<p><b>Complier effect:</b> the effect on those who take it up because they were offered it.</p>
+<p><b>Attrition:</b> cases whose outcome is never recorded.</p>
+</div>
+<h2>Worked example: the mentors</h2>
+<div class="scroll"><table><thead><tr><th></th><th>Hires</th><th>Still here after a year</th></tr></thead><tbody>
+<tr><td>Offered, accepted</td><td>1,200</td><td>1,020, or 85%</td></tr><tr><td>Offered, declined</td><td>800</td><td>480, or 60%</td></tr><tr><td><b>Offered, all</b></td><td><b>2,000</b></td><td><b>1,500, or 75%</b></td></tr><tr><td><b>Not offered</b></td><td><b>2,000</b></td><td><b>1,400, or 70%</b></td></tr></tbody></table></div>
+<ol class="work">
+<li><p><b>Compare as assigned.</b> 75% against 70%. Offering a mentor kept 5 more hires in 100. With 2,000 in each group, results from about 2 to 8 would also fit (the 95% range).</p></li>
+<li><p><b>Get the effect on those who accepted.</b> 5 ÷ 0.60 = 8.3 points.</p></li>
+<li><p><b>Check it against the hidden group.</b> The 2,000 not offered also contain about 1,200 who would have accepted and 800 who wouldn't. The 800 would stay at 60%, which is 480. That leaves 920 of 1,200, or 76.7%. And 85 − 76.7 = 8.3.</p></li>
+<li><p><b>See what the tempting comparisons say.</b> Mentored against all 2,800 not mentored: 85% against 67.1%, or 17.9 points. Accepted against not offered: 15 points. Both are far above 8.3.</p></li>
+<li><p><b>Write the line for the decision.</b> "Offering mentors to everybody would keep about 5 more in 100, and probably between 2 and 8. Those who accept gain about 8. We don't know what a mentor would do for those who declined."</p></li>
+</ol>
+<h2>The evidence</h2>
+<p>In a trial of a heart drug in the 1970s, men who took at least 80% of their doses had a five-year death rate of 15.0%, against 24.6% for those who took less. It looks like proof that the drug works. Among the men on placebo, the same split gave 15.1% against 28.2%. Adjusting for 40 things recorded about the men at the start made little difference.<sup data-s="cdp"></sup> Taking pills reliably went with something else that kept men alive, whether or not there was a drug in the pill.</p>
+<h2>Where this stops working</h2>
+<ul>
+<li><b>Low take-up starves the test.</b> If 20% accept, the difference between the groups is a fifth of the effect, and you need about 25 times the cases to see it.</li>
+<li><b>Missing outcomes reopen the door.</b> Say 90% of the offered group answer the follow-up survey and 60% of the others do. Those who answer chose to. Report both rates. Then ask what the missing ones would have to be like to erase the result.</li>
+<li><b>It doesn't say which part worked.</b> The test shows that offering mentors kept more hires. Whether that was the advice, the company or the attention is another test.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-4"></div>
+<h2>Reading</h2>
+<p><a href="https://www.jameslindlibrary.org/articles/how-should-one-analyse-and-interpret-clinical-trials-in-which-patients-dont-take-the-treatments-assigned-to-them/">"How should one analyse and interpret clinical trials in which patients don't take the treatments assigned to them?"</a>, James Lind Library. Look at the overall result of the heart drug trial, and at why adjusting for forty characteristics couldn't rescue the comparison of good and poor pill takers.</p>
+</section>
+
+<section id="v-lesson-5">
+<h1>Lesson 5: What to hold fixed</h1>
+<p>"We compared like with like, and the gap disappeared." Sometimes that settles it. In <a href="../LOGIC-100/#lesson-6">LOGIC-100, lesson 6</a>, client size was held fixed, and the course turned out to do nothing. Here is the same method on another table.</p>
+<h2>Same kind of table, opposite verdict</h2>
+<p>A certification had more takers than places, so 100 of 200 engineers were assigned to it at random. Three years later the company looks at their pay.</p>
+<div class="two"><div class="scroll"><table><thead><tr><th>Average pay</th><th>Certified</th><th>Not</th></tr></thead><tbody>
+<tr><td>Senior now</td><td>60 people, $120,000</td><td>30 people, $120,000</td></tr><tr><td>Not senior</td><td>40 people, $90,000</td><td>70 people, $90,000</td></tr><tr><td><b>Everyone</b></td><td><b>$108,000</b></td><td><b>$99,000</b></td></tr></tbody></table></div>
+<div id="fig-med"></div></div>
+<p>Within each grade there's no gap at all. But who got the certificate was random, so the $9,000 is its effect. It works by getting people promoted. Hold grade fixed, and you've taken out the very thing it does. Nothing in the numbers tells you this. The order of events does.</p>
+<h2>Three shapes, three rules</h2>
+<p>Draw an arrow from each cause to what it affects. A third thing can sit in three places between the change and the result.</p>
+<div id="fig-shapes" class="three"></div>
+<h2>Choose what to hold fixed</h2>
+<p>Does a longer handover cut problems after go-live? These records are simulated, so the true effect is known: each extra day of handover prevents half a problem on average. Large projects get longer handovers and have more problems. Choose what to compare like with like on, and see what the records would tell you.</p>
+<div class="two"><div>
+<fieldset><legend>Hold fixed</legend>
+<label><input type="checkbox" id="g-S">Project size</label><label><input type="checkbox" id="g-K">What the support team knows</label><label><input type="checkbox" id="g-E">Whether it was escalated</label></fieldset>
+<button id="g-go">Estimate the effect</button><p id="g-say" class="say" aria-live="polite"></p>
+</div><div id="fig-g"></div></div>
+<div id="after-5" hidden><p>Holding more fixed isn't safer. Of the eight choices, one gives the right answer.</p></div>
+<h2>The words for this</h2>
+<div class="def">
+<p><b>Causal diagram:</b> boxes for things that vary, arrows for direct effects. A missing arrow is a claim that there's no direct effect.</p>
+<p><b>Confounder:</b> a common cause of the change and the result. Hold it fixed.</p>
+<p><b>Mediator:</b> a step on the way from the change to the result. Leave it alone if you want the whole effect.</p>
+<p><b>A result of both:</b> something that the change and the result each affect. Leave it alone. Lesson 6 shows why, and gives the term.</p>
+<p><b>Back-door path:</b> a route from the change to the result that starts with an arrow <i>into</i> the change. Hold fixed enough to block each of these, and nothing that the change itself affects.<sup data-s="whatif controls"></sup></p>
+</div>
+<h2>Worked example: read the handover diagram</h2>
+<ol class="work">
+<li><p><b>Name the question.</b> The whole effect of handover days on problems after go-live.</p></li>
+<li><p><b>Follow the arrows out of handover.</b> Handover to problems. Handover to what support knows, to problems. Both are its effect. Leave them open.</p></li>
+<li><p><b>Look for arrows into handover.</b> There's one, from project size. Size also leads to problems. So handover, size, problems is a back-door path.</p></li>
+<li><p><b>Block it.</b> Hold size fixed: compare large projects with large ones and small with small.</p></li>
+<li><p><b>Check what's left.</b> Escalation is caused by both handover, which delays the schedule, and problems. It's a result of both, so it isn't a back door, and holding it fixed would add a false link.</p></li>
+<li><p><b>Say what you're assuming.</b> That nothing else drives both handover and problems. An experienced lead might insist on a long handover and prevent problems in other ways. If so, add that box and measure it, or say that you couldn't.</p></li>
+</ol>
+<h2>The evidence, and the case against it</h2>
+<p>Holding the wrong thing fixed is common even among specialists, and even in experiments. Of 75 experimental papers in three leading political science journals from 2012 to 2014, 35 held fixed something measured after the treatment, or dropped people because of it. That includes dropping those who failed an attention check partway through. It can undo what random assignment did, and bias the result in either direction, however large the study.<sup data-s="post"></sup></p>
+<p>The case against diagrams is that they're only as good as what you know. Two people can draw different arrows, the data often fit both, and a cause nobody thought of isn't in the picture. That's a fair limit. It applies equally to a list of "controls" with no diagram behind it, which makes the same assumptions without showing them.</p>
+<h2>Where this stops working</h2>
+<ul>
+<li><b>Unrecorded causes.</b> A diagram can tell you that you need the lead's experience. It can't supply it.</li>
+<li><b>Rough measures.</b> Hold fixed "large or small" when size varies inside both, and part of the head start gets through.</li>
+<li><b>No overlap.</b> If every large project gets a long handover, there's no large project with a short one to compare it with.</li>
+<li><b>"Before" isn't enough.</b> Something recorded before the change is usually safe to hold fixed, but there are patterns where even that adds bias.<sup data-s="controls"></sup></li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-5"></div>
+<h2>Reading</h2>
+<p><a href="https://ftp.cs.ucla.edu/pub/stat_ser/r493.pdf">Cinelli, Forney and Pearl, "A crash course in good and bad controls"</a>. It's a set of small diagrams, each with a verdict. Cover the verdict on models 1 to 11 and give your own.</p>
+</section>
+
+<section id="v-lesson-6">
+<h1>Lesson 6: Patterns made by choosing</h1>
+<p>"Among the people we hired, those with the best work samples interview worst. Strong engineers can't communicate." Before you explain the pattern, look at how those people came to be in the group.</p>
+<h2>Set a bar and watch a link appear</h2>
+<p>Each dot is one of 300 applicants. Work sample and interview scores are unrelated. The company hires on the total.</p>
+<div class="two"><div>
+<label for="v-g">Among those hired, people with better work samples will tend to interview</label>
+<select id="v-g"><option value="">Choose first</option><option value="1">better</option><option value="0">about the same</option><option value="-1">worse</option></select>
+<button id="v-go" disabled>Hire</button>
+<label class="sl"><span>Share hired: <b id="v-hv"></b>%</span><input type="range" id="v-h" min="5" max="100" step="5" value="20"></label>
+<p id="v-say" class="say" aria-live="polite"></p>
+</div><div id="fig-v"></div></div>
+<div id="after-6" hidden><p>Somebody hired with a weak work sample must have interviewed well, or they wouldn't be there. So inside the hired group, knowing one score tells you something about the other. The link is real in that group, and it would mislead you about anybody outside it.</p></div>
+<h2>Why this is the opposite of a common cause</h2>
+<div id="fig-two6"></div>
+<p>With a common cause, the link is there until you hold the cause fixed. With a common effect there's no link until you hold the effect fixed. Looking only at people who were hired, customers who stayed or projects that were escalated <i>is</i> holding it fixed, even if nobody chose to.</p>
+<h2>The words for this</h2>
+<div class="def">
+<p><b>Collider:</b> something that two others both affect. Here, being hired.</p>
+<p><b>Collider bias:</b> a link that appears, or is distorted, because you looked at only some values of a collider. Also called Berkson's bias, or selection bias. Lesson 1 used "selection bias" for the head start. Writers use it for both, so ask which.</p>
+<p><b>Range restriction:</b> a link measured only among those who passed a cutoff, where there's less left to vary.</p>
+</div>
+<h2>Worked example: the supplier review list</h2>
+<div class="change"><b>The claim</b>"On our review list, suppliers who deliver late have far fewer quality faults. They must be taking the time to do it properly."</div>
+<ol class="work">
+<li><p><b>Ask how a supplier gets on the list.</b> By delivering late, by having quality faults, or both. The list is a common effect of the two things being compared.</p></li>
+<li><p><b>Start from everyone.</b> 1,000 suppliers. 200 deliver late. 200 have quality faults. Say the two are unrelated, so 20% of the late ones have faults as well: 40.</p></li>
+<li><p><b>Fill in the list.</b> Late only, 160. Faults only, 160. Both, 40. That's 360. The other 640 never appear.</p></li>
+<li><p><b>Repeat the claim's sum.</b> Of the 200 late ones on the list, 40 have faults, or 20%. Of the 160 on the list who aren't late, all 160 have faults, or 100%. They had to, to get there.</p></li>
+<li><p><b>Redo it with everyone.</b> Late: 40 of 200, 20%. Not late: 160 of 800, 20%. There was no link to explain.</p></li>
+</ol>
+<h2>The evidence, and the case against it</h2>
+<p>In 2020 many people studied who was at risk from COVID-19 using records of those who had been tested. Of 486,967 people in one large UK health database, 1,410 had a test result. Out of 2,556 recorded characteristics, 811 were linked to being tested at all: ancestry, frailty, medication and income among them. So any two of those could look linked among the tested. One drug group was associated with much higher odds of infection when the tested were compared with everybody, and with slightly lower odds when only the tested were counted.<sup data-s="griffith"></sup></p>
+<p>Against that, the possibility of collider bias doesn't show that it's large. Hire 90% in the figure above and the false link is down to about −0.16. It needs selection that leans hard on both things. So ask how people got into the data, and how strongly each of the two affected that, before you throw a finding out.</p>
+<h2>Where this stops working</h2>
+<ul>
+<li><b>Direction isn't fixed.</b> With a bar on the total, the false link is negative. Other selection rules can create a positive link, or shrink a real one.</li>
+<li><b>Selecting on a cause alone is milder.</b> Study only large clients and your answer holds for large clients. The trouble starts when the group depends on the result you're studying, or on something the result shares a cause with.</li>
+<li><b>Sometimes the selected group is the question.</b> If all you want is to guess the interview score of somebody already hired, the link inside the group is the right one to use. It just says nothing about what would change if you acted.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-6"></div>
+<h2>Reading</h2>
+<p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7665028/">Griffith and others, "Collider bias undermines our understanding of COVID-19 disease risk and severity"</a>, 2020. Look for the ways people ended up in a dataset: who was tested, who was admitted, who volunteered.</p>
+</section>
+
+<section id="v-lesson-7">
+<h1>Lesson 7: Why the worst improve</h1>
+<p>Head office picks the ten sites with the most complaints and sends in a coach. Next quarter complaints at those ten are down by a quarter. Before anybody credits the coach, find out what those ten would have done with nobody visiting.</p>
+<h2>Pick the worst ten and do nothing</h2>
+<p>Sixty sites. Each quarter's complaints are part lasting (the site, its customers, its manager) and part luck. Nothing changes between the quarters.</p>
+<div class="two"><div>
+<label class="sl"><span>Share of the differences that lasts: <b id="m-rv"></b>%</span><input type="range" id="m-r" min="0" max="100" step="10" value="50"></label>
+<label class="sl"><span>Your estimate: next quarter the ten will average <b id="m-gv"></b></span><input type="range" id="m-g" min="40" max="80" value="40"></label>
+<button id="m-go" disabled>Next quarter</button><button id="m-new" class="plain">New sites</button>
+</div><div><div id="fig-m7"></div><p id="m-say" class="say" aria-live="polite"></p></div></div>
+<div id="after-7" hidden><p>You picked the ten for a bad quarter. Some of them are bad sites, and some had bad luck. The bad sites stay. But bad luck this quarter doesn't make bad luck next quarter any likelier. So the group moves toward the average without any help, and the best ten slip the same way.</p></div>
+<h2>How far to expect</h2>
+<p class="eq">expected next time = average + share that lasts × (this time − average)</p>
+<p>The share that lasts is the correlation between one period and the next, which you can work out from past quarters. (This is for two periods with the same average and spread.) At 1 there's no movement. At 0 the worst ten tell you nothing about next quarter.</p>
+<h2>The words for this</h2>
+<div class="def">
+<p><b>Regression to the mean:</b> cases picked for an extreme value tend to be less extreme when measured again, if part of the value was passing variation.</p>
+<p><b>Before and after:</b> comparing a group only with its own past. It assumes the past would have continued.</p>
+<p><b>Comparison group picked the same way:</b> cases that met the same rule at the same time and didn't get the change. They regress too, so the difference between the groups doesn't.</p>
+</div>
+<h2>Worked example: another region, with a coach</h2>
+<div class="change"><b>The result</b>A region's sixty sites average 40 complaints a quarter. The worst ten averaged 64. They're coached, and next quarter they average 46.</div>
+<ol class="work">
+<li><p><b>Take the claim.</b> 64 to 46 is 18 fewer, or 28% down.</p></li>
+<li><p><b>Find how much lasts.</b> Across all sites, the correlation between one quarter and the next has been 0.5.</p></li>
+<li><p><b>Work out what was coming anyway.</b> 40 + 0.5 × (64 − 40) = 52.</p></li>
+<li><p><b>Take the rest.</b> 52 − 46 = 6. So 12 of the 18 were on their way without the coach, and about 6 may be the coach's.</p></li>
+<li><p><b>Ask whether 6 is more than noise.</b> Ten sites is few. Find how much the average of ten sites picked this way has missed its expected value by in past quarters.</p></li>
+<li><p><b>Do it properly next time.</b> Take the worst twenty and assign ten to the coach at random. Both tens will drift back. Any extra drop is the coach or luck, and lesson 2 shows how to count the luck.</p></li>
+</ol>
+<h2>The evidence</h2>
+<p>A program in Camden, New Jersey, sent teams of nurses and social workers to patients with some of the highest use of hospitals. Admissions fell sharply among those who joined. To find out why, 800 patients were assigned at random to get it or not. Readmission within 180 days was 62.3% with the program and 61.7% without. In the program group, the chance of being admitted had fallen by 38 percentage points from the six months before to the six months after. The group without it fell by a similar amount.<sup data-s="camden"></sup> They had been enrolled at their worst moment.</p>
+<p>It points the other way too. A group picked at its best will slip, and something useful can look like a failure. If the coach goes to last quarter's ten best sites, complaints will rise.</p>
+<h2>Where this stops working</h2>
+<ul>
+<li><b>Not every return is luck.</b> Managers of bad sites act without being told. That's a real cause, and the comparison group picked the same way catches it as well.</li>
+<li><b>Some trends don't return.</b> If a site is getting worse because its area is changing, expect it to go on. The formula assumes a stable average.</li>
+<li><b>Everybody treated, nobody picked.</b> If all sixty got the coach, nothing was selected for being extreme. Before and after has other problems then: seasons, price changes, and anything else that happened that quarter.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-7"></div>
+<h2>Reading</h2>
+<p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7046127">Finkelstein and others, "Health care hotspotting"</a>, 2020. Look at how admissions in both groups rise before enrollment and fall after it.</p>
+</section>
+
+<section id="v-lesson-8">
+<h1>Lesson 8: Borrowing another group's change</h1>
+<p>A new routing rule went live in the North region. Same-day resolution there rose from 56% to 63%. "Up 7 points." South has no such rule, and it stands at 69%. "North is still 6 points worse." Two comparisons from the same few figures, and they disagree about the sign. Each one borrows a different stand-in for North without the rule.</p>
+<h2>Take the change, leave the level</h2>
+<p>South rose too, from 66% to 69%. Borrow that change. The dashed line is North as it would have gone if it had moved with South, and the gap above it is the estimate.</p>
+<div class="two"><div>
+<p>The whole result rests on that dashed line. Suppose North was going to gain on South anyway. How much of that would it take to erase the effect?</p>
+<label class="sl"><span>North's own extra gain without the rule: <b id="d-dv"></b> points</span><input type="range" id="d-d" min="-4" max="8" step="0.5" value="0"></label>
+<div class="out"><div><p>Effect of the rule</p><strong id="d-e"></strong></div><div><p>Biggest past shift between the regions in a quarter</p><strong>1 point</strong></div></div>
+<p id="d-say" class="say" aria-live="polite"></p>
+</div><div id="fig-d"></div></div>
+<div id="after-8" hidden><p>The earlier quarters are your evidence. The gap between the regions held at 9 or 10 points for four quarters, so a shift of 4 points just when the rule went live would need its own explanation.</p></div>
+<h2>The words for this</h2>
+<div class="def">
+<p><b>Difference in differences:</b> the change in the group that got it, minus the change in a group that didn't.</p>
+<p><b>Parallel trends:</b> the assumption it rests on. Without the change, both groups would have moved by the same amount.</p>
+</div>
+<h2>Worked example: North and South</h2>
+<div class="scroll"><table><thead><tr><th></th><th>Before</th><th>After</th><th>Change</th></tr></thead><tbody><tr><td>North, new rule</td><td>56</td><td>63</td><td>+7</td></tr><tr><td>South, no rule</td><td>66</td><td>69</td><td>+3</td></tr></tbody></table></div>
+<ol class="work">
+<li><p><b>Take North's change.</b> 63 − 56 = 7. This has the rule in it, and everything else that happened that quarter.</p></li>
+<li><p><b>Take South's change.</b> 69 − 66 = 3. This has everything else, if everything else hit both.</p></li>
+<li><p><b>Subtract.</b> 7 − 3 = 4 points.</p></li>
+<li><p><b>Test the assumption as far as you can.</b> The gap was 10, 9, 10 and 10 points in the four quarters before. That supports parallel trends. It can't prove them, because the quarter that matters is the one after.</p></li>
+<li><p><b>Look for anything that hit only one region.</b> Ask both managers what else changed: a new hire, a lost client, a price change.</p></li>
+<li><p><b>Ask why North went first.</b> If it was chosen after a bad quarter, lesson 7 applies: part of its rise was coming anyway, and South's wasn't.</p></li>
+</ol>
+<h2>How close does this get to an experiment?</h2>
+<p>In 1986 Robert LaLonde took a job training program with real random assignment behind it, set its control group aside, and tried to get the same answer by comparing the trainees with other men in two national surveys. The experiment said that training added $886 to yearly earnings.</p>
+<div id="fig-ll"></div>
+<p>Comparing levels was off by many thousands. Comparing changes came closer: $425 with one survey and $1,714 with the other. But the trainees were younger, and younger men's earnings grow faster anyway. Allow for age, and the same method gave −$749 and $195.<sup data-s="lalonde"></sup> Without the experiment, nobody could have said which of the four to believe.</p>
+<p>A later reanalysis with modern methods found that they can build a sound comparison when the two groups really overlap. That alone didn't make the answer causal. Applied to earnings from <i>before</i> the training, the same methods reported large effects, where there can't have been any.<sup data-s="imbens"></sup></p>
+<p>Advertising gives a larger test. Across 1,673 comparisons from 663 randomized ad campaigns, researchers set the control groups aside and tried to recover the results from detailed records on each user. For outcomes nearest to a sale the true median lift was 5%. The better of two methods said 24%.<sup data-s="ads"></sup></p>
+<h2>Where this stops working</h2>
+<ul>
+<li><b>Parallel depends on the scale.</b> Two regions can move by equal points or by equal percentages. If they start from different levels, they can't do both.<sup data-s="did"></sup></li>
+<li><b>A calm past is weak evidence.</b> With few earlier periods or noisy ones, a real divergence can go unseen.<sup data-s="did"></sup></li>
+<li><b>The other group has to be untouched.</b> If South's agents hear about the rule and copy it, South's change has some of the effect in it.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-8"></div>
+<h2>Reading</h2>
+<p><a href="https://arxiv.org/pdf/2406.00827">Imbens and Xu, "Comparing experimental and nonexperimental methods"</a>, 2024. Look for the placebo tests, where a method is asked for an effect that can't exist, and for what the authors conclude when it finds one.</p>
+</section>
+
+<section id="v-lesson-9">
+<h1>Lesson 9: Cutoffs and near-lotteries</h1>
+<p>Suppliers who score below 60 in an audit get a coaching visit. A year later the coached ones have more late deliveries than the rest. "Coaching makes them worse." They scored lower to begin with, so that's expected. There may be no second region to borrow from here. But there's a rule, and everybody knows exactly how it decided who was coached.</p>
+<h2>Compare at the line</h2>
+<p>A supplier at 59 and one at 61 are nearly alike, and only one was coached. The figure shows 400 suppliers, with every one of them in the comparison. Say what will happen when only those near the line are kept.</p>
+<div class="two"><div>
+<label for="r-g">Move in toward the line, and the plain difference between the coached and the rest will</label>
+<select id="r-g"><option value="">Choose first</option><option value="0">stay about the same</option><option value="1">shrink toward zero</option><option value="2">change sign</option></select>
+<button id="r-go" disabled>Let me move it</button>
+<div id="r-more" hidden><label class="sl"><span>Use suppliers within <b id="r-wv"></b> points of the line</span><input type="range" id="r-w" min="2" max="20" value="20"></label></div>
+<div class="out"><div><p>Plain difference in late deliveries</p><strong id="r-a"></strong></div><div id="r-fit" hidden><p>With a line fitted on each side</p><strong id="r-b"></strong></div></div>
+<p id="r-say" class="say" aria-live="polite"></p>
+</div><div id="fig-r8"></div></div>
+<h2>Use something close to a lottery</h2>
+<p>Sometimes there's no cutoff, but an outside event nudges who gets the change. Say loan files go to whichever reviewer is next in line, and some reviewers approve more than others. Which reviewer a file meets is close to chance. So compare the files by reviewer, as you'd compare offered with not offered in lesson 4.</p>
+<div id="fig-iv"></div>
+<p>Then use lesson 4's arithmetic: the difference in results, divided by the difference in the share approved. It rests on the pink arrow not being there. If the generous reviewer also gives better advice, the files differ for another reason, and the answer is wrong. You can argue that the arrow isn't there. You can't test it fully.</p>
+<h2>The words for this</h2>
+<div class="def">
+<p><b>Regression discontinuity:</b> compare cases just either side of a cutoff that decides who gets the change. It assumes that nothing else jumps at the line, and that nobody can choose their side of it.</p>
+<p><b>Instrument:</b> something that shifts who gets the change, shares no common cause with the result, and affects the result only through the change. To read the answer as a complier effect, it also has to push everybody the same way, or not at all.</p>
+</div>
+<h2>Worked example: two reviewers</h2>
+<div class="change"><b>The question</b>Does approving a small business's loan help it survive three years? Files go to the next free reviewer. Reviewer 1 approved 70 in 100, and 62 in 100 of all their applicants survived. Reviewer 2 approved 50 in 100, and 58 in 100 survived.</div>
+<ol class="work">
+<li><p><b>Avoid the tempting comparison.</b> Approved against refused mixes the loan with the reasons for the refusal.</p></li>
+<li><p><b>Check that it was close to a lottery.</b> Compare what was known on arrival: size, age, credit score. If the two reviewers' files look alike, next-in-line worked.</p></li>
+<li><p><b>Take the difference in results.</b> All of reviewer 1's applicants against all of reviewer 2's, approved or not: 62 − 58 = 4 points.</p></li>
+<li><p><b>Take the difference in approvals.</b> 70 − 50 = 20 points.</p></li>
+<li><p><b>Divide.</b> 4 ÷ 0.20 = 20 points of survival, for the businesses that one reviewer would approve and the other wouldn't.</p></li>
+<li><p><b>Attack the assumptions.</b> Does reviewer 1 also give advice? Would reviewer 2 ever approve a file that reviewer 1 refuses? A yes to either, and 20 isn't the effect of the loan. Every applicant and every point counts here too: with a few hundred files each, 4 points is within what luck does.</p></li>
+</ol>
+<h2>The evidence</h2>
+<p>In 15 studies that had both a cutoff design and an experiment on the same question, the two differed by less than 0.01 standard deviations on average.<sup data-s="rd"></sup> An average near zero can hide misses in both directions, and these were studies where somebody had taken the trouble to run both. Still, the pattern across these two lessons is useful. Trust rises when you know the rule that decided who got the change. It falls when people chose for reasons you can't see.</p>
+<h2>Where this stops working</h2>
+<ul>
+<li><b>A cutoff answers for cases at the cutoff.</b> It says nothing about the supplier who scored 30.</li>
+<li><b>People learn where the line is.</b> If auditors nudge a 59 up to 60 to spare somebody a visit, the two sides aren't alike any more. Look for a pile of cases on one side.</li>
+<li><b>Few cases sit near the line.</b> Move in, and the two sides become more alike and fewer. Every cutoff study trades one against the other.</li>
+<li><b>A weak nudge multiplies every error.</b> If reviewers differ by 2 points in approvals, you divide by 0.02, and a small flaw becomes a large answer.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-9"></div>
+<h2>Reading</h2>
+<p><a href="https://mixtape.scunning.com/">Cunningham, <i>Causal Inference: The Remix</i></a>, which has a chapter on each of these two designs. We've read only its contents page. In each chapter, look for what can be tested, and for what has to be argued.</p>
+</section>
+
+<section id="v-lesson-10">
+<h1>Lesson 10: Will it work here?</h1>
+<p>"It was a proper randomized test, and it saved 33 minutes per request. So it'll save us 33 minutes." The first sentence is about the pilot sites. The second needs to be told why yours are like them.</p>
+<h2>Carry the parts over, and leave the average behind</h2>
+<p>A new approval tool was tested in a random half of one company's offices. In large offices it saved 40 minutes a request. In small ones it saved 5, because requests there never queued. Eight pilot requests in ten came from large offices.</p>
+<div class="two"><div>
+<label class="sl"><span>At your company, requests from large offices: <b id="a-mv"></b> in 100</span><input type="range" id="a-m" min="0" max="100" step="5" value="20"></label>
+<label class="sl"><span>Your estimate of the saving per request: <b id="a-gv"></b></span><input type="range" id="a-g" min="0" max="45" value="0"></label>
+<button id="a-go" disabled>Work it out</button>
+</div><div><div id="fig-a"></div><p id="a-say" class="say" aria-live="polite"></p></div></div>
+<p>The average belongs to the pilot's mix. What may travel is the effect inside each kind of office, and only if the reason for it travels as well.</p>
+<h2>Ask what it needs in order to work</h2>
+<p>The tool saves time by shortening a queue. So it needs a queue, approvers who get notifications, and a policy that lets them approve from a phone. Take one away and the effect goes, however good the pilot was.</p>
+<div id="fig-sup"></div>
+<h2>The words for this</h2>
+<div class="def">
+<p><b>Internal validity:</b> the result is right for the cases that were tested.</p>
+<p><b>External validity:</b> it holds for other cases, places or times.</p>
+<p><b>Effect modifier:</b> something that changes the size of the effect, such as office size.</p>
+<p><b>Support factors:</b> what has to be in place for the change to work at all.<sup data-s="deaton"></sup></p>
+<p><b>Transport:</b> take the effect within each kind of case, and reweight it by your own mix. It assumes that you've split on everything that both changes the effect and differs between there and here.</p>
+</div>
+<h2>Worked example: reweight the pilot</h2>
+<ol class="work">
+<li><p><b>Rebuild the pilot's average.</b> 0.8 × 40 + 0.2 × 5 = 33 minutes. It matches the report.</p></li>
+<li><p><b>Put in your mix.</b> Say that 40 of your requests in 100 come from large offices. 0.4 × 40 + 0.6 × 5 = 19 minutes.</p></li>
+<li><p><b>Check the reason for the split.</b> Large offices gained because approvals queued. Look up your own waiting times. If your small offices queue as well, size is the wrong thing to split on. Split on queue length.</p></li>
+<li><p><b>Go through the support factors.</b> Approvers get notifications: yes. Policy allows approval from a phone: not for amounts over $10,000. So leave those requests out of the saving.</p></li>
+<li><p><b>Say what you'd do to find out.</b> Switch it on in a random half of your offices for a month. A small local test answers better than a long argument about a large one elsewhere.</p></li>
+</ol>
+<h2>What usually happens to good results</h2>
+<div id="fig-shrink"></div>
+<p>An energy report mailed to households was tested in 111 separate randomized trials covering 8.6 million homes in the US. The first ten sites came with detailed data on each home. Predictions from them still overstated the saving at the next 101 sites, by 0.41 to 0.66 percentage points against a true average of about 1.3% of electricity use. The utilities that went first had customers who were more willing and used more.<sup data-s="allcott"></sup></p>
+<p>A review of "nudges", small changes to letters and forms, found an average gain of 8.7 percentage points in trials published in academic journals. In 126 trials covering everything that two US nudge units ran, it was 1.4 points.<sup data-s="nudge"></sup> That was smaller, and still worth having. Published results are a selected group too, and lesson 6 says what that does.</p>
+<h2>Where this stops working</h2>
+<ul>
+<li><b>Scale changes the thing itself.</b> Forty sites can share one good trainer. Four hundred can't.</li>
+<li><b>You can't reweight to a kind you never tested.</b> If the pilot had no small offices, there's no 5 to use.</li>
+<li><b>Small groups give shaky numbers.</b> Split a pilot into twelve kinds of office and some will show large effects by luck. Choose the split from the reason, before you look.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-10"></div>
+<h2>Reading</h2>
+<p><a href="https://www.povertyactionlab.org/sites/default/files/publications/Allcott_SiteSelectionBias.pdf">Allcott, "Site selection bias in program evaluation"</a>, 2015, the introduction. Look for the ways in which the first sites differed, and which of them could have been known beforehand.</p>
+</section>
+
+<section id="v-lesson-11">
+<h1>Lesson 11: What caused this one?</h1>
+<p>A supplier was paid twice. "The root cause was that the approver didn't check." True, in a way. It's also true that the duplicate check was switched off, and that the supplier sent the invoice twice. Each of them can be called the cause, and the facts alone don't pick one.</p>
+<h2>Switch each one off</h2>
+<p>Earlier lessons asked about the effect of a change over many cases. This asks what one event depended on. The test is the same comparison: take the thing away, keep the rest, and see whether the event still happens.</p>
+<div class="two"><div>
+<fieldset><legend>The event</legend>
+<label><input type="radio" name="e10" value="a" checked>A supplier was paid twice</label>
+<label><input type="radio" name="e10" value="b">Payroll went out a day late</label></fieldset>
+<fieldset id="o-c"><legend>What was in place</legend></fieldset>
+<p id="o-say" class="say" aria-live="polite"></p>
+</div><div id="fig-o"></div></div>
+<div id="after-a" hidden><p>The double payment needed all three, so each one passes the test. There are three causes, and adding up their "shares" to 100% means nothing.</p></div>
+<div id="after-b" hidden><p>The late payroll had two causes, and either was enough. Remove one and it's still late, so neither passes, though between them they caused it.</p></div>
+<h2>Why "the root cause" is a choice</h2>
+<p>When several things were each needed, what you name depends on what the answer is for.</p>
+<div id="fig-why"></div>
+<p>So state the purpose, list the conditions that were each needed, then choose. Somebody with another purpose can choose another one from the same list without disagreeing about a single fact.</p>
+<h2>The words for this</h2>
+<div class="def">
+<p><b>But-for cause:</b> without it, the event wouldn't have happened.</p>
+<p><b>Overdetermined:</b> two or more things happened, each enough by itself. None is a but-for cause by itself.</p>
+<p><b>Part of a sufficient set:</b> the repair for that case. Something counts as a cause if it's a needed part of some set of actual conditions that was enough for the event. Lawyers call this the NESS test.<sup data-s="law"></sup></p>
+</div>
+<h2>Worked example: the lost renewal</h2>
+<div class="change"><b>The facts</b>A client didn't renew. In the last quarter there was a two-day outage, the account manager left, and a rival cut its price by 30%. The client's contract needed two of its three directors to approve a renewal. One cited the outage, one cited the price, and one voted to stay.</div>
+<ol class="work">
+<li><p><b>Write how the event comes about.</b> The renewal fails if at least two directors vote no. Two did, so there were no votes to spare.</p></li>
+<li><p><b>Test the outage.</b> Without it, take its director at their word: they vote yes, and it's two to one to renew. So the outage is a but-for cause.</p></li>
+<li><p><b>Test the price cut.</b> The same reasoning, and the same result.</p></li>
+<li><p><b>Test the manager leaving.</b> Nobody cited it. That's weak evidence, since people don't always know or say. Mark it open. Don't mark it cleared.</p></li>
+<li><p><b>Change one fact.</b> Say all three had voted no, for three different reasons. Then no single reason was needed. Any two were enough, so each is a cause by the sufficient-set test and none by the but-for test.</p></li>
+<li><p><b>Choose for a purpose.</b> You can't control the rival's price. You can control the outage. For next year's plan, name the outage, and say that it was one of two.</p></li>
+</ol>
+<h2>From a rate to one case</h2>
+<p>Contracts that go through the new legal step miss their date 30% of the time. Without it, 20%, in a fair test. This contract went through it and was late. Did the step cause that?</p>
+<div id="fig-pn"></div>
+<p>Of 100 contracts through the step, 30 are late. At most 20 of those would have been late anyway. So the step made the difference for at least 10 of the 30, or one in three. The rate gives you a floor, and the next figure shows why it isn't more than that. Only the facts of this contract can tell you more.</p>
+<h3>An average can hide who was affected</h3>
+<div id="fig-avg"></div>
+<p>Both of these give 30 late with the step and 20 without. In the first, the step delayed 10 contracts. In the second it delayed 30 and rescued 20. More data on separate groups of contracts can't settle which, because no contract is ever seen both ways.</p>
+<h2>What people tend to name</h2>
+<p>In one experiment, 476 people read short stories and rated how far they agreed, out of 100, that somebody caused the outcome. When several things were each needed, the person was rated 82 if they had broken a rule and 50 if they hadn't. What they did to the outcome was the same. When either of two things was enough, the pattern turned round: 41 for the rule breaker, 56 otherwise.<sup data-s="norm"></sup> So "the cause" often means "the part that wasn't as it should be". That can be a good place to look for a repair. It can also send every report to the same person, while the two conditions nobody finds odd stay in place.</p>
+<h2>Where this stops working</h2>
+<ul>
+<li><b>"Take it away" needs a replacement.</b> Without this approver, was it a careful one or nobody? The answer can change the verdict, so say which.</li>
+<li><b>Things that weren't done have no natural end.</b> The approver didn't check. Neither did the finance director. Only the ones whose job it was are worth listing, and that's a rule about duties, which has to be stated.</li>
+<li><b>One event is one case.</b> It shows that something can happen. It can't show how often, or that the fix will work. For that, go back to lessons 3 and 10.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-11"></div>
+<h2>Reading</h2>
+<p><a href="https://plato.stanford.edu/entries/causation-law">"Causation in the Law"</a>, Stanford Encyclopedia of Philosophy. Look for the two-fires case, and for the difference between asking whether something was a cause and asking whether somebody should answer for it.</p>
+</section>
+
+<section id="v-review-1">
+<h1>Review 1: lessons 1 to 6</h1>
+<p>The questions don't say which lesson they need. Choosing the method is part of the work.</p>
+<div id="x-r1"></div>
+</section>
+
+<section id="v-review-2">
+<h1>Review 2: the whole course</h1>
+<p>These lean on lessons 7 to 11, and need the earlier ones too.</p>
+<div id="x-r2"></div>
+</section>
+
+<section id="v-project">
+<h1>Project: Did it work, or will it?</h1>
+<p>Take one change that you own or influence, and that money or people depend on. It may be finished and credited with a result: a process, a policy, a training program, a reorganization. Or it may be proposed, with a result promised. Replace names, and leave out anything confidential.</p>
+<h2>Tactical: a reading you can use now</h2>
+<ol class="work">
+<li><p><b>The claim as a comparison.</b> The action and when it started, the cases it covers, the outcome with its time window, and what it's compared with. Then what it ought to be compared with.</p></li>
+<li><p><b>The head start.</b> Who decided which cases got the change, and on what grounds. Give at least two ways those cases would have differed anyway, with the direction each would push the result.</p></li>
+<li><p><b>The causes.</b> Every important cause of both the change and the outcome, the steps in between, and anything your data were selected on. Mark what to hold fixed, what to leave alone, and what wasn't recorded.</p></li>
+<li><p><b>The estimate, with its breaking point.</b> Work out a result from real figures, or the smallest one worth having. Say how wrong the main assumption would have to be to erase it.</p></li>
+<li><p><b>A one-page note</b> to the person who decides whether the change is kept, extended or started: what to do now, and how sure you are.</p></li>
+</ol>
+<h2>Strategic: a position on the next year</h2>
+<ol class="work">
+<li><p><b>The design.</b> How the next round will be rolled out so that you learn from it. If you can choose who gets it: unit, assignment, outcome, size with its arithmetic, and what you'll do about people who don't take it up. If you can't: the comparison you'll borrow, and the assumption it rests on.</p></li>
+<li><p><b>Where it goes next.</b> Which places or groups it should reach, which it shouldn't, and what each would need to have in place.</p></li>
+<li><p><b>The commitment.</b> What gets spent and when, the result that would extend it, and the result that would end it. Name who decides, and get their agreement before the result is in.</p></li>
+</ol>
+<h2>How to judge it</h2>
+<div class="scroll"><table><thead><tr><th>Criterion</th><th>Clear</th><th>Not there yet</th></tr></thead><tbody>
+<tr><td><b>Claim</b></td><td>Somebody else could work out both halves of the comparison from it</td><td>Says it "worked" or "improved things"</td></tr>
+<tr><td><b>Head start</b></td><td>Each difference has a direction, and comes from how cases were picked</td><td>"There may be other factors"</td></tr>
+<tr><td><b>Causes</b></td><td>A colleague could dispute any one of them, and nothing held fixed comes after the change</td><td>A list of variables, or everything held fixed</td></tr>
+<tr><td><b>Estimate</b></td><td>The arithmetic checks, and the breaking point is compared with what has happened before</td><td>One figure, with no range</td></tr>
+<tr><td><b>Note</b></td><td>The reader could decide from it, and could tell what would change your mind</td><td>Explains the method, or claims more than the design allows</td></tr>
+<tr><td><b>Design</b></td><td>It could detect the smallest result that matters, or says plainly that it can't</td><td>Names a method and stops</td></tr>
+<tr><td><b>Commitment</b></td><td>The results that would extend it and end it are written down, and the decider has agreed to them</td><td>"We'll review it next year"</td></tr>
+</tbody></table></div>
+<p>To test it, give the note to the person who most wants the change to have worked, and ask for the best other explanation of the result. If you hadn't listed it, add it and see whether the recommendation stands. "We can't tell, and here's the cheapest way to find out" can meet every criterion.</p>
+</section>
+
+<section id="v-sources"></section>
+</main>
+<script>
+/* shared/course.js: start */
+const $=i=>document.getElementById(i);
+/* ---------- drawing. Weights run from 2 (quiet) to 5 (marked). ---------- */
+const ln=(x1,y1,x2,y2,c='var(--ink)',w=3,x='')=>`<path d="M${x1} ${y1}L${x2} ${y2}" fill="none" stroke="${c}" stroke-width="${w*.6}" ${x}/>`;
+const box=(x,y,w,h,t,s='',c='var(--ink)',lw=3,x2='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="none" stroke="${c}" stroke-width="${lw*.6}" ${x2}/>`+tx(x+w/2,y+h/2+(s?-4:6),t)+(s?tx(x+w/2,y+h/2+16,s,'s'):'');
+const tx=(x,y,t,k='',c='',a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${k}" ${c?`style="fill:${c}"`:''}>${t}</text>`;
+const ar=(x1,y1,x2,y2,c='var(--ink)',x='')=>{const a=Math.atan2(y2-y1,x2-x1),h=d=>x2-11*Math.cos(a+d)+' '+(y2-11*Math.sin(a+d));return ln(x1,y1,x2-8*Math.cos(a),y2-8*Math.sin(a),c,3,x)+`<path d="M${x2} ${y2}L${h(.4)}L${h(-.4)}Z" fill="${c}"/>`};
+const svg=(w,h,label,b)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${b}</svg>`;
+/* colour roles, see COURSE-GUIDE.md */
+const O='var(--orange)',P='var(--pink)',G='var(--green)',B='var(--blue)',S='var(--soft)';
+
+/* ---------- lists and sources ---------- */
+const rows=a=>a.map(([h,p,k],i)=>`<div${k==='now'?' class="now"':''}><h3>${h}</h3><p>${p}</p></div>`).join('');
+/* own: the course's sources, [text, link, key] each. In a page, <sup data-s="key key"></sup> becomes
+   the numbered notes for those keys. Call sources last. about: how far to trust them, shown above the list. */
+const sources=(own,about='')=>{$('v-sources').innerHTML=`<h1>Sources</h1>${about&&`<p>${about}</p>`}<ol id="notes">`+own.map(([a,b])=>`<li>${a} <a href="${b}">${b.replace('https://','')}</a></li>`).join('')+'</ol>';
+document.querySelectorAll('[data-s]').forEach(e=>e.innerHTML=e.dataset.s.split(' ').map(k=>{const i=own.findIndex(o=>o[2]===k)+1;if(!i)console.error('no source',k);return`<a href="#sources" aria-label="Source ${i}">${i}</a>`}).join(' '));
+own.forEach(o=>{if(!document.querySelector(`[data-s~="${o[2]}"]`))console.error('source never cited',o[2])})};
+
+/* ---------- views: each view is a <section id="v-id">, and #id opens it.
+   ['start','Start'] is a plain tab. ['Lessons',['lesson-1','lesson-2']] is a menu, and each entry
+   is named by its section's h1. {head:'Part 1'} among them is a heading. ['id',null,'tab'] puts a view in that tab's menu. ---------- */
+const views=V=>{number();const T=[];V.forEach(([a,b,c])=>Array.isArray(b)?T.push([a,b.filter(i=>!i.head),b]):b?T.push([b,[a]]):T.find(t=>t[1].includes(c))[1].push(a));
+ const nav=$('nav'),ids=T.flatMap(t=>t[1]),name=i=>$('v-'+i).querySelector('h1').textContent,panel=document.createElement('div');
+ panel.className='menu';panel.id='menu';panel.hidden=true;
+ nav.innerHTML=T.map(([t,v],i)=>v.length>1?`<button data-t="${i}" aria-expanded="false" aria-controls="menu">${t}</button>`:`<a data-t="${i}" href="#${v[0]}">${t}</a>`).join('');nav.append(panel);
+ const tabs=[...nav.querySelectorAll('[data-t]')],here=()=>ids.includes(location.hash.slice(1))?location.hash.slice(1):ids[0];
+ const close=()=>{panel.hidden=true;tabs.forEach(t=>t.ariaExpanded&&t.setAttribute('aria-expanded','false'))};
+ const go=()=>{const k=here();close();ids.forEach(v=>$('v-'+v).hidden=v!==k);
+  tabs.forEach((t,i)=>T[i][1].includes(k)?t.setAttribute('aria-current',T[i][1].length>1?'true':'page'):t.removeAttribute('aria-current'));scrollTo(0,0)};
+ nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.closest('a'))close();return}
+  const was=b.getAttribute('aria-expanded')==='true';close();if(was)return;
+  const[,v,all=v]=T[b.dataset.t];
+  panel.innerHTML=all.map(i=>i.head?`<h2>${i.head}</h2>`:`<a href="#${i}" ${i===here()?'aria-current="page"':''}>${name(i)}</a>`).join('');
+  b.after(panel);panel.hidden=false;b.setAttribute('aria-expanded','true');panel.style.left=Math.max(16,Math.min(b.offsetLeft,nav.clientWidth-panel.offsetWidth-16))+'px'});
+ document.addEventListener('click',e=>{if(!nav.contains(e.target))close()});
+ nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget))close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){const b=nav.querySelector('[aria-expanded=true]');close();b.focus()}});
+ addEventListener('hashchange',go);go()};
+
+/* ---------- exercises. Tactical first, then strategic, numbered as one list. See COURSE-GUIDE.md.
+   exercises('x-1',{tactical:[[kind,question,answer,label]],strategic:[...]}) fills <div id="x-1">. The label of the
+   closed answer is "Answer" unless given. Pages that write the same markup by hand look the same. ---------- */
+const exercises=(id,{tactical=[],strategic=[]})=>{const list=(k,t,a)=>a.length?`<h3 class="sort-of ${k}">${t}</h3><ol class="problems ${k}">`+a.map(([kind,q,ans,l='Answer'])=>`<li><span class="kind">${kind}</span>${/^\s*</.test(q)?q:`<p>${q}</p>`}<details><summary>${l}</summary><div>${/^\s*</.test(ans)?ans:`<p>${ans}</p>`}</div></details></li>`).join('')+'</ol>':'';
+ $(id).innerHTML=list('tactical','Tactical',tactical)+list('strategic','Strategic',strategic)};
+const number=()=>document.querySelectorAll('main>section').forEach(s=>{let n=1;s.querySelectorAll('.problems').forEach(o=>{o.start=n;n+=o.children.length})});
+
+/* ---------- the course map. parts: [{q:'What will it cost?',lessons:[[title,question,can]],after:[[view id,what it is]]}].
+   Fills <div id="lessons"> on Start, puts the strip of questions and the lesson's own question on each lesson, adds
+   back and next to every view, and returns the entries for the Lessons menu. Call it before views. ---------- */
+const outline=parts=>{let n=0;const seq=['start'],menu=[],html=[],name=i=>$('v-'+i).querySelector('h1').textContent,
+  strip=p=>`<ol class="where" aria-label="The questions of the course">${parts.map(({q},i)=>`<li${i===p?' class="on"':''}>${i+1}. ${q}</li>`).join('')}</ol>`;
+ parts.forEach(({q,lessons,after=[]},p)=>{menu.push({head:q});
+  html.push(`<h3 class="part">${p+1}. ${q}</h3><div class="steps">`+lessons.map(([t,ask,can])=>{const id='lesson-'+(++n),v=$('v-'+id);seq.push(id);menu.push(id);
+   v.insertAdjacentHTML('afterbegin',strip(p));v.querySelector('h1').insertAdjacentHTML('afterend',`<p class="lead">${ask}</p>`);
+   return`<div><h3><a href="#${id}">${n}. ${t}</a></h3><p>${can}</p></div>`}).join('')
+   +after.map(([id,d])=>{seq.push(id);return`<div><h3><a href="#${id}">${name(id)}</a></h3><p>${d}</p></div>`}).join('')+'</div>')});
+ $('lessons').innerHTML=html.join('');
+ seq.forEach((id,i)=>{const a=seq[i+1],b=seq[i-1];$('v-'+id).insertAdjacentHTML('beforeend',`<div class="pager">${a?`<a class="btn" href="#${a}">${name(a)}</a>`:''}${b?`<a class="btn plain" href="#${b}">${b==='start'?'Start':name(b)}</a>`:''}</div>`)});
+ return menu};
+/* shared/course.js: end */
+</script>
+<script>
+{
+/* ---------- this course: seeded random numbers and small helpers ---------- */
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gauss=r=>()=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,sd=a=>{const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)**2)))};
+const corr=(a,b)=>{const m=mean(a),n=mean(b);return mean(a.map((x,i)=>(x-m)*(b[i]-n)))/sd(a)/sd(b)};
+const shuffle=(a,r)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const picks=(n,k)=>{const o=[],go=(s,c)=>{if(c.length===k){o.push(c);return}for(let i=s;i<n;i++)go(i+1,[...c,i])};go(0,[]);return o};
+const val=n=>document.querySelector(`[name=${n}]:checked`).value,on=(n,f)=>document.querySelectorAll(`[name=${n}]`).forEach(i=>i.addEventListener('change',f));
+const sg=(x,d=1)=>(x<-.5*10**-d?'−':x>=.5*10**-d?'+':'')+Math.abs(x).toFixed(d),mn=(x,d=1)=>(x<-.5*10**-d?'−':'')+Math.abs(x).toFixed(d);
+const dot=(x,y,r,c,f=1)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${f?c:'var(--bg)'}" stroke="${c}" stroke-width="2"/>`;
+const rect=(x,y,w,h,c,o=1)=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${c}" fill-opacity="${o}"/>`;
+const reveal=i=>{$(i).hidden=false};
+/* an estimate slider shows no value, and its button stays off, until it has been moved */
+const guess=(id,out,btn,f)=>{let set=false;const show=()=>{$(out).textContent=set?f(+$(id).value):'(move the slider)'};$(id).addEventListener('input',()=>{set=true;$(btn).disabled=false;show()});show()};
+const good=b=>`<b class="${b?'ok':'bad'}">`,DASH='stroke-dasharray="6 5"';
+
+$('hero').innerHTML=svg(440,330,'One supplier and two paths. Paid early, it delivered in 10 days, which was seen. Not paid early, its delivery time is unknown.',
+ box(4,128,130,70,'Supplier I','one order')+ar(140,150,216,76,O)+ar(140,176,216,250,S,DASH)
+ +box(222,32,210,82,'Paid early','delivered in 10 days',B,4)+box(222,212,210,82,'Not paid early','',P,4,DASH)+tx(327,284,'?','',P)
+ +tx(327,24,'what happened','s',B)+tx(327,318,'what would have happened','s',P));
+
+/* ---------- lesson 1: ten suppliers, both columns ---------- */
+const N0=[8,9,10,11,12,14,15,16,17,18],N1=[8,9,9,10,12,10,12,11,10,19],NAME=[...'ABCDEFGHIJ'];
+const gap=p=>mean(N0.filter((_,i)=>!p.includes(i)))-mean(p.map(i=>N1[i]));
+let got=[0,1,2,3,4],shown=false;const r1=rng(31);
+const ten=()=>{const X=d=>54+(d-7)*27,rnd=val('w1')==='r';let b='';
+ NAME.forEach((n,i)=>{const y=40+i*27,e=got.includes(i),s=e?N1[i]:N0[i],h=e?N0[i]:N1[i];
+  b+=tx(14,y+5,n)+ln(40,y,380,y,'var(--line)',2)+(shown&&s!==h?ln(X(s),y,X(h),y,P,3):'')+(shown?dot(X(h),y+(s===h?-7:0),5,P,0):'')+dot(X(s),y,7,e?O:B)+(shown?'':tx(408,y+6,'?','',P))});
+ b+=[8,12,16,20].map(d=>tx(X(d),326,d,'s')).join('')+tx(217,348,'days to deliver','s')+dot(20,372,6,O)+tx(32,377,'paid early','s','','start')+dot(140,372,6,B)+tx(152,377,'not paid early','s','','start')+(shown?dot(290,372,5,P,0)+tx(302,377,'never seen','s','','start')+tx(20,402,'ring above the dot: the two are the same','s','','start'):tx(290,377,'? never seen','s',P,'start'));
+ const g=gap(got);$('fig-p').innerHTML=svg(440,412,'Delivery days for ten suppliers. Paid early: '+got.map(i=>NAME[i]).join(', ')+`. The seen difference is ${g.toFixed(1)} days.`+(shown?' Both halves are shown.':''),b);
+ $('p-draw').disabled=!rnd;
+ const see=`What you'd see: ${mean(got.map(i=>N1[i])).toFixed(1)} days paid early, ${mean(N0.filter((_,i)=>!got.includes(i))).toFixed(1)} not. A gap of <b>${mn(g)} days</b>.`,q=+$('p-g').value;
+ $('p-say').innerHTML=see+(shown?` ${good(Math.abs(q-2)<=.5)}The true average saving is 2.0.</b> You estimated ${q.toFixed(1)}. `+(rnd?'Pick again. The gap jumps about, sometimes too high and sometimes too low.':'Now switch to five picked at random.'):'')};
+on('w1',()=>{got=val('w1')==='b'?[0,1,2,3,4]:shuffle(N0.keys(),r1).slice(0,5).sort();ten()});
+$('p-draw').addEventListener('click',()=>{got=shuffle([...N0.keys()],r1).slice(0,5).sort();ten()});
+guess('p-g','p-gv','p-show',v=>v.toFixed(1)+' days');$('p-show').addEventListener('click',()=>{shown=true;reveal('after-1');ten()});ten();
+$('fig-split').innerHTML=svg(440,130,'The 6.4 day gap is 0.4 days of effect on the five who were paid early and 6.0 days of head start.',
+ tx(20,26,'6.4 days quicker','','','start')+rect(20,40,25,34,G,.8)+rect(45,40,375,34,P,.35)+tx(232,63,'6.0 they\'d have been quicker anyway')+ln(32,78,32,98,G)+tx(20,116,'0.4 from being paid early','',G,'start'));
+const hundred=(t,s,f)=>`<div><h3>${t}</h3>`+svg(330,150,t+'. '+s,Array.from({length:100},(_,i)=>{const[c,o]=f(i);return rect(8+(i%20)*16,8+Math.floor(i/20)*26,13,20,c,o)}).join(''))+`<p class="small">${s}</p></div>`;
+$('fig-avg').className='three';$('fig-avg').innerHTML=hundred('The step delayed ten','20 late either way (orange), 10 late only because of the step (pink), 70 on time either way (pale).',i=>i<20?[O,.6]:i<30?[P,1]:[S,.22])
+ +hundred('The step delayed thirty and rescued twenty','30 late only because of the step (pink), 20 on time only because of it (green), 50 on time either way (pale).',i=>i<30?[P,1]:i<50?[G,.9]:[S,.22]);
+$('fig-well').innerHTML=svg(440,214,'Difference in monthly medical spending. Took part against did not: 137 dollars less. Offered against not offered: no saving.',
+ tx(20,20,'difference in medical spending a month','s','','start')+tx(28,58,'took part, against didn\'t','','','start')+rect(20,70,274,30,P,.6)+tx(304,91,'$137 less','',P,'start')+tx(28,142,'offered, against not offered','','','start')+ln(20,150,20,188,G,5)+tx(32,175,'no saving that can be told from zero','',G,'start')+ln(20,66,20,192,S,2));
+$('t-ten').innerHTML='<table><thead><tr><th>Days to deliver</th>'+NAME.map(n=>`<th>${n}</th>`).join('')+'<th>Average</th></tr></thead><tbody>'+[['Not paid early',N0],['Paid early',N1],['Saved',N0.map((x,i)=>x-N1[i])]].map(([t,a])=>`<tr><td>${t}</td>${a.map(x=>`<td>${mn(x,0)}</td>`).join('')}<td><b>${mean(a).toFixed(1)}</b></td></tr>`).join('')+'</tbody></table>';
+
+/* ---------- lesson 2: 400 tests, and all 252 draws ---------- */
+/* One test: n contracts at 20 days, spread 6. The new step saves 3. */
+const trial=(n,lead,z,r)=>{const y=Array.from({length:n},()=>20+6*z());let t;
+ if(lead){const key=y.map(v=>v+12*z());t=[...y.keys()].sort((a,b)=>key[a]-key[b])}else t=shuffle([...y.keys()],r);
+ const h=n/2;return mean(t.slice(h).map(i=>y[i]))-mean(t.slice(0,h).map(i=>y[i]-3))};
+const many=(n,lead)=>{const r=rng(900+n+(lead?1:0)),z=gauss(r);return Array.from({length:400},()=>trial(n,lead,z,r))};
+const pile=(vals,a,b,w,X,base,step,c)=>{const k={};return vals.map(v=>{const j=Math.floor((Math.max(a,Math.min(b-1e-9,v))-a)/w);k[j]=(k[j]||0)+1;return dot(X(a+(j+.5)*w),base-k[j]*step,1.9,c)}).join('')};
+let ran2=false;
+const tests=()=>{const n=+val('n2'),L=val('w2')==='l',X=v=>20+(v+6)*400/18,base=296;let b=ln(20,base,420,base,S,3)+[-6,-3,0,3,6,9,12].map(v=>tx(X(v),base+22,mn(v,0),'s')).join('')+tx(220,base+46,'days saved, as each test reported it','s');
+ const v=many(n,L);
+ if(ran2){const s=[...v].sort((a,b)=>a-b),m=mean(v);b+=pile(v,-6,12,.25,X,base,Math.min(4.4,250/Math.max(...Object.values(v.reduce((o,x)=>{const j=Math.floor((x+6)/.25);o[j]=(o[j]||0)+1;return o},{})))),L?P:B);
+  const g=$('h-g').value;$('h-say').innerHTML=(L?'<b class="bad">Centered in the wrong place.</b> ':'')+`The 400 results average ${m.toFixed(1)}. The middle 95% run from ${mn(s[10])} to ${mn(s[389])}. `+(n===50&&!L?'Now try 200, and check your answer.':n===200&&!L?(g==='1'?'<b class="ok">You said the spread would halve, and it does.</b> ':'<b class="bad">The spread halves.</b> ')+'Four times the cases cuts it in half.':L?'Now change the size, and see what it cures.':'Sixteen times the cases of the first test cuts the spread to a quarter.');if(L||n!==50)reveal('after-2')}
+ else{const one=v[7];b+=dot(X(one),base-7,6,B)+tx(X(one),base-22,'one test: '+one.toFixed(1),'s',B);$('h-say').textContent='One test of 50 contracts. It could have come out elsewhere.'}
+ b+=ln(X(3),30,X(3),ran2?base:base-60,G,4)+tx(X(3),20,'true effect: 3','',G);
+ $('fig-h').innerHTML=svg(440,350,ran2?`A pile of 400 test results for tests of ${n} contracts, ${L?'chosen by team leads':'assigned at random'}.`:'One test result, with the true effect marked at 3.',b)};
+$('h-g').addEventListener('change',()=>{$('h-go').disabled=!$('h-g').value});$('h-go').addEventListener('click',()=>{ran2=true;tests()});on('w2',tests);on('n2',tests);tests();
+const all=picks(10,5).map(gap),paired=Array.from({length:32},(_,m)=>gap([0,1,2,3,4].map(j=>2*j+(m>>j&1))));
+$('sd-a').textContent=sd(all).toFixed(1);$('sd-b').textContent=sd(paired).toFixed(1);
+{const X=v=>20+(v+3)*40,k={};$('fig-252').innerHTML=svg(440,214,'All 252 possible assignments. Their reported savings average 2.0 and run from minus 2.4 to 6.4. The buyers\' choice is at 6.4.',
+ all.map(v=>{const j=Math.round(v*5);k[j]=(k[j]||0)+1;return dot(X(j/5),160-k[j]*5.2,2,Math.abs(v-6.4)<1e-9?P:B)}).join('')+ln(20,160,420,160,S)+[-2,0,2,4,6].map(v=>tx(X(v),182,mn(v,0),'s')).join('')+tx(220,206,'days saved, one dot for each assignment','s')
+ +ln(X(2),8,X(2),160,G,3)+tx(X(2)+6,18,'average 2.0','',G,'start')+tx(434,92,'the buyers','',P,'end')+ar(X(6.4),98,X(6.4),142,P))}
+
+/* ---------- lesson 3: what a test can catch ---------- */
+/* Two groups of n. Share p without the change, p-d with it. A win is a cut more than 1.96 standard errors above zero. */
+const Phi=z=>{let s=0;const a=Math.min(Math.abs(z),8),n=400,h=a/n;for(let i=0;i<=n;i++)s+=(i===0||i===n?1:i%2?4:2)*Math.exp(-((i*h)**2)/2);return .5+Math.sign(z)*s*h/3/Math.sqrt(2*Math.PI)};
+const catchIt=(n,p,d)=>{const q=p-d,se=Math.sqrt((p*(1-p)+q*(1-q))/n);return{se,line:1.96*se,power:Phi(d/se-1.96)}};
+let ran3=false;const power=()=>{const n=+$('z-n').value,d=ran3?+$('z-d').value/100:.04,{se,line,power:w}=catchIt(n,.2,d),X=v=>20+(v*100+8)*400/24,base=250,H=Math.min(190,190*.0222/se),
+ curve=(m,c,from)=>{const pt=[];for(let k=-60;k<=60;k++){const x=m+k*se/15;if(x<-.08||x>.16||(from!==undefined&&x<from))continue;pt.push([X(x),base-H*Math.exp(-(((x-m)/se)**2)/2)])}if(from!==undefined&&from>-.08)pt.unshift([X(from),base-H*Math.exp(-(((from-m)/se)**2)/2)]);return pt};
+ const path=(pt)=>pt.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' '),area=curve(d,G,line);
+ $('z-nv').textContent=n.toLocaleString('en-US');$('z-dv').textContent=$('z-d').value+(+$('z-d').value===1?' point':' points');
+ $('fig-z').innerHTML=svg(440,326,ran3?`With ${n} customers in each group, a real cut of ${Math.round(d*100)} points clears the line ${Math.round(w*100)} times in 100.`:'What tests report when the form does nothing: a curve around zero, and a line that luck passes 2.5 times in 100.',
+ ln(20,base,420,base,S,3)+(ran3&&area.length>1?`<polygon points="${area[0][0].toFixed(1)},${base} ${path(area)} ${area[area.length-1][0].toFixed(1)},${base}" fill="${G}" fill-opacity=".3"/>`:'')+`<polyline points="${path(curve(0))}" fill="none" stroke="${S}" stroke-width="2.5"/>`+(ran3?`<polyline points="${path(curve(d))}" fill="none" stroke="${G}" stroke-width="2.5"/>`:'')
+ +ln(X(line),30,X(line),base,O,4,DASH)+tx(X(line)+(X(line)>300?-6:6),40,'has to clear this','s',O,X(line)>300?'end':'start')+[-8,-4,0,4,8,12,16].map(v=>tx(X(v/100),base+22,mn(v,0),'s')).join('')+tx(220,base+44,'cut the test reports, in points','s')+tx(20,base+68,'gray: form does nothing','s','','start')+(ran3?tx(420,base+68,'green: the cut is real','s',G,'end'):''));
+ if(!ran3){$('z-say').textContent='400 customers in each group, and a form that does nothing.';return}
+ const g=$('z-g').value,first=n===400&&d===.04;$('z-say').innerHTML=`${first?good(g==='3'):'<b>'}A real cut of ${Math.round(d*100)} point${d===.01?'':'s'} clears the line ${Math.round(w*100)} times in 100.</b> `+(first?'The other two times in three, the test says "no clear difference" about a form that works. Now find the size that catches it 80 times in 100.':w>=.8?'That\'s the usual target or better.':w<.3?'A test like this will probably miss it.':'Short of the usual target of 80.')};
+$('z-g').addEventListener('change',()=>{$('z-go').disabled=!$('z-g').value});$('z-go').addEventListener('click',()=>{ran3=true;reveal('z-more');power()});['z-n','z-d'].forEach(i=>$(i).addEventListener('input',power));power();
+
+/* ---------- lesson 4: three ways to count ---------- */
+/* Hires who'd decline stay at 60%. Those who'd accept stay at 60% plus their head start, plus the effect if mentored. */
+const count4=(u,e,h)=>{const acc=60+h+e,ctl=u*(60+h)+(1-u)*60,off=u*acc+(1-u)*60;return{treated:acc-((1-u)*60+ctl)/(2-u),proto:acc-ctl,itt:off-ctl}};
+let ran4=false;const comply=()=>{const u=+$('c-u').value/100,e=+$('c-e').value,h=+$('c-h').value,r=count4(u,e,h),X=v=>20+v*9.5;
+ $('c-uv').textContent=$('c-u').value;$('c-ev').textContent=e;$('c-hv').textContent=h;
+ const R=[['Mentored against all not mentored',r.treated,P],['Offered and accepted, against not offered',r.proto,P],['Offered against not offered',r.itt,G],['The line above ÷ share who accept',r.itt/u,G]];
+ $('fig-c4').innerHTML=svg(440,330,ran4?R.map(([t,v])=>t+': '+v.toFixed(1)+' points').join('. '):'Four comparisons, not yet worked out.',ln(X(e),6,X(e),24,O,4)+tx(Math.max(X(e),20)+6,18,'real effect on those who accept: '+e,'s',O,'start')
+ +R.map(([t,v,c],i)=>{const y=56+i*62;return tx(28,y,t,'s','','start')+ln(20,y+20,420,y+20,'var(--line)',2)+ln(X(e),y+9,X(e),y+31,O,4)+(ran4?ln(X(0),y+20,X(v),y+20,c,5)+dot(X(v),y+20,6,c)+tx(436,y+2,v.toFixed(1),'',c,'end'):tx(220,y+26,'?','',P))}).join('')+[0,10,20,30,40].map(v=>tx(X(v),312,v,'s')).join(''));
+ if(!ran4){$('c-say').textContent='The mentor does nothing here. 60% accept, and they start 20 points likelier to stay.';return}
+ const g=$('c-g').value;$('c-say').innerHTML=(e===0?`${good(g==='2')}Only the comparison as assigned reads zero.</b> `+(h?'The first two report the head start as if it were the mentor\'s work. ':'With no head start, all of them do. '):`The real effect is ${e}. The offer moves ${r.itt.toFixed(1)}, because ${Math.round(u*100)}% accept, and dividing gets back to ${(r.itt/u).toFixed(1)}. `)+(e===0?'Now give the mentor a real effect.':'Change the head start and watch which lines move.')};
+['c-u','c-e','c-h'].forEach(i=>$(i).addEventListener('input',comply));$('c-g').addEventListener('change',()=>{$('c-go').disabled=!$('c-g').value});$('c-go').addEventListener('click',()=>{ran4=true;reveal('c-more');reveal('after-4');comply()});comply();
+$('fig-int').innerHTML=svg(440,236,'200 jobseekers compete for 100 jobs. With nobody helped, 50 and 50 find one. With one half helped, 60 and 40 do. The gap is 20 and the total is still 100.',
+ tx(12,22,'200 jobseekers, 100 jobs','','','start')+[['Nobody helped',50],['Half helped',60]].map(([t,v],i)=>{const y=44+i*84;return tx(12,y+14,t,'s','','start')+rect(12,y+24,v*4,34,i?O:B,.55)+rect(12+v*4+3,y+24,(100-v)*4,34,B,.55)+tx(12+v*2,y+47,v)+tx(15+v*4+(100-v)*2,y+47,100-v)}).join('')+tx(12,212,'Gap between the halves: 20. Extra people in work: 0.','',P,'start'));
+
+/* ---------- lesson 5: shapes and the handover model ---------- */
+const nb=(x,y,w,t,c,h=42)=>box(x,y,w,h,t,'',c);
+$('fig-med').innerHTML=svg(440,200,'Random assignment leads to the certificate, which leads to grade, which leads to pay.',nb(8,16,172,'Random assignment',S)+ar(63,62,63,112,S)+nb(8,116,110,'Certificate',B)+ar(122,137,164,137,O)+nb(168,116,110,'Grade',O)+ar(282,137,324,137,O)+nb(328,116,104,'Pay',B)+tx(223,184,'hold this fixed and the effect is gone','s',P));
+const shape=(t,s,b)=>`<div><h3>${t}</h3>${svg(330,150,t+'. '+s,b)}<p class="small">${s}</p></div>`;
+$('fig-shapes').innerHTML=shape('It causes both','Hold it fixed. Otherwise its work is counted as the change\'s.',nb(95,6,140,'Project size',G)+ar(125,52,72,98,G)+ar(205,52,258,98,G)+nb(6,102,126,'Handover',B)+nb(198,102,126,'Problems',B)+ar(136,123,194,123,O))
+ +shape('It\'s a step on the way','Leave it. Holding it fixed removes the effect you\'re after.',nb(4,54,98,'Certificate',B)+ar(104,75,122,75,O)+nb(124,54,82,'Grade',O)+ar(208,75,226,75,O)+nb(228,54,98,'Pay',B))
+ +shape('Both cause it','Leave it. Holding it fixed makes a link out of nothing.',nb(6,6,126,'Handover',B)+nb(198,6,126,'Problems',B)+ar(72,52,125,98,P)+ar(258,52,205,98,P)+nb(95,102,140,'Escalated',P));
+/* Linear model, all noise independent. S size, H handover, K what support knows, P problems, E escalated.
+   H=.7S, K=.6H, P=.8S-.2H-.5K, E=.5H+.7P. Whole effect of H on P is -.2-.5*.6=-.5. */
+const ARW={H:{S:.7},K:{H:.6},P:{S:.8,H:-.2,K:-.5},E:{H:.5,P:.7}},VAR={S:1,H:.51,K:.64,P:.64,E:.5};
+const LOAD=(()=>{const L={};['S','H','K','P','E'].forEach(v=>{L[v]={[v]:1};Object.entries(ARW[v]||{}).forEach(([p,b])=>Object.entries(L[p]).forEach(([e,l])=>L[v][e]=(L[v][e]||0)+b*l))});return L})();
+const cov=(a,b)=>Object.keys(VAR).reduce((s,e)=>s+(LOAD[a][e]||0)*(LOAD[b][e]||0)*VAR[e],0);
+const effect=held=>{const v=['H',...held],M=v.map(a=>[...v.map(b=>cov(a,b)),cov(a,'P')]);v.forEach((_,i)=>{const d=M[i][i];M[i]=M[i].map(x=>x/d);M.forEach((r,j)=>{if(j!==i){const f=r[i];M[j]=r.map((x,c)=>x-f*M[i][c])}})});return M[0][v.length]};
+const WHY={'':'Large projects get long handovers <i>and</i> more problems, so their trouble cancels what the handover did.',S:'Like is compared with like, and both routes from handover to problems stay open.',K:'Knowledge is how most of the effect works. You removed that and left project size in.',E:'Size is still in, and holding the escalation fixed adds an error of its own. Lesson 6 takes that apart.',SK:'Size is dealt with. But the part that works through knowledge is gone, so only the direct part is left.',SE:'Size is dealt with. Then comparing only escalated projects with escalated ones adds a false link.',KE:'Size is still in, and the main route is blocked.',SKE:'Everything is held fixed, and two of the three shouldn\'t be.'};
+let ran5=false;const dag=()=>{const h=['S','K','E'].filter(k=>$('g-'+k).checked),e=effect(h),ok=h.join('')==='S',c=(k,d)=>h.includes(k)?G:d,f=k=>h.includes(k)?5:3,X=v=>220+(v+.1)*250;
+ $('fig-g').innerHTML=svg(440,440,'Project size leads to handover and problems. Handover leads to problems directly and through what support knows. Handover and problems both lead to escalation.'+(h.length?' Held fixed: '+h.map(k=>({S:'size',K:'what support knows',E:'escalation'})[k]).join(', ')+'.':'')+(ran5?` The records would show ${mn(e,2)} problems for each day.`:''),
+ box(145,8,150,48,'Project size','',c('S','var(--ink)'),f('S'))+ar(168,60,92,118,S)+ar(272,60,348,118,S)+box(6,122,136,50,'Handover days','',B,4)+box(298,122,136,50,'Problems','',B,4)+ar(146,138,294,138,O)
+ +box(145,192,150,48,'Support knows','',c('K','var(--ink)'),f('K'))+ar(100,176,142,212,O)+ar(298,212,340,176,O)+box(145,264,150,48,'Escalated','',c('E','var(--ink)'),f('E'))+ar(60,176,142,284,S)+ar(380,176,298,284,S)
+ +ln(20,372,420,372,S,3)+[-.8,-.5,0,.4].map(v=>tx(X(v),396,mn(v,1),'s')).join('')+tx(220,424,'problems added by each extra day','s')+ln(X(-.5),350,X(-.5),380,G,5)+tx(X(-.5),344,'truth','',G)+(ran5?dot(X(e),372,8,ok?G:P,ok?1:1)+(ok?'':tx(X(e)+(e<-.3?(e<-.5?-14:14):0),e<-.3&&e>-.5?364:352,mn(e,2),'',P,e<-.5?'end':e<-.3?'start':'middle')):''));
+ $('g-say').innerHTML=ran5?`${good(ok)}${ok?'−0.50, which is the truth.':`The records would say ${sg(e,2)}. The truth is −0.50.`}</b> ${WHY[h.join('')]}`:'Green boxes are held fixed. Nothing is, yet: start there, or choose.'};
+['S','K','E'].forEach(k=>$('g-'+k).addEventListener('change',()=>{ran5=false;dag()}));$('g-go').addEventListener('click',()=>{ran5=true;reveal('after-5');dag()});dag();
+
+/* ---------- lesson 6: the hiring bar ---------- */
+const APP=(()=>{const z=gauss(rng(12)),n=300,a=Array.from({length:n},z),b=Array.from({length:n},z),m=x=>{const u=mean(x),s=sd(x);return x.map(v=>(v-u)/s)},A=m(a),c=corr(A,b),B2=m(b.map((v,i)=>v-c*sd(b)*A[i]));return A.map((v,i)=>[v,B2[i]])})();
+let ran6=false;const hire=()=>{const s=+$('v-h').value;$('v-hv').textContent=s;const n=Math.round(300*s/100),o=APP.map(([a,b])=>a+b).sort((a,b)=>b-a),cut=o[n-1],X=v=>230+v*62,Y=v=>190-v*56,cl=(v,m)=>Math.max(-m,Math.min(m,v)),In=APP.filter(([a,b])=>a+b>=cut-1e-9);
+ const A=In.map(p=>p[0]),C=In.map(p=>p[1]),r=corr(A,C),b=r*sd(C)/sd(A),x1=Math.min(...A),x2=Math.max(...A),y=x=>mean(C)+b*(x-mean(A)),e1=Math.max(x1,-2.9),e2=Math.min(x2,2.9);
+ $('fig-v').innerHTML=svg(440,400,ran6?`300 applicants, ${n} hired. Among those hired the correlation between the two scores is ${r.toFixed(2)}.`:'300 applicants, with no link between the two scores.',
+ ln(40,28,40,360,S)+ln(40,360,430,360,S)+tx(235,388,'work sample score','s')+tx(8,16,'interview score','s','','start')+APP.map(([a,c])=>{const i=a+c>=cut-1e-9;return dot(X(cl(a,3)),Y(cl(c,3)),3.4,ran6?(i?O:S):B).replace('/>',ran6&&!i?' opacity=".3"/>':'/>')}).join('')+(ran6?ln(X(e1),Y(y(e1)),X(e2),Y(y(e2)),P,6):''));
+ if(!ran6){$('v-say').textContent='Among all 300, the correlation is 0.00.';return}
+ $('v-say').innerHTML=(s===100?'<b class="ok">Everybody is hired, so nothing is selected.</b> ':good($('v-g').value==='-1')+'Worse.</b> ')+`${n} hired. Among them the correlation is <b>${mn(r,2)}</b>. Among all 300 it's 0.00. `+(s===100?'Lower the share and watch the link appear.':'Move the bar. It fades as more are hired.')};
+$('v-g').addEventListener('change',()=>{$('v-go').disabled=!$('v-g').value});$('v-go').addEventListener('click',()=>{ran6=true;reveal('after-6');hire()});$('v-h').addEventListener('input',hire);hire();
+$('fig-two6').className='three';$('fig-two6').innerHTML=shape('A common cause','A link, until you hold project size fixed.',nb(95,6,140,'Project size',G)+ar(125,52,72,98,G)+ar(205,52,258,98,G)+nb(6,102,126,'Handover',B)+nb(198,102,126,'Problems',B))
+ +shape('A common effect','No link, until you hold hiring fixed.',nb(6,6,126,'Work sample',B)+nb(198,6,126,'Interview',B)+ar(72,52,125,98,P)+ar(258,52,205,98,P)+nb(95,102,140,'Hired',P));
+
+/* ---------- lesson 7: worst ten of sixty ---------- */
+let seed7=1361,ran7=false;const sites=()=>{const r=+$('m-r').value/100,z=gauss(rng(seed7*101)),sp=14.3;$('m-rv').textContent=$('m-r').value;
+ const A=Array.from({length:60},()=>{const t=z()*sp*Math.sqrt(r),l=sp*Math.sqrt(1-r);return[50+t+l*z(),50+t+l*z()]}),w=[...A].sort((a,b)=>b[0]-a[0]).slice(0,10),m=mean(w.map(a=>a[0])),q=mean(w.map(a=>a[1])),ex=50+r*(m-50),Y=v=>300-(Math.max(8,Math.min(94,v))-8)*3.2;
+ const spread=(k,side,x0)=>{const c={};return A.map(a=>{const j=Math.round(Y(a[k])/6),i=c[j]=(c[j]||0)+1;return x0+side*(i-1)*8})},xa=spread(0,-1,130),xb=spread(1,1,310),pt=(x,a,k,on)=>dot(x,Y(a[k]),on?3.6:3,on?O:S);
+ $('fig-m7').innerHTML=svg(440,350,`Sixty sites. The worst ten average ${m.toFixed(0)} complaints.`+(ran7?` Next quarter they average ${q.toFixed(0)}.`:''),
+ ln(130,Y(50),310,Y(50),'var(--line)',3,DASH)+tx(220,Y(50)+18,ran7?'':'average 50','s')+A.map((a,i)=>{const k=w.includes(a);return(ran7?`<path d="M130 ${Y(a[0]).toFixed(1)}L310 ${Y(a[1]).toFixed(1)}" stroke="${k?O:S}" stroke-opacity="${k?.55:.16}" stroke-width="1.3"/>`+pt(xb[i],a,1,k):'')+pt(xa[i],a,0,k)}).join('')
+ +(ran7?ln(130,Y(m),310,Y(q),P,7)+tx(436,Y(q)+5,q.toFixed(0),'',P,'end'):'')+tx(4,Y(m)-12,'worst ten','s',ran7?P:O,'start')+tx(4,Y(m)+8,m.toFixed(0),'',ran7?P:O,'start')+tx(130,336,'this quarter','s')+tx(310,336,'next quarter','s'));
+ const g=+$('m-g').value;$('m-say').innerHTML=ran7?`${good(Math.abs(g-q)<=3)}The ten went from ${m.toFixed(1)} to ${q.toFixed(1)}.</b> You estimated ${g}. The rule below expects ${ex.toFixed(1)}, and ten sites will scatter around it. Nobody did anything.`:`The worst ten, in orange, average ${m.toFixed(1)}. All sixty average about 50.`};
+guess('m-g','m-gv','m-go',v=>v);['m-r','m-g'].forEach(i=>$(i).addEventListener('input',()=>{ran7=false;sites()}));$('m-go').addEventListener('click',()=>{ran7=true;reveal('after-7');sites()});$('m-new').addEventListener('click',()=>{seed7++;ran7=false;sites()});sites();
+
+/* ---------- lessons 8 and 9: two regions, a cutoff, LaLonde ---------- */
+const NO=[50,53,54,56,63],SO=[60,62,64,66,69];
+const did=()=>{const d=+$('d-d').value,X=i=>46+i*76,Y=v=>280-(v-48)*11,c=NO[3]+SO[4]-SO[3]+d,e=NO[4]-c,pl=(a,k)=>`<polyline points="${a.map((v,i)=>X(i)+','+Y(v)).join(' ')}" fill="none" stroke="${k}" stroke-width="3"/>`+a.map((v,i)=>dot(X(i),Y(v),5,k)).join('');
+ $('d-dv').textContent=sg(d);$('d-e').textContent=sg(e)+' points';
+ $('fig-d').innerHTML=svg(440,340,`Same-day resolution by quarter. North goes from 56 to 63 and South from 66 to 69. North without the rule would be ${c}.`,
+ `<rect x="312" y="20" width="76" height="270" fill="var(--wash)"/>`+pl(SO,S)+pl(NO,B)+ln(X(3),Y(56),X(4),Y(c),O,3,DASH)+dot(X(4),Y(c),5,O,0)+ln(X(4)+13,Y(63),X(4)+13,Y(c),e<0?P:G,5)+tx(X(4)+20,Y((63+c)/2)+5,sg(e),'',e<0?P:G,'start')
+ +tx(X(1),Y(62)-14,'South','',S)+tx(X(1),Y(53)+28,'North','',B)+tx(350,14,'rule in North','s')+[1,2,3,4,5].map((q,i)=>tx(X(i),312,'Q'+q,'s')).join('')+tx(198,334,'tickets resolved the same day, %','s'));
+ $('d-say').innerHTML=Math.abs(e)<.05?'<b class="bad">Erased.</b> It takes 4 points of extra gain in one quarter. The past shows 1 at most.':e<0?'<b class="bad">Now the rule looks harmful.</b> That needs a shift of more than 4 points, and the past shows 1 at most.':d<0?'If North was about to fall further behind, the rule did more than 4 points.':d===0?'This is the standard answer. It assumes North would have moved exactly as South did.':d<=1?'A shift this size has happened before. The effect survives it.':'Smaller, and still above zero.'};
+$('d-d').addEventListener('input',()=>{reveal('after-8');did()});did();
+const AUD=(()=>{const r=rng(408),z=gauss(r);return Array.from({length:400},()=>{const x=40+40*r();return[x,46-.5*(x-40)+3*z()-(x<60?5:0)]})})();
+const fit=a=>{const x=a.map(p=>p[0]),y=a.map(p=>p[1]),b=corr(x,y)*sd(y)/sd(x);return[mean(y)-b*mean(x),b]};
+let ran9r=false;const cut=()=>{const w=+$('r-w').value,L=AUD.filter(p=>p[0]<60&&p[0]>=60-w),R=AUD.filter(p=>p[0]>=60&&p[0]<=60+w),a=mean(L.map(p=>p[1]))-mean(R.map(p=>p[1])),f=fit(L),g=fit(R),j=f[0]+60*f[1]-g[0]-60*g[1],X=v=>40+(v-40)*9.6,Y=v=>300-(v-16)*8.2,at=(h,v)=>Y(h[0]+h[1]*v);
+ $('r-wv').textContent=w;$('r-a').textContent=sg(a);$('r-b').textContent=sg(j);
+ $('fig-r8').innerHTML=svg(440,376,`Late deliveries against audit score for 400 suppliers. Within ${w} points of the cutoff, coached suppliers differ by ${a.toFixed(1)}. `+(ran9r?` With fitted lines the jump is ${j.toFixed(1)}.`:''),
+ `<rect x="${X(60-w)}" y="20" width="${2*w*9.6}" height="290" fill="var(--wash)"/>`+AUD.map(p=>{const k=Math.abs(p[0]-60)<=w;return dot(X(p[0]),Y(p[1]),2.4,p[0]<60?O:B).replace('/>',k?'/>':' opacity=".25"/>')}).join('')+ln(X(60),20,X(60),310,S,3,DASH)+(ran9r?ln(X(60-w),at(f,60-w),X(60),at(f,60),'var(--ink)',6)+ln(X(60),at(g,60),X(60+w),at(g,60+w),'var(--ink)',6):'')
+ +tx(X(50),294,'coached','',O)+tx(X(70),36,'not coached','',B)+[40,50,60,70,80].map(v=>tx(X(v),330,v,'s')).join('')+tx(232,352,'audit score','s')+tx(4,15,'late deliveries, a year later','s','','start'));
+ $('r-say').innerHTML=!ran9r?'All 400 suppliers are in. The coached ones have more late deliveries.':`Uses ${L.length+R.length} suppliers. `+(w>=15?'The plain difference still says that coaching adds late deliveries.':w>=7?'The plain difference shrinks as the two sides become alike.':`${good($('r-g').value==='2')}It changes sign.</b> Near the line, the coached suppliers have fewer late deliveries. There are few suppliers left, so the numbers jump about. These records are simulated, and the true effect is −5. The line fitted on each side gets near it with more suppliers, if the lines are the right shape.`)};
+$('r-w').addEventListener('input',cut);$('r-g').addEventListener('change',()=>{$('r-go').disabled=!$('r-g').value});$('r-go').addEventListener('click',()=>{ran9r=true;reveal('r-more');reveal('r-fit');cut()});cut();
+$('fig-iv').innerHTML=svg(440,210,'Which reviewer is next leads to approved, which leads to survives three years. A crossed arrow straight from the reviewer to the result must not exist.',
+ box(4,20,126,58,'Next reviewer','strict or generous',B)+ar(134,49,164,49,O)+box(168,20,104,58,'Approved','',O)+ar(276,49,306,49,O)+box(310,20,126,58,'Result','3-year survival',B)+`<path d="M67 82V140H373V92" fill="none" stroke="${P}" stroke-width="2" ${DASH}/><path d="M373 82L368 94L378 94Z" fill="${P}"/>`+tx(220,166,'must not exist: no other way for the','s',P)+tx(220,186,'reviewer to change the result','s',P));
+{const X=v=>20+(v+16500)*.0205,R=[['Plain difference in earnings',-15578,-8870],['The same, adjusted for age, schooling and race',-8067,-4416],['Earlier earnings and all the rest held fixed',-1228,-805],['Difference in differences',425,1714],['Difference in differences, allowing for age',-749,195]];
+$('fig-ll').innerHTML=svg(440,454,'Estimates of the yearly earnings effect for men. Experiment: 886 dollars. '+R.map(([t,a,b])=>`${t}: ${a} and ${b}`).join('. '),
+ ln(X(886),30,X(886),400,G,4)+tx(X(886)+4,20,'experiment: $886','',G,'end')+R.map(([t,a,b],i)=>{const y=62+i*70;return tx(20,y,t,'s','','start')+ln(20,y+24,420,y+24,'var(--line)',2)+dot(X(a),y+24,7,P)+dot(X(b),y+24,7,O)}).join('')+[[-15000,'−$15,000'],[-10000,'−$10,000'],[-5000,'−$5,000'],[0,'0']].map(([v,t])=>tx(X(v)+(v<-14e3?10:0),420,t,'s')).join('')+dot(70,444,6,P)+tx(82,449,'PSID survey','s','','start')+dot(220,444,6,O)+tx(232,449,'CPS survey','s','','start'))}
+
+/* ---------- lesson 10: reweighting ---------- */
+let ran9=false;const away=()=>{const m=+$('a-m').value,g=+$('a-g').value,s=(m*40+(100-m)*5)/100;$('a-mv').textContent=m;
+ const bar=(y,m,t,v,k)=>tx(20,y-10,t,'','','start')+rect(20,y+(40-20)*1.5,m*3,20*0+0,B)+[[20,m*3,40,B],[20+m*3,(100-m)*3,5,O]].map(([x,w,h,c])=>w?rect(x,y+84-h*2,w,h*2,c,.6):'').join('')+ln(20,y+84,320,y+84,S)+(k?ln(20,y+84-v*2,320,y+84-v*2,'var(--ink)',4,DASH)+tx(328,y+90-v*2,v.toFixed(0)+' min','','','start'):tx(330,y+60,'?','',P,'start'));
+ $('fig-a').innerHTML=svg(440,330,`Saving per request. Pilot: 33 minutes. Your mix, ${m}% from large offices`+(ran9?`: ${s.toFixed(0)} minutes.`:'.'),bar(34,80,'Pilot: 80 in 100 from large offices',33,1)+bar(176,m,`Yours: ${m} in 100 from large offices`,s,ran9)+rect(20,292,14,14,B,.6)+tx(40,304,'large office, 40 min each','s','','start')+rect(228,292,14,14,O,.6)+tx(248,304,'small office, 5 min each','s','','start'));
+ $('a-say').innerHTML=ran9?`${good(Math.abs(g-s)<=3)}${s.toFixed(s%1?1:0)} minutes.</b> You estimated ${g}. `+(m<80?'Nothing is wrong with the pilot. Your offices are a different mix.':m===80?'The same mix gives the same average.':'You have more of the kind that gains, so you\'d beat the pilot.'):'Bar width is the share of requests. Height is the time saved on each.'};
+['a-m','a-g'].forEach(i=>$(i).addEventListener('input',()=>{ran9=false;away()}));guess('a-g','a-gv','a-go',v=>v+' minutes');$('a-go').addEventListener('click',()=>{ran9=true;away()});away();
+{const row=(y,t,open)=>tx(12,y-12,t,'','','start')+['a queue','alerts on','phone approval'].map((n,i)=>{const x=4+i*96,w=[84,84,146][i],bad=open===i;return box(x,y,w,44,n,'',bad?P:G,3,bad?DASH:'')+(bad?'':ar(x+w+2,y+22,x+(i===2?w+20:96)-2,y+22,open<i?S:G))}).join('')+(open<3?tx(400,y+28,'no gain','',P):tx(400,y+28,'faster','',G));
+$('fig-sup').innerHTML=svg(440,200,'In the pilot a queue, alerts and phone approval were all in place, and requests went faster. Where policy forbids phone approval, there is no gain.',row(36,'Pilot',3)+row(136,'Where policy forbids phone approval',2))}
+{const H=(t,a)=>{const k=300/a[0][3];return`<div><h3>${t}</h3>`+svg(440,150,t+'. '+a.map(q=>q[0]+': '+q[2]).join('. '),a.map(([n,v,l,,c],i)=>tx(8,20+i*72,n,'s','','start')+rect(8,30+i*72,v*k,28,c,.65)+tx(16+v*k,50+i*72,l,'','','start')).join(''))+'</div>'};
+$('fig-shrink').className='two';$('fig-shrink').innerHTML=H('Energy reports: electricity saved',[['predicted from the first 10 sites',1.795,'1.7 to 1.9%',1.795,P],['the next 101 sites',1.26,'1.3%',1.795,G]])+H('Nudges: extra take-up',[['published in academic journals',8.7,'8.7 points',8.7,P],['everything two nudge units ran',1.4,'1.4 points',8.7,G]])}
+
+/* ---------- lesson 11: but-for ---------- */
+const EV={a:{t:'Paid twice',no:'Paid once',c:['The supplier sent the invoice twice','The duplicate check was off','The approver didn\'t compare'],s:[['Invoice','sent twice'],['Duplicate','check off'],['Approver','didn\'t compare']],f:x=>x.every(Boolean)},
+b:{t:'Payroll a day late',no:'Payroll on time',c:['The signing certificate had expired','The bank account was frozen'],s:[['Certificate','expired'],['Account','frozen']],f:x=>x.some(Boolean)}};
+let here10=[1,1,1];const event=()=>{const k=val('e10'),E=EV[k],x=here10.slice(0,E.c.length),h=E.f(x),n=E.c.length,w=k==='a'?136:180,off=x.filter(v=>!v).length;
+ $('fig-o').innerHTML=svg(440,330,E.c.map((c,i)=>c+(x[i]?'':', taken away')).join('. ')+'. Result: '+(h?E.t:E.no)+'.',
+ E.s.map(([a,b],i)=>{const X=k==='a'?6+i*146:20+i*220,c=x[i]?O:S;return box(X,20,w,70,a,x[i]?b:'taken away',c,x[i]?4:2,x[i]?'':DASH)+ar(X+w/2,96,220+(X+w/2-220)*.45,k==='a'?146:232,c,x[i]?'':DASH)}).join('')
+ +(k==='a'?box(110,152,220,40,'all three needed','',S,2)+ar(220,196,220,232,h?O:S,h?'':DASH):tx(220,150,'either is enough','s'))+box(110,238,220,66,h?E.t:E.no,'',h?P:G,5));
+ $('o-say').innerHTML=!off?(k==='a'?'Predict first: which of these could you take away and still have a double payment?':'Predict first: which one, taken away, gets payroll out on time?'):off===1?(h?`<b class="bad">It still happens.</b> So that one isn't a but-for cause. Put it back and try the other.`:'<b class="ok">It doesn\'t happen.</b> So that one is a but-for cause. Put it back and try the next.'):h?'<b class="bad">It still happens.</b>':k==='a'?'It doesn\'t happen, but you took away more than one. Test one at a time.':'<b class="ok">Now payroll is on time.</b> It takes both. Together they\'re a but-for cause, and neither is alone.'};
+const pick10=()=>{here10=[1,1,1];$('o-c').innerHTML='<legend>What was in place</legend>'+EV[val('e10')].c.map((c,i)=>`<label><input type="checkbox" data-i="${i}" checked>${c}</label>`).join('');event()};
+$('o-c').addEventListener('change',e=>{here10[+e.target.dataset.i]=e.target.checked?1:0;reveal('after-'+val('e10'));event()});on('e10',pick10);pick10();
+$('fig-why').className='three';$('fig-why').innerHTML=[['Stop it happening again','The check. It catches every duplicate, whoever sends it and whoever approves.',1],['Get the money back','The second invoice. That\'s the supplier\'s, and it\'s what the refund letter is about.',0],['Review how work is done','The approver\'s step, if comparing was their job and they had the time and the information.',2]].map(([t,s,k])=>`<div><h3>${t}</h3>`+svg(330,80,t+'. Named: '+EV.a.s[k].join(' ')+'.',EV.a.s.map((q,i)=>(i===k?rect(4+i*110,8,102,58,O,.25):'')+box(4+i*110,8,102,58,q[0],['sent twice','check off','didn\'t look'][i],i===k?O:S,i===k?5:2)).join(''))+`<p class="small">${s}</p></div>`).join('');
+$('fig-pn').innerHTML=svg(440,214,'100 contracts through the step. 70 are on time. 30 are late, of which at most 20 would have been late anyway and at least 10 are down to the step.',
+ Array.from({length:100},(_,i)=>rect(12+(i%20)*21,10+Math.floor(i/20)*24,17,19,i<20?O:i<30?P:S,i<20?.6:i<30?1:.22)).join('')+rect(12,142,14,14,O,.6)+tx(34,154,'late, and could have been late anyway: at most 20','s','','start')+rect(12,166,14,14,P)+tx(34,178,'late because of the step: at least 10','s','','start')+rect(12,190,14,14,S,.22)+tx(34,202,'on time: 70','s','','start'));
+
+/* ---------- exercises ---------- */
+const CY='Compare your answer',GL='What good looks like';
+exercises('x-1',{tactical:[
+['Recall',`Why can't a larger set of records give you the effect of early payment on supplier A?`,`Supplier A was either paid early or it wasn't, for that order. More records add other suppliers and other orders, each with one half missing as well. They can help you estimate an average. They never show A both ways at once.`],
+['Apply',`Four branches. Sick days a month under the old rota: 6, 8, 10 and 12. Under the new rota they'd be 5, 6, 7 and 10. A regional manager gives the new rota to the two worst branches. What does a comparison of the two pairs show, and what are its two parts?`,`New rota: 7 and 10, average 8.5. Old rota: 6 and 8, average 7. The new rota looks 1.5 days <b>worse</b>. Effect on the two that got it: 11 down to 8.5, so 2.5 fewer. Difference there'd have been anyway: 11 against 7, so 4 more. 4 − 2.5 = 1.5. The true average effect over all four is 2 fewer.`],
+['Analyze',`Sort these into seeing and doing. (a) Accounts with two contacts cancel half as often. (b) If we add a second contact to this account, it's less likely to cancel. (c) We should call the accounts with one contact first, because they cancel more.`,`(a) is seeing. (b) is doing. (c) uses (a) to decide whom to call, and that's fine: it needs a prediction about who will cancel. It doesn't claim that a second contact would prevent it. It does assume that calling helps, which is a separate claim about doing.`],
+['This week',`Find one sentence in a report or slide at work that credits a result to a change. Rewrite it as a comparison, and name the head start.`,`Done when the rewrite names the action, the cases it reached, what they're compared with, and one way those cases would have differed anyway, with its direction. Somebody who knows the work should agree that the direction is right.`,GL]],
+strategic:[['Judge',`Clients who opted in to a concierge service cancel at 4% a year. The rest cancel at 11%. The sales director wants it for 750 more clients on a three-year budget, at $900 each a year. A renewal is worth $6,000 a year for 600 of them, and $30,000 for the other 150. What do you commit to, and what would change your mind?`,
+`<p><b>The 600.</b> The 7 points mix the service with who opted in. But you don't need to untangle them. Break-even is $900 ÷ $6,000, or 15 clients saved in 100, and only 11 in 100 cancel. A service that prevented every cancellation wouldn't pay. Refuse.</p>
+<p><b>The 150.</b> Break-even is $900 ÷ $30,000, or 3 in 100. Halving cancellations would save about 8 clients a year, worth about $250,000, for $135,000. So it could pay, and it could lose.</p>
+<p><b>What a test could show.</b> Little. With 75 in each group, only a difference of about 14 points would show up reliably, and only 11 in 100 cancel. So this is a judgment. Fund the 150 for a year, and ask every client who leaves for the reason.</p>
+<p><b>What would change it.</b> If most who leave give reasons that no concierge could fix, such as being bought or closing, stop. If a cheaper version does the same work at $300, the 600 are worth another look: break-even falls to 5 in 100.</p>
+<p><b>Also good.</b> Serve a random half of the 150 and keep the records for three years, if somebody will stand by a result that shows only very large effects.</p>
+<p><b>The usual miss.</b> Designing a careful study of the 7 points without checking whether any possible answer would change the decision.</p>`,CY]]});
+exercises('x-2',{tactical:[
+['Apply',`A test on 100 contracts gives a result good to within 4 days either way. How many contracts would you need to get that down to 1 day?`,`16 times as many, so 1,600. Four times the cases halves the spread, and you need it halved twice.`],
+['Apply',`You have six sites and will assign three at random to a new layout. It comes out best at all three. What's the strongest thing you can say about luck?`,`There are 20 ways to pick three of six. Only one puts the three best sites together in the new layout. So luck alone does this 1 time in 20, or 2 in 20 if the three worst would have struck you as much. No result from six sites can be stronger.`],
+['Analyze',`After random assignment, the new process has five of the six largest branches. One colleague says the test is ruined. Another says that it's random, so it doesn't matter. Who's right?`,`Neither. The assignment was fair, and the calculation of what luck can do already allows for splits like this. But you can see that this one leans, and size affects the outcome. So compare within size, using sizes recorded beforehand, and say that you did. Next time assign separately among large and small branches. Redoing it until it looks right is acceptable only if the rule for redoing is written down first and the analysis allows for it.`]],
+strategic:[['Plan',`A new shift pattern goes to all 24 warehouses over two years. The works council has agreed to it on condition that no site is singled out. The operations director wants to start with the 12 that are "ready for it". After the first year the board will decide whether to keep the pattern, which costs $3 million to undo. Set up the rollout so that the board has an answer.`,
+`<p><b>Decide.</b> Every site gets it, so only the order is open, and that's enough to learn from. Agree with the director on what "ready" means, and sort the sites into 12 and 12.</p>
+<p><b>First wave.</b> Pick 6 at random from each set. Hold the rest back until the first-year reading. Six from each keeps the share of ready sites the same in both groups. A public lottery also meets the council's condition better than anybody's choice does.</p>
+<p><b>Measure.</b> Overtime hours per employee, by month, from the third month on. Compare within each set and then combine.</p>
+<p><b>What would change it.</b> Agree now with the board on the result that would lead to undoing it. If sites that aren't ready really can't start, assign only among the ready ones, and tell the board that the answer covers ready sites.</p>
+<p><b>Also good.</b> Assign pairs of neighboring sites together, if they share staff.</p>
+<p><b>The usual miss.</b> Starting with the 12 ready sites and promising to "control for readiness" later. Whatever made them ready probably affects overtime too, and it won't be in the data.</p>`,CY]]});
+exercises('x-3',{tactical:[
+['Apply',`10% of trial users sign up. You'd act on a rise to 12%. Roughly how many trial users do you need in each group?`,`The share halfway is 11%. 16 × 0.11 × 0.89 ÷ 0.02² = 3,916, so about 3,900 in each. The longer formula gives about 3,840. The rule is meant to be close.`],
+['Analyze',`A shorter call script is tested on a support desk. The chosen outcome is minutes per call, and it drops from 9 to 6. What's missing from the design?`,`A shorter script makes calls shorter almost by definition. It may also leave the problem unsolved. The outcome should be what the business wants, such as the customer's issue being closed within seven days with no second call. Minutes then go with it, counted across all calls about that issue.`],
+['Analyze',`Half of 40 sales reps are assigned at random to get leads scored by a new model. Before the test every rep closed 25 deals a quarter from the shared pool. Afterward the scored group averages 30, and the others 20. What did the model add, and what unit would show it?`,`From these figures, nothing: the average is still 25. The scored group took the good leads, and the others worked what was left. The gap of 10 measures who got the leads. To learn whether the model grows sales, give it to whole territories, each with its own pool, and compare territories.`],
+['This week',`Take one test or trial that somebody near you is planning or running. Fill in the five boxes: decision, unit, outcome, size, stop.`,`Done when each box has a fact in it, the size has its arithmetic, and the person running the test agrees with the decision box. If the size can't be reached in the time there is, that's the finding.`,GL]],
+strategic:[['Judge',`You run 1,200 accounts, and 20% cancel in a year. An account is worth $3,000. A redesign of the billing page is meant to cut cancellations, and it means a three-year contract at $40,000 a year. Should you sign, and what would you base it on?`,
+`<p><b>What it has to do.</b> Break-even is $40,000 ÷ $3,000, so 14 accounts a year, or about 1.1 points in 1,200.</p>
+<p><b>What a test could show.</b> With 600 in each group, turn the rule around: 4 × √(0.2 × 0.8 ÷ 600) is about 6.5 points. Settling 1.1 points would take about 21,000 accounts in each group. You don't have them, and no number of years with this client base gets you close.</p>
+<p><b>Use what you have.</b> About 240 accounts leave each year. Read their exit notes and last tickets. Count those where billing was part of the reason. If it's fewer than 14, the redesign can't pay, however good it is. If it's 60, it needs to save about one in four of them, and that's worth a try.</p>
+<p><b>Commit.</b> Sign for one year if the count is well above 14, with failed payments and billing tickets as the early measure. Both are frequent enough to test.</p>
+<p><b>What would change it.</b> The count, or a price near $10,000 a year.</p>
+<p><b>The usual miss.</b> Running the small test anyway, seeing "no significant difference", and reporting that the redesign doesn't work. That result was likely whether it works or not.</p>`,CY]]});
+exercises('x-4',{tactical:[
+['Recall',`Why keep the people who never used the thing in the group that was offered it?`,`Because the other group contains the same kind of people, and you can't pick them out there. Remove them from one side only, and you're comparing willing people with everybody.`],
+['Apply',`500 staff, chosen at random from 1,000, are invited to a short course on expense claims. Half of those invited attend. Nobody else can. A month later 12% of the invited staff have made an error, against 15% of the rest. What did inviting do? What did attending do, and on what condition?`,`Inviting cut the share by 3 points. Attending cut it by 3 ÷ 0.5 = 6 points among those who attend when invited, provided that the invitation by itself changed nothing. If the email contained the three main tips, that fails. With 500 in each group, 3 points is also within what luck does, so treat both as rough.`],
+['Analyze',`An analyst testing a new dashboard removes 40 people from the new group because they never logged in, "so that they don't dilute the result". Nobody is removed from the old group. Which way does this push the result?`,`Toward whoever is left. The 40 may be the busiest, the least interested or the ones about to leave, and people like them are still in the old group. If logging in goes with being conscientious, the new dashboard will look better than it is. Report everybody as assigned, then estimate the effect on users from that.`]],
+strategic:[['Judge',`A coaching program for managers comes up for renewal each year for three years, at $300,000 a year for 150 places. Last year 150 of 300 managers were offered it at random, and 60 attended. Teams average 8 people, yearly turnover is 14%, and a leaver costs $20,000. Turnover in the offered managers' teams was 1 point lower. The vendor's slide says "18% lower turnover for managers who completed". What do you buy?`,
+`<p><b>The vendor's figure.</b> It compares managers who chose to finish with those who didn't. Some or all of that gap could be there with no coaching.</p>
+<p><b>The fair figure.</b> 1 point over the offered managers' 1,200 staff is 12 leavers, or $240,000. That's under the price. And luck alone moves this result by nearly 3 points either way, more if teams differ. So the program could be doing nothing, or paying for itself several times over.</p>
+<p><b>Commit.</b> Don't renew at this price. You paid for 150 places and used 60. Offer $2,000 for each manager who attends. At 60 that's $120,000, which needs 6 leavers fewer, or half a point.</p>
+<p><b>Learn from it.</b> Take volunteers, and give places to a random half. Nearly everybody offered will come, so the test sees more. Add the years together.</p>
+<p><b>What would change it.</b> After two years, drop it if the combined estimate is under half a point. Or renew for a stated reason other than turnover, with that reason on record.</p>
+<p><b>The usual miss.</b> Telling the director that the program was proved not to work. Low attendance and a small group mean the test couldn't have seen a moderate effect.</p>`,CY]]});
+exercises('x-5',{tactical:[
+['Recall',`Grade sits between certificate and pay. Size sits behind both handover and problems. What happens in each case if you hold the middle thing fixed?`,`Hold grade fixed and you remove the effect you're after, because that's the route it takes. Hold size fixed and you remove the head start, because size is a back door. The tables can look the same. What differs is the direction of one arrow.`],
+['Apply',`Does a discount help close deals? The facts: experienced reps give fewer discounts and close more. A discount shortens negotiation, and that helps to close. Deals that are discounted and deals that are at risk both get a director's review. What do you hold fixed?`,`Rep experience, since it causes both. Leave negotiation time alone: it's how the discount works. Leave the director's review alone: the discount leads to it, and so does the trouble that decides whether the deal closes. Then ask what else leads a rep to discount. A deal that's going badly is the obvious one, and unless it was recorded <i>before</i> the discount you can't fix it.`],
+['Analyze',`A company finds that women are paid 11% less than men. With job level held fixed, the gap is 2%. The report says that the true gap is 2%. What do you say?`,`The two figures answer different questions. If women are promoted less for the same work, level is a step on the way, and holding it fixed removes that part of the gap. The 2% is about pay within a level. The rest comes through who reaches which level, and that needs its own look. And if something unrecorded, such as experience, affects both level and pay, even the 2% can be off.`],
+['This week',`Take one report at work that says "after controlling for" or "adjusted for" something. Sort each thing it held fixed into a cause of both, a step on the way, or a result.`,`Done when every item has a label and a reason based on what came first, and you can say which way the answer would move if the worst one were left out. If you can't tell what came first, ask the person who owns the data.`,GL]],
+strategic:[['Judge',`An office lease for five years is up for signing, and it's half the size if remote teams deliver as well as office ones. Remote projects finish 12% later. Three directors explain it: remote teams get harder projects, they're staffed with newer people, and remote work slows decisions. You have records of 90 projects. What do you tell them the records can settle, and what would you sign?`,
+`<p><b>Sort the three claims first.</b> Harder projects: a cause of both, so hold difficulty fixed, using the estimate made before the project began. Slower decisions: a step on the way, so leave it alone. It's part of the effect.</p>
+<p><b>Newer people could be either.</b> Ask whether newer people were assigned to remote teams, or whether remote work is why they're newer, because others left or wouldn't join. In the first case hold it fixed. In the second leave it alone, because the lease decision brings it with it.</p>
+<p><b>What the records can settle.</b> Whether 12% shrinks when difficulty is held fixed, and for which kinds of project there's no comparison at all. With 90 projects, they can't settle a difference of a few percent.</p>
+<p><b>Commit.</b> Sign for the larger office with a break clause at two years, or the smaller one with an option to expand, whichever is cheaper to be wrong about. Meanwhile assign new projects to remote or office at random where either would do.</p>
+<p><b>What would change it.</b> If the gap stays near 12% among projects of the same difficulty, delivery is an argument for space. If it goes, decide on cost and hiring.</p>
+<p><b>The usual miss.</b> Holding "days spent waiting for decisions" fixed because it's in the data. That takes out the third director's whole claim, and then reports that it was wrong.</p>`,CY]]});
+exercises('x-6',{tactical:[
+['Recall',`How does holding a common effect fixed differ from holding a common cause fixed?`,`With a common cause, the link is there first, and holding the cause fixed removes that part of it. With a common effect there may be no link at all, and holding it fixed makes one.`],
+['Apply',`Of 1,000 bids, 300 are cheap and 200 come from experienced firms, with no link between the two. A bid is shortlisted if it's cheap or from an experienced firm. Among shortlisted bids, what share of the cheap ones are experienced, and what share of the rest?`,`Cheap and experienced: 60. Cheap only: 240. Experienced only: 140. Of the 300 cheap ones, 60 are experienced, or 20%. Of the 140 that aren't cheap, all are, or 100%. "Cheap firms lack experience" would be a finding about the shortlisting rule.`],
+['Analyze',`Among staff with more than ten years' service, those on lower pay report higher satisfaction. HR concludes that pay matters less than people think. What else would produce this?`,`People stay ten years for some reason. Those on low pay who were also unhappy have mostly left, so the low-paid people who remain are the ones who like the work. Staying is affected by both pay and satisfaction, and the table looks only at stayers. Look at everybody hired ten years ago, including those who left.`],
+['Analyze',`A survey on a new expense tool gets answers from 22% of staff. Among those who answered, heavy users dislike it least. Does using it more win people over?`,`The survey can't say. Two kinds of people bother to answer: those who use it a lot, and those who are angry about it. Few light users had any other reason to answer, so the ones you hear from are mostly the angry ones, and they look angrier than light users are. That makes heavy users look content by comparison, even if use changes nothing. Usage and complaints can both be read from system records, for everybody.`]],
+strategic:[['Judge',`You've used a four-hour coding exercise to screen hires for three years. You'll hire about 40 engineers a year for the next three. An analyst finds that among current staff, scores have almost no link with performance reviews, and proposes to drop it. One strong candidate in six now refuses to do it. What do you decide?`,
+`<p><b>The missing link is weak evidence.</b> You hired people who scored well, or who scored badly and impressed you some other way. Both facts push the link down among those hired, even if the exercise works. So staff records can't judge it.</p>
+<p><b>The cost is solid evidence.</b> Four hours, and one strong candidate in six.</p>
+<p><b>Commit.</b> Cut it to one hour, and pass more people through on it, so that next year's hires cover a wide range of scores. Keep each score out of sight of the later interviewers. Compare it with a first-year outcome that you fix now.</p>
+<p><b>What would change it.</b> Across 80 hires in two years with a wide range of scores, no link would be a fair reason to drop it. Refusals that continue at one hour would be another.</p>
+<p><b>Also good.</b> Drop it now because of what it costs, and say so, since nobody has shown that it doesn't work. Or correct the link for the narrow range, if you still have the scores of everybody who applied.</p>
+<p><b>The usual miss.</b> Accepting "no link" at face value, or using selection as a reason to keep the test forever. "You can't see it from here" supports neither side.</p>`,CY]]});
+exercises('x-7',{tactical:[
+['Recall',`What two things have to be true for the worst ten to be expected to improve by themselves?`,`They were picked because of an extreme value, and part of that value doesn't last. If either is missing, there's no reason to expect it.`],
+['Apply',`Call centers average 80 on a quality score. The five lowest average 62. The correlation between one month and the next is 0.6. After a workshop they average 71. How much would you credit to the workshop?`,`Expected without it: 80 + 0.6 × (62 − 80) = 69.2. They reached 71, so about 2 points of the 9. With five centers, that may well be chance.`],
+['Analyze',`A manager says, "When I praise an excellent month, the next is worse. When I criticize a terrible one, the next is better. So criticism works." What's wrong, and what would test it?`,`Excellent months tend to be followed by more ordinary ones and terrible months by better ones, whatever the manager says. The manager sees only months that were picked for being extreme. To test it, take the next twenty terrible months and decide at random which get criticism.`],
+['Analyze',`Last year's top ten salespeople got a retention bonus, and this year they sold less. The finance director says that the bonus made them complacent. Give the comparison that would show it.`,`The top ten from a year with no bonus, and how far they slipped the year after. If they slipped about as much, there's no sign that the bonus did anything. Top tens usually slip, because part of a top year is a good run. Ten people in one year is a small comparison, so use several past years.`]],
+strategic:[['Judge',`Each quarter head office puts the twenty branches with the worst audit scores, out of 200, on an improvement plan at $15,000 a branch. That's $1.2 million a year. Scores nearly always rise, so the plan has been praised for six years. You've been asked to double it to forty. What do you recommend for the next two years?`,
+`<p><b>Use what's there first.</b> Six years of scores show how much of a bad quarter lasts, and so how far the worst twenty should rise with no plan. Better still, look at branches ranked 21 to 40. They were almost as bad and got nothing. How far did they rise?</p>
+<p><b>Decide.</b> If the plan shows nothing beyond that, don't double it. If it's unclear, take the worst forty each quarter and give the plan to a random twenty, at today's cost. A year gives you 80 branch-quarters on each side.</p>
+<p><b>Change the rule for picking.</b> Use the average of four quarters. Then the money goes to branches that are bad, and fewer that were only unlucky.</p>
+<p><b>What would change it.</b> Fix a figure now: the extra rise that's worth $15,000. Above it after a year, double the plan. Below it, spend the money elsewhere.</p>
+<p><b>Also good.</b> Keep the plan whatever the numbers say for branches with a serious failure, such as a safety breach. Those need fixing, and nobody should leave it to chance.</p>
+<p><b>The usual miss.</b> Proving that the plan's record is worthless and stopping there. Head office still needs some way to find and help the branches that are bad every quarter.</p>`,CY],
+['Your work',`Name something at your organization that's aimed at the worst cases: a watch list, an escalation, a turnaround program. Decide how cases should be picked, and how it should be judged, for the next year.`,`<p>A good answer does four things. It shows how far past cases rose, and how far you'd expect them to rise by themselves. It picks on more than one period. It keeps some comparable cases off the list, or uses the ones that just missed it. And it names the result that would end the program.</p><p>If you can't find the past figures, committing to collect them is the right first step. Say who will, and from when.</p>`,GL]]});
+exercises('x-8',{tactical:[
+['Apply',`Store A raised its delivery fee in May. Orders went from 1,200 to 1,080 a week. Store B kept its fee, and went from 800 to 760. Estimate the effect of the fee in orders, then in percentages. Why don't they agree?`,`In orders: −120 − (−40) = −80. In percentages: A fell 10% and B fell 5%, so 5 points, or 60 orders on 1,200. The first assumes that both stores would have lost the same number of orders. The second assumes the same percentage. With stores of different sizes the second is usually easier to believe. Look at the earlier weeks to see which has held.`],
+['Analyze',`Sites that had been falling behind for three quarters got a new manager. Scores at other sites were flat over that time. After the change, the gap closed by 6 points. Is 6 the effect?`,`The trends weren't parallel, so the other sites' flat line is a poor stand-in. If the decline would have gone on, the effect is more than 6. If the sites were at a low point and due to recover, it's less. Compare with sites that were falling in the same way and kept their manager.`],
+['Analyze',`An analyst uses LaLonde's data, tries four versions of the comparison, and reports the one that gives $1,714. What should the report have said?`,`All four: $425, $1,714, −$749 and $195, with the reason for each version. Two of them allow for age, which matters because the trainees were younger. Results that move this much with a reasonable choice mean that the choice is producing the answer. Say that, and don't give one figure.`]],
+strategic:[['Plan',`A retailer will raise its delivery fee from $4 to $6 in all eight regions over the next 18 months. Finance wants to start with the two regions where margins are falling. Each point of lost orders costs $600,000 a year, and the fee brings in $2.4 million. The chief executive wants to know, at six months, whether to go on. Plan the order, and say what you'd commit to.`,
+`<p><b>Why finance's order hurts.</b> Regions with falling margins are on a different path, so no other region's change can stand in for theirs. If they were picked at a low point, they'll also recover by themselves (lesson 7), and the fee will get the credit.</p>
+<p><b>The order.</b> Put the eight into four pairs with similar histories. In each pair, pick at random which goes first. At six months you have four regions with the fee and four without. Then go on to the rest.</p>
+<p><b>Before starting.</b> Collect at least six quarters of orders by region, and check that the paired regions moved together. Decide on percentages or orders now.</p>
+<p><b>Commit.</b> Break-even is $2.4 million ÷ $600,000, or 4 points of orders. Go on if the loss is clearly under 4. Stop if it's clearly over. In between, which is likely with eight regions, hold at four for another two quarters.</p>
+<p><b>What would change it.</b> If paired regions have drifted apart by 4 points in ordinary quarters, this plan can't see the answer. Then vary the fee by customer inside one region.</p>
+<p><b>Also good.</b> Start with finance's two if cash is urgent, and say that they won't count as evidence.</p>
+<p><b>The usual miss.</b> Comparing all eight with last year at the end, when no region is left to compare with.</p>`,CY]]});
+exercises('x-9',{tactical:[
+['Recall',`What stands in for the missing half in a cutoff design and with an instrument, and what does each assume?`,`Cases just across the line, if nothing else jumps there and nobody can choose a side. The cases that met the other nudge, if the nudge has no other route to the result and shares no cause with it.`],
+['Apply',`New accounts go to the next free onboarding agent. Agent 1 sells the training package to 45% of them, and 81% of all agent 1's accounts are active after a year. For agent 2 the figures are 20% and 76%. Estimate the effect of the training package. What would make you doubt it?`,`(81 − 76) ÷ (0.45 − 0.20) = 5 ÷ 0.25 = 20 points, for accounts that buy from one agent and wouldn't from the other. Doubt it if agent 1 is also better at onboarding, which is likely. Then the agent has another route to the result, and the 20 gives the package credit for the agent.`],
+['Analyze',`Claims over $500 need a manager's approval. Someone compares claims at $490 to $500 with claims at $500 to $510 to see whether approval reduces errors. What should they look at first?`,`The number of claims on each side. If there's a pile just under $500, people are splitting or trimming claims to avoid approval. Then the two sides aren't alike. The ones just under include those who know how to avoid it.`]],
+strategic:[['Judge',`Three changes were made last year, and next year's budget will extend one of them, at about $500,000. (1) Suppliers who scored under 70 lost early payment. (2) The Leeds office moved to four-day weeks, and the other nine didn't. (3) All staff got a new laptop in March. You have one analyst for three months. Where do you put the time, and what will you tell the board now?`,
+`<p><b>Most of it on (1).</b> A cutoff that was actually applied is the best comparison here. Check for a pile at 70, then compare late deliveries on either side.</p>
+<p><b>Some on (2).</b> It's one office. Compare its change with the other nine, and with how much any single office tends to drift from the rest in a year. If one of the nine moved as far for no reason, you can't claim an effect. Ask why Leeds was chosen.</p>
+<p><b>None on (3).</b> Everybody got one at once, so nothing can stand in. The exception is if they arrived over several weeks in an order that had nothing to do with the work.</p>
+<p><b>Tell the board now</b> which question will get which quality of answer. Ask them not to rank the three by the size of the number.</p>
+<p><b>What would change it.</b> If the board already wants the four-day week, three months spent designing its rollout to the next offices is worth more than any analysis of the first.</p>
+<p><b>The usual miss.</b> Giving each change a month, and reporting three numbers in one table as though they were equally sound.</p>`,CY]]});
+exercises('x-10',{tactical:[
+['Recall',`What do you need to know, and about which place, to carry a result over by reweighting?`,`From the test: the effect inside each kind of case. From your own place: the mix of those kinds. And you need grounds to think that the kinds cover what makes the effect differ.`],
+['Apply',`A reminder message cut missed appointments by 9 points among new clients and by 2 among returning ones. In the trial, half were new. At your firm, one in five is. What should you expect?`,`0.2 × 9 + 0.8 × 2 = 3.4 points. The trial reported 5.5. If the cost is per message, send it to new clients first.`],
+['Analyze',`Twelve case studies on a vendor's site all show faster closing. Each is accurate. What can you conclude about your company?`,`That it can work somewhere. The twelve were picked because it did, and by companies willing to be named. Ask for the number of customers who bought it, the number who left within a year, and one that's like you and was disappointed.`]],
+strategic:[['Plan',`A pilot in three volunteer branches cut processing time by 30%, with the project team on site. The chief operating officer wants it in all 90 branches within 18 months and has announced it. You run the rollout. Plan it, and say what would make you stop.`,
+`<p><b>Take the rollout as settled, and shape how it's done.</b> List what the pilot had that branches won't: volunteers, the project team on site, and attention from above. Each may be a support factor.</p>
+<p><b>First wave, 15 branches.</b> Pick them at random. Give them the training that everybody will get, and nobody extra on site. Pick another 15 at random to go last, and compare.</p>
+<p><b>Agree on two figures now.</b> The saving that pays for a branch, and the one below which you stop and repair. Get the chief operating officer to sign both before there's a result to argue over. Tell them in private to expect less than 30%, and why.</p>
+<p><b>What would change it.</b> If the first wave saves little, put the project team into five of the next branches, chosen at random. If those do well, the team was the support factor, and the budget has to include it.</p>
+<p><b>Also good.</b> Start with the branches most like the pilot, if a visible early success is worth more than a clean estimate. Then don't use those results to forecast the rest.</p>
+<p><b>The usual miss.</b> Arguing against the announcement. The useful move is to make the first wave tell you something while there are still 75 branches to go.</p>`,CY],
+['Your work',`Name one practice your organization copied from somewhere else, or is about to copy. Decide whether to keep it, adapt it or test it over the next year.`,`<p>A good answer names the reason it worked there, in one sentence, before any number. It lists what that reason needs, and marks each item present, missing or unknown here. Then it commits: keep, adapt what's missing, or test in a random part of the organization.</p><p>It says what result would end it. "They're a successful company" isn't a reason that can travel.</p>`,GL]]});
+exercises('x-11',{tactical:[
+['Apply',`A shipment missed its date. The truck broke down, and the customs form had an error that would have held it for two days anyway. Which is a but-for cause? Which would you call a cause?`,`Neither passes the but-for test: take away either one and it's still late. Each is a needed part of a set that was enough, as far as you've been told. But check the order. If the truck broke down before it reached customs, the form never got to hold anything. Then the breakdown is what delayed this shipment, and the error is something that would have. It still needs fixing.`],
+['Apply',`In a fair test, 62 of 100 customers renew with a new offer and 50 of 100 without it. What are the smallest and largest numbers, per 100, that the offer could have won over? How many would it have lost in each case?`,`Smallest: 12 won over and none lost. Largest: everybody who wouldn't renew without it is 50, and all 50 could be among the 62. Then only 12 of the other 50 still renew, so 38 were lost. The gain is 12 in every case between.`],
+['Analyze',`An audit report says, "Causes: 50% training, 30% system, 20% human error." What do those figures mean for a single lost file?`,`Nothing that could be checked. If the file was lost only because all three were present, then fixing any one would have saved it, and each has a claim to 100%. Shares do have a meaning across many cases: the percentage of losses that fixing one thing would prevent. Those needn't add up to 100 either.`],
+['This week',`Take the last report at work that names one root cause. List the other conditions that had to be there, and test each by taking it away.`,`Done when you have at least three conditions, each marked needed, not needed or unknown, and one line saying what purpose the report's choice served. If its author agrees that the others were needed too, you've got it right.`,GL]],
+strategic:[['Plan',`Your company writes a report after every serious failure: a lost client, a late filing, a large overpayment. Each must name one root cause and one owner. Over two years, 31 of 40 name a person's mistake, and similar failures keep coming. You can change the form, and one meeting a quarter. What do you change for the next two years?`,
+`<p><b>The form.</b> Replace the single box with a short list: what had to be true for this to happen, each tested by asking whether it would have happened without it. Then one line for the purpose, and the condition chosen for that purpose. Keep an owner, for the action and not for the cause.</p>
+<p><b>The meeting.</b> Compare reports with each other, since one case can't show what's common. A condition that turns up in nine of the forty is worth more than the best story in any one.</p>
+<p><b>A check on that.</b> Look at cases where the same condition was present and nothing failed. Otherwise you'll overrate whatever is always there.</p>
+<p><b>What would change it.</b> Set the test now: fewer repeats of the same condition within a year. If repeats don't fall, the trouble is in the follow-up, and the form was never the problem.</p>
+<p><b>Also good.</b> Keep the single cause for small failures, where a list costs more than it returns. Or keep the form and change who writes it, if owners are reporting on their own work.</p>
+<p><b>The usual miss.</b> Replacing "human error" with a rule that the cause must always be a process. That swaps one fixed answer for another. Sometimes a person did break a rule they knew.</p>`,CY]]});
+exercises('x-r1',{tactical:[
+['Apply',`A test on eight offices, four of them assigned at random to a new rota, found that it cut overtime. Somebody lists all 70 possible assignments and finds that one shows a cut this large. What does that tell you?`,`If the rota did nothing, the assignment alone would give a cut this large 1 time in 70, about 1.4%. So luck is a poor explanation. It doesn't tell you the chance that the rota works, or that other offices would see the same. <span class="small">Lesson 2</span>`],
+['Analyze',`Customers who use the mobile app spend 40% more. Marketing wants to pay people $5 to install it. Which comparison is missing?`,`The same customers with and without the app. Keen customers install it, so part of the 40% would be there anyway. And the offer reaches people who didn't want the app, whose effect may be different again. Offer the $5 to a random half, and compare spending by who was offered. <span class="small">Lessons 1 and 4</span>`],
+['Apply',`400 of 800 clients, chosen at random, are offered a quarterly review. 30% accept. Renewal is 79% among those offered and 76% among the rest. What is the effect of the offer, and of the review on those who accept?`,`3 points for the offer. 3 ÷ 0.3 = 10 points for those who accept, if the offer alone changes nobody. With 400 in each group, 3 points is within what luck does, so 10 is a rough figure too. <span class="small">Lessons 3 and 4</span>`],
+['Analyze',`Projects with an outside reviewer have more defects reported after launch. The team holds "defects found in review" fixed, and the link vanishes. So reviewers do no harm. Is that a good argument?`,`No. Defects found in review come after the reviewer is appointed, so it's a step on the way. Holding it fixed would hide harm as readily as help. The likelier story is a common cause: risky projects get reviewers. Hold fixed the risk rating given before the appointment. <span class="small">Lesson 5</span>`]],
+strategic:[['Judge',`A vendor offers a fraud filter on a three-year contract at $90,000 a year. Your company handles 30,000 invoices a month from 900 suppliers. Fraud is confirmed about six times a month. The median loss is $4,000, and one case last year cost $180,000. Three colleagues propose a three-month test: by invoice, by supplier, or by month. What do you do?`,
+`<p><b>Start from the frauds.</b> Three months bring about 18, or 9 on each side. The 30,000 invoices don't help: only the frauds can show whether the filter works. And one $180,000 case would swamp the money lost on either side. So money can't be the deciding outcome in any of the three.</p>
+<p><b>Do this first.</b> Run the filter silently on every invoice for the three months, and change nothing. Have somebody review every flag. You learn how many of the 18 or so it catches, how soon, and how many good invoices it would have held.</p>
+<p><b>Commit.</b> Six a month at $4,000 is $288,000 a year before the rare large ones. So the filter pays if it stops about a third of the ordinary losses and the review time is small. Sign for a year if it flags at least half of the known frauds before payment.</p>
+<p><b>What would change it.</b> Suppliers adapt once invoices start being held. Look again after a year of live use, and at frauds found by other means.</p>
+<p><b>Also good.</b> By supplier, in blocks by volume, if live holding is what worries you. Then the outcome is supplier complaints and days to pay, which are frequent enough to measure.</p>
+<p><b>The usual miss.</b> Choosing the unit with the most cases, and working out the size as if 30,000 invoices were the evidence. <span class="small">Lessons 2, 3 and 4</span></p>`,CY]]});
+exercises('x-r2',{tactical:[
+['Analyze',`Your predecessor credited a new onboarding process with cutting first-year resignations from 24% to 15%. It went to every hire from January. You have one hour with the data. What do you look at, in what order?`,`<p>First, what the 24% and the 15% count: how many people, and whether the first year has finished for the second group. Hires from late in the year haven't had time to resign, and that alone may explain it.</p><p>Second, earlier years. Was 24% unusually high, or was the rate already falling? Third, what else changed in January, such as pay or the job market. Fourth, whether any part of the company kept the old process. If one did, its change is a stand-in.</p><p>The usual miss is looking for other causes before checking that the two percentages count the same thing. <span class="small">Lessons 1, 7 and 8</span></p>`],
+['Apply',`Ten depots with the most parcel losses got new cameras. They averaged 90 losses a month against 40 for all depots, and 65 afterward. The month-to-month correlation is 0.5. Ten depots that just missed the list went from 80 to 60. What did the cameras do?`,`Expected by themselves: 40 + 0.5 × (90 − 40) = 65. That's where they ended, so there's no sign of an effect. The depots that just missed agree: 40 + 0.5 × (80 − 40) = 60. Both groups did what the rule expects. <span class="small">Lesson 7</span>`],
+['Analyze',`A bonus is paid to anyone who scores 80 or more in an annual review. People at 80 to 82 stay longer than people at 77 to 79, by 9 points. What would you check, and who does the answer cover if it holds?`,`Check how many people are at 78 and 79 against 80 and 81. Managers know where the line is, and will lift somebody they want to keep. Then the two sides differ in how much the manager values them. If there's no pile, it covers people near 80, and says nothing about the bonus for somebody at 95. <span class="small">Lesson 9</span>`],
+['Apply',`In a fair test, 12% of accounts on a new plan complain, against 9% on the old. An account on the new plan complained. What's the least chance that the plan made the difference?`,`Of 100 accounts on the new plan, 12 complain, and at most 9 of those would have anyway. So at least 3 of 12, or 25%. It can be higher if the plan also prevented some complaints. It applies to an account picked at random from those that complained. Facts about this one can move it. <span class="small">Lesson 11</span>`]],
+strategic:[['Judge',`A logistics firm has 800 drivers and 20 depots. It may sign a two-year deal for in-cab monitoring, at $600,000 a year. Drivers have 0.2 accidents a year on average, at $9,000 each. The vendor shows a client whose accidents fell by 60%. The firm's own pilot put monitors in the cabs of its 40 worst drivers, who'd averaged 1.0 accidents the year before. They averaged 0.5 with the monitor. The correlation between one year and the next is 0.3. What do you recommend?`,
+`<p><b>What it has to do.</b> 800 × 0.2 = 160 accidents a year, or $1.44 million. At $600,000 a year, the monitors have to prevent about 42% of them.</p>
+<p><b>What the pilot shows.</b> Nothing in favor. The 40 were picked at their worst. By themselves they'd be expected to fall to 0.2 + 0.3 × (1.0 − 0.2) = 0.44, and they averaged 0.5.</p>
+<p><b>What the vendor's client shows.</b> That it can work somewhere, at a client the vendor chose. Ask how those drivers were picked, and what was done with the recordings. If a supervisor reviewed them each week, that's a support factor, and it costs money.</p>
+<p><b>Commit.</b> Don't sign for two years. Offer to fit 10 depots, chosen at random, for one year at $300,000. With about 80 accidents expected on each side, that could just about show the 42% that pays, and less clearly if depots differ. It couldn't show 20%, and it doesn't need to, because 20% wouldn't pay.</p>
+<p><b>What would change it.</b> A price of a third. Then break-even is 14%, no one-year test here could see it, and you'd be deciding on judgment. Or a wider loss per accident, such as injury claims, that the $9,000 leaves out.</p>
+<p><b>The usual miss.</b> Averaging the vendor's 60% and the pilot's 50% into "about half". Neither is an effect. <span class="small">Lessons 3, 6, 7 and 10</span></p>`,CY],
+['Plan',`You've been made responsible for how a 2,000-person company judges its changes: about 30 a year, from pricing to training. Today each sponsor reports on their own. You have two analysts and the chief executive's support for 18 months. What do you set up, and what do you leave alone?`,
+`<p><b>Sort before you build.</b> Most of the 30 are cheap to reverse, and need only a note of what was expected. Pick the five or six that are large, will be repeated, or are hard to undo.</p>
+<p><b>Get in before the rollout.</b> For those five, the analysts' time is worth most while the order is still open. Settle who goes first, by chance where possible. No analysis afterward can buy that back.</p>
+<p><b>One page for each.</b> The comparison, the assumption it rests on, the smallest result that matters, and the decision each result leads to. It's signed by the sponsor before the start.</p>
+<p><b>What to leave alone.</b> Changes that reach everybody at once for legal reasons, and any where no possible result would change the decision.</p>
+<p><b>What would change it.</b> After a year, count the decisions that came out differently because of a result. If it's none, the work is decoration, or the wrong changes were picked.</p>
+<p><b>The usual miss.</b> A rule that every change must be tested. It produces 30 weak tests, and sponsors who learn to fill in forms. <span class="small">Lessons 3, 8, 9 and 10</span></p>`,CY]]});
+
+/* ---------- map, sources, menu ---------- */
+const menu=outline([
+{q:'What does a causal claim say?',lessons:[['What a cause is compared with','When you say that something worked, compared with what?','Split a gap into an effect and a head start, and say whose effect it is.']]},
+{q:'What if you can choose who gets it?',lessons:[
+ ['What random assignment buys','What does leaving it to chance guarantee, and what doesn\'t it?','Say what random assignment guarantees, and work out how often luck alone would match your result.'],
+ ['Designing a test you\'d believe','What has to be settled before the first case arrives?','Set the unit, outcome, size and stopping point, and say what the test can\'t catch.'],
+ ['When people don\'t take what they were assigned','What does a test show when only some people took it up?','Read a test in which people declined, switched or dropped out.']]},
+{q:'What do the records hide?',lessons:[
+ ['What to hold fixed','Which things should be compared like with like, and which should be left alone?','Draw the causes, and choose what to hold fixed.'],
+ ['Patterns made by choosing','Could the way these cases were picked have made the pattern?','Spot a link that comes from who was hired, who stayed or who answered.']],after:[['review-1','Lessons 1 to 6, mixed.']]},
+{q:'What can stand in for an experiment?',lessons:[
+ ['Why the worst improve','How much of this improvement was coming anyway?','Work out what a group picked for being extreme would have done by itself.'],
+ ['Borrowing another group\'s change','Can somebody else\'s change show what yours would have been?','Compare two changes, and test the assumption that they\'d have matched.'],
+ ['Cutoffs and near-lotteries','What if a rule or an accident decided who got it?','Compare cases at a line, or cases that met a different nudge, and say what could spoil it.']]},
+{q:'What do you do with the answer?',lessons:[
+ ['Will it work here?','Why should a result from there hold for you?','Carry a result to your own mix of cases, and list what it needs in order to work.'],
+ ['What caused this one?','What did this one event depend on, and which cause do you name?','Test the causes of a single event, and say which you named and why.']],
+ after:[['review-2','The whole course, mixed.'],['project','Judge one change you\'re responsible for, and decide how the next round will be run.']]}]);
+sources([
+['Miguel Hernán and James Robins, <i>Causal Inference: What If</i>, Chapman and Hall/CRC, draft of April 26, 2024. Chapters 1 to 7, in extract.','https://www.hsph.harvard.edu/miguel-hernan/wp-content/uploads/sites/1268/2024/04/hernanrobins_WhatIf_26apr24.pdf','whatif'],
+['Damon Jones, David Molitor and Julian Reif, "What do workplace wellness programs do? Evidence from the Illinois Workplace Wellness Study", <i>Quarterly Journal of Economics</i> 134 (4), 2019. Results on selection, first-year effects and the comparison with observational estimates.','https://pmc.ncbi.nlm.nih.gov/articles/PMC6756192','wellness'],
+['Angus Deaton and Nancy Cartwright, "Understanding and misunderstanding randomized controlled trials", <i>Social Science and Medicine</i> 210, 2018. Abstract, section 1, and sections 2.2 and 2.3 in part.','https://pmc.ncbi.nlm.nih.gov/articles/PMC6019115','deaton'],
+['Bruno Crépon and others, "Do labor market policies have displacement effects? Evidence from a clustered randomized experiment", <i>Quarterly Journal of Economics</i> 128 (2), 2013. Abstract only.','https://www.nber.org/papers/w18597','crepon'],
+['"How should one analyse and interpret clinical trials in which patients don\'t take the treatments assigned to them?", James Lind Library. Its account of the Coronary Drug Project, 1980. We didn\'t read the original paper.','https://www.jameslindlibrary.org/articles/how-should-one-analyse-and-interpret-clinical-trials-in-which-patients-dont-take-the-treatments-assigned-to-them/','cdp'],
+['Carlos Cinelli, Andrew Forney and Judea Pearl, "A crash course in good and bad controls", <i>Sociological Methods and Research</i> 53 (3), 2024. The author\'s copy.','https://ftp.cs.ucla.edu/pub/stat_ser/r493.pdf','controls'],
+['Amy Finkelstein, Annetta Zhou, Sarah Taubman and Joseph Doyle, "Health care hotspotting: a randomized, controlled trial", <i>New England Journal of Medicine</i> 382, 2020. Abstract, results and discussion. The size of the fall in the control group is given in words only.','https://pmc.ncbi.nlm.nih.gov/articles/PMC7046127','camden'],
+['Robert LaLonde, "Evaluating the econometric evaluations of training programs with experimental data", <i>American Economic Review</i> 76 (4), 1986. Abstract and table 5 (men), columns 4 to 7 and 10, for the survey samples PSID-1 and CPS-SSA-1. Column 6 is the difference in differences without age, and column 7 is the same with age. Earnings are for 1978, in 1982 dollars.','https://www.gwern.net/doc/economics/1986-lalonde.pdf','lalonde'],
+['Guido Imbens and Yiqing Xu, "Comparing experimental and nonexperimental methods: what lessons have we learned four decades after LaLonde (1986)?", 2024. Lessons, the reanalysis and the placebo tests.','https://arxiv.org/pdf/2406.00827','imbens'],
+['Brett Gordon, Robert Moakler and Florian Zettelmeyer, "Close enough? A large-scale exploration of non-experimental approaches to advertising measurement", <i>Marketing Science</i> 42 (4), 2023. Abstract and main results.','https://arxiv.org/pdf/2201.07055','ads'],
+['Hunt Allcott, "Site selection bias in program evaluation", <i>Quarterly Journal of Economics</i> 130 (3), 2015. Abstract, introduction and main results.','https://www.povertyactionlab.org/sites/default/files/publications/Allcott_SiteSelectionBias.pdf','allcott'],
+['Stefano DellaVigna and Elizabeth Linos, "RCTs to scale: comprehensive evidence from two nudge units", <i>Econometrica</i> 90 (1), 2022. Abstract only.','https://www.nber.org/papers/w27594','nudge'],
+['"Causation in the Law", Stanford Encyclopedia of Philosophy. Sections 2.2, 5.1 to 5.3.','https://plato.stanford.edu/entries/causation-law','law'],
+['Jonathan Roth, Pedro Sant\'Anna, Alyssa Bilinski and John Poe, "What\'s trending in difference-in-differences? A synthesis of the recent econometrics literature", <i>Journal of Econometrics</i> 235 (2), 2023. Sections 4.1, 4.3, 4.4 and 4.6.','https://arxiv.org/pdf/2201.01194','did'],
+['Jacob Montgomery, Brendan Nyhan and Michelle Torres, "How conditioning on posttreatment variables can ruin your experiment and what to do about it", <i>American Journal of Political Science</i> 62 (3), 2018. The authors\' copy, in extract.','https://bpb-us-e1.wpmucdn.com/sites.dartmouth.edu/dist/5/2293/files/2021/03/post-treatment-bias.pdf','post'],
+['Gareth Griffith and others, "Collider bias undermines our understanding of COVID-19 disease risk and severity", <i>Nature Communications</i> 11, 2020. Definitions, and box 3 on UK Biobank.','https://pmc.ncbi.nlm.nih.gov/articles/PMC7665028/','griffith'],
+['Duncan Chaplin and others, "The internal and external validity of the regression discontinuity design: a meta-analysis of 15 within-study comparisons", <i>Journal of Policy Analysis and Management</i> 37 (2), 2018. Abstract only.','https://mathematica.org/publications/the-internal-and-external-validity-of-the-regression-discontinuity-design-a-meta-analysis-of-15','rd'],
+['Jonathan Kominsky and Jonathan Phillips, "Immoral professors and malfunctioning tools: counterfactual relevance accounts explain the effect of norm violations on causal selection", <i>Cognitive Science</i> 43 (11), 2019. Experiment 2.','https://pmc.ncbi.nlm.nih.gov/articles/PMC6871661','norm'],
+],'The worked cases, their figures and the simulations are ours, made up to show one point each. The simulations run on your page from fixed seeds. Research findings carry a number in the text, and each entry says how much of the work was read.');
+views([['start','Start'],['Lessons',menu],['Reviews',['review-1','review-2']],['project','Project'],['sources','Sources']]);
+}
+</script>
+</body>
+</html>

@@ -6,7 +6,7 @@ Status: draft
 Owner: zo
 Human id: logic-099-readme
 Update trigger: when a lesson, an interactive or a source changes
-Last updated: 2026-12-30
+Last updated: 2027-01-01
 -->
 
 The course before LOGIC-100. Zo asked for "the pre-req schools of logic (existentialism etc) and a
@@ -17,8 +17,9 @@ and three questions: How do you know? What matters? Does it follow? Schools of t
 two, and systems of logic settle the third. The memo runs through every part.
 
 **It differs from the [course guide](../COURSE-GUIDE.md) on purpose.** Zo: "no boards for 099 just
-lessons and reviews" (2026-12-28). So it has no placement boards, checks, or projects,
-and nothing is locked. Answers are on the page, closed under each question.
+lessons and reviews" (2026-12-28). So it has lessons and reviews
+only, with no project. Nothing is locked. Answers are on the page, closed under each question. It also keeps its own
+navigation and part pages in place of `outline()`.
 
 - **Take it:** [the course](https://alonzo-anthologies.pages.dev/learning-series/LOGIC-099/)
 
@@ -37,6 +38,9 @@ and nothing is locked. Answers are on the page, closed under each question.
 | | 9 | Taking it back: normally, unless | Handle defaults, exceptions and missing records on purpose |
 | Together | 10 | Putting it back together | Take an argument apart with all three questions, and choose a logic when one is needed |
 
+Every lesson and review ends with tactical exercises and then strategic ones, as the guide describes (Zo, 2027-01-01).
+Lessons 3, 7, 9 and 10 have a "This week" exercise, and lessons 5 and 10 a "Your work" one.
+
 Review 1 follows lesson 5 and review 2 follows lesson 10. The look-up pages describe the schools and the logics.
 
 ## How it's laid out, and why
@@ -48,7 +52,7 @@ compartmentalize to aid focus." These rules came out of that. Keep them when edi
 1. **The whole before the parts.** The three questions come first and stay at the top of every lesson, with the current one marked.
 2. **No list before its reason.** A set of schools or logics appears only as answers to a problem the reader has just met.
 3. **The idea, then the case, then the name.** A technical term comes last.
-4. **One idea to a section, and each example beside the idea it shows.** History, criticism and extra terms go in closed folds under "Going deeper". A problem that needs a fold is tagged "Deeper".
+4. **One idea to a section, and each example beside the idea it shows.** History, criticism and extra terms go in closed folds under "Going deeper". An exercise that needs a fold names it under the question.
 
 ## Against college courses
 

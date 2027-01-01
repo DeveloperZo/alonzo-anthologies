@@ -6,33 +6,39 @@ Status: draft
 Owner: zo
 Human id: logic-100-readme
 Update trigger: when a lesson, an interactive or a source changes
-Last updated: 2026-12-30
+Last updated: 2027-01-01
 -->
 
 An introduction to logic and argument at college level, for a working adult. The first half is what
 a formal logic course covers: connectives, validity, proof and quantifiers. The second half is what
 those courses often leave out: probability, Toulmin's argument model, objections, and judging a whole
-argument. Answered on a whiteboard or paper, with the answers under each board and check. The examples come from ordinary working life, and all are invented.
+argument. The examples come from ordinary working life, and all are invented.
 
 - **Take it:** [the course](https://alonzo-anthologies.pages.dev/learning-series/LOGIC-100/)
 - **How it works:** [the course guide](../COURSE-GUIDE.md), shared by every course in the series
 
 ## Lessons
 
-| # | Lesson | You can then | Placed by |
-| --- | --- | --- | --- |
-| 1 | What a sentence rules out | Turn "only if", "unless" and "or" into exact claims, and name the one case that breaks each | Board 1 |
-| 2 | Valid, and how to show it isn't | Test whether a conclusion has to follow, and break an argument with a counterexample | Board 1 |
-| 3 | Proof, one step at a time | Prove a conclusion in steps somebody else can check | Board 2 |
-| 4 | All, some and none | Say exactly what "all", "some" and "every" claim, and refute them with a case | Board 2 |
-| 5 | How far evidence moves you | Work out what a flag, a test or an alert should make you believe | Board 3 |
-| 6 | From past cases to causes | Judge a pattern from past cases, and tell a sign from a cause | Board 3 |
-| 7 | The rule behind the step | Find the unstated rule, and claim no more than it can carry | Board 4 |
-| 8 | Where an objection lands | Place an objection, say what's left, and give the reply it needs | Board 5 |
-| 9 | Judging a whole argument | Map a full argument, state it fairly, and give a verdict at the right strength | Board 5 |
+| # | Lesson | You can then |
+| --- | --- | --- |
+| 1 | What a sentence rules out | Turn "only if", "unless" and "or" into exact claims, and name the one case that breaks each |
+| 2 | Valid, and how to show it isn't | Test whether a conclusion has to follow, and break an argument with a counterexample |
+| 3 | Proof, one step at a time | Prove a conclusion in steps somebody else can check |
+| 4 | All, some and none | Say exactly what "all", "some" and "every" claim, and refute them with a case |
+| 5 | How far evidence moves you | Work out what a flag, a test or an alert should make you believe |
+| 6 | From past cases to causes | Judge a pattern from past cases, and tell a sign from a cause |
+| 7 | The rule behind the step | Find the unstated rule, and claim no more than it can carry |
+| 8 | Where an objection lands | Place an objection, say what's left, and give the reply it needs |
+| 9 | Judging a whole argument | Map a full argument, state it fairly, and give a verdict at the right strength |
 
-Each lesson has problems with answers and a closed-book check. A review
-board and project 1 follow lesson 6, and project 2 follows lesson 9.
+Each lesson ends with up to four tactical exercises and one or two strategic ones, with answers.
+Review 1 and project 1 (a claim audit) follow lesson 6. Review 2, over the whole course, and
+project 2 follow lesson 9. Project 2 has a tactical part, the decision memo, and a strategic part, a
+position on the year after it.
+
+The five placement boards, nine closed-book checks and the review board were removed on 2027-01-01.
+The cases the lessons needed from the boards are now in the lessons, and the best of the check cases
+are now exercises.
 
 ## Against college courses
 
