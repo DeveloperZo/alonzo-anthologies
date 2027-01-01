@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARCH-101: Interfaces and integration</title>
+<meta name="description" content="What systems promise each other, what happens when a call goes wrong, and how to change a promise others rely on.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600&display=swap">
+<style>
+/* shared/course.css: start */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17201d);--ink:light-dark(#20262b,#eef3ef);--soft:light-dark(#56616b,#aebbb4);--line:light-dark(#cfd6db,#41504a);--wash:light-dark(#f3f6f7,#1f2b27);
+--blue:light-dark(#1c5db8,#8dbdf7);--green:light-dark(#1d7440,#86d6a1);--orange:light-dark(#b85300,#ffb266);--pink:light-dark(#bd2058,#ff94b5);--strip:light-dark(#ffe8cf,#4a3015)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+/* blue: given or recorded. orange: moving or connecting. green: holds. pink: goes wrong or unknown. */
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+nav{border-bottom:1px solid var(--line);background:var(--bg);position:relative;z-index:5}
+nav>div{max-width:1080px;margin:auto;padding:0 16px;display:flex;flex-wrap:wrap;gap:0 4px;position:relative}
+nav a,nav button{font:500 15.5px/1.3 Inter,system-ui,"Segoe UI",sans-serif;color:var(--soft);background:none;text-decoration:none;border:0;border-radius:0;margin:0;min-height:46px;padding:12px 11px 10px;border-bottom:3px solid transparent;cursor:pointer}
+nav a:hover,nav button:hover{color:var(--ink)}
+nav [aria-current]{color:var(--ink);font-weight:600;border-color:var(--orange)}
+nav button::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 3px 8px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
+nav button[aria-expanded=true]::after{transform:rotate(225deg);margin-bottom:0}
+.menu{position:absolute;top:100%;left:0;width:min(400px,calc(100vw - 32px));max-height:min(70vh,560px);overflow-y:auto;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:0 0 6px 6px;box-shadow:0 12px 28px rgb(0 0 0/.18)}
+.menu[hidden]{display:none}
+.menu a{display:flex;align-items:center;min-height:44px;padding:8px 12px;border:0;border-radius:4px;color:var(--ink);font-weight:400}
+.menu a:hover,.menu a[aria-current]{background:var(--wash)}
+.menu h2{font:600 14px/1.3 Inter,system-ui,"Segoe UI",sans-serif;color:var(--soft);margin:0;padding:12px 12px 4px}
+.menu p{margin:0;padding:8px 12px;font-size:14.5px;color:var(--soft)}
+main{max-width:1080px;margin:auto;padding:clamp(20px,4vw,44px) 16px 72px}
+section[hidden]{display:none}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-weight:600;line-height:1.18;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,42px);margin:0 0 14px}
+h2{font-size:25px;margin:44px 0 10px}
+h3{font-size:18.5px;margin:0 0 6px}
+p{margin:0 0 14px;max-width:66ch}
+ol,ul{margin:0 0 14px;padding-left:1.4em;max-width:66ch}li{margin:0 0 8px}
+a{color:var(--blue)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 44px;align-items:start}
+svg{display:block;width:100%;max-width:560px;margin:0 auto;height:auto}
+svg text{font-family:Inter,system-ui,"Segoe UI",sans-serif;fill:var(--ink);font-size:16px;font-weight:500}
+svg .s{font-size:14px;fill:var(--soft);font-weight:400}
+.change{background:var(--strip);padding:14px 18px;margin:0 0 20px;font-size:18px;border-radius:4px}
+.change b{font:600 18.5px/1.2 "Source Serif 4",Georgia,"Times New Roman",serif;display:block;margin-bottom:4px}
+.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;margin:0 0 20px}
+.parts div{border-top:1px solid var(--line);padding:10px 0 12px}
+.parts p{margin:0}
+.btn,button{display:inline-block;font:600 16px Inter,system-ui,"Segoe UI",sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:11px 20px;min-height:46px;text-decoration:none;cursor:pointer;margin:6px 10px 0 0}
+.plain{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+input{width:21px;height:21px;margin:0;flex:none;accent-color:var(--orange)}input[type=range]{width:100%;flex:1 1 auto}
+fieldset{border:0;margin:0 0 10px;padding:0}legend{font-weight:700;padding:0}
+select{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--ink);border-radius:6px;min-height:46px;padding:0 10px;width:100%}
+button:disabled{opacity:.45;cursor:default}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;border-top:1px solid var(--line);padding-top:12px}
+.out strong{font:600 25px/1.2 "Source Serif 4",Georgia,"Times New Roman",serif;display:block}
+.out p{margin:0 0 8px}
+.bad{color:var(--pink)}.ok{color:var(--green)}
+#say{min-height:5em;margin-top:8px}
+.steps>div{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr);gap:4px 28px;border-top:1px solid var(--line);padding:14px 0}
+.steps p{margin:0}
+.steps>.now{background:var(--strip);padding-inline:12px;margin-inline:-12px;border-radius:4px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px;margin:0 0 24px}
+.small{font-size:15px;color:var(--soft)}
+.stairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;margin:0 0 20px}
+.stairs div{border:1px solid var(--line);border-bottom:0;padding:12px 12px 16px;border-radius:6px 6px 0 0}
+.stairs div:first-child{border-color:var(--orange)}
+.stairs p{margin:0;font-size:16px}
+sup a{text-decoration:none;padding:0 2px}
+#notes li{font-size:15px;overflow-wrap:anywhere}
+.lead{font-size:18.5px;line-height:1.55}
+/* the course's main questions, on top of each lesson, the current one marked */
+.where{list-style:none;display:flex;flex-wrap:wrap;gap:6px 0;padding:0;margin:0 0 26px;max-width:none;font-size:14.5px;color:var(--soft)}
+.where li{margin:0;border-top:3px solid var(--line);padding:7px 18px 0 0;flex:1 1 90px}
+.where .on{border-color:var(--orange);color:var(--ink);font-weight:600}
+/* definition, worked steps, proof, table, problems, readings, back and next */
+.def{border:1px solid var(--blue);border-radius:4px;padding:12px 18px;margin:0 0 20px;max-width:calc(66ch + 40px)}
+.def p{margin:0 0 6px}.def p:last-child{margin:0}
+.work{list-style:none;counter-reset:w;padding:0;max-width:none}
+.work>li{counter-increment:w;position:relative;padding:2px 0 2px 46px;margin:0 0 12px}
+.work>li::before{content:counter(w);position:absolute;left:0;top:0;font:600 21px/1.25 "Source Serif 4",Georgia,"Times New Roman",serif;color:var(--orange)}
+.eq{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-size:19px;line-height:1.45;margin:0 0 16px;padding-left:22px}
+.scroll{overflow-x:auto;margin:0 0 20px}
+table{border-collapse:collapse;font-size:16px;line-height:1.4;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:9px 18px 9px 0;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--soft)}
+.proof td:first-child{color:var(--soft);width:2.5em}.proof td:last-child{color:var(--orange)}
+.problems{padding-left:1.6em;max-width:calc(66ch + 1.6em)}.problems>li{padding:14px 0 6px;margin:0;border-top:1px solid var(--line)}
+.kind{color:var(--soft);font-size:15px}
+summary{cursor:pointer;color:var(--blue);min-height:44px;display:flex;align-items:center}
+details>div{background:var(--wash);padding:12px 16px;margin:0 0 12px;border-radius:4px}details>div>:last-child{margin-bottom:0}
+/* an exercise is tactical (use it now) or strategic (judgment, over a longer horizon) */
+.sort-of{margin:26px 0 10px;padding-left:12px;border-left:4px solid var(--blue)}.sort-of.strategic{border-color:var(--orange)}
+.part{margin:22px 0 8px;font-size:21px}
+/* one closed answer under a whole case, in a review or a project */
+.mark{border-top:3px solid var(--green);margin:30px 0 0;padding-top:4px;max-width:calc(66ch + 40px)}.mark>summary{font-weight:600;font-size:17.5px;color:var(--ink)}
+.mark li{margin-bottom:12px}
+.crumb{font-size:15px;color:var(--soft)}
+.pager{margin-top:36px;border-top:1px solid var(--line);padding-top:12px}
+pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;font-size:15px;line-height:1.5;margin:0 0 18px;max-width:calc(66ch + 32px)}
+@media(max-width:760px){nav>div{padding:0 8px;gap:0}nav a,nav button{padding-inline:8px;font-size:14.5px}nav button::after{margin-left:5px}.two,.parts,.steps>div{grid-template-columns:minmax(0,1fr)}.stairs{grid-template-columns:minmax(0,1fr);gap:0}.stairs div{padding-top:12px!important;border-bottom:0;border-radius:0}.out{gap:12px}.out strong{font-size:22px}}
+/* shared/course.css: end */
+</style>
+</head>
+<body>
+<nav aria-label="Course"><div id="nav"></div></nav>
+<main>
+
+<section id="v-start">
+<p class="crumb"><a href="../">Learning series</a> / ARCH-101: Interfaces and integration</p>
+<h1>Two systems agree today. Will they still agree when one fails or changes?</h1>
+<p class="lead">Most integrations work on the day they're built. This course is about the two things that come later: the call that goes wrong halfway, and the promise that has to change after other people have built on it.</p>
+<h2>One charge, three questions</h2>
+<div class="two"><div>
+<p>Orders asks Billing to charge a customer $240. Billing does it. The reply is lost on the way back, so after two seconds Orders gives up and shows "payment failed". The customer presses Pay again and is charged $480.</p>
+<p>Neither system has a bug that its own tests could find. What's wrong lies between them, and it takes three questions to fix.</p>
+<ol class="work">
+<li><b>What exactly was promised?</b> Nobody had written down what silence from Billing means, or what to do about it.</li>
+<li><b>What happens when a call goes wrong?</b> Orders needed a way to ask again without charging again.</li>
+<li><b>How does a promise change once others rely on it?</b> The fix adds something to every request, and eleven other callers of Billing release on their own dates.</li>
+</ol>
+</div><div id="hero"></div></div>
+<h2>The course, in three parts</h2>
+<div id="lessons"></div>
+<p>Structure inside one system, and the cost of changing it, are in <a href="../ARCH-100/">ARCH-100</a>. Who owns which data is in <a href="../ARCH-102/">ARCH-102</a>.</p>
+</section>
+
+<section id="v-lesson-1">
+<h1>Lesson 1: The contract is more than the schema</h1>
+<div class="two"><div>
+<p>Billing returns the lines of an invoice as a list. One weekend the team adds an index, and the database starts to return the lines in another order. Every field is still there, with the same name and type. The schema check passes and so do both test suites.</p>
+<p>The partner portal had been showing the first line as the subscription price, because it always was. On Monday it tells customers that their subscription costs $12. That's the delivery line.</p>
+<p>Billing never promised an order. The portal never asked for one. Each team can show that it did nothing wrong, and the customers still see the wrong price.</p>
+</div><div id="fig-layers"></div></div>
+
+<h2>One field, five agreements</h2>
+<p>Take a single field in Billing's reply, <code>balance: 900.00</code>. The schema says it's a number. To use it, the collections system has to know much more.</p>
+<div class="scroll"><table><thead><tr><th>Part of the agreement</th><th>For <code>balance</code></th><th>Who checks it today</th></tr></thead><tbody>
+<tr><td><b>Shape</b></td><td>A decimal number, always present</td><td>The schema</td></tr>
+<tr><td><b>Meaning</b></td><td>In which currency, before or after credit notes, counting payments that haven't cleared or not</td><td>Nobody</td></tr>
+<tr><td><b>Limits</b></td><td>The largest invoice it works for, how many calls a second, how long an invoice stays readable</td><td>Nobody, until one is hit</td></tr>
+<tr><td><b>Time</b></td><td>How long the answer takes, and how old it may be when it arrives</td><td>Nobody</td></tr>
+<tr><td><b>Failure</b></td><td>What each error says about whether work was done, and whether to ask again</td><td>Nobody</td></tr>
+</tbody></table></div>
+<p>A tool can enforce the first row. The other four have to be written in sentences, and they are where integrations usually come apart.</p>
+<div class="def">
+<p><b>Contract:</b> everything one side may assume about the other and that the other side agrees to keep true. The schema is the part that a machine can check by looking at one message.</p>
+<p><b>Observable behavior:</b> everything a caller can see, whether promised or not: order, speed, error texts, how often a value is empty.</p>
+</div>
+
+<h2>What callers see becomes what they need</h2>
+<p>The invoice lines belong to the second definition. Somebody at Google who spent years changing shared C++ libraries put it this way: with enough users of an interface, every observable behavior will be depended on by somebody, whatever the contract says.<sup data-s="hyrum"></sup> It's known as <b>Hyrum's law</b>.</p>
+<p>It has a practical side for each party. If you provide an interface, a faster reply or a reworded error is a change that somebody may notice. If you call one, everything you take from it without a sentence to point at is a loan that can be called in on any release.</p>
+
+<h2>Worked example: what is the balance?</h2>
+<p>An invoice for $1,000. A credit note for $100 has been issued. The customer sent $400 by bank transfer yesterday and it clears tomorrow. Collections wants <code>balance</code> so that it can decide whether to send a reminder.</p>
+<ol class="work">
+<li><b>List the readings that fit the schema.</b> The invoice total: 1,000. Less the credit note: 1,000 − 100 = 900. Less the payment in transit: 1,000 − 400 = 600. Less both: 500. That's four correct numbers.</li>
+<li><b>Ask each reader what it will do with the number.</b> Collections sends reminders for what's overdue, and doesn't want to chase money already sent, so it needs 500. The revenue report wants what the customer owes in the books, so it needs 900. Support reads the number out to the customer, who will ask about the $400.</li>
+<li><b>See that one field can't serve them.</b> Any choice makes at least one reader wrong by $400. Choosing a better description for <code>balance</code> won't help.</li>
+<li><b>Return the facts, with names that say what they are.</b> <code>total</code> 1,000, <code>credited</code> 100, <code>paidCleared</code> 0, <code>paidPending</code> 400. Each reader can now do its own sum, and say which one it did.</li>
+<li><b>Add the other three rows.</b> "Payments appear within 15 minutes of the bank file. Answers in 300 ms for 99% of calls, up to 50 calls a second per caller. If the invoice number is unknown you get 404, and asking again won't help. On 503 nothing was read, and you can ask again after the time given."</li>
+</ol>
+<p>The result is about ten lines of prose. Step 2 is the work. It can only be done by asking the readers, and it took no knowledge of Billing's code.</p>
+
+<h2>The evidence, and the case against it</h2>
+<p>Hyrum's law is an observation from one very large code base. It gives no number of users at which it begins.<sup data-s="hyrum"></sup> What has been measured points the same way for behavior that no type check sees: When 30,548 dependency updates were tried on open source Java projects that had passing tests, 704 of them, or 2.3%, changed behavior in a way that made those tests fail although the code still fitted together. About half came from minor releases.<sup data-s="bbc"></sup> The authors call this a lower bound, since a test can only find what it covers.</p>
+<p>The case against writing it all down is real. Each sentence is a promise you'll have to keep. "Lines are returned in date order" would have saved the portal, and would have stopped Billing from ever adding that index cheaply. So some things are better declared <i>not</i> promised: "Lines come in no particular order." Some teams go further and vary such things on purpose, for example by shuffling the list in the test environment, so that nobody can come to rely on them. That is practice advice, and it costs little before the first caller arrives and a lot after.</p>
+
+<h2>Where it stops working</h2>
+<ul>
+<li>"Sufficient number of users" matters. With two callers in the same building, ask them. Designing as if there were thousands is waste.</li>
+<li>A sentence doesn't enforce itself. Without a test or a monitor behind it, a promise about speed or age holds until the first busy day.</li>
+<li>Two parties can read the same sentence and understand different things. A worked case with real numbers, like the $1,000 invoice, catches more than another paragraph of definitions.</li>
+</ul>
+
+<h2>Exercises</h2>
+<div id="x-1"></div>
+<h2>Reading</h2>
+<ul><li>Hyrum's law, one page.<sup data-s="hyrum"></sup> Look for the phrase "bug-for-bug compatible", and decide which of your interfaces already are.</li></ul>
+</section>
+
+<section id="v-lesson-2">
+<h1>Lesson 2: Choosing the shape of an exchange</h1>
+<p>The support console shows an order with its 40 lines. It reads the order, then asks Inventory for the stock of each line: 41 calls, one after another. Inventory runs in the same data center. The network takes 1 ms there and back, and Inventory works 4 ms on each call, so the page takes 41 × 5 = 205 ms. Nobody complains.</p>
+<p>Inventory moves to another region, where a round trip takes 30 ms. Nobody edits the console. The page now takes 41 × 34 = 1,394 ms.</p>
+
+<h2>Count the trips</h2>
+<p>A call inside a process and a call over a network can look the same in code. They differ by several powers of ten in time, and that difference is multiplied by the number of trips. Move the two sliders. Before you do, guess at which distance the page with single calls passes one second.</p>
+<div class="two"><div>
+<label for="rt" style="display:block">Round trip: <b id="rt-v"></b> ms</label><input type="range" id="rt" min="1" max="120" value="1" style="width:100%;height:46px">
+<label for="nl" style="display:block">Lines on the order: <b id="nl-v"></b></label><input type="range" id="nl" min="1" max="100" value="40" style="width:100%;height:46px">
+<p id="trip-say" aria-live="polite" style="min-height:5em"></p>
+</div><div id="fig-trips"></div></div>
+<p class="small">The sum: one at a time, (lines + 1) × (round trip + 4 ms). Eight at once, the order first and then the lines in groups of eight, each group taking round trip + 4 ms. One request for everything, round trip + 4 ms + 0.5 ms for each line. It assumes open connections, fixed times and no queueing, so real pages are slower and vary more.</p>
+<p>Calling in parallel hides the distance without removing the trips. The provider still gets 41 calls, and the page waits for the slowest of them. If one call in a hundred takes over a second, a page that makes 41 independent calls is slow 1 − 0.99<sup>41</sup> = 34% of the time. Averages don't show this. Plot the slowest 1%.</p>
+
+<h2>What the bigger request costs</h2>
+<p>One request that returns the order, its lines and their stock makes the page fast at any distance. It also ties Inventory to that page: the next page wants other fields. It raises a question single calls never had, which is what to return when 39 lines are found and one isn't. And a reply made of parts with different ages can only be cached as long as the one that goes stale first.</p>
+<p>A good middle is a request shaped by the provider's own subject instead of by one screen: "stock for these products", up to 200 of them, with a result or an error for each. Any page can use it.</p>
+<div class="def"><p><b>Granularity:</b> how much one request asks for. An exchange is <b>chatty</b> when one task takes many small ones. Group by what the provider knows about, and let the number of trips stay constant while the data grows.</p></div>
+
+<h2>Who must notice if nothing happens</h2>
+<p>Orders publishes a message named <b>OrderPlaced</b>. Everyone at the table knows Billing is supposed to charge the card when it sees one. One day Billing's subscription is misconfigured. Orders are placed, no cards are charged, and no alarm goes off for two days, because no sender was waiting for anything.</p>
+<p>The message had the form of an announcement and the intent of an instruction. To tell them apart, ask who is wrong if nothing happens as a result.</p>
+<div class="def">
+<p><b>Query:</b> asks for something and changes nothing the caller is answerable for. If there's no answer, ask again.</p>
+<p><b>Command:</b> tells one receiver to do something. The receiver may refuse, and the sender needs to learn the outcome. If nothing happens, the sender has to notice.</p>
+<p><b>Event:</b> states that something did happen. There may be many receivers or none, and the sender has no stake in what they do. If nothing happens, that's the receiver's affair.</p>
+</div>
+<p>"Charge this card" is a command, even when it travels through a message queue. Orders has to hold an open item until Billing answers, and raise an alarm when it takes too long. Which <i>style</i> to build a system in is covered in <a href="../ARCH-100/#lesson-7">ARCH-100, lesson 7</a>. The question here is smaller: what this one message asks for.</p>
+
+<h2>Do both have to be up at the same moment?</h2>
+<p>If Orders calls Billing and waits, Orders can only finish while Billing is running. A page that waits for five such services, each up 99.9% of the time, is up 0.999<sup>5</sup> = 99.5% of the time if their failures are independent. In a 30-day month that's 216 minutes down, where one service alone has 43.</p>
+<p>A queue in between removes that wait. What it takes away is the answer: when the customer leaves the page, the charge may not have happened yet, and might still be refused. So the choice is about the business, since somebody has to decide what the customer is told in the meantime. <a href="#lesson-6">Lesson 6</a> deals with it.</p>
+
+<h2>Who asks whom</h2>
+<p>The last choice is who starts. Suppose 200 partner systems want to know about changes to claims, and there are about 500 a day.</p>
+<ol class="work">
+<li><b>They ask every 30 seconds.</b> That's 2,880 requests a day from each, 576,000 in all. Nearly all return nothing. News is 15 seconds old on average.</li>
+<li><b>You call them.</b> If each one wants every change, that's 200 × 500 = 100,000 calls, and the news is fresh. But now you keep 200 addresses, their credentials, a retry queue for each, and an opinion on what to do about a partner that has been down for three days.</li>
+<li><b>They ask with a bookmark.</b> "Everything since change 88,412." The request count is the first one again. But a partner that was down for three days just continues, and you store nothing about it. Kafka's readers work this way: each one controls its own position in the log.<sup data-s="kafka"></sup></li>
+<li><b>Compare by who carries the failure.</b> 576,000 small requests a day is under 7 a second. The load was never the argument. In the second design every partner's outage is your work, and in the third it's theirs.</li>
+</ol>
+<p>A common combination is to send a bare hint ("something changed") and let the receiver fetch from its bookmark. A lost hint then costs a delay, and no data.</p>
+
+<h2>The evidence, and the case against it</h2>
+<p>The trip count matters in proportion to distance, and distance has a floor. Light in glass fiber covers about 200 km in a millisecond, so two sites 3,000 km apart can't do better than 30 ms there and back, whatever you buy. Inside one data center the floor is so low that a chatty design may be fine for good, and the simpler code is then the better choice.</p>
+<p>No controlled study that compares commands, events and queries for cost of ownership turned up. Treat the advice on them as practice, and the arithmetic as arithmetic.</p>
+
+<h2>Where it stops working</h2>
+<ul>
+<li>Cutting trips is pointless if the time goes elsewhere. Measure one page first. If 1,100 of 1,400 ms is a single slow query, the trips aren't the problem.</li>
+<li>One reply that holds everything stops being cheap when callers need 2% of it.</li>
+<li>Bookmarks need the provider to keep an ordered record of changes, and to keep it longer than the longest outage it wants to forgive.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-2"></div>
+<h2>Reading</h2>
+<ul><li>The part on the consumer's position in Kafka's delivery documentation.<sup data-s="kafka"></sup> Look at which side keeps the bookmark, and what each choice does to the other side when it's down.</li></ul>
+</section>
+
+<section id="v-lesson-3">
+<h1>Lesson 3: The outcome you can't know</h1>
+<div class="two"><div>
+<p>Orders gives Billing two seconds. Billing is slow today and charges the card at 2.4. By then Orders has stopped listening and written "payment failed" in its records.</p>
+<p>From where Orders sits, four different histories look exactly alike: nothing comes back. In two of them the money has moved.</p>
+<p>So a call over a network has three outcomes: done, refused, and unknown. A program with only a success branch and an error branch has put the third one into the second, and has made up a fact.</p>
+</div><div id="fig-silence"></div></div>
+
+<h2>More confirmation doesn't remove it</h2>
+<p>The natural repair is to have Orders confirm that it got the reply. Then Billing knows that Orders knows. But that confirmation can be lost as well, so now Billing is the one waiting. Adding another message only moves the doubt to whoever sent the last one.</p>
+<p>The classic form is two generals who will attack only if each is sure that the other will, and who can talk only by messengers who may be caught. Halpern and Moses proved that if messages aren't guaranteed to arrive, every correct protocol for this has the same result: neither ever attacks.<sup data-s="generals"></sup></p>
+<p>The result is often quoted too broadly. It does not say that two systems can't come to agree. It needs two conditions: both sides must act only when sure of each other, and no message is ever certain to get through. Orders and Billing can escape both. Billing may charge without being sure that Orders knows, as long as Orders can find out later. And if the network works again eventually, asking repeatedly does get an answer. What can't be had is certainty by a deadline.</p>
+<div class="def">
+<p><b>Unknown outcome:</b> a request was sent, and the sender has no evidence on whether it took effect. Only evidence ends it: a later answer, a query, or a record from the other side. Time passing isn't evidence.</p>
+<p><b>Timeout:</b> how long the caller is prepared to wait. It's a fact about the caller and says nothing about the work.</p>
+</div>
+
+<h2>How common it is without any fault</h2>
+<p>Amazon's published practice is to pick a tolerable rate of false timeouts, such as 0.1%, and set the timeout at the matching percentile of the other side's response time.<sup data-s="aws-retry"></sup> That's sound, and it puts a number on the unknown. At 200,000 charges a day, 0.1% is 200 unknown outcomes <i>on a good day</i>. They aren't an exception for support to clear up. They need a design.</p>
+
+<h2>Worked example: a budget for the whole chain</h2>
+<p>The console calls Orders, Orders calls Billing, and Billing calls the payment provider. A person will wait 8 seconds. Own work takes 0.2 s in the console, 0.3 s in Orders and 0.5 s in Billing. The network needs 0.1 s on each of the first two hops. Billing wants two tries at the provider with a 0.4 s pause between them.</p>
+<ol class="work">
+<li><b>Start from the person and subtract.</b> 8.0 − (0.2 + 0.3 + 0.5) − (0.1 + 0.1) = 6.8 s is left for the provider.</li>
+<li><b>Divide it among the tries.</b> (6.8 − 0.4) / 2 = 3.2 s for each, including the trip to the provider.</li>
+<li><b>Check that against the provider.</b> 99.9% of its answers come within 2.6 s. 3.2 is enough. Had it been 3.9, you'd have to give up the second try or the 8 seconds, and that's for whoever owns the page to decide.</li>
+<li><b>Set the outer timeouts from the inside out.</b> Billing may need 0.5 + 3.2 + 0.4 + 3.2 = 7.3 s, so Orders waits 7.4. Orders may need 0.3 + 7.4 = 7.7, so the console waits 7.8. The console is done at 0.2 + 7.8 = 8.0.</li>
+<li><b>Look for the usual mistake.</b> With a default of 5 s on every hop, Orders would give up at 5.0 s while Billing could still be on its first try, and about to start a second. The card is charged, and nobody is listening. An outer timeout that's shorter than the work inside it manufactures unknown outcomes.</li>
+</ol>
+<div id="fig-budget"></div>
+<p>Fixed numbers like these go stale when somebody adds a hop. The sturdier form is to send the deadline along: each request says how much time is left, and each service passes on what remains. Google's SRE book recommends this over every server inventing its own.<sup data-s="sre"></sup> It also lets a service drop a request whose caller has already left.</p>
+
+<h2>What a long timeout costs</h2>
+<p>If short timeouts create unknowns, 30 seconds everywhere seems safer. Suppose Billing handles 50 calls a second at 0.1 s each, so on average 50 × 0.1 = 5 are in progress. Now 5% of them hang until a 30-second timeout. In progress: 50 × 0.95 × 0.1 + 50 × 0.05 × 30 = 4.75 + 75 = about 80. A service with 50 worker threads is now full of calls that will never finish, and the healthy 95% can't get in. The sum is Little's law: the average number inside equals the arrival rate times the average time inside. It holds for long-run averages when what arrives also leaves.</p>
+
+<h2>Giving the unknown a place to live</h2>
+<p>There are only three ways out of an unknown: ask the other side what happened, ask it to do the thing again in a way that can't count twice (<a href="#lesson-4">lesson 4</a>), or compare records afterwards. All three need you to have written something down <i>before</i> the call.</p>
+<ol class="work">
+<li><b>Record the intent,</b> with your own identifier: charge c-771, order 5120, $240, <b>asked</b>.</li>
+<li><b>Call, and send that identifier.</b></li>
+<li><b>Record what you know.</b> <b>Done</b> or <b>refused</b> if you heard so. Otherwise leave it at <b>asked</b>.</li>
+<li><b>Have something work through what's still asked.</b> It queries or repeats with the same identifier until it learns the outcome. After a set time it hands the item to a person.</li>
+</ol>
+<p>And the customer reads "we're confirming your payment", which is true. "Payment failed" wasn't.</p>
+
+<h2>The evidence, and the case against it</h2>
+<p>The impossibility result is a proof, so its only soft spots are its assumptions. The same paper notes that if messages arrive with known probability, generals who'd accept being right with high probability can act.<sup data-s="generals"></sup> Real systems live there.</p>
+<p>The case against all this machinery is proportion. For a query that changes nothing, unknown and failed can safely be the same branch. Ask again or show an error. Save the intent record for calls that move money, goods or legal standing.</p>
+
+<h2>Where it stops working</h2>
+<ul>
+<li>A percentile measured on good days describes good days. When the provider is overloaded all its answers are late together, and the rate of unknowns jumps far past 0.1%.</li>
+<li>Identifiers help only if the other side stores them and will answer questions about them. Ask for that before signing.</li>
+<li>Comparing records needs both sides' records to have a common key. Amount and date are a poor one.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-3"></div>
+<h2>Reading</h2>
+<ul><li>The deadlines part of "Addressing Cascading Failures".<sup data-s="sre"></sup> Look for the worked case where 5% of requests hang and about 80% of all requests fail.</li></ul>
+</section>
+
+<section id="v-lesson-4">
+<h1>Lesson 4: Retries and idempotency</h1>
+<p>Billing's database has trouble for a few minutes. The console tries everything three times, Orders does too, and so does Billing. Each of those was a sensible local decision, made by a different team. One press of a button now reaches the database 3 × 3 × 3 = 27 times, at the moment when it can least afford it.</p>
+
+<h2>How far retries multiply</h2>
+<p>That's the worst case, when every try fails. Mostly a few do. Guess how many tries one press costs on average when half of them fail, and when 90% do. Then move the first slider.</p>
+<div class="two"><div>
+<label for="rp" style="display:block">One try fails: <b id="rp-v"></b>%</label><input type="range" id="rp" min="0" max="100" value="10" style="width:100%;height:46px">
+<label for="rr" style="display:block">Tries in each layer: <b id="rr-v"></b></label><input type="range" id="rr" min="1" max="5" value="3" style="width:100%;height:46px">
+<label for="rl" style="display:block">Layers that retry: <b id="rl-v"></b></label><input type="range" id="rl" min="1" max="5" value="3" style="width:100%;height:46px">
+<p id="amp-say" aria-live="polite" style="min-height:5em"></p>
+</div><div id="fig-amp"></div></div>
+<p class="small">With r tries in each of L layers there are up to N = r<sup>L</sup> tries in a row. If each fails with probability p, independently, the average number made is (1 − p<sup>N</sup>) / (1 − p), and N when p is 1.</p>
+<p>At 10% failures the retries cost 11% extra load and hide almost every fault, which is why they look harmless in tests and in normal weeks. The curve bends only near the right edge. And in an overload the tries aren't independent. More load makes more of them fail, which makes more load. A system can stay down that way after the first cause is gone. Amazon's account says of its own example that the extra load makes it unlikely the database ever recovers.<sup data-s="aws-retry"></sup></p>
+<p>Count carefully when you read about this. Google's example has three layers that each make 3 retries after the first try, so 4 × 4 × 4 = 64.<sup data-s="sre"></sup> Amazon's has five layers, three retries each, and "243x".<sup data-s="aws-retry"></sup> That is 3<sup>5</sup>, so it counts three tries in all. Three <i>re</i>tries would give 4<sup>5</sup> = 1,024. Many client libraries have the same ambiguity in the name of a setting.</p>
+
+<h2>Three rules that bound it</h2>
+<ol class="work">
+<li><b>Retry in one layer.</b> Usually the one just above the thing that fails, because it knows which errors are worth it. The others pass the error up. Three layers of three become 3 instead of 27.</li>
+<li><b>Put a budget on it.</b> Allow retries up to, say, 10% of recent traffic. In good times nobody notices. In an outage the load is at most 1.1 times normal, whatever the number of tries says. Google's book suggests a cap for each server process for the same reason.<sup data-s="sre"></sup></li>
+<li><b>Wait longer each time, by a random amount.</b> Without the random part, 500 callers that failed together come back together.</li>
+</ol>
+<p>The third rule is the famous one and the weakest. Waiting spreads the load out. It removes none. If 100 new requests a second keep arriving and each will make three tries, then after the first few moments the service sees 300 tries a second however long the pauses are. Backoff helps with a hiccup, or when the callers are few and wait for their own answer before sending more. Only the first two rules help in a long outage with fresh requests coming in.</p>
+
+<h2>Making the second try harmless</h2>
+<p>Bounded or not, a retry repeats a request whose first copy may have worked. Setting an address twice does no harm. Charging $240 twice does.</p>
+<div class="def">
+<p><b>Idempotent operation:</b> doing it several times has the same intended effect on the receiver as doing it once. The <i>reply</i> may differ: a second delete can say "not found".</p>
+<p><b>Idempotency key:</b> an identifier the caller makes up for one intention and sends with every try, so the receiver can recognize a repeat.</p>
+</div>
+<p>"One intention" is the part people get wrong. A key made inside the retry loop is new on each try and protects nothing. A key made when the customer opens the payment page, and stored with the order, also covers the second press of the button.</p>
+
+<h2>Worked example: where the key is stored</h2>
+<p>Billing keeps its ledger in a database. It wants to remember keys. Suppose the process can stop between any two steps, and ask what the next try finds.</p>
+<div class="scroll"><table><thead><tr><th>Order of work</th><th>It stops in the middle</th><th>The next try</th></tr></thead><tbody>
+<tr><td>Post to the ledger, then save the key</td><td>Posted, no key</td><td class="bad">Posts again: $480</td></tr>
+<tr><td>Save the key, then post to the ledger</td><td>Key, not posted</td><td class="bad">Says "already done": $0</td></tr>
+<tr><td>Both in one database transaction</td><td>Neither</td><td class="ok">Does it: $240</td></tr>
+</tbody></table></div>
+<p>So the key has to be saved atomically with the effect, which in practice means in the same database. Keys in a separate cache bring back the first or the second row, and a cache may also throw keys out when it's full. Amazon's guidance says the same about recording the token together with the change.<sup data-s="aws-idem"></sup></p>
+<pre>await using var tx = await conn.BeginTransactionAsync(ct);
+
+// Unique index on key. A second try that arrives now waits here
+// until the first one commits or rolls back.
+var isNew = await conn.ExecuteAsync(
+    "insert into handled(key, request_hash) " +
+    "values (@Key, @Hash) on conflict (key) do nothing", cmd, tx) == 1;
+
+if (!isNew)
+{
+    var seen = await conn.QuerySingleAsync&lt;Handled&gt;(
+        "select request_hash, reply from handled " +
+        "where key = @Key", cmd, tx);
+    return seen.RequestHash == cmd.Hash
+        ? seen.Reply : Reply.KeyReused;
+}
+
+var reply = await PostToLedger(conn, tx, cmd);
+await conn.ExecuteAsync(
+    "update handled set reply = @reply where key = @Key",
+    new { reply, cmd.Key }, tx);
+await tx.CommitAsync(ct);
+return reply;</pre>
+<p class="small">C# with Dapper and PostgreSQL at its default isolation level. Other databases and levels behave differently when two inserts meet.</p>
+<ol class="work">
+<li><b>Two tries at the same moment.</b> The unique index lets one in and holds the other, so a check-then-insert race can't happen. An alternative is to answer the second with 409, "still working on it", as the draft HTTP standard for this header proposes.<sup data-s="idemkey"></sup></li>
+<li><b>Same key, different amount.</b> That's a bug in the caller. The stored hash finds it. Don't replay the old reply as though all were well. The draft suggests 422.<sup data-s="idemkey"></sup></li>
+<li><b>Same key, same request.</b> Return the saved reply, so the caller learns what it missed.</li>
+</ol>
+
+<h2>When the effect is somebody else's</h2>
+<p>No transaction covers both your database and the payment provider's. There you need the record from <a href="#lesson-3">lesson 3</a>: save <b>asked</b> with a key and commit, call the provider with that key, and save the result. If you stop in between, the next try finds <b>asked</b> and repeats the call with the <i>same</i> key. That's safe only if the provider recognizes keys. If it doesn't, your options are to query, or to hold the item and compare records.</p>
+
+<h2>How long to remember</h2>
+<p>A key must outlive the last possible retry. If the receiver forgets after 24 hours and a phone app resends its queue after three days offline, the charge goes through twice, with every part working as designed. So the contract needs two sentences: how long keys are kept, and how long callers may retry. The first must be the longer.</p>
+
+<h2>The evidence, and the case against it</h2>
+<p>The two accounts of multiplied retries come from companies that run very large systems.<sup data-s="aws-retry sre"></sup> They're worked examples and experience, and neither gives a rate of how often it happens. The multiplication itself is arithmetic.</p>
+<p>Retries have a case too. Most single faults are brief, and a second try is the cheapest remedy there is. In the slider at 10%, three tries in one layer bring failures from 1 in 10 to 1 in 1,000. What the evidence speaks against is unbounded retries in several layers at once.</p>
+
+<h2>Where it stops working</h2>
+<ul>
+<li>A key recognizes the same request. A customer who starts over in another browser has made a new intention, as far as anyone can tell.</li>
+<li>Effects that leave the building, like an email or a label printed in a warehouse, can't be put in your transaction. Choose which is worse, none or two.</li>
+<li>Some errors will never succeed. Retrying a refused card is load, and for some providers a fee.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-4"></div>
+<h2>Reading</h2>
+<ul><li>"Making retries safe with idempotent APIs".<sup data-s="aws-idem"></sup> Look for what should happen when a late first try arrives after the resource has been deleted.</li><li>The draft standard for the Idempotency-Key header.<sup data-s="idemkey"></sup> It's short. Note what it leaves to each provider to document.</li></ul>
+</section>
+
+<section id="v-lesson-5">
+<h1>Lesson 5: Messages that repeat, overtake and wait</h1>
+<p>Orders announces each sale on a queue, and Inventory reads them: "product 88, minus 3". One night Inventory's reader stops for two hours. In the morning three things are off. Product 88 shows 3 fewer than are on the shelf. Product 91 shows a quantity from the day before. And at ten o'clock the numbers are still hours behind, although the reader has been running since six.</p>
+<p>Each has its own cause: a message that was handled twice, two messages handled in the wrong order, and a backlog. All three are normal for a queue that is working as specified.</p>
+
+<h2>Twice</h2>
+<div class="two"><div>
+<p>A reader does two things with each message. It applies the effect, and it records how far it has got. Somewhere between the two it can stop.</p>
+<p>If it records first, the message it was working on is never handled. If it applies first, that message comes again. With two separate writes there is no third order, so you choose which mistake you'll get.</p>
+</div><div id="fig-crash"></div></div>
+<div class="def">
+<p><b>At most once:</b> each message takes effect once or not at all. Some may be lost.</p>
+<p><b>At least once:</b> none is lost, as long as the queue keeps it until it's confirmed. Some may be handled again.</p>
+<p><b>Exactly once:</b> each takes effect once. This is possible where the effect and the record of progress are saved together.</p>
+</div>
+<p>Products that advertise the third do something real and limited. Kafka's version covers reading from Kafka, processing, and writing back to Kafka, because both the result and the position are then written in one Kafka transaction. Its documentation says that with other systems the two have to be coordinated.<sup data-s="kafka"></sup> An email or a card payment in the middle is outside it.</p>
+<p>The design that works everywhere is at least once, with a reader that recognizes repeats. That's the key from <a href="#lesson-4">lesson 4</a>, with the message's own identifier in the role of the key, saved with the stock change. People call the result <b>effectively once</b>. Helland's essay makes the same point from the other side: if messages can repeat, remembering them is part of the receiver's business data.<sup data-s="helland"></sup></p>
+
+<h2>Out of order</h2>
+<p>Queues that scale split their traffic into partitions, and keep order only inside each one. Which partition a message goes to depends on a key in it. So order exists per key and nowhere else, and choosing the key decides which questions have an answer.</p>
+<p>Key the sales by order number, and all news about one order arrives in sequence. Two orders for the same product may land in different partitions, and Inventory can see them either way around. Key by product, and Inventory is fine, but an order with three products is now in three partitions. No key serves both readers.</p>
+<p>Order also gets lost in a place that's easy to miss. A message that fails and is put aside to be tried again later comes back after the ones behind it.</p>
+
+<h2>Worked example: say the change, or say the state</h2>
+<p>Stock of product 91 starts at 20. Three things happen: a sale of 3, a sale of 5, a return of 4. The true stock is 20 − 3 − 5 + 4 = 16. Inventory receives the first one twice, and the last two swapped.</p>
+<div class="scroll"><table><thead><tr><th>Arrives</th><th>As a change</th><th>As a state</th><th>As a state, with its version</th></tr></thead><tbody>
+<tr><td>first</td><td>−3 → 17</td><td>17 → 17</td><td>v1: 17 → 17</td></tr>
+<tr><td>first again</td><td class="bad">−3 → 14</td><td>17 → 17</td><td>v1 again, skipped: 17</td></tr>
+<tr><td>third</td><td>+4 → 18</td><td>16 → 16</td><td>v3: 16 → 16</td></tr>
+<tr><td>second</td><td class="bad">−5 → 13</td><td class="bad">12 → 12</td><td class="ok">v2 is older, skipped: 16</td></tr>
+</tbody></table></div>
+<ol class="work">
+<li><b>Changes don't mind order.</b> Adding is the same either way around. But each must count once. Here the repeat leaves 13 instead of 16.</li>
+<li><b>States don't mind repeats.</b> Writing 17 twice is harmless. But the last to arrive wins, and here that's the older one.</li>
+<li><b>States with a version mind neither.</b> Keep a state only if its version is higher than the one you have. It even survives a lost message, once the next one comes.</li>
+<li><b>See what the third costs.</b> Somebody has to hand out the versions for a product, one after another. That's possible only if one place owns its stock. And the reader learns that stock is now 16 without learning why.</li>
+</ol>
+
+<h2>Behind</h2>
+<p>Sales arrive at 120 a second. Inventory can handle 150. It was down for two hours, so 120 × 7,200 = 864,000 messages are waiting. They don't drain at 150 a second, because new ones keep arriving. They drain at 30.</p>
+<p class="eq">864,000 / (150 − 120) = 28,800 seconds = 8 hours</p>
+<p>A two-hour outage became ten hours of wrong numbers. In general the time to catch up is the outage times load / (capacity − load). Guess the multiple at 90% load, then move the slider there.</p>
+<div class="two"><div>
+<label for="bu" style="display:block">Load, as a share of capacity: <b id="bu-v"></b>%</label><input type="range" id="bu" min="30" max="96" value="80" style="width:100%;height:46px">
+<label for="bo" style="display:block">Reader down for <b id="bo-v"></b> h</label><input type="range" id="bo" min="1" max="8" value="2" style="width:100%;height:46px">
+<p id="back-say" aria-live="polite" style="min-height:5em"></p>
+</div><div id="fig-back"></div></div>
+<p class="small">Assumes a steady arrival rate and a fixed capacity. Real traffic has peaks, and a backlog that meets the morning peak grows again.</p>
+<p>So spare capacity on a reader has a second purpose besides busy hours: it sets how long an outage lasts for everybody downstream. Adding readers helps only up to the number of partitions, because each partition is read by one reader of a group at a time.</p>
+
+<h2>The message that can't be handled</h2>
+<p>One message has a product number that doesn't exist. The reader fails, and with at-least-once delivery the message comes again, forever. Everything behind it in its partition waits.</p>
+<div class="def"><p><b>Poison message:</b> one that fails every time it's tried. <b>Dead letter queue:</b> a side queue where such messages are put after a number of tries, so that the rest can go on.</p></div>
+<p>Putting it aside keeps things moving and breaks the order for its key. If "address changed" is set aside and "ship order" goes through, the parcel goes to the old address. Where sequence matters, the rule has to be: once a message for a key is set aside, every later one for that key is too, until somebody has dealt with the first. A dead letter queue with no owner and no alarm is a slow way to lose messages.</p>
+
+<h2>The evidence, and the case against it</h2>
+<p>The crash argument is a case analysis, and it holds for any product that keeps effect and position in two places. The drain formula is arithmetic under its stated assumptions, and steady arrivals is the one to doubt first.</p>
+<p>In a 2021 study of how microservices handle data, 7 of 9 open source systems copied data between services in ways that assume weak delivery guarantees, so effects could be seen before their causes.<sup data-s="laigner"></sup> They are example and community projects, so they say more about habit than about banks.</p>
+<p>The case against a queue at all: if the sender waits for the outcome anyway, a queue adds duplicates, ordering and lag, and takes nothing away.</p>
+
+<h2>Where it stops working</h2>
+<ul>
+<li>Remembered identifiers can't be kept forever. Keep them longer than the queue can possibly redeliver, including a manual replay from an archive.</li>
+<li>Versions tell old from new for one thing. They don't say whether order 5120 came before a price change.</li>
+<li>After a long outage, some messages are better not handled. A "your table of today's offers" mail from yesterday is worse than none. Check the age before acting.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-5"></div>
+<h2>Reading</h2>
+<ul><li>Helland, "Life beyond Distributed Transactions".<sup data-s="helland"></sup> Read the parts on messages and on activities. Look for who has to remember what about whom.</li></ul>
+</section>
+
+<section id="v-lesson-6">
+<h1>Lesson 6: Work that spans systems</h1>
+<p>Confirming an order takes three systems. Inventory sets the goods aside, Billing charges the card, and the carrier accepts the shipment. On some days the carrier refuses an address, after the card has been charged. Within one database you'd roll back. Here two of the three have already committed, and one of them isn't yours.</p>
+
+<h2>Why one transaction isn't on offer</h2>
+<p>There is a protocol for committing in several databases at once. In <b>two-phase commit</b> a coordinator asks every participant to get ready, and each one that says yes promises to be able to go either way. Then the coordinator announces the decision.</p>
+<p>The trouble is in between. A participant that said yes can't decide alone. It keeps its locks until it hears, and if the coordinator is down it waits. Its stock rows are then locked by somebody else's outage. Running several copies of the coordinator repairs that at the price of more messages, and some distributed databases do this well <i>inside</i> one product. Between a stock system, a payment provider and a carrier it isn't available, because outside parties don't let you hold locks in their systems.</p>
+
+<h2>A chain of commits, each with its remedy</h2>
+<div class="two"><div>
+<p>So each step commits by itself, and each comes with an action that makes up for it. If a later step fails, the remedies run backward over what was done. If the carrier refuses, refund the charge, then release the goods.</p>
+<div class="def">
+<p><b>Saga:</b> a sequence of transactions that other work can interleave with, where either all of them complete or compensating transactions make amends for the part that ran.<sup data-s="sagas"></sup></p>
+<p><b>Compensation:</b> a new action that puts things right in business terms. It doesn't erase the first one.</p>
+</div>
+</div><div id="fig-saga"></div></div>
+<p>A refund isn't an undone charge. The customer sees two lines on the statement, the card fee may not come back, and an email said "thank you for your order". So what counts as making up for a step is a decision for the business, and some steps have no remedy at all.</p>
+
+<h2>Worked example: choosing the order of the steps</h2>
+<p>From last quarter's records, and assuming that refusals are independent of each other:</p>
+<div class="scroll"><table><thead><tr><th>Step</th><th>Refused</th><th>Cost of making up for it</th></tr></thead><tbody>
+<tr><td>Set goods aside (S)</td><td>2%</td><td>$0</td></tr>
+<tr><td>Charge the card (C)</td><td>5%</td><td>$1.50, the fee that isn't returned</td></tr>
+<tr><td>Book the carrier (B)</td><td>1%</td><td>$6.00, a cancelled booking</td></tr>
+</tbody></table></div>
+<ol class="work">
+<li><b>Price goods, card, carrier.</b> Only a refusal by the carrier costs money, since releasing goods is free. It takes 0.98 × 0.95 × 0.01 = 0.93% of orders, at $1.50. That's 1.4 cents an order, or $140 per 10,000.</li>
+<li><b>Price goods, carrier, card.</b> Now a refused card means cancelling a booking: 0.98 × 0.99 × 0.05 = 4.85% of orders, at $6.00. That's 29.1 cents, or $2,911 per 10,000.</li>
+<li><b>Read off the rule.</b> Do early what is likely to be refused and cheap to make up for. Do late what is expensive to make up for.</li>
+<li><b>See whether a step can be split.</b> Many card schemes let you <i>authorize</i> an amount, then <i>capture</i> it later. Goods, authorize, carrier, capture: the remedy for an authorization is to release it. If releasing is free, the cost of refusals goes to almost nothing.</li>
+<li><b>Find the point of no return.</b> After the capture nothing should be able to refuse. What's left, the receipt and the ledger entry, can only be late. It's repeated until it works.</li>
+</ol>
+<p>The steps now fall into three kinds. Some can be made up for. One is the point of no return. The rest are repeated until they work. You'll see them called <b>compensatable</b>, <b>pivot</b> and <b>retriable</b>. A sound saga has them in that order, with the cheapest remedies first.</p>
+
+<h2>What others see in the middle</h2>
+<p>A transaction in one database hides its unfinished state. A saga doesn't. For some seconds, or days, there's an order with goods set aside and no payment. Another process may read it and act. Support may ship it, and the revenue report may count it.</p>
+<p>The remedy is to make the middle a state with a name. Mark the order <b>confirming</b>, and the goods <b>held until 14:05</b>. Everyone who reads them has to know what those mean, so they belong in the contract.</p>
+<div class="def"><p><b>Semantic lock:</b> a mark on a record which says that work on it isn't finished, so that other work can wait, refuse, or go ahead knowing the risk.</p></div>
+<div id="fig-states"></div>
+<p>The time limit matters as much as the mark. If 10 checkouts an hour are abandoned and each holds one unit for 15 minutes, 10 × 0.25 = 2.5 units are out of reach on average. With an hour's hold it's 10. Nobody decided to keep ten units off the shelf, and yet it's in the number.</p>
+
+<h2>When the remedy fails</h2>
+<p>A refund can time out. There's no remedy for a remedy, so it has to be tried until it works. That puts two demands on it: it must be idempotent, and it must not be refusable for business reasons. If a refund needs a manager's approval, the saga can stall there. Plan where a stalled one goes, who looks at it, and how soon.</p>
+<p>It also means that progress has to survive a crash. Before each step, save which step is next. After a restart, continue from that, repeating the step that was in doubt with its key.</p>
+
+<h2>The evidence, and the case against it</h2>
+<p>The 1987 paper was about long transactions inside one database, where locks held for hours kept short work waiting.<sup data-s="sagas"></sup> Its use between companies and services came later. The guarantee it gives is weaker than a transaction's in a way that's easy to skip: other work sees the partial results.</p>
+<p>In a survey of over 120 practitioners on microservice data, orchestration was the mechanism named most for updates across services (23%), sagas of both kinds came to 23% together, and two-phase commit to 7%.<sup data-s="laigner"></sup> Of the problems they named, checks in application code came first (25%) and repairing inconsistent data second (19%). So people do use sagas, and they spend effort on the consequences. The survey doesn't say whether those systems needed to be split.</p>
+<p>That's the strongest case against. If Orders and Inventory have one team and would fit in one database, a transaction does all of this for nothing. A saga is the price of a boundary, and it's worth asking whether the boundary is.</p>
+
+<h2>Where it stops working</h2>
+<ul>
+<li>When a wrong state in the middle is unacceptable even for a second, such as two people holding the same legal title. Keep that decision inside one owner's transaction.</li>
+<li>When steps have no remedy and can be refused. Then put a person's approval before them, or accept the loss and price it.</li>
+<li>When nobody can say where a given order is. Past three or four steps, let one component run the sequence and keep its state, or you'll be reconstructing it from logs.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-6"></div>
+<h2>Reading</h2>
+<ul><li>Helland again, the part on tentative operations, confirmation and cancellation.<sup data-s="helland"></sup> Then look at the "held until" example above and say which of his three each transition is.</li></ul>
+</section>
+
+<section id="v-review-1">
+<h1>Review 1: lessons 1 to 6</h1>
+<p>Lessons closed. The questions don't say which lesson they need. All of them are about one system.</p>
+<div class="change"><b>License provisioning</b>A software vendor sells yearly licenses. A customer admin adds seats in the Admin portal. The portal calls Entitlements, which decides how many seats the customer has. Entitlements calls Billing to add the seats to the next invoice, then sends <b>SeatsChanged</b> on a queue. Sign-in reads the queue and lets that many people in. Sign-in keeps its own copy, so that people can sign in when Entitlements is down.</div>
+<div id="x-r1"></div>
+</section>
+
+<section id="v-lesson-7">
+<h1>Lesson 7: Compatible changes</h1>
+<p>Billing starts to allow partial refunds. An invoice can now have the status <code>part_refunded</code>, beside <code>paid</code> and <code>refunded</code>. Nothing is removed or renamed, so the change is filed as additive and safe.</p>
+<p>The revenue report has the line "if the status is refunded, count nothing, otherwise count the amount". It meets the new status, takes the "otherwise", and counts $240 for an invoice that brought in $140. It doesn't crash, and next quarter's figures are wrong.</p>
+
+<h2>Four meetings, and only two are on the plan</h2>
+<p>A change has two sides, the one that writes a message and the one that reads it. They're never released at the same instant, so for a while old meets new. Each change has to be judged in all four combinations. Choose one. The page writes the message, reads it with both readers, and compares the answer with the truth.</p>
+<div class="two"><div>
+<label for="ch" style="display:block">The change</label><select id="ch"></select>
+<p id="ch-say" aria-live="polite" style="min-height:8em;margin-top:12px"></p>
+</div><div id="fig-compat"></div></div>
+<p class="small">The readers are a few lines of JavaScript each. A number that's missing is read as 0, as a C# decimal is when the JSON has no such property and it isn't marked required.</p>
+<div class="def">
+<p><b>Backward compatible:</b> the new reader handles what old writers wrote.</p>
+<p><b>Forward compatible:</b> the old reader handles what new writers write.</p>
+<p><b>Breaking change:</b> one after which some existing reader, left as it is, fails or gets a wrong answer.</p>
+</div>
+<p>The pair tells you the release order. If only backward holds, release the readers first. If only forward holds, release the writers first. If neither does, no order works, and the change has to be split into steps that each hold, by expand and contract (<a href="../ARCH-100/#lesson-7">ARCH-100, lesson 7</a>).</p>
+
+<h2>The provider is a reader too</h2>
+<p>An HTTP service writes replies and reads requests, so one release changes both roles. The rules then run in opposite directions.</p>
+<div class="scroll"><table><thead><tr><th></th><th>Old callers keep working</th><th>Old callers can break</th></tr></thead><tbody>
+<tr><td><b>Requests</b>, which you read</td><td>Accept more: a new optional field, a wider range, another status to filter on</td><td>Demand more: a new required field, a lower limit, a stricter check</td></tr>
+<tr><td><b>Replies</b>, which they read</td><td>Add a field, if readers ignore unknown ones. Always fill one that could be empty</td><td>Return something they haven't seen: a new status, an empty value, a longer text, more rows than before</td></tr>
+</tbody></table></div>
+<p>The cell to remember is the last one. Widening a list of allowed values is harmless in a request and breaking in a reply, and it's the same edit to the same type in your code.</p>
+
+<h2>Worked example: judge a release</h2>
+<p>Billing's next release has four items. Callers are generated clients that ignore unknown fields.</p>
+<ol class="work">
+<li><b>The invoice gets an optional <code>dueDate</code> in the reply.</b> Old readers ignore it. Safe in any order.</li>
+<li><b><code>customerNote</code> in the request may now have 500 characters instead of 200.</b> As a request that's more accepted, so it's safe. But the note is also returned in the reply, and a partner stores it in a 200-character column. The same field is breaking on the way out. Hold it, or return a shortened one under the old name.</li>
+<li><b><code>amount</code> changes from after tax to before tax, and <code>tax</code> is added.</b> Every old reader goes on working, and every one is wrong by the tax. A tool that compares schemas sees only that <code>tax</code> was added. Use a new name for the new meaning.</li>
+<li><b>Calls a minute go from 600 to 300 per caller.</b> No message changes at all. It breaks the one nightly job that makes 450. It's a change to the contract's limits, and needs the same notice as a removed field.</li>
+</ol>
+<p>A schema comparison would list two additions, and the longer note if the schema states lengths. It would say nothing about the new meaning of <code>amount</code> or the lower limit.</p>
+
+<h2>Old messages are old writers</h2>
+<p>With a queue or an archive, the old writer can be gone and still be speaking. If events are kept for 14 days and the last old writer stopped on June 3, the reader needs its old branch until June 17. If somebody may replay last year for an audit, it needs it for as long as that's allowed. "All services are upgraded" is the wrong test. The right one is whether any old data can still arrive.</p>
+
+<h2>When you need a second version</h2>
+<p>Some changes can't be split. Then old and new have to be offered side by side, and there are two ways to pay for it. You can run two implementations, and fix every defect twice. Or you can run one, and translate the old form at the edge.</p>
+<p>Translation is far cheaper, and there's a test for whether you can have it: <i>can every old answer be computed from the new data?</i> If v2 splits <code>name</code> into first and last, v1 is easily put together. If v2 stops recording something v1 reported, it can't be, and the old version will need its own data until the day it's retired. Ask this while v2 is still a draft. One extra column can save a year of double running.</p>
+
+<h2>The evidence, and the case against it</h2>
+<p>Semantic versioning asks that a breaking change raise the first number of a version. In 2017 Raemaekers, van Deursen and Visser compared the releases of over 22,000 Java libraries. Major and minor releases contained a breaking change equally often, 35.8% and 35.7%, and patches in 23.8%. The first number said little about what was inside.<sup data-s="raemaekers"></sup></p>
+<p>In 2021 Ochoa and others repeated the study with a new tool, other rules for what counts as a library release, and data up to 2018. In their larger sample 83.4% of upgrades kept to the rule. Non-major releases that broke it fell from 67.7% in 2005 to 16.0% in 2018. And only 7.9% of the clients would have been hit, because most breaking changes touch parts that no client uses.<sup data-s="ochoa"></sup> The two don't contradict each other on everything. On the older data the new tool still found breaks in 30.5% of non-major releases. They differ in what they count, and in the years they cover.</p>
+<p>Both looked only at whether compiled code still fits. Changes in behavior are a third study's subject: see the figures in <a href="#lesson-1">lesson 1</a>. And all of it is about libraries, where the user picks the day to upgrade. Across a network the provider picks it, so the same change does its harm at once. No comparable study for services inside companies turned up.</p>
+
+<h2>Where it stops working</h2>
+<ul>
+<li>"Readers ignore what they don't know" is an assumption. Some validate strictly and some sign the whole message. Check before you count on it.</li>
+<li>A reader that ignores <i>everything</i> strange hides faults for years. Ignore unknown fields, and report unknown values in fields you act on.</li>
+<li>Compatibility kept forever fills an interface with fields nobody dares to remove. <a href="#lesson-8">Lesson 8</a> is about ending things.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-7"></div>
+<h2>Reading</h2>
+<ul><li>Ochoa and others, 2021, the introduction and the discussion of the results.<sup data-s="ochoa"></sup> Look for how much of the difference comes from filters and not from the libraries.</li></ul>
+</section>
+
+<section id="v-lesson-8">
+<h1>Lesson 8: Governing interfaces over years</h1>
+<p>Two years ago Billing announced that the first version of its invoice interface was deprecated. It sent a mail, and the documentation has a banner. Today the old version still gets 90,000 calls a day. Nobody knows who from. Two engineers keep it running for about three days a month, and the person who sent the mail has left.</p>
+<p>The announcement was made by people who couldn't name the callers, couldn't reach them, and had set no date that anything depended on. Everything a promise needs to change was missing, and it would have been nearly free to have at the start.</p>
+
+<h2>Know who calls, and what they use</h2>
+<p>One credential for each calling system, from the first day, turns "90,000 calls" into a list with names. Log the credential and the version on each call. To learn which <i>fields</i> a caller needs, the server can't help, since it only sees what it sent. The callers have to say.</p>
+<div class="two"><div>
+<p>One way for them to say it is executable. Each consumer writes down examples of the requests it makes and the parts of the reply it relies on. Those examples run in the provider's build. If Billing removes a field that Collections uses, Billing's build fails, before release, with Collections' name on it.</p>
+<div class="def"><p><b>Consumer-driven contract:</b> the sum of what the actual consumers say they rely on.<sup data-s="cdc"></sup> Everything outside it is free to change.</p></div>
+</div><div id="fig-cdc"></div></div>
+<p>Know what it doesn't do. It's silent about consumers that haven't contributed. It checks examples, so a meaning that no example shows can still change. It says nothing on load or speed. Robinson, who described the pattern, says plainly that a breaking change is still a breaking change. He places it inside one enterprise or a closed community of known services, where the provider can influence how consumers state their needs.<sup data-s="cdc"></sup></p>
+
+<h2>Three kinds of caller</h2>
+<div class="scroll"><table><thead><tr><th></th><th>Inside the company</th><th>Partners</th><th>The public</th></tr></thead><tbody>
+<tr><td><b>Can you name them?</b></td><td>Yes</td><td>Yes</td><td>At best by account</td></tr>
+<tr><td><b>Can you make them move?</b></td><td>By priorities, or by doing the work yourself</td><td>By contract and notice</td><td>By date only</td></tr>
+<tr><td><b>Typical notice</b></td><td>Weeks</td><td>6 to 12 months</td><td>A year or more</td></tr>
+<tr><td><b>So you can afford</b></td><td>A wide interface that changes often</td><td>A narrower one, with a test environment</td><td>As little as will do, held for years</td></tr>
+</tbody></table></div>
+<p>The notice periods are common practice, and your contracts come first. What the table shows is that the price of a field depends on who can see it. An internal interface that is opened to partners "since it already exists" moves two columns of obligations onto a design made for the first.</p>
+
+<h2>When to refuse a field</h2>
+<p>Sales asks Billing to add <code>isVip</code> to the customer. It's one boolean and half a day's work. Before agreeing, go through four questions.</p>
+<ol class="work">
+<li><b>Does the provider own the fact?</b> Sales decides who is a VIP, by hand. Billing would be publishing something it can't keep true.</li>
+<li><b>Would two readers understand it alike?</b> Support will read it as "answer first", and Collections as "don't send reminders".</li>
+<li><b>Can the reader work it out from what's there?</b> If VIP meant "paid over $100,000 in the last year", any reader could, and there'd be one more copy of a rule to keep in step.</li>
+<li><b>What would it take to remove it?</b> After a year, the work in the next section.</li>
+</ol>
+<p>Here the answer is no, with an alternative: Sales publishes the list, since it owns it. The pressure to say yes comes from the cost being visible in two places at different times. The half day is today and yours. The rest comes later, and to somebody else.</p>
+
+<h2>Worked example: a deprecation that ends</h2>
+<p>Back to the old invoice interface. It costs three engineer-days a month. Here's a plan that finishes.</p>
+<ol class="work">
+<li><b>Close the door.</b> No new credentials for v1, from today. Without this the list grows while you work on it.</li>
+<li><b>Name the callers.</b> Issue credentials by system, and give v1 a date after which anonymous calls are refused. This produces 34 callers. 9 of them have made no call in 90 days.</li>
+<li><b>Sort by what they need.</b> The 9 silent ones get a notice and are switched off. 19 use only fields that v2 has under the same name, so for them it's a new address. 6 rely on something that changed.</li>
+<li><b>Offer to do the last ones yourself.</b> Suppose 5 of the 6 move when asked, and the last has no developer until next year. The work there is 8 days. At 3 days a month saved, doing it for them pays back in under three months. Waiting a year costs 36 days.</li>
+<li><b>Announce it where programs look, too.</b> Put the end date in every v1 reply, in a header that client libraries can log as a warning. Mail reaches people who may have changed jobs.</li>
+<li><b>Turn it off for ten minutes, on an announced day.</b> Then for an hour. Whoever missed every message finds out while you can still turn it back on. This is known as a brownout.</li>
+<li><b>Turn it off, and delete the code.</b> Until the code is gone, the three days a month aren't saved.</li>
+</ol>
+<p>One person's name belongs on the plan, with a date for each step. Deprecations stall at step 4, when what's left is small, boring and somebody else's.</p>
+
+<h2>The evidence, and the case against it</h2>
+<p>Few follow the textbook. In over 22,000 Java libraries, 86,449 public methods were removed without ever having been marked as deprecated, and the study found no case of the recommended route, which is to deprecate in a minor release and remove in a later major one.<sup data-s="raemaekers"></sup> Those are libraries, where whoever stays on an old version keeps a working copy. When a service is switched off, nobody does. So the finding shows how rarely people follow the routine, and says nothing on what it costs across a network.</p>
+<p>The case against strict governance is the queue it makes. If every new field waits for a review board, teams go around it: they read each other's tables or put data in a comments field. An interface nobody may change gets replaced by one that nobody knows about. A short test that a team can apply by itself, like the four questions, is worth more than a committee. That's advice, not a finding.</p>
+
+<h2>Where it stops working</h2>
+<ul>
+<li>Brownouts are for systems where a ten-minute failure is a nuisance. For payroll or anything to do with safety, call people.</li>
+<li>Consumer tests need consumers with time to write them. They rarely come from a public audience.</li>
+<li>Rules without an owner lapse. An interface whose team was dissolved has no one to ask. Settle ownership first (<a href="../ARCH-100/#lesson-8">ARCH-100, lesson 8</a>).</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-8"></div>
+<h2>Reading</h2>
+<ul><li>Robinson, "Consumer-Driven Contracts".<sup data-s="cdc"></sup> Look for how he separates what a provider offers from what its consumers need, and for the limits he puts on the pattern.</li></ul>
+</section>
+
+<section id="v-review-2">
+<h1>Review 2: the whole course</h1>
+<p>A new system, and questions from all eight lessons.</p>
+<div class="change"><b>Payroll</b>A payroll product serves 1,200 companies. Time Tracking sends approved hours to Payroll. On the 28th of each month Payroll computes the salaries and hands a payment order for each employee to a bank gateway. Reporting reads finished runs for tax returns. Accounting partners connect through a partner interface, and 46 of them do.</div>
+<div id="x-r2"></div>
+</section>
+
+<section id="v-project">
+<h1>Project: Interface dossier</h1>
+<p>Take one interface that you provide or depend on. It should cross a team or company boundary, have at least two consumers, and carry something that costs money when it's wrong. Leave out names and anything confidential. The first part is useful next week. The second is a position for the next 12 to 18 months.</p>
+<h2>Tactical part: what holds today</h2>
+<ol class="work">
+<li><b>The contract, on one page.</b> Shape by reference to the schema. Then meaning, limits, time and failure in sentences, with one worked case in real numbers. Mark every line as <b>promised</b>, <b>seen but not promised</b>, or <b>nobody knows</b>.</li>
+<li><b>The consumer list.</b> Who calls, how often, which fields they act on, who answers for them, and when they can release. Say how you found each one.</li>
+<li><b>A failure table.</b> A row for each command: what the caller concludes from no answer, what it does next, which identifier it sends, where that's stored, and how long it's kept. Add all timeouts and tries along the chain, and check that each outer timeout covers what's inside it.</li>
+<li><b>One demonstration.</b> In a test environment, drop a reply after the work is done, or deliver a message twice. Record what each side then believes.</li>
+<li><b>One repair, released.</b> The cheapest change that removes the worst row of the failure table.</li>
+</ol>
+<h2>Strategic part: the next 12 to 18 months</h2>
+<ol class="work">
+<li><b>Two changes you expect,</b> each with how likely it is, who asks for it, and which of the four meetings of old and new it breaks.</li>
+<li><b>Your position</b> on three things: who may call this interface, how it will be versioned, and what it will refuse to carry. One paragraph each, with the reason.</li>
+<li><b>A sequence.</b> What has to be true before what, with months and names. Include one thing to retire, with the day it's switched off.</li>
+<li><b>Who pays.</b> For each step, which team does the work and which gets the benefit. Where they differ, say how you'll get agreement.</li>
+<li><b>What would change your mind.</b> Two events or numbers, with the value at which you'd choose differently, and who will be watching.</li>
+</ol>
+<h2>How to judge it</h2>
+<div class="scroll"><table><thead><tr><th>Criterion</th><th>Clear</th><th>Not there yet</th></tr></thead><tbody>
+<tr><td><b>Contract</b></td><td>A new consumer could use it without asking you. The unknowns are marked</td><td>Repeats the schema in words</td></tr>
+<tr><td><b>Consumers</b></td><td>Found from evidence such as logs or credentials, with the gaps named</td><td>The ones you remembered</td></tr>
+<tr><td><b>Failure table</b></td><td>Unknown has its own row, and the time sums are right</td><td>"Retry on error"</td></tr>
+<tr><td><b>Demonstration</b></td><td>Shows both sides' records after the fault</td><td>Shows that an error was logged</td></tr>
+<tr><td><b>Position</b></td><td>Refuses something, and somebody could disagree</td><td>"Follow best practice on versioning"</td></tr>
+<tr><td><b>Sequence</b></td><td>Old and new work together at every step. One thing really ends</td><td>A target picture with no order</td></tr>
+<tr><td><b>Costs</b></td><td>Names a team that pays without gaining, and what it gets in return</td><td>"Teams will migrate"</td></tr>
+<tr><td><b>Change of mind</b></td><td>A number somebody already measures</td><td>"If requirements change"</td></tr>
+</tbody></table></div>
+<p>Give it to the person who answers for the largest consumer. Ask them which line of the contract they didn't know, and which step of the sequence they'd refuse. Both answers belong in the next version.</p>
+</section>
+
+<section id="v-sources"></section>
+
+</main>
+<script>
+/* shared/course.js: start */
+const $=i=>document.getElementById(i);
+/* ---------- drawing. Weights run from 2 (quiet) to 5 (marked). ---------- */
+const ln=(x1,y1,x2,y2,c='var(--ink)',w=3,x='')=>`<path d="M${x1} ${y1}L${x2} ${y2}" fill="none" stroke="${c}" stroke-width="${w*.6}" ${x}/>`;
+const box=(x,y,w,h,t,s='',c='var(--ink)',lw=3,x2='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="none" stroke="${c}" stroke-width="${lw*.6}" ${x2}/>`+tx(x+w/2,y+h/2+(s?-4:6),t)+(s?tx(x+w/2,y+h/2+16,s,'s'):'');
+const tx=(x,y,t,k='',c='',a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${k}" ${c?`style="fill:${c}"`:''}>${t}</text>`;
+const ar=(x1,y1,x2,y2,c='var(--ink)',x='')=>{const a=Math.atan2(y2-y1,x2-x1),h=d=>x2-11*Math.cos(a+d)+' '+(y2-11*Math.sin(a+d));return ln(x1,y1,x2-8*Math.cos(a),y2-8*Math.sin(a),c,3,x)+`<path d="M${x2} ${y2}L${h(.4)}L${h(-.4)}Z" fill="${c}"/>`};
+const svg=(w,h,label,b)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${b}</svg>`;
+/* colour roles, see COURSE-GUIDE.md */
+const O='var(--orange)',P='var(--pink)',G='var(--green)',B='var(--blue)',S='var(--soft)';
+
+/* ---------- lists and sources ---------- */
+const rows=a=>a.map(([h,p,k],i)=>`<div${k==='now'?' class="now"':''}><h3>${h}</h3><p>${p}</p></div>`).join('');
+/* own: the course's sources, [text, link, key] each. In a page, <sup data-s="key key"></sup> becomes
+   the numbered notes for those keys. Call sources last. about: how far to trust them, shown above the list. */
+const sources=(own,about='')=>{$('v-sources').innerHTML=`<h1>Sources</h1>${about&&`<p>${about}</p>`}<ol id="notes">`+own.map(([a,b])=>`<li>${a} <a href="${b}">${b.replace('https://','')}</a></li>`).join('')+'</ol>';
+document.querySelectorAll('[data-s]').forEach(e=>e.innerHTML=e.dataset.s.split(' ').map(k=>{const i=own.findIndex(o=>o[2]===k)+1;if(!i)console.error('no source',k);return`<a href="#sources" aria-label="Source ${i}">${i}</a>`}).join(' '));
+own.forEach(o=>{if(!document.querySelector(`[data-s~="${o[2]}"]`))console.error('source never cited',o[2])})};
+
+/* ---------- views: each view is a <section id="v-id">, and #id opens it.
+   ['start','Start'] is a plain tab. ['Lessons',['lesson-1','lesson-2']] is a menu, and each entry
+   is named by its section's h1. {head:'Part 1'} among them is a heading. ['id',null,'tab'] puts a view in that tab's menu. ---------- */
+const views=V=>{number();const T=[];V.forEach(([a,b,c])=>Array.isArray(b)?T.push([a,b.filter(i=>!i.head),b]):b?T.push([b,[a]]):T.find(t=>t[1].includes(c))[1].push(a));
+ const nav=$('nav'),ids=T.flatMap(t=>t[1]),name=i=>$('v-'+i).querySelector('h1').textContent,panel=document.createElement('div');
+ panel.className='menu';panel.id='menu';panel.hidden=true;
+ nav.innerHTML=T.map(([t,v],i)=>v.length>1?`<button data-t="${i}" aria-expanded="false" aria-controls="menu">${t}</button>`:`<a data-t="${i}" href="#${v[0]}">${t}</a>`).join('');nav.append(panel);
+ const tabs=[...nav.querySelectorAll('[data-t]')],here=()=>ids.includes(location.hash.slice(1))?location.hash.slice(1):ids[0];
+ const close=()=>{panel.hidden=true;tabs.forEach(t=>t.ariaExpanded&&t.setAttribute('aria-expanded','false'))};
+ const go=()=>{const k=here();close();ids.forEach(v=>$('v-'+v).hidden=v!==k);
+  tabs.forEach((t,i)=>T[i][1].includes(k)?t.setAttribute('aria-current',T[i][1].length>1?'true':'page'):t.removeAttribute('aria-current'));scrollTo(0,0)};
+ nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.closest('a'))close();return}
+  const was=b.getAttribute('aria-expanded')==='true';close();if(was)return;
+  const[,v,all=v]=T[b.dataset.t];
+  panel.innerHTML=all.map(i=>i.head?`<h2>${i.head}</h2>`:`<a href="#${i}" ${i===here()?'aria-current="page"':''}>${name(i)}</a>`).join('');
+  b.after(panel);panel.hidden=false;b.setAttribute('aria-expanded','true');panel.style.left=Math.max(16,Math.min(b.offsetLeft,nav.clientWidth-panel.offsetWidth-16))+'px'});
+ document.addEventListener('click',e=>{if(!nav.contains(e.target))close()});
+ nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget))close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){const b=nav.querySelector('[aria-expanded=true]');close();b.focus()}});
+ addEventListener('hashchange',go);go()};
+
+/* ---------- exercises. Tactical first, then strategic, numbered as one list. See COURSE-GUIDE.md.
+   exercises('x-1',{tactical:[[kind,question,answer,label]],strategic:[...]}) fills <div id="x-1">. The label of the
+   closed answer is "Answer" unless given. Pages that write the same markup by hand look the same. ---------- */
+const exercises=(id,{tactical=[],strategic=[]})=>{const list=(k,t,a)=>a.length?`<h3 class="sort-of ${k}">${t}</h3><ol class="problems ${k}">`+a.map(([kind,q,ans,l='Answer'])=>`<li><span class="kind">${kind}</span>${/^\s*</.test(q)?q:`<p>${q}</p>`}<details><summary>${l}</summary><div>${/^\s*</.test(ans)?ans:`<p>${ans}</p>`}</div></details></li>`).join('')+'</ol>':'';
+ $(id).innerHTML=list('tactical','Tactical',tactical)+list('strategic','Strategic',strategic)};
+const number=()=>document.querySelectorAll('main>section').forEach(s=>{let n=1;s.querySelectorAll('.problems').forEach(o=>{o.start=n;n+=o.children.length})});
+
+/* ---------- the course map. parts: [{q:'What will it cost?',lessons:[[title,question,can]],after:[[view id,what it is]]}].
+   Fills <div id="lessons"> on Start, puts the strip of questions and the lesson's own question on each lesson, adds
+   back and next to every view, and returns the entries for the Lessons menu. Call it before views. ---------- */
+const outline=parts=>{let n=0;const seq=['start'],menu=[],html=[],name=i=>$('v-'+i).querySelector('h1').textContent,
+  strip=p=>`<ol class="where" aria-label="The questions of the course">${parts.map(({q},i)=>`<li${i===p?' class="on"':''}>${i+1}. ${q}</li>`).join('')}</ol>`;
+ parts.forEach(({q,lessons,after=[]},p)=>{menu.push({head:q});
+  html.push(`<h3 class="part">${p+1}. ${q}</h3><div class="steps">`+lessons.map(([t,ask,can])=>{const id='lesson-'+(++n),v=$('v-'+id);seq.push(id);menu.push(id);
+   v.insertAdjacentHTML('afterbegin',strip(p));v.querySelector('h1').insertAdjacentHTML('afterend',`<p class="lead">${ask}</p>`);
+   return`<div><h3><a href="#${id}">${n}. ${t}</a></h3><p>${can}</p></div>`}).join('')
+   +after.map(([id,d])=>{seq.push(id);return`<div><h3><a href="#${id}">${name(id)}</a></h3><p>${d}</p></div>`}).join('')+'</div>')});
+ $('lessons').innerHTML=html.join('');
+ seq.forEach((id,i)=>{const a=seq[i+1],b=seq[i-1];$('v-'+id).insertAdjacentHTML('beforeend',`<div class="pager">${a?`<a class="btn" href="#${a}">${name(a)}</a>`:''}${b?`<a class="btn plain" href="#${b}">${b==='start'?'Start':name(b)}</a>`:''}</div>`)});
+ return menu};
+/* shared/course.js: end */
+</script>
+<script>
+{
+const DASH='stroke-dasharray="6 5"',fmt=n=>Math.round(n).toLocaleString('en-US'),on=(ids,f)=>{ids.forEach(i=>$(i).addEventListener('input',f));f()};
+const cross=(x,y,c=P)=>ln(x-8,y-8,x+8,y+8,c,4)+ln(x-8,y+8,x+8,y-8,c,4);
+
+/* ---------- start ---------- */
+$('hero').innerHTML=svg(440,350,'Orders asks Billing to charge 240 dollars. Billing does it. The reply is lost. Orders shows payment failed.',
+ tx(75,30,'Orders')+tx(365,30,'Billing')+ln(75,44,75,330,S,2)+ln(365,44,365,330,S,2)
+ +ar(80,80,360,80,O)+tx(220,70,'charge $240','',O)
+ +tx(358,124,'$240 charged','',G,'end')+ln(360,160,240,160,P,3,DASH)+cross(226,160)+tx(300,150,'reply','',P)
+ +tx(84,212,'2 s: gives up, shows','s','','start')+tx(84,232,'"payment failed"','',P,'start')
+ +ar(80,274,360,274,O)+tx(220,264,'customer pays again','',O)+tx(358,312,'$480 charged','',P,'end'));
+
+/* ---------- lesson 1 ---------- */
+$('fig-layers').innerHTML=svg(440,330,'Five layers of an agreement: shape, meaning, limits, time and failure. A schema checks only the first.',
+ [['Shape','names and types',G],['Meaning','before or after tax, as of when'],['Limits','how many, how big, how often'],['Time','how long, and how old'],['Failure','what an error says was done']].map(([t,s,c=P],i)=>
+  `<rect x="10" y="${14+i*62}" width="290" height="52" rx="3" fill="none" stroke="${c}" stroke-width="1.8" ${i?DASH:''}/>`+tx(24,36+i*62,t,'','','start')+tx(24,56+i*62,s,'s','','start')).join('')
+ +tx(312,45,'a schema','',G,'start')+ln(308,82,308,308,P,3)+tx(320,186,'sentences,','',P,'start')+tx(320,206,'or nothing','',P,'start'));
+
+/* ---------- lesson 2: trips ---------- */
+const trips=()=>{const R=+$('rt').value,n=+$('nl').value,one=(n+1)*(R+4),par=(1+Math.ceil(n/8))*(R+4),all=R+4+.5*n,T=[['One at a time',one,n+1,O],['Eight at once',par,n+1,B],['One request',all,1,G]],W=300/Math.max(one,1000),s=v=>v<1000?Math.round(v)+' ms':(v/1000).toFixed(1)+' s';
+ $('rt-v').textContent=R;$('nl-v').textContent=n;
+ $('fig-trips').innerHTML=svg(440,270,T.map(t=>t[0]+': '+s(t[1])).join('. '),T.map(([t,v,c,k],i)=>{const y=24+i*80,w=Math.max(3,v*W);return tx(10,y,`${t}, ${c} ${c>1?'calls':'call'}`,'','','start')+`<rect x="10" y="${y+10}" width="${w}" height="26" rx="2" fill="${k}"/>`+tx(18+w,y+30,s(v),'','','start')}).join('')+ln(10+1000*W,8,10+1000*W,236,S,2,DASH)+tx(Math.min(10+1000*W,400),256,'1 second','s'));
+ $('trip-say').textContent=`The page with single calls takes ${s(one)}, and one request ${s(all)}. `+(one>1000?'Single calls are past one second.':'Single calls are still under one second.')};
+on(['rt','nl'],trips);
+
+/* ---------- lesson 3 ---------- */
+$('fig-silence').innerHTML=svg(440,390,'Four histories that look alike to Orders: the request is lost, Billing stops before working, the reply is lost, the reply comes too late. In the last two the card was charged.',
+ tx(40,22,'Orders')+tx(240,22,'Billing')+tx(372,22,'Charged?')
+ +[['request lost',0],['Billing stops first',0],['reply lost',1],['reply after the timeout',1]].map(([t,y],i)=>{const a=62+i*84,b=a+26;
+  return tx(140,a-10,t,'s')+(i===0?ln(40,a,196,a,O)+cross(210,a):ar(40,a,236,a,O))
+  +(i===1?cross(252,a):'')+(i===2?ln(236,b,154,b,O)+cross(140,b):'')+(i===3?ar(236,b,44,b,O,DASH):'')+tx(372,a+8,y?'yes':'no','',y?P:S)+(i<3?ln(10,a+44,430,a+44,'var(--line)',2):'')}).join(''));
+$('fig-budget').innerHTML=(()=>{const X=t=>20+t*62,bar=(a,b,y,t,c)=>`<rect x="${X(a)}" y="${y}" width="${(b-a)*62}" height="36" rx="2" fill="none" stroke="${c}" stroke-width="2"/>`+tx(X((a+b)/2),y+23,t);
+ return svg(540,290,'Nested time budget. Console 8.0 seconds, Orders 7.7, Billing 7.3, and two tries of 3.2 seconds at the provider with a pause of 0.4.',
+ bar(0,8,20,'Console 8.0 s',B)+bar(.25,7.95,72,'Orders 7.7 s',B)+bar(.6,7.9,124,'Billing 7.3 s',B)+bar(1.1,4.3,176,'first try 3.2 s',O)+bar(4.7,7.9,176,'second try 3.2 s',O)
+ +tx(X(4.5),232,'pause 0.4 s','s')+ar(X(0),254,X(8)+8,254,S)+[0,2,4,6,8].map(t=>ln(X(t),250,X(t),258,S,2)+tx(X(t),276,t+' s','s')).join(''))})();
+
+/* ---------- lesson 4: retries ---------- */
+const amp=()=>{const p=+$('rp').value/100,r=+$('rr').value,L=+$('rl').value,N=r**L,E=q=>q>=1?N:(1-q**N)/(1-q),e=E(p),X=q=>56+q*350,top=Math.max(N,2),Y=v=>262-v/top*216,f=v=>v<10?v.toFixed(2):fmt(v);
+ $('rp-v').textContent=Math.round(p*100);$('rr-v').textContent=r;$('rl-v').textContent=L;
+ $('fig-amp').innerHTML=svg(440,320,`Average tries per press against the failure rate. At ${Math.round(p*100)} percent it is ${f(e)}, and at most ${N}.`,
+  ar(56,262,56,22)+ar(56,262,426,262)+tx(66,30,'tries per press','s','','start')+tx(56,284,'0%','s')+tx(406,284,'100%','s')+tx(230,308,'share of tries that fail','s')
+  +ln(56,Y(N),406,Y(N),S,2,DASH)+tx(230,Y(N)-8,`at most ${fmt(N)}`,'s')
+  +`<path d="M${Array.from({length:201},(_,i)=>X(i/200)+' '+Y(E(i/200))).join('L')}" fill="none" stroke="${O}" stroke-width="2.6"/><circle cx="${X(p)}" cy="${Y(e)}" r="7" fill="${P}"/>`);
+ $('amp-say').innerHTML=`One press makes <b>${f(e)}</b> tries on average, and at most ${fmt(N)}. `+(p>=1?'Nothing works, and every layer uses up all its tries.':`The press fails in the end ${p===0?'never':p**N<1e-6?'less than once in a million times':p**N<.001?'about once in '+fmt(1/p**N)+' times':(p**N*100).toFixed(1)+'% of the time'}.`)};
+on(['rp','rr','rl'],amp);
+
+/* ---------- lesson 5 ---------- */
+const sm=(x,y,t,c)=>box(x,y,110,46,t,'',c);
+$('fig-crash').innerHTML=svg(440,300,'Two orders of work. Record then apply, with a stop in between: the message is lost. Apply then record, with a stop in between: the message is handled twice.',
+ tx(10,26,'Record first, then apply','','','start')+sm(10,42,'Record',B)+ln(124,65,196,65,S)+cross(160,65)+sm(200,42,'Apply',S)+tx(375,62,'never','',P)+tx(375,82,'applied','',P)
+ +ln(10,142,430,142,'var(--line)',2)
+ +tx(10,180,'Apply first, then record','','','start')+sm(10,196,'Apply',O)+ln(124,219,196,219,S)+cross(160,219)+sm(200,196,'Record',S)+tx(375,216,'applied','',P)+tx(375,236,'again','',P)+tx(160,272,'the reader stops here','s'));
+const back=()=>{const u=+$('bu').value/100,T=+$('bo').value,m=u/(1-u),d=T*m,end=T+d,X=t=>50+t/end*340,h=v=>v<10?v.toFixed(1).replace(/\.0$/,''):fmt(v);
+ $('bu-v').textContent=Math.round(u*100);$('bo-v').textContent=T;
+ $('fig-back').innerHTML=svg(440,280,`The backlog grows for ${T} hours and takes ${h(d)} hours to drain.`,
+  ar(50,220,50,24)+ar(50,220,426,220)+tx(60,32,'messages waiting','s','','start')
+  +`<path d="M50 220L${X(T)} 64L390 220" fill="none" stroke="${O}" stroke-width="2.6"/>`+ln(X(T),64,X(T),220,P,2,DASH)
+  +tx(50,242,'0','s')+(X(T)>100&&X(T)<320?tx(X(T),242,h(T)+' h','s'):'')+tx(390,242,h(end)+' h','s')
+  +tx(232,266,`down ${h(T)} h, then catching up for ${h(d)} h`,'',P));
+ $('back-say').innerHTML=`Catching up takes <b>${m.toFixed(1)}</b> times as long as the outage. Readers downstream see old numbers for ${h(end)} hours in all.`};
+on(['bu','bo'],back);
+
+/* ---------- lesson 6 ---------- */
+$('fig-saga').innerHTML=svg(440,330,'Three steps going down: hold goods, charge card, book carrier. The carrier refuses. Remedies run back up: refund, then release.',
+ box(20,20,170,56,'Hold goods','',G)+box(20,126,170,56,'Charge card','',G)+box(20,232,170,56,'Book carrier','refused',P)
+ +ar(105,80,105,122)+ar(105,186,105,228)
+ +box(260,20,160,56,'Release goods','',O)+box(260,126,160,56,'Refund','',O)
+ +`<path d="M194 260L340 260L340 196" fill="none" stroke="${O}" stroke-width="1.8"/>`+ar(340,200,340,186,O)+ar(340,122,340,80,O)+tx(352,246,'then back','s','','start')
+ +ln(194,154,256,154,S,2,DASH)+ln(194,48,256,48,S,2,DASH)+tx(225,98,'made up','s')+tx(225,114,'for by','s'));
+$('fig-states').innerHTML=svg(560,300,'States of an order. Confirming leads to confirmed or to cancelled. Under each is what the customer reads.',
+ box(20,90,160,60,'confirming','held until 14:05',O)+box(360,20,180,60,'confirmed','',G)+box(360,170,180,60,'cancelled','goods released',S)
+ +ar(184,106,354,54,G)+tx(262,62,'all steps done','s')+ar(184,134,354,196,P)+tx(250,196,'refused, or','s')+tx(250,214,'time is up','s')
+ +tx(100,176,'"We have your order','s')+tx(100,194,'and are confirming it"','s')+tx(450,102,'"Arrives Thursday"','s')+tx(450,252,'"We couldn\'t ship this.','s')+tx(450,270,'You weren\'t charged"','s'));
+
+/* ---------- lesson 7: writers and readers are run, not looked up ---------- */
+const num=v=>v===undefined?0:v;
+const CH={
+ cur:['Add an optional currency to the reply',{w:()=>({amount:240,status:'paid'}),r:m=>m.status==='refunded'?0:num(m.amount)},{w:()=>({amount:240,status:'paid',currency:'USD'}),r:m=>m.status==='refunded'?0:m.currency&&m.currency!=='USD'?NaN:num(m.amount)},[240,240]],
+ ren:['Rename amount to total',{w:()=>({amount:240}),r:m=>num(m.amount)},{w:()=>({total:240}),r:m=>num(m.total)},[240,240]],
+ sta:['Add the status part_refunded',{w:()=>({amount:240,status:'paid'}),r:m=>m.status==='refunded'?0:num(m.amount)},{w:()=>({amount:240,status:'part_refunded',refunded:100}),r:m=>m.status==='refunded'?0:num(m.amount)-(m.status==='part_refunded'?num(m.refunded):0)},[240,140]],
+ tax:['Make amount exclude tax, and add tax',{w:()=>({amount:240}),r:m=>num(m.amount)},{w:()=>({amount:200,tax:40}),r:m=>num(m.amount)+num(m.tax)},[240,240]],
+ req:['Let the reader insist on a region',{w:()=>({amount:240}),r:m=>num(m.amount)},{w:()=>({amount:240,region:'EU'}),r:m=>{if(!m.region)throw 0;return num(m.amount)}},[240,240]]};
+const WHY={cur:'Nobody has to know about the new field, and the new reader has a default for messages without it.',
+ ren:'Each side looks for a name that the other doesn\'t write. The missing amount becomes 0, with no error.',
+ sta:'The old reader takes the new status for "not refunded" and counts too much. It reports no error.',
+ tax:'The old reader finds a valid number under the right name. It\'s wrong by the tax, and no schema check can tell.',
+ req:'The new reader turns away messages from writers that haven\'t been updated, and old messages still in a queue.'};
+$('ch').innerHTML=['sta','cur','ren','tax','req'].map(k=>[k,CH[k]]).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+on(['ch'],()=>{const k=$('ch').value,[,o,n,truth]=CH[k],run=(w,r,t)=>{let v;try{v=r(JSON.parse(JSON.stringify(w())))}catch{return['refused',false]}return[`reads $${v}`,v===t]},
+ fo=run(n.w,o.r,truth[1]),ba=run(o.w,n.r,truth[0]),oo=run(o.w,o.r,truth[0]),nn=run(n.w,n.r,truth[1]),
+ cell=(x,y,[t,ok],s)=>box(x,y,150,92,t,ok?'right':t==='refused'?'message rejected':'truth: $'+s,ok?G:P,ok?3:5);
+ $('fig-compat').innerHTML=svg(440,300,'Old and new writers against old and new readers.',tx(185,28,'Old writer')+tx(355,28,'New writer')+tx(96,92,'Old','','','end')+tx(96,112,'reader','','','end')+tx(96,206,'New','','','end')+tx(96,226,'reader','','','end')
+  +cell(110,46,oo,truth[0])+cell(280,46,fo,truth[1])+cell(110,160,ba,truth[0])+cell(280,160,nn,truth[1])
+  +tx(355,282,fo[1]?'forward: holds':'forward: breaks','',fo[1]?G:P)+tx(185,282,ba[1]?'backward: holds':'backward: breaks','',ba[1]?G:P));
+ $('ch-say').innerHTML=WHY[k]+' <b>'+(fo[1]&&ba[1]?'Release in any order.':ba[1]?'Release the readers first.':fo[1]?'Release the writers first.':'No order works. Split the change.')+'</b>'});
+
+/* ---------- lesson 8 ---------- */
+$('fig-cdc').innerHTML=svg(440,320,'Collections, Support and Portal each hand examples to Billing\'s build. A removed field fails on the Collections examples. An unknown partner hands in nothing.',
+ [['Collections','total, credited',P],['Support','total, lines',G],['Portal','lines, dueDate',G]].map(([t,s,c],i)=>box(10,16+i*76,150,58,t,s,c)+ar(164,45+i*76,262,[100,122,144][i],c)).join('')
+ +box(266,82,164,80,'Billing\'s build','runs all examples',B)+tx(348,192,'removes credited:','s')+tx(348,212,'stops here','',P)
+ +box(10,250,150,54,'Unknown partner','',S,3,DASH)+tx(176,282,'no examples, no warning','s','','start'));
+
+exercises('x-1',{tactical:[
+['Analyze',`<p>Inventory returns <code>available: 14</code>, documented as "units available". On the shelf are 20 units, 2 of them damaged. 6 are reserved, and 10 more arrive tomorrow. The figure is recomputed every 10 minutes, and the product sells 3 a minute. Name two other numbers that would fit the same documentation. Then say what Checkout may promise a customer on the strength of this 14.</p>`,
+`<p>14 is 20 − 6. Leaving out the damaged ones gives 12. Counting tomorrow's delivery gives 24, or 22 without the damaged. All of them are "units available" to somebody.</p><p>Checkout may promise nothing. In 10 minutes 30 units can be sold, so all 14 can be gone while the figure still says 14. A reading of stock is good for a label like "in stock". A promise needs a different request: one that sets a unit aside and can be refused. The missing sentences are which units count, and how old the number may be. The missing operation is the hold.</p>`],
+['Apply',`<p>Four lines from a provider's change log. For each, name the part of the agreement it touches (shape, meaning, limits, time, failure), and say what kind of caller it hurts.</p><p>(a) Average response goes from 80 to 900 ms, because of a new fraud check. (b) The error text "Customer not found" becomes "No such customer". (c) Invoice numbers, documented as text, grow from 10 to 12 characters. (d) Invoices older than 24 months are moved to an archive.</p>`,
+`<p>(a) Time. Callers with a timeout under a second now give up on work that succeeds. (b) Failure. Callers that compare the text, often because no error code was offered. (c) Shape, within what was promised. It hurts callers with a 10-character column, and some will cut off the last two without an error. (d) Limits. An auditor's yearly job that runs once and isn't in anybody's tests.</p><p>Only (c) is clearly allowed by the contract, and it may do the most harm. Being in the right doesn't shorten the incident.</p>`],
+['This week',`<p>Take one integration where your system is the caller. Find five things in your code that rely on the other side: an order, a default, a speed, an error, an age. For each look for the sentence that promises it.</p>`,
+`<p>Done when each of the five has either a link to the sentence or a question that you've sent to the provider, and the one that would do most harm has a test on your side. Most people find one or two promised. A good finding is specific: "line 88 takes the first address as the billing address" is one, and "we depend on their uptime" isn't.</p>`,'What good looks like']],
+strategic:[
+['Judge',`<p>A claims service returns claims sorted by date. It was never documented. The sort now costs $2,600 a month in database capacity, and the cost follows the number of calls. There are 40 consumers: 11 internal, 29 partners. Three internal ones make 85% of the calls. During a two-hour trial without the sort, two partners complained. You have four engineers and a roadmap full until autumn.</p><p>Choose what to do for the next year: document the order and keep it, remove it with 60 days' notice, or something else. Say what would change your mind.</p>`,
+`<p><b>A position that holds:</b> keep the order as the default, and promise it from now on. Add an option to ask for unsorted results, and move the three large internal callers to it. That saves about 85% of the cost, $2,210 a month, by talking to three teams instead of forty.</p><p><b>Why not remove it:</b> two complaints in two hours are the callers who noticed. Others will show wrong data without knowing, as the portal in this lesson did, and a monthly job wouldn't have run during the trial. The remaining saving is $390 a month. That doesn't pay for support calls from 29 partners.</p><p><b>Also right:</b> removing it with notice, if the consumers were all internal or if the sort stood in the way of something worth far more than $31,200 a year, such as splitting the database.</p><p><b>What would change it:</b> finding that a partner also makes heavy use, or a sharding plan on the roadmap.</p><p><b>The usual miss:</b> arguing about whether the order was ever promised. That settles who is to blame. It doesn't change who breaks.</p>`,'Compare your answer']]});
+
+exercises('x-2',{tactical:[
+['Apply',`<p>A claims screen makes one call for the claim, then one for each of its 6 documents, then two for each document (thumbnail and comments). The round trip is 25 ms and the server works 5 ms on each call. The target is 150 ms. Work out the page time one call at a time, and with everything in parallel that can be. Is a combined request needed?</p>`,
+`<p>1 + 6 + 12 = 19 calls. One at a time: 19 × 30 = 570 ms. In parallel there are three rounds, since documents need the claim and details need the documents: 3 × 30 = 90 ms. That meets the target without a new interface.</p><p>A combined request where the server does the same work in sequence takes 25 + 19 × 5 = 120 ms. It also meets the target, and is slower than the parallel version.</p><p>What the average hides is the tail. If 1 call in 100 takes over a second, 19 calls give 1 − 0.99<sup>19</sup> = 17% slow pages. If that's the complaint, fewer calls help, and parallel ones don't.</p>`],
+['Analyze',`<p>Four messages, with what the sender said about each. Which are misnamed or sent the wrong way?</p><ol type="a"><li><b>CustomerAddressChanged.</b> "Whoever keeps an address may want to know."</li><li><b>InvoiceReady.</b> "Then Email sends it. If the customer doesn't get it within a day, we get the call."</li><li><b>RecalculatePremium.</b> "Three services pick it up, and one of them will do it."</li><li><b>GetCreditLimit,</b> through a queue. "We wait up to 200 ms for the answer."</li></ol>`,
+`<p>(a) is an event, and fine. (b) is a command dressed as an event. The sender is answerable for the outcome, so it should be "send this invoice", to one receiver, with a result that the sender waits for and an alarm if none comes. (c) is a command with three receivers, so nobody owns it. Two of them may do it, or none. Pick one. (d) is a query. The sender can't go on without the answer, so the queue adds waiting and a second thing that can be down. Make it a direct call.</p>`]],
+strategic:[
+['Judge',`<p>A subscription platform has 60 partners. Each asks every 5 minutes for "changes since my bookmark". Sales expects 400 partners in two years. An engineer proposes replacing this with calls from you to each partner, "because polling won't scale". Four partners say they need changes within a minute. You have two engineers for integrations, who are also on call for them.</p><p>Decide what the platform offers in two years' time, and in which order you build it.</p>`,
+`<p><b>Check the reason first.</b> Today that's 60 × 288 = 17,280 requests a day. At 400 partners it's 115,200, or 1.3 a second. Load is no argument at either size.</p><p><b>A position that holds:</b> the bookmark feed stays, as the one source of truth for everybody. For those who need speed, add a hint: a small call that says "something changed, come and look". If a hint is lost, the next regular poll picks the change up, so you need no long retry queue per partner. Build it for the four, with a fixed short retry and no delivery promise in the contract.</p><p><b>What it avoids:</b> with full delivery to 400 partners, if 1% are down on a given day, four partners' backlogs are yours to store, replay and explain. Two engineers would do little else. Once partners have built on delivery, you can't go back.</p><p><b>Also right:</b> letting the four poll every 30 seconds. That's 4 × 2,880 = 11,520 more requests a day and no new code.</p><p><b>What would change it:</b> large partners who can't make outgoing calls, or a contract that pays for guaranteed delivery.</p><p><b>The usual miss:</b> choosing by freshness, and not asking who works on Sunday when a partner's server is down.</p>`,'Compare your answer'],
+['Your system',`<p>List the calls your main service waits for while a user waits. Over the next 12 months, which one would you turn into a message, and which one should stay a call even though it has caused incidents? Write what the user will be told in the first case.</p>`,
+`<p>A good answer picks the first by what the user needs to know at that moment, and not by which has failed most. It gives the sentence the user will read, such as "we'll confirm by mail", and names who agreed to it. It names what has to be built to make that sentence true: an open item, a deadline, an alarm.</p><p>For the one that stays, it says what the caller does when it's down, such as use a limit from yesterday, or refuse. Weak answers move a call onto a queue and then have the page poll for the result. Both systems still have to be up, and there are more parts.</p>`,'What good looks like']]});
+
+exercises('x-3',{tactical:[
+['Apply',`<p>Found in three configuration files:</p><ul><li>Console calls Claims: timeout 10 s, one try.</li><li>Claims calls Documents: timeout 4 s, three tries, no pause.</li><li>Documents calls Storage: timeout 3 s, two tries, no pause.</li></ul><p>Ignore the services' own work and the network. Find every place where an outer wait is shorter than the work inside it. Then give settings that fit into the console's 10 s.</p>`,
+`<p>Documents may take 2 × 3 = 6 s, and Claims waits 4. So Claims gives up while Documents is one second into its second try, and then starts another one beside it. Claims may take 3 × 4 = 12 s, and the console waits 10. So the third try can be cut off at 2 of its 4 seconds.</p><p>One set that fits: Storage 3 s with two tries (6 s), Claims waits 6.5 s with one try, console 10 s. Or Storage 2 s with two tries (4 s), Claims 4.5 s with two tries (9 s), console 10 s. The second has more chances, and up to four tries reach Storage. The first is easier on a struggling system.</p>`],
+['Analyze',`<p>A caller sent "pay out claim 88" and got one of these. After which ones does it <i>know</i> that no money moved?</p><ol type="a"><li>Connection refused.</li><li>400, "account number invalid".</li><li>503 from a load balancer.</li><li>504, gateway timeout.</li><li>Connection reset after the request was sent.</li></ol>`,
+`<p>(a) Yes, for that try. No connection, so nothing was sent. (b) Yes, if the contract says that 400 means rejected before any work. That's the normal reading, and worth a sentence. (c) Not by itself. Many balancers send 503 when no server was available, and some when a server dropped the connection halfway. Ask whoever runs it. (d) No. The gateway stopped waiting, and the service behind it may have finished. (e) No.</p><p>So two of five at most. Code that treats every error as "not done" is wrong in the other three.</p>`],
+['This week',`<p>Find one call in your system that changes something elsewhere, and look at what the code does on a timeout. Then ask production for last month's timeouts on it, and check a sample of ten against the other side's records.</p>`,
+`<p>Done when you can say "of ten timeouts, n had taken effect", and there's a ticket that gives that outcome its own state. If the other side can't tell you, that's the finding. Write it down as a gap in the contract.</p>`,'What good looks like']],
+strategic:[
+['Judge',`<p>An insurer pays 40,000 claims a month through a bank gateway, at $850 on average. For 0.2% of payments no answer comes. The gateway has no way to ask about a payment and ignores repeated references. It does deliver a file at 6 the next morning with every payment made, including your reference. In the past, 70% of the unanswered payments turned out to be paid. Double payments are recovered in 90% of cases, with about an hour of staff time each. The gateway's contract is up for renewal in nine months.</p><p>Decide what happens to an unanswered payment from now on, and what you'll do at the renewal.</p>`,
+`<p><b>The size of it.</b> 0.2% of 40,000 is 80 a month, $68,000. Sending again at once pays 70% of them twice: 56 payments, $47,600, of which 10% or $4,760 is never recovered, plus 56 hours of work.</p><p><b>A position that holds:</b> wait for the file. Show the payment as "being confirmed, by tomorrow 9:00". In the morning, send again only the ones that aren't in the file, about 24 a month. The cost is that 24 customers get their money a day later, and that 56 wait for a message about money they already have.</p><p><b>At the renewal:</b> ask for a status query or recognized references, and put it in the price talk. Don't change gateway for it. The harm you have left is 24 one-day delays a month, and a move would cost far more than that is worth.</p><p><b>What would change it:</b> a promise of payment within the hour, a weekend without a file, or ten times the volume. Then a gateway that recognizes references is a requirement, and nine months is about the time it takes to change.</p><p><b>The usual miss:</b> building a clever retry. Nothing on your side can make a payment repeatable if the other side doesn't recognize it.</p>`,'Compare your answer']]});
+
+exercises('x-4',{tactical:[
+['Apply',`<p>Each of four layers makes two tries. Users send 120 requests a second. The provider at the bottom can take 400 calls a second. What does it receive when everything fails? What does it receive on a normal day, when one try in five fails independently? What does it receive in both cases if only the lowest layer retries?</p>`,
+`<p>Everything fails: 2<sup>4</sup> = 16 tries each, 120 × 16 = 1,920 a second, nearly five times what it can take. Normal day: (1 − 0.2<sup>16</sup>) / 0.8 = 1.25 tries, 150 a second.</p><p>Only the lowest layer: 240 when everything fails, and (1 − 0.2²) / 0.8 = 1.2 tries or 144 a second on a normal day. The normal-day numbers are almost equal, so no load test in good weather would have told the two apart. On that day 4% of requests now fail in the end, where before almost none did. That's the price, and it may justify a third try at the lowest layer.</p>`],
+['Analyze',`<p>This runs in Orders. Find what's wrong. There are at least three faults.</p><pre>for (var attempt = 1; attempt &lt;= 3; attempt++)
+{
+    var key = Guid.NewGuid().ToString();
+    if (await cache.SetIfAbsentAsync(key, "seen", OneHour))
+    {
+        var r = await billing.ChargeAsync(orderId, amount, key, ct);
+        if (r.Ok) return r;
+    }
+}
+throw new PaymentFailedException(orderId);</pre>`,
+`<p>(1) The key is new on each try, so Billing can't recognize a repeat. It should be made once for the intention and stored with the order. (2) Checking the key in the caller's cache protects nothing. A fresh key is always absent, and only the receiver knows whether the work was done. (3) After three tries it reports "failed" when the truth may be "unknown". (4) It retries everything that isn't Ok, including a refused card. (5) No pause between tries, and no random part.</p><p>The first is the expensive one. This code looks as if it used idempotency keys, and it would pass a review that only asks whether there is one.</p>`],
+['Apply',`<p>A field app queues charges while it's offline and sends them when it can, for up to 7 days. Billing forgets keys after 24 hours. There are 30,000 charges a day at $60 on average. In 0.05% the first try worked, its reply was lost, and the app repeats it after more than 24 hours. What is charged twice in a month of 30 days? Storing a key takes 200 bytes. How long would you keep them?</p>`,
+`<p>0.0005 × 30,000 = 15 a day, 15 × 60 = $900 a day, $27,000 in 30 days. Every part works as designed.</p><p>Keep keys longer than the 7 days, with room for a phone that lay in a drawer. 30 days is 30,000 × 30 × 200 = 180 MB, which is nothing. Write both numbers into the contract: callers may repeat for 7 days, and keys are kept for 30. And make the app refuse to resend after day 7.</p>`]],
+strategic:[
+['Judge',`<p>A shop's Billing gets about 14 double charges a day out of 20,000 orders, from phone apps that send no key. An engineer proposes to refuse any charge with the same customer, the same amount and the same day as an earlier one. It can be live tomorrow. The records show that 0.6% of orders are honest repeats: same customer, same amount, same day. Within 10 minutes that's only 0.03%. Of the double charges 13 of 14 come within 10 minutes. A double charge costs about $18 to put right. An average order is $80. A new app version that sends keys takes 2 months to build, and history says 95% of users have it 90 days later.</p><p>Decide what to do tomorrow, and where this should be in six months.</p>`,
+`<p><b>Price the proposal.</b> 0.6% of 20,000 is 120 honest orders refused a day, to save 14 × $18 = $252. If only a quarter of those customers give up, that's 30 × $80 = $2,400 in lost sales. The cure costs about ten times the illness.</p><p><b>A position that holds:</b> tomorrow, use the same rule with a 10-minute window. It catches 13 of 14 and touches 0.03%, or 6 honest orders a day. Don't refuse those. Ask: "You just paid $80. Pay again?" That makes the customer state the intention, which is what a key does. Start on the app at once. After five months 95% of users send keys, so switch the rule off for requests that have one, and keep it for the rest.</p><p><b>What it forecloses:</b> nothing, if the rule is marked as temporary and has a date. Left alone, it becomes an undocumented limit that a business customer placing identical orders will meet in two years.</p><p><b>What would change it:</b> a much higher cost for a double charge, for instance with debit cards and overdraft fees.</p><p><b>The usual miss:</b> taking equal content for equal intention.</p>`,'Compare your answer'],
+['Plan',`<p>A company has 14 services. A shared client library makes three tries on every call, in every layer, and the longest chain has four layers. Last year a 4-minute fault became a 50-minute outage and a 6-minute one became 80, both with the database flooded by repeats. 30 operations change something, and 9 of them accept a key. A platform team of three owns the library. The 14 services belong to six other teams, which pick up library releases within about a month.</p><p>Plan two quarters. What comes first, who pays, and what do you not do?</p>`,
+`<p><b>See what hurts most.</b> Four layers of three are up to 81 tries. 130 minutes of outage from 10 minutes of faults means that 120 minutes came from the repeats.</p><p><b>A sequence that holds:</b></p><ul><li><b>Month 1:</b> a retry budget in the library, 10% of recent calls. One team, one change, and it caps the flood whatever the layers do. The six teams only have to take a release.</li><li><b>Month 2:</b> retries off by default for operations that change something and have no key. Some faults will now be visible that used to be hidden. Warn the teams, and say that the alternative was doubles.</li><li><b>Months 2 to 6:</b> keys for the other 21 operations, in the order of what a double costs. This work falls on the owning teams, and the platform team supplies the code for storing them. Perhaps 10 or 12 get done. Say which ones won't be.</li><li><b>Last:</b> the rule on which layer retries. It needs agreement between teams, and with the budget in place it has stopped being urgent.</li></ul><p><b>Also right:</b> keys first, if doubles have cost more than the two outages. You'd need to show that.</p><p><b>What would change it:</b> services that don't use the library. Count them in week one.</p><p><b>The usual miss:</b> opening with a standard for all teams to follow. It's the slowest step, and it depends on the people who have the least to gain.</p>`,'Compare your answer']]});
+
+exercises('x-5',{tactical:[
+['Apply',`<p>Messages arrive at 90 a second during the day. There are 4 partitions and 4 readers, each able to handle 27.5 a second. The readers are down from 9:00 to 10:30. When are they caught up? At 10:30 a colleague starts four more readers. What changes? What would it take to be caught up by 13:30?</p>`,
+`<p>Waiting at 10:30: 90 × 5,400 = 486,000. Capacity is 4 × 27.5 = 110 a second, so 20 to spare: 24,300 s, or 6 h 45 min. Caught up at 17:15, if the day rate holds.</p><p>The four extra readers change nothing. Each partition has one reader at a time, so they sit idle.</p><p>By 13:30 is 10,800 s. You need 486,000 / 10,800 + 90 = 135 a second, or 33.75 for each reader, which is 23% faster. Writing to the database in groups may do it. Adding partitions doesn't help with the messages already waiting, and it sends keys to new partitions, which breaks their order.</p>`],
+['Analyze',`<p>A claims system sends <b>ClaimOpened</b>, <b>DocumentAdded</b>, <b>ClaimClosed</b> and <b>CustomerMerged</b> (A is now part of B). A status board shows each claim. A timeline shows everything about one customer in sequence. Each claim belongs to one customer, and one corporate customer has 30% of all claims. Choose the key. What goes wrong with it?</p>`,
+`<p>Customer. A claim has one customer, so this also keeps each claim's messages in order, and both readers are served. Claim as the key would serve only the board.</p><p>Two problems are left. <b>CustomerMerged</b> concerns two keys. Messages for A may still be unread in one partition when the merge is read in another. Send it under both keys, and let the timeline cope with a late message for A by looking up who A is now. And the corporate customer puts 30% of the traffic into one partition, so that one needs 30% of the total capacity however many partitions you add. If it can't keep up, that customer has to be split by claim, and the order of its timeline comes from a version number instead.</p>`],
+['This week',`<p>For one queue you run, find the average arrival rate, the highest rate its readers have ever reached, the number of partitions, and how long messages are kept.</p>`,
+`<p>Done when you can write: "after an outage of one hour we're caught up in n hours, and after an outage of m hours we start losing messages", and somebody on call has read it. Use the highest rate you've seen, and say when. A figure from a design document isn't a measurement.</p>`,'What good looks like']],
+strategic:[
+['Plan',`<p>Inventory's queue runs at 75% of its readers' capacity, and traffic grows 4% a month. Operations has promised the business that after a one-hour outage, stock is right again within four hours of the restart. There are two ways to get more capacity. More partitions: 4 months for two people, because the order per product has to be kept during the move. Handling messages in groups: 1 month, doubles capacity, and every message arrives up to 2 seconds later. Nothing has failed so far this year.</p><p>Say what you'd do over the next two years, and when.</p>`,
+`<p><b>Turn the promise into a load.</b> Four hours after a one-hour outage means load / (capacity − load) is at most 4, so load at most 80%. From 75%, at 4% a month, that's reached in ln(0.80 / 0.75) / ln 1.04 = 1.6 months. The promise fails in about seven weeks, when nothing else has gone wrong. The queue itself overflows only after 7.3 months.</p><p><b>A position that holds:</b> do the groups now. It's the only option that's ready in time. It halves the load to 37.5%, and 80% is then 19 months away. Start on partitions around month 13 to 15, when there's still room for a 4-month project that runs late. Use the time to fix the key, because moving is when you can change it.</p><p><b>Also right:</b> change the promise. Ask the business what eight hours of wrong stock costs after a rare outage. If the answer is "not much", you've saved a project.</p><p><b>What would change it:</b> a reader for whom 2 seconds matter, such as a check before a sale. Or growth of 8%, which brings 80% to month 10.</p><p><b>The usual miss:</b> planning for the day the queue overflows. The promise breaks almost six months earlier, and nobody sees it until the next outage.</p>`,'Compare your answer']]});
+
+exercises('x-6',{tactical:[
+['Apply',`<p>Settling a claim has four steps. Today they run in the order reserve, letter, payout, fraud check. Find a better order, and its cost per claim. Refusals are independent.</p><div class="scroll"><table><thead><tr><th>Step</th><th>Refused</th><th>Cost of making up for it</th></tr></thead><tbody><tr><td>F: fraud check</td><td>8%</td><td>$0</td></tr><tr><td>R: reserve funds</td><td>1%</td><td>$0.20</td></tr><tr><td>P: print and send the letter</td><td>0.5% (address unusable)</td><td>$4</td></tr><tr><td>O: pay out</td><td>3% (account closed)</td><td>$60</td></tr></tbody></table></div>`,
+`<p>Today (R, P, O, F) the fraud check comes after everything, so 8% of the claims that got that far cost 0.20 + 4 + 60 = $64.20. In all about $5.03 a claim.</p><p>Best as the table stands: F, R, P, O. A refused letter costs 0.92 × 0.99 × 0.005 × $0.20, about 0.1 cent. A refused payout costs 0.92 × 0.99 × 0.995 × 0.03 × $4.20 = 11.4 cents. Together 11.5 cents. With the payout before the letter it's 27 cents, because then a bad address reverses a payment.</p><p>Better still, question the table. Why should a bad address reverse a payout at all? If a letter that can't be delivered is simply fixed and sent again, it never refuses, and can go last: F, R, O, P. All that's left is 0.92 × 0.99 × 0.03 × $0.20, about half a cent. And no letter says "we've paid you" before it's true.</p>`],
+['Apply',`<p>A product has 20 units. 40 checkouts an hour each hold one unit. 30 of them finish, 4 minutes after they start on average. 10 are abandoned, and their hold runs out. How many units are held on average if holds last 15 minutes? If they last 60? What does the customer contact team hear in the second case?</p>`,
+`<p>Average held = arrivals an hour × hours held. Finished: 30 × 4/60 = 2. Abandoned with 15 minutes: 10 × 0.25 = 2.5, so 4.5 in all. With 60 minutes: 10 × 1 = 10, so 12 of 20 units.</p><p>They hear "your site says sold out, and an hour later it's back". A good limit is a bit longer than an honest checkout takes. Look at the slowest 1% of finished checkouts, and ask for more time on the page when it runs out, instead of giving everybody an hour.</p>`],
+['Analyze',`<p>The component that runs the order saga saved "next: book carrier" and then stopped. It restarts ten minutes later. What does it know, what must it do, and what must have been agreed with the carrier for that to be safe?</p>`,
+`<p>It knows that the goods are held and the card is authorized. It doesn't know whether the booking was made, since it may have stopped before or after the call. It has to make the same call again, with the same booking reference as before, so that reference must have been saved along with "next: book carrier". The carrier must recognize a repeated reference, or offer a query by reference.</p><p>It should also look at the clock. If goods are held for 15 minutes and ten have passed, it should extend the hold before going on.</p>`]],
+strategic:[
+['Judge',`<p>Orders and Inventory were split into two services three years ago. One team of seven now owns both, on two databases of the same kind. The saga between them causes 9 incidents a quarter, at 5 hours each, and somebody spends 2 days a month reconciling. The warehouse division may take over Inventory in about 18 months. Your director puts that at 40%.</p><p>Three options. Leave it. Merge the two services: 12 person-weeks, and as much again to split them later. Or keep both code bases separate, but put their tables into one database, in two schemas, so that placing an order and holding stock is one transaction: 3 person-weeks. Decide, and say when you'd look at it again.</p>`,
+`<p><b>What it costs now:</b> 9 × 5 = 45 hours, plus 6 days or 48 hours, is 93 hours a quarter. That's about 2.3 person-weeks at 40 hours.</p><p><b>A position that holds:</b> one database, two schemas. It pays back in 3 / 2.3 = 1.3 quarters, and the code stays divided, so if the warehouse takes over, you bring back a saga at one known place. Merging pays back in 12 / 2.3 = 5.2 quarters, over 15 months. That's just about when a 40% chance of another 12 weeks arrives.</p><p><b>What it costs:</b> the two services can no longer be up, moved or scaled apart at the data level, and someone will be tempted to join across the schemas. Forbid it with database permissions. A rule in a document won't last.</p><p><b>Also right:</b> leaving it, if the takeover were 90% and six months away.</p><p><b>When to look again:</b> when the takeover is decided either way. If it's called off, a full merge competes as an ordinary refactoring.</p><p><b>The usual miss:</b> making the saga better. It's the right tool across a boundary you need, and here the boundary serves nobody at present.</p>`,'Compare your answer'],
+['Judge',`<p>3,000 orders a day. All the steps take 20 seconds in the middle case, and over 2 minutes for 5% of orders. 1.8% are refused by a step after the customer has left the page. Product wants "Order confirmed!" at once, with an apology and a $15 voucher when it turns out wrong. Engineering wants the page to wait until all steps are done. In a trial, waiting lost 0.6% of orders, at a margin of $22 each. What should customers be told for the next year, and what would you measure to revise it?</p>`,
+`<p><b>Count both.</b> Confirming at once: 1.8% of 3,000 = 54 wrong confirmations a day, $810 in vouchers, and some customers who don't come back. Waiting: 0.6% = 18 lost orders a day, $396. On these numbers waiting is cheaper, before counting trust.</p><p><b>A position that holds:</b> a third text that's true: "We have your order. You'll get a confirmation within ten minutes." Nobody waits, and nothing is taken back. Its cost isn't known, since neither trial tested it. So run it against waiting for a month, and count lost orders and calls that ask "did it go through?".</p><p><b>The longer view:</b> the 1.8% is the real lever. If most refusals come from one step, such as unusable addresses, check that before the customer leaves. At 0.3% there would be 9 a day, $135, and confirming at once becomes reasonable.</p><p><b>What would change it:</b> goods sold by the minute, such as event tickets, where "we'll tell you in ten minutes" isn't acceptable. There, wait.</p><p><b>The usual miss:</b> treating this as wording. Each text needs a different system behind it.</p>`,'Compare your answer']]});
+
+exercises('x-r1',{tactical:[
+['Apply',`<p>The portal waits 10 s for Entitlements and tries twice. Entitlements waits 4 s for Billing and tries three times, without pauses. Ignore everything else. Where does this go wrong, and how often can Billing be asked to add the same seats? Give settings that work with one person waiting at most 10 s.</p>`,
+`<p>Entitlements may need 3 × 4 = 12 s, and the portal gives up at 10. It then starts a second request while the first is on its last try. Billing can be asked 2 × 3 = 6 times, and the person waits up to 20 s. Better: the portal tries once and waits 10. Entitlements tries twice at 4 s, 8 s in all. With a key made when the admin presses the button, whatever is repeated counts once. Reread <a href="#lesson-3">lesson 3</a> for the budget and <a href="#lesson-4">lesson 4</a> for the key.</p>`],
+['Analyze',`<p>A customer has 20 seats. An admin adds 5, then removes 2. Sign-in receives the first message, the second, and the first again. What does Sign-in show if <b>SeatsChanged</b> carries "+5" and "−2"? If it carries "25" and "23"? Design the message.</p>`,
+`<p>As changes: 20 + 5 − 2 + 5 = 28. As states: 25, 23, 25, so it ends on 25. Both are wrong, since it should be 23. Send the customer, the number of seats, and a version that Entitlements raises with every change. Sign-in ignores anything that isn't newer than what it has. Entitlements can hand out versions because it's the only one that decides. Reread <a href="#lesson-5">lesson 5</a>.</p>`],
+['Analyze',`<p>To make retries safe, a developer replaces "add 5 seats" with "set seats to 25", which is idempotent. Two admins of the same customer both see 20. One adds 5, and a minute later the other adds 3. What happens? Give two repairs.</p>`,
+`<p>The second sends "set seats to 23", and the first admin's 5 seats shrink to 3 in all. The customer wanted 28. Setting a value is safe to repeat and unsafe to run beside another change. One repair: send the version you saw, "set to 23 if it's still version 7", and make the second admin look again. The other: keep "add 3", with a key. The second loses no work. The first makes sure that each admin knew the total they were approving, which matters when it's billed. Reread <a href="#lesson-4">lesson 4</a>.</p>`],
+['Apply',`<p>On January 1 renewals put 90,000 messages on the queue at once. Normally 5 a second arrive. Sign-in handles 30 a second. How long until it has caught up? A customer buys 50 seats at 0:10 that night. What do its new users see, and what's the cheapest change that spares them?</p>`,
+`<p>90,000 / (30 − 5) = 3,600 s, one hour. Handled in order, the purchase at 0:10 has nearly all of the backlog ahead of it: by then 18,000 have been handled and 3,000 have arrived, so 75,000 are in front, and it's reached 2,500 s later, near 0:52. Until then the new users are turned away.</p><p>Cheapest: before Sign-in <i>refuses</i> someone, it asks Entitlements directly. Refusals are rare, so the extra calls are few, and the copy still serves everybody else. A separate queue for renewals also works. Reread <a href="#lesson-5">lesson 5</a>.</p>`]],
+strategic:[
+['Judge',`<p>Sign-in works from its copy when Entitlements can't be reached. A large customer now demands that removed seats take effect within a minute, always, because people who have left the company must be locked out. Other customers have complained only about the opposite, being locked out when something was down. Entitlements was unreachable for 5 hours in total last year. Decide how the two systems should agree over the next few years, and write the sentence for the contract.</p>`,
+`<p><b>The two demands conflict only during an outage.</b> When Entitlements can't be reached, Sign-in must let people in on old data or keep them out. No design removes that choice. It can only be given to somebody.</p><p><b>A position that holds:</b> give it to the customer, as a setting with a default. Default: "If we can't confirm your seats, we use the last known state for up to 24 hours." Strict: "If we can't confirm within one minute, nobody signs in." The strict customer accepts about 5 hours a year of nobody signing in, and that number goes into the talk with them. Most will reconsider.</p><p>Also separate the two kinds of change. Locking out one named person is a security matter and deserves its own fast path. The number of seats is a billing matter and can lag by hours. The customer asked for the first in the words of the second.</p><p><b>What would change it:</b> a regulated market where strict is the law. Then invest in making Entitlements more available, since its downtime becomes everybody's.</p><p><b>The usual miss:</b> promising one minute and staying silent about outages. Reread <a href="#lesson-1">lesson 1</a> for writing it, and <a href="#lesson-2">lesson 2</a> for who has to be up.</p>`,'Compare your answer'],
+['Plan',`<p>Next year three resellers will change seats through an interface, without a person looking at the page. They'll make 200 times as many changes as all admins do by hand. Entitlements has one interface, built for the portal. Name the first three things you'd settle in the contract before the first reseller connects, in order, and say what each would cost to add a year later.</p>`,
+`<p><b>One order that holds:</b></p><ol><li><b>A key on every change, and how long it's kept.</b> Programs repeat where people give up. Added later, it's a new demand on three companies that have working code, so it stays optional and the doubles go on.</li><li><b>A credential for each reseller, with a limit on calls.</b> Without it one reseller's faulty loop takes down the admins as well, and you can't tell who it is. Issuing credentials later means changing all three at the same time.</li><li><b>What a change means and when it counts:</b> the version, which invoice it falls on, and how soon Sign-in follows. Later, changing this is changing a meaning, which is the worst kind.</li></ol><p>Other lists pass if the order follows from what is expensive to add afterwards. Speed, bulk requests and a nicer format can all come later at their normal price. The usual miss is to open with those, since they're what resellers ask for. Reread <a href="#lesson-1">lesson 1</a> and <a href="#lesson-4">lesson 4</a>.</p>`,'Compare your answer']]});
+
+exercises('x-7',{tactical:[
+['Apply',`<p>Five changes to a subscription interface. Callers are old and ignore unknown fields. Which ones can break them?</p><ol type="a"><li>When cancelling, <code>reason</code> becomes required.</li><li><code>endDate</code> in the reply may now be empty, for open-ended subscriptions.</li><li>The request accepts a new optional <code>pauseUntil</code>.</li><li>Pages of results are documented as "up to 100 entries". They go from 100 to 50.</li><li><code>id</code> in the reply changes from a number to text, <code>"5120"</code>.</li></ol>`,
+`<p>(a) breaks: it demands more of a request. (b) breaks: old readers meet something they've never seen. Some will crash, and some will take empty for "already ended". (c) is safe as a request. But once anybody uses it, there are paused subscriptions, and old readers will see those in replies, so look at which status they get. (d) is within the contract, and breaks callers that only ever read the first page. (e) breaks typed clients. Loosely typed ones may go on and then sort 1000 before 999.</p>`],
+['Apply',`<p>Events are kept on a queue for 30 days. New writers, with a changed event, roll out from March 10 to March 12. Operations may roll back until March 17. When must the last reader that only knows the old form be gone? When can readers drop the code for the old form? What if the finance team may replay the last 90 days from an archive?</p>`,
+`<p>If the old readers can't read the new form, they must all be replaced before March 10, when the first new event is written.</p><p>An old-form event can be written until March 17, because of a rollback, and can be read for 30 days after. So the code stays until April 16. With a 90-day replay it's 90 days after March 17, June 15. Counting from March 12 is the usual slip: the rollback period counts as old writers.</p>`],
+['This week',`<p>List every field in the replies you provide whose values come from a fixed list, such as a status, a type or a reason. For each, find out what your two largest consumers do with a value they don't know.</p>`,
+`<p>Done when each consumer's answer is one of: reports it, treats it as a named default, crashes, or silently falls into an "otherwise", and the last kind has a ticket on their side. Add a sentence to the contract that new values may appear, and what to do with them. Do this before the next value is needed.</p>`,'What good looks like']],
+strategic:[
+['Judge',`<p>A claims interface has 25 consumers and four known design faults. Two of them cause 6 incidents a quarter between them. The other two are ugly. Option A is a clean second version that fixes all four: 5 engineer-months, and then 4 engineer-days a month to run both. The last such move took 20 months until the old one could be switched off. Option B fixes one fault at a time in the present version, by adding the new form beside the old and removing the old later: 3 weeks of work for each fault.</p><p>Choose, for a team of four, and say under what conditions you'd choose the other.</p>`,
+`<p><b>Count A in full.</b> 5 months, plus 20 × 4 = 80 days, or about 4 months at 20 days each. That's 9 engineer-months, and every consumer has to do a whole migration, most of which gives it nothing.</p><p><b>A position that holds:</b> B, for the two faults that cause incidents. 6 weeks of work. Each consumer changes only what it uses. Leave the two ugly ones and write down that you know about them. The incidents begin to fall when the largest consumer has moved, which may be this quarter.</p><p><b>When A is right:</b> when the fault is in something that everything hangs on, such as what identifies a claim, who is allowed to see what, or one claim per policy where there can now be several. Those can't be added beside. Also when one old answer can't be computed from the new data, whichever option you take.</p><p><b>What B costs:</b> the interface carries double fields for months, and the removals have to be made to happen. Without an owner for them, B turns into an interface with every form it has ever had.</p><p><b>The usual miss:</b> comparing 5 months with 6 weeks, and leaving out the 20 months and the work of 25 other teams.</p>`,'Compare your answer'],
+['Your system',`<p>Write down the change to one of your interfaces that you expect to be most painful in the next two years. What could you add this quarter, for a day or two of work, that would make it cheaper? Say how sure you are that the change will come.</p>`,
+`<p>Strong answers name a specific widening: one currency to several, one address to many, one owner to shared ownership. They find a small thing that is harmless now, such as sending the currency with every amount although it's always the same, or a sentence that says more values may come.</p><p>They also weigh it. Two days for a change that's 50% likely and would otherwise cost 20 days is a good trade. For one that's 2% likely it isn't, and every field added on a guess has to be maintained as well. Weak answers say "make it generic".</p>`,'What good looks like']]});
+
+exercises('x-8',{tactical:[
+['Apply',`<p>An old interface costs 2 engineer-days a month while anybody uses it. Five callers are left.</p><div class="scroll"><table><thead><tr><th>Caller</th><th>Work to move it</th><th>Notes</th></tr></thead><tbody><tr><td>A, internal</td><td>0.5 days</td><td>New address only</td></tr><tr><td>B, internal</td><td>6 days</td><td>Uses a renamed field</td></tr><tr><td>C, internal</td><td>3 days</td><td></td></tr><tr><td>D, internal</td><td>none</td><td>No calls for 120 days</td></tr><tr><td>E, partner</td><td>20 days, by them</td><td>Contract: 6 months' notice</td></tr></tbody></table></div><p>A colleague wants to move A, B and C this month, "to start saving". What's saved by that? What do you do today?</p>`,
+`<p>Nothing is saved. The 2 days a month stop when the <i>last</i> caller has gone, and that's E, in six months at the earliest. So today's act is E's formal notice. Each month it's put off costs 2 days.</p><p>Second, stop new callers, and find out who D is. Some jobs run once a year. A, B and C (9.5 days) can be done whenever it suits in the next six months, and should be done well before the end, so that they don't become the last. Moving them first feels like progress, and is the wrong end of the critical path.</p>`],
+['Analyze',`<p>Collections and Support have handed in examples that run in Billing's build. Three partners haven't. Which of these would the build catch?</p><ol type="a"><li><code>credited</code> is removed. Collections uses it in an example.</li><li><code>amount</code> changes from after tax to before tax. All examples have 0 tax.</li><li>Replies take four times as long.</li><li>A field is removed that only a partner uses.</li><li>A new status <code>disputed</code> appears in real data.</li></ol>`,
+`<p>Only (a). For (b) the examples need an invoice with tax on it, which is a reason to ask consumers for awkward examples and not typical ones. (c) needs a measurement in production. (d) comes from a consumer that isn't represented, so the build is green and says nothing about that. (e) isn't in any example, and the change is in the data, not in the code under test.</p><p>One in five isn't an argument against the tests. (a) is the most common kind. It's an argument against reading a green build as "nobody will break".</p>`],
+['This week',`<p>For an interface you own, produce the list of who called it in the last 90 days, by system, with the version each one uses.</p>`,
+`<p>Done when at least 95% of the calls are assigned to a named system with a named person, and the remainder has a date after which calls without a credential are refused. If you can't get to 95%, the deliverable is the change to your logging that will give it to you next month.</p>`,'What good looks like']],
+strategic:[
+['Judge',`<p>A subscription platform has revenue of $8.6M a year, $1.9M of it from one customer. That customer wants a <code>riskScore</code> for each account in the public interface. The score comes from a model that your data team retrains every quarter, and after each training the same account can get a different number. Three smaller customers might like it too. The renewal is in five months. An engineer says it's two days' work.</p><p>Decide what you offer, and what you put in writing.</p>`,
+`<p><b>The pressure is real:</b> 22% of revenue and a date. A plain no isn't serious.</p><p><b>A position that holds:</b> offer it, and not in the public interface. Give it its own address, open only to those who've signed for it, with a version of its own. Send the model version and the date with every score. In writing: the score is for ranking accounts against each other, its level changes with each model, there are 30 days' notice before a new one and both run side by side during that time, and the offer is reviewed after a year.</p><p><b>Why not the public one:</b> there, all customers would see a number, set thresholds on it ("refuse above 70"), and be surprised every quarter. Your data team could no longer retrain without notice to everybody. Two days is the price of adding it. That freedom is what it costs.</p><p><b>Also right:</b> a monthly list as a file, if the customer's need turns out to be a review meeting. Ask what they'll do with it before you design anything.</p><p><b>What would change it:</b> if the three others sign as well, and the score keeps stable for a year, it may become a product with a proper promise.</p><p><b>The usual miss:</b> debating the field and not its meaning over time.</p>`,'Compare your answer'],
+['Plan',`<p>Management wants partners on the platform in nine months. The idea is to open the internal order interface to them. It has 140 fields and 11 internal consumers, and was changed 30 times last year. 4 of those changes broke a consumer, and each time it was repaired within a day. Your team has five people. The first partner needs about 12 of the fields. Lay out the nine months.</p>`,
+`<p><b>See what would be lost.</b> Thirty changes a year with a repair within a day works because all 11 consumers are in the building. With partners on it, each of 140 fields needs notice of months. Either the partners break, or the internal work slows down for everybody.</p><p><b>A position that holds:</b> a second, narrow interface for partners, translated from the internal one.</p><ul><li><b>Months 1 to 2:</b> with the first partner, go through real tasks and settle the 12 fields, their meaning, and the errors. Promise little.</li><li><b>Months 3 to 5:</b> build the translation, with credentials per partner, limits, keys on changes, and a test environment.</li><li><b>Month 6:</b> the partner builds against the test environment. Put its examples into your build.</li><li><b>Months 7 to 8:</b> live with one partner, and change what was misunderstood while there's only one to ask.</li><li><b>Month 9:</b> publish the notice periods, and admit the second.</li></ul><p><b>What it costs:</b> a layer to maintain, and new fields for partners take a few days more. In return the internal interface can still change 30 times a year.</p><p><b>What would change it:</b> if partners needed 100 of the 140 fields, translation would be mostly copying. Then freeze the internal one and say so to its consumers.</p><p><b>The usual miss:</b> opening it "as a beta". Partners build on a beta exactly as they'd build on anything else.</p>`,'Compare your answer']]});
+
+exercises('x-r2',{tactical:[
+['Apply',`<p>Payroll will support contractors. In the partner interface each person has <code>type</code>, until now always <code>employee</code>. It will also be <code>contractor</code>. Contractors have no <code>taxClass</code>, a field that was always filled. 46 partners read this. Which of the changes break them, and in what order do things have to happen?</p>`,
+`<p>Both break. They're new things in a reply: a value that was never seen, and an empty field that never was empty. Partners that don't look at <code>type</code> will book contractors as employees and report no error. Readers have to go first. Announce it, put both cases into the test environment, and keep contractors <i>out</i> of the partner interface until a partner says it's ready, by a setting for each partner. Then no partner has to wait for the slowest of the 46. Reread <a href="#lesson-7">lesson 7</a>.</p>`],
+['Analyze',`<p>A run pays 1,200 companies with 45 employees on average, one order each to the bank gateway. In 0.1% no answer comes. The gateway recognizes a repeated reference. A developer proposes employee + month + amount as the reference. How many unknowns are there in a run? What's wrong with the reference, and what would you use?</p>`,
+`<p>1,200 × 45 = 54,000 orders, so 54 unknowns in every run. The proposed reference fails when somebody really is owed the same amount twice in a month, for instance two equal bonuses: the second is silently not paid. It also fails the other way. If the amount is corrected between two tries, the repeat looks new and the person is paid twice. Use an identifier that Payroll gives to each payment when it decides on it, and saves before sending. Reread <a href="#lesson-4">lesson 4</a>, and <a href="#lesson-3">lesson 3</a> for saving the intent.</p>`],
+['Apply',`<p>The gateway takes 20 orders a second, and stops for the day at 15:00. The run of 54,000 starts at 13:00. At 13:30 the gateway fails. It's back at 14:00. Is the run finished in time? What's the latest moment it could have come back? What should people be told if it comes back later than that?</p>`,
+`<p>The whole run takes 54,000 / 20 = 2,700 s, 45 minutes. By 13:30, 36,000 are out and 18,000 are left. They take 15 minutes, so it's done at 14:15. The latest restart is 14:45.</p><p>After that, some people are paid today and some tomorrow. Payroll knows exactly which, if each payment has its own state. So tell only those, and tell their employers first. And start at 9:00 next month: nothing in the case says the run has to start two hours before closing time. Reread <a href="#lesson-5">lesson 5</a>.</p>`],
+['Analyze',`<p>18 of the 46 partners have handed in examples that run in Payroll's build. The build is green. What do you know about the next release, and what do you look at for the rest?</p>`,
+`<p>That 18 partners' examples still work. 28 are silent. For those, compare the schemas of old and new for what was removed or widened. Look at which partners call the parts that changed. And release to the test environment some weeks earlier, with a request to run their own checks. Ask the large silent ones by name. Reread <a href="#lesson-8">lesson 8</a>.</p>`]],
+strategic:[
+['Judge',`<p>Today payment orders go out at 13:00 and can be recalled until 18:00. About 11 companies a month use that, mostly after a wrong file. Product wants to move to instant payments, which arrive in seconds and can't be recalled. The bank will withdraw the recall service in two years in any case. What do you do in the next two years?</p>`,
+`<p><b>What changes:</b> the recall is the remedy for a wrong payment. With instant payments the point of no return moves from 18:00 to the moment of sending. After it, the remedy is asking 45 people to send money back.</p><p><b>A position that holds:</b> move the point of no return to where you control it. Payroll computes the run and shows the totals, compared with last month. It holds the run for some hours with a visible "stop" button, and only then sends. The company gets its recall window before the payment instead of after. Once that's been live for a few months, and the 11 cases a month are caught by it, switch to instant.</p><p><b>Sequence:</b> the hold first, this year. Then instant as a choice for companies that want it. Then for all, before the bank's date. The other way around gives you a period with no remedy at all.</p><p><b>Who pays:</b> companies lose the option of correcting in the afternoon what they approved at noon. Tell them that early.</p><p><b>What would change it:</b> if the 11 cases are mostly found <i>because</i> employees call about a wrong amount, a hold won't catch them. Look at the cases first.</p><p>Reread <a href="#lesson-6">lesson 6</a>.</p>`,'Compare your answer'],
+['Plan',`<p>The partner interface has two versions. 31 of the 46 partners are on v2 and 15 are on v1. Three of those 15 serve 60% of your 1,200 companies. V1 costs 5 days a month. In January everybody does yearly tax returns and nobody will touch anything from December to February. It's now April. The contracts give partners 6 months' notice. Set the plan for ending v1, and say what you'd trade.</p>`,
+`<p><b>The constraint is the calendar.</b> Notice sent in April runs out in October. If that's missed, the next possible date is March, five months and 25 engineer-days later. So the formal notice goes out this month, with a date in October or early November.</p><p><b>The three large ones come first.</b> They decide whether the date holds, because you won't cut off 60% of your customers on the day, and they know it. Talk to them before the notice reaches them. Offer an engineer of yours for some weeks each, or a translation from v1 to v2 if v1 can be computed from it. A delay by any one of them costs you the 25 days.</p><p><b>Trade:</b> for the 12 others, mail, a test environment, and two announced brownouts in September. For the three, your people's time, and if it has to be, an extension to March for one of them, paid for and in writing. Don't extend it for all.</p><p><b>Also right:</b> planning for March from the start, if the three say in April that autumn is impossible. Then use the time, and don't pretend otherwise.</p><p><b>What would change it:</b> learning that v1 can be had as a thin translation for half a day a month. Then there's no hurry, and the effort belongs elsewhere.</p><p><b>The usual miss:</b> counting partners. "31 of 46 done" sounds like two thirds, and by companies it's 40% at most. Reread <a href="#lesson-8">lesson 8</a>.</p>`,'Compare your answer']]});
+
+const menu=outline([
+ {q:'What exactly was promised?',lessons:[
+  ['The contract is more than the schema','What did the other side agree to, and what have you only seen it do?','Write a contract that covers meaning, limits, time and failure.'],
+  ['Choosing the shape of an exchange','How much should one request ask for, who should start it, and who has to notice when nothing happens?','Work out what distance does to a design, and tell a command from an event.']]},
+ {q:'What happens when a call goes wrong?',lessons:[
+  ['The outcome you can\'t know','What may a caller conclude from silence?','Set timeouts along a chain, and give unknown outcomes a place to live.'],
+  ['Retries and idempotency','How do you ask again without doing it again?','Bound retries, and store a key where it protects.'],
+  ['Messages that repeat, overtake and wait','What can a reader rely on when messages come through a queue?','Design a reader that gets repeats and order right, and work out how long it takes to catch up.'],
+  ['Work that spans systems','What do you do when step three is refused and steps one and two are done?','Order the steps, plan the remedies, and name what others see in between.']],
+  after:[['review-1','Lessons 1 to 6, mixed, on one system.']]},
+ {q:'How does a promise change once others rely on it?',lessons:[
+  ['Compatible changes','Which changes break somebody, and in which order do you release?','Judge a change in all four meetings of old and new.'],
+  ['Governing interfaces over years','How do you keep an interface changeable, and how do you end one?','Plan a deprecation that finishes, and refuse a field with a reason.']],
+  after:[['review-2','All eight lessons, on a new system.'],['project','One real interface: what holds today, and a position for the next year and a half.']]}]);
+sources([
+[
+"Hyrum Wright, \"Hyrum's Law\". Read in an archived copy of hyrumslaw.com.",
+"https://www.gwern.net/docs/www/www.hyrumslaw.com/80a99df5dd87f0da9cb8ceb14399cc94504468b5.html",
+"hyrum"
+],
+[
+"Dhanushka Jayasuriya and others, \"Understanding the Impact of APIs Behavioral Breaking Changes on Client Applications\", FSE 2024. Excerpts read.",
+"https://valerio-terragni.github.io/assets/pdf/jayasuriya-fse-2024.pdf",
+"bbc"
+],
+[
+"Confluent, \"Kafka Message Delivery Guarantees\", product documentation.",
+"https://docs.confluent.io/kafka/design/delivery-semantics.html",
+"kafka"
+],
+[
+"Joseph Halpern and Yoram Moses, \"Knowledge and Common Knowledge in a Distributed Environment\", 1990. Excerpts read: section 4, corollary 6, and the sections on weaker guarantees.",
+"https://arxiv.org/pdf/cs/0006009",
+"generals"
+],
+[
+"Amazon, \"Timeouts, Retries, and Backoff with Jitter\", Builders' Library. Excerpts read.",
+"https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter",
+"aws-retry"
+],
+[
+"Google, \"Addressing Cascading Failures\", chapter 22 of Site Reliability Engineering, 2016. Excerpts read: retries and deadlines.",
+"https://sre.google/sre-book/addressing-cascading-failures/",
+"sre"
+],
+[
+"Amazon, \"Making Retries Safe with Idempotent APIs\", Builders' Library. Excerpts read.",
+"https://builder.aws.com/content/3Ev0BENTyBr0XxzRk5FDZzgNYos/making-retries-safe-with-idempotent-apis",
+"aws-idem"
+],
+[
+"\"The Idempotency-Key HTTP Header Field\", IETF Internet-Draft, version 09, November 2026. A work in progress and not yet a standard. Excerpts read.",
+"https://www.ietf.org/archive/id/draft-ietf-httpapi-idempotency-key-header-09.html",
+"idemkey"
+],
+[
+"Pat Helland, \"Life beyond Distributed Transactions: An Apostate's Opinion\", ACM Queue, 2016, updated from 2007. Excerpts read.",
+"https://queue.acm.org/detail.cfm?id=3025012",
+"helland"
+],
+[
+"Rodrigo Laigner and others, \"Data Management in Microservices: State of the Practice, Challenges, and Research Directions\", VLDB 2021. Excerpts read.",
+"https://www.arxiv.org/pdf/2103.00170",
+"laigner"
+],
+[
+"Hector Garcia-Molina and Kenneth Salem, \"Sagas\", Princeton technical report TR-070-87, 1987. Abstract read.",
+"https://www.cs.princeton.edu/research/techreps/598",
+"sagas"
+],
+[
+"Steven Raemaekers, Arie van Deursen and Joost Visser, \"Semantic Versioning and Impact of Breaking Changes in the Maven Repository\", Journal of Systems and Software, 2017. Excerpts read.",
+"https://jstvssr.github.io/assets/pdf/semantic-versioning-maven.pdf",
+"raemaekers"
+],
+[
+"Lina Ochoa and others, \"Breaking Bad? Semantic Versioning and Impact of Breaking Changes in Maven Central\", Empirical Software Engineering, 2021. Excerpts read.",
+"https://homepages.cwi.nl/~jurgenv/papers/EMSE-2021.pdf",
+"ochoa"
+],
+[
+"Ian Robinson, \"Consumer-Driven Contracts: A Service Evolution Pattern\", martinfowler.com, 2006. Excerpts read.",
+"https://www.martinfowler.com/articles/consumerDrivenContracts.html",
+"cdc"
+]
+],"Each number with a note was read in the source named here. Where an entry says excerpts or abstract, only that part was read. The systems, amounts and worked examples are invented. The sums follow from the assumptions beside them. Advice without a note is practice, including what is said on two-phase commit, on the order of saga steps, on brownouts and on notice periods.");
+views([['start','Start'],['Lessons',menu],['Reviews',['review-1','review-2']],['project','Project'],['sources','Sources']]);
+}
+</script>
+</body>
+</html>

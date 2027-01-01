@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARCH-099: Schools of thought in architecture</title>
+<meta name="description" content="Why good engineers disagree about the same design: what counts as architecture, when to settle it, what should drive it and who decides.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600&display=swap">
+<style>
+/* shared/course.css: start */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17201d);--ink:light-dark(#20262b,#eef3ef);--soft:light-dark(#56616b,#aebbb4);--line:light-dark(#cfd6db,#41504a);--wash:light-dark(#f3f6f7,#1f2b27);
+--blue:light-dark(#1c5db8,#8dbdf7);--green:light-dark(#1d7440,#86d6a1);--orange:light-dark(#b85300,#ffb266);--pink:light-dark(#bd2058,#ff94b5);--strip:light-dark(#ffe8cf,#4a3015)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+/* blue: given or recorded. orange: moving or connecting. green: holds. pink: goes wrong or unknown. */
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+nav{border-bottom:1px solid var(--line);background:var(--bg);position:relative;z-index:5}
+nav>div{max-width:1080px;margin:auto;padding:0 16px;display:flex;flex-wrap:wrap;gap:0 4px;position:relative}
+nav a,nav button{font:500 15.5px/1.3 Inter,system-ui,"Segoe UI",sans-serif;color:var(--soft);background:none;text-decoration:none;border:0;border-radius:0;margin:0;min-height:46px;padding:12px 11px 10px;border-bottom:3px solid transparent;cursor:pointer}
+nav a:hover,nav button:hover{color:var(--ink)}
+nav [aria-current]{color:var(--ink);font-weight:600;border-color:var(--orange)}
+nav button::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 3px 8px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
+nav button[aria-expanded=true]::after{transform:rotate(225deg);margin-bottom:0}
+.menu{position:absolute;top:100%;left:0;width:min(400px,calc(100vw - 32px));max-height:min(70vh,560px);overflow-y:auto;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:0 0 6px 6px;box-shadow:0 12px 28px rgb(0 0 0/.18)}
+.menu[hidden]{display:none}
+.menu a{display:flex;align-items:center;min-height:44px;padding:8px 12px;border:0;border-radius:4px;color:var(--ink);font-weight:400}
+.menu a:hover,.menu a[aria-current]{background:var(--wash)}
+.menu h2{font:600 14px/1.3 Inter,system-ui,"Segoe UI",sans-serif;color:var(--soft);margin:0;padding:12px 12px 4px}
+.menu p{margin:0;padding:8px 12px;font-size:14.5px;color:var(--soft)}
+main{max-width:1080px;margin:auto;padding:clamp(20px,4vw,44px) 16px 72px}
+section[hidden]{display:none}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-weight:600;line-height:1.18;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,42px);margin:0 0 14px}
+h2{font-size:25px;margin:44px 0 10px}
+h3{font-size:18.5px;margin:0 0 6px}
+p{margin:0 0 14px;max-width:66ch}
+ol,ul{margin:0 0 14px;padding-left:1.4em;max-width:66ch}li{margin:0 0 8px}
+a{color:var(--blue)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 44px;align-items:start}
+svg{display:block;width:100%;max-width:560px;margin:0 auto;height:auto}
+svg text{font-family:Inter,system-ui,"Segoe UI",sans-serif;fill:var(--ink);font-size:16px;font-weight:500}
+svg .s{font-size:14px;fill:var(--soft);font-weight:400}
+.change{background:var(--strip);padding:14px 18px;margin:0 0 20px;font-size:18px;border-radius:4px}
+.change b{font:600 18.5px/1.2 "Source Serif 4",Georgia,"Times New Roman",serif;display:block;margin-bottom:4px}
+.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;margin:0 0 20px}
+.parts div{border-top:1px solid var(--line);padding:10px 0 12px}
+.parts p{margin:0}
+.btn,button{display:inline-block;font:600 16px Inter,system-ui,"Segoe UI",sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:11px 20px;min-height:46px;text-decoration:none;cursor:pointer;margin:6px 10px 0 0}
+.plain{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+input{width:21px;height:21px;margin:0;flex:none;accent-color:var(--orange)}input[type=range]{width:100%;flex:1 1 auto}
+fieldset{border:0;margin:0 0 10px;padding:0}legend{font-weight:700;padding:0}
+select{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--ink);border-radius:6px;min-height:46px;padding:0 10px;width:100%}
+button:disabled{opacity:.45;cursor:default}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;border-top:1px solid var(--line);padding-top:12px}
+.out strong{font:600 25px/1.2 "Source Serif 4",Georgia,"Times New Roman",serif;display:block}
+.out p{margin:0 0 8px}
+.bad{color:var(--pink)}.ok{color:var(--green)}
+#say{min-height:5em;margin-top:8px}
+.steps>div{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr);gap:4px 28px;border-top:1px solid var(--line);padding:14px 0}
+.steps p{margin:0}
+.steps>.now{background:var(--strip);padding-inline:12px;margin-inline:-12px;border-radius:4px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px;margin:0 0 24px}
+.small{font-size:15px;color:var(--soft)}
+.stairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;margin:0 0 20px}
+.stairs div{border:1px solid var(--line);border-bottom:0;padding:12px 12px 16px;border-radius:6px 6px 0 0}
+.stairs div:first-child{border-color:var(--orange)}
+.stairs p{margin:0;font-size:16px}
+sup a{text-decoration:none;padding:0 2px}
+#notes li{font-size:15px;overflow-wrap:anywhere}
+.lead{font-size:18.5px;line-height:1.55}
+/* the course's main questions, on top of each lesson, the current one marked */
+.where{list-style:none;display:flex;flex-wrap:wrap;gap:6px 0;padding:0;margin:0 0 26px;max-width:none;font-size:14.5px;color:var(--soft)}
+.where li{margin:0;border-top:3px solid var(--line);padding:7px 18px 0 0;flex:1 1 90px}
+.where .on{border-color:var(--orange);color:var(--ink);font-weight:600}
+/* definition, worked steps, proof, table, problems, readings, back and next */
+.def{border:1px solid var(--blue);border-radius:4px;padding:12px 18px;margin:0 0 20px;max-width:calc(66ch + 40px)}
+.def p{margin:0 0 6px}.def p:last-child{margin:0}
+.work{list-style:none;counter-reset:w;padding:0;max-width:none}
+.work>li{counter-increment:w;position:relative;padding:2px 0 2px 46px;margin:0 0 12px}
+.work>li::before{content:counter(w);position:absolute;left:0;top:0;font:600 21px/1.25 "Source Serif 4",Georgia,"Times New Roman",serif;color:var(--orange)}
+.eq{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-size:19px;line-height:1.45;margin:0 0 16px;padding-left:22px}
+.scroll{overflow-x:auto;margin:0 0 20px}
+table{border-collapse:collapse;font-size:16px;line-height:1.4;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:9px 18px 9px 0;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--soft)}
+.proof td:first-child{color:var(--soft);width:2.5em}.proof td:last-child{color:var(--orange)}
+.problems{padding-left:1.6em;max-width:calc(66ch + 1.6em)}.problems>li{padding:14px 0 6px;margin:0;border-top:1px solid var(--line)}
+.kind{color:var(--soft);font-size:15px}
+summary{cursor:pointer;color:var(--blue);min-height:44px;display:flex;align-items:center}
+details>div{background:var(--wash);padding:12px 16px;margin:0 0 12px;border-radius:4px}details>div>:last-child{margin-bottom:0}
+/* an exercise is tactical (use it now) or strategic (judgment, over a longer horizon) */
+.sort-of{margin:26px 0 10px;padding-left:12px;border-left:4px solid var(--blue)}.sort-of.strategic{border-color:var(--orange)}
+.part{margin:22px 0 8px;font-size:21px}
+/* one closed answer under a whole case, in a review or a project */
+.mark{border-top:3px solid var(--green);margin:30px 0 0;padding-top:4px;max-width:calc(66ch + 40px)}.mark>summary{font-weight:600;font-size:17.5px;color:var(--ink)}
+.mark li{margin-bottom:12px}
+.crumb{font-size:15px;color:var(--soft)}
+.pager{margin-top:36px;border-top:1px solid var(--line);padding-top:12px}
+pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;font-size:15px;line-height:1.5;margin:0 0 18px;max-width:calc(66ch + 32px)}
+@media(max-width:760px){nav>div{padding:0 8px;gap:0}nav a,nav button{padding-inline:8px;font-size:14.5px}nav button::after{margin-left:5px}.two,.parts,.steps>div{grid-template-columns:minmax(0,1fr)}.stairs{grid-template-columns:minmax(0,1fr);gap:0}.stairs div{padding-top:12px!important;border-bottom:0;border-radius:0}.out{gap:12px}.out strong{font-size:22px}}
+/* shared/course.css: end */
+</style>
+</head>
+<body>
+<nav aria-label="Course"><div id="nav"></div></nav>
+<main>
+
+<section id="v-start">
+<p class="crumb"><a href="../">Learning series</a> / ARCH-099: Schools of thought in architecture</p>
+<h1>Why do good engineers disagree about the same design?</h1>
+<p class="lead">Often they don't disagree about the design at all. They hold different ideas of what architecture is, when it should be settled and what it's for. Each idea has a school behind it, with a strong case and a blind spot.</p>
+<h2>One memo, three questions</h2>
+<div class="change"><b>The memo</b>Billing lives inside the order platform, so every price change waits for an Orders release. We launch volume pricing in nine weeks. Before then, we should split billing out into its own service with its own database.</div>
+<div class="two"><div>
+<p>Two boxes, one arrow, one date. Three experienced people read it and object, and none of them is being difficult. Each has found something the memo leaves open.</p>
+<ol class="work">
+<li><b>What counts as architecture here?</b> The two boxes, or the decisions behind them?</li>
+<li><b>When should it be settled?</b> Before the launch, or once the launch has taught you something?</li>
+<li><b>What should drive it, and who decides?</b> A release calendar, a wrong invoice, a team boundary, a budget?</li>
+</ol>
+</div><div id="hero"></div></div>
+<p>The schools in this course are answers to those questions. The memo runs through all of them.</p>
+<h2>The course</h2>
+<div id="lessons"></div>
+<p class="small">The <a href="#schools">look-up page</a> has every school on one page: its claim, its best case, its blind spot and when it fits.</p>
+</section>
+
+<section id="v-lesson-1">
+<h1>Lesson 1: The three questions</h1>
+<p>The memo goes round for comment, and three replies come back. Each says some version of "I don't think we should split billing now."</p>
+<div class="steps">
+<div><h3>A developer on Orders</h3><p>"This is two boxes. If an invoice can't be created, does the customer still get to place the order? Until the memo says, I don't know what I'm approving."</p></div>
+<div><h3>The product manager for pricing</h3><p>"We haven't sold one volume deal yet. Half these rules will change by spring. Why fix the boundary now?"</p></div>
+<div><h3>The finance systems manager</h3><p>"Everything here is about the release calendar. Nothing is about what a wrong invoice costs us. And I found out about it from a calendar invite."</p></div>
+</div>
+<p>The author hears one objection, adds detail to the drawing and sends it again. That answers the developer. The product manager now sees more being fixed earlier, and likes it less. Finance sees a longer document about the wrong thing. Two rounds later the thread is about tone.</p>
+
+<h2>Three objections, three kinds of answer</h2>
+<div class="two"><div>
+<p>The developer is asking <b>what counts as architecture</b>. For them a proposal has to say how the parts behave toward each other. More design would settle it.</p>
+<p>The product manager is asking <b>when to settle it</b>. They might accept this exact design in six months. What would move them is the price of waiting against the price of being wrong.</p>
+<p>Finance is asking <b>what should drive it, and who decides</b>. They may think the design and the date are both fine, and still object, because nobody weighed their concern or asked them.</p>
+</div><div id="fig-1"></div></div>
+<p>An answer to one of these is usually no answer to the others. That's why it pays to work out which one you're hearing before you reply.</p>
+<div class="def">
+<p><b>School of thought</b> (in this course): a shared answer to one of the three questions, held strongly enough that it shapes what people ask for first. Most practitioners draw on several.</p>
+</div>
+
+<h2>Worked example: one sentence, read three ways</h2>
+<div class="change"><b>A comment on the memo</b>"This is over-engineered."</div>
+<ol class="work">
+<li><b>Ask what would make the comment go away.</b> The words don't say. The same four words fit all three questions.</li>
+<li><b>If it's about what counts:</b> "The retry policy and the class layout are in here. That's detailed design. Cut the memo to the five choices we couldn't easily take back." The fix is a shorter document.</li>
+<li><b>If it's about when:</b> "We might need all this. We don't know yet." The fix is a smaller first step and a date for the rest.</li>
+<li><b>If it's about what drives it:</b> "We send 40,000 invoices a month. Nothing here needs a second database." The fix is a requirement with a number, or a cheaper design.</li>
+<li><b>Reply with a question that separates them.</b> "If I could show you that we need it, would you still want to wait?" A yes means it's about when. A no means it's about the driver. "Neither, I can't tell what you're proposing" means it's about what counts.</li>
+</ol>
+
+<h2>The evidence, and the case against it</h2>
+<p>The disagreement is real and old. A 1992 paper that helped found the field defined architecture as elements, their form, and the rationale behind them.<sup data-s="perry"></sup> A standard textbook defines it as the structures of the system, and leaves rationale out of the definition.<sup data-s="bass"></sup> Ralph Johnson, in an exchange Martin Fowler published in 2003, called it the expert developers' shared understanding of the system.<sup data-s="fowler"></sup> The three would not produce the same document.</p>
+<p>Sorting disagreements into these three questions is this course's own arrangement. It's a practical device, and no study cited here tests whether teams that use it decide better. The schools overlap too: a definition of architecture as "what's hard to change" answers question 1 and leans hard on question 2.</p>
+
+<h2>Where it stops working</h2>
+<ul>
+<li><b>Sometimes it's only a fact.</b> "The extraction takes six weeks" against "it takes twelve" isn't a clash of schools. Look at the last one you did.</li>
+<li><b>Sometimes the objection is a cover.</b> Somebody who doesn't want the on-call duty may argue about boundaries. If you answer the stated question well and nothing moves, ask what the change would cost them.</li>
+<li><b>A school isn't a person.</b> The developer who wants structure here may want to wait on the next proposal. Sort the remark, and leave the person out of it.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-1"></div>
+<h2>Reading</h2>
+<ul><li>Fowler, 2003.<sup data-s="fowler"></sup> Three pages. Notice how Johnson rejects two common definitions in turn, and what is left.</li></ul>
+</section>
+
+<section id="v-lesson-2">
+<h1>Lesson 2: Architecture as structure</h1>
+<p>Take the developer's question to the memo's drawing: two boxes, Orders and Billing, and an arrow between them. Billing goes down on a Tuesday afternoon. Can a customer still place an order?</p>
+<p>The drawing can't say. If the arrow is a call that Orders waits for, no. If it's a message that sits in a queue, yes, and the invoice arrives late. Those are two systems with the same boxes.</p>
+
+<h2>What the arrow decides</h2>
+<p>Orders is up 99.9% of the time. Set how often Billing is up, choose what the arrow means, and guess before you look: over a 30-day month, how long can customers not place orders?</p>
+<div class="two"><div>
+<label for="s-av">Billing is up</label><input type="range" id="s-av" min="980" max="999" value="995" style="width:100%"><p><b id="s-avo"></b> of the time</p>
+<label for="s-g">Your guess for a call that Orders waits for</label><select id="s-g"><option value="">Your guess...</option><option>Under 1 hour</option><option>1 to 3 hours</option><option>3 to 6 hours</option><option>Over 6 hours</option></select>
+<div id="s-k" role="group" aria-label="What the arrow means"></div>
+<p id="s-out" aria-live="polite" style="min-height:6em"></p>
+</div><div id="fig-2a"></div></div>
+<p class="small">For a call, the page multiplies the two availabilities, which assumes that the two fail independently. They often don't: a shared network, host or database makes them fail together, which would make this figure too pessimistic. For a message it assumes that the queue lives with Orders.</p>
+
+<h2>One drawing isn't enough either</h2>
+<p>So put the connector in the drawing. Now ask it three more questions. Can Billing release on a Thursday without Orders? Which code breaks if the order table changes? Who gets paged? Each needs a different drawing of the same proposal.</p>
+<div id="fig-2b"></div>
+<p>The middle drawing is the one most proposals have. The left one shows something the memo never mentions: 23 queries in Billing read the order tables directly. A split that leaves them in place gives you two services that still have to change together.</p>
+<div class="def">
+<p><b>Architecture, as structure:</b> the structures of a system. Each is made of elements, the relations between them, and the properties of each element that others can rely on.<sup data-s="bass"></sup></p>
+<p><b>View:</b> a drawing or description of one of those structures, made to answer one kind of question. No single structure is <i>the</i> architecture.<sup data-s="bass"></sup></p>
+<p><b>Connector:</b> what joins elements, such as a call, a message or a shared table. It's part of the design in its own right.<sup data-s="perry garlan"></sup></p>
+</div>
+<p><a href="../ARCH-100/#lesson-1">ARCH-100, lesson 1</a> names the three families of structure and traces a change through them. What matters here is the school's claim: get the structures and their properties right, and you have the architecture.</p>
+
+<h2>Worked example: making the memo say enough</h2>
+<ol class="work">
+<li><b>List what readers will ask.</b> Can orders be placed without Billing? Can each side release alone? What breaks if the order table changes?</li>
+<li><b>Pick the view for each.</b> Running parts, releases and teams, code. That's three small drawings, not one big one.</li>
+<li><b>Label the connector.</b> "Orders sends <b>order placed</b>. It doesn't wait. Billing creates the invoice within 10 minutes." One line, and the availability question is closed.</li>
+<li><b>State the property others can rely on.</b> "An order placed twice by a retry gets one invoice." A reader can't get that from a box.</li>
+<li><b>Check the views against each other.</b> The running view says Billing has its own database. The code view says 23 queries read order tables. Both can't be true after the split, so the memo is missing work: each of the 23 has to become a field on the message, a call, or nothing.</li>
+</ol>
+<p>Step 5 is where this school earns its keep. Nobody had argued about the queries, because nobody had drawn the view that shows them.</p>
+
+<h2>The strongest case for it</h2>
+<p>Structure can be checked. You can pull dependencies out of the code, compare them with the drawing and fail a build when they differ. You can calculate availability or queue length from a model before anything exists. An opinion about "the architecture" becomes a claim that can be wrong. Perry and Wolf wanted this when they proposed the field: form includes weights, so a description can say which properties are load-bearing and which are decoration.<sup data-s="perry"></sup></p>
+
+<h2>What a structure can't tell you</h2>
+<ul>
+<li><b>Why.</b> In two years somebody finds one leftover query from Billing into the order tables. Is it a mistake, or a deliberate exception for refunds? The structure looks the same.</li>
+<li><b>What was rejected.</b> A drawing shows the option that won. Whoever proposes the loser next year starts from nothing.</li>
+<li><b>What it would take to change.</b> Two arrows can look identical when one takes an afternoon to remove and the other takes a quarter.</li>
+</ul>
+<p>Perry and Wolf saw the first gap. Their definition has three parts, and the third is <b>rationale</b>, the reasons for the elements and the form.<sup data-s="perry"></sup> The textbook definition leaves it out. Its authors point out that every system has an architecture, whether or not anybody has described it or still knows it.<sup data-s="bass"></sup></p>
+
+<h2>Where it stops working</h2>
+<ul>
+<li><b>When views multiply.</b> Each one has to be kept true. Three that answer live questions beat seven that are a year old. That's advice, not a finding.</li>
+<li><b>When the structure isn't the risk.</b> If the worry is whether customers will accept volume pricing, a perfect runtime view is a good answer to a question nobody asked.</li>
+<li><b>When drawn and built differ.</b> A view describes intent until somebody compares it with the code. <a href="../ARCH-100/#lesson-9">ARCH-100, lesson 9</a> covers how the two drift apart.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-2"></div>
+<h2>Reading</h2>
+<ul><li>Perry and Wolf, 1992.<sup data-s="perry"></sup> Read the section that gives the model. Look for "weighted", and ask which relations in your own system would carry the most weight.</li></ul>
+</section>
+
+<section id="v-lesson-3">
+<h1>Lesson 3: Architecture as decisions</h1>
+<p>Suppose the memo's drawings are now complete. Every connector is labelled and the views agree. Finance asks: "Which part of this could we take back if it goes wrong in month two?"</p>
+<p>No view answers that. The reader has to stop looking at the parts and look at the choices. "Split billing out" turns out to be five of them, and they come apart.</p>
+
+<h2>Five decisions in one sentence</h2>
+<div id="fig-3"></div>
+<p>The engineers estimated what each would take to undo, in the first month and after a year of use. In the first month the whole lot comes to 40 engineer-days. After a year it's 141, and two of the five account for 105 of those. The database gets expensive because other things attach to it: reports, exports, a partner feed. The template library stays cheap however long it's there.</p>
+<p>So most of the memo's risk sits in two lines, and the memo doesn't mention either as a choice. It states "with its own database" in passing.</p>
+<div class="def">
+<p><b>Architecture, as decisions:</b> the set of design decisions behind a system, with their reasons. The structure is what those decisions leave behind.<sup data-s="jansen"></sup></p>
+<p><b>Rationale:</b> why this choice, in this situation, over which others.</p>
+<p><b>Architectural decision</b> (a working test): one that's hard to change later, compared with the other decisions in the same system.</p>
+</div>
+
+<h2>"Hard to change" isn't a fixed property</h2>
+<p>Fowler's 2003 column quotes Ralph Johnson turning down the usual definition, the decisions made early, and settling for <i>the decisions that you wish you could get right early</i>.<sup data-s="fowler"></sup> Nobody gets them all right. So the column draws a conclusion that many readers miss. If architecture is what's hard to change, one way to do architecture is to make something easier to change, and it stops being architectural. Fowler's example is a database schema. A colleague built tooling that let the team alter the schema and migrate the data routinely, and on that project the schema was no longer an architectural decision.<sup data-s="fowler"></sup></p>
+
+<h2>Worked example: buying a way back</h2>
+<p>The own-database decision takes 15 engineer-days to undo in the first month and 30 by the end of the second. The team could keep copying Billing's data back to the old tables every night for two months. That costs 6 days to build and run, and holds the cost of undoing at 12. Is it worth it?</p>
+<ol class="work">
+<li><b>Find what it saves.</b> If the team does back out at the end of month two, it pays 12 in place of 30. That saves 18 days.</li>
+<li><b>Find when that covers the price.</b> 6 ÷ 18 = one third. If the chance of backing out is above a third, the copy pays for itself on average.</li>
+<li><b>Ask for the chance.</b> The engineers say about 1 in 5. Then the copy is worth 0.2 × 18 = 3.6 days against a price of 6. On effort alone, don't build it.</li>
+<li><b>Ask what the days leave out.</b> Without the copy, backing out takes 30 engineer-days. With three engineers that's two working weeks, across a month-end close. Finance can't invoice 40,000 orders by hand in that time. For them the copy is insurance against a late close, and that may be worth 6 days at 1 in 5.</li>
+<li><b>Write the decision down with that reason.</b> "We copy back for two months, because Finance can't miss a close. We stop on 1 June." In a year nobody will have to guess why there was a copy job, or whether it's safe to delete.</li>
+</ol>
+
+<h2>The strongest case for it</h2>
+<p>Jansen and Bosch argued in 2005 that design decisions vanish into the finished system, and that the loss makes systems costly to change and lets them erode. Their remedy was to make decisions part of the architecture's description from the start.<sup data-s="jansen"></sup> The approach also tells you where to spend review time. Five decisions sorted by what it takes to undo them make a better agenda than forty components in alphabetical order.</p>
+
+<h2>The evidence, and the case against it</h2>
+<p>Jansen and Bosch propose a model, and don't measure its effect on teams. The estimates above are judgments too, and people are poor at guessing the cost of undoing something they haven't built.</p>
+<p>The deeper objection is that much of a system was never decided. Nobody met to approve 23 queries from Billing into the order tables. They arrived one at a time, each reasonable. A list of decisions wouldn't show them, and the code view in lesson 2 does. A decision record also goes stale: it says what somebody intended, and the running system may differ.</p>
+
+<h2>What each view misses in the memo</h2>
+<p>You've now seen both answers to question 1 fail on the same page of text.</p>
+<div class="scroll"><table><thead><tr><th></th><th>Finds</th><th>Misses</th></tr></thead><tbody>
+<tr><td><b>Structure</b></td><td>The 23 queries, the unlabelled arrow, two views that contradict each other</td><td>That the split is five choices, that two of them carry most of the cost, and why any was made</td></tr>
+<tr><td><b>Decisions</b></td><td>The database as a choice, its cost to undo, the alternative of a copy job</td><td>The 23 queries, because nobody chose them</td></tr>
+</tbody></table></div>
+<p>So read a proposal for its structure first, then list its decisions, and check that every structural change has a decision behind it. How to keep the record itself is in <a href="../ARCH-100/#lesson-9">ARCH-100, lesson 9</a>.</p>
+
+<h2>Where it stops working</h2>
+<ul>
+<li><b>When everything gets a record.</b> Forty records a quarter bury the two that matter. Use the cost of undoing as the filter.</li>
+<li><b>When "hard to change" is used to win.</b> Calling a choice architectural can be a way to take it from the team that owns it. Ask for the estimate.</li>
+<li><b>When the cost falls on somebody outside.</b> A price rule that's two days' work to reverse may already be on 300 invoices.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-3"></div>
+<h2>Reading</h2>
+<ul><li>Fowler, 2003, again.<sup data-s="fowler"></sup> This time read the last page, on irreversibility. Then list what your own build tooling has already made cheap to change.</li></ul>
+</section>
+
+<section id="v-lesson-4">
+<h1>Lesson 4: Plan first</h1>
+<p>The memo will turn into work that several people do at once. Two engineers build the billing service, one changes Orders, and a partner's team in another company starts coding against the new invoice feed. In week 4 somebody notices that an order and an invoice can't be matched when a customer changes a quantity after ordering, because the order's line numbers were never meant to be stable.</p>
+<p>Fixing that on paper in week 1 takes a day. In week 4 it's a change to two services, a database that already holds test data, and a contract that another company has built to. If it surfaces after the launch, it's also a correction run over issued invoices.</p>
+
+<h2>The idea: some mistakes are cheap only before the work splits</h2>
+<p>This school doesn't claim that you can foresee everything. Its claim is narrower. Where parts built separately have to fit, the fit should be worked out before they're built, because afterwards every party has to change together. The bigger the system and the more people building it, the more there is to fit.</p>
+<p>So how much design should come first? Barry Boehm's group put numbers on it with COCOMO II, a cost model fitted to 161 projects.<sup data-s="roi"></sup> In that model a project that settles little of its architecture and risk early pays for it in rework, and the penalty grows with size. Guess first, then move the slider.</p>
+<div class="two"><div>
+<label for="c-g">For a system of 100,000 lines, which share of the schedule spent on architecture first gives the least added cost?</label>
+<select id="c-g"><option value="">Your guess...</option><option>About 5%</option><option>About 17%</option><option>About 33%</option><option>About 40%</option></select>
+<label for="c-k">System size</label><input type="range" id="c-k" min="10" max="40" value="20" disabled style="width:100%">
+<p id="c-out" aria-live="polite" style="min-height:7em"></p>
+</div><div id="fig-4"></div></div>
+<p class="eq">rework % = 100 × (size<sup>F/100</sup> − 1)<br>added cost % = share spent up front + rework %</p>
+<p class="small">Size is in thousands of lines. F is the model's published rating for "architecture and risk resolution": 7.07, 5.65, 4.24, 2.83, 1.41 and 0 when 5, 10, 17, 25, 33 and 40% of the schedule goes to architecture.<sup data-s="cocomo"></sup> Other cost factors are held at average. Adding the two percentages treats a percent of schedule as a percent of effort, a simplification.</p>
+<p>A bigger system repays more planning. Look also at how flat the bottom is at 100,000 lines: anything from 10 to 40% lands within two points of the best. The model says that 5% is too little there, and has almost nothing to say between 17 and 33. Distrust the right-hand end: the last rating sets rework to zero, and no real project has none.</p>
+<div class="def">
+<p><b>Plan first</b>, also called up-front or plan-driven design: settle the structure and the interfaces between separately built parts before building them.</p>
+</div>
+
+<h2>Worked example: what in the memo deserves it</h2>
+<p>Boehm and Turner compared plan-driven and agile methods and found that each has conditions it suits best. They name five things to look at: size, criticality, how fast requirements change, the skill of the people, and the culture they work in.<sup data-s="bt"></sup> Apply them to the memo, one part at a time.</p>
+<ol class="work">
+<li><b>Size.</b> Ten engineers in two teams, and 120,000 lines. Small enough to talk. This pulls away from heavy planning.</li>
+<li><b>Criticality.</b> Money goes wrong on paper that customers and auditors keep. This pulls toward it.</li>
+<li><b>Rate of change.</b> The price rules will change monthly. The link between an order and its invoice hasn't changed in six years. The factor points both ways, so stop rating the project and rate its parts.</li>
+<li><b>People and culture.</b> Both teams have run billing for years and release every two weeks. They can handle a plan that's thin in places.</li>
+<li><b>Divide the work.</b> Plan the order-to-invoice identity, the partner feed and the cutover at month end. Those have outside parties, or can't be rehearsed twice. Leave the price rules, the invoice layout and the service's inner design alone until somebody needs them.</li>
+</ol>
+<p>That's perhaps six days of design, not six weeks. It's still planning first, in the full sense, for the parts that qualify.</p>
+
+<h2>The evidence, and the case against it</h2>
+<p>The usual support is a steep curve: a fault that costs 1 to fix in requirements costs 100 in production. Be careful with it. A widely copied version credits the "IBM Systems Sciences Institute". Laurent Bossavit followed the citations back. They end at a 1992 textbook, which cites course notes from 1981. He found no study to check.<sup data-s="bossavit"></sup></p>
+<p>Real data is more mixed. Menzies and colleagues looked at 171 projects from 2006 to 2014 and found no evidence that issues took much longer to resolve the later they were fixed.<sup data-s="menzies"></sup> Most were small, with a median of about two months and six or seven people, and all followed one disciplined process. The study measured repair time and left out faults found after delivery.</p>
+<p>It's tempting to call that the end of planning first. The authors don't. They say that an early decision about a baseline architecture may still be too expensive to change, and that the effect may survive in very large systems.<sup data-s="menzies"></sup> A bug fixed late and a boundary moved late are different things, and the well-known curve is mostly about bugs.</p>
+<p>The model behind the slider has limits as well. Its rating mixes architecture with staffing, tools and risk, so planning can't take all the credit. And with requirements changing fast, the same group's own analysis moves the best share at 100,000 lines from about 20% down to about 10%, because the plans themselves have to be redone. High stakes moved it up past 30%.<sup data-s="aasrs"></sup></p>
+
+<h2>Where it stops working</h2>
+<ul>
+<li><b>When the facts don't exist yet.</b> No amount of design in January reveals what customers will negotiate in April.</li>
+<li><b>When planning is a stage and not an activity.</b> A design signed off and handed over stops receiving corrections from the people building it.</li>
+<li><b>When the plan is the product.</b> The cost of a plan includes keeping it true, and being reluctant to drop it.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-4"></div>
+<h2>Reading</h2>
+<ul><li>Menzies and others, 2016.<sup data-s="menzies"></sup> Read the sections on threats to validity and on what the result does and doesn't mean. They're more careful than most people who cite the paper on either side.</li></ul>
+</section>
+
+<section id="v-lesson-5">
+<h1>Lesson 5: Let it emerge, or design just enough</h1>
+<p>The product manager's objection still stands. Volume pricing hasn't been sold once. The draft has three price tiers; two large customers have already asked for a yearly commitment with a discount at the end, which would change what an invoice is. A boundary drawn now is drawn from a guess.</p>
+
+<h2>Three ways to say "not yet"</h2>
+<p>People who resist planning first are often treated as one camp. On this memo they'd do three different things.</p>
+<div class="steps">
+<div><h3>Let it emerge</h3><p>Build volume pricing where billing is today, keep the code clean and refactor as the real rules show themselves. Split when the code asks for it. The Agile Manifesto's principle is that the best architectures "emerge from self-organizing teams".<sup data-s="manifesto"></sup></p></div>
+<div><h3>Design just enough</h3><p>Ask what could make the launch fail, and design only that. Here it's a wrong invoice at month end. George Fairbanks calls this <b>risk-driven</b>: rank the risks, pick a technique for each, then check whether the risk came down. Effort should match the risk of failure.<sup data-s="fairbanks"></sup></p></div>
+<div><h3>Plan to keep changing</h3><p>Accept that the boundary will move, and pay now for what makes moving safe. This is <b>evolutionary architecture</b>: small steps, guided by automated checks on the qualities that matter, called <b>fitness functions</b>.<sup data-s="evo"></sup> Here one could be a test that fails the build when billing code reads an order table.</p></div>
+</div>
+<p>The first bets on refactoring, the second on your list of risks, the third on your checks. If the code has poor tests, the first bet is already lost. That's worth finding out before you place it.</p>
+
+<h2>Waiting has a deadline</h2>
+<p>All three put decisions off. Lean software development gives the limit a name.</p>
+<div class="def">
+<p><b>Last responsible moment:</b> the point at which failing to decide removes an important alternative.<sup data-s="wirfs"></sup></p>
+</div>
+<p>So "wait and see" has a date in it, and you can work the date out. The launch is in week 9. Before it, Finance has to run one complete month-end close on the new arrangement, which takes four weeks. So any build must be finished by the end of week 5. The estimates are 97 engineer-days for the memo's full split, 74 for a smaller version that moves only the month-end run to its own process and fences billing off inside the code, and 23 for the fence alone. Lesson 6 shows where they come from.</p>
+<div class="two"><div>
+<label for="l-g">With three engineers, when must the full split start?</label>
+<select id="l-g"><option value="">Your guess...</option><option>By the end of week 3</option><option>By the end of week 1</option><option>Today</option><option>It's already too late</option></select>
+<label for="l-e">Engineers on it: <b id="l-eo"></b></label><input type="range" id="l-e" min="2" max="6" value="3" disabled style="width:100%">
+<label for="l-r">Weeks of rehearsal: <b id="l-ro"></b></label><input type="range" id="l-r" min="1" max="6" value="4" disabled style="width:100%">
+<p id="l-out" aria-live="polite" style="min-height:8em"></p>
+</div><div id="fig-5"></div></div>
+<p class="small">Latest start = 9 − rehearsal weeks − days ÷ (engineers × 5). It assumes that work divides evenly among engineers, which flatters the larger teams.</p>
+
+<h2>Worked example: what the product manager is choosing</h2>
+<ol class="work">
+<li><b>Work backward.</b> The full split needs 97 ÷ 15 = 6.5 weeks with three engineers. Ending in week 5, it had to start 1.5 weeks ago.</li>
+<li><b>Say what that means.</b> For this launch the alternative is gone. Nobody decided against it. The author who still argues for it is arguing for a later launch, and ought to say so.</li>
+<li><b>Look at the next one.</b> The smaller version needs 4.9 weeks. It has to start this week. "Let's revisit in a fortnight" is a no.</li>
+<li><b>Look at the cheap one.</b> The fence alone needs 1.5 weeks, so it can wait until the middle of week 4. Here waiting is a real option: two more customer conversations could change where the fence goes.</li>
+<li><b>Write the dates, not the attitude.</b> "We decide on the separate run this week. We decide where the fence goes by the end of week 3." Both camps can sign that.</li>
+</ol>
+<p>The insight is that alternatives expire at different times, so a single "now or later" is the wrong question. The most ambitious option usually goes first.</p>
+
+<h2>The evidence, and the case against it</h2>
+<p>Waterman, Noble and Allan interviewed 44 practitioners about how much architecture agile teams do before they build. They found no single right amount. It depended on six forces: unstable requirements, technical risk, the need for early value, the team's culture, the customer's own agility, and experience. Technical risk pushed design earlier. Unstable requirements and early value pushed it later.<sup data-s="waterman"></sup> They also found a tension inside the school: keeping a design simple pulls against leaving options open. The study describes what people do and say. It doesn't measure whose systems turned out better.</p>
+<p>We found no study that compares letting architecture emerge with planning it on similar systems, and measures the systems years later. Treat strong claims in either direction as experience.</p>
+<p>Rebecca Wirfs-Brock objects to the last responsible moment from inside the agile camp. Decisions ripple further than they seem to and take time to spread, and she doesn't trust herself to see the moment coming. She'd rather decide at the <b>most</b> responsible moment: when a decision does some good, and while others can still use it.<sup data-s="wirfs"></sup></p>
+
+<h2>Where it stops working</h2>
+<ul>
+<li><b>At an edge you don't control.</b> You can refactor your own code as you learn. You can't refactor a partner's.</li>
+<li><b>Where data piles up.</b> Code that emerges badly gets rewritten. Two years of invoices keyed the wrong way have to be migrated.</li>
+<li><b>Where quality comes from the whole.</b> Security and recovery don't appear because each part is tidy. Somebody has to ask for them.</li>
+<li><b>Where the risk list is short because nobody knows the subject.</b> Risk-driven design finds only the risks somebody can name. Ask Finance.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-5"></div>
+<h2>Reading</h2>
+<ul><li>Fairbanks, "A Risk-Driven Model for Agile Software Architecture".<sup data-s="fairbanks"></sup> Look for the difference between engineering risk and project management risk, and how a technique is matched to each.</li></ul>
+</section>
+
+<section id="v-review-1">
+<h1>Review 1: what it is, and when to settle it</h1>
+<p>Lessons closed. The questions don't say which lesson they need.</p>
+<div class="change"><b>The system</b>An insurer's claims platform takes in 1,200 claims a day. Intake, assessment and payment share one application and one database. A proposal says: "Move assessment into a rules engine from a vendor before the new motor product goes on sale in 16 weeks. Assessors will edit rules themselves." Eight engineers work on the platform. The regulator can ask why any claim was refused, for seven years.</div>
+<div id="x-r1"></div>
+</section>
+
+<section id="v-lesson-6">
+<h1>Lesson 6: What should drive the design</h1>
+<p>Ask four people where the line should go between Orders and Billing. Each draws one without hesitating. They're four different lines.</p>
+<ul>
+<li><b>Operations:</b> "Between checkout and the month-end run. On the 1st it takes two hours, the database crawls, and customers can't check out."</li>
+<li><b>Finance:</b> "Between what we offered and what we charge. With volume pricing those won't be the same number until the month is over."</li>
+<li><b>The Billing lead:</b> "Between my team's code and theirs. We wait an average of six days for their release."</li>
+<li><b>The head of engineering:</b> "Wherever it's cheap enough to be done by week 5."</li>
+</ul>
+<p>None of them is arguing about design taste. Each has started from a different thing that the design is supposed to serve.</p>
+
+<h2>Four drivers, one system</h2>
+<p>Here are the six parts involved, with the eight links between them. Tick the parts to move behind a new line, and choose what kind of line it is. The page tests the result against all four drivers. Before you start, guess how many of the four one line can satisfy.</p>
+<div class="two"><div>
+<label for="d-g">Most drivers one line can satisfy</label><select id="d-g"><option value="">Your guess...</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
+<fieldset id="d-parts" disabled><legend>Behind the line</legend></fieldset>
+<div id="d-kind" role="group" aria-label="Kind of line"></div>
+</div><div><div id="fig-6"></div><div id="d-out" aria-live="polite"></div></div></div>
+<p class="small">The tests: Operations needs the run in another process from checkout. Finance needs Quote with Checkout and Orders, and Charge with Invoices on the other side. The Billing team needs its four parts (Quote, Charge, Invoices, Run) alone in a separately released service. The budget is 75 engineer-days. A service here has its own process and its own data. The team's estimate for one is 25 days, plus 10 for each part moved and 8 for each link cut. For a fence inside the same program, it's 5, plus 2 a part and 3 a link.</p>
+
+<h2>The four answers, and their names</h2>
+<div class="steps">
+<div><h3>Qualities first</h3><p>Start from how well the system must do something, with a number: "While the month-end run is going, 95% of checkouts finish within 2 seconds." Then shape the parts to meet it. The Software Engineering Institute's <b>Attribute-Driven Design</b> works this way: it breaks a system down step by step, choosing patterns to satisfy the quality requirements that matter most.<sup data-s="add"></sup> Writing such scenarios is <a href="../ARCH-100/#lesson-2">ARCH-100, lesson 2</a>.</p></div>
+<div><h3>The domain first</h3><p>Start from what the words mean. Sales says "price" for what was offered. Finance says "price" for what is owed. One class serving both will be wrong for somebody. Eric Evans's <b>domain-driven design</b> puts a line where a model stops applying, and calls the area inside it a <b>bounded context</b>.<sup data-s="evans"></sup></p></div>
+<div><h3>The organization first</h3><p>Start from who has to work together. Melvin Conway argued in 1968 that a system's design ends up copying the communication structure of the organization that designs it.<sup data-s="conway"></sup> So draw lines where teams can hold them, or change the teams. The evidence is in <a href="../ARCH-100/#lesson-8">ARCH-100, lesson 8</a>.</p></div>
+<div><h3>The money first</h3><p>Start from what a design returns against what it costs, and compare it with the alternatives. The SEI's <b>Cost Benefit Analysis Method</b> does this for architecture choices: it uses economic models to weigh options that differ in cost, resources, features and risk.<sup data-s="cbam"></sup> Costing a change is <a href="../ARCH-100/#lesson-3">ARCH-100, lesson 3</a>.</p></div>
+</div>
+
+<h2>Worked example: the memo's line, tested four ways</h2>
+<p>The memo moves Quote, Charge, Invoices and the Run into a service.</p>
+<ol class="work">
+<li><b>Count what it cuts.</b> Checkout to Quote, Orders to Charge, Orders to Invoices and Orders to the Run: 4 links.</li>
+<li><b>Cost it.</b> 25 + 4 × 10 + 4 × 8 = 97 engineer-days. Three engineers have 5 weeks, or 75 days. It misses by 22.</li>
+<li><b>Operations passes.</b> The run has its own process and database.</li>
+<li><b>Finance fails.</b> Quote and Charge moved together, so "price" goes on meaning two things, now in a new place. Checkout also has to call Billing to show a price.</li>
+<li><b>The Billing team passes.</b> All four of its parts release alone. That's what the memo was for, though it never says so.</li>
+<li><b>Price the miss.</b> At $800 an engineer-day the split costs $77,600. The team expects $60,000 a year back: eight price changes that each wait six days, at $1,500 a day, less $12,000 to run the service. That pays back in about 16 months. Missing week 5 means waiting for the next month end, about four weeks. If a week's delay to the launch costs $25,000, that adds $100,000, and the payback becomes almost three years.</li>
+</ol>
+
+<h2>Use two lines</h2>
+<p>No single line satisfies more than two of the four. Finance wants Quote with Checkout, and the Billing team wants it with Billing, so those two can never agree about one line. The boundary argument had gone in circles because one line was being asked to do four jobs.</p>
+<p>But a line can be a service, or only a fence inside one program. Put a fence around Charge, Invoices and the Run: 5 + 3 × 2 + 4 × 3 = 23 days. Finance has its distinction. Put the Run alone in its own process, reading its own copy of the data: 25 + 10 + 2 × 8 = 51. Operations has its quiet checkout. Together that's 74 days, a little less if you allow for one link being counted twice. It fits in the 75, and meets three of the four.</p>
+<p>The fourth, the wait for a release, is left over, and it should be written down as left over. The Billing lead has lost something real, and deserves a date for it.</p>
+
+<h2>Each at its strongest, and where it's blind</h2>
+<ul>
+<li><b>Qualities</b> give you a test that can fail, before you build. They say little about where a concept belongs, and a quality that nobody raised stays invisible.</li>
+<li><b>The domain</b> gives lines that last, since what an invoice means outlives most technology. It needs time with people who know the subject. It doesn't say how a context is deployed: a bounded context isn't automatically a service.</li>
+<li><b>The organization</b> predicts what will actually happen to your design. Take it as the only driver and every reorganization becomes a migration.</li>
+<li><b>Money</b> is the only one that compares a design with doing nothing. It's also the easiest to bend, because the large numbers, such as $1,500 for a day's wait, are estimates made by people who want an answer.</li>
+</ul>
+
+<h2>The evidence, and the case against it</h2>
+<p>We found no study that compares these four starting points on the same systems. What we read for each is its own advocates' account. What can be said is that they answer different questions, which is how a memo can satisfy one and fail another.</p>
+<p>The test above is a deliberately small model. Real links differ in weight, and the estimate for each isn't a constant. The conflict over Quote doesn't depend on the constants, though. It comes from two drivers that want it on opposite sides.</p>
+
+<h2>Where it stops working</h2>
+<ul>
+<li><b>When the driver is picked after the design.</b> Almost any split can be justified by one of the four. Ask which one was written down first.</li>
+<li><b>When all four are given equal weight.</b> That's a way not to choose. In nine weeks, a wrong or late invoice run outranks a six-day wait. In the year after, it may not.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-6"></div>
+<h2>Reading</h2>
+<ul><li>Evans, the <i>Domain-Driven Design Reference</i>.<sup data-s="evans"></sup> Read "Bounded Context" and "Context Map", two short entries. Note that neither mentions a service.</li></ul>
+</section>
+
+<section id="v-lesson-7">
+<h1>Lesson 7: Who decides</h1>
+<p>The memo ends "we should split billing out". It doesn't say who "we" is. Suppose the Billing lead takes it to the architecture board, which meets every four weeks and wants papers a week ahead. The plan in lesson 6 needs 74 of the 75 days available. It can't wait for a meeting, and a yes that arrives in week 3 is a no.</p>
+<p>So who decides is part of the design problem. It sets how fast a decision can come, whose knowledge reaches it, and who feels bound by it afterwards.</p>
+
+<h2>Two things to ask about a decision</h2>
+<p>Take the five decisions from lesson 3. For each, how hard is it to undo after a year, and how many groups outside the Billing team would have to live with it?</p>
+<div id="fig-7"></div>
+<p>Three of them sit low and to the left. If Billing gets one wrong, Billing mostly pays, and a fix takes weeks at worst. The other two reach Finance, reporting and Sales or the partners, and take 45 to 60 engineer-days to undo. Sending all five to one place treats them as equal. Either the small ones queue or the large ones slip through.</p>
+
+<h2>Four arrangements, each at its strongest</h2>
+<div class="steps">
+<div><h3>One architect</h3><p>One mind keeps the whole consistent, and an answer comes the same day. Fowler describes this architect as the one who makes all the important decisions. The column prefers another kind, who works inside the team and raises everybody's skill, and whose value is inverse to the number of decisions they make.<sup data-s="fowler"></sup></p></div>
+<div><h3>The team that builds it</h3><p>The people with the most knowledge decide, and they live with the result. The blind spot is everybody outside the room. A Billing team deciding alone wouldn't hear about month end from Finance.</p></div>
+<div><h3>Anyone, after taking advice</h3><p>Whoever needs the decision makes it, but must first consult everyone meaningfully affected and people with expertise. They don't have to agree. This is the <b>advice process</b>, described for architecture by Andrew Harmel-Law.<sup data-s="harmel"></sup></p></div>
+<div><h3>An architecture board</h3><p>A standing group reviews proposals against shared standards. It sees across teams: the third request this year for a queue, or two teams each building customer matching. It can also say yes on behalf of the company, which a partner or an auditor may need.</p></div>
+</div>
+
+<h2>Worked example: five decisions, three routes</h2>
+<ol class="work">
+<li><b>Releases alone, and the template library.</b> No group outside is affected, and either is undone in days. Billing decides and tells people.</li>
+<li><b>A message, not a call.</b> It reaches Orders, who have to send it and handle a full queue. Billing and Orders decide together, in one conversation.</li>
+<li><b>Own database, and moving the price rules.</b> Each takes 45 to 60 days to undo and lands on two or three other groups. Use advice, with names: Finance, reporting, the partner manager, Sales, and the engineer who ran the last migration. Five people with two working days to answer.</li>
+<li><b>Name one person.</b> The head of engineering decides those two, since the cost crosses teams they're responsible for. Advice without a decider is a comment thread.</li>
+<li><b>Check the calendar.</b> Advice takes two days and a decision one. A paper that's ready on a random day waits on average 2 weeks for the board's next deadline, then 1 more for the meeting. Three weeks on average and five at worst, against a slack of one engineer-day. Even the three days of the advice route are more than that. So the work on the month-end run, which nobody disputes, starts today, whoever decides the rest.</li>
+<li><b>Record who was asked and what they said.</b> If Finance warned about the close and was overruled, write that down. The next reader needs to know that it was heard.</li>
+</ol>
+<div class="def">
+<p><b>Decision rights:</b> who may make a given decision, whom they must consult first, and who can overrule it.</p>
+</div>
+
+<h2>The evidence, and the case against it</h2>
+<p>There isn't much, and it doesn't pick a winner.</p>
+<ul>
+<li>A case study of one European software company interviewed 15 architects, one from each of 15 teams. For eight teams the usual style was <b>consultative</b>: one person decides after hearing the others. Larger decisions went to a second level, a steering group or technical committee. Several interviewees described groupthink, and decisions were poorly documented.<sup data-s="group"></sup> So the boxes above mix in practice, and consensus has its own failure.</li>
+<li>The DORA research program, which surveys software teams, reports that heavyweight approval by people outside the team slows delivery. It found no evidence that formal external review comes with fewer failed changes, and recommends review by peers.<sup data-s="dora"></sup> That is about approving <i>releases</i>, from survey associations. It suggests that distance and delay cost something. It says nothing direct about architecture reviews, which are rarer and earlier.</li>
+<li>For the advice process, Harmel-Law reports better and faster decisions each time it was used.<sup data-s="harmel"></sup> That's an advocate's experience, without measurements. The same article names the ways it fails: a few loud voices, decisions nobody records, and architects quietly taking control back.</li>
+</ul>
+<p>We found no study that compares a board with an advice process on the quality of the architecture that results.</p>
+
+<h2>Where it stops working</h2>
+<ul>
+<li><b>Advice fails without trust or memory.</b> If nobody records decisions, the affected people find out at deployment.</li>
+<li><b>Boards fail on volume.</b> With 30 items on the agenda, the review becomes a check that the template was filled in.</li>
+<li><b>One architect fails on absence.</b> Every open question waits for one calendar.</li>
+<li><b>Some decisions aren't yours to route.</b> Where a rule or a contract requires separate approval, the question is how to get it early.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-7"></div>
+<h2>Reading</h2>
+<ul><li>Harmel-Law, 2021.<sup data-s="harmel"></sup> Read the rule and its qualifier, then the part on how it goes wrong. Ask which failure your organization would hit first.</li></ul>
+</section>
+
+<section id="v-lesson-8">
+<h1>Lesson 8: Reading a proposal with all three questions</h1>
+<p>The memo has had five comments. The author has an hour before replying, and wants a decision this week, because lesson 5 showed that there's no slack after that.</p>
+<div class="change"><b>The comments</b>
+(a) "We should agree what 'price' means before we move it anywhere."<br>
+(b) "Just launch where it is. We'll split when it hurts."<br>
+(c) "Whatever we do, don't let the partner feed change twice."<br>
+(d) "This needs to go to the architecture board."<br>
+(e) "What happens to orders while billing is down?"</div>
+
+<h2>Sort the remarks, then find what would settle each</h2>
+<p>Each has a school behind it. Naming the school is only useful because it tells you what kind of answer the person will accept.</p>
+<div id="fig-8"></div>
+<p>Two of the five can be settled by finding something out: (e) needs one sentence about the connector, and (a) a morning with Finance and Sales. The other three need a choice. Comment (b) is asking for a price on waiting, (c) for one thing to be planned first, and (d) for a route.</p>
+
+<h2>Worked example: the reply, and the memo that comes out of it</h2>
+<ol class="work">
+<li><b>Take the strongest version of each.</b> (b) sounds lazy. Its strong form: "We'll know the rules in three months, and a boundary drawn from real contracts will be better." That's right about Quote and Charge. It's wrong about the month-end run, which already hurts.</li>
+<li><b>Look for agreement across schools.</b> (a) and (b) ask for the same thing: don't fix the price boundary on a guess. A fence inside the program serves both, because moving it later is cheap.</li>
+<li><b>Look for a real conflict.</b> (b) wants to wait and (c) wants one interface fixed now. Both can be had, since they're about different parts. The partner feed gets planned. The price rules don't.</li>
+<li><b>Answer (d) with decision rights, not a defense.</b> The board's next slot is after the last day the work can start. So the head of engineering decides, the board's chair is one of those consulted, and the record goes to the board. If policy requires the board's approval, ask for it this week outside the meeting.</li>
+<li><b>Rewrite the memo.</b></li>
+</ol>
+<div class="change"><b>The memo, second version</b>We launch volume pricing in nine weeks, and two things must be true: customers can check out during the month-end run, and nobody gets a wrong invoice.<br><br>
+<strong>Now:</strong> move the month-end run to its own process, and fence off charging and invoicing inside the order platform. 74 engineer-days of the 75 we have. If invoicing fails, orders still go through and the invoice arrives late.<br><br>
+<strong>Fixed from day one:</strong> the partner feed and the order-to-invoice key.<br><br>
+<strong>Not now:</strong> a separate billing service and database. That leaves price changes waiting six days on average. We revisit after the second volume-priced close, and go ahead if more than one price change in three was held up by Orders.<br><br>
+<strong>Decided by</strong> the head of engineering on Friday, after advice from Finance, Sales, Orders, reporting, the partner manager and the chair of the architecture board.</div>
+<p>It's longer than the first by a few lines. It says what it is, when each part is settled, what drives it and who decides. It also names who loses, which the first one hid.</p>
+<p>One weakness is still there. 74 days out of 75 is no margin. A careful reader would ask what gets dropped if week 2 goes badly, and the memo should say: the fence waits, the run doesn't.</p>
+
+<h2>The evidence, and the case against it</h2>
+<p>The five sortings above are judgments. Two people could reasonably read (c) as a remark about quality. The test of a sorting is whether the answer it suggests moves the person.</p>
+<p>There's some support for expecting several drivers at once. The 44 practitioners in lesson 5 described six forces acting together on a single question, how much to design first.<sup data-s="waterman"></sup> A method that listens to one school would miss most of them. Whether teams that weigh all of them build better systems is something that study didn't test, and we found none that does.</p>
+
+<h2>Where it stops working</h2>
+<ul>
+<li><b>When you tell people their school.</b> "That's the emergent view" ends a conversation. Use the sorting to choose your answer, and keep the label to yourself.</li>
+<li><b>When balance replaces a decision.</b> A proposal that gives each school a paragraph and picks nothing has used the questions to hide. Somebody has to lose something, and the page should say who.</li>
+<li><b>When the proposal is small.</b> A change two people can undo in an afternoon doesn't need three questions.</li>
+</ul>
+<h2>Exercises</h2>
+<div id="x-8"></div>
+<h2>Reading</h2>
+<ul><li>Take the last proposal you approved at work. Sort its comments before you read anything else about architecture.</li></ul>
+</section>
+
+<section id="v-review-2">
+<h1>Review 2: all three questions</h1>
+<p>Lessons closed. The questions don't say which lesson they need.</p>
+<div class="change"><b>The system</b>A distributor sells from 14 warehouses. One inventory application holds stock levels, and orders, purchasing and the revenue report all read its database. A proposal says: "Give each region its own inventory service, so that regional teams can move at their own speed. Start with the north region in the new year." There are three regional teams of four, and one central team of five that owns the application today.</div>
+<div id="x-r2"></div>
+</section>
+
+<section id="v-schools">
+<h1>The schools, side by side</h1>
+<p class="lead">A page to come back to. Each entry gives who it comes from, what it claims, its best case, its blind spot, and when it fits.</p>
+<div id="schools"></div>
+</section>
+
+<section id="v-sources"></section>
+</main>
+<script>
+/* shared/course.js: start */
+const $=i=>document.getElementById(i);
+/* ---------- drawing. Weights run from 2 (quiet) to 5 (marked). ---------- */
+const ln=(x1,y1,x2,y2,c='var(--ink)',w=3,x='')=>`<path d="M${x1} ${y1}L${x2} ${y2}" fill="none" stroke="${c}" stroke-width="${w*.6}" ${x}/>`;
+const box=(x,y,w,h,t,s='',c='var(--ink)',lw=3,x2='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="none" stroke="${c}" stroke-width="${lw*.6}" ${x2}/>`+tx(x+w/2,y+h/2+(s?-4:6),t)+(s?tx(x+w/2,y+h/2+16,s,'s'):'');
+const tx=(x,y,t,k='',c='',a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${k}" ${c?`style="fill:${c}"`:''}>${t}</text>`;
+const ar=(x1,y1,x2,y2,c='var(--ink)',x='')=>{const a=Math.atan2(y2-y1,x2-x1),h=d=>x2-11*Math.cos(a+d)+' '+(y2-11*Math.sin(a+d));return ln(x1,y1,x2-8*Math.cos(a),y2-8*Math.sin(a),c,3,x)+`<path d="M${x2} ${y2}L${h(.4)}L${h(-.4)}Z" fill="${c}"/>`};
+const svg=(w,h,label,b)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${b}</svg>`;
+/* colour roles, see COURSE-GUIDE.md */
+const O='var(--orange)',P='var(--pink)',G='var(--green)',B='var(--blue)',S='var(--soft)';
+
+/* ---------- lists and sources ---------- */
+const rows=a=>a.map(([h,p,k],i)=>`<div${k==='now'?' class="now"':''}><h3>${h}</h3><p>${p}</p></div>`).join('');
+/* own: the course's sources, [text, link, key] each. In a page, <sup data-s="key key"></sup> becomes
+   the numbered notes for those keys. Call sources last. about: how far to trust them, shown above the list. */
+const sources=(own,about='')=>{$('v-sources').innerHTML=`<h1>Sources</h1>${about&&`<p>${about}</p>`}<ol id="notes">`+own.map(([a,b])=>`<li>${a} <a href="${b}">${b.replace('https://','')}</a></li>`).join('')+'</ol>';
+document.querySelectorAll('[data-s]').forEach(e=>e.innerHTML=e.dataset.s.split(' ').map(k=>{const i=own.findIndex(o=>o[2]===k)+1;if(!i)console.error('no source',k);return`<a href="#sources" aria-label="Source ${i}">${i}</a>`}).join(' '));
+own.forEach(o=>{if(!document.querySelector(`[data-s~="${o[2]}"]`))console.error('source never cited',o[2])})};
+
+/* ---------- views: each view is a <section id="v-id">, and #id opens it.
+   ['start','Start'] is a plain tab. ['Lessons',['lesson-1','lesson-2']] is a menu, and each entry
+   is named by its section's h1. {head:'Part 1'} among them is a heading. ['id',null,'tab'] puts a view in that tab's menu. ---------- */
+const views=V=>{number();const T=[];V.forEach(([a,b,c])=>Array.isArray(b)?T.push([a,b.filter(i=>!i.head),b]):b?T.push([b,[a]]):T.find(t=>t[1].includes(c))[1].push(a));
+ const nav=$('nav'),ids=T.flatMap(t=>t[1]),name=i=>$('v-'+i).querySelector('h1').textContent,panel=document.createElement('div');
+ panel.className='menu';panel.id='menu';panel.hidden=true;
+ nav.innerHTML=T.map(([t,v],i)=>v.length>1?`<button data-t="${i}" aria-expanded="false" aria-controls="menu">${t}</button>`:`<a data-t="${i}" href="#${v[0]}">${t}</a>`).join('');nav.append(panel);
+ const tabs=[...nav.querySelectorAll('[data-t]')],here=()=>ids.includes(location.hash.slice(1))?location.hash.slice(1):ids[0];
+ const close=()=>{panel.hidden=true;tabs.forEach(t=>t.ariaExpanded&&t.setAttribute('aria-expanded','false'))};
+ const go=()=>{const k=here();close();ids.forEach(v=>$('v-'+v).hidden=v!==k);
+  tabs.forEach((t,i)=>T[i][1].includes(k)?t.setAttribute('aria-current',T[i][1].length>1?'true':'page'):t.removeAttribute('aria-current'));scrollTo(0,0)};
+ nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.closest('a'))close();return}
+  const was=b.getAttribute('aria-expanded')==='true';close();if(was)return;
+  const[,v,all=v]=T[b.dataset.t];
+  panel.innerHTML=all.map(i=>i.head?`<h2>${i.head}</h2>`:`<a href="#${i}" ${i===here()?'aria-current="page"':''}>${name(i)}</a>`).join('');
+  b.after(panel);panel.hidden=false;b.setAttribute('aria-expanded','true');panel.style.left=Math.max(16,Math.min(b.offsetLeft,nav.clientWidth-panel.offsetWidth-16))+'px'});
+ document.addEventListener('click',e=>{if(!nav.contains(e.target))close()});
+ nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget))close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){const b=nav.querySelector('[aria-expanded=true]');close();b.focus()}});
+ addEventListener('hashchange',go);go()};
+
+/* ---------- exercises. Tactical first, then strategic, numbered as one list. See COURSE-GUIDE.md.
+   exercises('x-1',{tactical:[[kind,question,answer,label]],strategic:[...]}) fills <div id="x-1">. The label of the
+   closed answer is "Answer" unless given. Pages that write the same markup by hand look the same. ---------- */
+const exercises=(id,{tactical=[],strategic=[]})=>{const list=(k,t,a)=>a.length?`<h3 class="sort-of ${k}">${t}</h3><ol class="problems ${k}">`+a.map(([kind,q,ans,l='Answer'])=>`<li><span class="kind">${kind}</span>${/^\s*</.test(q)?q:`<p>${q}</p>`}<details><summary>${l}</summary><div>${/^\s*</.test(ans)?ans:`<p>${ans}</p>`}</div></details></li>`).join('')+'</ol>':'';
+ $(id).innerHTML=list('tactical','Tactical',tactical)+list('strategic','Strategic',strategic)};
+const number=()=>document.querySelectorAll('main>section').forEach(s=>{let n=1;s.querySelectorAll('.problems').forEach(o=>{o.start=n;n+=o.children.length})});
+
+/* ---------- the course map. parts: [{q:'What will it cost?',lessons:[[title,question,can]],after:[[view id,what it is]]}].
+   Fills <div id="lessons"> on Start, puts the strip of questions and the lesson's own question on each lesson, adds
+   back and next to every view, and returns the entries for the Lessons menu. Call it before views. ---------- */
+const outline=parts=>{let n=0;const seq=['start'],menu=[],html=[],name=i=>$('v-'+i).querySelector('h1').textContent,
+  strip=p=>`<ol class="where" aria-label="The questions of the course">${parts.map(({q},i)=>`<li${i===p?' class="on"':''}>${i+1}. ${q}</li>`).join('')}</ol>`;
+ parts.forEach(({q,lessons,after=[]},p)=>{menu.push({head:q});
+  html.push(`<h3 class="part">${p+1}. ${q}</h3><div class="steps">`+lessons.map(([t,ask,can])=>{const id='lesson-'+(++n),v=$('v-'+id);seq.push(id);menu.push(id);
+   v.insertAdjacentHTML('afterbegin',strip(p));v.querySelector('h1').insertAdjacentHTML('afterend',`<p class="lead">${ask}</p>`);
+   return`<div><h3><a href="#${id}">${n}. ${t}</a></h3><p>${can}</p></div>`}).join('')
+   +after.map(([id,d])=>{seq.push(id);return`<div><h3><a href="#${id}">${name(id)}</a></h3><p>${d}</p></div>`}).join('')+'</div>')});
+ $('lessons').innerHTML=html.join('');
+ seq.forEach((id,i)=>{const a=seq[i+1],b=seq[i-1];$('v-'+id).insertAdjacentHTML('beforeend',`<div class="pager">${a?`<a class="btn" href="#${a}">${name(a)}</a>`:''}${b?`<a class="btn plain" href="#${b}">${b==='start'?'Start':name(b)}</a>`:''}</div>`)});
+ return menu};
+/* shared/course.js: end */
+</script>
+<script>
+{
+/* ---------- drawings ---------- */
+const hl=(x1,y,x2,c=S)=>ln(x1,y,x2,y,c,1.5), L=(x,y,t,k='',c='')=>tx(x,y,t,k,c,'start');
+$('hero').innerHTML=svg(560,400,'The memo drawn: billing inside the order platform, then as its own service, with the three questions beside the parts they ask about',
+ box(14,70,190,150,'')+tx(109,94,'Order platform')+box(30,110,70,90,'Orders','',B)+box(114,110,74,90,'Billing','',B)
+ +ar(222,145,318,145,O)+tx(270,132,'nine weeks','s',O)
+ +box(336,110,86,90,'Orders','',B)+ar(422,155,466,155,O)+box(466,110,80,90,'Billing','',B)
+ +ln(441,205,441,262,S,2,'stroke-dasharray="4 5"')+ln(270,160,270,302,S,2,'stroke-dasharray="4 5"')+ln(379,105,379,52,S,2,'stroke-dasharray="4 5"')
+ +tx(379,22,'1. Is this enough to go on?')+tx(379,42,'what the boxes and the arrow mean','s')
+ +tx(270,322,'2. Does it have to be now?')+tx(270,342,'before the launch, or after it','s')
+ +tx(430,280,'3. Why here, and who says?')+tx(430,298,'the line, and the person','s'));
+$('fig-1').innerHTML=svg(560,350,'Three replies that sound the same need three different answers',
+ box(10,135,150,76,'&quot;Don\'t split','billing now&quot;',P)
+ +[[60,'What counts?','Say what happens when','an invoice can\'t be made'],[173,'When?','Price the wait against','the chance of being wrong'],[286,'What drives it, who decides?','Weigh the wrong invoice,','and name the decider']].map(([y,a,b,c])=>ar(164,173,272,y,O)+L(284,y-16,a)+L(284,y+6,b,'s')+L(284,y+26,c,'s')).join(''));
+
+/* lesson 2: what the arrow means */
+{let kind='call';const A=.999,av=()=>+$('s-av').value/1000,h=m=>m<90?`${m.toFixed(0)} minutes`:`${(m/60).toFixed(1)} hours`;
+$('s-k').innerHTML=[['call','A call Orders waits for'],['msg','A message in a queue']].map(([k,t])=>`<button class="plain" data-k="${k}">${t}</button>`).join('');
+const draw=()=>{const c=kind==='call',b=av(),p=c?A*b:A,lost=43200*(1-p),bl=43200*(1-b),g=$('s-g').value;
+ $('s-avo').textContent=(b*100).toFixed(1)+'%';$('s-k').querySelectorAll('button').forEach(e=>{e.disabled=!g;e.setAttribute('aria-pressed',e.dataset.k===kind);e.classList.toggle('plain',e.dataset.k!==kind)});$('s-av').disabled=!g;
+ $('s-out').innerHTML=!g?'Make a guess to see the result.':c?`Orders can be placed ${(A*100).toFixed(1)}% × ${(b*100).toFixed(1)}% = ${(p*100).toFixed(2)}% of the time. Customers are shut out for about <b class="bad">${h(lost)}</b> a month, though Orders itself was down for only 43 minutes.`:`Orders can be placed 99.9% of the time. Customers are shut out for about <b class="ok">43 minutes</b> a month. During Billing's ${h(bl)} of downtime, invoices come late and nobody is turned away.`;
+ $('fig-2a').innerHTML=svg(560,300,c?'Checkout calls Orders, which waits for Billing':'Checkout calls Orders, which leaves a message in a queue for Billing',
+  box(10,40,110,70,'Customer')+ar(120,75,206,75)+box(206,40,110,70,'Orders','99.9% up',B)
+  +(c?ar(316,62,440,62,O)+ar(440,90,316,90,O)+tx(378,48,'call','s',O)+tx(378,112,'waits','s',O):ar(316,75,352,75,O)+[0,1,2].map(i=>box(354+i*16,58,14,34,'','',O)).join('')+ar(404,75,440,75,O)+tx(378,48,'queue','s',O))
+  +box(440,40,110,70,'Billing',(b*100).toFixed(1)+'% up',b<.999?P:B)
+  +L(10,160,'Time customers can\'t order, in 30 days','s')+(g?`<rect x="10" y="172" width="${Math.max(3,lost/900*420)}" height="26" fill="${c?P:G}"/>`+L(20+lost/900*420,191,h(lost)):'')
+  +L(10,232,'Time Billing is down','s')+`<rect x="10" y="244" width="${Math.max(3,bl/900*420)}" height="26" fill="${S}"/>`+L(20+bl/900*420,263,h(bl)))};
+$('s-k').onclick=e=>{const k=e.target.dataset.k;if(k){kind=k;draw()}};$('s-av').oninput=$('s-g').onchange=draw;draw()}
+$('fig-2b').innerHTML=`<div class="three">`+[
+ ['Code','What breaks if the order table changes?',box(20,20,110,56,'Orders','',B)+box(190,20,110,56,'Billing','',B)+box(90,150,140,56,'Order tables','',B)+ar(75,76,130,150)+ar(245,76,190,150,P)+L(232,118,'23 queries','s',P)],
+ ['Running','Can orders be placed without Billing?',box(20,20,110,56,'Orders','',B)+ar(130,48,190,48,O)+tx(160,38,'sent','s',O)+box(190,20,110,56,'Billing','',B)+box(20,150,110,56,'Orders DB','',B)+box(190,150,110,56,'Billing DB','',B)+ar(75,76,75,150)+ar(245,76,245,150)],
+ ['Releases and teams','Can Billing release on a Thursday?',box(20,20,110,56,'Orders','every 2 weeks',B)+box(190,20,110,56,'Billing','any day',B)+tx(75,140,'6 engineers')+tx(75,160,'paged at night','s')+tx(245,140,'4 engineers')+tx(245,160,'not paged today','s',P)+ln(160,10,160,206,S,2,'stroke-dasharray="4 5"')]
+ ].map(([t,q,b])=>`<div><h3>${t}</h3><p class="small">${q}</p>${svg(320,216,t+' view of the proposal',b)}</div>`).join('')+'</div>';
+
+/* lesson 3: five decisions, cost of undoing */
+const D=[['Billing releases on its own',5,8,0],['Billing has its own database',15,60,3],['Orders sends a message, not a call',8,25,1],['Price rules move to Billing',10,45,2],['A new invoice template library',2,3,0]];
+$('fig-3').innerHTML=svg(560,392,'Cost of undoing each of the five decisions, in the first month and after a year',
+ `<rect x="250" y="4" width="14" height="12" fill="${B}"/>`+L(270,15,'in the first month','s')+`<rect x="400" y="4" width="14" height="12" fill="${O}"/>`+L(420,15,'after a year','s')
+ +D.map(([t,a,b],i)=>{const y=34+i*68;return L(0,y+12,t)+`<rect x="0" y="${y+20}" width="${a*8}" height="13" fill="${B}"/><rect x="0" y="${y+35}" width="${b*8}" height="13" fill="${O}"/>`+L(a*8+7,y+32,a,'s')+L(b*8+7,y+47,b,'s')}).join('')+L(0,388,'Engineer-days to undo, the team\'s estimates','s'));
+
+/* lesson 4: COCOMO II architecture and risk resolution */
+const PC=[5,10,17,25,33,40],SF=[7.07,5.65,4.24,2.83,1.41,0],rework=(k,i)=>100*(Math.pow(k,SF[i]/100)-1);
+{const draw=()=>{const g=$('c-g').value,k=Math.pow(10,$('c-k').value/10),tot=PC.map((p,i)=>p+rework(k,i)),m=tot.indexOf(Math.min(...tot)),X=p=>60+p*11,Y=v=>270-v*2.4,shown=!!g;
+ $('c-k').disabled=!g;
+ const pl=(f,c,w=3)=>`<path d="M${PC.map((p,i)=>X(p)+' '+Y(f(p,i))).join('L')}" fill="none" stroke="${c}" stroke-width="${w*.6}"/>`;
+ const near=PC.filter((p,i)=>tot[i]-tot[m]<=2);
+ $('c-out').innerHTML=shown?`<b>${Math.round(k).toLocaleString('en-US')},000 lines.</b> The least added cost is ${tot[m].toFixed(1)}%, with ${PC[m]}% spent up front and ${rework(k,m).toFixed(1)}% of rework. ${m?`Settling least up front (5%) adds ${tot[0].toFixed(1)}%.`:''}${near.length>1?` Shares of ${near.slice(0,-1).join(', ')} and ${near.at(-1)}% come within two points of it.`:''}`:'Make a guess to see the curve.';
+ $('fig-4').innerHTML=svg(560,330,'Added cost against the share of schedule spent on architecture first',
+  ln(60,270,520,270,S,2)+ln(60,20,60,270,S,2)+[0,25,50,75,100].map(v=>tx(50,Y(v)+5,v+'%','s','','end')+(v?hl(60,Y(v),520,'var(--line)'):'')).join('')+PC.map(p=>tx(X(p),290,p+'%','s')).join('')+tx(290,318,'Share of the schedule spent on architecture first','s')
+  +(shown?pl(p=>p,B)+pl((p,i)=>rework(k,i),P)+pl((p,i)=>tot[i],'var(--ink)',5)+`<circle cx="${X(PC[m])}" cy="${Y(tot[m])}" r="7" fill="${G}"/>`:'')
+  +(shown?L(330,16,'total','s','var(--ink)')+ln(300,11,324,11,'var(--ink)',5)+L(410,16,'up front','s')+ln(380,11,404,11,B)+L(500,16,'rework','s')+ln(470,11,494,11,P):''))};
+ $('c-g').onchange=$('c-k').oninput=draw;draw()}
+
+/* lesson 5: the last date to start */
+{const draw=()=>{const g=$('l-g').value,e=+$('l-e').value,r=+$('l-r').value,end=9-r,X=w=>150+(w+5)*27;
+ $('l-e').disabled=$('l-r').disabled=!g;$('l-eo').textContent=e;$('l-ro').textContent=r;
+ const o=[['Full split',97],['Run apart + fence',74],['Fence only',23]].map(([t,d])=>{const w=d/(e*5);return{t,d,w,s:end-w}});
+ const say=s=>s<-.05?`had to start <b class="bad">${(-s).toFixed(1)} weeks ago</b>`:s<.5?'has to start <b>this week</b>':`can wait <b class="ok">${s.toFixed(1)} weeks</b>`;
+ $('l-out').innerHTML=g?`The build must be done by the end of week ${end}.<br>`+o.map(({t,d,w,s})=>`${t}: ${w.toFixed(1)} weeks of work, so it ${say(s)}.`).join('<br>'):'Make a guess to see the dates.';
+ $('fig-5').innerHTML=svg(560,300,'Each option drawn backward from the launch',
+  [-4,-2,0,2,4,6,8].map(w=>(w<8?tx(X(w),252,w||'today','s'):'')+ln(X(w),40,X(w),236,w?'var(--line)':S,w?1.5:3)).join('')+tx(X(9),252,'launch','s',O)+ln(X(9),40,X(9),236,O,3)+tx(345,280,'Weeks from today','s')
+  +o.map(({t,w,s},i)=>{const y=54+i*62,c=s<-.05?P:G,x0=Math.max(s,-5);return L(0,y+20,t,'s','var(--ink)')+(g?`<rect x="${X(x0)}" y="${y}" width="${(end-x0)*27}" height="30" fill="${c}" opacity=".85"/>`+(s<-5?L(X(x0)+6,y+20,'starts earlier','s','var(--bg)'):''):'')+`<rect x="${X(end)}" y="${y}" width="${r*27}" height="30" fill="none" stroke="${B}" stroke-width="2"/>`}).join('')
+  +`<rect x="160" y="8" width="14" height="14" fill="${G}"/>`+L(180,20,'build','s')+`<rect x="240" y="8" width="14" height="14" fill="${P}"/>`+L(260,20,'build, started too late','s')+`<rect x="430" y="8" width="14" height="14" fill="none" stroke="${B}" stroke-width="2"/>`+L(450,20,'rehearsal','s'))};
+ $('l-g').onchange=$('l-e').oninput=$('l-r').oninput=draw;draw()}
+
+/* lesson 6: where the line goes. Parts: C checkout, O orders, Q quote, H charge, I invoices, R month-end run */
+{const N={C:['Checkout',20,30],O:['Orders',20,200],Q:['Quote',210,30],H:['Charge',210,100],I:['Invoices',400,100],R:['Month-end run',400,200]},K=['CQ','CO','OI','OH','QH','HI','RI','RO'];
+ let M=new Set('QHIR'),kind='service';const w=130,h=50;
+ $('d-parts').insertAdjacentHTML('beforeend',`<div class="parts" style="margin:0">`+Object.entries(N).map(([k,[t]])=>`<label style="border:0"><input type="checkbox" value="${k}" ${M.has(k)?'checked':''}>${t}</label>`).join('')+'</div>');
+ $('d-kind').innerHTML=[['service','A separate service'],['fence','A fence in one program']].map(([k,t])=>`<button data-k="${k}">${t}</button>`).join('');
+ const draw=()=>{const g=$('d-g').value,s=p=>M.has(p),cut=K.filter(([a,b])=>s(a)!==s(b)),n=M.size,some=n>0&&n<6,sv=kind==='service';
+  $('d-parts').disabled=!g;$('d-kind').querySelectorAll('button').forEach(b=>{b.disabled=!g;b.classList.toggle('plain',b.dataset.k!==kind);b.setAttribute('aria-pressed',b.dataset.k===kind)});
+  const days=sv?25+10*n+8*cut.length:5+2*n+3*cut.length;
+  const T=[['Operations: the run can\'t slow checkout',sv&&s('R')!==s('C')],['Finance: offered and owed are separate',s('Q')===s('C')&&s('O')===s('C')&&s('H')===s('I')&&s('H')!==s('C')],['Billing team: releases its four parts alone',sv&&s('C')===s('O')&&[...'QHI'].every(p=>s(p)===s('R'))&&s('R')!==s('C')],['Budget: '+days+' engineer-days, against 75',days<=75]].map(([t,v])=>[t,v&&some]);
+  const mid=([a,b])=>{const[,x,y]=N[a],[,u,v]=N[b];return[x+w/2,y+h/2,u+w/2,v+h/2]};
+  const edge=(x1,y1,x2,y2,f)=>{const dx=x2-x1,dy=y2-y1,t=Math.min(dx?(w/2+f)/Math.abs(dx):9,dy?(h/2+f)/Math.abs(dy):9);return[x1+dx*t,y1+dy*t]};
+  $('fig-6').innerHTML=svg(550,280,'Six parts and eight links. Parts behind the line are orange, and links the line cuts are dashed',
+   K.map(k=>{const[a,b,c,d]=mid(k),[p,q]=edge(a,b,c,d,2),[u,v]=edge(c,d,a,b,2),x=cut.includes(k);return ln(p,q,u,v,x?P:S,x?4:2,x?'stroke-dasharray="6 5"':'')}).join('')
+   +Object.entries(N).map(([k,[t,x,y]])=>box(x,y,w,h,t,'',s(k)?O:B,s(k)?5:3)).join('')+L(20,274,'Orange: behind the line. Dashed: a link the line cuts.','s'));
+  $('d-out').innerHTML=!g?'<p>Make a guess, then move the line. It starts where the memo puts it.</p>':some?T.map(([t,v])=>`<p style="margin:0 0 4px"><b class="${v?'ok':'bad'}">${v?'Passes':'Fails'}</b> ${t}</p>`).join('')+`<p class="small">${cut.length} links cut. ${T.filter(t=>t[1]).length} of 4 drivers satisfied. The most any single line can reach is 2.</p>`:'<p>Put some parts on each side of the line.</p>'};
+ $('d-parts').onchange=e=>{e.target.checked?M.add(e.target.value):M.delete(e.target.value);draw()};$('d-kind').onclick=e=>{if(e.target.dataset.k){kind=e.target.dataset.k;draw()}};$('d-g').onchange=draw;draw()}
+
+/* lesson 7: who bears it, against the cost of undoing (from D above) */
+{const X=v=>70+v*7,Y=n=>250-n*62;
+$('fig-7').innerHTML=svg(560,320,'Five decisions by cost of undoing and number of outside groups affected',
+ `<rect x="${X(36)}" y="30" width="${X(66)-X(36)}" height="128" fill="${O}" opacity=".13"/>`+tx(X(51),22,'ask widely, one person decides','s',O)
+ +ln(70,250,540,250,S,2)+ln(70,30,70,250,S,2)+[0,1,2,3].map(n=>tx(56,Y(n)+5,n,'s')).join('')+[0,20,40,60].map(v=>tx(X(v),270,v,'s')).join('')
+ +tx(305,298,'Engineer-days to undo after a year','s')+L(10,16,'Outside groups affected','s')
+ +D.map(([t,,b,n])=>`<circle cx="${X(b)}" cy="${Y(n)}" r="8" fill="${n>1?O:B}"/>`).join('')
+ +L(X(3)-4,Y(0)-34,'Template library','s')+ln(X(3),Y(0)-29,X(3),Y(0)-10,S,1.5)+L(X(8)+12,Y(0)-10,'Releases alone','s')+L(X(25)+14,Y(1)+5,'Message, not a call','s')+tx(X(45),Y(2)+26,'Price rules move','s')+tx(X(60)-14,Y(3)+5,'Own database','s','','end'));}
+
+/* lesson 8 */
+$('fig-8').innerHTML=svg(1040,360,'Five comments, the question each belongs to, and what would settle it',
+ [[20,'The comment'],[400,'The question, and the school'],[740,'What would settle it']].map(([x,t])=>L(x,20,t,'s')).join('')+hl(20,32,1020)
+ +[['(a) Agree what &quot;price&quot; means','3. What drives it: the domain','Finance and Sales, one morning',G],['(b) Split when it hurts','2. When: let it emerge','The price of waiting, per part',O],['(c) Don\'t change the feed twice','2. When: plan first','Fix that one interface now',O],['(d) Take it to the board','3. Who decides: a board','A named decider and a date',O],['(e) Orders while billing is down?','1. What counts: structure','One sentence on the connector',G]].map(([a,b,c,k],i)=>{const y=68+i*56;return L(20,y,a)+ar(310,y-5,386,y-5,S)+L(400,y,b)+ar(650,y-5,726,y-5,k)+L(740,y,c)}).join('')
+ +L(20,348,'Green arrow: find something out. Orange arrow: make a choice.','s')).replace('<svg ','<svg style="max-width:none;min-width:820px" ');
+$('fig-8').className='scroll';
+
+/* ---------- the look-up page ---------- */
+$('schools').innerHTML=[['1. What counts as architecture?',[
+ ['Structure','Perry and Wolf; Garlan and Shaw; the SEI textbook','The architecture is the system\'s structures: parts, relations, and properties others rely on.','It can be drawn, calculated and compared with the code.','Why it\'s like this, what was rejected, and what it costs to change.','Before several parties build, or when behavior depends on how parts connect.',2],
+ ['Decisions','Jansen and Bosch','The architecture is the set of design decisions and their reasons.','It points review at the few choices that are expensive to undo.','Structure that nobody decided on.','When people leave, systems live long, or a choice is hard to take back.',3],
+ ['Shared understanding','Ralph Johnson, quoted by Fowler','The architecture is what the expert developers all understand about the system.','It explains why a perfect document that nobody holds in their head changes nothing.','It\'s hard to inspect, and it leaves with the people.','A stable team on one system. Weak across companies or auditors.',1]]],
+ ['2. When should it be settled?',[
+ ['Plan first','Boehm and the plan-driven tradition','Settle what separately built parts must share before building them.','Rework from a bad fit grows with size and with the number of parties.','It can\'t plan for facts that don\'t exist yet.','Large systems, outside parties, high stakes, slow-changing needs.',4],
+ ['Let it emerge','The Agile Manifesto','Good architecture grows out of working code and steady refactoring.','Boundaries come from real use and not from a guess.','Interfaces you don\'t control, data that piles up, and qualities of the whole.','Small, skilled teams with good tests and cheap releases.',5],
+ ['Just enough','George Fairbanks','Spend design effort in proportion to the risk of failure.','It tells you when to stop.','Risks nobody in the room can name.','Most projects, if the list of risks is made with the people who would suffer them.',5],
+ ['Keep it changing','Ford, Parsons and Kua','Expect the structure to move, and guard the qualities that matter with automated checks.','It pays for safe change and not for a correct forecast.','Qualities nobody can write a check for. It also needs good delivery tooling.','Long-lived systems that change every week.',5]]],
+ ['3. What should drive it?',[
+ ['Qualities','The SEI, with Attribute-Driven Design','Shape the system to meet measured quality requirements.','Each choice has a test that can fail.','Where a concept belongs, and any quality nobody raised.','Load, availability or security is the hard part.',6],
+ ['The domain','Eric Evans','Draw lines where the meaning of words changes.','Meanings outlive technology and org charts.','How to deploy it, and how fast it must be.','Complicated rules, and one word used in several senses.',6],
+ ['The organization','Melvin Conway','The design will copy how people communicate, so plan the two together.','It predicts what will actually get built.','It can\'t say whether the organization is right, and teams move.','Several teams that wait for each other.',6],
+ ['Money','The SEI\'s Cost Benefit Analysis Method, among others','Choose the design with the best return, doing nothing included.','It\'s the only one that compares with not doing it.','Estimates made by people who want an answer.','Competing options, and a budget that covers one.',6]]],
+ ['And who decides?',[
+ ['One architect','','One person decides and keeps the whole consistent.','Fast and coherent.','Everything waits for one calendar, and the team stops learning.','A new system, a short time, an inexperienced team.',7],
+ ['The team','','The people who build it decide.','Most knowledge, and they live with the result.','Anybody outside the room.','Decisions whose cost stays inside the team.',7],
+ ['Advice process','Andrew Harmel-Law','Anyone may decide after consulting those affected and those who know.','Quick, and the affected are heard.','It needs trust, records and quieter voices being asked.','Many teams, moderate stakes.',7],
+ ['A board','','A standing group reviews against shared standards.','It sees across teams, and can speak for the company.','Queues, and distance from the work.','Few decisions, high stakes, outside scrutiny.',7]]]
+].map(([q,a])=>`<h2>${q}</h2><div class="steps">`+a.map(([n,who,claim,best,blind,fit,l])=>`<div><div><h3>${n}</h3>${who?`<p class="small">${who}</p>`:''}<p class="small"><a href="#lesson-${l}">Lesson ${l}</a></p></div><div><p>${claim}</p><p><b>Best case:</b> ${best}</p><p><b>Blind spot:</b> ${blind}</p><p><b>Fits:</b> ${fit}</p></div></div>`).join('')+'</div>').join('');
+const CMP='Compare your answer',GOOD='What good looks like';
+exercises('x-1',{
+tactical:[
+ ['Apply',`A proposal reads: "Point the support console at a read-only copy of the orders database, to take load off the main one." Which question is each remark about, and which one isn't a clash of schools at all?
+ <ol type="a"><li>"How far behind does the copy run? The page doesn't say."</li><li>"We're replacing the console next autumn anyway."</li><li>"You measured database load. Did anybody measure how long agents keep customers waiting?"</li><li>"The copy is $900 a month, not $600. I have the invoice."</li></ol>`,
+ `<p>(a) What counts: a property of the connection is missing. (b) When: they'd rather not invest in something with a short life. (c) What drives it: they'd start from the agents' response time. (d) is a fact. Look at the invoice and correct the page.</p><p>(b) is easy to misread as a cost objection. Test it: if the copy were free, would they still say "wait"? Probably yes.</p>`],
+ ['Analyze',`A comment says: "We don't know yet which claims will need photos." The author replies with a full table design for photos, with indexes and a retention rule. Which question was asked, which was answered, and what would a two-sentence reply look like?`,
+ `<p>The comment asks when. The reply answers what. It probably makes things worse, since there's now more detail to be wrong about.</p><p>For example: "Agreed, we don't know. We're proposing only that a claim can hold attachments of any kind, which costs two days now, and that we choose the photo rules after the first 500 claims."</p>`],
+ ['This week',`Find a proposal at work with at least four comments on it. Give each comment one of the three questions, or mark it as a question of fact.`,
+ `<p><b>Done when</b> each comment has a label and one line saying what would move its author, and you've found at least one reply that answered a different question from the one asked. If there isn't one, take the longest exchange and check again: length is a common sign.</p>`,GOOD]],
+strategic:[
+ ['Judge',`<p>An inventory team wants the company to adopt an event streaming product. You chair a one-hour meeting. The next one is in a month. The vendor's offer, $120,000 a year after a $48,000 discount, expires in three weeks. Three objections are waiting:</p><ul><li>The platform lead: "The paper says nothing about the order in which events arrive."</li><li>The sales operations manager: "We have two integrations to build this year. Nine is a hope."</li><li>The security lead: "Who agreed to this?"</li></ul><p>Building an integration by hand costs about $15,000. Assume that streaming makes that cost close to zero. Which objection gets the hour, what do you do with the other two, and what would change your mind?</p>`,
+ `<p><b>A defended position:</b> the hour goes to the sales operations manager's question, which is about when. At $15,000 each, the product needs 8 integrations a year to match $120,000. Two would cost $30,000 by hand, and nine $135,000. So the answer depends on a forecast that one person in the room doubts, and the discount is a reason to decide early about something that isn't yet needed.</p><p>The other two don't need a meeting. Ordering can be answered in a paragraph by the inventory team. The security lead needs a named decider and an invitation.</p><p><b>Also defensible:</b> giving the hour to who decides, if nobody in the room has authority to spend $120,000. Then any conclusion would be undone.</p><p><b>What would change it:</b> signed work for six or more further integrations, or a reason that hand-built ones can't meet, such as several readers needing the same events.</p><p><b>The usual miss</b> is spending the hour on event ordering. It's the most interesting question, and the answer wouldn't change the decision.</p>`,CMP]]});
+
+exercises('x-2',{
+tactical:[
+ ['Apply',`To start a subscription, Subscriptions calls Billing and then Tax, and waits for both. They're up 99.9%, 99.5% and 99.8% of the time, and fail independently. For how many hours in a 30-day month can't customers subscribe? Tax rates change monthly. What changes if Subscriptions keeps its own copy of them?`,
+ `<p>0.999 × 0.995 × 0.998 = 0.9920. Of 720 hours, 0.80% is lost: about 5.7 hours.</p><p>With a local copy of the rates, Tax drops out of the product: 0.999 × 0.995 = 0.9940, or about 4.3 hours. Most of what's left is Billing. The copy also adds a property to write down: how old the rates may be before somebody has to stop selling.</p>`],
+ ['Analyze',`Three views of an inventory proposal have been drawn. <b>Running:</b> Inventory and Purchasing each have a database. <b>Code:</b> Purchasing references the package <b>Inventory.Data</b>, which holds six repository classes. <b>Releases:</b> the two go out separately. Which views contradict each other, and what happens the first time Inventory renames a column?`,
+ `<p>The code view contradicts the other two. Through the package, Purchasing reads Inventory's tables, so there's a connection that the running view leaves out. The databases may be separate, but Purchasing uses both.</p><p>When the column is renamed, Purchasing fails at run time until it takes the new package and releases. So the releases aren't separate either. Fix the drawing first, by adding the hidden arrow. Then decide whether to replace it with an interface that Inventory publishes.</p>`],
+ ['Apply',`A diagram of a claims system shows one arrow, from Claims to Document store. Write the label that would let a reader answer all of these: Can a claim be filed while the store is down? Can a document be lost? Can the store tell one claim's retry from a second document?`,
+ `<p>For example: "Claims uploads each document before it confirms the claim, and waits up to 5 seconds. If that fails, the claim is saved as <b>documents pending</b> and the upload is retried for 24 hours, with the same document key."</p><p>Filing survives an outage. A document can be lost only if the store is down for more than 24 hours, so somebody must be told at that point. The key makes a retry recognizable. Your label passes if each question can be answered from it without asking you.</p>`]],
+strategic:[
+ ['Judge',`<p>A company runs 40 services. Its wiki has 120 architecture diagrams, and a sample found that 70% are wrong. In ten months an auditor will ask where customer data flows. Three options are on the table, for the coming year:</p><ul><li><b>A.</b> Buy a modelling tool for $60,000 a year, and require a model update with every change.</li><li><b>B.</b> Generate a dependency view from code and traffic each night: 30 engineer-days to build, 2 a month to keep.</li><li><b>C.</b> Delete the wrong diagrams and draw only when somebody proposes something.</li></ul><p>An engineer-day costs $800. Choose, say what your choice won't show, and say what would make you switch in a year.</p>`,
+ `<p><b>A defended position:</b> B and C together. In the first year B costs 30 + 24 = 54 days, or $43,200. It stays true without anybody's discipline, which is where 120 diagrams failed. C removes the wrong ones, which do harm because people trust them.</p><p><b>What it won't show:</b> meaning. A generated view says that Support calls Customers. It doesn't say that the call carries a date of birth, or why. So draw the customer data flow by hand, for the services that hold such data, and check it against the generated view. That's the part with a deadline.</p><p><b>Also defensible:</b> A, if the auditor requires a maintained model, or if many systems are bought in and there's no code to read. Count the time each change spends on the model, which will probably exceed the license.</p><p><b>What would change it:</b> if after a year the generated view gets opened only for the audit, drop it and keep the one flow.</p><p><b>The usual miss</b> is choosing A because the problem looks like poor tools. The diagrams went wrong because keeping them right was nobody's work.</p>`,CMP],
+ ['Your system',`Over the next six months, which one view of a system you run would prevent the most wasted work if it were always true? Say who would use it, for which recurring question, what it will cost to keep true, and which existing drawing you'd delete.`,
+ `<p>A strong answer names a question that came up at least three times last quarter, and a person who answers it from memory today. The cost of keeping it true is an estimate in days, with an owner. The view shows one kind of relation.</p><p>A weak answer picks "the overview diagram". It helps newcomers for a week and answers no question precisely enough to act on.</p>`,GOOD]]});
+
+exercises('x-3',{
+tactical:[
+ ['Analyze',`Split this into its decisions: "We'll replace the nightly revenue export with events into a cloud data warehouse, so the revenue report is live." Which two would you write up, and why those?`,
+ `<p>At least six: send events and not a file, keep the figures in a warehouse, use this vendor, aim for live and not daily, make the warehouse the official source of revenue, and retire the export.</p><p>Write up the <b>official source</b> and the <b>vendor</b>. Once Finance closes its books from the warehouse, its definitions and corrections live there, and moving back means reconciling history. The vendor choice gathers queries and permissions with every month. Live or daily is cheap to change later, though it deserves one question now: who acts on revenue within the hour?</p>`],
+ ['Apply',`An inventory team is switching its warehouse feed from a nightly file to messages. Keeping the old file running costs 2 engineer-days a month. Going back costs 40 days without it and 10 with it. The team puts the chance of going back during the first three months at 15%, with half of that in the first month. Should it keep the file for three months, one month, or not at all?`,
+ `<p>Keeping it saves 30 days if the team goes back.</p><p><b>Three months:</b> costs 6 and saves 0.15 × 30 = 4.5 on average. Not worth it on effort. It would need a chance of 6 ÷ 30 = 20%.</p><p><b>One month:</b> costs 2 and saves 0.075 × 30 = 2.25. Just worth it.</p><p>So keep it for a month, then look at what the month showed. The margin is thin and the chance is a guess. What settles it is whether the warehouse can work at all if both feeds fail.</p>`],
+ ['Analyze',`A search finds that nine services import a package called <b>Common.Contracts</b>, and three of them release together because of it. Nobody remembers deciding this. What would each view of architecture from lessons 2 and 3 report? Write the decision that has to be made now, in one sentence with its reason.`,
+ `<p>The structure view reports it at once: nine arrows into one package. The decision view reports nothing, since there's no record, and that silence could be mistaken for health.</p><p>For example: "Each service will own the contracts it publishes, starting with the three that release together, because a change to one of them now costs three releases." Deciding to leave it alone is fine too, if it's written down with what would reopen it.</p>`]],
+strategic:[
+ ['Judge',`<p>Six teams will use one workflow product under a three-year contract at $90,000 a year. About 20 workflows will be built each year. An engineer proposes a wrapper, so that the product could be replaced:</p><ul><li>The wrapper takes 45 engineer-days to build, and adds 1 day to each workflow.</li><li>After three years, moving off the product would take 4 days a workflow without the wrapper and 1.5 with it.</li><li>You'd put the chance of leaving after three years at about 1 in 4.</li></ul><p>Do you pay for the wrapper? Is there a cheaper way to stay able to leave? What would change your answer?</p>`,
+ `<p>Three years make 60 workflows. The wrapper costs 45 + 60 = 105 days. Leaving costs 240 days without it and 90 with it, so it saves 150 if you leave, and 0.25 × 150 = 37.5 on average. It would need a 70% chance of leaving to break even.</p><p><b>A defended position:</b> don't build it. Keep the business rules in your own code and let the workflows only call them. That's a habit, costs little, and makes the 4 days smaller. Put a date in the calendar for six months before renewal, since the contract is the real lock.</p><p><b>Also defensible:</b> wrapping the two or three workflows that would hurt most in an outage, for reasons of failure and not of leaving.</p><p><b>What would change it:</b> signs that the vendor is being sold, or any reason to think that leaving is likelier than not. More workflows wouldn't change it. At 200 a year, or 600 in all, the wrapper costs 45 + 600 = 645 days against a saving of 0.25 × 1,500 = 375. The extra day on each workflow is what sinks it, so a wrapper that added half a day would need another look.</p><p><b>The usual miss</b> is to call the product architectural, therefore hard to change, therefore worth any insurance. The estimate is what decides.</p>`,CMP],
+ ['Your system',`Pick one decision in a system you run that everybody treats as permanent. Over the next year, would it be worth making it cheap to change? Say what would have to be built, what it would make possible, and who would pay for it without gaining.`,
+ `<p>A strong answer gives two numbers, the cost of undoing today and after the investment, and names at least one real change that is being avoided because of it. It also names who pays: often an operations or data team carries a second path for months.</p><p>If no change is waiting behind the decision, the right answer is to leave it. Being permanent and being a problem are different things.</p>`,GOOD]]});
+
+exercises('x-4',{
+tactical:[
+ ['Apply',`Use the lesson's formula for a system of 300,000 lines. What's the added cost with 10%, 25% and 33% of the schedule spent on architecture first? A colleague concludes: "The model proves we need 33%." What do you say?`,
+ `<p>10%: 300<sup>0.0565</sup> = 1.380, so 38.0 + 10 = 48.0%. 25%: 300<sup>0.0283</sup> = 1.175, so 17.5 + 25 = 42.5%. 33%: 300<sup>0.0141</sup> = 1.084, so 8.4 + 33 = 41.4%.</p><p>By this model 40% would look better still, at 40.0, only because its last rating assumes no rework at all. 33 beats 25 by about one point, which is far less than the error in any estimate you'd feed in. What it does say is that 10% costs over 6 points more at this size. Also, the rating behind it includes staffing and tools, and it doesn't count plans that are overtaken by changing requirements.</p>`],
+ ['Analyze',`A slide says: "Defects cost 100 times more to fix in production. Therefore a three-month design phase before coding." Find two separate faults.`,
+ `<p><b>The figure.</b> The best-known version of it goes back to a source nobody has been able to produce, and in 171 later projects, mostly small, repair time didn't rise much with delay.</p><p><b>The step from it.</b> Even if the figure were right, it's about defects found late. It supports finding faults early, which tests and small releases also do. It doesn't show that three months of design finds them. That would need evidence about design phases.</p><p>Don't overcorrect. Some decisions do get very expensive to move, and the slide would be stronger if it named one.</p>`],
+ ['This week',`On a project that's under way, list every interface where the two sides are being built by different people. Choose the one whose late change would hurt most.`,
+ `<p><b>Done when</b> that interface has a written meaning for each field, one named owner, and one example that both sides have actually run, with the result they agreed on. If writing it down raised no question at all, check that somebody from the other side took part.</p>`,GOOD]],
+strategic:[
+ ['Plan',`<p>A claims system will be replaced over 14 months by 18 people and two vendors. You have about 30 person-weeks for design before the parts are handed out. The candidates:</p><ul><li><b>Payment interface to the bank:</b> certification takes 5 months, and any later change means 6 weeks of retesting.</li><li><b>Claim identity and history:</b> used by every part. The regulator's filing format, fixed by law, depends on it.</li><li><b>Assessment rules:</b> revised every quarter.</li><li><b>Screens for assessors:</b> 60 of them, and the assessors disagree with each other.</li><li><b>Vendor contracts:</b> each change after signing costs about $12,000.</li></ul><p>Spend the 30 weeks, in order. Say what you leave undesigned on purpose, and what that will cost you.</p>`,
+ `<p><b>A defended position:</b> first the payment interface, perhaps 6 weeks. Certification takes 5 of the 14 months, so it must be stable early or it sets the end date. Then claim identity and history, perhaps 12, because both vendors and the filing build on it. Then the vendor contracts, 8, limited to what crosses between vendors, with an agreed number of changes priced in. That leaves 4 as a reserve for what the first three turn up.</p><p><b>Left open on purpose:</b> the assessment rules, apart from one thing. Decide now that they can change without a release, and that each decision records which version was used. The screens wait for two assessors using a working one.</p><p><b>What it costs:</b> some early screens get thrown away, and the vendors will quote higher for anything you leave vague. Say so before they do.</p><p><b>What would change it:</b> if the bank offers an interface that's already certified, its weeks go to identity.</p><p><b>The usual miss</b> is giving the time to the screens, because that's where people are arguing. They're the cheapest thing on the list to change in month 10.</p>`,CMP],
+ ['Judge',`<p>After two painful projects, the head of engineering wants a design review before any project may start. There are 25 projects a year. Each review would take about 8 engineer-days of preparation and meetings. Last year three projects had serious rework from a bad fit between parts, about 30 engineer-days each. Two of those three, and five projects in all, involved an interface to another company or team.</p><p>Recommend a rule for the next year, with what you'd measure.</p>`,
+ `<p>Reviewing everything costs 25 × 8 = 200 days. All the rework came to 90, and no review catches all of it. So the rule loses even if it works perfectly.</p><p><b>A defended position:</b> review only the projects with an interface to another party. That's 5 × 8 = 40 days against the 60 days of rework in the two that went wrong. It pays if it prevents two thirds of that. Keep the review to the interface, and it may take 3 days instead of 8: then 15 days, paid back by preventing a quarter.</p><p><b>What the days leave out:</b> a delayed start, and teams that learn to describe projects as small. On the other side, a partner who has to change twice may not come back.</p><p><b>Measure:</b> rework caused by a bad fit, reviewed or not. Three cases a year is a tiny sample, so read each one, and don't trust a percentage.</p><p><b>The usual miss</b> is arguing about whether reviews are good. The useful question is which projects share the trait that caused the trouble.</p>`,CMP]]});
+
+exercises('x-5',{
+tactical:[
+ ['Apply',`An inventory product's license renews for three years on 1 September, unless you give notice at least 60 days before. Moving off it takes 10 weeks of work and then 3 weeks of running both. A spending approval takes 3 weeks. When's the last responsible moment to decide to leave?`,
+ `<p>It isn't the notice date. 60 days before 1 September is 3 July. But to be off the product by 1 September you need 13 weeks, which means starting on 2 June. And the approval has to be in hand by then, so the request goes in by 12 May.</p><p>Someone who notes only the notice date will decide on time and still have no working replacement on 1 September. The alternative they'd have left is renewal, or a gap.</p>`],
+ ['Analyze',`Which bet is each team making (emerge, just enough, or keep changing), and what would make each one lose it?
+ <ol type="a"><li>"We've no diagram. Every Friday we refactor whatever hurt that week."</li><li>"The build fails if the slowest search takes over 300 ms or if Claims references Payments."</li><li>"We spent four days on how refunds can fail and no time on anything else."</li></ol>`,
+ `<p>(a) Emerge. It loses if tests are too weak to refactor safely, or if the pain is at an interface the team can't change on a Friday.</p><p>(b) Keep changing. It loses if what matters has no check, such as whether agents can follow the refund history. The build stays green while that gets worse.</p><p>(c) Just enough. It loses if a bigger risk was unknown to the people who made the list, such as a tax rule.</p>`],
+ ['Apply',`Write an automated check in C# that fails the build when the billing assembly uses the orders data assembly. Then name a way around it that the check can't see, and what would stop that.`,
+ `<pre>[Fact]
+public void Billing_does_not_use_orders_data()
+{
+    var used = typeof(Invoice).Assembly
+        .GetReferencedAssemblies()
+        .Select(a => a.Name);
+    Assert.DoesNotContain("Platform.Orders.Data", used);
+}</pre><p>It reads the references that the compiled billing assembly really uses. It can't see SQL written as text: <b>SELECT total FROM orders</b> passes. Give billing its own database login with no rights on the orders tables. Then the database enforces the line, and the test becomes an early warning.</p><p>The test also looks only at direct references. If billing uses a third assembly that uses orders data, it passes.</p>`]],
+strategic:[
+ ['Judge',`<p>Five engineers are building a subscription product with six months of funding. They have three customers, who share one database. A prospect worth $300,000 a year would require their data to be kept in a separate database. The team gives it a 40% chance. The options:</p><ul><li><b>Now:</b> support separate databases today, for 15 engineer-days.</li><li><b>Wait:</b> do nothing. If the prospect signs, the change takes 50 days.</li><li><b>Prepare:</b> spend 4 days so that every record carries a customer number and every connection is opened through one function. If the prospect signs, 20 more days.</li></ul><p>At 20 customers the change would take 120 days from "Wait". Choose, set the date or event on which you'd reopen it, and say what you're giving up.</p>`,
+ `<p>On average: Now costs 15. Wait costs 0.4 × 50 = 20. Prepare costs 4 + 0.4 × 20 = 12.</p><p><b>A defended position:</b> Prepare. It's cheapest on average. It also limits the bad case to 24 days where Wait has 50, and for a team of five, 50 days is two full weeks of everybody.</p><p><b>When to reopen:</b> when the prospect asks for a contract, or at 8 or so customers, whichever comes first. The cost of retrofitting grows with every customer, so a date alone isn't enough.</p><p><b>What you give up:</b> telling the prospect that separation already exists. If the sale depends on a demonstration next month, Now is right, at 3 days more on average.</p><p><b>The usual miss</b> is treating this as patience against prudence. The middle option exists because one decision (can we tell customers apart?) came loose from another (where do their records live?).</p>`,CMP],
+ ['Your system',`List three architecture decisions your team is putting off. For each, write what alternative will disappear, when, and who will notice first. Then decide which one to take this quarter and which to put off in writing.`,
+ `<p>A strong answer has dates worked backward from something fixed: a renewal, a close, a peak season, a partner's freeze. At least one turns out to have expired already, or to have no expiry at all. In the second case, stop discussing it.</p><p>Putting off in writing means: the event that reopens it, and the person watching for that event.</p>`,GOOD]]});
+
+exercises('x-r1',{
+tactical:[
+ ['Analyze',`Split the proposal into at least four decisions. Which two would cost the most to undo after two years, and why?`,
+ `<p>Take assessment out of the platform. Use a rules engine. Buy it from this vendor. Let assessors edit rules. Do it before the motor product.</p><p>The most expensive to undo are <b>letting assessors edit</b>, because hundreds of rules would then exist only in the vendor's format, in the words of people who don't write code, and <b>the vendor</b>, because the history of decisions sits with it. The regulator can ask about that history for seven years, so you'd have to keep it readable after leaving. Lesson 3.</p>`],
+ ['Apply',`The platform is up 99.9% of the time, and the vendor's hosted engine 99.0%. Intake calls the engine for each claim and waits. Assume that they fail independently and that claims arrive evenly. How many of a 30-day month's claims can't be taken in? What one change to the connector brings that down, and to what?`,
+ `<p>0.999 × 0.99 = 0.98901, so 1.099% of the time is lost. The month has 1,200 × 30 = 36,000 claims, and 36,000 × 0.01099 = about 396.</p><p>Save the claim first and ask for the assessment afterwards, through a queue. Then only the platform's own 0.1% matters: 36 claims. Assessments run late during an outage, so the customer's message has to say that. Lesson 2.</p>`],
+ ['Apply',`The work is estimated at 150 engineer-days for 4 engineers. After that, compliance needs 3 weeks to check the rules, and old and new must then run side by side for 4 weeks. Signing the vendor takes 5 weeks. What's the last week to start building, and is the full proposal still open for the motor launch?`,
+ `<p>150 ÷ 20 = 7.5 weeks. 16 − 4 − 3 − 7.5 = 1.5, so building must start within 1.5 weeks. The contract takes 5 if building waits for it. The proposal is late by 3.5 weeks before anyone starts. It's alive only if the team builds against a trial license while the contract is being signed, which moves the risk and doesn't remove it. Lesson 5.</p>`],
+ ['Analyze',`Three comments come in. Which question is each about? (a) "Where does the refusal reason get stored?" (b) "Motor is one product. Let's hard-code it and see." (c) "The assessors were promised this in spring."`,
+ `<p>(a) What counts: a property is missing from the structure, and here it's the one the regulator will ask for. (b) When: let it emerge. (c) What drives it: a commitment to people, which is a reason the proposal never states. It may be the real one. Lesson 1.</p>`]],
+strategic:[
+ ['Judge',`<p>Somebody argues: "We can't know the motor rules yet, so there's no point designing anything." Somebody else argues: "This is insurance. Everything gets designed first." For this system over the next two years, divide the design into what gets settled before building and what's left open. Defend where you put the line.</p>`,
+ `<p><b>Settle first:</b> what's recorded about each decision (inputs, rule version, outcome, reason), because seven years of claims will depend on it and it can't be added to claims already decided. Also how a claim is identified across intake, assessment and payment.</p><p><b>Leave open:</b> the rules themselves, the editing screens, and maybe even whether an engine is needed.</p><p>The two speakers are right about different parts. Rules change and are cheap to replace. Records pile up and aren't. A strong answer divides by that, and not by importance. <b>The usual miss</b> is to settle the engine first, since it's the largest item, and find out late what it can't record. Lessons 4 and 5.</p>`,CMP],
+ ['Judge',`<p>You have to recommend one of these to the head of claims by Friday:</p><ul><li><b>Engine now.</b> Launch slips by at least 3.5 weeks. Each week costs $40,000 in lost motor sales.</li><li><b>Rules in code.</b> 35 engineer-days for the motor rules in the platform. Launch on time. Each rule change needs a release, every two weeks. The engine is reconsidered later, at 150 days.</li><li><b>Rules in code, prepared.</b> The same, plus 10 days so that rules sit behind one interface and every decision is logged with its version.</li></ul><p>An engineer-day costs $800. Quarterly rule changes are certain. Assessors expect to edit rules themselves. Recommend, say who loses, and say what you'd look at in a year.</p>`,
+ `<p><b>A defended position:</b> rules in code, prepared. Engine now costs 3.5 × $40,000 = $140,000 in sales, on top of the same 150 days. The 10 days cost $8,000, and the log is needed for the regulator whichever option wins.</p><p><b>Who loses:</b> the assessors, who were promised editing. Tell them yourself, with a date for the next decision. Rules that change quarterly can live with a two-week release, so the engine's main gain is who holds the pen, and not speed.</p><p><b>In a year:</b> count rule changes, and how many were wrong because the assessor's wording got lost on the way into code. If that's common, the engine has its case. If it's rare, the 150 days were saved.</p><p><b>Also defensible:</b> Engine now, if other products are queued behind motor and share its rules, since the 150 days would then be spread. <b>The usual miss</b> is choosing plain "rules in code" to save 10 days. It gives up the history, the one thing that can't be recovered. Lessons 3 to 5.</p>`,CMP]]});
+
+exercises('x-6',{
+tactical:[
+ ['Apply',`Move only Charge and Invoices into a separate service. Work out the links cut, the cost and which of the four drivers pass. Check yourself on the page afterwards.`,
+ `<p>Cut: Orders to Invoices, Orders to Charge, Quote to Charge, and Month-end run to Invoices. That's 4. The cost is 25 + 20 + 32 = 77 days, over the 75.</p><p>Finance passes: offered stays with ordering, and owed moves. Operations fails, because the run is still beside checkout. The Billing team fails, since Quote and the run are left behind. The budget fails by 2 days. One of four.</p>`],
+ ['Apply',`In an inventory system, "stock" appears on three screens. For one product, 120 units are on the shelves. 10 of those are damaged and waiting to go back to the supplier, and 30 good ones are reserved for orders. Another 50 have been paid for and are in transit, and count as owned from shipment. Damaged units stay on the books until they're returned. What's "stock" for the warehouse, for Sales (what can be promised today) and for Finance (what's owned)? What should happen to the word?`,
+ `<p>Warehouse: 120 on the shelves. Sales: 120 − 10 − 30 = 80. Finance: 120 + 50 = 170.</p><p>All three are right. One field called <b>stock</b> would be wrong for two of them, and every fix for one would break another. Use three names, such as <b>on hand</b>, <b>available to promise</b> and <b>owned</b>, each kept by the part that defines it. This is a difference in meaning. It doesn't say whether you need three services.</p>`],
+ ['Analyze',`Four people support moving fraud checks out of a claims platform. Name each one's driver, and the fact you'd ask them for.
+ <ol type="a"><li>"When the fraud model is slow, filing a claim is slow."</li><li>"The data science group shouldn't need our release."</li><li>"We mean the same by 'claim'. They mean the same by 'case'. Those aren't the same."</li><li>"The platform vendor charges us per processor."</li></ol>`,
+ `<p>(a) A quality. Ask how slow filing is now, for what share of claims, and what would be acceptable. (b) The organization. Ask how often they waited last quarter and how long. (c) The domain. Ask for one example where a claim and a case part ways, such as two claims in one case. (d) Money. Ask for the charge today and after the move, with the cost of running the new part.</p><p>Four supporters with four drivers may each picture a different boundary. Check that before counting votes.</p>`]],
+strategic:[
+ ['Judge',`<p>The launch went well. The Billing lead now asks for the full split next year: $77,600, for eight price changes a year that no longer wait six days, at $1,500 a day, less $12,000 a year to run the service. Meanwhile the Orders team proposes to automate its release tests for 45 engineer-days at $800. That would cut everybody's wait from six days to one, by the middle of the year.</p><p>What do you fund, in what order, and what will you tell the Billing lead?</p>`,
+ `<p><b>Work out what each buys.</b> Today's wait costs 8 × 6 × $1,500 = $72,000 a year. The test automation costs $36,000 and removes five of the six days: 8 × 5 × $1,500 = $60,000 a year for Billing alone. It pays back in about 7 months, and Orders gains too.</p><p>After that, one day's wait is left: 8 × 1 × $1,500 = $12,000 a year. That equals the cost of running the new service. So the split then returns nothing, and the $77,600 is never recovered.</p><p><b>A defended position:</b> fund the automation, and don't schedule the split. Tell the Billing lead that the aim, not waiting, is what's being funded, and that the split comes back if waits are still over two days by autumn.</p><p><b>What would change it:</b> a reason other than waiting. A regulator who wants billing isolated, or a second product that needs the same billing, would each start a new calculation.</p><p><b>The usual miss</b> is to do the split first because it's a larger and clearer project. It moves one team out of the queue and leaves the queue.</p>`,CMP],
+ ['Judge',`<p>In six months, billing moves from Engineering into the Finance department: same four people, new manager, a separate budget and their own on-call rota. Which of the four drivers does this change, and does it change where the line should go? You can act before the move, at the move or after it. Recommend for the next twelve months.</p>`,
+ `<p>It changes the organization driver most. Today the two teams share a manager who can settle who waits for whom. Afterwards they don't, so each shared release becomes an agreement between departments. Money changes too: two budgets will argue about shared costs. The meaning of offered and owed doesn't change, and neither does checkout during the run.</p><p><b>A defended position:</b> prepare before the move and split after it. Before: get the 23 queries down to a published interface while one manager can still order it. At the move: agree who's paged for what. Around month nine: separate the releases, if the two departments are in fact blocking each other.</p><p><b>Also defensible:</b> split before the move, if the new manager won't fund it. Then say that it's the budget that's driving the date.</p><p><b>The usual miss</b> is assuming that Conway's observation orders you to split on the day. It predicts that the design and the organization will pull on each other. Reorganizations also get reversed, and a separate database is slower to reverse than a reporting line.</p>`,CMP]]});
+
+exercises('x-7',{
+tactical:[
+ ['Apply',`A review board meets every two weeks (10 working days) and wants papers 3 working days ahead. It can handle 6 items a meeting. Papers become ready on random days, at 15 in every four weeks. How long does one wait if there's no backlog, on average and at worst? What happens over 12 weeks?`,
+ `<p>A paper waits on average half of 10 days for the next deadline, then 3 more: 5 + 3 = 8 working days. At worst 10 + 3 = 13.</p><p>Capacity is 12 in four weeks and 15 arrive, so the backlog grows by 3 every four weeks. After 12 weeks 9 items are waiting, which is 1.5 meetings, or about three more weeks. The board will respond by giving each item less time. The real choice is to see fewer items.</p>`],
+ ['Apply',`For a claims platform, route each decision: who decides, and who must be asked first? (a) Which logging library Intake uses. (b) Changing what "claim closed" means on a message that four teams read. (c) Keeping refused claims for seven years, as the regulator requires. (d) Moving Intake's own screens to a new framework.`,
+ `<p>(a) Intake decides, and asks nobody. (b) The team that publishes the message decides, after asking all four readers, and Finance if "closed" feeds a report. (c) Nobody on the platform decides whether. Compliance does. The platform decides how, and compliance confirms that it meets the rule. (d) Intake decides, and asks whoever supports the framework it's leaving.</p><p>(b) is the one that gets missed, because it changes no code outside the publisher.</p>`],
+ ['This week',`List the last five architecture decisions that affected your system. For each: who decided, who outside that group had to live with it, and were they asked first?`,
+ `<p><b>Done when</b> all five have names, not team names, and you've marked each case where somebody affected heard afterwards. If you can't say who decided, write "nobody", and count it. Then send one affected person the next open decision before it's taken.</p>`,GOOD]],
+strategic:[
+ ['Judge',`<p>A company has grown from three teams to nine. One architect approves every design, with a median wait of 14 days, and leaves in six months. About 60 decisions a year come up, and about 8 cross team lines. Last year two outages came from changes that hadn't been coordinated. Auditors want proof that payment changes were reviewed by somebody independent.</p><p>Design how decisions will be made over the next twelve months. Use the six months while the architect is still here.</p>`,
+ `<p><b>A defended position:</b> three routes. About 52 decisions stay in their team, with a short record. The 8 that cross teams use the advice process, with a named decider and a fixed answer time of three days. Payment changes get an independent reviewer, which covers the auditor without a board for everything.</p><p><b>Sequence:</b> in months 1 and 2 the architect stops approving team decisions and reads the records instead. In months 3 to 6 they're asked for advice on cross-team decisions but don't decide, so that people practise while a safety net is there. They also write down the reasons behind the ten oldest rules, which would otherwise leave with them.</p><p><b>Who bears the cost:</b> senior engineers, who are now asked for advice several times a month. Give them the time.</p><p><b>What would change it:</b> a third uncoordinated outage in the first half year. Read whether the affected team was asked. If it wasn't, the process wasn't followed. If it was, the process isn't enough.</p><p><b>Also defensible:</b> hiring another architect for cross-team decisions only. <b>The usual miss</b> is replacing the person with a board of nine, which keeps the wait and adds a meeting.</p>`,CMP],
+ ['Judge',`<p>Under an advice process, a reporting team asked the platform group about a new database product. The group advised against it. The team went ahead, as the rule allows. Five months later its upkeep has cost the platform group 25 engineer-days. The group wants a veto. This year there were 41 decisions. Three went against advice, and this is the only one that turned out badly. A veto step would add about four working days to every decision.</p><p>Do you grant it? What do you change for next year?</p>`,
+ `<p><b>A defended position:</b> no veto. It would add 41 × 4 = 164 days of waiting in a year, against one loss of 25 days of work. Those are different units, and a day's wait may cost little. But the same step would also have stopped the two that went against advice and worked.</p><p>What's wrong is that the deciders didn't pay. So change that: a team that goes against the advice of whoever runs the thing takes over its upkeep for the first six months. Then the advice has weight, and the decision stays where the knowledge is.</p><p><b>Also defensible:</b> a veto on a short list, such as new database products, where one team's choice regularly becomes another's night shift. Then the delay falls on a few decisions a year.</p><p><b>What would change it:</b> a second case of the same kind, or any case where the harm reaches customers.</p><p><b>The usual miss</b> is to judge the process by its one bad outcome. Two of three overrulings worked, though three cases prove very little in either direction.</p>`,CMP]]});
+
+exercises('x-8',{
+tactical:[
+ ['Analyze',`The proposal: "Stream orders into a data warehouse, so that the revenue report is live." Sort these comments by question and school, and say what would settle each.
+ <ol type="a"><li>"Is a refund an order with a minus sign, or its own thing?"</li><li>"The report is read on Mondays."</li><li>"If the stream stops for an hour, is that hour missing or late?"</li><li>"The data team should own this, and they aren't on the thread."</li></ol>`,
+ `<p>(a) What drives it: the domain. An hour with Finance settles it. (b) What drives it: a quality or money. Nobody needs live figures, if this is true. Look at when the report is opened. (c) What counts: structure. One sentence on the connector. (d) Who decides. Add them, and agree on an owner.</p><p>(b) is the one to settle first. If it's right, the other three may go away with the proposal.</p>`],
+ ['Apply',`Rewrite this so that it answers all three questions, in at most 90 words. Invent the facts you need, and mark them as invented: "We need to modernize customer data. We will introduce a customer service as the single source of truth, and all systems will migrate to it over time."`,
+ `<p>For example, with every fact invented: "Support and Billing hold different addresses for 4% of customers, and returned invoices cost us about $3,000 a month. <b>Now:</b> Billing becomes the owner of the billing address, and Support asks it on each call instead of keeping a copy. If Billing doesn't answer in a second, Support shows none. <b>Not now:</b> a shared customer service. We'll consider it if a third system needs to change addresses. <b>Decided by</b> the head of operations on the 14th, after asking both teams and Finance."</p><p>Check yours: is there a number behind the driver? Is the connector described? Is something put off, with a trigger? Is there a name?</p>`]],
+strategic:[
+ ['Judge',`<p>After an acquisition, a company runs two order platforms. Platform A handles 9,000 orders a day, and has good tests and 12 engineers. Platform B handles 2,500 orders a day for business customers, with negotiated prices that A can't express, and has 5 engineers, two of whom plan to leave within the year. Running B costs $400,000 a year. The estimate for moving B's customers to A is 14 months and $900,000. Four voices:</p><ul><li>The chief financial officer: "Two platforms is waste. One by next summer."</li><li>B's lead: "Negotiated pricing isn't a feature of A. It's a different business."</li><li>A's lead: "Give us B's customers ten at a time and we'll learn what's missing."</li><li>The head of architecture: "No move without a target design that the board has approved."</li></ul><p>Say which school each speaks from, then recommend a plan for the next 12 months. What will you have given up?</p>`,
+ `<p>Money. The domain. Let it emerge. Plan first, decided by a board.</p><p><b>The money alone is thin.</b> $900,000 against $400,000 a year pays back in 2.25 years, and only once B is switched off. Fourteen months also misses next summer if it's already autumn or later.</p><p><b>A defended position:</b> use each voice where it's strong. In the first two months, settle one thing: whether negotiated pricing belongs inside A or stays a separate part that A asks. That's B's lead's point, and it's the boundary that would be expensive to get wrong. Then move customers in small groups, as A's lead proposes, starting with those who have the simplest contracts. The board approves the pricing boundary and the order of moves, and doesn't wait for a full target design.</p><p><b>The fact that outweighs the rest:</b> two of B's five engineers are leaving, and they know the pricing. Pay to keep them for a year, or start with them in the room. This is a deadline nobody mentioned.</p><p><b>Given up:</b> one platform by next summer. The chief financial officer should hear it now, with a count of customers moved each quarter in its place.</p><p><b>Also defensible:</b> keep both for two years and spend on B's staffing, if business customers are growing fast. <b>The usual miss</b> is to merge the four views into a plan that has a target design, pilots, a deadline and a savings figure, and chooses nothing.</p>`,CMP],
+ ['Your system',`Take a proposal that will be decided in the next three months and that you'd be sorry to see go wrong. Write one page: what it consists of, what's settled now and what's put off until when, what drives it, who decides, and who loses. Then write the strongest objection from the school you agree with least.`,
+ `<p>A strong page can be disagreed with. Each of the five parts is a sentence somebody could reject, with a number or a date where there can be one.</p><p>The objection passes if a holder of that view would say "yes, that's my point". If it sounds foolish, it's the weak version, so ask somebody who holds it. Then see whether it changes the page. One change is a good sign. If nothing changes, say in writing why not.</p>`,GOOD]]});
+
+exercises('x-r2',{
+tactical:[
+ ['Apply',`Large orders are filled from all three regions. Under the proposal, confirming one means calling three inventory services and waiting. Each is up 99.5% of the time, independently. For how many hours in a 30-day month can't a large order be confirmed? Compare it with one service at 99.5%. What does the calculation leave out?`,
+ `<p>0.995³ = 0.98507, so 1.49% of 720 hours: about 10.7 hours, against 3.6 for a single service.</p><p>It leaves out the worse problem. Two regions may reserve their stock and the third fail, and then somebody has to release the first two. The drawing with three boxes doesn't show that. Independence is also doubtful if all three run the same code. Lesson 2.</p>`],
+ ['Analyze',`What drives this proposal? Would the other three drivers put the boundary in the same place?`,
+ `<p>The organization: "move at their own speed". The domain wouldn't split here. Stock means the same in the north as in the south, so a regional line cuts through one meaning. Qualities might, if a region has to keep working when its connection fails, but nobody has said so. Money points away, with three services to run. One driver in favor, and none of the others stated. Lesson 6.</p>`],
+ ['Apply',`Starting with the north means splitting the stock table. Undoing that takes 45 engineer-days after six months. If the old table is kept in step for those six months, at a cost of 10 days, undoing takes 20. How likely must a retreat be for that to pay?`,
+ `<p>It saves 25 days if they retreat. 10 ÷ 25 = 40%. At anything below 40%, effort alone doesn't justify it. But the revenue report and purchasing read that table, and keeping it in step spares them a rewrite during the trial. That benefit arrives whether or not anybody retreats. Lesson 3.</p>`],
+ ['Analyze',`Who should decide, and who's likely to be forgotten?`,
+ `<p>It crosses four teams, so no regional team can decide alone, and the central team has an interest in the outcome. The person responsible for all four decides, after asking the three regions, the central team, and the readers of the database. Those readers are the ones who get forgotten: orders, purchasing and the revenue report. Nobody proposes to change them, and all three would break. Lesson 7.</p>`]],
+strategic:[
+ ['Judge',`<p>You ask for the record of changes. Last year the three regions asked for 30 changes to the inventory application, and waited nine working days on average. In 22 cases all three regions needed the same change. Eight were for one region only. Peak season runs from October to December. Recommend what to do over the next twelve months, and say what would prove you wrong.</p>`,
+ `<p>With three services, the 22 shared changes would each be made three times: 22 × 3 + 8 = 74 changes in place of 30. The regions would stop waiting for the center and start doing more than twice the work, and they'd drift apart.</p><p><b>A defended position:</b> don't split by region. The wait is real, so fix it where it comes from: let regional engineers contribute to the one application, with the central team reviewing within two days. For the eight regional changes, find out what varies, such as cut-off times or picking rules, and make it a setting. Have it running well before October, and freeze through December.</p><p><b>Who loses:</b> the regional teams get speed without independence, and the central team becomes reviewers. Both should hear it from you.</p><p><b>What would prove it wrong:</b> after two quarters, waits still over four days, or regional requests that outnumber the shared ones. Then a split has a case, though maybe by kind of rule and not by region.</p><p><b>The usual miss</b> is to argue about whether small services are good. The record of what changed together answers the question. Lessons 5 and 6.</p>`,CMP],
+ ['Judge',`<p>The vice president of operations has already told the regions: "You'll each have your own service by summer." The north team is keen, the other two are quiet, and the central team has stopped replying. Write the reply you'd send, in under 150 words, and say what you'd do before sending it. Look two years ahead: what are you protecting?</p>`,
+ `<p>Before sending, talk to the vice president alone. The promise to the regions was about not waiting, and you can keep that one. Ask the two quiet teams and the central team what they fear. Silence from three of four teams is information.</p><p>A reply might say: "The aim is that no region waits more than two days for a change. By April, regional engineers can change the inventory application themselves, with a review within two days. We won't split it by region this year: 22 of last year's 30 changes were the same for all three, and we'd be making each of them three times. In July we'll look at the waits. If they're still over four days, we'll reopen the split, starting from the rules that differ. The vice president decides in July. Tell me by Friday what I've got wrong."</p><p><b>What you're protecting</b> in two years: one meaning of stock across 14 warehouses, and teams that still answer messages.</p><p>It fails if it only says no, if it corrects the vice president in public, or if it has no date. Lessons 1, 7 and 8.</p>`,CMP]]});
+
+/* ---------- map ---------- */
+outline([
+ {q:'What counts as architecture here?',lessons:[
+  ['The three questions','Three people object to one memo in nearly the same words. Are they saying the same thing?','Tell what a remark about a design is really asking, and what kind of answer would move its author.'],
+  ['Architecture as structure','Is a drawing of the parts enough to approve?','Say which drawing answers which question, label a connection so that it can be relied on, and find what a structure leaves out.'],
+  ['Architecture as decisions','Which part of this could we take back?','Split a proposal into its decisions, sort them by the cost of undoing, and say when a way back is worth buying.']]},
+ {q:'When should it be settled?',lessons:[
+  ['Plan first','What has to be worked out before the work divides?','Choose the few parts that deserve design up front, and use the evidence on late change without overstating it.'],
+  ['Let it emerge, or design just enough','How long can this wait?','Tell three kinds of "not yet" apart, and work out the date on which an alternative disappears.']],after:[['review-1','Lessons 1 to 5, mixed, on a claims platform.']]},
+ {q:'What should drive it, and who decides?',lessons:[
+  ['What should drive the design','Four people draw four lines. Which one is right?','Recognize qualities, domain, organization and money as starting points, test a boundary against each, and use more than one line.'],
+  ['Who decides','Whose decision is this?','Route a decision by who bears its cost, and count what each route does to the schedule.'],
+  ['Reading a proposal with all three questions','Five comments, an hour and one reply. What do you write?','Say which school each remark comes from, what would settle it, and turn a vague memo into one that can be approved.']],after:[['review-2','All eight lessons, mixed, on an inventory system.']]}]);
+/* lessons 1 and 8 belong to all three questions, so they stand outside the parts */
+['lesson-1','lesson-8'].forEach(i=>$('v-'+i).querySelectorAll('.where li').forEach(e=>e.className='on'));
+{const m=$('lessons'),at=h=>m.querySelector(`a[href="#${h}"]`).closest('.steps>div'),part=(t,ids)=>{const h=document.createElement('h3'),d=document.createElement('div');h.className='part';h.textContent=t;d.className='steps';d.append(...ids.map(at));return[h,d]};
+ m.prepend(...part('The whole',['lesson-1']));m.append(...part('Together',['lesson-8','review-2']))}
+sources([
+ ['Dewayne Perry and Alexander Wolf, "Foundations for the Study of Software Architecture", <i>ACM SIGSOFT Software Engineering Notes</i>, 1992. The model of elements, form and rationale, views, erosion and drift. Excerpts read.','https://www.ics.uci.edu/~andre/informatics223s2017/perrywolf.pdf','perry'],
+ ['Len Bass, Paul Clements and Rick Kazman, <i>Software Architecture in Practice</i>, second edition, 2003. The section that defines software architecture. Excerpt read.','https://people.ece.ubc.ca/matei/EECE417/BASS/ch02lev1sec1.html','bass'],
+ ['David Garlan and Mary Shaw, "An Introduction to Software Architecture", 1994. Components, connectors and styles. Excerpts read.','https://ocw.mit.edu/courses/16-355j-software-engineering-concepts-fall-2005/4b3577da7baf3801621e092a5fa32b92_intro_softarch.pdf','garlan'],
+ ['Martin Fowler, "Who Needs an Architect?", <i>IEEE Software</i>, 2003. Includes Ralph Johnson\'s message on what architecture is.','https://martinfowler.com/ieeeSoftware/whoNeedsArchitect.pdf','fowler'],
+ ['Anton Jansen and Jan Bosch, "Software Architecture as a Set of Architectural Design Decisions", WICSA 2005. Abstract read.','https://scispace.com/papers/software-architecture-as-a-set-of-architectural-design-ngxsdugb1o','jansen'],
+ ['Barry Boehm, Ricardo Valerdi and Eric Honour, "The ROI of Systems Engineering: Some Quantitative Results for Software-Intensive Systems", <i>Systems Engineering</i>, 2008. 161 projects. Abstract read.','https://experts.arizona.edu/en/publications/the-roi-of-systems-engineering-some-quantitative-results-for-soft/','roi'],
+ ['<i>COCOMO II Model Definition Manual</i>, Center for Software Engineering, University of Southern California. The effort equation, and the ratings for architecture and risk resolution. Excerpts read.','https://student.cs.uwaterloo.ca/~cs430/CII_modelman2000.0.pdf','cocomo'],
+ ['Barry Boehm, Jo Ann Lane, Supannika Koolmanojwong and Richard Turner, "Architected Agile Solutions for Software-Reliant Systems", INCOSE 2010. Where the least-cost share moves with change and with stakes. Excerpts read.','https://web.mst.edu/lib-circ/files/Special%20Collections/INCOSE2010/Architected%20Agile%20Solutions%20for%20Software%20Reliant%20Systems.pdf','aasrs'],
+ ['Barry Boehm and Richard Turner, "Observations on Balancing Discipline and Agility", 2003. Conditions that suit each, and five factors.','https://scispace.com/pdf/observations-on-balancing-discipline-and-agility-439ofod10a.pdf','bt'],
+ ['Tim Menzies, William Nichols, Forrest Shull and Lucas Layman, "Are Delayed Issues Harder to Resolve?", <i>Empirical Software Engineering</i>, 2016. 171 projects. Excerpts read.','https://arxiv.org/pdf/1609.04886','menzies'],
+ ['Laurent Bossavit (as "Morendil"), "This Is Just How Embarrassed I Am for My Entire Profession", 2016. Traces the "IBM Systems Sciences Institute" figures.','https://gist.github.com/Morendil/bb549da798246d7e70c322a057fb46fc','bossavit'],
+ ['"Principles behind the Agile Manifesto", 2001.','https://agilemanifesto.org/principles.html','manifesto'],
+ ['George Fairbanks, "A Risk-Driven Model for Agile Software Architecture", <i>Methods &amp; Tools</i>.','https://www.methodsandtools.com/archive/agilearchi.html','fairbanks'],
+ ['Neal Ford, Rebecca Parsons and Patrick Kua, <i>Building Evolutionary Architectures</i>, 2017. Read through Will Larson\'s notes, which quote its definitions.','https://lethain.com/building-evolutionary-architectures/','evo'],
+ ['Michael Waterman, James Noble and George Allan, "How Much Up-Front? A Grounded Theory of Agile Architecture", ICSE 2015. 44 participants. Read through Adrian Colyer\'s summary, not the paper itself.','https://blog.acolyer.org/2015/06/22/how-much-up-front-a-grounded-theory-of-agile-architecture/','waterman'],
+ ['Rebecca Wirfs-Brock, "Agile Architecture Myths #2: Architecture Decisions Should Be Made at the Last Responsible Moment", 2011. Quotes the definition by Mary and Tom Poppendieck, and argues against it.','https://wirfs-brock.com/blog/2011/01/18/agile-architecture-myths-2-architecture-decisions-should-be-made-at-the-last-responsible-moment','wirfs'],
+ ['Rob Wojcik and others, <i>Attribute-Driven Design (ADD), Version 2.0</i>, Software Engineering Institute, CMU/SEI-2006-TR-023. Excerpts read.','https://apps.dtic.mil/sti/tr/pdf/ADA460414.pdf','add'],
+ ['Eric Evans, <i>Domain-Driven Design Reference: Definitions and Pattern Summaries</i>, 2015. Excerpts read.','https://domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf','evans'],
+ ['Melvin Conway, "How Do Committees Invent?", <i>Datamation</i>, 1968. Read through Adrian Colyer\'s summary, which quotes it at length.','https://blog.acolyer.org/2019/12/13/how-do-committees-invent/','conway'],
+ ['<i>Cost Benefit Analysis Method (CBAM)</i>, Software Engineering Institute. Only the overview page was read.','https://www.sei.cmu.edu/library/cost-benefit-analysis-method-cbam','cbam'],
+ ['Sandun Dasanayake, Jouni Markkula, Sanja Aaramaa and Markku Oivo, "An Empirical Study on Collaborative Architecture Decision Making in Software Teams", ECSA 2016. 15 architects in one company. Excerpts read.','https://arxiv.org/pdf/1707.00107','group'],
+ ['DORA, "Streamlining change approval". The program\'s summary of its survey findings.','https://dora.dev/capabilities/streamlining-change-approval/','dora'],
+ ['Andrew Harmel-Law, "Scaling the Practice of Architecture, Conversationally", 2021.','https://martinfowler.com/articles/scaling-architecture-conversationally.html','harmel']
+],'The list says which sources were read only in part, and which through somebody else\'s summary. The order platform, its figures and the other systems in the exercises are invented. The three questions, the four-driver test and the advice on routing decisions are the course\'s own arrangement, and no study cited here tests them.');
+views([['start','Start'],['Lessons',[{head:'The whole'},'lesson-1',{head:'1. What counts as architecture here?'},'lesson-2','lesson-3',{head:'2. When should it be settled?'},'lesson-4','lesson-5',{head:'3. What should drive it, and who decides?'},'lesson-6','lesson-7',{head:'Together'},'lesson-8']],['Reviews',['review-1','review-2']],['schools','Look up'],['sources','Sources']]);
+}
+</script>
+</body>
+</html>
