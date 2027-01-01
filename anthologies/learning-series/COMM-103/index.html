@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COMM-103: Persuasion</title>
+<meta name="description" content="What would it take for this person to change their mind, and is it right to try? Credibility, reasons, interests, resistance and fair influence, with the evidence and its limits.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600&display=swap">
+<style>
+/* shared/course.css: start */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17201d);--ink:light-dark(#20262b,#eef3ef);--soft:light-dark(#56616b,#aebbb4);--line:light-dark(#cfd6db,#41504a);--wash:light-dark(#f3f6f7,#1f2b27);
+--blue:light-dark(#1c5db8,#8dbdf7);--green:light-dark(#1d7440,#86d6a1);--orange:light-dark(#b85300,#ffb266);--pink:light-dark(#bd2058,#ff94b5);--strip:light-dark(#ffe8cf,#4a3015)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+/* blue: given or recorded. orange: moving or connecting. green: holds. pink: goes wrong or unknown. */
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+nav{border-bottom:1px solid var(--line);background:var(--bg);position:relative;z-index:5}
+nav>div{max-width:1080px;margin:auto;padding:0 16px;display:flex;flex-wrap:wrap;gap:0 4px;position:relative}
+nav a,nav button{font:500 15.5px/1.3 Inter,system-ui,"Segoe UI",sans-serif;color:var(--soft);background:none;text-decoration:none;border:0;border-radius:0;margin:0;min-height:46px;padding:12px 11px 10px;border-bottom:3px solid transparent;cursor:pointer}
+nav a:hover,nav button:hover{color:var(--ink)}
+nav [aria-current]{color:var(--ink);font-weight:600;border-color:var(--orange)}
+nav button::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 3px 8px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
+nav button[aria-expanded=true]::after{transform:rotate(225deg);margin-bottom:0}
+.menu{position:absolute;top:100%;left:0;width:min(400px,calc(100vw - 32px));max-height:min(70vh,560px);overflow-y:auto;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:0 0 6px 6px;box-shadow:0 12px 28px rgb(0 0 0/.18)}
+.menu[hidden]{display:none}
+.menu a{display:flex;align-items:center;min-height:44px;padding:8px 12px;border:0;border-radius:4px;color:var(--ink);font-weight:400}
+.menu a:hover,.menu a[aria-current]{background:var(--wash)}
+.menu h2{font:600 14px/1.3 Inter,system-ui,"Segoe UI",sans-serif;color:var(--soft);margin:0;padding:12px 12px 4px}
+.menu p{margin:0;padding:8px 12px;font-size:14.5px;color:var(--soft)}
+main{max-width:1080px;margin:auto;padding:clamp(20px,4vw,44px) 16px 72px}
+section[hidden]{display:none}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-weight:600;line-height:1.18;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,42px);margin:0 0 14px}
+h2{font-size:25px;margin:44px 0 10px}
+h3{font-size:18.5px;margin:0 0 6px}
+p{margin:0 0 14px;max-width:66ch}
+ol,ul{margin:0 0 14px;padding-left:1.4em;max-width:66ch}li{margin:0 0 8px}
+a{color:var(--blue)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 44px;align-items:start}
+svg{display:block;width:100%;max-width:560px;margin:0 auto;height:auto}
+svg text{font-family:Inter,system-ui,"Segoe UI",sans-serif;fill:var(--ink);font-size:16px;font-weight:500}
+svg .s{font-size:14px;fill:var(--soft);font-weight:400}
+.change{background:var(--strip);padding:14px 18px;margin:0 0 20px;font-size:18px;border-radius:4px}
+.change b{font:600 18.5px/1.2 "Source Serif 4",Georgia,"Times New Roman",serif;display:block;margin-bottom:4px}
+.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;margin:0 0 20px}
+.parts div{border-top:1px solid var(--line);padding:10px 0 12px}
+.parts p{margin:0}
+.btn,button{display:inline-block;font:600 16px Inter,system-ui,"Segoe UI",sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:11px 20px;min-height:46px;text-decoration:none;cursor:pointer;margin:6px 10px 0 0}
+.plain{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+input{width:21px;height:21px;margin:0;flex:none;accent-color:var(--orange)}input[type=range]{width:100%;flex:1 1 auto}
+fieldset{border:0;margin:0 0 10px;padding:0}legend{font-weight:700;padding:0}
+select{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--ink);border-radius:6px;min-height:46px;padding:0 10px;width:100%}
+button:disabled{opacity:.45;cursor:default}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;border-top:1px solid var(--line);padding-top:12px}
+.out strong{font:600 25px/1.2 "Source Serif 4",Georgia,"Times New Roman",serif;display:block}
+.out p{margin:0 0 8px}
+.bad{color:var(--pink)}.ok{color:var(--green)}
+#say{min-height:5em;margin-top:8px}
+.steps>div{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr);gap:4px 28px;border-top:1px solid var(--line);padding:14px 0}
+.steps p{margin:0}
+.steps>.now{background:var(--strip);padding-inline:12px;margin-inline:-12px;border-radius:4px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px;margin:0 0 24px}
+.small{font-size:15px;color:var(--soft)}
+.stairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;margin:0 0 20px}
+.stairs div{border:1px solid var(--line);border-bottom:0;padding:12px 12px 16px;border-radius:6px 6px 0 0}
+.stairs div:first-child{border-color:var(--orange)}
+.stairs p{margin:0;font-size:16px}
+sup a{text-decoration:none;padding:0 2px}
+#notes li{font-size:15px;overflow-wrap:anywhere}
+.lead{font-size:18.5px;line-height:1.55}
+/* the course's main questions, on top of each lesson, the current one marked */
+.where{list-style:none;display:flex;flex-wrap:wrap;gap:6px 0;padding:0;margin:0 0 26px;max-width:none;font-size:14.5px;color:var(--soft)}
+.where li{margin:0;border-top:3px solid var(--line);padding:7px 18px 0 0;flex:1 1 90px}
+.where .on{border-color:var(--orange);color:var(--ink);font-weight:600}
+/* definition, worked steps, proof, table, problems, readings, back and next */
+.def{border:1px solid var(--blue);border-radius:4px;padding:12px 18px;margin:0 0 20px;max-width:calc(66ch + 40px)}
+.def p{margin:0 0 6px}.def p:last-child{margin:0}
+.work{list-style:none;counter-reset:w;padding:0;max-width:none}
+.work>li{counter-increment:w;position:relative;padding:2px 0 2px 46px;margin:0 0 12px}
+.work>li::before{content:counter(w);position:absolute;left:0;top:0;font:600 21px/1.25 "Source Serif 4",Georgia,"Times New Roman",serif;color:var(--orange)}
+.eq{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-size:19px;line-height:1.45;margin:0 0 16px;padding-left:22px}
+.scroll{overflow-x:auto;margin:0 0 20px}
+table{border-collapse:collapse;font-size:16px;line-height:1.4;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:9px 18px 9px 0;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--soft)}
+.proof td:first-child{color:var(--soft);width:2.5em}.proof td:last-child{color:var(--orange)}
+.problems{padding-left:1.6em;max-width:calc(66ch + 1.6em)}.problems>li{padding:14px 0 6px;margin:0;border-top:1px solid var(--line)}
+.kind{color:var(--soft);font-size:15px}
+summary{cursor:pointer;color:var(--blue);min-height:44px;display:flex;align-items:center}
+details>div{background:var(--wash);padding:12px 16px;margin:0 0 12px;border-radius:4px}details>div>:last-child{margin-bottom:0}
+/* an exercise is tactical (use it now) or strategic (judgment, over a longer horizon) */
+.sort-of{margin:26px 0 10px;padding-left:12px;border-left:4px solid var(--blue)}.sort-of.strategic{border-color:var(--orange)}
+.part{margin:22px 0 8px;font-size:21px}
+/* one closed answer under a whole case, in a review or a project */
+.mark{border-top:3px solid var(--green);margin:30px 0 0;padding-top:4px;max-width:calc(66ch + 40px)}.mark>summary{font-weight:600;font-size:17.5px;color:var(--ink)}
+.mark li{margin-bottom:12px}
+.crumb{font-size:15px;color:var(--soft)}
+.pager{margin-top:36px;border-top:1px solid var(--line);padding-top:12px}
+pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;font-size:15px;line-height:1.5;margin:0 0 18px;max-width:calc(66ch + 32px)}
+@media(max-width:760px){nav>div{padding:0 8px;gap:0}nav a,nav button{padding-inline:8px;font-size:14.5px}nav button::after{margin-left:5px}.two,.parts,.steps>div{grid-template-columns:minmax(0,1fr)}.stairs{grid-template-columns:minmax(0,1fr);gap:0}.stairs div{padding-top:12px!important;border-bottom:0;border-radius:0}.out{gap:12px}.out strong{font-size:22px}}
+/* shared/course.css: end */
+/* every COMM page */
+.sort,.lab{border:1px solid var(--line);border-radius:4px;padding:16px 18px;margin:0 0 24px}
+.sort .q{font-size:18.5px;font-weight:600;margin:4px 0 10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{margin:0;background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);font-size:15.5px;padding:9px 14px;text-align:left}
+.opts button:hover{box-shadow:inset 0 0 0 2px var(--ink)}.opts button:disabled{opacity:1}
+.opts .yes{color:var(--green);box-shadow:inset 0 0 0 3px var(--green)}
+.opts .no{color:var(--pink);box-shadow:inset 0 0 0 3px var(--pink)}
+.sort .why{min-height:6.2em;margin:12px 0 0}.next[hidden]{display:none}
+.lab select{max-width:440px;margin:0 0 12px}.lab table{width:100%}input[type=range]{width:100%;max-width:440px;height:32px}
+.wide{overflow-x:auto;margin:0 0 24px}.wide svg{max-width:1000px;min-width:720px}
+.where li{flex:1 1 150px}.where a{color:var(--soft);text-decoration:none}.where a:hover{text-decoration:underline}.where .on a{color:var(--ink);font-weight:600}
+.name{border-left:3px solid var(--blue);padding-left:12px}
+.short{border-left:4px solid var(--green);background:var(--wash);padding:14px 20px;margin:38px 0 0}.short h2{margin:0 0 6px;font-size:20px}.short p{margin:0}
+.fold{border-top:1px solid var(--line)}.fold>summary{font-weight:600;color:var(--ink)}.fold>div{background:none;padding:4px 0 12px}
+@media(max-width:760px){.where li{flex:1 1 90px;padding-right:10px}}
+/* this course only */
+.duo svg{max-width:1000px;margin-bottom:22px}.duo svg+svg{display:none}
+.lab>p:last-child{margin-bottom:0}
+.fxr{display:grid;grid-template-columns:minmax(0,15rem) minmax(0,440px);gap:0 12px;align-items:center;font-size:15px;line-height:1.3}.fxr svg{max-width:440px;margin:0}#fx-list{margin-top:14px}
+.talk th{width:4.5em;white-space:nowrap}.talk{max-width:calc(66ch + 40px)}
+section>div[id^=fig]:not(.duo):not(.wide){margin:0 0 24px}
+@media(max-width:760px){.duo svg{display:none}.duo svg+svg{display:block;max-width:350px}#fx-list .fxr{grid-template-columns:minmax(0,1fr);margin-top:6px}}
+</style>
+</head>
+<body>
+<nav aria-label="Course"><div id="nav"></div></nav>
+<main>
+
+<section id="v-start">
+<p class="crumb"><a href="../">Learning series</a> / COMM-103</p>
+<h1>Persuasion</h1>
+<p class="lead">What would it take for this person to change their mind, and is it right to try? This course covers both halves: what moves people who are free to say no, with the size of each effect, and where influence stops being fair.</p>
+<h2>One proposal, three questions</h2>
+<p>An in-house tool schedules 120 field technicians. It fails about once a month. You want to spend $180,000 and a quarter of a four-person team replacing it. The decision belongs to a finance lead who has backed two proposals like this one. The first finished at twice its budget. The second was stopped after five months with nothing to show.</p>
+<p>Your numbers may be right. The finance lead will still test them against three questions, and probably won't say so out loud.</p>
+<div id="fig-start" class="duo"></div>
+<p>An excellent answer to one question does nothing for the others. A better spreadsheet won't help if the doubt is about you, and a trusted name won't help if the proposal solves somebody else's problem. Each part of the course takes one question, and this proposal runs through all of them.</p>
+<h2>The course, in three parts</h2>
+<div class="steps">
+<div><h3><a href="#lesson-1">First: what persuasion is</a></h3><p>How it differs from informing, ordering, trading and manipulating, and how to say exactly what you want someone to do. Lesson 1.</p></div>
+<div><h3><a href="#part-1">Part 1: Why should they believe you?</a></h3><p>Being believed, admitting a weakness, and choosing reasons and evidence that bear on the decision. Lessons 2 and 3.</p></div>
+<div><h3><a href="#part-2">Part 2: What moves them?</a></h3><p>What each person stands to gain or lose, and what to do when the answer is no. Lessons 4 and 5.</p></div>
+<div><h3><a href="#part-3">Part 3: Is it fair?</a></h3><p>A test for manipulation, and how to build a case over a quarter without hiding anything. Lesson 6.</p></div>
+</div>
+<p>It closes with a <a href="#project">project</a> on a proposal of your own: one page, three minutes of speech, and a plan for the people you need over the next quarter.</p>
+<h2>What you'll be able to do</h2>
+<ul>
+<li>Write the one act you want from one person, and say what stands between them and it.</li>
+<li>State the weakness in your own case in a way that makes the case stronger.</li>
+<li>Cut a list of reasons to the two that bear on this person's decision, and support each one.</li>
+<li>Price the option of doing nothing, and test how wrong your numbers can be before the answer changes.</li>
+<li>Tell what kind of no you've been given, and respond to that kind.</li>
+<li>Plan who to talk to, in what order, and what you'd concede, and check that you could show the plan to everyone in it.</li>
+</ul>
+</section>
+
+<section id="v-lesson-1">
+<h1>Lesson 1: What persuasion is</h1>
+<h2>The question</h2>
+<p>You present the scheduling proposal. The finance lead nods, thanks you and says it makes sense. Six weeks later there's no money and no decision. Most people conclude that they weren't persuasive enough. Often they never settled what they were asking for, or whether persuasion was the right thing to use.</p>
+<h2>Five ways to get a tool replaced</h2>
+<p>Here are five messages with the same goal. Each works on the other person in a different way.</p>
+<div class="scroll"><table><thead><tr><th>You say</th><th>What you're relying on</th></tr></thead><tbody>
+<tr><td>"The scheduling tool failed 14 times last year. Repairs and late-job credits cost $153,000."</td><td>They didn't know something. What they do with it is up to them.</td></tr>
+<tr><td>"We're moving off the scheduling tool by June. Please send me your team's requirements by Friday."</td><td>You have the authority, and they've accepted that you do.</td></tr>
+<tr><td>"If you fund this, I'll give back the two contractor positions in my budget."</td><td>An exchange. They can still think the project is a poor idea.</td></tr>
+<tr><td>"You've said you won't fund another rebuild without a way to stop it. This one has a stop after six weeks and $30,000. Here are the figures, and here's where I could be wrong."</td><td>Their own judgment, working on reasons they can see and check.</td></tr>
+<tr><td>"The board has already asked about this." (Nobody on the board has.)</td><td>Their not finding out what you're doing.</td></tr>
+</tbody></table></div>
+<p>The fourth is persuasion. Four questions are enough to tell it from the rest.</p>
+<div id="fig-five"></div>
+<div class="def">
+<p><b>Persuasion:</b> trying to change what someone believes, wants or does through communication, when they're free to refuse and can see the reasons they're being given.</p>
+<p><b>Manipulation:</b> influence that depends on the person not seeing how it works, or that presses on them in a way that gets round their judgment. Where the line falls is disputed. Lesson 6 takes it up.</p>
+</div>
+<p>Scholars differ on whether "persuasion" should include the unfair cases. This course keeps the word for the fair ones, because at work you need a name for what you're willing to be seen doing.</p>
+<h2>Try it</h2>
+<p>What is each message relying on?</p>
+<div class="sort" id="sort-1"></div>
+<h2>Agreeing is one step. Acting is another</h2>
+<p>"It makes sense" reports a belief. What you need is a signature on a purchase. Researchers keep the steps apart because a message can move one and leave the next almost where it was.</p>
+<div id="fig-gap"></div>
+<p>A review pooled 47 experiments that had succeeded in changing what people intended to do, and then measured what they did. A medium-to-large change in intention (d = 0.66) led to a small-to-medium change in behavior (d = 0.36).<sup data-s="webb"></sup> So about half of the movement was gone by the time it reached action. (d counts standard deviations: 0.2 is small, 0.5 medium, 0.8 large, by convention.)</p>
+<div class="def">
+<p><b>Attitude:</b> how favorably someone judges a thing. "Replacing it is a good idea."</p>
+<p><b>Intention:</b> what they mean to do. "I'll put it in the next budget round."</p>
+<p><b>Behavior:</b> what they do. The money is released on March 12.</p>
+</div>
+<p>That gives you a practical rule: aim at an act with a date, and then ask what would stop a person who already agrees. Often it's a form, a budget cycle, or a colleague they'd have to face. More argument won't fix any of those.</p>
+<h2>Three places to work</h2>
+<p>Suppose the finance lead is unconvinced. Look for where the trouble is. It may be you: two teams made promises and broke them. It may be the case itself: the saving doesn't add up. It may be the state the listener is in: it's the week of the audit, and anything new looks like a threat.</p>
+<p>Aristotle sorted the means of persuasion the same way, in the fourth century BC: the character of the speaker, the emotional state of the hearer, and the argument itself.<sup data-s="aristotle"></sup> The Greek words <b>ethos</b>, <b>pathos</b> and <b>logos</b> are still used for them. He also thought that what the hearers believe about the speaker should come from the speech itself, and that arguments must start from things the audience already accepts.<sup data-s="aristotle"></sup></p>
+<p>The three match this course's lessons: the speaker in lesson 2, the argument in lesson 3, and the hearer in lessons 4 and 5.</p>
+<h2>Worked example: from "get finance on board" to a target</h2>
+<ol class="work">
+<li><p><b>Start with what you wrote down.</b> "Get finance on board with replacing the scheduler." Nobody could say on a given day whether that had happened.</p></li>
+<li><p><b>Name one person and one act.</b> "The finance lead approves $30,000 for a six-week trial at one depot." It's an act you could film. It's also smaller than $180,000, because the full sum isn't the next decision.</p></li>
+<li><p><b>Add a date that exists.</b> "At the March 12 budget review." An invented date is pressure, and it gets found out.</p></li>
+<li><p><b>Write what they think now, in their words.</b> "I've paid for two of these. Everybody had a spreadsheet." If you're guessing, mark it as a guess and go and ask.</p></li>
+<li><p><b>Say what has to change, and where it sits.</b> The lead doesn't dispute that the tool is bad. The doubt is whether this team will stop when it should. That's about the speaker, so more outage data won't touch it.</p></li>
+<li><p><b>Check that persuasion is the right means.</b> The lead can refuse, so an order is out. You've nothing to trade. You could show the lead this whole page. Persuasion fits.</p></li>
+<li><p><b>Check what a yes would still need.</b> A purchase over $25,000 needs a second signature. So there's another person to talk to before March 12.</p></li>
+</ol>
+<div class="change"><b>The target</b>At the March 12 review, the finance lead approves $30,000 for a six-week trial at one depot. Today they believe we'd run over like the last two teams. They'd need to believe that we'll stop on a date and a number set in advance.</div>
+<h2>What to expect from wording</h2>
+<p>Books on persuasion tend to promise a lot from phrasing. A 2021 review gathered the meta-analyses on 30 choices a writer can make, such as adding a picture, using humor, or arguing both sides. The median average effect was r = 0.10, which is small. For 28 of the 30, the range expected in a new study ran from helping to hurting.<sup data-s="designs"></sup></p>
+<p><b>The case against reading too much into that.</b> Studies of this kind usually show a message once, to people with little at stake, and many are about health or advertising. They compare versions of a message, and not a message with silence. A proposal at work is repeated, answers questions, and comes from somebody known. Small average effects also add up over many readers. Still, it's a good reason to put your effort into who, what and when before you put it into phrasing.</p>
+<div class="short"><h2>In short</h2>
+<p>Persuasion works through the other person's judgment, on reasons they can see, when they can say no. Aim it at one person doing one thing by a real date. If they already agree and haven't acted, look for what's in the way. The next lesson takes the first question: why should they believe you?</p></div>
+<h2>Going deeper</h2>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>The five overlap.</b> A manager's suggestion is never only a suggestion. If you set someone's pay, they may hear an order in every request. Say so: "You can turn this down, and it won't count against you."</li>
+<li><b>Sometimes you shouldn't persuade at all.</b> Where safety or the law is at stake and you have the authority, give the instruction. Dressing it up as a discussion wastes time and costs trust when the answer turns out to be fixed.</li>
+<li><b>Negotiation has its own methods.</b> When both sides have something to trade, see <a href="../COMM-105/">COMM-105</a>.</li>
+</ul></div></details>
+<details class="fold"><summary>Persuasion and propaganda</summary><div>
+<p>The ideas in this course are used on populations as well as on colleagues. The word "propaganda" usually marks influence that's organized, one-way, and careless of whether its audience can check it. The questions in lesson 6 apply to it without any change. This course stays with cases where you know the person, or could.</p></div></details>
+<details class="fold"><summary>Reading</summary><div>
+<p><a href="https://plato.stanford.edu/entries/aristotle-rhetoric/">"Aristotle's Rhetoric"</a>, Stanford Encyclopedia of Philosophy, the sections on the three means of persuasion. Look for why Aristotle thought argument was the heart of the matter, and why character still counts when the facts are uncertain.</p>
+<p><a href="https://www.frontiersin.org/articles/10.3389/fpsyg.2021.664160/pdf">O'Keefe and Hoeken, "Message Design Choices Don't Make Much Difference to Persuasiveness and Can't Be Counted On"</a>, 2021. Look at Table 1, and at how wide the last column is.</p></div></details>
+<h2>Exercises</h2>
+<div id="x-1"></div>
+</section>
+
+<section id="v-part-1">
+<h1>Part 1: Why should they believe you?</h1>
+<p class="lead">The finance lead has two things in front of them: you, and a claim that replacing the tool saves $68,000 a year. They can doubt either one. The two doubts need different answers.</p>
+<div id="fig-part1"></div>
+<div class="steps">
+<div><h3><a href="#lesson-2">Lesson 2</a></h3><p>The person making the claim. What makes somebody believable, and why naming your own weak point can help, if you also answer it.</p></div>
+<div><h3><a href="#lesson-3">Lesson 3</a></h3><p>The claim itself. Which reasons count for this reader, how many to give, and when to use a number or a case.</p></div>
+</div>
+</section>
+
+<section id="v-lesson-2">
+<h1>Lesson 2: Being believed</h1>
+<h2>The question</h2>
+<p>The finance lead has heard "on time and on budget" twice from capable people who meant it. You're about to say it a third time. What could you say or do that the last two teams didn't?</p>
+<p>A common answer is to show more confidence. That makes you sound like the other two.</p>
+<h2>Do they know, and would they tell me?</h2>
+<p>Picture the finance lead checking your claim with four other people. Each can be doubted for a different reason.</p>
+<div id="fig-trust"></div>
+<p>The vendor knows the product very well, and will be paid if you buy it. A friend in another company has nothing to gain, and has never seen your system. Neither settles the matter. The lead wants somebody who knows and who would say so if the answer were bad.</p>
+<div class="def">
+<p><b>Credibility:</b> how far a listener judges a speaker to be worth believing on this subject. It's in the listener's head, so it differs from one listener to the next.</p>
+<p><b>Expertise:</b> the judgment that the speaker is in a position to know.</p>
+<p><b>Trustworthiness:</b> the judgment that the speaker would say what they know, even when it costs them.</p>
+</div>
+<p>Technical people tend to work on the first and neglect the second. If the lead already thinks you know the system, another paragraph on your experience adds nothing. What's in doubt is whether you'd report bad news in week three.</p>
+<h2>Three emails, one weakness</h2>
+<p>The trial could fail because the vendor's product has never handled your night shift. Here are three ways to treat that. Research has compared messages of these three types. Guess the order before you look.</p>
+<div class="lab" id="lab-side"></div>
+<div class="def">
+<p><b>One-sided message:</b> gives only the case in favor.</p>
+<p><b>Two-sided message:</b> also mentions what speaks against it. It's <b>refutational</b> if it answers the objection, and <b>nonrefutational</b> if it only mentions it.</p>
+</div>
+<h2>How to answer your own weak point</h2>
+<p>Write it in three moves, in this order. The order is practice, and not a finding.</p>
+<div class="steps">
+<div><h3>Name it at full strength</h3><p>"The last two replacements cost twice the budget or delivered nothing." If the lead could state it more strongly than you have, you've lost ground.</p></div>
+<div><h3>Say what's true in it</h3><p>"The same could happen here. We don't know how the vendor's product handles the night shift."</p></div>
+<div><h3>Say what you've done about it</h3><p>"So we run the night shift first. If more than 2% of jobs need hand-scheduling by week six, we stop, and you've spent $30,000."</p></div>
+</div>
+<p>The third move has to be something you did or will do. "We're confident we can manage that" is a mention with a tone of voice.</p>
+<h2>Worked example: the opening paragraph</h2>
+<div class="change"><b>Before</b>Our scheduling platform has reached end of life. My team has over 40 years of combined experience and has done extensive due diligence. We're confident that the proposed migration is low risk and will deliver significant savings. We're asking for $180,000.</div>
+<ol class="work">
+<li><p><b>Mark what the reader already grants.</b> The lead knows your team is experienced. So were the other two. Cut the sentence.</p></li>
+<li><p><b>Mark every claim the reader can't check.</b> "Extensive due diligence", "low risk" and "significant savings" all fail. Replace each with what you did, or a number, or cut it.</p></li>
+<li><p><b>Put the real doubt first.</b> It's the past two projects. Leaving them out tells the lead that you either didn't know or hoped nobody would bring it up.</p></li>
+<li><p><b>Answer with a commitment that could embarrass you.</b> A stop date, a number, and a name.</p></li>
+<li><p><b>Ask for the next decision only.</b> The trial is $30,000. Say where the other $150,000 stands.</p></li>
+</ol>
+<div class="change"><b>After</b>You've funded two system replacements. One cost double and one was stopped after five months. I read both closing reports. In each, the hardest part was left until last, so nobody knew it would fail until the money was gone. We'd do the hardest part first: the night shift at one depot, for six weeks and $30,000. If more than 2% of jobs still need scheduling by hand at the end of week six, I'll write to you that day to recommend stopping. I'm not asking for the remaining $150,000 until you've seen that number.</div>
+<p>The second version is longer, and admits more. It also gives the lead something to hold you to.</p>
+<h2>What the evidence says, and the case against it</h2>
+<p><b>Sources.</b> A review of five decades of studies found that the more credible source usually persuades more. It also found conditions where the advantage disappears or reverses.<sup data-s="pornpit"></sup> So a trusted name isn't a substitute for a case.</p>
+<p><b>Two sides.</b> Two meta-analyses in the 1990s reached the same order. In the first, two-sided messages that answered the objection beat one-sided ones by r = 0.076 (19 comparisons, N = 5,624). Two-sided messages that only mentioned it lost to one-sided ones by r = 0.060 (6 comparisons, N = 1,819).<sup data-s="allen"></sup> The second agrees on the direction of both.<sup data-s="okeefe99"></sup> These are small effects. Across topics other than advertising, answering the objection also made the source more credible.<sup data-s="okeefe99"></sup></p>
+<p><b>Against.</b> Put all 107 comparisons together without separating the two kinds and the average advantage is zero (r = -0.002).<sup data-s="designs"></sup> "Always show both sides" is therefore poor advice. In advertising, answering the objection gave no clear gain, though few studies tested it.<sup data-s="okeefe99"></sup> And none of this research had a reader who'd been let down twice by the same kind of proposal. Applying it to your finance lead is a judgment.</p>
+<div class="short"><h2>In short</h2>
+<p>People ask whether you'd know and whether you'd tell them. Find out which one is in doubt. Say the strongest objection before they do, grant what's true in it, and answer it with something you've done. If you have no answer yet, get one before you raise it. The next lesson is about the reasons themselves.</p></div>
+<h2>Going deeper</h2>
+<details class="fold"><summary>When you have a weakness and no answer</summary><div>
+<p>The finding says that mentioning an unanswered objection can cost you support. It doesn't give you leave to hide it. If a reasonable person would want to know before deciding, tell them, even if the proposal loses. What you can do is turn "we don't know" into a plan: who will find out, by when, and what you'll do with each answer. That's honest, and it's an answer.</p>
+<p>A weakness that wouldn't change anybody's decision can stay in the appendix.</p></div></details>
+<details class="fold"><summary>Borrowing someone else's credibility</summary><div>
+<p>If the doubt is about you, somebody else may need to speak. In this case that's the operations director who lives with the outages, or the engineer who maintains the old tool and has every reason to defend it. Ask them to say what they think, in their own words, and tell the lead that you asked them. A prepared quotation passed off as a spontaneous one is the kind of thing lesson 6 rules out.</p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>Distrust of your motives.</b> If the lead thinks you want the project for your own career, admitting technical risks won't touch it. Name the interest: "I'd enjoy running this, so weigh my view with that in mind."</li>
+<li><b>A record.</b> No paragraph outweighs three missed dates. The only repair is a smaller promise, kept.</li>
+<li><b>Too many admissions.</b> One central weakness, answered, reads as honesty. Eleven read as an unfinished plan.</li>
+</ul></div></details>
+<details class="fold"><summary>Reading</summary><div>
+<p><a href="https://scispace.com/papers/how-to-handle-opposing-arguments-in-persuasive-messages-a-2bcmhajwgo">O'Keefe, "How to Handle Opposing Arguments in Persuasive Messages"</a>, 1999. Look for how the average hides two opposite effects. That habit of asking "an average of what?" is worth more than the finding.</p></div></details>
+<h2>Exercises</h2>
+<div id="x-2"></div>
+</section>
+
+<section id="v-lesson-3">
+<h1>Lesson 3: Reasons and evidence</h1>
+<h2>The question</h2>
+<p>The draft proposal has nine reasons for replacing the scheduler. It's hard to maintain. The framework is out of support. The code is a mess. It fails monthly. The team wants to work on something newer. And so on. All nine are true. It feels like a strong case, and the finance lead reads the first two and stops.</p>
+<h2>A reason is strong for somebody</h2>
+<p>A reason does its work only if it bears on the question this reader has to answer. The finance lead has to answer "is this the best use of $180,000, and can I defend it in December?" Run each reason through two gates.</p>
+<div id="fig-gates"></div>
+<p>"The code is a mess" stops at the first gate. The lead believes you, and doesn't see why it matters to them. "The vendor says customers save 40%" stops at the second. It bears on the decision, and the lead doesn't believe it.</p>
+<p>A reason that fails the first gate can sometimes be carried one step further. Ask "so what does that cost?" until you reach something the reader answers for. The messy code takes 1,080 hours a year to keep running, which is $92,000. That passes both.</p>
+<div class="sort" id="sort-3"></div>
+<p>Whether the reasons, once granted, really lead to the conclusion is a separate question. It belongs to <a href="../LOGIC-100/">LOGIC-100</a>.</p>
+<h2>How many reasons?</h2>
+<p>Two or three, with the support for each one shown. More evidence for a reason does help on average (r = 0.225 over 31 effects).<sup data-s="designs"></sup> More reasons are a different thing. Every extra one gives a doubtful reader another place to start, and the conversation goes to your weakest. That's practice, and not a finding. Keep the other reasons in an appendix, where somebody who wants them can look.</p>
+<h2>A careful reader and a busy one</h2>
+<p>The same page reaches two people. The finance lead has lost money on this twice and will check the sums. The chief of staff has 30 proposals to read and wants to know whether this one is under control. They'll use different parts of it.</p>
+<div id="fig-elm"></div>
+<p>The lead follows the reasons, so weak ones do damage. The chief of staff goes by signs: who wrote it, who has signed, whether it looks orderly. Neither is being foolish. Nobody can work through everything that crosses their desk.</p>
+<div class="def">
+<p><b>Elaboration likelihood model:</b> Richard Petty and John Cacioppo's account from the 1980s. The more someone is motivated and able to think about a message, the more its arguments decide the result. The less they are, the more simple cues do.<sup data-s="elm"></sup></p>
+<p><b>Central route:</b> persuasion through thinking about the arguments. <b>Peripheral route:</b> persuasion through cues, without much thought about the arguments. They're two ends of one scale.</p>
+</div>
+<p>For work it comes to this: write the reasons for the person who'll check them, and give the busy reader honest signs. "Honest" means the sign stands for something. "Reviewed by internal audit on January 9" is fair if they reviewed it.</p>
+<h2>A number or a story?</h2>
+<p>You could say "14 failures, averaging three hours each." Or you could say: "On November 4 the tool went down at 6:10 in the morning. Nine technicians drove to jobs that had been moved the night before. A hospital waited until two for a repair promised at eight." The first tells the reader how big the problem is. The second tells them what kind of problem it is.</p>
+<div id="fig-numstory"></div>
+<p>The story alone invites "how often does that happen?" The number alone invites "so what?" Give the number, and then one case that is typical of it. If you pick the worst day of the year, say that it was the worst.</p>
+<h2>How much does each choice matter?</h2>
+<p>Nine choices you could make in writing the proposal, each tested in many experiments. Guess the average effect of each, then see it on the chart.</p>
+<div class="lab" id="lab-fx"></div>
+<h2>Worked example: nine reasons to two</h2>
+<ol class="work">
+<li><p><b>Sort by who answers for it.</b> The unsupported framework and the messy code are engineering's concerns. The failures and the repair hours land in the budget. The team's wish for newer tools is a real interest, and it's yours.</p></li>
+<li><p><b>Carry the good ones forward to money or risk.</b> Repairs: 1,080 hours at $85 is about $92,000 a year. Credits for late jobs on failure days: $61,000. Together: $153,000 a year.</p></li>
+<li><p><b>Work out the same lines after the change.</b> Subscription $48,000, upkeep $22,000, and $15,000 of credits that will still happen. Together: $85,000 a year.</p></li>
+<li><p><b>State the saving and the payback.</b> $153,000 less $85,000 is $68,000 a year. $180,000 divided by $68,000 is 2.6 years, or about 32 months.</p></li>
+<li><p><b>Say where the numbers came from and which is weakest.</b> The credits come from finance's own ledger. The repair hours are from time sheets. The $15,000 is an estimate, and it's the one to attack.</p></li>
+<li><p><b>Choose the second reason.</b> One engineer can repair this tool, and is eligible to retire next year. That isn't in the $153,000. It's a risk, and the lead answers for those.</p></li>
+</ol>
+<div class="change"><b>The body of the page</b>
+<p>The scheduler costs $153,000 a year to keep: $92,000 in repair time and $61,000 in credits for late jobs, both from last year's ledger. A replacement would cost about $85,000 a year, including $15,000 in credits that we think would remain. That estimate is the softest number here. At $68,000 saved a year, the $180,000 is paid back in about 32 months.</p>
+<p style="margin:0">Separately, one engineer can repair the tool, and is eligible to retire next year. We have no second person, and training one would take about six months.</p></div>
+<h2>What the evidence says, and the case against it</h2>
+<p><b>Careful reading.</b> The central claim of the model is that argument quality matters more to people who think harder about a message. A project with 2,365 people repeated a classic demonstration and found no sign of that pattern (p = .72), though stronger arguments were rated as more compelling overall.<sup data-s="ml3"></sup> Other researchers argued that its procedure had departed from what the theory requires. Nine labs then ran both versions with 1,219 people. The effect appeared, much smaller than in the original work, and the theorists' procedure did no better than the one they'd criticized.<sup data-s="ebersole"></sup></p>
+<p>So the pattern is probably real and weak. There's also a problem with what "strong argument" means. In these studies, arguments were sorted into strong and weak by a pretest: the strong ones were those that produced mostly favorable thoughts.<sup data-s="elm"></sup> That makes "strong arguments persuade careful readers" close to true by construction, and it doesn't tell you how to write one.</p>
+<p><b>Numbers and stories.</b> One meta-analysis of health messages found that statistics did more for beliefs and attitudes, and stories did more for intentions.<sup data-s="zebregs"></sup> Another, covering 61 papers, found that stories did better when the matter was emotional, severe or personal, and statistics did better when it wasn't.<sup data-s="freling"></sup> A budget review is probably closer to the second kind. Across 16 comparisons, statistics beat stories by an average of r = 0.044, with a likely range in a new study from -0.31 to 0.39.<sup data-s="designs"></sup> Anybody who tells you that stories always win, or numbers, is going beyond this.</p>
+<div class="short"><h2>In short</h2>
+<p>A reason has to bear on the reader's own decision and be believed. Use two or three, carried through to something the reader answers for, with the softest number marked. Give the size with a number and the kind with a typical case. Now the reader believes you. Part 2 asks why they'd act.</p></div>
+<h2>Going deeper</h2>
+<details class="fold"><summary>Using the base rate against yourself</summary><div>
+<p>The strongest evidence on the finance lead's side isn't the two failed projects. It's the record of projects like yours in general. In a study of 1,471 IT projects the average cost overrun was 27%. That average hides the danger: about one project in six ran over by 200% on average, and by almost 70% in time.<sup data-s="flyv"></sup> The finance lead's experience is close to what you'd expect.</p>
+<p>Put that in your own proposal. It shows that you know what you're asking for, and it's the reason for a stop date. A plan built for the bad outcome answers the base rate. A promise that this team is different doesn't.</p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>When the decision is already made.</b> Some evidence is asked for after the fact, to support a choice. Find out early: "What would you need to see to say no?" If there's no answer, stop producing analysis.</li>
+<li><b>When the question is about values.</b> "Should dispatchers be watched this closely?" isn't settled by a payback period. See <a href="../LOGIC-099/">LOGIC-099</a> on what's true and what matters.</li>
+<li><b>When your reader has better data than you do.</b> Ask for it, and build the case together.</li>
+</ul></div></details>
+<details class="fold"><summary>Reading</summary><div>
+<p><a href="https://aquila.usm.edu/fac_pubs/15288">Ebersole and others, "Observe, Hypothesize, Test, Repeat"</a>, 2017. It's short. Look for how both sides agreed on a test in advance, and what each had to give up afterward. It's also a model of how to lose half an argument.</p></div></details>
+<h2>Exercises</h2>
+<div id="x-3"></div>
+</section>
+
+<section id="v-part-2">
+<h1>Part 2: What moves them?</h1>
+<p class="lead">The finance lead now believes the numbers, and still hasn't moved. Believing that something is true isn't yet a reason to spend money, a quarter and some reputation on it.</p>
+<div id="fig-part2"></div>
+<div class="steps">
+<div><h3><a href="#lesson-4">Lesson 4</a></h3><p>What pulls them forward: what they'd gain or lose, what doing nothing costs, and how much framing and "others did it" can add.</p></div>
+<div><h3><a href="#lesson-5">Lesson 5</a></h3><p>What holds them back: pressure, a belief they've defended, or who they take themselves to be. Each needs something different from you.</p></div>
+</div>
+</section>
+
+<section id="v-lesson-4">
+<h1>Lesson 4: What they stand to gain or lose</h1>
+<h2>The question</h2>
+<p>You've explained what the new scheduler does for the company. Four people have to say yes or at least not say no, and none of them is the company. What does each one get, and what does each one pay?</p>
+<h2>One proposal, four balance sheets</h2>
+<div class="wide" id="fig-stakes"></div>
+<p>The saving lands in one place and the disruption in others. The dispatch supervisor carries the worst six weeks and gets no credit for the $68,000. If the plan goes ahead unchanged, expect quiet resistance there, and expect it to be reasonable.</p>
+<p>There are two ways to respond. You can describe the gains better, or you can change the proposal so that the person who pays gets something. The second is usually worth more. Here it might be two temporary dispatchers during the trial, for $14,000, and the supervisor's own right to call a halt.</p>
+<div class="def"><p><b>Interest:</b> what someone needs or is answerable for. A <b>position</b> is what they've said they want. "No new projects this year" is a position. "I can't explain a third write-off" is the interest behind it.</p></div>
+<p>To find an interest, ask about the last time: "What did the second project cost you, apart from the money?" Then stop talking. <a href="../COMM-102/">COMM-102</a> covers that conversation.</p>
+<h2>Doing nothing is an option with a price</h2>
+<p>A proposal is usually compared with zero: spend $180,000, or don't. But not spending it costs $153,000 a year. Drawn that way, it's a choice between two lines.</p>
+<p>Before you touch the slider, guess. If the project costs double, $360,000, how long until it's paid back? It was 32 months at the planned price.</p>
+<div class="lab" id="lab-pay"></div>
+<p>Give the reader this picture with the bad case already in it. It answers "what if you're wrong?" before it's asked, and it shows where the proposal stops being worth doing.</p>
+<div class="def"><p><b>Status quo bias:</b> the tendency to prefer an option because it's the current one.</p></div>
+<p>A 1988 study gave people decisions in which one option was described as the current one. A replication with 627 people online found strong support for the preference in three of its four scenarios, including dividing a budget and choosing an investment. In the fourth, the color of a station wagon, it found no substantial support.<sup data-s="squo"></sup></p>
+<p>Preferring the present isn't always a bias. The old tool's faults are known, and the new one's aren't. Two failed projects are information. So price the present, and don't accuse anybody of being afraid of change.</p>
+<h2>Saying it as a gain or as a loss</h2>
+<p>"We'd save $68,000 a year" and "we're losing $68,000 a year by waiting" describe the same money. You may have been told that the second is far stronger, because people hate losses more than they like gains. Two findings get mixed up here.</p>
+<div id="fig-frame"></div>
+<p><b>Choosing between risks.</b> In a famous study from 1981, people chose between two health programs for a disease expected to kill 600. Described by lives saved, 72% took the certain option. Described by deaths, 22% took the same option.<sup data-s="tk"></sup> In a project with 36 samples and 6,271 people, the effect appeared again at about half the original size (d = 0.60, against 1.13).<sup data-s="manylabs"></sup> Wording can change which gamble people prefer.</p>
+<p><b>Urging an action.</b> That's what you're doing. Here researchers compare "if you do this, you gain" with "if you don't, you lose". Across 165 comparisons the average difference was r = 0.016, which is close to nothing. In a new case either one might do better.<sup data-s="designs"></sup></p>
+<p>So use the wording that describes the situation most exactly. If money really is going out every month, say so. Don't turn a gain into a loss because you read that losses work.</p>
+<h2>"Others did it" and "you said you would"</h2>
+<p>Two other levers appear in every book on influence. Both are smaller and less steady than the stories told about them.</p>
+<p><b>What others do.</b> A US power company program sent households letters comparing their use with their neighbors'. Across about 600,000 households, use fell by 2.0%. The heaviest users cut 6.3%, and the lightest 0.3%.<sup data-s="allcott"></sup> That's real, and worth having for the price of a letter. A famous hotel study fared worse. Telling guests that most others reused their towels had raised reuse in the US from 35% to 44%. In two German hotels the same kind of message did no better than a plain environmental one.<sup data-s="towels"></sup></p>
+<p><b>What you've already agreed to.</b> The idea that a small yes leads to a larger one is known as the foot in the door. Its record is uneven. Three recent studies on blood donation, 483 people in all, gave mixed results that the authors called undetermined, and they note that the literature holds many failures to repeat the effect.<sup data-s="fitd"></sup></p>
+<div class="def"><p><b>Descriptive norm:</b> what most people in a group do. Telling someone about it is often called <b>social proof</b>.</p><p><b>Foot in the door:</b> making a small request first, so that a larger one is likelier to be accepted.</p></div>
+<p>For your proposal: an example from a company like this one helps because it's <b>evidence</b> that the thing can be done. "Everyone is moving to this" isn't evidence of anything. And a small first step, such as the $30,000 trial, should be there because it lets both of you learn. If its real purpose is to make the lead feel unable to stop, it's the trick that lesson 6 describes.</p>
+<h2>Worked example: the same proposal, said to two people</h2>
+<div class="two">
+<div class="change"><b>To the finance lead</b>Keeping the scheduler costs $153,000 a year, and that isn't in any budget line you've seen, because it's spread over repairs and credits. The trial puts $30,000 at risk. If the project later ran to double, it would take a little over five years to pay back, and I'd be recommending that you stop well before then.</div>
+<div class="change"><b>To the dispatch supervisor</b>For six weeks this makes your job harder. Your team would run both systems at one depot. I've asked for two temporary dispatchers to cover it. You'd decide with me what counts as failing, and you can stop the trial on any morning it puts jobs at risk. If it works, the 6 a.m. phone calls end.</div>
+</div>
+<ol class="work">
+<li><p><b>Same facts, different selection.</b> Each version leads with what this person answers for. Neither says anything the other would be surprised to read.</p></li>
+<li><p><b>Each one names the cost to this reader.</b> A cost they'd find out anyway should come from you.</p></li>
+<li><p><b>Each one hands over some control.</b> The lead gets a limit. The supervisor gets a stop.</p></li>
+<li><p><b>Test it.</b> Imagine the two of them comparing notes at lunch. If that worries you, rewrite one.</p></li>
+</ol>
+<div class="short"><h2>In short</h2>
+<p>Work out what each person gains and pays, and change the proposal before you polish the wording. Price the option of doing nothing, with the bad case shown. Gain or loss wording makes little difference on average, precedent helps a little, and a small first yes isn't dependable. The next lesson is about people who still say no.</p></div>
+<h2>Going deeper</h2>
+<details class="fold"><summary>Payback, and what it leaves out</summary><div>
+<p>Payback is the one-off cost divided by the yearly saving. It ignores everything after the crossover, and it treats a dollar in year four like a dollar today. At a 10% discount rate, $68,000 a year recovers $180,000 in a little over three years rather than 2.6. For a choice between large projects your finance lead will want net present value. For a first conversation, payback has the advantage that anybody can check it.</p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>When interests really clash.</b> If the change removes someone's job, no wording makes it a gain. Say what's happening and what they'll be offered.</li>
+<li><b>When you guess at interests.</b> People can tell when they've been analyzed. Ask, and be ready to be wrong.</li>
+<li><b>When the cost of waiting is invented.</b> If $92,000 of repair time wouldn't really be freed, because that engineer would be paid anyway, say so. Finance will.</li>
+</ul></div></details>
+<details class="fold"><summary>Reading</summary><div>
+<p><a href="https://www.gwern.net/doc/psychology/1981-tversky.pdf">Tversky and Kahneman, "The Framing of Decisions and the Psychology of Choice"</a>, 1981. Look at how exactly the two versions match, and at how little that resembles a proposal urging someone to act.</p></div></details>
+<h2>Exercises</h2>
+<div id="x-4"></div>
+</section>
+
+<section id="v-lesson-5">
+<h1>Lesson 5: When the answer is no</h1>
+<h2>The question</h2>
+<p>You send the finance lead one more page of evidence. The reply is shorter and cooler than the last one. The evidence was good. Why did it make things worse?</p>
+<p>It may not have. A cool reply isn't the same as a hardened mind. But if something is pushing back, another page won't help until you know what it is.</p>
+<h2>Three kinds of no</h2>
+<div id="fig-no"></div>
+<p>The same words, "I'm not convinced", can come from any of the three. They're easy to tell apart once the person is talking, which is the first reason to ask before you argue.</p>
+<h2>"Don't push me"</h2>
+<p>Read these two requests as the finance lead would.</p>
+<div class="two">
+<div class="change"><b>One</b>You must approve this by Friday. There's really no alternative, and every month of delay is costing us.</div>
+<div class="change"><b>Two</b>I'd recommend the trial, and I'd like your decision at the March 12 review. You could also keep the tool for another year. I've priced that option on page 2. It's your call.</div>
+</div>
+<p>The first takes a choice away, so the lead has two things to react to: the proposal, and being told. Studies of messages find that forceful words such as "must" and "need to" raise the sense of threat and the resistance more than "could" and "consider". Adding a line that says the decision is the reader's own lowers it.<sup data-s="reactance"></sup></p>
+<div class="def"><p><b>Reactance:</b> the urge to take back a freedom that seems to be threatened. It shows up as anger and counterarguments together. Across 20 studies, the model that fitted best treated the two as one state.<sup data-s="rains"></sup></p></div>
+<p>Pressure fares badly at work too. In a meta-analysis of 49 samples (N = 8,987), it was the tactic that went with worse outcomes. Giving reasons was the only one of 11 tactics that went with better results on both the task and the relationship under every condition tested.<sup data-s="tactics"></sup> These are associations, so a bad relationship may also be what leads to the pressure.</p>
+<p>Phrases that leave the choice open raised agreement by r = 0.175 on average over 42 comparisons, one of the larger wording effects in the 2021 review.<sup data-s="designs"></sup> Use them only when they're true. "It's your call" followed by a complaint to the lead's manager teaches the lead what your words are worth.</p>
+<h2>"I've thought about this already"</h2>
+<p>Some people resist because they have arguments of their own. The lead has read two closing reports and has a view about why such projects fail. A page that ignores that view gets read as a list of things to rebut.</p>
+<p>You may have heard that facts make such people dig in even deeper, the <b>backfire effect</b>. In five experiments with more than 10,100 people and 52 disputed claims in US politics, a correction moved people toward the facts, on average, in every ideological group. No claim showed a backfire.<sup data-s="wood"></sup> The authors don't say that it can never happen. They do say that the evidence for it is far weaker than earlier research suggested.</p>
+<div id="fig-backfire"></div>
+<p>So don't hold back a relevant fact for fear that it will harden someone. Expect it to move them a little. And expect the change in belief to be larger than the change in what they then want to do: these experiments measured agreement with facts, and not support for policies.<sup data-s="wood"></sup></p>
+<p>There is a tendency to prefer information that agrees with us. A meta-analysis put it at d = 0.36, which is moderate. It reversed when the unwelcome information was useful for a goal the person had.<sup data-s="hart"></sup> So present an unwelcome number as something that helps the lead decide, because that's the condition under which people go looking for it.</p>
+<h2>"People like me don't do that"</h2>
+<p>The hardest no is tied to who someone takes themselves to be. This lead is known as the one who stops bad projects. Approving yours could feel like giving that up. An argument that "anybody sensible can see this pays back" makes it worse, because agreeing now means having been foolish.</p>
+<p>What helps is a way to agree that fits. Here the trial with a stop rule is the kind of project a careful finance lead would design. Ask the lead to write the rule.</p>
+<h2>Ask first, and let them do some of the arguing</h2>
+<p>The best field evidence on changing settled views comes from canvassers talking with voters about contested issues. In three experiments 230 canvassers spoke with 6,869 voters. Conversations that only gave arguments had no effect on views of immigration. Conversations where both sides told stories from their own lives, without judgment, moved views by a small amount (d = 0.08), and the change was still there at least four months later.<sup data-s="kalla"></sup></p>
+<p>Take two lessons from that, and don't take a third. Listening did something that arguments alone didn't. And an effect of 0.08 is small, even from a conversation designed for the purpose. What it doesn't show is that the method works on budgets. That's an extension, and it may not hold.</p>
+<div class="def"><p><b>Deep canvassing:</b> an extended conversation in which the canvasser asks, listens without judging, and trades personal experiences before or instead of arguing.</p></div>
+<h3>Questions to take with you</h3>
+<p>The rest of this section is practice, and not a finding.</p>
+<p>Four questions do most of this at work:</p>
+<ul>
+<li>"What did you see in those two projects that I might not know about?"</li>
+<li>"What would have to be true for you to be comfortable with this?"</li>
+<li>"On a scale of 0 to 10, how close are you? Why not lower?" The second half asks them for the reasons in favor.</li>
+<li>"If we did nothing, what would worry you a year from now?"</li>
+</ul>
+<p>These are requests for information. If you already know the answer you want and are steering toward it, people notice. Ask only when the reply could change your proposal.</p>
+<h2>Try it: what kind of no is this?</h2>
+<div class="sort" id="sort-5"></div>
+<h2>Worked example: four minutes with the finance lead</h2>
+<div class="scroll"><table class="talk"><tbody>
+<tr><th>You</th><td>"Before I go through the page, I'd like to hear about the last two. What did you see that I might have missed?"</td></tr>
+<tr><th>Lead</th><td>"Nobody told me until it was over. In month four I was still getting green reports."</td></tr>
+<tr><th>You</th><td>"So the overrun was bad, and finding out late was worse."</td></tr>
+<tr><th>Lead</th><td>"I had to explain it to the board with a week's notice."</td></tr>
+<tr><th>You</th><td>"My page has a stop rule in week six. It doesn't say what you'd hear before that. That's a gap. What would you want to see?"</td></tr>
+<tr><th>Lead</th><td>"One number. Every Friday. From somebody who isn't you."</td></tr>
+<tr><th>You</th><td>"The share of jobs scheduled by hand, sent by the dispatch supervisor. I'll ask if that's acceptable to them. If it is, does that deal with it, or is something else in the way?"</td></tr>
+<tr><th>Lead</th><td>"I still think it'll cost more than you say."</td></tr>
+<tr><th>You</th><td>"It might. Page 2 shows it at double. It still pays back, in a little over five years, and I don't think you should let it get that far. Would you look at that page and tell me where you'd set the limit?"</td></tr>
+</tbody></table></div>
+<ol class="work">
+<li><p><b>The first question is open, and its answer could change the plan.</b> It did.</p></li>
+<li><p><b>The second turn says back what was heard.</b> It names the real injury, the late news, which the written proposal had missed.</p></li>
+<li><p><b>The gap is granted at once.</b> No defense and no "as you'll see on page 3".</p></li>
+<li><p><b>"Or is something else in the way?"</b> This brings out the next objection while you're still in the room.</p></li>
+<li><p><b>The last turn asks the lead to set the limit.</b> Now part of the proposal is the lead's own work. It's also a better proposal.</p></li>
+</ol>
+<h2>Preparing your supporters</h2>
+<p>The lead agrees, and next week has to defend the trial to the executive team. Somebody there will say "we've been here twice before." If the lead first hears that in the meeting, your support may not survive it.</p>
+<p>So give them the objection now, in a weak dose, with the answer: "You'll be asked why this isn't the third failure. The short answer is that the other two left the hardest part until last, and this one does it first, for $30,000."</p>
+<div class="def"><p><b>Inoculation:</b> making a belief more resistant by exposing someone in advance to a weakened form of the attack, with a refutation.</p></div>
+<p>A meta-analysis found that people treated this way resisted later attacks better than people given nothing (d = 0.43, 41 comparisons, N = 10,660), and better than people given only supporting arguments (d = 0.22). It worked about as well against arguments that hadn't been mentioned (d = 0.48) as against those that had (d = 0.49).<sup data-s="banas"></sup></p>
+<p><b>Against:</b> the theory says it works because people feel a threat to their belief. The same analysis found no reliable support for that part, though it had little power to test it.<sup data-s="banas"></sup> We know better that it works than why.</p>
+<div class="short"><h2>In short</h2>
+<p>Find out what kind of no you have. If it's pressure, give the choice back. If it's a counterargument, meet it, since facts seldom backfire. If it's identity, find a way to agree that fits who they are. Ask questions whose answers could change your plan, and prepare supporters for the attack they'll meet. Part 3 asks whether you should be doing any of this.</p></div>
+<h2>Going deeper</h2>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>When they're right.</b> Calling a good objection "resistance" is a way of not hearing it. Before you choose a technique, ask what you'd think if the lead's view turned out to be correct.</li>
+<li><b>When there's a fourth reason.</b> Some people can't tell you why: a reorganization, a hiring freeze, a promise to somebody else. "Is there something you can't discuss?" lets them say so without saying what.</li>
+<li><b>When you don't have the time.</b> The canvassing results come from conversations planned for the purpose. Don't expect the same from a hallway exchange.</li>
+</ul></div></details>
+<details class="fold"><summary>Reading</summary><div>
+<p><a href="https://www.gwern.net/doc/psychology/cognitive-bias/2018-wood.pdf">Wood and Porter, "The Elusive Backfire Effect"</a>, 2019. Look at how the wording of a single question produced a result that became famous.</p>
+<p><a href="https://isps.yale.edu/research/publications/isps20-01">Kalla and Broockman, "Reducing Exclusionary Attitudes through Interpersonal Conversation"</a>, 2020. Look for the arm of the experiment that had arguments and no stories.</p></div></details>
+<h2>Exercises</h2>
+<div id="x-5"></div>
+</section>
+
+<section id="v-part-3">
+<h1>Part 3: Is it fair?</h1>
+<p class="lead">You know what the finance lead fears, what the dispatch supervisor wants and who will object. That's enough to help them decide well. It's also enough to work them.</p>
+<div id="fig-part3"></div>
+<div class="steps">
+<div><h3><a href="#lesson-6">Lesson 6</a></h3><p>A test for telling the two apart, what the gray cases look like at work, how to order the conversations across a quarter, and what to do if you lose.</p></div>
+</div>
+</section>
+
+<section id="v-lesson-6">
+<h1>Lesson 6: Fair influence, over time</h1>
+<h2>The question</h2>
+<p>A colleague reads your plan and offers a tip. "Tell finance the vendor's price expires Friday. It always works." There's no such deadline. But you believe in the project, it would save the company money, and the lead would probably thank you later. What exactly is wrong with saying it?</p>
+<h2>Would it still work if they could see it?</h2>
+<p>Imagine telling the lead what you're doing as you do it. "I'm showing you the doubled cost because I think you're worried about overruns." Nothing changes. The chart still does its job. "I'm telling you there's a deadline so that you won't have time to check. There isn't one." Now it does nothing at all.</p>
+<div id="fig-seen"></div>
+<p>The second only works while it's hidden. That's the quickest test, and it catches most cases: <b>could you explain the move to the person it's aimed at, and would it still work?</b> Add a second question for the moves that are perfectly visible: <b>does it leave them able to say no at a fair price?</b> A threat passes the first test and fails this one.</p>
+<p>Philosophers have tried to say in one line what manipulation is, and each attempt misses something. Call it <b>getting round someone's reason</b>, and you leave out nagging, which they can see perfectly well. Call it <b>trickery</b>, and you leave out emotional blackmail. Call it <b>pressure</b>, and you leave out the quiet lie.<sup data-s="manip"></sup> That's why this lesson uses two questions. One looks for tricks and the other for pressure.</p>
+<div class="def"><p><b>Manipulation</b> (working definition): influence that wouldn't survive being explained to its target, or that makes refusing cost more than it should.</p></div>
+<h2>Try it</h2>
+<p>Put each move through both questions.</p>
+<div class="sort" id="lab-fair"></div>
+<h2>Traps built into the process</h2>
+<p>Software people know the consumer version: the subscription that takes one click to start and a phone call to end. Anything that gets consent through the design of the choice can do the same thing at work.</p>
+<div class="scroll"><table><thead><tr><th>At work</th><th>What it does</th><th>A fair version</th></tr></thead><tbody>
+<tr><td>"If I don't hear back by Friday I'll take that as approval", sent Thursday night</td><td>Turns silence into consent</td><td>Name a date they can meet, and ask for a yes or no. For small, reversible things, agree on the silent default in advance</td></tr>
+<tr><td>The decision is on page 14 of an appendix</td><td>Records agreement to something nobody noticed</td><td>Put the decision, and anything that would surprise them, in the first five lines</td></tr>
+<tr><td>Three options, two of them absurd</td><td>Makes yours look like the only sane choice</td><td>Include the best version of the option you don't want, and "do nothing"</td></tr>
+<tr><td>A trial designed so that it can't be stopped</td><td>Uses a small yes to remove the later no</td><td>Write down the stop rule and who can use it</td></tr>
+</tbody></table></div>
+<p>These designs work. In an experiment with a representative US sample, people were offered an identity protection plan. With a plain offer, 11.3% accepted. With mild design tricks it was 25.8%, and with aggressive ones 41.9%. The aggressive version also made people noticeably more upset. The mild one didn't.<sup data-s="dark"></sup></p>
+<div id="fig-dark"></div>
+<p>The mild version is the one to worry about at work. Nobody complains, so nobody tells you that the agreement you recorded wasn't real.</p>
+<div class="def"><p><b>Dark pattern:</b> an interface, or by extension a process, designed to get people to agree to what they wouldn't choose if it were put to them plainly.</p></div>
+<h2>Say what you stand to gain</h2>
+<p>If you'd run the new system, say so. If the vendor paid for your conference ticket, say so, and consider letting somebody else make the recommendation.</p>
+<p>Saying it isn't a cure.  Experiments on advisers with a conflict of interest found two problems. Listeners didn't discount the advice enough, even when they'd been told. And some advisers, having disclosed, felt free to exaggerate.<sup data-s="cain"></sup> So disclose, and then also lower the stake: get a second quote, or let somebody with nothing to gain check the numbers.</p>
+<h2>A case takes a quarter</h2>
+<p>Few proposals of this size are decided in the meeting where they're presented. By then the people in the room have mostly heard about it from each other. So the order of conversations matters, and it's a choice you should be able to defend.</p>
+<div class="wide" id="fig-quarter"></div>
+<p>The order follows three rules. They're practice, and not findings.</p>
+<ol>
+<li><b>First, those who can prove you wrong.</b> The engineer who maintains the tool may know why the last replacement failed. If the idea is bad, you want to learn that in week 1, for free.</li>
+<li><b>Then, those who'd pay for it.</b> The dispatch supervisor should hear about it while the plan can still change. Hearing about it after it's approved is an announcement.</li>
+<li><b>The decider early for questions, and late for the decision.</b> In week 3 you want to know what the lead needs to see. In week 10 you ask.</li>
+</ol>
+<p>The evidence here is thin. A study of 42 middle managers in one hospital collected their accounts of raising issues with senior management. They described involving others, choosing the time, and tying the issue to the goals and business logic that already counted there.<sup data-s="dutton"></sup> Those are memories from one organization, without any count of what worked.</p>
+<p>There's a fair way and an unfair way to gather support. Fair: "I've talked to operations. They support the trial and are worried about the night shift." Unfair: getting everybody else committed in private so that the lead walks into a room that has already decided. Before the meeting, tell the lead who you've talked to and what each one said, including those who disagree.</p>
+<h2>What to concede, and what to keep</h2>
+<p>Decide before the talks begin. Otherwise you'll give away whatever is asked for last.</p>
+<div class="three">
+<div><h3>Give freely</h3><p>The order of depots, the start week, who reports the Friday number, whose name is on it.</p></div>
+<div><h3>Give for a reason</h3><p>The size of the trial. Six weeks could be five if the night shift is still in it.</p></div>
+<div><h3>Keep</h3><p>The stop rule, the night shift in the trial, and the two temporary dispatchers. Without these, you should withdraw the proposal yourself.</p></div>
+</div>
+<p>The third list matters most. A trial without the night shift would be easier to get approved and would tell nobody anything.</p>
+<h2>When you lose</h2>
+<p>The March review says no. There are four things to do that week, and they're worth more than another round of argument.</p>
+<div class="change"><b>The reply to a no</b>Thank you for giving it a proper hearing. I understand the decision is to keep the scheduler this year, mainly because two other projects are already in flight. We'll make it work. Two things I'd like to agree on now: I'll train a second engineer on the tool, which takes about 80 hours of our time, and I'll send you the failure count each quarter. If it passes 20 in a year, or our engineer gives notice, could we look at it again? If neither happens, I'll take it that you were right.</div>
+<ol class="work">
+<li><p><b>State their reason so that they'd recognize it.</b> It shows that you heard, and lets them correct you.</p></li>
+<li><p><b>Commit to making the decision work.</b> And mean it. Quietly letting the old tool fail in order to be proved right is sabotage.</p></li>
+<li><p><b>Agree now on what would reopen it.</b> An event and a number. It saves you from raising it every month, and them from hearing it.</p></li>
+<li><p><b>Say what would show that you were wrong.</b> Then go back and look.</p></li>
+</ol>
+<p>That last step is the other half of the course question. If you ask people to change their minds, yours has to be able to change. Before the first conversation, write one sentence: "I'd drop this if ..." If you can't finish it, you're campaigning.</p>
+<h2>What the evidence says, and the case against it</h2>
+<p>The evidence above tells you what works. It can't tell you what's fair. The two tests here are a working summary of an argument that philosophers haven't settled.<sup data-s="manip"></sup></p>
+<p><b>The strongest objection to the first test:</b> honest influence doesn't always survive being announced either. "I'm being friendly so that this goes well" makes friendliness awkward, and it isn't manipulation. So treat a failure as a reason to stop and look. Ask what the announcement would ruin. If it ruins only the mood, go ahead. If it ruins their reason for agreeing, don't.</p>
+<div class="short"><h2>In short</h2>
+<p>A fair move can be explained to the person it's aimed at, and leaves them free to refuse. Talk first to those who can prove you wrong and those who'd pay. Decide in advance what you'd never concede, and what would make you drop it. If you lose, help the decision work and agree on what would reopen it. All of it comes together in the project.</p></div>
+<h2>Going deeper</h2>
+<details class="fold"><summary>"But it's for their own good"</summary><div>
+<p>This is the colleague's argument for the fake deadline. Suppose the project really is good for the company. The lead would still have been denied the chance to find a flaw that you missed, and you have missed some. You've also spent something that isn't yours: the next person who reports a real deadline to this lead won't be believed.</p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>Unequal power.</b> "You're free to say no" from somebody's manager is only half true, however sincerely it's said. The more power you have, the more you owe: put the option to refuse in writing, or have somebody else ask.</li>
+<li><b>Where others don't play fair.</b> You'll sometimes lose to a fake deadline. You can ask in the open, "Who told us that date, and can we see it?" That's legitimate, and it usually works better than one of your own.</li>
+<li><b>Real emergencies.</b> In an outage nobody has time for a quarter of conversations. Give the order, and explain it afterward.</li>
+</ul></div></details>
+<details class="fold"><summary>Reading</summary><div>
+<p><a href="https://plato.stanford.edu/entries/ethics-manipulation/">"The Ethics of Manipulation"</a>, Stanford Encyclopedia of Philosophy. Look at the cases that each definition gets wrong. They make good tests for your own moves.</p></div></details>
+<h2>Exercises</h2>
+<div id="x-6"></div>
+</section>
+
+<section id="v-project">
+<h1>Project: a proposal you have to win fairly</h1>
+<p class="lead">Take a real proposal that you're responsible for, that needs somebody else's yes, and that hasn't been decided. Write the case and say it aloud. Then plan the quarter around it.</p>
+<div id="fig-project"></div>
+<h2>Before you start</h2>
+<p>Choose something worth a few weeks of effort to you: a replacement, a hire, a change in how two teams work, a service you want to shut down. Write two sentences. "I want [one person] to [one act] by [a real date]." "I'd drop this if ..." If you can't finish the second, pick another proposal or do more homework on this one.</p>
+<h2>First half, tactical: the case</h2>
+<div class="ex"><p class="kind">Deliverables: one page, and a recording of no more than three minutes</p>
+<ol>
+<li><b>Ask one question first.</b> Before you write, ask the decider what would have to be true for them to be comfortable. Write down the exact words.</li>
+<li><b>Write the page.</b> Under 400 words: the act you want and the date; the strongest objection with your answer; two reasons, each with its evidence and its softest number marked; the price of doing nothing; what you stand to gain.</li>
+<li><b>Record the pitch on your phone.</b> Speak from five words on a card. Open with the decision and close with it. Don't read the page out.</li>
+<li><b>Listen once and mark it</b> against the criteria below. Fix the page first, and then record again.</li>
+<li><b>Give the page to somebody who disagrees.</b> Ask only: "What's the weakest sentence?"</li>
+</ol>
+<h3>Criteria</h3>
+<div class="scroll"><table><thead><tr><th>Check</th><th>It holds if</th></tr></thead><tbody>
+<tr><td>The ask</td><td>A stranger could say who has to do what by when, from the first five lines of the page and the first 20 seconds of the recording</td></tr>
+<tr><td>The objection</td><td>The decider would say "yes, that's my worry", and the answer is something done or committed to, with a date or a number</td></tr>
+<tr><td>The reasons</td><td>No more than three. Each ends in something the decider answers for. Each number has a source</td></tr>
+<tr><td>Doing nothing</td><td>It's described fairly enough that somebody who prefers it would accept the description</td></tr>
+<tr><td>Freedom</td><td>In the recording you say what else they could choose. Count "must", "have to" and "no alternative". The count should be zero, unless it's literally true</td></tr>
+<tr><td>Interest</td><td>Your own stake is stated in one sentence</td></tr>
+</tbody></table></div></div>
+<h2>Second half, strategic: the quarter</h2>
+<div class="ex"><p class="kind">Deliverable: a one-page plan that you'd be willing to show to everybody named in it</p>
+<ol>
+<li><b>List the people</b> who decide, pay, can prove you wrong, or will have to live with it. Five to eight names is usual. For who holds which decision, see <a href="../PMO-104/">PMO-104</a>.</li>
+<li><b>For each, one row:</b> what they gain and pay, the objection in their words, what you'd change for them, what you'd never concede, and what you still don't know.</li>
+<li><b>Put them in order</b> over 12 weeks, and give the reason for each position. Say what you'd do if the second conversation goes badly.</li>
+<li><b>Choose the channel</b> for each: a talk, a page, a meeting. Say why.</li>
+<li><b>Write what you'll leave unsaid,</b> to whom, and whether that person would object if they found out. If they would, say it.</li>
+<li><b>Set two dates:</b> when you'll ask, and when you'll stop if the answer is still no. Draft the reply to a no now.</li>
+</ol>
+<h3>Criteria</h3>
+<div class="scroll"><table><thead><tr><th>Check</th><th>It holds if</th></tr></thead><tbody>
+<tr><td>Order</td><td>Somebody who could sink the idea on its merits comes in the first two weeks. The person who pays hears before it's approved</td></tr>
+<tr><td>Trade-offs</td><td>At least one concession costs you something real, and the plan says what you lose by it</td></tr>
+<tr><td>Unknowns</td><td>Two or more objections are marked "guess", with a date for finding out</td></tr>
+<tr><td>Fairness</td><td>You could hand the page to any person on it. If one row would embarrass you, the row needs changing</td></tr>
+<tr><td>Your own mind</td><td>The condition for dropping the proposal is an event or a number. It isn't a feeling</td></tr>
+<tr><td>Ending</td><td>The reply to a no commits you to making the decision work, and names what would reopen it</td></tr>
+</tbody></table></div>
+<p>The usual mistake is a plan in which everybody gets convinced in turn. Real plans have a row where the person doesn't come round, and say what happens then.</p></div>
+<h2>Four weeks in</h2>
+<p>Take out both pages and answer three questions in writing. Which objection did you get wrong? What did you change because of somebody on the list? Would you still make the proposal? If nothing has changed, you've been presenting. Go back to the questions in <a href="#lesson-5">lesson 5</a>.</p>
+</section>
+
+<section id="v-sources"></section>
+</main>
+<script>
+/* shared/course.js: start */
+const $=i=>document.getElementById(i);
+/* ---------- drawing. Weights run from 2 (quiet) to 5 (marked). ---------- */
+const ln=(x1,y1,x2,y2,c='var(--ink)',w=3,x='')=>`<path d="M${x1} ${y1}L${x2} ${y2}" fill="none" stroke="${c}" stroke-width="${w*.6}" ${x}/>`;
+const box=(x,y,w,h,t,s='',c='var(--ink)',lw=3,x2='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="none" stroke="${c}" stroke-width="${lw*.6}" ${x2}/>`+tx(x+w/2,y+h/2+(s?-4:6),t)+(s?tx(x+w/2,y+h/2+16,s,'s'):'');
+const tx=(x,y,t,k='',c='',a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${k}" ${c?`style="fill:${c}"`:''}>${t}</text>`;
+const ar=(x1,y1,x2,y2,c='var(--ink)',x='')=>{const a=Math.atan2(y2-y1,x2-x1),h=d=>x2-11*Math.cos(a+d)+' '+(y2-11*Math.sin(a+d));return ln(x1,y1,x2-8*Math.cos(a),y2-8*Math.sin(a),c,3,x)+`<path d="M${x2} ${y2}L${h(.4)}L${h(-.4)}Z" fill="${c}"/>`};
+const svg=(w,h,label,b)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${b}</svg>`;
+/* colour roles, see COURSE-GUIDE.md */
+const O='var(--orange)',P='var(--pink)',G='var(--green)',B='var(--blue)',S='var(--soft)';
+
+/* ---------- lists and sources ---------- */
+const rows=a=>a.map(([h,p,k],i)=>`<div${k==='now'?' class="now"':''}><h3>${h}</h3><p>${p}</p></div>`).join('');
+/* own: the course's sources, [text, link, key] each. In a page, <sup data-s="key key"></sup> becomes
+   the numbered notes for those keys. Call sources last. about: how far to trust them, shown above the list. */
+const sources=(own,about='')=>{$('v-sources').innerHTML=`<h1>Sources</h1>${about&&`<p>${about}</p>`}<ol id="notes">`+own.map(([a,b])=>`<li>${a} <a href="${b}">${b.replace('https://','')}</a></li>`).join('')+'</ol>';
+document.querySelectorAll('[data-s]').forEach(e=>e.innerHTML=e.dataset.s.split(' ').map(k=>{const i=own.findIndex(o=>o[2]===k)+1;if(!i)console.error('no source',k);return`<a href="#sources" aria-label="Source ${i}">${i}</a>`}).join(' '));
+own.forEach(o=>{if(!document.querySelector(`[data-s~="${o[2]}"]`))console.error('source never cited',o[2])})};
+
+/* ---------- views: each view is a <section id="v-id">, and #id opens it.
+   ['start','Start'] is a plain tab. ['Lessons',['lesson-1','lesson-2']] is a menu, and each entry
+   is named by its section's h1. {head:'Part 1'} among them is a heading. ['id',null,'tab'] puts a view in that tab's menu. ---------- */
+const views=V=>{number();const T=[];V.forEach(([a,b,c])=>Array.isArray(b)?T.push([a,b.filter(i=>!i.head),b]):b?T.push([b,[a]]):T.find(t=>t[1].includes(c))[1].push(a));
+ const nav=$('nav'),ids=T.flatMap(t=>t[1]),name=i=>$('v-'+i).querySelector('h1').textContent,panel=document.createElement('div');
+ panel.className='menu';panel.id='menu';panel.hidden=true;
+ nav.innerHTML=T.map(([t,v],i)=>v.length>1?`<button data-t="${i}" aria-expanded="false" aria-controls="menu">${t}</button>`:`<a data-t="${i}" href="#${v[0]}">${t}</a>`).join('');nav.append(panel);
+ const tabs=[...nav.querySelectorAll('[data-t]')],here=()=>ids.includes(location.hash.slice(1))?location.hash.slice(1):ids[0];
+ const close=()=>{panel.hidden=true;tabs.forEach(t=>t.ariaExpanded&&t.setAttribute('aria-expanded','false'))};
+ const go=()=>{const k=here();close();ids.forEach(v=>$('v-'+v).hidden=v!==k);
+  tabs.forEach((t,i)=>T[i][1].includes(k)?t.setAttribute('aria-current',T[i][1].length>1?'true':'page'):t.removeAttribute('aria-current'));scrollTo(0,0)};
+ nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.closest('a'))close();return}
+  const was=b.getAttribute('aria-expanded')==='true';close();if(was)return;
+  const[,v,all=v]=T[b.dataset.t];
+  panel.innerHTML=all.map(i=>i.head?`<h2>${i.head}</h2>`:`<a href="#${i}" ${i===here()?'aria-current="page"':''}>${name(i)}</a>`).join('');
+  b.after(panel);panel.hidden=false;b.setAttribute('aria-expanded','true');panel.style.left=Math.max(16,Math.min(b.offsetLeft,nav.clientWidth-panel.offsetWidth-16))+'px'});
+ document.addEventListener('click',e=>{if(!nav.contains(e.target))close()});
+ nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget))close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){const b=nav.querySelector('[aria-expanded=true]');close();b.focus()}});
+ addEventListener('hashchange',go);go()};
+
+/* ---------- exercises. Tactical first, then strategic, numbered as one list. See COURSE-GUIDE.md.
+   exercises('x-1',{tactical:[[kind,question,answer,label]],strategic:[...]}) fills <div id="x-1">. The label of the
+   closed answer is "Answer" unless given. Pages that write the same markup by hand look the same. ---------- */
+const exercises=(id,{tactical=[],strategic=[]})=>{const list=(k,t,a)=>a.length?`<h3 class="sort-of ${k}">${t}</h3><ol class="problems ${k}">`+a.map(([kind,q,ans,l='Answer'])=>`<li><span class="kind">${kind}</span>${/^\s*</.test(q)?q:`<p>${q}</p>`}<details><summary>${l}</summary><div>${/^\s*</.test(ans)?ans:`<p>${ans}</p>`}</div></details></li>`).join('')+'</ol>':'';
+ $(id).innerHTML=list('tactical','Tactical',tactical)+list('strategic','Strategic',strategic)};
+const number=()=>document.querySelectorAll('main>section').forEach(s=>{let n=1;s.querySelectorAll('.problems').forEach(o=>{o.start=n;n+=o.children.length})});
+
+/* ---------- the course map. parts: [{q:'What will it cost?',lessons:[[title,question,can]],after:[[view id,what it is]]}].
+   Fills <div id="lessons"> on Start, puts the strip of questions and the lesson's own question on each lesson, adds
+   back and next to every view, and returns the entries for the Lessons menu. Call it before views. ---------- */
+const outline=parts=>{let n=0;const seq=['start'],menu=[],html=[],name=i=>$('v-'+i).querySelector('h1').textContent,
+  strip=p=>`<ol class="where" aria-label="The questions of the course">${parts.map(({q},i)=>`<li${i===p?' class="on"':''}>${i+1}. ${q}</li>`).join('')}</ol>`;
+ parts.forEach(({q,lessons,after=[]},p)=>{menu.push({head:q});
+  html.push(`<h3 class="part">${p+1}. ${q}</h3><div class="steps">`+lessons.map(([t,ask,can])=>{const id='lesson-'+(++n),v=$('v-'+id);seq.push(id);menu.push(id);
+   v.insertAdjacentHTML('afterbegin',strip(p));v.querySelector('h1').insertAdjacentHTML('afterend',`<p class="lead">${ask}</p>`);
+   return`<div><h3><a href="#${id}">${n}. ${t}</a></h3><p>${can}</p></div>`}).join('')
+   +after.map(([id,d])=>{seq.push(id);return`<div><h3><a href="#${id}">${name(id)}</a></h3><p>${d}</p></div>`}).join('')+'</div>')});
+ $('lessons').innerHTML=html.join('');
+ seq.forEach((id,i)=>{const a=seq[i+1],b=seq[i-1];$('v-'+id).insertAdjacentHTML('beforeend',`<div class="pager">${a?`<a class="btn" href="#${a}">${name(a)}</a>`:''}${b?`<a class="btn plain" href="#${b}">${b==='start'?'Start':name(b)}</a>`:''}</div>`)});
+ return menu};
+/* shared/course.js: end */
+</script>
+<script>
+{
+
+/* every COMM page */
+const lines=(x,y,a,k='',c='',an='middle',h=21)=>a.map((t,i)=>tx(x,y+i*h,t,k,c,an)).join('');
+const sorter=(id,opts,items)=>{const el=$(id);let i=0,right=0;
+ const show=()=>{const[t,k,why]=items[i],ok=[].concat(k);
+  el.innerHTML=`<p class="small">${i+1} of ${items.length}</p><p class="q">${t}</p><div class="opts">${opts.map((o,j)=>`<button type="button" data-j="${j}">${o}</button>`).join('')}</div><p class="why" aria-live="polite"></p><button type="button" class="next plain" hidden>${i<items.length-1?'Next':'Start again'}</button>`;
+  const b=[...el.querySelectorAll('.opts button')],n=el.querySelector('.next');
+  b.forEach((x,j)=>x.addEventListener('click',()=>{const y=ok.includes(j);if(y)right++;b.forEach((z,m)=>{z.disabled=true;if(ok.includes(m))z.classList.add('yes');else if(m===j)z.classList.add('no')});
+   el.querySelector('.why').innerHTML=`<b class="${y?'ok">Correct.':'bad">Not correct.'}</b> ${why}${i===items.length-1?` <br>${right} of ${items.length} on the first try.`:''}`;n.hidden=false;n.focus({preventScroll:true})}));
+  n.addEventListener('click',()=>{if(i<items.length-1)i++;else{i=0;right=0}show()})};show()};
+
+/* frame: W=[[part view id,'1. Question?',[lesson numbers]],...] draws the question strip; SEQ is the reading order; next=[href,label] or null */
+const frame=(W,SEQ,next)=>{const all=W.flatMap(p=>p[2]);
+ SEQ.filter(v=>/^(part|lesson)/.test(v)).forEach(v=>{const n=+v.split('-')[1],L=v[0]==='l',on=p=>L?p[2].includes(n)||!all.includes(n):p[0]===v;
+  $('v-'+v).insertAdjacentHTML('afterbegin','<ol class="where" aria-label="The course questions">'+W.map(p=>`<li${on(p)?' class="on"':''}><a href="#${p[0]}">${p[1]}</a></li>`).join('')+'</ol>')});
+ const T=v=>v.replace(/^(.)(.*?)(?:-(\d+))?$/,(_,a,b,n)=>a.toUpperCase()+b+(n?' '+n:'')),bt=(h,t,k='')=>`<a class="btn ${k}" href="${h}">${t}</a>`;
+ SEQ.forEach((v,i)=>{if(!i)return;const x=SEQ[i+1];$('v-'+v).insertAdjacentHTML('beforeend',`<p class="pager">${x?bt('#'+x,'Next: '+T(x)):next?bt(next[0],next[1]):''}${bt('#'+SEQ[i-1],'Back','plain')}</p>`)})};
+/* this course */
+const duo=(id,a,b)=>$(id).innerHTML=a+b;
+const pill=(x,y,w,t,c)=>`<rect x="${x}" y="${y}" width="${w}" height="32" rx="16" fill="${c}"/><text x="${x+w/2}" y="${y+21}" text-anchor="middle" style="fill:var(--bg);font-weight:600;font-size:15px">${t}</text>`;
+const fr=(x,y,w,h,c,x2='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="none" stroke="${c}" stroke-width="2" ${x2}/>`;
+const bar=(x,y,w,h,c,o=.85)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" fill-opacity="${o}"/>`;
+/* ---------- start ---------- */
+const GT=[['1. Why believe you?',['"You\'re the third team','to promise me this."'],'another promise'],['2. What moves me?',['"What does it fix','that I answer for?"'],'someone else\'s problem'],['3. Is it fair?',['"Would you let me see','how you planned this?"'],'"I was played"']];
+duo('fig-start',svg(1000,250,'Your proposal passes three questions in the finance lead\'s mind before it becomes a decision they would stand by. Believe: you are the third team to promise me this. Moved: what does it fix that I answer for? Fair: would you let me see how you planned this? Failing any one of them stops it.',
+ box(6,76,142,80,'Your proposal','$180,000, a quarter',B,4)+GT.map(([h,w,f],i)=>{const x=184+i*222;return ar(x-32,116,x-4,116,O)+pill(x+15,22,160,h,O)+fr(x,64,190,104,O)+lines(x+95,110,w,'','','middle',24)+ar(x+95,172,x+95,206,P)+tx(x+95,230,f,'s',P)}).join('')+ar(818,116,846,116,O)+box(850,76,144,80,'A decision','they\'d stand by',G,4)),
+ svg(350,640,'The same picture, stacked: the proposal, then three questions, then a decision they would stand by.',
+ box(75,6,200,62,'Your proposal','$180,000, a quarter',B,4)+GT.map(([h,w,f],i)=>{const y=100+i*156;return ar(175,y-28,175,y-2,O)+pill(95,y+2,160,h,O)+fr(55,y+40,240,70,O)+lines(175,y+71,w,'','','middle',24)+tx(175,y+127,'or it stops: '+f,'s',P)}).join('')+ar(175,546,175,568,O)+box(75,572,200,62,'A decision','they\'d stand by',G,4)));
+
+/* ---------- lesson 1 ---------- */
+const FV=[['Can they refuse?','no','Order',S],['Are you trading something for it?','yes','Negotiate',S],['Do you want a change of mind, or an act?','no','Inform',S],['Can they see how it works on them?','no','Manipulate',P]];
+$('fig-five').innerHTML=svg(540,420,'Four questions in a column. Can they refuse? If not, it is an order. Are you trading something? If so, it is a negotiation. Do you want a change of mind, or an act? If not, you are informing. Can they see how it works on them? If not, it is manipulation. If the answer takes you to the bottom, it is persuasion.',
+ FV.map(([q,a,o,c],i)=>{const y=6+i*84;return box(6,y,330,50,q,'',B)+ar(340,y+25,398,y+25,c===P?P:O)+tx(368,y+17,a,'s')+box(402,y,132,50,o,'',c,3)+ar(171,y+54,171,y+82,O)+tx(184,y+73,a==='no'?'yes':'no','s','','start')}).join('')+box(91,344,160,54,'Persuade','',G,5)+tx(270,376,'their judgment, on reasons they can see','s','','start'));
+$('fig-gap').innerHTML=svg(540,190,'Two bars. Change in what people intended, 0.66 standard deviations. Change in what they did, 0.36.',
+ tx(6,22,'After messages and programs that worked, how far did people move?','s','','start')+[['What they meant to do',.66,B],['What they did',.36,O]].map(([t,v,c],i)=>tx(6,62+i*62,t,'','','start')+bar(6,72+i*62,v*680,22,c)+tx(14+v*680,89+i*62,'d = '+v.toFixed(2),'','','start')).join(''));
+sorter('sort-1',['Inform','Order','Negotiate','Persuade','Manipulate'],[
+['"All code touching payments goes through the security review from Monday. This isn\'t optional."',1,'There\'s no claim on the listener\'s judgment. That can be entirely right, for a rule like this one.'],
+['"The review adds two days. In the last year it caught three errors that would have exposed card data. I think it\'s worth it, and I\'d like your team to try it for a month."',3,'It gives reasons that can be checked, includes the cost, and leaves room for a no.'],
+['"If your team takes the review, mine will take your on-call week in August."',2,'They can think the review is pointless and still accept.'],
+['"I\'m only mentioning this because I heard your name came up in the leadership meeting." (It didn\'t.)',4,'It works only if the listener doesn\'t find out. Seen openly, it gives no reason at all.'],
+['"The review queue is at four days this week. It was two last month."',0,'It reports a fact. If the speaker hopes you\'ll do something about it, they should say so, or you\'ll be left guessing.'],
+['"Everyone I respect in this field already does it this way."',3,'It\'s persuasion, and thin. The reason is in the open: other people\'s judgment. You can ask who they are and whether their case is like yours. It would become manipulation if it were untrue.']]);
+
+/* ---------- part 1, lesson 2 ---------- */
+const split=(id,label,root,a,c=B)=>$(id).innerHTML=svg(560,200,label,box(6,62,180,76,root[0],root[1],c,4)+a.map(([t,s],i)=>{const y=6+i*108;return ar(190,100,262,y+40,O)+box(268,y,286,80,t,s,'var(--ink)',3)}).join(''));
+split('fig-part1','The claim, it saves 68,000 dollars a year, can be doubted in two places. You: do you know, and would you say? Lesson 2. The reasons: do they bear on my decision, and are they true? Lesson 3.',['"It saves','$68,000 a year"'],[['You','would you know, and would you say?'],['Your reasons','do they bear on this, and are they true?']]);
+$('fig-trust').innerHTML=svg(560,390,'A grid of four. Would they tell me runs across, do they know runs up. The vendor knows and may not say. A friend elsewhere would say and does not know. An adviser new to the system and paid by the project is neither. Top right, somebody who knows and would say, is what the lead is looking for. You start top left, and need to move right.',
+ [[130,20],[345,20],[130,180],[345,180]].map(([x,y],i)=>`<rect x="${x}" y="${y}" width="209" height="154" rx="4" fill="none" stroke="${i===1?G:'var(--line)'}" stroke-width="${i===1?3:2}"/>`).join('')
+ +tx(234,48,'The vendor')+tx(234,70,'paid if you buy','s')+tx(450,48,'Who the lead','',G)+tx(450,69,'is looking for','',G)
+ +`<circle cx="188" cy="128" r="7" fill="${O}"/>`+tx(188,156,'you, today','s',O)+ar(202,128,410,128,O)+tx(450,133,'you, if you','s')+tx(450,151,'admit and commit','s')
+ +tx(234,240,'A new adviser')+tx(234,262,'paid by the project','s')+tx(450,240,'A friend elsewhere')+tx(450,262,'has never seen your system','s')
+ +lines(62,90,['Knows the','system'],'s')+lines(62,250,['Doesn\'t know','the system'],'s')+tx(234,360,'May not tell you')+tx(450,360,'Would tell you')+tx(342,384,'bad news, if there is some','s'));
+{const M=[['A','Mentions it','The trial runs for six weeks at one depot and costs $30,000. I should say that the product has never handled a night shift like ours. I recommend that we go ahead.'],['B','Leaves it out','The trial runs for six weeks at one depot and costs $30,000. The product is used by 300 companies, and the vendor has an excellent support team. I recommend that we go ahead.'],['C','Mentions it and answers it','The trial runs for six weeks at one depot and costs $30,000. The product has never handled a night shift like ours, so we run the night shift in week one. If more than 2% of jobs need hand-scheduling by week six, we stop. I recommend that we go ahead.']];
+ const sel=(id,t)=>`<label for="${id}" style="display:block;min-height:0">${t}</label><select id="${id}"><option value="">Choose</option>${M.map(m=>`<option>${m[0]}</option>`).join('')}</select>`;
+ $('lab-side').innerHTML=M.map(m=>`<p><b>Email ${m[0]}.</b> ${m[2]}</p>`).join('')+`<div class="two" style="gap:0 24px">${[['sd-a','Most persuasive, on average'],['sd-b','Least persuasive, on average']].map(s=>'<div>'+sel(...s)+'</div>').join('')}</div><div id="sd-out" aria-live="polite"></div>`;
+ const go=()=>{const a=$('sd-a').value,b=$('sd-b').value;if(!a||!b){$('sd-out').innerHTML='<p class="small">Choose both to see what the studies found.</p>';return}
+  const n=(a==='C')+(b==='A');$('sd-out').innerHTML=`<p><b class="${n===2?'ok':'bad'}">${n===2?'Both right.':n===1?'One of the two is right.':'Neither is right.'}</b> On average, messages like C do best, and messages like A do worst. B sits between them.</p>`+svg(560,134,'A scale of average effect compared with leaving the weakness out. Mentioning it: minus 0.06. Leaving it out: zero. Mentioning and answering it: plus 0.08.',ln(20,70,540,70,S,3)+[['A','mentions it','-0.06',124,P],['B','leaves it out','0',280,S],['C','mentions and answers it','+0.08',446,G]].map(([k,t,v,x,c])=>{return`<circle cx="${x}" cy="70" r="17" fill="${c}"/><text x="${x}" y="76" text-anchor="middle" style="fill:var(--bg);font-weight:600">${k}</text>`+tx(x,40,t,'s')+tx(x,110,v)}).join('')+tx(280,130,'average effect (r), compared with B','s'))+'<p class="small" style="margin:0">Raising a doubt and walking away from it leaves the reader holding the doubt. Most people who write reports have sent an A, and meant it as honesty. The differences are small, and the order isn\'t a promise about any one message.</p>'};
+ ['sd-a','sd-b'].forEach(i=>$(i).addEventListener('change',go));go()}
+
+/* ---------- lesson 3 ---------- */
+$('fig-gates').innerHTML=svg(560,270,'Two gates. Does it bear on my decision? Do I believe it? The code is a mess stops at the first. The vendor says customers save 40 percent passes the first and stops at the second. Repairs cost 92,000 dollars a year passes both.',
+ tx(284,20,'Does it bear on')+tx(284,40,'my decision?')+tx(454,20,'Do I')+tx(454,40,'believe it?')+[284,454].map(x=>ln(x,54,x,262,S,3,'stroke-dasharray="5 5"')).join('')
+ +[['The code is a mess',0,P],['Vendor: customers save 40%',1,P],['Repairs cost $92,000 a year',2,G]].map(([t,n,c],i)=>{const y=100+i*68,x=[270,440,548][n];return tx(6,y-10,t,'','','start')+ar(6,y+8,x,y+8,n===2?G:O)+(n<2?tx([284,454][n]+14,y+14,'stops','',P,'start'):'')}).join(''));
+sorter('sort-3',['Passes both gates','Doesn\'t bear on this decision','Bears on it, and not believed yet'],[
+['To the finance lead: "The new system is written in a modern language."',1,'True, and it\'s your concern. Carried forward it might become "we can hire for it in six weeks, and it takes five months now." That would bear on the decision.'],
+['To the finance lead: "Your own ledger shows $61,000 in late-job credits on days the tool was down."',0,'It\'s money the lead answers for, from a source the lead already trusts.'],
+['To the finance lead: "We\'ll be 30% more productive."',2,'The lead cares about that a good deal. Nothing here says how you know, and everybody claims it.'],
+['To the dispatch supervisor: "It pays back in 32 months."',1,'Good news for somebody else. The supervisor answers for tomorrow\'s jobs.'],
+['To the dispatch supervisor: "At the vendor\'s other site, night jobs scheduled by hand fell from 9% to 1%. The supervisor there will take your call."',0,'It\'s about the supervisor\'s own work, and it can be checked without going through you.'],
+['To the operations director: "Nothing can go wrong in the changeover."',2,'The director cares about exactly this. A claim with no exceptions is the hardest kind to believe.']]);
+$('fig-elm').innerHTML=svg(560,280,'A scale from little thought to a lot of thought about the message. Signs such as who signed it count most at the left and fade to the right. Reasons count least at the left and grow to the right. The chief of staff with 30 proposals is near the left. The finance lead is near the right.',
+ `<path d="M30 74L530 74L530 62L30 20Z" fill="${B}" fill-opacity=".3"/><path d="M30 150L530 150L530 96L30 140Z" fill="${O}" fill-opacity=".4"/>`+tx(44,62,'signs: who wrote it, who signed','s','var(--ink)','start')+tx(516,138,'the reasons themselves','s','var(--ink)','end')+ar(30,182,532,182,S)+tx(30,204,'little thought','s','','start')+tx(530,204,'a lot of thought','s','','end')
+ +[[130,'Chief of staff','30 proposals to read'],[430,'Finance lead','lost money on this twice']].map(([x,a,b])=>`<circle cx="${x}" cy="182" r="7" fill="var(--ink)"/>`+tx(x,240,a)+tx(x,261,b,'s')).join(''));
+{const D=[14,38,61,90,97,131,160,188,205,239,262,291,307,344],x=d=>20+d*1.42;
+$('fig-numstory').innerHTML=svg(560,220,'A year as a line with 14 marks, one for each failure. The number gives the size. One mark, November 4, is opened up into a case: nine technicians at the wrong address and a hospital waiting until two.',
+ tx(20,22,'The number: 14 failures in a year','','','start')+ln(20,70,540,70,S,3)+D.map(d=>ln(x(d),54,x(d),86,d===307?O:P,d===307?7:4)).join('')+tx(20,106,'January','s','','start')+tx(540,106,'December','s','','end')+ar(x(307),92,x(307),126,O)
+ +fr(100,130,440,82,O)+tx(120,154,'The case: November 4, down at 6:10 a.m.','','','start')+tx(120,178,'Nine technicians drove to jobs that had been moved.','s','','start')+tx(120,199,'A hospital waited until two for a repair promised at eight.','s','','start'))}
+{const F=[['Gain wording or loss wording',.016,-.149,.180,0,'This one gets a whole industry of advice. Lesson 4 looks at why.'],['Statistics or a story',.044,-.307,.385,0,'A small edge for statistics, and it can easily go the other way.'],['Adding a picture to the text',.056,-.240,.342,1,'Small. A picture that explains something is a different matter, and these studies didn\'t separate that out.'],['Stating the conclusion, or leaving it out',.102,-.185,.373,1,'Small, and free. Say what you\'re asking for.'],['A specific recommendation, or a general one',.101,-.158,.347,1,'The same size. Name the act.'],['Vivid wording, or plain',.150,-.168,.440,1,'At the upper end of small, and it varies a great deal.'],['Saying "it\'s your decision"',.175,-.008,.346,2,'One of the larger ones. Lesson 5 explains what it does.'],['Strong arguments, or weak ones',.190,-.084,.437,2,'Large by these standards. "Strong" was mostly decided by testing the arguments beforehand.'],['More evidence, or less',.225,.040,.395,2,'The largest here, and the only one of the nine whose likely range stays above zero.']];
+ const opt=['Close to nothing (r under 0.05)','Small (0.05 to 0.15)','Larger (over 0.15)'];let i=0,ok=0,seen=[];
+ 
+ const show=()=>{const f=F[i];$('lab-fx').innerHTML=`<p class="small">${i+1} of ${F.length}</p><p class="q" style="font-size:18.5px;font-weight:600;margin:4px 0 10px">${f[0]}</p><div class="opts">${opt.map((o,j)=>`<button type="button" data-j="${j}">${o}</button>`).join('')}</div><p class="why" aria-live="polite" style="min-height:3.4em;margin:12px 0 0"></p><button type="button" class="next plain" hidden>${i<F.length-1?'Next':'Start again'}</button><div id="fx-list"></div>`;list();
+  const b=[...$('lab-fx').querySelectorAll('.opts button')],n=$('lab-fx').querySelector('.next');
+  b.forEach((x,j)=>x.addEventListener('click',()=>{const y=j===f[4];if(y)ok++;b.forEach((z,m)=>{z.disabled=true;if(m===f[4])z.classList.add('yes');else if(m===j)z.classList.add('no')});seen.push(i);list();
+   $('lab-fx').querySelector('.why').innerHTML=`<b class="${y?'ok">Correct.':'bad">Not correct.'}</b> r = ${f[1].toFixed(3)}. ${f[5]}${i===F.length-1?` <br>${ok} of ${F.length} on the first try.`:''}`;n.hidden=false;n.focus({preventScroll:true})}));
+  n.addEventListener('click',()=>{if(i<F.length-1)i++;else{i=0;ok=0;seen=[]}show()})};
+ const q=r=>220+r*480,grid=h=>[-.4,-.2,0,.2,.4].map(v=>ln(q(v),0,q(v),h,v?'var(--line)':S,2)).join('');
+ const list=()=>{$('fx-list').innerHTML=seen.length?`<div class="fxr"><span></span>${svg(440,24,'Scale from minus 0.4 to 0.4.',[-.4,-.2,0,.2,.4].map(v=>tx(q(v),18,v===0?'0':v.toFixed(1),'s')).join(''))}</div>${seen.map(k=>{const f=F[k],c=f[1]<.05?P:G;return`<div class="fxr"><span>${f[0]}</span>${svg(440,40,`Average ${f[1]}, likely range ${f[2]} to ${f[3]}.`,grid(40)+ln(q(f[2]),20,q(f[3]),20,c,3)+`<circle cx="${q(f[1])}" cy="20" r="6" fill="${c}"/>`)}</div>`}).join('')}<p class="small" style="margin:10px 0 0">Dot: the average effect, as a correlation. Line: the range where 95% of new studies would be expected to land. Left of zero means that the second choice did better, or that the addition hurt.</p>`:''};
+ show()}
+
+/* ---------- part 2, lesson 4 ---------- */
+$('fig-part2').innerHTML=svg(560,200,'The listener stands between no and yes. Three arrows push toward yes: what I gain, what waiting costs, others managed it. Three push back: you are pressing me, I have my own view, it is not who I am.',
+ ln(20,172,540,172,S,3)+tx(20,194,'no','s','','start')+tx(540,194,'yes','s','','end')+`<circle cx="280" cy="172" r="9" fill="${B}"/>`+tx(280,194,'the listener, now','s')
+ +['what I\'d gain','what waiting costs','others managed it'].map((t,i)=>{const y=24+i*42;return tx(40,y,t,'','','start')+ar(40,y+12,262,y+12,G)}).join('')
+ +['"don\'t push me"','"I have my own view"','"that\'s not who I am"'].map((t,i)=>{const y=24+i*42;return tx(520,y,t,'','','end')+ar(520,y+12,298,y+12,P)}).join(''));
+$('fig-stakes').innerHTML=svg(1000,350,'Four people and what each pays and gains. Finance lead: pays 180,000 dollars and the blame if it fails; gains 68,000 a year. Operations director: pays a risky six weeks at one depot; gains far fewer bad days. Dispatch supervisor: pays two systems at once and the complaints; gains nothing until it works. Maintaining engineer: pays the system nobody else knows; gains fewer night calls.',
+ tx(320,24,'Pays','',P,'end')+tx(680,24,'Gains','',G,'start')+[['Finance lead','$180,000, and the blame if it fails','$68,000 a year, if it works',1],['Operations director','a risky six weeks at one depot','far fewer than 14 bad days a year',1],['Dispatch supervisor','two systems at once, and the complaints','nothing until it works',0],['Maintaining engineer','the system nobody else knows','no more repairs at night',1]].map(([n,p,g,k],i)=>{const y=44+i*76;return box(392,y,216,56,n,'',B,3)+ar(388,y+28,346,y+28,P)+tx(336,y+33,p,'','','end')+(k?ar(612,y+28,654,y+28,G):ln(612,y+28,654,y+28,S,3,'stroke-dasharray="4 4"'))+tx(664,y+33,g,'',k?'':S,'start')}).join(''));
+{const el=$('lab-pay'),opt=['About 4 years','A little over 5 years','About 8 years','Never'];
+ el.innerHTML=`<div class="opts">${opt.map((o,i)=>`<button type="button" data-i="${i}">${o}</button>`).join('')}</div><p aria-live="polite" id="pay-say" style="margin:12px 0 0"></p><div id="pay-more" hidden><label for="pay-a" style="display:block;margin-top:14px">One-off cost: <b id="pay-av"></b></label><input type="range" id="pay-a" min="0" max="200" step="10" value="100"><label for="pay-b" style="display:block">Yearly cost once it's replaced: <b id="pay-bv"></b></label><input type="range" id="pay-b" min="85" max="150" step="5" value="85"><div id="pay-fig" aria-live="polite"></div></div>`;
+ const draw=()=>{const c=180*(1+$('pay-a').value/100),r=+$('pay-b').value,s=153-r,t=c/s,X=y=>62+y*58,Y=v=>250-v/1224*220,m=Math.round(t*12);
+  $('pay-av').textContent='$'+Math.round(c)+',000'+(c>180?` (${$('pay-a').value}% over plan)`:' (as planned)');$('pay-bv').textContent='$'+r+',000'+(r>85?'':' (as planned)');
+  const end=(c+r*8)>1224?(1224-c)/r:8;
+  $('pay-fig').innerHTML=svg(560,310,`Total spent over eight years. Keeping the tool and replacing it ${t<=8?'cross after '+m+' months':'do not cross within eight years'}.`,
+   ln(62,30,62,250,S,2)+ln(62,250,530,250,S,2)+[0,400,800,1200].map(v=>tx(54,Y(v)+5,v?'$'+(v===1200?'1.2M':v+'k'):'0','s','','end')).join('')+[0,2,4,6,8].map(y=>tx(X(y),270,y,'s')).join('')+tx(296,294,'years from now','s')
+   +ln(X(0),Y(0),X(8),Y(1224),P,4)+ln(X(0),Y(c),X(end),Y(c+r*end),G,4)+tx(X(1.1),38,'keep the tool','',P,'start')+ln(X(.5),33,X(.95),33,P,4)+tx(X(1.1),62,'replace it','',G,'start')+ln(X(.5),57,X(.95),57,G,4)
+   +(t<=8?`<circle cx="${X(t)}" cy="${Y(153*t)}" r="7" fill="${O}"/>`+ln(X(t),Y(153*t),X(t),250,O,2,'stroke-dasharray="5 5"'):''))
+   +`<p style="margin:6px 0 0"><b>${t<=8?`Paid back after ${m} months`:`Not paid back within eight years`}</b> ($${Math.round(c)},000 divided by $${s},000 a year).${t>8?' On these numbers you\'d recommend keeping the tool.':t>5?' On the saving alone, that\'s a weak case. You\'d need another reason, such as the one engineer who can repair it.':''}</p>`};
+ el.querySelectorAll('.opts button').forEach((b,i,all)=>b.addEventListener('click',()=>{all.forEach((z,m)=>{z.disabled=true;if(m===1)z.classList.add('yes');else if(m===i)z.classList.add('no')});$('pay-say').innerHTML=`<b class="${i===1?'ok">Correct.':'bad">Not correct.'}</b> $360,000 divided by $68,000 a year is 5.3 years, or 64 months. Now move the sliders. The saving matters as much as the price: find the point where you'd withdraw the proposal.`;$('pay-more').hidden=false;draw()}));
+ ['pay-a','pay-b'].forEach(i=>$(i).addEventListener('input',draw))}
+$('fig-frame').innerHTML=svg(560,232,'Three bars. Choosing between risky options: 1.13 in the original study and 0.60 in the replication. Urging an action in gain or loss words: about 0.03.',
+ [['Choosing between risky options, 1981',1.13,B],['The same, repeated in 36 samples',.60,G],['Urging an action: gain or loss wording',.03,P]].map(([t,v,c],i)=>tx(6,20+i*66,t,'','','start')+bar(6,30+i*66,Math.max(v*400,4),22,c)+tx(16+v*400,47+i*66,'d = '+v.toFixed(2),'','','start')).join('')+tx(6,222,'The last is r = 0.016, converted to the same scale.','s','','start'));
+
+/* ---------- lesson 5 ---------- */
+$('fig-no').innerHTML=svg(560,300,'Three sources lead to the same words, I am not convinced. Being pushed: give the choice back. An argument of their own: hear it, then meet it. Who they are: find a yes that fits.',
+ [['"Don\'t push me"','give the choice back'],['"I\'ve thought about this"','hear it, then meet it'],['"People like me don\'t"','find a yes that fits']].map(([a,b],i)=>{const y=8+i*98;return box(6,y,236,70,a,'',P,3).replace(/<text[\s\S]*<\/text>/,tx(124,y+30,a)+tx(124,y+54,b,'s',G))+ar(246,y+35,352,142+(i-1)*16,O)}).join('')+box(360,104,194,76,'"I\'m not','convinced"',B,4).replace('class="s"','class=""').replace('y="158"','y="162"'));
+$('fig-backfire').innerHTML=svg(560,210,'What the backfire story predicts: after a correction people move further from the fact. What was found: on average they move closer to it.',
+ [['The story: the correction makes it worse',-110,P,'further away'],['What was found: a move toward the fact',96,G,'closer']].map(([t,d,c,w],i)=>{const y=56+i*88;return tx(6,y-30,t,'','','start')+ln(20,y,520,y,S,2)+`<circle cx="250" cy="${y}" r="6" fill="${B}"/>`+tx(250,y+24,'before','s')+ar(250+(d>0?8:-8),y,250+d,y,c)+tx(250+d+(d>0?10:-10),y+24,w,'s',c)+tx(528,y-10,'the fact','s','','end')+ln(520,y-8,520,y+8,'var(--ink)',4)}).join('')+tx(20,200,'Direction only. Sizes differed from one claim to another.','s','','start'));
+sorter('sort-5',['"Don\'t push me"','"I have an argument"','"It\'s not who I am"'],[
+['"Why is this suddenly so urgent? I was told about it yesterday."',0,'The complaint is about the pace and the notice. Nothing has been said against the proposal. Offer time, if you have it.'],
+['"The last vendor\'s export lost 4% of the records. How do you know this one won\'t?"',1,'That\'s a specific objection, and a gift. Answer it, or go and find out.'],
+['"We\'ve always been the team that builds its own tools."',2,'It\'s about what the team is. Figures on vendor cost won\'t reach it. Ask what building their own has given them, and whether the new plan can keep that.'],
+['"So it\'s been decided, and you want me to nod."',0,'The objection is to having no say. If it isn\'t decided, show what could still change. If it is, admit that.'],
+['"I\'m the person people call when a job has to be saved at midnight. What am I after this?"',2,'It may also be a worry about the job itself. Both deserve a true answer about the role, from the person who decides it.'],
+['"Your 2% limit is too generous. We\'re at 1.5% today."',1,'This person has read your page more closely than you did. Change the number, and thank them by name in the next version.'],
+['"Fine. Do whatever you want."',0,'It\'s agreement in form only. Something took the choice away. Stop and ask what.']]);
+
+/* ---------- part 3, lesson 6 ---------- */
+split('fig-part3','What you know about a person leads two ways. Use it to help them judge: they see more. Use it to get round their judgment: they see less.',['What you know','about this person',B],[['Help them judge','they see more of what matters'],['Get round their judgment','they see less, and you know it']]);
+$('fig-seen').innerHTML=svg(560,262,'Two moves, before and after you explain them. The chart of the doubled cost works, and still works once explained. The false deadline works, and stops working once explained.',
+ tx(292,22,'While hidden','s')+tx(481,22,'Once you explain it','s')+[['The chart of','the doubled cost','works','still works',G],['The false','Friday deadline','works','does nothing',P]].map(([a,a2,b,c,k],i)=>{const y=40+i*112;return tx(6,y+40,a,'','','start')+tx(6,y+62,a2,'','','start')+box(220,y,144,92,b,'',S,3)+ar(368,y+46,402,y+46,O)+box(408,y,146,92,c,'',k,4)}).join(''));
+sorter('lab-fair',['Fair','Not fair','Depends on a fact you\'d need'],[
+['You ask the dispatch supervisor to tell the finance lead about the 6 a.m. phone calls, and you tell the lead that you asked.',0,'The supervisor\'s account is true and the lead knows how it came about. It would still work if everything were visible, because it is.'],
+['You tell the lead, "The vendor\'s price goes up on Friday."',2,'If it does, hiding it would be the unfair thing. If it doesn\'t, it\'s a lie that works by stopping the lead from checking.'],
+['You leave the 2022 project out of the page, and hope that nobody asks.',1,'The lead would want to know, and you know that. Silence chosen because the truth would matter to the decision is concealment.'],
+['You schedule the decision for a time when the strongest critic is on leave.',2,'If it\'s the only slot and you send the critic\'s objections in their own words, it\'s fine. If it\'s the reason for the slot, you couldn\'t explain it.'],
+['You open with a mistake you made on an earlier project, because you know that it will make you seem honest.',2,'Did you make the mistake, and does it bear on this decision? Then it gives the lead something true to weigh. If you picked a flattering small mistake to keep attention off a large one, it\'s a trick.'],
+['You say to an engineer on your team, "You\'re free to object. I\'ll remember who was helpful."',1,'It\'s all in the open and it still fails. The second test catches it: a no would cost too much.'],
+['You show the operations director only the gains and the finance lead only the risks, and ask them not to discuss it.',1,'Choosing what to lead with is fine. Asking them not to compare is what gives it away.']]);
+{const P2=[['Maintaining engineer',[[1,'"Why will','this fail?"',O]]],['Dispatch supervisor',[[2,'what it costs','them',O],[7,'agrees to the','Friday number',O]]],['Finance lead',[[3,'questions','only',O],[8,'reads the','draft',O],[10,'March 12:','the decision',G]]],['Operations director',[[5,'would you','back it?',O]]],['Second signer',[[6,'what would','stop you?',O]]]];
+const X=w=>226+(w-1)*67;
+$('fig-quarter').innerHTML=svg(1000,452,'Twelve weeks, five people. Week 1, the maintaining engineer: why will this fail? Week 2, the dispatch supervisor: what it costs them. Week 3, the finance lead, questions only. Week 5, the operations director. Week 6, the second signer. Week 7, the supervisor again. Week 8, the finance lead reads the draft. Week 10, the decision. At the end of week 4 you can still drop it at no cost.',
+ Array.from({length:12},(_,i)=>tx(X(i+1),24,i+1,'s')).join('')+tx(8,24,'Week','s','','start')+P2.map(([n,a],i)=>{const y=70+i*74;return ln(8,y+32,990,y+32,'var(--line)',2)+tx(8,y+5,n,'','','start')+a.map(([w,t,u,c])=>`<circle cx="${X(w)}" cy="${y-10}" r="8" fill="${c}"/>`+tx(X(w),y+10,t,'s')+tx(X(w),y+27,u,'s')).join('')}).join('')
+ +ln(X(4)+33,36,X(4)+33,410,P,3,'stroke-dasharray="6 6"')+tx(X(4)+33,436,'Drop it here if the first three say it\'s wrong. It has cost three conversations.','s',P));}
+$('fig-project').innerHTML=svg(560,210,'The project in two halves. First, one act by one date, then a page and a three minute recording. Second, a plan of people over twelve weeks. Objections from the plan go back into the page.',
+ box(6,70,150,70,'One act,','one date',B,4)+ar(160,90,212,50,O)+ar(160,120,212,160,O)+box(218,6,334,78,'The case','one page, and three minutes of speech','var(--ink)',3)+box(218,126,334,78,'The quarter','who, in what order, and what you\'d concede','var(--ink)',3)+ar(470,122,470,88,O)+tx(460,110,'objections change the page','s','','end'));
+
+$('fig-dark').innerHTML=svg(540,206,'Share who accepted the plan. Plain offer 11.3 percent, mild tricks 25.8 percent, aggressive tricks 41.9 percent.',[['Plain offer',11.3,B],['Mild tricks',25.8,O],['Aggressive tricks',41.9,P]].map(([t,v,c],i)=>tx(6,20+i*66,t,'','','start')+bar(6,30+i*66,v*9,22,c)+tx(16+v*9,47+i*66,v+'% accepted','','','start')).join(''));
+
+const W=[['part-1','1. Why should they believe you?',[2,3]],['part-2','2. What moves them?',[4,5]],['part-3','3. Is it fair?',[6]]],SEQ=['start','lesson-1','part-1','lesson-2','lesson-3','part-2','lesson-4','lesson-5','part-3','lesson-6','project'];
+/* ---------- exercises ---------- */
+exercises('x-1',{tactical:[
+  ['Recall','What separates persuasion from negotiating, and from manipulating?','In negotiating, the other side can agree while still thinking your case is poor, because they get something for it. In persuasion the agreement rests on reasons. Manipulation also gets agreement, but it depends on the person not seeing how it works, or it gets round their judgment.'],
+  ['Apply','Turn this into a target: "Build alignment with the platform team on observability."','One possible answer: "By February 20, the platform team\'s manager assigns one engineer for four weeks to move the three checkout services to the shared dashboards. Today they think it\'s our problem." It needs one person, one act you could observe, a real date, and what they think now. The usual mistake is to replace "alignment" with another state of mind, such as "buy-in".'],
+  ['Analyze','A director agrees in three meetings in a row that a service should be shut down. It\'s still running. Your colleague wants to prepare stronger arguments. What do you suggest?','The belief is already there, so stronger arguments work on the wrong step. Ask what happens if the director says "go" today. There may be a customer nobody has told, a contract, or no person assigned. The gap between 0.66 and 0.36 is a reminder that agreeing and acting come apart.'],
+  ['Apply','You manage a team of six. You want them to start writing design notes before large changes. Should you persuade or instruct?','Either can be right, and mixing them is the mistake. If you\'ve decided, say so, give the reason, and ask how to make it work. If you really could be talked out of it, say that and mean it. "I\'d love your thoughts", when the answer is fixed, teaches people that their thoughts aren\'t wanted.'],
+  ['This week','<p><b>Write the target for a message you haven\'t sent yet.</b></p><ol><li>Pick an email or a meeting this week in which you want something.</li><li>Write one sentence: "By [date], [one person] [does one thing]."</li><li>Under it, write what that person thinks now, in words they might use. Mark it "known" or "guess".</li><li>Now rewrite the first two sentences of the message so that the act and the date are in them.</li></ol>','<ul><li>You could tell on the date whether it had happened. "Is aware of", "supports" and "is aligned on" all fail.</li><li>The date comes from something real, such as a review or a contract.</li><li>At least one line is honestly marked "guess".</li></ul><p><b>The usual mistake:</b> two targets in one message, such as informing the group and getting one person to decide. Send two messages.</p>','What good looks like']],
+ strategic:[
+  ['Judge','The review found a median effect of r = 0.10 for wording choices. A colleague concludes that it doesn\'t matter how you write a proposal. Are they right?','No. The review compares one version of a message with another. It says that single, general tricks help little and unpredictably. It doesn\'t compare a clear proposal with a muddled one, or a page that answers the reader\'s question with one that doesn\'t. What it does undercut is advice of the form "always do X, because it persuades".','Compare your answer'],
+  ['Your work','<p><b>Is persuasion the right tool here?</b></p><p>List three things you\'re trying to get from other people this quarter. For each, choose one: inform, instruct, trade, persuade, or drop it. Write down what your choice costs. Instructing costs goodwill and their ideas. Trading costs you something now and sets a price for next time. Persuading costs weeks and may fail. Then change the approach on at least one of the three, or write why none should change.</p>','<ul><li>Each choice names a cost that you\'d really feel.</li><li>At least one item isn\'t persuasion. Few people need persuading on three fronts at once.</li><li>For anything you\'d instruct, you have the authority and have said so.</li><li>For the item you\'re persuading on, you\'ve written what would make you drop it.</li></ul><p><b>The usual mistake:</b> choosing "persuade" for something you\'ve already decided. If no answer could change the plan, move it to "instruct".</p>','What good looks like']]});
+exercises('x-2',{tactical:[
+  ['Recall','What are the two parts of credibility, and why doesn\'t one make up for the other?','Expertise: would the speaker know? Trustworthiness: would they say? An expert who\'s paid to recommend something may know perfectly well and not tell you. An honest outsider would tell you, and has nothing to tell.'],
+  ['Apply','Rewrite this line so that it answers the objection: "We recognize that there are some risks around data migration."','For example: "The migration could lose job history. The last one lost 4% of it. We\'ll run both systems side by side for two weeks and compare every record each night, and we won\'t switch while any are missing." It names the risk at full strength and answers with something that will be done. "We take this seriously" would be another mention.'],
+  ['Analyze','All 107 comparisons of two-sided and one-sided messages average r = -0.002. Does that show that it makes no difference whether you raise the other side?','No. The average mixes two kinds that pull in opposite directions: answering the objection helps, and only mentioning it hurts. An average near zero can mean no effect, or two effects canceling out. You have to ask what was pooled.'],
+  ['Analyze','A vendor\'s engineer says, unprompted, "For your night shift, our competitor is better." Why does that raise your trust in everything else the engineer says?','It\'s a statement against the speaker\'s interest, so the obvious explanation, that they\'re selling, doesn\'t fit. The likeliest one left is that it\'s true. The inference has a limit: a practiced salesperson may give up a small point to win a large one. Check whether the point given up would cost them the sale.'],
+  ['This week','<p><b>Name your weak point and answer it.</b></p><ol><li>Take a proposal, a plan or a job application you\'re working on.</li><li>Write the strongest objection in one sentence, as an opponent would put it.</li><li>Write one sentence that grants what\'s true in it.</li><li>Write one sentence on what you\'ve done or will do about it, with a number or a date.</li><li>Record the three sentences on your phone and listen to them once.</li></ol>','<ul><li>A critic would accept the first sentence without changing it.</li><li>The second sentence contains no "but" and no "however".</li><li>The third is an act. "We\'re confident" and "we\'ll monitor closely" don\'t count.</li><li>In the recording, your voice doesn\'t speed up or drop during the objection. Hurrying through it tells the listener that it frightens you.</li></ul><p><b>The usual mistake:</b> picking a harmless weakness, such as "we may be too ambitious". The reader knows the real one, and sees that you avoided it.</p>','What good looks like']],
+ strategic:[
+  ['Judge','You find a serious flaw in your proposal the evening before the review, and have no answer to it. The finding says that an unanswered objection weakens your case. Do you mention it?','Yes, if the decider would want to know, and with a serious flaw they would. The finding is about what persuades. It doesn\'t settle what you owe. The best version is: "We found this last night, we don\'t have an answer, and I recommend that you wait two weeks while we get one." You may lose the date. You\'ll keep what you need for the next ten proposals.','Compare your answer'],
+  ['Your work','<p><b>Choose a promise to keep before you ask.</b></p><p>Think of somebody whose yes you\'ll need in the next six months. Decide whether they doubt your knowledge or your candor, and write down the evidence for that. Then choose one small promise that you can keep within a month and that bears on that doubt. Write what it will cost you, who\'ll notice, and what you\'d do if you missed it. Also decide whether somebody else should make the eventual request.</p>','<ul><li>The diagnosis rests on something they said or did. It isn\'t a feeling.</li><li>The promise matches the doubt. If they doubt your candor, promise to report something, including if it\'s bad. Another display of skill won\'t help.</li><li>It can visibly fail. A promise that can\'t be missed proves nothing.</li><li>If you chose another messenger, you\'ve written what you lose by it, usually some control over how the case is put.</li></ul><p><b>The usual mistake:</b> a large, impressive promise. The point is that it\'s kept.</p>','What good looks like']]});
+exercises('x-3',{tactical:[
+  ['Recall','What two questions should each reason pass?','Does it bear on this reader\'s decision, and does the reader believe it? A reason that fails the first needs carrying forward to something the reader answers for. One that fails the second needs evidence, or a different source.'],
+  ['Apply','Carry this forward for a finance lead: "Our builds take 45 minutes."','Ask "so what does that cost?" For example: 30 engineers, each waiting on two builds a day, lose about 20 minutes of work per build. That\'s 20 hours a day, or about $1,700 a day at $85 an hour. Mark the soft number, which is the 20 minutes: people do other things while they wait. The usual mistake is to claim the whole 45.'],
+  ['Analyze','A study finds that strong arguments persuade careful readers more than weak arguments do. Why is that less informative than it sounds?','Because of how the arguments were sorted. If "strong" means "produced favorable thoughts in a pretest", the result says that arguments which produce favorable thoughts produce favorable attitudes when people think. That\'s a sound check on the theory, and it gives you no recipe for a strong argument.'],
+  ['Apply','You have one number and one story about support tickets. The number: 212 tickets last quarter about password resets. The story: a customer locked out on payday. How would you use them?','Number first, for the size, and then the case as an example of the 212. Before using it, check that it\'s typical. If 200 of the 212 were solved in two minutes, the payday case is real and unrepresentative. Then say so: "Most were solved in minutes. This is what the worst dozen looked like."'],
+  ['This week','<p><b>Cut a real list of reasons to two.</b></p><ol><li>Find a document in which you argue for something. Count the reasons.</li><li>Mark each: does it bear on this reader\'s decision, and would this reader believe it?</li><li>Keep the best two. Move the rest to an appendix, or delete them.</li><li>Carry each of the two forward to something the reader answers for.</li><li>Mark the softest number, and say where it came from.</li></ol>','<ul><li>Each remaining reason ends in money, risk, time or a duty that belongs to the reader.</li><li>Every number has a source that the reader could check without you.</li><li>You cut at least one reason that you care about personally.</li><li>Somebody who disagrees can point to your softest number, because you\'ve marked it.</li></ul><p><b>The usual mistake:</b> merging nine reasons into two long sentences. If a reason contains "and" twice, it\'s still several.</p>','What good looks like']],
+ strategic:[
+  ['Judge','A replication of a famous study finds an effect in the same direction, far smaller than the original. Somebody says "it replicated" and somebody else says "it failed". Who\'s right?','Both are describing part of it. The direction held, so the idea has some support. The size didn\'t, so any advice that relied on a big effect has lost its basis. For a decision at work, size is what counts: a real but tiny effect shouldn\'t change how you spend your week.','Compare your answer'],
+  ['Your work','<p><b>Decide what evidence is worth getting.</b></p><p>Take a decision that\'s coming in the next two months. Write what the decider would need to see to say yes, and what would make them say no. List two or three pieces of evidence you could go and get: a trial, a customer call, a count from the logs, a reference from another company. For each one, write its cost, how long it takes, and how it could come out against you. Choose one, and say why you\'ll go without the others.</p>','<ul><li>You\'ve asked the decider, or marked it as a guess.</li><li>For the evidence you chose, both results would change something. If you\'d go ahead either way, don\'t spend money on it.</li><li>You\'ve written down in advance what you\'d do with the unwelcome result.</li><li>The cost is in proportion. Six weeks of analysis for a $20,000 decision isn\'t.</li></ul><p><b>The usual mistake:</b> gathering what\'s easy to count, when the decider\'s doubt is about something else.</p>','What good looks like']]});
+exercises('x-4',{tactical:[
+  ['Recall','What\'s the difference between a position and an interest?','A position is what somebody says they want: "No new projects." An interest is the need behind it: "I can\'t explain a third write-off." One interest can usually be met in several ways, which is why it helps to find it.'],
+  ['Apply','A project costs $240,000 and would save $80,000 a year. It runs 50% over, and the saving turns out to be $60,000. Compare the planned and the actual payback.','Planned: 240 divided by 80 is 3 years. Actual: 360 divided by 60 is 6 years. Two misses that each sound moderate doubled it, because one raises the top of the fraction and the other lowers the bottom. Show that case yourself.'],
+  ['Analyze','"Studies show that people hate losses twice as much as they like gains, so always say what they\'ll lose." What\'s wrong with the step from the first half to the second?','The evidence on losses comes mainly from choices between options with risks and sums attached. The advice is about messages that urge an action. When that was tested directly, over 165 comparisons, loss wording had no dependable advantage. A finding from one task was carried over to another that has its own, contrary, evidence.'],
+  ['Analyze','In the figure of four people, who\'s most likely to block the change quietly, and what would you change first?','The dispatch supervisor, who pays most and gains last. Change the proposal before the wording: temporary staff for the six weeks, and a real right to stop the trial. Putting it down to "resistance to change" would blame a person for an arithmetic problem.'],
+  ['This week','<p><b>Price doing nothing.</b></p><ol><li>Take something you want changed. Write what it costs per year to leave it alone, in no more than three lines.</li><li>Beside each line put its source, and whether it\'s cash or time.</li><li>Work out the payback. Then work it out again with the cost 50% higher and the saving 25% lower.</li><li>Put both results into two sentences that you could send.</li></ol>','<ul><li>Time and cash are kept apart. Freed hours are counted as money only if you can say what they\'ll be spent on.</li><li>The bad case is in the message, and not only in your notes. At 150% of the cost and 75% of the saving, payback is exactly twice as long.</li><li>Somebody who likes things as they are would call the description fair.</li></ul><p><b>The usual mistake:</b> counting a cost that stays after the change, such as the salary of somebody who isn\'t leaving.</p>','What good looks like']],
+ strategic:[
+  ['Judge','Your saving counts $92,000 of repair time. The engineer who does the repairs is salaried and would stay. Is the $68,000 honest?','Only if you say what it is. No check gets smaller by $92,000. What\'s freed is time, and it\'s worth $92,000 only if it goes to something worth that much. Say: "$61,000 less $15,000 in credits is cash. The repair time is capacity, and here\'s what we\'d use it for." On cash alone, the credits fall by $46,000 and the subscription costs $48,000. A good finance lead will find that in a minute, so it has to come from you.','Compare your answer'],
+  ['Your work','<p><b>Redesign the deal for the person who pays.</b></p><p>For a change that you\'re planning, draw the four balance sheets: three to five people, with what each pays and gains. Find the person with the worst one. Write two ways to change the proposal itself so that their side improves, and what each way costs you or the project. Choose one, or decide to go ahead without them and write what you expect to happen.</p>','<ul><li>At least one cost came from asking the person.</li><li>The change alters something real: staff, timing, control, or credit. "Communicate the benefits better" isn\'t a change.</li><li>The price is stated: money, weeks, or a feature.</li><li>If you go ahead without them, you\'ve written what you\'ll tell them, and when. They hear it from you.</li></ul><p><b>The usual mistake:</b> writing "nothing" in the "pays" column for your own team. It always pays something, and the others can see it.</p>','What good looks like']]});
+exercises('x-5',{tactical:[
+  ['Recall','What is reactance, and what sets it off?','The urge to win back a freedom that seems threatened, seen as anger and counterarguments together. Controlling words such as "must", and the sense that the choice has already been made, set it off. Saying truthfully that the choice is theirs lowers it.'],
+  ['Apply','Rewrite this: "You need to move your service to the new pipeline by the 15th. Everyone else already has."','If it\'s a request: "I\'d like you to move to the new pipeline by the 15th, when support for the old one drops to office hours. Nine of eleven teams have moved. If the date doesn\'t work, tell me what would." It gives the real reason for the date, makes "everyone" a number, and leaves room. If it\'s an instruction, say that plainly and explain it. Dressing up an order as a choice produces more resentment than the order does.'],
+  ['Analyze','After a correction, a colleague still supports the policy they supported before. Is that a backfire?','No. A backfire would be believing the false claim more strongly than before. In the experiments, people moved toward the facts, and what was measured was agreement with the facts. Somebody can accept the correction and still support the policy for other reasons, and that isn\'t irrational.'],
+  ['Analyze','A manager reads that canvassing conversations changed minds and plans to trade personal stories in the next budget meeting. What doesn\'t carry over?','The studies were about attitudes toward groups of people, with canvassers and voters, one conversation at a time. The effect was 0.08, which is small. What plausibly carries over is modest: ask, listen without judging, and don\'t expect arguments alone to do it. A rehearsed personal story in a budget meeting is likely to look like a technique.'],
+  ['Apply','Your sponsor will face the question "Why not just fix the old tool?" Write two sentences that prepare them.','For example: "Somebody will say that fixing it is cheaper, and for the first year it is. We priced it: $92,000 a year in repairs, and only one person who can do them." It states the attack fairly, and then answers it with something the sponsor can remember. If the sponsor can\'t repeat it without notes, it\'s too long.'],
+  ['This week','<p><b>Record four minutes of asking.</b></p><ol><li>Choose a real disagreement with a colleague who\'s willing. Tell them that you want to understand their view, and ask whether you may record your own side of the call.</li><li>For four minutes, only ask and say back what you heard. Make no case.</li><li>End with: "What would have to be true for you to be comfortable with this?"</li><li>Listen to the recording. Count your questions, your statements, and the seconds you waited after each question.</li></ol>','<ul><li>You waited at least three seconds after most questions. That number is practice, and not a finding.</li><li>No question contained your answer. "Don\'t you think that ...?" is a statement.</li><li>You can write down one thing that you didn\'t know before.</li><li>The colleague agrees with your summary of their view. Ask them.</li></ul><p><b>The usual mistake:</b> a "yes, but" in the second minute. If you hear one, write down what you were defending.</p>','What good looks like']],
+ strategic:[
+  ['Judge','You\'ve asked the finance lead all four questions, and the answers have convinced you that the tool should be kept for a year. Your team expects you to go on pushing. What do you do?','Withdraw it and say why: "I asked what would have to be true, and it isn\'t yet." Tell the team what you learned, and what would bring the proposal back. If asking can\'t change your plan, it was never asking.','Compare your answer'],
+  ['Your work','<p><b>Name the no, and choose what to do about it.</b></p><p>Pick somebody who has turned you down, or keeps putting you off. Write what they said, word for word as far as you remember. Decide which kind of no it was, and what else it could have been. Then choose one: go back with a question, change the proposal, have somebody else ask, wait for a named event, or accept it. Write what your choice costs and when you\'d stop.</p>','<ul><li>There are at least two readings of the no, and a way to find out which is right.</li><li>One reading is "they\'re correct". You\'ve taken it seriously enough to write two sentences for it.</li><li>The choice fits the reading. Counterarguments don\'t help with pressure, and patience doesn\'t help with a specific objection.</li><li>There\'s a date or an event after which you stop asking.</li></ul><p><b>The usual mistake:</b> explaining the no by the person\'s character. "They hate change" can\'t be tested, and gives you nothing to do.</p>','What good looks like']]});
+exercises('x-6',{tactical:[
+  ['Recall','What are the two tests for a fair move?','Could you explain it to the person it\'s aimed at, and would it still work? And does it leave them able to refuse at a fair price? The first catches tricks. The second catches threats, which are often perfectly open.'],
+  ['Apply','A product owner writes: "Unless I hear objections by end of day, we\'ll drop the audit log from the release." It\'s 4:30 p.m. What would a fair version look like?','"I propose dropping the audit log from this release. It saves two weeks, and it means that we can\'t show who changed a record until May. I need a yes or a no from security and support by Thursday at noon. I\'ll call anybody I haven\'t heard from." It names the cost, gives a real time to answer, and doesn\'t turn silence into consent.'],
+  ['Analyze','You talk to five of the seven people on a committee beforehand. Is that fair?','It depends on what you do with it. Learning objections and improving the plan is good preparation. Collecting promises so that the meeting is a formality takes the decision away from the other two. Tell everybody who you\'ve spoken to and what they said, and talk to all seven if you can.'],
+  ['Analyze','Why would you see the maintaining engineer before the finance lead, when the finance lead decides?','The engineer can sink the idea on its merits, and it\'s cheap to find that out in week 1. Going to the lead first spends the lead\'s attention on a plan that may be wrong, and the engineer then hears that their system is being replaced from somebody else. The cost is a risk: word may reach the lead before you do. A one-line note covers it: "I\'m looking into the scheduler, and I\'ll come to you with questions in week 3."'],
+  ['This week','<p><b>Put one message through both tests.</b></p><ol><li>Take the last message in which you asked for something that mattered.</li><li>Write beside each sentence what it was meant to do to the reader.</li><li>Imagine the reader seeing those notes. Mark any sentence that would stop working.</li><li>Rewrite the marked sentences. If a deadline, a "nobody objected" or an "everyone agrees" can\'t be backed up, take it out.</li><li>If anything would have changed the reader\'s decision, send a correction.</li></ol>','<ul><li>The notes are honest. "To hurry them" and "so they don\'t ask about the cost" are the sort of thing you\'re looking for.</li><li>At least one sentence changed, or you can say exactly why none needed to.</li><li>What you stand to gain from a yes is visible in the message.</li></ul><p><b>The usual mistake:</b> testing only for lies. The commoner failure is something true, left out because it would matter.</p>','What good looks like']],
+ strategic:[
+  ['Judge','Your manager asks you to "soften" the risk section before it goes to the board. What do you ask, and where do you stop?','Ask what\'s wrong with it. If it\'s the tone, or a risk stated more strongly than the evidence allows, change it. If a risk that would matter to the board becomes invisible, say that you can\'t send it in that form, and offer a version that states the risk and your manager\'s view of it. The test: would a board member who found out later feel deceived?','Compare your answer'],
+  ['Your work','<p><b>Decide what to leave unsaid.</b></p><p>For a decision that you\'re involved in now, list what you know that the decider doesn\'t. For each item, decide: say it now, say it later, tell them that there\'s something you can\'t share, or leave it out. Give the reason for each. Consider what it costs you to say it, what it costs them not to know, and whose information it is.</p>','<ul><li>Anything that could change the decision is in "say it now", or there\'s a duty of confidence that you can name.</li><li>For confidential items you\'ve written a true sentence, such as "There\'s something relevant that I can\'t discuss. Please ask HR before you commit."</li><li>Items left out are left out because they don\'t matter. Being awkward for you isn\'t a reason.</li><li>You\'ve imagined the decider finding out six months later, and you\'d be able to explain each choice.</li></ul><p><b>The usual mistake:</b> "They didn\'t ask." If you know that they\'d want to know, their not asking doesn\'t help you.</p>','What good looks like']]});
+
+frame(W,SEQ,['../COMM-104/','Next course: COMM-104']);
+views([['Start',['start','lesson-1']],['Part 1',['part-1','lesson-2','lesson-3']],['Part 2',['part-2','lesson-4','lesson-5']],['Part 3',['part-3','lesson-6']],['project','Project'],['sources','Sources']]);
+
+sources([
+['Webb and Sheeran, "Does Changing Behavioral Intentions Engender Behavior Change?", Psychological Bulletin, 2006. A meta-analysis of 47 experimental tests. Abstract only.','https://pubmed.ncbi.nlm.nih.gov/16536643/','webb'],
+['"Aristotle\'s Rhetoric", Stanford Encyclopedia of Philosophy. Sections 4 to 6.','https://plato.stanford.edu/entries/aristotle-rhetoric/','aristotle'],
+['O\'Keefe and Hoeken, "Message Design Choices Don\'t Make Much Difference to Persuasiveness and Can\'t Be Counted On", Frontiers in Psychology, 2021. It reanalyzes earlier meta-analyses of 30 message choices. The averages and ranges in lesson 3 are from its Table 1.','https://www.frontiersin.org/articles/10.3389/fpsyg.2021.664160/pdf','designs'],
+['Pornpitakpan, "The Persuasiveness of Source Credibility", Journal of Applied Social Psychology, 2004. Abstract only.','https://synapsesocial.com/papers/W2157392583','pornpit'],
+['Allen, "Meta-analysis Comparing the Persuasiveness of One-sided and Two-sided Messages", Western Journal of Speech Communication, 1991. 26 studies, N = 7,547, on topics from toothpaste to arms control.','https://scispace.com/pdf/meta-analysis-comparing-the-persuasiveness-of-one-sided-and-5eu4zgv7mi.pdf','allen'],
+['O\'Keefe, "How to Handle Opposing Arguments in Persuasive Messages", Annals of the International Communication Association, 1999. Read in summary only, without the effect sizes.','https://scispace.com/papers/how-to-handle-opposing-arguments-in-persuasive-messages-a-2bcmhajwgo','okeefe99'],
+['Petty, Cacioppo, Strathman and Priester, "To Think or Not to Think: Exploring Two Routes to Persuasion", a book chapter by the authors of the model.','https://stg2-au-nocache.sagepub.com/sites/default/files/upm-assets/4875_book_item_4875.pdf','elm'],
+['Ebersole and others, Many Labs 3, Journal of Experimental Social Psychology, 2016. Its result for this study is taken from the FORRT Replication Atlas. The paper itself wasn\'t read.','https://forrt.org/flora-replication-atlas/doi/10.1037/0022-3514.45.4.805/','ml3'],
+['Ebersole and others, "Observe, Hypothesize, Test, Repeat: Luttrell, Petty and Xu (2017) Demonstrate Good Science", Journal of Experimental Social Psychology, 2017. Nine locations, 1,219 people. Abstract only.','https://aquila.usm.edu/fac_pubs/15288','ebersole'],
+['Zebregs and others, "The Differential Impact of Statistical and Narrative Evidence on Beliefs, Attitude, and Intention", Health Communication, 2015. Abstract only.','https://pubmed.ncbi.nlm.nih.gov/24836931/','zebregs'],
+['Freling and others, "When Poignant Stories Outweigh Cold Hard Facts", Organizational Behavior and Human Decision Processes, 2020. A meta-analysis of 61 papers. Abstract only.','https://ideas.repec.org/a/eee/jobhdp/v160y2020icp51-67.html','freling'],
+['Flyvbjerg and Budzier, "Why Your IT Project Might Be Riskier Than You Think", 2011. 1,471 projects. Abstract only.','https://arxiv.org/abs/1304.0265','flyv'],
+['Tversky and Kahneman, "The Framing of Decisions and the Psychology of Choice", Science, 1981. The two groups had 152 and 155 people. The wider study drew on students at two universities.','https://www.gwern.net/doc/psychology/1981-tversky.pdf','tk'],
+['Klein and others, "Investigating Variation in Replicability" (Many Labs 1), Social Psychology, 2014. 36 samples. The framing result covers 6,271 people.','https://research.unipd.it/bitstream/11577/2688304/1/ManyLabs.2014.SP.fulltext.pdf','manylabs'],
+['"Revisiting Status Quo Bias: Replication of Samuelson and Zeckhauser (1988)", Meta-Psychology. Two experiments, 311 and 316 people online in the United States. Abstract only.','https://open.lnu.se/index.php/metapsychology/article/view/2470','squo'],
+['Allcott, "Social Norms and Energy Conservation", Journal of Public Economics, 2011. Abstract only.','https://ideas.repec.org/a/eee/pubeco/v95y2011i9-10p1082-1095.html','allcott'],
+['Bohner and Schlüter, "A Room with a Viewpoint Revisited: Descriptive Norms and Hotel Guests\' Towel Reuse Behavior", PLOS ONE, 2014. 724 and 204 observations. The US figures are the original study\'s, as reported there.','https://pmc.ncbi.nlm.nih.gov/articles/PMC4118982','towels'],
+['A 2022 paper in Frontiers in Psychology on the foot in the door and blood donation: three studies with 184, 145 and 154 people.','https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2022.783995/pdf','fitd'],
+['Steindl and others, "Understanding Psychological Reactance: New Developments and Findings", Zeitschrift für Psychologie, 2015. A review. The section on persuasion was used.','https://pmc.ncbi.nlm.nih.gov/articles/PMC4675534','reactance'],
+['Rains, "The Nature of Psychological Reactance Revisited", Human Communication Research, 2013. A meta-analysis of 20 studies. Abstract only.','https://academic.oup.com/hcr/article-abstract/39/1/47/4093682','rains'],
+['Lee and others, "How Do I Get My Way? A Meta-analytic Review of Research on Influence Tactics", 2017. 49 samples, N = 8,987. Abstract only.','https://pure.psu.edu/en/publications/how-do-i-get-my-way-a-meta-analytic-review-of-research-on-influen/','tactics'],
+['Hart and others, "Feeling Validated Versus Being Correct: A Meta-Analysis of Selective Exposure to Information", 2009. Abstract only.','https://pubmed.ncbi.nlm.nih.gov/19586162/','hart'],
+['Wood and Porter, "The Elusive Backfire Effect: Mass Attitudes\' Steadfast Factual Adherence", Political Behavior, 2019. Five experiments, mostly with adults recruited online in the United States.','https://www.gwern.net/doc/psychology/cognitive-bias/2018-wood.pdf','wood'],
+['Kalla and Broockman, "Reducing Exclusionary Attitudes through Interpersonal Conversation: Evidence from Three Field Experiments", American Political Science Review, 2020. Abstract only.','https://isps.yale.edu/research/publications/isps20-01','kalla'],
+['Banas and Rains, "A Meta-Analysis of Research on Inoculation Theory", Communication Monographs, 2010.','https://scispace.com/pdf/a-meta-analysis-of-research-on-inoculation-theory-3syl0imve3.pdf','banas'],
+['"The Ethics of Manipulation", Stanford Encyclopedia of Philosophy. Sections 2 and 3.','https://plato.stanford.edu/entries/ethics-manipulation','manip'],
+['Luguri and Strahilevitz, "Shining a Light on Dark Patterns", Journal of Legal Analysis, 2021. First experiment: 1,762 people in the analysis.','https://oag.ca.gov/sites/all/files/agweb/pdfs/privacy/shining-a-light-on-dark-patterns.pdf','dark'],
+['Cain, Loewenstein and Moore, "The Dirt on Coming Clean: Perverse Effects of Disclosing Conflicts of Interest", Journal of Legal Studies, 2005. Abstract only.','https://ideas.repec.org/a/ucp/jlstud/v34y2005p1-25.html','cain'],
+['"Issue Selling in the Organization", MIT Sloan Management Review. A report on Dutton and others, "Moves That Matter", Academy of Management Journal, 2001. The study itself wasn\'t read.','https://sloanreview.mit.edu/article/strategy-issue-selling-in-the-organization/amp/','dutton']
+],'Each entry says when only the abstract or a summary was read. Where an entry says nothing, the parts of the work that bear on the lesson were read. Many of the studies used students, patients or people recruited online, and only two looked at influence at work, so applying them to a proposal is a judgment. Advice and examples without a note are practice. The company, its people and its figures are invented.');
+
+}
+</script>
+</body>
+</html>
