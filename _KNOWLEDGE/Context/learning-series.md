@@ -1,8 +1,11 @@
 # Learning series
 
-Courses in `anthologies/learning-series/`, one self-contained page each, in five subjects:
-LOGIC, ARCH, SENG, COMM and PMO, numbered 099 to 105. The rules are in its `COURSE-GUIDE.md`. This file holds decisions the files don't explain.
+Courses in `anthologies/learning-series/`, one self-contained page each, in six subjects:
+LOGIC, ARCH, SENG, COMM, PMO and UXDES, numbered 099 to 105. The rules are in its `COURSE-GUIDE.md`. This file holds decisions the files don't explain.
 
+- **2027-01-02:** Zo on the first LOGIC-102: the examples were "not grounded", and the pacing sounded like
+  "you're trying to run ideas into someones head". The guide's "Pace and grounding" section came from that,
+  and every course has to follow it.
 - **2027-01-01:** Zo asked for the board exercises to go, for exercises "both tactical and strategic in
   nature", and for 099 to 105 in all five subjects. That replaces the earlier rule against writing later
   courses ahead. The guide says what the two kinds of exercise are.
