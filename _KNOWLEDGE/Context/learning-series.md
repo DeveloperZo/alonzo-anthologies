@@ -3,6 +3,11 @@
 Courses in `anthologies/learning-series/`, one self-contained page each, in seven subjects:
 LOGIC, ARCH, SENG, COMM, PMO, UXDES and LEARN, numbered 099 to 105. The rules are in its `COURSE-GUIDE.md`. This file holds decisions the files don't explain.
 
+- **2027-01-02:** Zo on the course list: "i dont want the lazy scrollfest", and pointed at the UXDES courses as the
+  way to design it. The list is now seven books that open, with work situations on top and a search. It is drawn
+  from the same entries in `content/learning-series/index.md`, so adding a course there is still all it takes.
+  Subject colors, the line under each subject, extra search words and the situations are in
+  `anthologies/learning-series/catalog.json`. Without scripts, the page shows the plain list.
 - **2027-01-02:** Zo asked for LEARN-099 to 105, "meta", with Veritasium's learning equation, other ways to
   learn that work, and countering misinformation. Derek Muller's article states four conditions and no
   equation. LEARN-100 writes them as a product and says that this is the course's own shorthand.

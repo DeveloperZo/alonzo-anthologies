@@ -4,9 +4,7 @@ description: College-level courses for working adults.
 draft: false
 ---
 
-Courses at college level, without the padding. Each one is a single page with lessons, worked examples, problems with answers, and its sources. The examples come from ordinary working life. Each lesson ends with two kinds of exercise: tactical, to use this week, and strategic, for judgment over a longer horizon.
-
-Within a subject, take them in order, or go straight to the one you need.
+Courses at college level for working adults, without the padding: lessons, worked examples from ordinary working life, exercises with answers, and sources.
 
 ## Logic and argument
 

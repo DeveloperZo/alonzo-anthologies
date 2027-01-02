@@ -1,0 +1,494 @@
+// The course list on /learning-series/. catalog.inline.ts draws it.
+
+// This page has no right-hand column, so the list can use that room.
+body[data-slug="learning-series/index"] {
+  .content-meta,
+  .page > #quartz-body .sidebar.right {
+    display: none;
+  }
+  .article-title {
+    margin-bottom: 0.4rem;
+  }
+  .page-header {
+    margin-top: 2.5rem;
+  }
+  @media all and (min-width: 1200px) {
+    #quartz-body {
+      grid-template-columns: 300px minmax(0, 1fr) 1.5rem;
+    }
+  }
+}
+
+.scripted #catalog:not(.ready) {
+  visibility: hidden;
+  max-height: 100vh;
+  overflow: hidden;
+}
+
+#catalog {
+  container-type: inline-size;
+}
+
+#catalog.ready {
+  --soft: #5b5b73;
+  --link: #3a5498;
+  margin-top: 1.4rem;
+  color: var(--dark);
+  font: 16.5px/1.5 var(--bodyFont);
+  p,
+  h2,
+  h3,
+  h4 {
+    margin: 0;
+  }
+  h2,
+  h3,
+  h4 {
+    line-height: 1.12;
+    color: var(--dark);
+  }
+  a {
+    color: inherit;
+    font-weight: inherit;
+    background: none;
+  }
+  h4 a:hover,
+  .in a:hover,
+  .hit a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    text-align: start;
+    cursor: pointer;
+  }
+  li {
+    color: inherit;
+  }
+  :focus-visible {
+    outline: 3px solid var(--link);
+    outline-offset: 2px;
+  }
+  .find {
+    display: block;
+    max-width: 440px;
+    margin: 0 0 20px;
+  }
+  .find span {
+    display: block;
+    font-size: 15.5px;
+    font-weight: 600;
+    margin-bottom: 5px;
+  }
+  .find input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px;
+    font: 16.5px var(--bodyFont);
+    color: var(--dark);
+    background: var(--card-bg);
+    border: 1.5px solid var(--soft);
+    border-radius: 6px;
+  }
+  .find input::placeholder {
+    color: var(--soft);
+    opacity: 1;
+  }
+  .said {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  // A pile of books, and the open one beside it
+  .shelf {
+    display: grid;
+    grid-template-columns: minmax(300px, 372px) minmax(0, 1fr);
+    align-items: start;
+  }
+  .pile {
+    position: sticky;
+    top: 16px;
+    padding-bottom: 10px;
+    border-bottom: 7px solid var(--z-border);
+  }
+  .pile > button {
+    display: block;
+    width: calc(100% - var(--in) - 22px);
+    margin-left: var(--in);
+    min-height: 76px;
+    padding: 9px 22px 10px 30px;
+    color: #fff;
+    background: linear-gradient(#ffffff12, #fff0 22%, #0000 70%, #0000003d), var(--c);
+    border-radius: 5px 3px 3px 5px;
+    position: relative;
+    transition: transform 0.16s;
+    margin-bottom: 2px;
+  }
+  .pile > button::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 12px;
+    width: 5px;
+    border: solid #ffffff73;
+    border-width: 0 1.5px;
+  }
+  .pile b {
+    display: block;
+    font: italic 600 24px/1.1 var(--headerFont);
+  }
+  .pile span {
+    display: block;
+    font-size: 14.5px;
+    line-height: 1.3;
+    margin-top: 3px;
+    color: #fffffff0;
+  }
+  .pile > button:hover:enabled {
+    transform: translateX(6px);
+  }
+  .pile > [aria-pressed="true"] {
+    width: calc(100% - var(--in));
+    border-radius: 5px 0 0 5px;
+    transform: none;
+  }
+  .pile > :disabled {
+    cursor: default;
+    filter: grayscale(1);
+  }
+  .pile i {
+    position: absolute;
+    right: 12px;
+    top: 10px;
+    font: 600 15px/1 var(--bodyFont);
+    background: #fff;
+    color: #1c1c2e;
+    border-radius: 9px;
+    padding: 4px 8px;
+  }
+  .leaf {
+    background: var(--card-bg);
+    border: 1px solid var(--z-border);
+    border-left: 7px solid var(--c);
+    border-radius: 0 6px 6px 0;
+    padding: 24px clamp(16px, 3vw, 38px) 14px;
+    box-shadow: 0 10px 26px #1c1c2e14;
+    min-height: 560px;
+  }
+  .leaf > h2 {
+    font-size: 34px;
+  }
+  .leaf > p {
+    color: var(--soft);
+    margin-top: 4px;
+    max-width: 62ch;
+  }
+  .first {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 34px;
+    border-bottom: 1px solid var(--z-border);
+    padding-bottom: 8px;
+  }
+  .first .row {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+  .first .more {
+    grid-column: 2;
+    justify-self: start;
+    padding: 0;
+  }
+  .first .in {
+    grid-column: 1/-1;
+  }
+  .first .in ol {
+    columns: 1;
+  }
+  .leaf h3 {
+    font: 600 15px/1.3 var(--bodyFont);
+    font-style: normal;
+    color: var(--part, var(--c));
+    margin: 22px 0 2px;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr) auto;
+    gap: 0 10px;
+    padding: 9px 0;
+  }
+  .row + .row {
+    border-top: 1px solid var(--z-border);
+  }
+  .row .no {
+    color: var(--soft);
+    padding-top: 4px;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .row h4 {
+    margin: 0;
+    font: italic 600 23px/1.2 var(--headerFont);
+    font-variant-numeric: lining-nums;
+  }
+  .row p {
+    font-size: 16px;
+    line-height: 1.42;
+    color: var(--soft);
+  }
+  .more {
+    color: var(--link);
+    min-height: 44px;
+    padding: 0 4px;
+    font-size: 15.5px;
+    white-space: nowrap;
+  }
+  .more::after {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border: solid;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+    margin: 0 2px 3px 8px;
+  }
+  .more[aria-expanded="true"]::after {
+    transform: rotate(225deg);
+    margin-bottom: 0;
+  }
+  .in {
+    grid-column: 2/-1;
+    padding: 8px 0 10px;
+  }
+  .in ol {
+    margin: 10px 0 0;
+    padding: 0 0 0 1.5em;
+    columns: 2 260px;
+    column-gap: 30px;
+    font-size: 16px;
+  }
+  .in li {
+    break-inside: avoid;
+    padding: 3px 0;
+  }
+  .in p {
+    color: var(--dark);
+  }
+  .hit {
+    font-size: 16px;
+    margin-top: 2px;
+  }
+  .hit a,
+  .in a {
+    color: var(--link);
+  }
+  // Situations, on the loose sheet on top of the pile
+  .pile > .slip {
+    background: var(--card-bg);
+    color: var(--dark);
+    border: 1.5px solid var(--soft);
+    border-radius: 3px;
+    margin-bottom: 5px;
+  }
+  .pile > .slip::before {
+    display: none;
+  }
+  .pile > .slip span {
+    color: var(--soft);
+  }
+  .ask {
+    margin-top: 14px;
+    border-top: 1px solid var(--z-border);
+  }
+  .ask > button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    padding: 6px 2px;
+    font: italic 600 23px/1.15 var(--headerFont);
+    border-bottom: 1px solid var(--z-border);
+  }
+  .ask > button:hover {
+    color: var(--link);
+  }
+  .ask > button::after {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border: solid var(--link);
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+    margin: 0 8px 4px 0;
+  }
+  .ask > [aria-expanded="true"] {
+    border-color: transparent;
+  }
+  .ask > [aria-expanded="true"]::after {
+    transform: rotate(225deg);
+    margin-bottom: -4px;
+  }
+  .path {
+    list-style: none;
+    margin: 0;
+    padding: 6px 0 4px;
+    border-bottom: 1px solid var(--z-border);
+  }
+  .path li {
+    position: relative;
+    padding: 0 0 16px 50px;
+  }
+  .path li::before {
+    content: attr(data-n);
+    position: absolute;
+    left: 0;
+    top: 2px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--c);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 600;
+    z-index: 1;
+  }
+  .path li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 16px;
+    top: 36px;
+    bottom: -2px;
+    border-left: 2px solid var(--z-border);
+  }
+  .path h4 {
+    font-size: 23px;
+  }
+  .path p {
+    color: var(--soft);
+    font-size: 16px;
+  }
+  .path p b {
+    color: var(--dark);
+    font-weight: 600;
+  }
+  .clear {
+    color: var(--link);
+    min-height: 44px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .more,
+  .clear {
+    color: var(--link);
+  }
+  .in ol {
+    line-height: 1.5;
+  }
+}
+
+:root[saved-theme="dark"] #catalog.ready {
+  --soft: #b4b4c0;
+  --link: #9db4ec;
+  .leaf {
+    --part: color-mix(in srgb, var(--c) 42%, white);
+  }
+}
+
+// Keep this width the same as NARROW in catalog.inline.ts
+@container (max-width: 760px) {
+  #catalog.ready {
+    .find {
+      max-width: none;
+    }
+    .shelf {
+      display: block;
+    }
+    .pile {
+      position: static;
+      border: 0;
+      padding: 0;
+    }
+    .pile > button {
+      width: 100%;
+      margin-left: 0;
+      border-radius: 4px;
+      min-height: 66px;
+    }
+    .pile > button:hover:enabled {
+      transform: none;
+    }
+    .leaf {
+      border-left-width: 1px;
+      border-radius: 6px;
+      min-height: 0;
+      margin-bottom: 8px;
+      padding-top: 16px;
+      box-shadow: none;
+    }
+    .leaf.opened {
+      border-top: 0;
+      border-radius: 0 0 6px 6px;
+      margin-top: -4px;
+    }
+    .leaf.opened > h2 {
+      display: none;
+    }
+    .first {
+      display: block;
+    }
+    .first .row {
+      grid-template-columns: 38px minmax(0, 1fr);
+    }
+    .more {
+      padding: 0;
+    }
+    .row h4 a,
+    .path h4 a {
+      display: block;
+      padding: 8px 0;
+    }
+    .row .no {
+      padding-top: 10px;
+    }
+    .in li {
+      padding: 0;
+    }
+    .in li a,
+    .hit a {
+      display: inline-block;
+      padding: 10px 0;
+    }
+  }
+}
+
+@container (max-width: 520px) {
+  #catalog.ready {
+    .row {
+      grid-template-columns: 38px minmax(0, 1fr);
+    }
+    .more {
+      grid-column: 2;
+      justify-self: start;
+    }
+    .in {
+      grid-column: 1/-1;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #catalog .pile > button {
+    transition: none;
+  }
+}
