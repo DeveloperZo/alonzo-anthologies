@@ -221,7 +221,7 @@ expect(lateFee(invoice, 45)).toBe(1200);</code></pre>
 </ol>
 <h2>The evidence, and the case against it</h2>
 <p>Using the code as its own oracle matters more now that tools write tests by reading code. In 2026 three researchers took 318 Java methods, each of which had once contained a real bug, and had 11 language models write tests for them. That gave them 8,268 sets of tests to study.<sup data-s="llm26"></sup></p>
-<p>Some of the models were shown the version of the method with the bug in it. In that case, the share of the code that the tests ran said very little about whether they found the bug.<sup data-s="llm26"></sup> Tests written from faulty code can run all of it and agree with it.</p>
+<p>When a model was shown the version of the method with the bug in it, the share of the code that the tests ran said very little about whether they found the bug.<sup data-s="llm26"></sup> Tests written from faulty code can run all of it and agree with it.</p>
 <p>The same study had a milder result too. When the models were shown the repaired method, and their tests were judged by whether they'd have caught the bug, the models whose tests ran more of the code also tended to catch more. Even then, the link was weak among the tests of any one model.<sup data-s="llm26"></sup></p>
 <p>None of this makes such tests worthless. An alarm for change is useful, above all before somebody reorganizes old code. It answers a different question from the one you have about the late fee. And even a test with a good oracle can be no better than the rule behind it. If Finance had meant the full amount, every test in this lesson would be defending the wrong fee.</p>
 <h2>Going deeper</h2>
@@ -232,7 +232,7 @@ expect(lateFee(invoice, 45)).toBe(1200);</code></pre>
 <tr><td>Things that are wrong in any program</td><td>It didn't crash or hang</td><td>$20 in place of $12 passes</td></tr>
 <tr><td>A person who looks</td><td>An accountant reads 50 fees</td><td>It's slow, and attention fades</td></tr>
 </tbody></table></div></div></details>
-<details class="fold"><summary>The textbook names for the four steps</summary><div><p>Textbooks call the steps reach, infect, propagate and reveal. The wrong value inside the running program, such as the $1,000.00 in test 3, is called an error, or an incorrect state.<sup data-s="ripr"></sup></p></div></details>
+<details class="fold"><summary>The usual names for the four steps</summary><div><p>Courses on testing call the steps reach, infect, propagate and reveal. The wrong value inside the running program, such as the $1,000.00 in test 3, is called an error, or an incorrect state.<sup data-s="ripr"></sup></p></div></details>
 <details class="fold"><summary>Why not test every invoice?</summary><div><p>Count the possibilities for this one function. Take amounts up to $100,000 in cents, one payment of any size up to the same limit, ten years of days, and three questions with a yes or a no (disputed, charged before, due before November 1). That's about 2.9 × 10<sup>18</sup> combinations. At a million tests a second it would take about 93,000 years.</p>
 <p>A small piece can sometimes be checked completely. The rounding takes one number. A developer might prefer to write it as <code>Math.round(unpaid * 0.02)</code>, and worry that a fraction like 0.02 isn't stored exactly. Comparing the two for all ten million balances up to $100,000 takes well under a second, and finds no difference.</p></div></details>
 <details class="fold"><summary>Code that doesn't give the same result twice</summary><div><p>The four steps assume that the same input always gives the same result. Code that depends on the clock, or on which of two things happens first, can hide a fault on one run and show it on the next. <a href="#lesson-7">Lesson 7</a> and <a href="#lesson-8">lesson 8</a> deal with those.</p></div></details>
@@ -318,7 +318,7 @@ expect(lateFee(invoice, 45)).toBe(1200);</code></pre>
 }</code></pre>
 <h2>The evidence, and the case against it</h2>
 <p>The list changes one thing at a time, or two or three together. It's fair to ask if that's enough. A failure might need five or six unusual things to be true at once, and no short list would contain that.</p>
-<p>Researchers at the US standards institute, NIST, looked into this in the early 2000s. They went through reports of real failures in five kinds of software. For each failure they asked how many conditions had to hold together to set it off.<sup data-s="kuhn"></sup></p>
+<p>The US standards institute, NIST, has put together results on this from studies of the early 2000s. The researchers went through real failures in five kinds of software. For each failure they asked how many conditions had to hold together to set it off.<sup data-s="kuhn"></sup></p>
 <div id="fig-nist" class="wide"></div>
 <p>In the drawing, follow any line from left to right. Above the 1 is the share of that software's failures that took only one condition. Above the 2 is the share that took one or two, and so on. Many failures needed only one. At two, the share is between 65% and 97%. No failure in these sets needed more than six.<sup data-s="kuhn"></sup></p>
 <p>That's encouraging for short lists, with two cautions. The lines differ a good deal. In the network security software about a third of the failures needed three conditions or more. And the reports tell you what it took to cause a failure that was already known. They don't show that a list covering every pair would have found it, because the tests also have to use the right values, and something has to notice the wrong result.</p>
@@ -488,8 +488,8 @@ ran        charged = charged + 1;
 <h2>The evidence, and the case against it</h2>
 <p>Mutants are small and artificial. It's reasonable to doubt that catching them has much to do with catching the mistakes people make.</p>
 <p>René Just and colleagues checked that in 2014. They collected 357 real faults that had been found and repaired in five Java programs. For 73% of them, the test that exposed the real fault also killed at least one mutant that the rest of the tests had let through.<sup data-s="just"></sup> For most real faults, chasing mutants would have pushed you toward the test you needed.</p>
-<p>It wouldn't have helped with all of them. Another 17% weren't linked to any kind of mutant, and most of those involved a wrong method of calculating something, or code that was missing.<sup data-s="just"></sup> A tool can only change code that's there, so it has the same blind side as coverage.</p>
-<p>Then there's the question of whether people will use it. Google builds mutants into its code reviews, and a study in 2021 looked at almost 15 million of them. Developers who had worked with mutants for longer wrote more tests, and stronger ones.<sup data-s="petrovic"></sup> That's one company, which put a lot of work into showing few mutants and only useful ones. And the projects weren't assigned to the tool at random, so other differences between projects may explain part of the result.</p>
+<p>It wouldn't have helped with all of them. Another 17% weren't linked to any kind of mutant, and most of those involved a wrong method of calculating something, or extra code that had to be taken out.<sup data-s="just"></sup> A tool can only change code that's there, so it has the same blind side as coverage.</p>
+<p>Then there's the question of whether people will use it. Google builds mutants into its code reviews, and a study in 2021 looked at almost 15 million of them. The more mutants developers had been shown, the more tests they tended to write, and the stronger those tests were.<sup data-s="petrovic"></sup> That's one company, which put a lot of work into showing few mutants and only useful ones. And the projects weren't assigned to the tool at random, so other differences between projects may explain part of the result.</p>
 <h2>Going deeper</h2>
 <details class="fold"><summary>What it costs to run</summary><div><p>Suppose a service has 2,000 mutants and its tests take 3 minutes. Running every test on every mutant takes 2,000 × 3 = 6,000 minutes, or 100 hours. Three things bring that down.</p>
 <ul>
@@ -583,16 +583,16 @@ ran        charged = charged + 1;
 <p>Two things are worth trying. Pair "Charges from day 30" with "No fee through day 30", and run it several times with the days spread evenly. Only one day in about 730 shows that fault, so 100 invoices usually miss it. Then place some invoices near day 30, and it's found nearly every time. You knew from lesson 2 that day 30 matters, and you can tell the tool.</p>
 <p>Then try a property that doesn't suit the fault, such as "never below zero" with the version that charges from day 30. It passes every time, because charging a day early breaks no rule about the size of the fee. Each property can notice only what it talks about.</p>
 <h2>The evidence, and the case against it</h2>
-<p>In 2025 Savitha Ravi and Michael Coblenz looked at 426 Python programs whose authors already used this kind of testing. In 40 of them they planted small faults, as in lesson 4. A property-based test found about 50 times as many of those faults as the average ordinary test.<sup data-s="ravi"></sup></p>
+<p>In 2025 Savitha Ravi and Michael Coblenz looked at 426 Python programs whose authors already used this kind of testing. In 40 projects they planted small faults, as in lesson 4. A property-based test found about 50 times as many of those faults as the average ordinary test.<sup data-s="ravi"></sup></p>
 <p>Fifty is a striking figure, and it isn't a fair race. One property-based test tries a great many inputs, so it may do the work of several ordinary tests. And the programmers had chosen where to use it, presumably where it suited them.</p>
-<p>The cost shows up in a second study. In 2024 Harrison Goldstein and colleagues interviewed 30 developers at Jane Street, a trading firm that uses the method heavily. Ten of them said it had found faults that other methods missed. But 16 said that working out what to state slowed them down, and many found it tedious to describe the inputs.<sup data-s="jane"></sup></p>
+<p>The cost shows up in a second study. In 2024 Harrison Goldstein and colleagues interviewed 30 people at Jane Street, a trading firm that uses the method heavily. They were experienced users of it, and most of them were testers. Ten of them said it had found faults that other methods missed. But 16 said that working out what to state slowed them down, and many found it tedious or a lot of work to describe the inputs.<sup data-s="jane"></sup></p>
 <p>Look, then, for places where a property is easy to state and the inputs are hard to list. The file was one. For the late fee, one property beside the nine tests is probably enough.</p>
 <h2>Going deeper</h2>
 <details class="fold"><summary>Five questions that help to find a property</summary><div><ol>
 <li><b>What range must the answer stay in?</b> The fee is between zero and the unpaid balance.</li>
 <li><b>Can it be undone?</b> Write the file and read it back.</li>
 <li><b>What happens if the input changes in a known way?</b> Sort the invoices differently and the month's total stays the same.</li>
-<li><b>Is there a slower or older version that should agree?</b> Compare the fast monthly total with a plain sum. At Jane Street, 17 of the 30 developers had used it this way.<sup data-s="jane"></sup></li>
+<li><b>Is there a slower or older version that should agree?</b> Compare the fast monthly total with a plain sum. At Jane Street, 17 of the 30 people had compared their code with a second version of it.<sup data-s="jane"></sup></li>
 <li><b>What if it runs twice?</b> The nightly job, run again the same night, should charge nothing more.</li>
 </ol></div></details>
 <details class="fold"><summary>When you can't check one answer, compare two</summary><div><p>Suppose the order platform's product search returns 413 results for "drill". Is that right? Nobody knows. But if the customer adds "in stock only", the number must not go up. You can't check either answer alone, and you can check the pair. A rule that connects two runs like this is called a <b>metamorphic relation</b>.</p>
@@ -687,11 +687,11 @@ storeContract(makeRealStore);</code></pre>
 </ol>
 <h2>The evidence, and the case against it</h2>
 <p>In one well-documented case, the part that was replaced was the part that failed. On the first flight of the Ariane 5 rocket, on June 4, 1996, the two units that measure the rocket's position and movement shut down about 30 seconds after lift-off, and the rocket was lost. A number had grown too large for the space the software gave it, because Ariane 5 gathers sideways speed much faster than Ariane 4, for which the software had been written.<sup data-s="ariane"></sup></p>
-<p>Many simulated flights had been run on the ground, with most of the real equipment in place. But those two units were replaced by software stand-ins. The board of inquiry also found that the partners had agreed to leave the new flight path out of the units' requirements. With the real units in the simulation, the board wrote, the failure could have been found.<sup data-s="ariane"></sup></p>
-<p>Does that mean that larger tests are better at finding faults? Fabian Trautsch and colleagues sorted 38,782 tests from open source Java projects into small ones and larger ones, and compared which faults each kind could find. They saw no evidence that either was better at any of five kinds.<sup data-s="trautsch"></sup></p>
+<p>Many simulated flights had been run on the ground, with much of the real equipment in place. But those two units were replaced by software stand-ins. The board of inquiry also found that the partners had agreed to leave the new flight path out of the units' requirements. With the real units in the simulation, the board wrote, the failure could have been found.<sup data-s="ariane"></sup></p>
+<p>Does that mean that larger tests are better at finding faults? Fabian Trautsch and colleagues sorted 38,782 tests from open source Java projects into small ones and larger ones, and planted small faults to compare which ones each kind could find. They saw no evidence that either was better at any of five kinds.<sup data-s="trautsch"></sup></p>
 <p>That counts against any claim that small tests, or large ones, are better in general. It doesn't settle the case in this lesson. Those faults were each planted inside one project. The missing pages came from a disagreement between two parts, and a test that replaces one of the two can't see that.</p>
 <h2>Going deeper</h2>
-<details class="fold"><summary>How common stand-ins are</summary><div><p>In 2019 Davide Spadini and colleagues surveyed 105 developers who use them. About 71% said they always or almost always replace the database in a test, and 82% said so for web services. One of the main difficulties they named was the one in this lesson: keeping the stand-in's behavior the same as the real thing.<sup data-s="spadini"></sup></p></div></details>
+<details class="fold"><summary>How common stand-ins are</summary><div><p>In 2019 Davide Spadini and colleagues surveyed 105 developers about them. About 71% said they always or almost always replace the database in a test, and 82% said so for web services. One of the main difficulties they named was the one in this lesson: keeping the stand-in's behavior the same as the real thing.<sup data-s="spadini"></sup></p></div></details>
 <details class="fold"><summary>More names for stand-ins</summary><div><p>A <b>fake</b> really works, in a simpler way, such as a store kept in memory. A <b>mock</b> also checks that it was called as expected. People use these words loosely, so agree on them in your team.</p>
 <p>Be sparing with mocks that check every call. They break whenever somebody rearranges the code, even if it still works. Check results where you can. Check calls only where the call is the result, such as "one email was sent".</p></div></details>
 <details class="fold"><summary>Coding agents and stand-ins</summary><div><p>A 2026 study of 1.2 million changes in 2,168 repositories found that when coding agents changed tests, 36% of those changes added mocks. For other authors it was 26%.<sup data-s="mock26"></sup> Its summary doesn't say whether those tests were worse. It's still a reason for a reviewer to ask what each new stand-in assumes.</p></div></details>
@@ -841,8 +841,8 @@ COMMIT;</code></pre>
 <li><p><b>See the test fail.</b> Take the lock out, and run it again. Now the payment doesn't wait, and the invoice ends up closed with $20 owing.</p></li>
 </ol>
 <h2>The evidence, and the case against it</h2>
-<p>Does this happen outside textbooks? In 2017 Todd Warszawski and Peter Bailis of Stanford examined 12 programs that run online shops, used by more than two million sites. They looked for places where requests arriving together could break a rule, such as using a voucher once. They found 22. By their count, 5 came from the isolation level, and 17 from the way the shop's own code used transactions.<sup data-s="acidrain"></sup></p>
-<p>Model checking has been used at a much larger scale. Engineers at Amazon Web Services wrote in 2015 about describing 10 large systems in a language made for the purpose, called TLA+. In one of them, the tool found a fault that could lose customers' data. The shortest way to reach it took 35 steps, and it had already passed design reviews, code reviews and testing.<sup data-s="newcombe"></sup></p>
+<p>Does this happen outside textbooks? In 2017 Todd Warszawski and Peter Bailis of Stanford examined 12 programs that run online shops, used by about two million sites. They looked for places where requests arriving together could break a rule, such as using a voucher once. They found 22. By their count, 5 came from the isolation level, and 17 from the way the shop's own code used transactions.<sup data-s="acidrain"></sup></p>
+<p>Model checking has been used at a much larger scale. Engineers at Amazon Web Services wrote in 2015 about describing 10 large systems in a language made for the purpose, called TLA+. In one of them, the tool found a fault that could lose data. The shortest way to reach it took 35 steps, and it had already passed design reviews, code reviews and testing.<sup data-s="newcombe"></sup></p>
 <p>They also named a limit. The method didn't help them foresee how a large system slows down and gets stuck under load.<sup data-s="newcombe"></sup> And these are reports by the people who did the work, at a company with unusual resources. They don't show that a special language would pay off for a team of seven.</p>
 <p>For a team like yours the useful part may be smaller. Write down the steps, and after each one ask two things: what if the other program runs now, and what if this one stops here? With a pencil, that would have found both faults in this lesson.</p>
 <h2>Going deeper</h2>
@@ -921,7 +921,7 @@ COMMIT;</code></pre>
 <p>In 1993 Ricky Butler and George Finelli looked at software that lives depend on, such as flight controls, where the aim may be one failure in a billion hours. They argued that no practical amount of testing can demonstrate that.<sup data-s="butler"></sup> The rule of three shows why. You'd need three billion hours without a failure, which is over 340,000 years. For a system like that, testing has to be joined by other kinds of argument. The late fee is far from that. A wrong one costs about $20 and a phone call, and that's why a modest amount of testing is enough for it.</p>
 <h2>Going deeper</h2>
 <details class="fold"><summary>What each kind of check is good at</summary><div><div id="fig-tools" class="wide"></div>
-<p><b>Static analysis</b> is the name for tools that read code without running it, including compiler warnings. They see all of the code, and know nothing of your rule. In 2018 Andrew Habib and Michael Pradel tried three widely used ones on 594 known bugs from 15 Java projects, and the tools missed the large majority.<sup data-s="habib"></sup> They cost almost nothing to run, so it still makes sense to run them beside the tests.</p>
+<p><b>Static analysis</b> is the name for tools that read code without running it, including compiler warnings. They see all of the code, and know nothing of your rule. In 2018 Andrew Habib and Michael Pradel tried three widely used ones on 594 known bugs from 15 Java projects, and together they found 27 of them.<sup data-s="habib"></sup> They cost almost nothing to run, so it still makes sense to run them beside the tests.</p>
 <p>Model checking covers every order of events in a design, and says nothing about the code. Monitoring sees real customers and real data, though only after the fact.</p></div></details>
 <details class="fold"><summary>Kinds of test that ask another question</summary><div><p>Nearly every test in this course asks if a result is right. Other kinds ask something else, and each has methods of its own. Here's what they'd ask about the late fee.</p>
 <div class="scroll"><table><thead><tr><th>Kind</th><th>Its question</th><th>On the late fee</th></tr></thead><tbody>
@@ -1330,7 +1330,7 @@ lab('lab-8',sel('d','How the two programs work',D8.map(d=>d[0]))+`<label><input 
 where([['What should we test?',1,2],['Would the tests notice?',3,5],['How much is enough?',6,9]]);
 sources([
 [
-"Cornell CS 5154, \"Testing Foundations\", lecture slides, 2021. They follow Ammann and Offutt, \"Introduction to Software Testing\", which wasn't read.",
+"Legunsen, \"Software Testing Foundations\", lecture slides for Cornell CS 5154, 2021. They follow Ammann and Offutt, \"Introduction to Software Testing\", which wasn't read.",
 "https://www.cs.cornell.edu/courses/cs5154/2021fa/resources/TestingFoundations.pdf",
 "ripr"
 ],
@@ -1410,8 +1410,8 @@ sources([
 "newcombe"
 ],
 [
-"Warszawski and Bailis, \"ACIDRain: Concurrency-Related Attacks on Database-Backed Web Applications\", SIGMOD 2017. The slides of the talk read, and not the paper.",
-"https://vatlidak-org.github.io/web/assets/pdf/ys16b-acidrain.pdf",
+"Warszawski and Bailis, \"ACIDRain: Concurrency-Related Attacks on Database-Backed Web Applications\", SIGMOD 2017. Read except the last pages.",
+"https://static.aminer.org/pdf/20170130/pdfs/sigmod/aw7mzkroxdfsqbiab0mhpkt4zoepg3cd.pdf",
 "acidrain"
 ],
 [
@@ -1420,8 +1420,8 @@ sources([
 "pgiso"
 ],
 [
-"Knight and Leveson, \"An Experimental Evaluation of the Assumption of Independence in Multi-Version Programming\", 1986.",
-"https://www.kth.se/social/files/564df871f2765419e306178d/KnightLeveson.pdf",
+"John Knight and Nancy Leveson, \"An Experimental Evaluation of the Assumption of Independence in Multiversion Programming\", IEEE Transactions on Software Engineering, 1986. Extracts read from a copy of the paper, with the table of joint failures.",
+"https://aspatel.com/n/clips/2025/05/sunnyday-mit-edu-papers-nver-tse-pdf/nver-tse.pdf",
 "kl"
 ],
 [
@@ -1450,18 +1450,18 @@ sources([
 "spadini"
 ],
 [
-"Hora and Robbes, \"Are Coding Agents Generating Over-Mocked Tests? An Empirical Study\", MSR 2026. Abstract read.",
-"https://arxiv.org/abs/2602.00409",
+"Hora and Robbes, \"Are Coding Agents Generating Over-Mocked Tests? An Empirical Study\", MSR 2026.",
+"https://arxiv.org/pdf/2602.00409",
 "mock26"
 ],
 [
-"Butler and Finelli, \"The Infeasibility of Quantifying the Reliability of Life-Critical Real-Time Software\", IEEE Transactions on Software Engineering, 1993. Abstract read.",
-"https://ntrs.nasa.gov/citations/20040139817",
+"Butler and Finelli, \"The Infeasibility of Quantifying the Reliability of Life-Critical Real-Time Software\", IEEE Transactions on Software Engineering, 1993.",
+"https://ntrs.nasa.gov/api/citations/20040139817/downloads/20040139817.pdf",
 "butler"
 ],
 [
-"Habib and Pradel, \"How Many of All Bugs Do We Find? A Study of Static Bug Detectors\", ASE 2018. Abstract read, in a library catalog.",
-"https://ersearch2.cvtisr.sk/vufind/SummonRecord/FETCH-LOGICAL-a341t-9e7fb99e8ae1a996aa7baefe0902248a190550a9a6f9a9c967e4ac611748e4363/Details",
+"Andrew Habib and Michael Pradel, \"How Many of All Bugs Do We Find? A Study of Static Bug Detectors\", ASE 2018. Extracts read.",
+"https://software-lab.org/publications/ase2018_static_bug_detectors_study.pdf",
 "habib"
 ],
 [

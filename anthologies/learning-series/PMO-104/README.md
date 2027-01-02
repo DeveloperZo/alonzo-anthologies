@@ -42,7 +42,7 @@ Compared on 2027-01-01 with the published syllabi or course pages of
 | --- | --- |
 | Stakeholder mapping, communication by stakeholder, escalation, buy-in (Georgia Tech) | Lessons 1, 2, 3 and 8 |
 | The project manager's sources of power (Georgia Tech) | Lesson 4: the kinds of matrix and the research on influence tactics, with the bases of power in a fold |
-| Conflict (Georgia Tech, Penn State) | Lesson 7, by kind of conflict, with three meta-analyses and the five modes of handling it |
+| Conflict (Georgia Tech) | Lesson 7, by kind of conflict, with three meta-analyses and the five modes of handling it |
 | Team performance and the Tuckman stages (Georgia Tech) | Lesson 6. The stages are there as a claim with weak evidence, and the conditions for teams do the work |
 | Dependencies between teams | Lesson 5, with NASA's Mars Climate Orbiter. Not listed in any of the three |
 | Leadership styles, theories of leadership, a 360 survey (Penn State, Georgia Tech) | Left out. They're about the leader, and this course is about the project's people and decisions |
