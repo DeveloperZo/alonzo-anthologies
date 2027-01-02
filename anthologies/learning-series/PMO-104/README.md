@@ -20,7 +20,7 @@ without line authority. It assumes [PMO-100](../PMO-100/README.md).
 | --- | --- | --- | --- |
 | 1. Who matters to this? | 1 | Who has a stake? | Map who can affect the work or is affected by it, and say when each position will move |
 | | 2 | What does each of them need? | Get from a demand to its reason, and put the trade-off on one page |
-| 2. Who decides? | 3 | Who decides? | Give each decision one owner and a time limit, and find out why a correct chart is still slow |
+| 2. Who decides? | 3 | Who decides? | Give each decision one owner and a time limit, and find out why a small question can take weeks |
 | | 4 | Influence without authority | Ask for somebody's time in a form their manager can say yes to |
 | 3. How do we work together? | 5 | Dependencies between teams | Name the kind of dependency and choose how to manage it |
 | | 6 | What makes a project team work? | Find the missing condition before blaming the people |
@@ -41,17 +41,18 @@ Compared on 2027-01-01 with the published syllabi or course pages of
 | Topic | Here |
 | --- | --- |
 | Stakeholder mapping, communication by stakeholder, escalation, buy-in (Georgia Tech) | Lessons 1, 2, 3 and 8 |
-| The project manager's sources of power (Georgia Tech) | Lesson 4, with the research on influence tactics |
-| Conflict (Georgia Tech, Penn State) | Lesson 7, by kind of conflict, with three meta-analyses |
+| The project manager's sources of power (Georgia Tech) | Lesson 4: the kinds of matrix and the research on influence tactics, with the bases of power in a fold |
+| Conflict (Georgia Tech, Penn State) | Lesson 7, by kind of conflict, with three meta-analyses and the five modes of handling it |
 | Team performance and the Tuckman stages (Georgia Tech) | Lesson 6. The stages are there as a claim with weak evidence, and the conditions for teams do the work |
-| Dependencies between teams | Lesson 5. Not listed in any of the three |
+| Dependencies between teams | Lesson 5, with NASA's Mars Climate Orbiter. Not listed in any of the three |
 | Leadership styles, theories of leadership, a 360 survey (Penn State, Georgia Tech) | Left out. They're about the leader, and this course is about the project's people and decisions |
+| Motivation theories | Left out. Lesson 6 looks at the conditions a team works under, and pay, promotion and reviews usually belong to somebody else |
 | Personality and style tests such as DISC and True Colors (Georgia Tech) | Left out. Nothing in the course would rest on them |
 | Negotiation (Georgia Tech) | In [COMM-105](../COMM-105/README.md) |
 
 ## Files
 
-[index.html](index.html) is the whole course. One running project, a 600-person company
-replacing its expense spreadsheets, goes through all eight lessons in date order, from the kickoff in August to
-just before the switch-over on 1 February. Lesson 8 also visits a repair company two months after it launched a job-sheet app. Both
-are invented, and so is every amount. The expense company isn't the one in PMO-099. The Sources view says how much of each source was read.
+[index.html](index.html) is the whole course. One running project, a 600-person elevator service company in Ohio
+replacing its expense spreadsheets, goes through all eight lessons in date order, from the kickoff in August, through the
+launch on 1 February, to lesson 8 in March, when use has stalled at 40%, and the closing count in June. The company is invented, and
+so is every amount. The Sources view says how much of each source was read.
