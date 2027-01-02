@@ -74,11 +74,11 @@ to use now, and strategic ones, for judgment over a longer horizon.
 | --- | --- | --- |
 | [PMO-099](PMO-099/README.md) | What's the work for, how much do we know, and who decides? The schools of project management, each as the answer to one of those | Nine lessons, two reviews and look-up pages |
 | [PMO-100](PMO-100/README.md) | One project from request to close: charter, scope, estimate, schedule, budget, risks, roles, tracking, change and closing | Ten lessons, two reviews and a project |
-| [PMO-101](PMO-101/README.md) | When it will be done and how sure you are: ranges, past projects, networks, people, simulation and buffers | Eight lessons, two reviews and a project |
-| [PMO-102](PMO-102/README.md) | What could go wrong and what it's worth doing about it: sizing, decision trees, long tails, responses, contracts and reserves | Eight lessons, two reviews and a project |
-| [PMO-103](PMO-103/README.md) | Where a running project really stands and what to do about it: accepted work, earned value, flow, queues, reporting, change, recovery and stopping | Eight lessons, two reviews and a project |
+| [PMO-101](PMO-101/README.md) | When it will be done and how sure you are: ranges, past projects, networks, people, simulation and buffers | Nine lessons, two reviews and a project |
+| [PMO-102](PMO-102/README.md) | What could go wrong and what it's worth doing about it: sizing, decision trees, long tails, responses, contracts and reserves | Nine lessons, two reviews and a project |
+| [PMO-103](PMO-103/README.md) | Where a running project really stands and what to do about it: accepted work, earned value, flow, queues, reporting, change, recovery and stopping | Nine lessons, two reviews and a project |
 | [PMO-104](PMO-104/README.md) | Leading work without line authority: stakeholders, decision rights, influence, dependencies, teams, conflict and adoption | Eight lessons, two reviews and a project |
-| [PMO-105](PMO-105/README.md) | Which projects to do, how many at once and whether they paid off: value, limited capacity, gates, programs, benefits and what a project office is for | Eight lessons, two reviews and a project |
+| [PMO-105](PMO-105/README.md) | Which projects to do, how many at once and whether they paid off: value, limited capacity, gates, programs, benefits and what a project office is for | Nine lessons, two reviews and a project |
 
 <!-- end PMO -->
 
