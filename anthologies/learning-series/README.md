@@ -111,3 +111,21 @@ All seven follow one change, a late fee, through one company's billing system.
 | [UXDES-105](UXDES-105/README.md) | Design across a company: accessibility, design systems, deceptive patterns, AI features, developers, the business case | Eight lessons, two reviews and a project |
 
 <!-- end UXDES -->
+
+## LEARN: Learning and misinformation
+
+<!-- LEARN courses -->
+
+All seven use the same kind of company, each with a different job and a story of its own.
+
+| Course | What it teaches | What's in it |
+| --- | --- | --- |
+| [LEARN-099](LEARN-099/README.md) | What counts as having learned, and what each school of thought says: practice and correction, limits of attention, prior ideas, taking part, motivation. Also learning styles and the "10%" pyramid, which didn't hold up | Nine lessons and two reviews |
+| [LEARN-100](LEARN-100/README.md) | Learning something difficult with few hours: guessing first, solved examples, remembering, spacing, mixing, feedback and knowing whether you're ready | Nine lessons, two reviews and a project |
+| [LEARN-101](LEARN-101/README.md) | Changing an idea that somebody already holds: finding it, predictions that fail, starting from what they accept, writing a refutation, and doubting your own | Eight lessons, two reviews and a project |
+| [LEARN-102](LEARN-102/README.md) | How people become good at a job: patterns, enough tries, quick feedback, practice at the edge, and when an expert's judgment deserves trust | Eight lessons, two reviews and a project |
+| [LEARN-103](LEARN-103/README.md) | Checking what you're told: what to check first, leaving the page, tracing a number, reading a study, pictures, AI answers and how sure to be | Nine lessons, two reviews and a project |
+| [LEARN-104](LEARN-104/README.md) | Correcting something false: whether to answer, what you know, filling the gap a denial leaves, what corrections do, and warning people beforehand | Eight lessons, two reviews and a project |
+| [LEARN-105](LEARN-105/README.md) | Teaching other people: what they'll have to do, what experts no longer see, explaining, practice, AI assistants, the move to the job and testing it | Eight lessons, two reviews and a project |
+
+<!-- end LEARN -->
