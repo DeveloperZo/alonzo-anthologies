@@ -21,7 +21,7 @@ One situation runs through it: a wholesaler whose clerk released a payment of $4
 |  | 2 | People as processors of information | Predict pointing time with Fitts's law, and know how far to trust it |
 | 2. What is using it really like? | 3 | Plans and situations | Read a workaround as evidence, and tell work that needs steps from work that needs information |
 |  | 4 | Experience | Separate what a product does from what it's like to have, and ask about both |
-| 3. Who decides what gets built? | 5 | Design as inquiry | State a problem at several levels, and see when it can't be settled in advance |
+| 3. Who decides what gets built? | 5 | Design as inquiry | State a problem more narrowly and more broadly, and see when it can't be settled in advance |
 |  | 6 | Designing together with the users | Tell participation from consultation, and set the conditions for it |
 |  | 7 | Values, and the people who never see the screen | Find the indirect stakeholders, and make a conflict of values visible |
 |  | 8 | Hearing which school is speaking | Turn a design argument into questions, each with its own evidence |

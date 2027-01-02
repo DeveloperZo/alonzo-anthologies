@@ -22,7 +22,7 @@ One situation runs through it: the order form of a company that sells work cloth
 |  | 3 | Type and color that can be read | Check contrast with a number, and never rely on color alone |
 | 2. Can people use the controls? | 4 | Controls people can use | Choose controls by the question, and size them for a thumb |
 | 3. Do people get to the end? | 5 | Which questions to ask | Remove, work out, remember or postpone each question |
-|  | 6 | When something's wrong | Write messages that say what's wrong and what to do, at the right moment |
+|  | 6 | When something's wrong | Write messages that say what's wrong and what to do, and choose when to show them |
 |  | 7 | Words on the screen | Cut a screen's text to what people need, where they need it |
 |  | 8 | Every size, every case | Decide what gives way, and test with the hard cases |
 
@@ -45,7 +45,7 @@ Compared on 2027-01-02 with [USC DSM 599 User Interface Design, spring 2025](htt
 
 ## Evidence
 
-The Sources view lists every work and says which were read only in part. The gains quoted from real forms were reported by the teams that did them. The 20-guideline study had 65 participants. The order form and its figures are invented.
+The Sources view lists every work and says which were read only in part. The gains quoted from real forms were reported by the teams that did them. The 20-guideline study had 65 participants. When to check an answer, while people type or after they press the button, is disputed, and lesson 6 gives both sides. The order form and its figures are invented.
 
 ## Files
 

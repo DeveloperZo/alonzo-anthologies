@@ -32,7 +32,7 @@ Compared on 2027-01-02 with [University of North Texas INFO 4745 Information Arc
 
 | Topic there | Here |
 | --- | --- |
-| Organization systems | Lessons 2 and 3 |
+| Organization systems | Lesson 3 |
 | Labeling | Lessons 1 and 3 |
 | Navigation systems | Lesson 4 |
 | Search systems | Lesson 5 |
