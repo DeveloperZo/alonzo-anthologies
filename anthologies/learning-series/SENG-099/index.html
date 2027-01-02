@@ -260,7 +260,7 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <h2>Exercises</h2>
 <div id="x-2"></div>
 <h2>Reading</h2>
-<p>Brooks, "No Silver Bullet", 1986.<sup data-s="brooks"></sup> Read the section on essential difficulties, then the list of hopes for the future. Judge which of them a present-day tool has gone furthest with.</p>
+<p>Brooks, "No Silver Bullet", 1986.<sup data-s="brooks"></sup> Read the section on essential difficulties, then the list of hopes for the future. Judge which of those hopes a present-day tool has gone furthest with.</p>
 </section>
 
 <section id="v-lesson-3">
@@ -340,7 +340,7 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <p>The fourth is to <b>observe</b>: release the program and watch it at work. The invoices, the numbers and the customers are all real. By then, though, a mistake has to happen to somebody before you can see it.</p>
 <p>The picture shows the same program four times. Each dot is a case it could receive, and the pink dot is one that it gets wrong. A filled dot has been looked at.</p>
 <div id="fig-l4" style="margin-bottom:20px"></div>
-<p>Each leaves something open that another can cover, so for Billing you'd expect to use more than one. All four look for mistakes. What somebody could do to the program on purpose is a further question, and <a href="../SENG-100/#lesson-8">SENG-100, lesson 8</a> begins it.</p>
+<p>Each way leaves something open that another can cover, so for Billing you'd expect to use more than one. All four look for mistakes. What somebody could do to the program on purpose is a further question, and <a href="../SENG-100/#lesson-8">SENG-100, lesson 8</a> begins it.</p>
 <div class="def">
 <p><b>Specification:</b> a statement of what the program must do, exact enough to check against. The agreed rule above is one.</p>
 <p><b>Defect</b> (also called a fault or a bug)<b>:</b> a flaw in the program or the specification. It can stay silent for years.</p>
@@ -349,7 +349,7 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <h2>Worked example: a plan for checking the fee</h2>
 <p>How much checking is enough depends on what a failure would do, and on how soon you could notice it and put it right. A wrong color on a web page needs one look. The fee will touch about 400 invoices a month, so you start from what could go wrong with those.</p>
 <ol class="work">
-<li><p><b>Find the worst failure.</b> Say the job charges every night, and no one notices for a month. About 13 invoices become 31 days late each night, and each is charged again on every night after that. At $20 a time it comes to about $121,000 in 30 nights, where $7,800 was due. A fee that's wrong by a cent comes to $4 a month. So most of the effort goes to the first.</p></li>
+<li><p><b>Find the worst failure.</b> Say the job charges every night, and no one notices for a month. About 13 invoices become 31 days late each night, and each is charged again on every night after that. At $20 a time it comes to about $121,000 in 30 nights, where $7,800 was due. A fee that's wrong by a cent comes to $4 a month. So most of the effort goes to the repeated charge.</p></li>
 <li><p><b>Test for that failure directly.</b> Run the job twice on the same invoice. The second run must charge nothing.</p></li>
 <li><p><b>Test at the edges of the rule.</b> Try 30 days and 31, an invoice that's partly paid, and one in dispute. Add an awkward amount, such as $12.25, where 2% is 24.5 cents and the fee should be 25.</p></li>
 <li><p><b>Have somebody read it.</b> Ask Finance to read the rule and the worked amounts once more, because tests can only check what the rule says.</p></li>
@@ -358,8 +358,8 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 </ol>
 <p>You didn't plan a proof. A few tests and a person with a list cover the worst of it, and proof costs a great deal more, as the next section shows.</p>
 <h2>The evidence, and the case against it</h2>
-<p>In 2009 a research team reported that it had proven a real program correct: seL4, the central part of an operating system, 8,700 lines long. Before the proof had started in earnest they had found 16 defects by other means. Working through the proof uncovered another 144. The proof took about 20 years of one person's work, spread over the team. About nine of those went into methods and tools that had to be developed along the way. The authors list what they took on trust, including the hardware.<sup data-s="sel4"></sup> So proof can find what other ways miss, at a price that few programs can justify.</p>
-<p>Reading is much cheaper, and it has done well in experiments. In one from 1987, 32 professional programmers looked for faults in small programs. The experiment compared three methods: reading the code, testing it against its specification, and choosing tests from the structure of the code. Reading found the most. Among 42 advanced students reading had no such clear advantage, and the methods tended to catch different kinds of fault.<sup data-s="basili"></sup></p>
+<p>In 2009 a research team reported that it had proven a real program correct: seL4, the central part of an operating system, 8,700 lines long. Before the proof had started in earnest, they had found 16 defects by other means. Working through the proof uncovered another 144. The proof took about 20 years of one person's work, spread over the team. About nine of those went into methods and tools that had to be developed along the way. The authors list what they took on trust, including the hardware.<sup data-s="sel4"></sup> So proof can find what other ways miss, at a price that few programs can justify.</p>
+<p>Reading is much cheaper, and it has done well in experiments. In one from 1987, 32 professional programmers looked for faults in small programs. The experiment compared three methods: reading the code, testing it against its specification, and choosing tests from the structure of the code. Reading found the most. Among 42 advanced students, reading had no such clear advantage, and the methods tended to catch different kinds of fault.<sup data-s="basili"></sup></p>
 <p>Those people read alone, with a specification beside them, in small programs. Colleagues looking over each other's changes at work are in another position, which the same lesson of SENG-100 looks at. What you can take from the experiment is that the ways of checking complement each other. It doesn't give you a ranking.</p>
 <p>One caution applies to all four. If a single person misreads the rule, then writes the program and the tests, everything will agree and everything will be wrong. Have somebody else work out the expected answers.</p>
 <h2>Going deeper</h2>
@@ -405,7 +405,7 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <p>A small model gives a feeling for the speed. It imagines a system of 100 parts, each built by one person nine years ago. Every year some of the people leave, and nobody passes anything on. Guess how many parts have nobody left who built them. After that you can change how many people leave, how long you wait, and how many people understood each part to begin with. The pink squares are the parts nobody is left to explain.</p>
 <div class="lab" id="lab-5"></div>
 <div data-after="lab-5" hidden><p>Move the last slider to two and the 77 falls to 59. Move it to three and it's 45.</p></div>
-<p>A second person who understands each part helps a good deal, and doesn't solve it: over nine years, somebody new has to learn each part as others go. The model assumes that people leave independently and that nobody learns later. Real teams do better when newcomers work beside somebody who knows, and worse when a whole team is let go at once.</p>
+<p>A second person who understands each part helps a good deal, but doesn't solve the problem: over nine years, somebody new has to learn each part as others go. The model assumes that people leave independently and that nobody learns later. Real teams do better when newcomers work beside somebody who knows, and worse when a whole team is let go at once.</p>
 <h2>Worked example: where Billing is thin</h2>
 <p>You can't have two people learn everything, so you look for the parts where it matters most. You list four parts of Billing and ask the team who could change each one this week without help. Then you add how often it changed last year and what would happen if it failed.</p>
 <div class="scroll"><table><thead><tr><th>Part of Billing</th><th>Could change it</th><th>Changes last year</th><th>If it fails</th></tr></thead><tbody>
@@ -465,7 +465,7 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <div class="lab" id="lab-6"></div>
 <div data-after="lab-6" hidden><p>Move the first slider to 100 changes of each kind, and fewer than one study in five is that far out. At 300 it's about one in 50. Billing makes nothing like that many changes in half a year. So a trial of your own can show you a large difference, and can't show a small one.</p></div>
 <h2>Worked example: a third study</h2>
-<p>You show the director what you have so far, and get a fair objection: the tools of early 2025 are old by now. METR thought so too, and tried again in late 2025. What you asked about the first two studies comes down to five questions, which work for any number. You put them to the new study in order.</p>
+<p>You show the director what you have so far, and get a fair objection: the tools of early 2025 are old by now. METR thought so too, and tried again in late 2025. What you asked about the first two studies comes down to five questions, which work for any figure somebody quotes. You put them to the new study in order.</p>
 <ol class="work">
 <li><p><b>Where does it come from?</b> METR's own report of February 2026, which you open. An article that repeats its numbers wouldn't be a second source.</p></li>
 <li><p><b>What was measured?</b> The time for each task, by the clock. The tasks were real ones again.</p></li>
@@ -489,7 +489,7 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <p>The studies seemed far apart, and for Billing they come to much the same. A change would take somewhere between 13 and 16 days. An assistant might also shorten the testing, or give reviewers more to read, and these figures can't tell you about that. So you write back:</p>
 <div class="change"><b>To your director</b>"Both studies may be right, because they looked at different work. One had people write something small and new. The other had them change large programs they knew. A newer one leans toward a gain and isn't firm enough to settle it.<br><br>For a change to Billing, the results run from about half a day lost to less than two days saved, out of 15. I'd let two of the four teams use an assistant for six months, on terms we can cancel, and compare how long changes take from request to release with the other two. That would show us a loss or a large gain. It wouldn't show a small one.<br><br>Seven of the 15 days are spent waiting for answers. I'd like to work on those in any case."</div>
 <h2>The case against asking for studies</h2>
-<p>You could take this too far. Most of the decisions you make about Billing have no study behind them, and by the time one is published the tool may have changed. Waiting for one is a decision too. Then you reason from how the thing works, try it on something small, and say that's what you did.</p>
+<p>You could take this too far. Most of the decisions you make about Billing have no study behind them, and by the time one is published the tool may have changed. Waiting for one is a decision too. Without a study, you reason from how the thing works, try it on something small, and say that's what you did.</p>
 <p>Your own records are evidence as well. The last twenty changes to Billing may tell you more about your team than a survey of strangers. They have the same weaknesses, so ask them the same questions, and ask as hard about the numbers you like as about the ones you don't. <a href="../LOGIC-099/">LOGIC-099</a> looks at what it takes to know something at all.</p>
 <h2>Going deeper</h2>
 <details class="fold"><summary>"The best programmers are 28 times as fast as the worst"</summary><div>
