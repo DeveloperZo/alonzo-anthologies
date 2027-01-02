@@ -73,7 +73,7 @@ published COCOMO II ratings, with a 60% staffing level that is the course's own 
 run through the course, so a change to one of them (9 weeks, 75 engineer-days, the estimates of 97, 74, 51 and 23,
 the 31 places where Billing reads the order tables) has to be made in lessons 2 to 10 together.
 The 23 is always engineer-days and the 31 is always places. The Orders team's 6 days for the partner feed and the
-rules for order lines are outside the 74. Lesson 6 says why a night run, a slower run and a read-only copy don't
-protect checkout, and lessons 7 to 10 rest on that.
-Weeks are counted from the Monday after the memo, so the launch is at the end of week 9 and the building has to end with week 5.
+rules for order lines are outside the 74. Lesson 6 says why a night run, a slower run, a bigger server and a read-only copy
+don't protect checkout, and lessons 7 to 10 rest on that.
+Weeks are counted from the Monday after the memo (Start says so too), so the launch is at the end of week 9 and the building has to end with week 5.
 The Sources view says which works were read only in part, or through a summary.

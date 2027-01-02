@@ -152,7 +152,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <p>The finance director is waiting for an estimate. The request names one thing, which is what a customer gets back after cancelling. Customers cancel in Orders, so the natural answer is a change to Orders: one developer, half a day. Before you say that aloud, it's worth following one cancelled order through the platform to see who else has something to do with it.</p>
 <h2>What happens to a cancelled order</h2>
 <div class="two"><div>
-<p>Take an order for $100. Customers pay when they order, and they can cancel until the goods leave the warehouse. When a customer cancels, Orders does two things. It tells Billing to send $100 back, and it changes the status on the order record to <b>cancelled</b>.</p>
+<p>Take an order for $100. Like most orders, it was paid for when it was placed, and the customer can cancel until the goods leave the warehouse. When a customer cancels, Orders does two things. It tells Billing to send $100 back, and it changes the status on the order record to <b>cancelled</b>.</p>
 <p>There's a second way to cancel. A customer can phone, and an agent does it in the Support console. The console has its own code for this, which does the same two things. Finance wants no fee here, because agents mostly cancel when the company can't deliver.</p>
 <p>Then there's the Revenue report. Every night it goes through the order records and works out how much money came in and how much went back. To find what went back, it takes each cancelled order and adds up the totals.</p>
 </div><div id="fig-a"></div></div>
@@ -179,7 +179,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <button id="run" disabled>Run it</button>
 <p id="say" aria-live="polite"></p>
 </div><div id="fig-b"></div></div>
-<p>The case to worry about is the one you started with, where only Orders was changed. Customers get the right refund, and every screen works. The report is wrong by $50 for each cancelled order, and no error appears anywhere. Finance would find out weeks later, when the report and the bank disagree.</p>
+<p>The case to worry about is the one you started with, where only Orders was changed. Customers get the right refund, and every screen works. The report is wrong by half the price of every order that a customer cancels, and no error appears anywhere. Finance would find out weeks later, when the report and the bank disagree.</p>
 <p class="small">Other tools treat a missing amount differently. A SQL SUM skips it, so the total is wrong and nothing fails.</p>
 
 <h2>Why the first estimate missed it</h2>
@@ -307,7 +307,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <input type="range" id="rate" min="0" max="120" value="12" style="width:100%;height:46px">
 <p id="rate-say" aria-live="polite" style="min-height:5em"></p>
 </div><div id="fig-cost"></div></div>
-<p>The green dot, where the two lines cross, is the <b>break-even</b>. From there on, the service has cost less in total than the copies.</p>
+<p>Once the rules change often enough, a green dot appears where the two lines cross. That's the <b>break-even</b>. From there on, the service has cost less in total than the copies.</p>
 <h2>Worked example: where the answer turns</h2>
 <p>The slider shows it roughly. Three short sums give the exact points.</p>
 <ol class="work">
@@ -447,7 +447,8 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 {
     Task AddAsync(Payment p);
     // oldest first
-    IAsyncEnumerable&lt;Payment&gt; ReadByDateAsync(CustomerId customer, Month month);
+    IAsyncEnumerable&lt;Payment&gt; ReadByDateAsync(
+        CustomerId customer, Month month);
 }</pre></li>
 <li><p><b>Test it against the change.</b> Could Store move to a database without Import or Render noticing? Yes. Nothing here says that the payments are in memory, or how they're laid out. The calls are asynchronous from the start, because callers would notice if that changed later.</p></li>
 <li><p><b>Try to break it.</b> Suppose the second method returned <b>List&lt;Payment&gt;</b>. Render could then sort the list in place, or hold on to it, and soon somebody would. The list would be public again, with an extra module in front of it.</p></li>
@@ -457,11 +458,12 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <p>Do the same for Refunds. What's likely to change is the rule: how much goes back, and when. So that's the decision to hide. Orders and Support need to say which order is being cancelled and who is cancelling it. They may want the amount afterwards, to show it on the screen.</p>
 <pre>interface IRefunds
 {
-    // Sends the money back, writes the amount on the order, and returns it.
+    // Sends the money back, writes the amount
+    // on the order, and returns it.
     // Safe to call again: an order is refunded once.
     Task&lt;Money&gt; RefundAsync(OrderId order, CancelledBy who);
 }</pre>
-<p>The second comment is there because calls fail. If Support hears nothing back, it can't tell whether the money went. What a caller may do then is part of the interface too, so say it: ask again, and nobody is paid twice.</p>
+<p>The comment "safe to call again" is there because calls fail. If Support hears nothing back, it can't tell whether the money went. What a caller may do then is part of the interface too, so say it: ask again, and nobody is paid twice.</p>
 <p>Test the interface against a request from finance: the fee falls to 30%, and applies to agents as well. Refunds changes, and its callers don't. Now no fee in the first 24 hours. Refunds looks up when the order was placed, and its callers still don't change.</p>
 <p>Compare it with an interface that returns the percentage, and lets each caller do the sum. It looks like a boundary. But the day finance asks for a fixed fee of $20, every caller has to be edited, because "there is a percentage" was part of what they knew.</p>
 <h2>Going deeper</h2>
@@ -497,7 +499,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <div id="fig-pairs"></div>
 <ul>
 <li><b>Sales tax.</b> Checkout adds 8% tax to show the customer a total. Billing adds 8% tax again to work out what to charge.</li>
-<li><b>Large orders.</b> Orders gives a volume discount above $5,000. Billing runs a credit check above $5,000, because that's how much the company is prepared to lose on one customer.</li>
+<li><b>Large orders.</b> Orders gives a volume discount above $5,000. For customers who pay by monthly invoice, Billing runs a credit check above $5,000, because that's how much the company is prepared to lose on one customer.</li>
 <li><b>The 5 pm cutoff.</b> Checkout stops offering same-day dispatch at 5 pm. Inventory stops packing same-day orders at 5 pm.</li>
 </ul>
 <h2>One question to ask of a pair</h2>
@@ -660,7 +662,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <section id="v-lesson-9">
 <h1>Lesson 9: Changing an interface that others use</h1>
 <p>A few months have passed, and the message <b>order cancelled</b> does its job. Orders sends it, and three parts listen: Emails, Inventory and the commissions in Billing. Now the company starts to sell in Europe. Customers there pay in euros, and the message carries the refund as a plain number of dollars. It needs a currency.</p>
-<p>Inside Orders that's an hour's work. But other teams read this message, and you can't edit their code. You look at the list of subscribers that you started in lesson 8, and ask each team what it reads and how often it releases.</p>
+<p>Inside Orders that's an hour's work. But other teams read this message, and their code has to change too. You look at the list of subscribers that you started in lesson 8, and ask each team what it reads and how often it releases.</p>
 <div class="scroll"><table><thead><tr><th>Who listens</th><th>What it does with the refund</th><th>Releases</th></tr></thead><tbody>
 <tr><td>Emails</td><td>Tells the customer the amount</td><td>every week</td></tr>
 <tr><td>Commissions</td><td>Takes back the partner's share of it</td><td>once a month</td></tr>
@@ -671,9 +673,9 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <div id="way-pick" role="group" aria-label="Choose a way to change the message"></div>
 <div id="fig-way" class="wide" style="margin-top:14px"></div>
 <p id="way-say" aria-live="polite" style="min-height:3.2em"></p>
-<p>The second way is the tempting one, because it needs the least work and everything goes on running. It's also the most dangerous. The name of the field stays the same while its meaning moves, and no reader can notice. That was the trouble with the word "cancelled" in lesson 1. There it happened inside one platform, by accident. Here it would be on purpose, across teams who can't see each other's code.</p>
+<p>The second way is the tempting one, because it needs the least work and everything goes on running. It's also the most dangerous. The name of the field stays the same while its meaning moves, and no reader can notice. That was the trouble with the word "cancelled" in lesson 1. There it happened by accident. Here it would be on purpose.</p>
 <h2>Worked example: the currency, step by step</h2>
-<p>The third way is safe because the old field keeps its old meaning until nobody needs it. It takes three steps, and only the first has to be done by you.</p>
+<p>The third way is safe because the old field keeps its old meaning until nobody needs it. It takes three steps. Orders does the first and the last, and each reader does the one in between.</p>
 <ol class="work">
 <li><p><b>Add.</b> Orders sends the new field beside the old one, and fills in both. The old one is still in dollars.</p>
 <pre>{
@@ -774,8 +776,8 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 </div>
 <p>Calling it a law is generous. When researchers reviewed 142 studies, they found the match common inside companies and between them, but not everywhere. Open collaborative projects, mostly software, didn't fit. There, people with few formal ties built tightly connected parts together, using shared tools and work that everybody could see.<sup data-s="colfer"></sup> So take it as a strong tendency, with known exceptions.</p>
 <h2>Who owns Refunds?</h2>
-<p>The tendency gives you something to check in your own design. Refunds is a module inside Orders, so the Orders team owns it. Support depends on it. When Support needs something from Refunds, it has to ask another team, and wait.</p>
-<p>That's fine as long as somebody has said so aloud. Which team changes the refund rules? How long may Support wait? Who is called when a refund fails at night? If nobody has answered, the Support team will find its own way around, and the rule will be in two places again. The next lesson shows how that looks a year later.</p>
+<p>The tendency gives you something to check in your own design. Refunds is a module inside Orders, so the Orders team owns it. Support will depend on it once the console has moved over. When Support then needs something from Refunds, it has to ask another team, and wait.</p>
+<p>That's fine as long as somebody has said so aloud. Which team changes the refund rules? How long may Support wait? Who is called when a refund fails at night? If nobody has answered, the Support team will find its own way around, and the rule will stay in two places. The next lesson shows how that looks a year later.</p>
 <div class="def">
 <p><b>Ownership:</b> one team decides about a part, changes it, and answers for it when it fails.</p>
 </div>
@@ -809,9 +811,9 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <tr><td>Support to the store</td><td>no</td><td>4</td></tr>
 <tr><td>Checkout to the store</td><td>no</td><td>3</td></tr></tbody></table></div>
 <div id="fig-reflex"></div></div>
-<p>The two rows about Support explain the parcels. Support was supposed to start cancelling through Orders, which uses Refunds, about a year ago. That was put off in a busy quarter, and then forgotten. The console still cancels orders with its own code. It writes to the store directly, so Orders never hears of it, and nothing is announced. As long as Inventory still looked at the order records, it found these cancellations sooner or later. Since it began to rely on the message, it has missed every one. Most of the time that does no harm. Agents mostly cancel because the goods have run out, and then there's nothing to ship. That's why it was eleven parcels and not hundreds, and why it took so long to notice.</p>
+<p>The two rows about Support explain the parcels. Support was supposed to start cancelling through Orders, which uses Refunds, about a year ago. That was put off in a busy quarter, and then forgotten. The console still cancels orders with its own code. It writes to the store directly, so Orders never hears of it, and nothing is announced. As long as Inventory still looked at the order records, it found these cancellations sooner or later. Since it began to rely on the message, it has missed every one. Usually no parcel goes out all the same. Agents mostly cancel because the goods have run out, and then there's nothing to ship. That's why it was eleven parcels and not hundreds, and why it took so long to notice. (The partners' commissions on those orders weren't taken back either. Billing will have to go through them.)</p>
 <p>It also means that the refund rule still lives in two places. Finance changed the rule three times this year, but each time only for customers who cancel online, so nothing showed. The first rule that covered agents too would have missed the console.</p>
-<p>In lesson 4 you wrote down what you expected from Refunds: four changes a year that reach both places, each saving 8 hours. There have been none. So the 30 hours haven't paid back. That's worth remembering at the next forecast. The reason to finish the move now is another one: a second copy of the rule that nobody thinks about is sending out parcels.</p>
+<p>In lesson 4 you wrote down what you expected from Refunds: four changes a year that reach both places, each saving 8 hours. There have been none. So the hours spent on Refunds haven't paid back. That's worth remembering at the next forecast. The reason to finish the move now is another one: a second copy of the rule that nobody thinks about is sending out parcels.</p>
 <h2>Worked example: what to do about each arrow</h2>
 <p>This way of comparing is called a <b>reflexion model</b>. You draw the structure you expect, map each file to a box, and let a tool count the calls between boxes. In the paper that introduced it, one engineer computed several in a few hours.<sup data-s="reflexion"></sup> Each arrow then falls into one of three kinds, and each kind has a name.</p>
 <ol class="work">
@@ -860,7 +862,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <p>Both are right, each about something different. In that situation more argument rarely helps. What helps is to put both designs in front of the same scenarios, and see where they really differ.</p>
 <h2>The two designs</h2>
 <div class="two"><div><h3>Through Orders</h3><div id="fig-in"></div></div><div><h3>A service of its own</h3><div id="fig-out"></div></div></div>
-<p>On the left, everything that cancels goes through Orders, with Refunds inside it. On the right, a new service called Cancelling has taken Refunds along. To be any use while Orders is down, it has to do the whole job without Orders: set the status to cancelled, write the amount, have Billing send the money, and announce the cancellation. So it also has to write to the order store, which until now belongs to Orders.</p>
+<p>In the first design, everything that cancels goes through Orders, with Refunds inside it. In the second, a new service called Cancelling has taken Refunds along. To be any use while Orders is down, it has to do the whole job without Orders: set the status to cancelled, write the amount, have Billing send the money, and announce the cancellation. So it also has to write to the order store, which until now belongs to Orders.</p>
 <p>Leaving things as they are isn't a third choice here. The console can cancel during an outage today, but nothing gets announced, and that's how the eleven parcels left the warehouse.</p>
 <h2>Worked example: where should cancelling run?</h2>
 <p>In lesson 2 you wrote two scenarios that bear on this, one about changing a refund rule and one about speed on a busy day. The Support team has brought a third: an agent can cancel an order while Orders is down.</p>
@@ -1146,7 +1148,7 @@ B:['B. Move to a database',[1,1,1],[0,1,0],'Divided by step, all three know how 
 C:['C. A web page, no PDF',[0,0,1],[0,0,1],'One module either way. Dividing by step isn\'t bad for everything.']},
 cut=k=>{const[,x,y,say]=CUT[k],c=v=>v?O:S,w=v=>v?5:3;
  $('fig-cut1').innerHTML=svg(440,250,'Divided by step: '+['Import','Sort','Render'].filter((_,i)=>x[i]).join(', ')+' must change.',['Import','Sort','Render'].map((t,i)=>box(14+i*145,20,122,60,t,'',c(x[i]),w(x[i]))+ln(75+i*145,84,110+i*110,166,B)).join('')+box(60,170,320,60,'The list','all three know its layout',B));
- $('fig-cut2').innerHTML=svg(440,250,'Divided by decision: '+['Import','Store','Render'].filter((_,i)=>y[i]).join(', ')+' must change.',box(14,20,122,60,'Import','bank format',c(y[0]),w(y[0]))+box(304,20,122,60,'Render','the output',c(y[2]),w(y[2]))+box(110,150,220,76,'Store','how it\'s kept',c(y[1]),w(y[1]))+ar(90,84,160,146,B)+ar(330,84,270,146,B)+tx(84,124,'add','s','','middle')+tx(436,130,'read by date','s','','end'));
+ $('fig-cut2').innerHTML=svg(440,250,'Divided by decision: '+['Import','Store','Render'].filter((_,i)=>y[i]).join(', ')+' must change.',box(14,20,122,60,'Import','bank format',c(y[0]),w(y[0]))+box(304,20,122,60,'Render','the output',c(y[2]),w(y[2]))+box(110,150,220,76,'Store','how it\'s kept',c(y[1]),w(y[1]))+ar(90,84,160,146,B)+ar(330,84,270,146,B)+tx(84,124,'add','s','','middle')+tx(312,124,'read by date','s','','start'));
  $('cut-say').textContent=say;$('cut-pick').querySelectorAll('button').forEach(b=>{b.classList.toggle('plain',b.dataset.k!==k);b.setAttribute('aria-pressed',b.dataset.k===k)})};
 $('cut-pick').innerHTML=Object.entries(CUT).map(([k,v])=>`<button data-k="${k}">${v[0]}</button>`).join('');
 $('cut-pick').addEventListener('click',e=>{if(e.target.dataset.k)cut(e.target.dataset.k)});cut('A');
@@ -1268,7 +1270,7 @@ exercises('x-4',{tactical:[
 `<p>The two numbers should be far enough apart that six weeks can tell them from each other, as 2 and 16 were in the lesson. If they're close, look for something else to watch, or accept that waiting won't tell you. If nobody can say what they'd expect to see, the forecast is a hope, and the decision should rest on something else.</p>`,'What good looks like']],
 strategic:[
 ['Plan',`<p>A consulting team makes a report for each new client, and each takes an engineer 16 hours. A tool would bring that down to 4. It would take 200 hours to make and 3 hours a week to maintain. Last year there were 20 reports. At that rate the tool is still 32 hours behind after two years. But the sales team now says that demand will "probably triple" next year, to 60 reports.</p><p>You could build the tool now. Or you could count requests for eight weeks first, and then decide. Which do you do, looking two years ahead, and what would you need to believe for the other to be right?</p>`,
-`<p>Work out what each mistake costs. If demand triples, the tool gains (60 ÷ 52) × 12 − 3 = about 11 hours a week, so waiting eight weeks costs about 87 hours. If it stays at 20, building now leaves you 32 hours behind after two years, and waiting loses nothing.</p><p>So building too early costs 32, and waiting too long costs 87. Building now is the better bet if you think tripling is more than 32 ÷ (32 + 87) = 27% likely. Sales says "probably". Even if you discount that by half, building now wins. In the lesson you had to be 69% sure, because there the wrong build was the costly mistake.</p><p>Waiting is still right if the 200 hours would come from something with a deadline. So is a third way, if sales can name the clients within a week, because that's cheaper than either. The usual miss is to treat "wait for more information" as the careful choice, without pricing it.</p>`,'Compare your answer'],
+`<p>Work out what each mistake costs. If demand triples, the tool gains (60 ÷ 52) × 12 − 3 = about 11 hours a week, so waiting eight weeks costs about 87 hours. If it stays at 20, building now leaves you 32 hours behind after two years, and waiting loses nothing.</p><p>So building too early costs 32, and waiting too long costs 87. Building now is the better bet if you think tripling is more than 32 ÷ (32 + 87) = 27% likely. Sales says "probably". Even if you take that as one chance in three, building now wins. In the lesson you had to be 69% sure, because there the wrong build was the costly mistake.</p><p>Waiting is still right if the 200 hours would come from something with a deadline. So is a third way, if sales can name the clients within a week, because that's cheaper than either. The usual miss is to treat "wait for more information" as the careful choice, without pricing it.</p>`,'Compare your answer'],
 ['Judge',`<p>A company's web shop uses a search product whose maker ends support in 14 months. Replacing it will take between 4 and 7 months. The head of product says: "Let's wait six months. We'll know more by then." You ask what they expect to know. One thing is certain: in two months the maker will announce whether it's going to offer paid support for three more years, and at what price. Nothing else is due. What do you propose?</p>`,
 `<p>Waiting is worth something only if it brings news, and here the news comes in two months. The other four months would buy nothing. They'd also use up the slack: 14 months less 7 for the work leaves 7, so after waiting six there's one month left for anything that goes wrong.</p><p>A strong answer waits two months, with the date in the calendar and a price agreed beforehand at which you'd take the paid support. It uses the two months for something that's useful either way, such as a two-week trial of one replacement, which would also narrow the range of 4 to 7 months.</p><p>Starting the replacement today is right too, if you'd refuse paid support at any likely price, because then the announcement can't change your mind. What would change the answer: an earlier end to support, or a trial that shows the work is longer than 7 months. The usual miss is to argue about whether to wait, and never ask what for.</p>`,'Compare your answer']]});
 

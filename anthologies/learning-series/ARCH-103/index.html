@@ -416,7 +416,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <li><p><b>Add it up.</b> 4.6 + 0.9 + 0.5 = 6.0 hours a year, or 99.93%.</p></li>
 </ol>
 <div class="two"><div>
-<p>You've gone from 61 hours to 6, and the chain asks for 4.4. What's left is nearly all the servers' shared tenth. Releasing to one server at a time should cut it, because a bad release would then be caught on the first one. But you don't know yet by how much, and lesson 9 comes back to it.</p>
+<p>You've gone from 61 hours to 6, and the chain asks for 4.4. Most of what's left is the servers' shared tenth. Releasing to one server at a time should cut it, because a bad release would then be caught on the first one. But you don't know yet by how much, and lesson 9 comes back to it.</p>
 <p>A promise of 99.9%, or 8.8 hours, leaves nearly 3 hours to spare. You need those. If the switch worked only half the time, the database alone would take 4.4 hours, and the total would be 9.9.</p>
 <p>So the switch has to be tried regularly, on purpose. Here's a piece of practice advice: run on the standby for a day every month. Common reasons for a switch to fail are ordinary ones. The standby has fallen behind, or its password has expired, or it's too small for the load. Each stays hidden until somebody tries.</p>
 </div><div id="fig-hours"></div></div>
@@ -643,12 +643,11 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 <ol class="work">
 <li><p><b>One person at a time.</b> An agent finds a person by order number or email address, and there's no request that returns a list. So a thief has to ask for each record separately, and that can be counted.</p></li>
 <li><p><b>Set a limit and an alarm.</b> Agents look up about 40 people a day. The limit is hard: no agent can open more than 100 records in an hour. The alarm is a warning: somebody is called when an agent reaches 100 in any 24 hours. Contacts does the counting, by the name in the token.</p></li>
-<li><p><b>Work out what a thief could still take.</b> At full speed the alarm goes off after an hour, with 100 records gone. If somebody reacts within the next hour and blocks the account, it's 200 at most. That's the 5% in the clause.</p></li>
+<li><p><b>Work out what a thief could still take.</b> A program can open the first 100 records within minutes. That sets off the alarm, and the limit holds back the next 100 until the hour is over. If the account is blocked before a third hour begins, it's 200 at most. That's the 5% in the clause.</p></li>
 <li><p><b>Look for a thief who gets past that.</b> One comes at night. If nobody sees the alarm for 12 hours, up to 1,200 more records go, and with the first 100 that's 1,300, about a third. Another is patient. Ninety records a day never set off the alarm, and after three days that's 270.</p></li>
 <li><p><b>Add a limit that needs nobody to be awake.</b> The chain's 4,000 are about 4% of all the people in the records, so an agent who looks up 40 a day meets fewer than 40 of them in a month. Let Contacts count how many different people of one customer an account has opened in the last 30 days. At 150 it gives that account no more of that customer's people, until a supervisor has looked into it.</p><p>Now it's 150 at most, by day or night, in one hour or spread over a month.</p></li>
-<li><p><b>Say what's left.</b> A thief who stays under 150 could pass 200 in the second month. So each week a supervisor sees the accounts that have opened more than 75 in 30 days, twice what's normal. Somebody who takes no more than an agent would can't be told from an agent, but then 200 records take many months.</p></li>
+<li><p><b>Say what's left.</b> A thief who stays just under 150 could pass 200 in the second month. So each week a supervisor sees the accounts that have opened more than 75 in 30 days, twice what's normal. Staying under that too, a thief needs almost three months for 200 records, and nothing here would notice. So the clause needs a period, and you offer it for any 30 days.</p></li>
 </ol>
-<p>Shouldn't a stolen login simply expire? Ending each login after a day, and asking for the agent's own phone or key at the next one, does help if the thief has only copied the session. It doesn't help if the laptop itself is taken over, as in our story, because the agent signs in on it again the next morning. That's why the counting follows the account and not the login.</p>
 <p>The amount that one compromised part can reach is often called its <b>blast radius</b>. None of these steps makes a theft less likely. They make it smaller, and they make somebody notice.</p>
 
 <div class="def">
@@ -658,9 +657,11 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 </div>
 
 <h2>What you can answer on clause 6</h2>
-<div class="change"><b>Yes for the agents' accounts</b>One agent's stolen account can open at most 150 of the chain's 4,000 records in a month before we stop it. It takes about eight weeks. We give up the customer list in the console, and a supervisor has to check accounts that reach a limit. The few system administrators can still reach more, and the clause has to name them separately.</div>
+<div class="change"><b>Yes for the agents' accounts, counted over 30 days</b>One agent's stolen account can open at most 150 of the chain's 4,000 records in any 30 days. Without a period we can't promise it, because a patient thief could go on for months. It takes about eight weeks. We give up the customer list in the console, and a supervisor has to check accounts that reach a limit. The few system administrators can still reach more, and the clause has to name them separately.</div>
 
 <h2>Going deeper</h2>
+<details class="fold"><summary>Shouldn't a stolen login simply expire?</summary><div>
+<p>Ending each login after a day, and asking for the agent's own phone or key at the next one, does help if the thief has only copied the session. It doesn't help if the laptop itself is taken over, as in this lesson, because the agent signs in on it again the next morning. That's why the counting follows the account and not the login.</p></div></details>
 <details class="fold"><summary>The principles behind these moves</summary><div>
 <p>Jerome Saltzer and Michael Schroeder set out eight design principles in 1975, and most of the moves above are theirs.<sup data-s="saltzer"></sup></p>
 <ul>
@@ -714,8 +715,9 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 <li><p><b>Ask what the auditors need.</b> They need a record of every order that can't be lost. They don't need it in the audit service within 15 ms. So write the record into your own database in the same transaction as the order, and let a small program send it on a moment later.</p><p>The 15 ms are gone. And if the audit service is down for an hour, orders go on and the records wait.</p></li>
 <li><p><b>Say what that costs.</b> Until it's sent on, the record sits in a database that your own people administer, and one of them could alter it. The chain's auditors have to accept that, or ask for a signature on each record.</p></li>
 <li><p><b>Count the second site's own hours.</b> Every order now waits for the other site, so when that can't be reached, orders stop. One database there, as reliable as yours, would be down 8.8 hours a year and break clause 4, just as the audit service did. So the other site keeps two copies, and either one may confirm. The line and the pair together can be reached 99.99% of the time, which adds 0.9 hours.</p></li>
+<li><p><b>Use that copy at home too.</b> The standby from lesson 4 runs a little behind the main database, so a switch to it could lose the newest orders. The other site has them all. After a switch, the standby first fetches what it's missing from there, and only then takes new orders.</p></li>
 </ol></div><div id="fig-fit"></div></div>
-<p>So you end up at 762 ms and about 6.9 hours in an average year. Both offers stand, with less to spare than before.</p>
+<p>So you end up at 762 ms and about 6.9 hours in an average year. Both offers stand, with less to spare than before. In the simulation of lesson 4, a year over 8.8 hours was about one in six. Now it's between one in four and one in five, which makes the terms for a missed year matter more.</p>
 
 <h2>The choice that's left</h2>
 <p>The 22 ms and the 0.9 hours are still there, and there's one way to avoid them. You could confirm the order at once and copy it to the other site a little later. Then nobody waits, and nothing stops when the other site can't be reached. But the copy would run about two seconds behind. In the busy hour, with 1.5 orders a second, losing the first site would lose about three confirmed orders.</p>
@@ -767,7 +769,7 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 <p>So release to one server first, and watch it for an hour before the other gets the same. A bad release then stops one server, and orders go on through the other. If that catches nearly all of them, it takes away 2.2 hours:</p>
 <p class="eq">6.9 − 2.2 = 4.7 hours</p>
 <p>It takes two weeks of work, and no yearly cost. An engineer's week costs about $3,500, so that's $7,000 once. You do give something up. For an hour, the old version and the new one run side by side, so every release has to work next to the one before it.</p>
-<p>It still isn't 4.4. And the 2.2 is a hope until you've done it for a while, because some faults don't show in the first hour.</p>
+<p>It still isn't 4.4. And the 2.2 is a hope until you've done it for a while, because some faults don't show in the first hour. If it holds, a year over 8.8 hours becomes rare, about one in sixteen in the same simulation. That alone is a reason to do it.</p>
 
 <h2>Worked example: the price of each step</h2>
 <p>For anything beyond that, you've asked for prices. The second site of clause 7 doesn't help, because it only keeps a copy of the orders.</p>
@@ -782,7 +784,7 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 <tr><td>Releases to one server first</td><td>4.7 h</td><td>$7,000 once</td><td>$3,182 in the first year</td></tr>
 <tr><td>Second building</td><td>3.5 h</td><td>$40,000 a year</td><td>$33,333</td></tr>
 <tr><td>Second region</td><td>0.9 h</td><td>$220,000 a year</td><td>$84,615</td></tr></tbody></table></div><div id="fig-nines"></div></div>
-<p>The plan so far removes 54.4 hours for $30,000, which is $551 for each. The seven weeks of work from lesson 4 aren't in that. They'd bring the first year to about $1,000 an hour, which is still a bargain.</p>
+<p>The plan so far removes 54.4 hours for $30,000, which is $551 for each. The $12,000 a year for the second site isn't in that, because it buys safe orders and no hours. The seven weeks of work from lesson 4 aren't either. They'd bring the first year to about $1,000 an hour, which is still a bargain.</p>
 <p>An hour is worth $8,000. So the first two steps are well worth doing, and a second building costs four times what it saves. That's the reason to give Sales for offering 99.9%.</p>
 
 <h2>What would change the answer</h2>
@@ -875,7 +877,7 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 <tr><td>The chain's page within half a second</td><td>The same test, with 600 stores spread over all 40 partitions</td><td>A day when the partitions are slow together</td></tr>
 <tr><td>Ordering works 99.9% of the year</td><td>Switch to the standby on purpose, in office hours, and run on it for a day</td><td>The next switch. And everything else that can happen in a year</td></tr>
 <tr><td>A slow part doesn't stop ordering</td><td>Make related items take 30 seconds while the load test runs</td><td>Two parts slow at once</td></tr>
-<tr><td>One agent's account opens at most 150 of the chain's people</td><td>Use a test agent's account to copy as many records as it can, at night, without telling the supervisors</td><td>Another way to the same records</td></tr>
+<tr><td>One agent's account opens at most 150 of the chain's people in 30 days</td><td>Use a test agent's account to copy as many records as it can, at night, without telling the supervisors</td><td>Another way to the same records</td></tr>
 <tr><td>No order is lost with a site</td><td>Cut off the first site during the test, and compare the orders at the second with the confirmations sent</td><td>A site that fails slowly</td></tr></tbody></table></div>
 <p>Three of these break something on purpose to see whether the rest behaves as you said. That's called <b>fault injection</b>. For the fourth row, note that the part is made slow, and not switched off. Lesson 5 showed why that's the harder case.</p>
 
@@ -900,7 +902,7 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 <tr><td>3. Files in 20 s</td><td>Yes</td><td>2 weeks</td><td>Entering files strictly in order</td></tr>
 <tr><td>4. Uptime</td><td>99.9%, not 99.95%, and part of the fees back for a missed year</td><td>7 weeks, $30,000 a year</td><td>Half a day a month for a drill</td></tr>
 <tr><td>5. Faults elsewhere</td><td>Yes, for parts an order doesn't need</td><td>5 weeks</td><td>Some features on bad days, and some requests when there's too much to do</td></tr>
-<tr><td>6. One stolen account</td><td>Yes, for agents</td><td>8 weeks</td><td>The customer list in the console, and a supervisor's time</td></tr>
+<tr><td>6. One stolen account</td><td>Yes, for agents, in any 30 days</td><td>8 weeks</td><td>The customer list in the console, and a supervisor's time</td></tr>
 <tr><td>7. Audit and no lost orders</td><td>Yes, recorded with the order and sent on</td><td>4 weeks, $12,000 a year</td><td>22 ms on every order, and ordering while the second site can't be reached</td></tr>
 <tr><td>8. Shown by test</td><td>Yes, with a list of what the tests leave open</td><td>4 weeks</td><td></td></tr></tbody></table></div>
 <p>The work comes to 37 weeks. You have three engineers for a quarter, which is 39, so two weeks are left for everything that goes wrong. That isn't enough.</p>
@@ -1206,12 +1208,12 @@ exercises('x-3',{tactical:[
 ['This week',`<p>Pick one of your own services. For the same busy hour, read three numbers from the monitoring: requests arriving per second, average time in the service, and average requests in progress. Check them against Little's law.</p>`,
 `<p><b>Done when:</b> the arrivals times the average time come within about 10% of the number in progress, or you've found out why they don't.</p><p>There are three common reasons. The time is measured only after the request has left a first queue. Or retries are counted once. Or rejected requests are counted in one number and not in the other. Each of these can hide a wait that your users have and your dashboard doesn't show.</p>`,GOOD]],
 strategic:[
-['Judge',`<p>The finance department of an insurance company has noticed that its servers are only 45% busy on average. It asks you to take 40% off the yearly bill of $600,000.</p><p>Here's what you know. At month end the load is 1.7 times the average. Batch jobs make up 30% of the work, and they could run at night. Customers are promised response times in working hours only, but at present the load is about even through the day and night. Servers can be added in about two hours. You have one free engineer for a quarter.</p><p>What do you commit to for the year, in which order, and what do you refuse?</p>`,
+['Judge',`<p>The finance department of an insurance company has noticed that its servers are only 45% busy on average. It asks you to take 40% off the yearly bill of $600,000.</p><p>Here's what you know. At month end the load is 1.7 times the average. Batch jobs make up 30% of the work, and nobody needs their results during month end, which lasts three days. Servers can be added in about two hours. You have one free engineer for a quarter.</p><p>What do you commit to for the year, in which order, and what do you refuse?</p>`,
 `<p>Look at month end first, since that's when the room is needed. The load is then 1.7 × 45% = 76.5% of today's capacity. If you cut 40%, only 60% is left, and it would have to carry 127.5% of what it can. So it can't be done as things stand.</p>
-<p>Now move the batch jobs to the night. In the daytime that leaves 31.5% on average, and 53.6% at month end. If you want month end to stay at 70% busy, you need 76.5% of today's servers. That saves 23.5%, or about $141,000.</p>
-<p>Could you still go to 40%? Month end would be at 89%. Many servers that share one queue wait far less than a single one does at that level, so the formula for one server isn't the argument. The argument is what the spare room is for. If one server in ten fails at 89%, the rest are at 99%. And last year's factor of 1.7 only has to become 1.9 for the work not to fit. That's the part to refuse.</p>
-<p><b>A defensible position:</b> commit to $141,000. In the first quarter, move the batch jobs and change nothing else. Then cut in two steps, and watch a month end after each. Offer more only from adding servers for month end alone, once that's been shown to work.</p>
-<p><b>What follows from it:</b> the batch jobs now have a deadline, so a failed night run meets the morning. The night needs room as well. The batch work is 13.5% of the day's capacity. Squeezed into 8 hours it's 40% of today's servers, or 53% of the smaller set. If it also grows 1.7 times at month end, it's 90%, before anything else that runs at night.</p>
+<p>Now let the batch jobs wait until month end is over. Without their 30%, the load in those three days is 53.6%. If you want month end to stay at 70% busy, you need 76.5% of today's servers. That saves 23.5%, or about $141,000.</p>
+<p>Could you still go to 40%? Month end would be at 89%. Many servers that share one queue wait far less than a single one does at that level, so the formula for one server isn't the argument. The argument is what the spare room is for. If one server in ten fails at 89%, the rest are at 99%. And the factor of 1.7 only has to grow to a little over 1.9 for the work not to fit. That's the part to refuse.</p>
+<p><b>A defensible position:</b> commit to $141,000. In the first quarter, hold the batch jobs back at month end and change nothing else. Then cut in two steps, and watch a month end after each. Offer more only from adding servers for month end alone, once that's been shown to work.</p>
+<p><b>What follows from it:</b> after month end there's a backlog. Batch work is 13.5% of today's capacity. If it grows 1.7 times at month end like the rest, three days of it come to 69% of what today's servers can do in a day. On an ordinary day the smaller set is 59% busy. If you let it go up to 80%, that frees 16% of today's capacity, so the backlog takes about four days. Ask the owners of those jobs whether they can wait a week.</p>
 <p><b>What would change it:</b> response times at month end that hardly move at 70%. Then the work is more even than you assumed, and you could go further.</p>
 <p><b>Usual miss:</b> arguing about the average. Nobody's claim is late on an average day.</p>`,COMPARE]]});
 
@@ -1313,7 +1315,7 @@ strategic:[
 <p><b>A defensible position:</b> accept the payment as today and record it. Run both checks afterwards, and let only checked payments into the hourly run. Customers wait no longer than now, and an outage at either service delays money without stopping the website.</p>
 <p><b>What it costs:</b> a customer may hear up to an hour later that a payment was refused, so "accepted" has to be worded with care. If a check is down when the run starts, somebody has to have decided what happens. A payment that hasn't been checked against the list has to wait. For small payments without a fraud score, the bank might take the risk.</p>
 <p><b>About the 18 months:</b> this solution lives on the hour, and instant payments take the hour away. Then both checks come before the answer, and the outside company's 17.5 hours count in full. So tell legal now that it needs a second provider or a list kept in the bank, and tell the business that a new promise will have to be worked out.</p>
-<p><b>Also right:</b> both checks at once for payments above some amount, if the customers want to know right away. Count them first. If they're 1 payment in 100 and all take over a second, they use up the whole 1% that may be slow.</p>
+<p><b>Also right:</b> both checks before the answer, but only for payments above some amount, if those customers want to know right away. Say so in the promise, because for them the 26 extra hours a year count in full.</p>
 <p><b>What would change it:</b> a rule that a banned recipient may not even be accepted.</p>
 <p><b>Usual miss:</b> making the two checks faster. That could save the first promise, and does nothing for the second.</p>`,COMPARE],
 ['Your system',`<p>Take one system that you run, and the next 12 months. Put performance, availability, security and ease of change in order of importance, with no ties. Then find a decision from last year that followed a different order.</p>`,

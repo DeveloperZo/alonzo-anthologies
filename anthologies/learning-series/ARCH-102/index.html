@@ -238,7 +238,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <p>There's a way to win most of that time back. Look at what the agent knows, and what Billing knows.</p>
 <p>The agent knows that they asked for $60, for this customer, because of a late delivery. That's true whatever Billing thinks of it. Billing knows whether $60 was credited. These are two different facts, and they can have two different owners.</p>
 <div id="fig-ask" class="wide"></div>
-<p>The console records the request at once, even when Billing is down, and passes it on when it can. The agent first sees <b>requested</b>, and then <b>granted</b> or <b>refused</b>. They can tell the customer "I've asked for $60, and you'll get an email when it's through", which is true either way.</p>
+<p>The console records the request at once, even when Billing is down, and passes it on when it can. The agent first sees <b>requested</b>, and then <b>granted</b> or <b>refused</b>. They can tell the customer "I've asked for $60, and you'll get an email when it's decided", which is true either way.</p>
 <p>You can use both moves elsewhere. Put a fact where its rule can be checked. And when two systems both seem to own a fact, look for two facts.</p>
 
 <h2>Take the other keys away</h2>
@@ -247,7 +247,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 
 <h2>Where you stand</h2>
 <p>Billing will own the credits from now on, and the console will send it requests. The console team agrees to give up its own table once the old credits have been moved.</p>
-<p>They can't be moved yet, because Billing has nowhere to put them. It needs a table for credits, and what that table ought to say is the next lesson.</p>
+<p>They can't be moved yet. One forgotten credit could be entered by hand as a correction, as you did on 8 April. Eighteen months of them, and every new one, need a table of their own in Billing. What that table ought to say is the next lesson.</p>
 
 <h2>Going deeper</h2>
 <details class="fold"><summary>Isn't it simpler to share one database?</summary><div>
@@ -308,12 +308,12 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <tr><td><b>Invoice</b></td><td>The invoice it's for. A rebate has none, as it covers them all</td><td>It's there, unless the kind is "rebate"</td></tr>
 <tr><td><b>Amount</b></td><td>How much is taken off</td><td>It's there, and above zero</td></tr>
 <tr><td><b>State</b></td><td>Requested, granted or refused</td><td>It's one of the three</td></tr>
-<tr><td><b>Approval</b></td><td>Not needed, waiting, given, or not recorded</td><td>It's one of the four</td></tr>
+<tr><td><b>Approval</b></td><td>Not needed, waiting, given, refused, or not recorded</td><td>It's one of the five</td></tr>
 <tr><td><b>Approved by</b></td><td>Who approved it</td><td>It's there if the approval was given</td></tr>
 <tr><td><b>Granted on, recorded at</b></td><td>The two dates from lesson 1</td><td>Both are there once the state is "granted"</td></tr>
 <tr><td><b>Day known</b></td><td>Whether "granted on" is the real day</td><td>It's yes or no</td></tr></tbody></table></div>
 <p>The last column is there for the old credits. Where an agent's notes give the day, you enter it. The rest get the day you move them, and "day known" says no. You could have let the date stay empty, and then an empty date would soon have had three meanings too.</p>
-<p>One old credit isn't moved at all. The $60 for account 4471 has been in Billing since 8 April, when you had it entered by hand. Moving it would count it twice.</p>
+<p>One old credit needs care. The $60 for account 4471 has counted in Billing's balance since 8 April, when you had it entered by hand. It gets a row in the new table like the others, so that the list of credits is complete. But the balance stays as it is, or the $60 would be taken off twice.</p>
 
 <h2>Two rows, one customer</h2>
 <p>Moving the rebates turns up one more claim. A rebate depends on how much a customer bought in the year, and one workshop seems to have just missed theirs. It turns out to be in the customer table twice, because two people there had signed up. Each row has about half of what they bought.</p>
@@ -705,7 +705,7 @@ await tx.CommitAsync();</pre>
 
 <section id="v-lesson-9">
 <h1>Lesson 9: Three numbers called revenue</h1>
-<p>You can now explain a customer's balance, and the finance system follows one history of it. The finance director moves on to the monthly revenue report, and has two complaints. Its figure doesn't match the one on the Sales dashboard. And on the day it runs, the Support console is slow. They have different causes, so this lesson takes the figure, and the next one takes the speed.</p>
+<p>You can now explain a customer's balance, and the finance system follows one history of it. The finance director moves on to the monthly revenue report, and has two complaints. Its figure doesn't match the one on the Sales dashboard. And Support keeps telling them that the console is slow on the day it runs. They have different causes, so this lesson takes the figure, and the next one takes the speed.</p>
 
 <h2>A gap that nobody could find</h2>
 <p>Last quarter, the revenue in Finance's report was $41,200 lower than the revenue on the Sales dashboard. Two people spent a week looking for lost invoices, and there weren't any.</p>
@@ -755,11 +755,11 @@ await tx.CommitAsync();</pre>
 
 <section id="v-lesson-10">
 <h1>Lesson 10: When reports need a store of their own</h1>
-<p>Everybody agrees on what the revenue report counts. The second complaint is still open: on the day it runs, agents wait for the Support console. This lesson finds out why one report can slow down everybody else, and how much you should build to stop it.</p>
+<p>Everybody agrees on what the revenue report counts. The second complaint is still open: on the day it runs, agents wait for the Support console. This lesson looks at what the report reads, and then for the smallest step that keeps it out of everybody's way.</p>
 
 <h2>What the report and the agents share</h2>
 <p>The report is drawn up in the finance system. The entries that system follows since lesson 8 carry each invoice's total, and not its separate lines. So for the detail, the report reads invoice lines from Billing's replica. That's the same server the console's screens read from.</p>
-<p>It adds up revenue by product group and by date, in five different breakdowns, and takes about four minutes. During those minutes the same server is trying to answer agents. It's also trying to keep up with the primary, and a long query can make it fall behind.<sup data-s="pgstandby"></sup> So on those days more credits are missing from the page, too.</p>
+<p>It adds up revenue by product group and by date, in five different breakdowns, and takes about four minutes. On the day the books are closed, Finance runs it again after each correction. Every time, the same server is also trying to answer agents and to keep up with the primary. A long query can make it fall behind.<sup data-s="pgstandby"></sup> So on those days more credits are missing from the page, too.</p>
 <p>The report and the agents are asking for very different things. An agent wants everything about one customer: a few rows, all the columns. The report wants a little about everybody: a few columns, all the rows.</p>
 <p>An ordinary database stores a table row by row, so everything about one invoice line sits together. That suits the agent, who needs one place. It doesn't suit the report, which has to read whole rows to get at three columns. A database can also store a table column by column, and then it's the other way round.</p>
 <div id="fig-col"></div>
@@ -776,7 +776,7 @@ await tx.CommitAsync();</pre>
 <h2>Try the smaller steps first</h2>
 <p>A warehouse would bring four minutes down to seconds, and take the load off Billing. It's also one more copy, with a delay, its own access rules and its own bill. So look at two smaller steps.</p>
 <p>A second replica, used only for reports, takes the load away from the agents. And an index on the columns the report uses gets you most of the speed, because the database can then read the index and leave the rows alone. For a handful of fixed reports that's the better buy. A warehouse starts to pay when analysts ask something new every day, or when several systems have to be combined.</p>
-<p>You add a replica for reports, with that index. Agents stop noticing the report, and the second complaint is gone.</p>
+<p>You add a replica for reports, and the index. (It's made on the primary, and both replicas get it, since they're exact copies.) Agents stop noticing the report, and the second complaint is gone.</p>
 
 <h2>Start from the questions, whatever the store</h2>
 <p>What you did here works for any choice of database. Before you looked at a product, you knew what would be asked of it. So write down the three or four queries that carry the load: what you look things up by, how many rows come back, how often, and how fresh the answer must be. Add the rules that must hold across rows, such as the limit in lesson 5.</p>
@@ -1243,7 +1243,7 @@ tactical:[
 `${abc('The first change saves $10 in the database. The second saves $12 in the database, and writes $12 to the cache. Then the first, which was delayed, writes its $10 to the cache. It stays there until it expires.','Yes. Both changes delete the saved price, in either order, and the next read loads $12.','No. Somebody may have read the price just before a change, and save it just after the delete. (One of the folds goes through that.) It needs a lease, or a version number left behind by the delete, or a lifetime short enough to live with.')}`]],
 strategic:[
 ['Judge',`<p>The supply company takes 200,000 orders a month. The order site shows stock from a search index that's refreshed every 10 minutes. So 0.1% of orders turn out to be for something that's sold out, and each of those costs $18 in apology and handling.</p><p>Somebody proposes that checkout should ask Inventory live, and refuse the order if it gets no answer. Inventory is up 99.5% of the time. The margin on an order is $22, and the work costs $30,000.</p><p>Decide what checkout should do for the next two years. Then say how your answer changes if the company starts selling items that can't be restocked, such as a discontinued machine.</p>`,
-`<p>Today, overselling costs 200 orders × $18 = $3,600 a month. Under the proposal, 0.5% of 200,000 orders are refused. That's 1,000 × $22 = $22,000 in lost margin, if none of those customers come back. So the strict version costs six times as much as the problem it solves.</p><p><b>Ask live, and fall back to the index when there's no answer.</b> The call has to reserve the unit and not just look, or two checkouts can both be told yes. Overselling is left only in the 0.5% of the time that the fallback is used: about one order a month, or $18. That saves about $3,580 a month, and pays back $30,000 in a little over eight months. Over the two years that's about $86,000 saved for $30,000, so do it, even if the company doesn't grow.</p><p>For items that can't be restocked, the sums change completely. An oversold unit is a promise you can't keep at any price, and everybody orders at once, so ten minutes is most of the sale. There, refuse when there's no answer. So there are two kinds of item with two rules, and the product record has to say which applies.</p><p><b>What would change it:</b> outages that fall at peak hours, which make 1,000 too low, or customers who do come back, which makes it too high. <b>The usual miss</b> is to treat today's answer as the safe one. The old index is a policy too, and it costs $3,600 a month.</p>`,CMP],
+`<p>Today, overselling costs 200 orders × $18 = $3,600 a month. Under the proposal, 0.5% of 200,000 orders are refused. That's 1,000 × $22 = $22,000 in lost margin, if none of those customers come back. So the strict version costs six times as much as the problem it solves.</p><p><b>Ask live, and fall back to the index when there's no answer.</b> The call has to reserve the unit and not just look, or two checkouts can both be told yes. Overselling is left only in the 0.5% of the time that the fallback is used: about one order a month, or $18. That saves about $3,580 a month, and pays back $30,000 in a little over eight months. Over the two years that's about $86,000 saved for $30,000, so do it.</p><p>For items that can't be restocked, the sums change completely. An oversold unit is a promise you can't keep at any price, and everybody orders at once, so ten minutes is most of the sale. There, refuse when there's no answer. So there are two kinds of item with two rules, and the product record has to say which applies.</p><p><b>What would change it:</b> outages that fall at peak hours, which make 1,000 too low, or customers who do come back, which makes it too high. <b>The usual miss</b> is to treat today's answer as the safe one. The old index is a policy too, and it costs $3,600 a month.</p>`,CMP],
 ['Your system',`<p>Take the cache or summary that your system depends on most. If it vanished at the busiest hour, would the system recover by itself? Decide which of these you'll do over the next year, and say who pays:</p><ul><li>Make the source able to carry the load.</li><li>Make the copy as dependable as the source.</li><li>Design what users see without it.</li></ul>`,
 `<p>Any of the three can be right. A strong answer has a measured peak, the source's measured limit, and the time it takes to fill the copy. A source that carries the load costs money each month. A dependable copy costs people: backups, a second server, and somebody on call. Designing for its absence costs a conversation with Product about which features may go.</p><p>It also finds who has started to decide from the copy without asking. Those readers move to the owner first, since none of the three helps them.</p>`,GOOD]]});
 
