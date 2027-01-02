@@ -1,4 +1,4 @@
-# LOGIC-105: What should we do, given what we don't know?
+# LOGIC-105: From belief to decision
 
 <!--
 Purpose: What LOGIC-105 covers and leaves out, where it lives, how to change it, and the sources behind it.
@@ -6,13 +6,19 @@ Status: draft
 Owner: zo
 Human id: logic-105-readme
 Update trigger: when a lesson, an interactive or a source changes
-Last updated: 2027-01-01
+Last updated: 2027-01-02
 -->
 
 An introduction to decision theory and decision analysis at college level, for a working adult. It
 starts where evidence stops: there are aims, options and estimates, and somebody has to choose. It
 covers one person choosing under risk, choosing without odds, several aims, other people who are
-choosing too, and groups. The examples come from ordinary working life, and all are invented.
+choosing too, and groups.
+
+One situation carries all ten lessons. A company with twelve branches has an outsourced help desk,
+its contract ends on June 30, and the reader has to recommend what happens next. The same options and
+figures run from lesson 1 to lesson 10, and help desk costs are always for the same three years. The company is
+invented. Exercises and reviews use other workplaces. Extra rigor sits in closed folds under "Going
+deeper", and nothing in the main text depends on a fold.
 
 - **Take it:** [the course](https://alonzo-anthologies.pages.dev/learning-series/LOGIC-105/)
 - **How it works:** [the course guide](../COURSE-GUIDE.md), shared by every course in the series
@@ -21,22 +27,22 @@ choosing too, and groups. The examples come from ordinary working life, and all 
 
 | # | Lesson | You can then |
 | --- | --- | --- |
-| 1 | What you're choosing between | Turn "yes or no" into real options and aims, and drop the options that can't win |
-| 2 | Good decision, bad result | Judge a decision apart from how it turned out, and leave a record that lets others do the same |
-| 3 | Draw the tree, then find what flips it | Work out the expected value of a choice with later choices inside it, and the number that would change it |
-| 4 | When the average isn't enough | Say what the average leaves out, and limit what one loss can do |
-| 5 | Is it worth finding out first? | Put a ceiling on what a pilot, a study or a delay is worth |
-| 6 | When you can't give the odds | Compare options without probabilities, and say what you'd have to believe to pick each |
-| 7 | Choosing against the numbers | Leave out money that's gone, and tell a slip from a reason the numbers missed |
+| 1 | Finding the real options | Turn a yes-or-no question into a list of things you could really do, and cross out the ones that another option beats |
+| 2 | Judging a decision fairly | Tell a poor decision from bad luck, and keep a short record so that other people can tell too |
+| 3 | Putting chances and costs together | Compare a sure cost with an uncertain one, and find how sure you'd need to be to change your choice |
+| 4 | When the average isn't enough | See when a good average hides a loss you couldn't bear, and why two people can sensibly answer the same offer differently |
+| 5 | Whether to find out more first | Work out the most that a trial, a study or a short delay could be worth before you pay for it |
+| 6 | When nobody can give the odds | Choose between plans when nobody can say how likely each future is, and say what would change your mind |
+| 7 | Money already spent, and other pulls | Leave out money that's already gone, and tell a habit of mind from a good reason |
 |  | Review 1 | Lessons 1 to 7, mixed |
-| 8 | Several aims at once | Set weights that mean something, and say what you're trading for what |
-| 9 | When others are choosing too | See which agreements will hold, and change the ones that won't |
-| 10 | Deciding as a group | Pick a voting rule knowing what it gives up, and spot a result that the agenda made |
+| 8 | Trading one aim against another | Say how much of one aim you'd give up for another, and read what a scoring sheet is really saying |
+| 9 | When others are choosing too | Work out whether an agreement will hold, and change the terms when it won't |
+| 10 | Deciding as a group | Choose a fair way to count a vote, and notice when the order of the questions decides the result |
 |  | Review 2 | The whole course, mostly lessons 8 to 10 |
 |  | Project: One decision, and the next ten | Settle and record one real decision, then set how you'll make others like it |
 
-Three questions hold the course together: What are we choosing between? (1 and 2) What if we don't
-know how it will go? (3 to 7) What if there's more than one aim, or more than one person? (8 to 10)
+Three questions hold the course together: What could we do? (1 and 2) What if we can't know how it
+will go? (3 to 7) What if people want different things? (8 to 10)
 
 Each lesson and review ends in tactical exercises, which have an answer you can check, and strategic
 ones, which ask for a commitment over months or years and come with a model answer to compare. The
@@ -52,11 +58,11 @@ a management course.
 
 | Topic | MIT 24.222 | Duke 580 | Here |
 | --- | --- | --- | --- |
-| Choice under risk, utility | Yes | Yes | Lessons 3, 4 and 7 |
+| Choice under risk, utility | Yes | Yes | Lessons 3 and 4, with Allais's paradox in a fold in lesson 7 |
 | Choice under ignorance | Yes | | Lesson 6 |
 | Decision trees, sensitivity, value of information | | Yes | Lessons 3, 5 and 6 |
 | Game theory: equilibrium, coordination, bargaining | Yes | | Lesson 9, two sides with two choices each. Bargaining isn't covered |
-| Collective choice, Arrow's theorem | Yes | | Lesson 10, stated and not proved |
+| Collective choice, Arrow's theorem | Yes | | Lesson 10, with the theorem stated in a fold and not proved |
 | Probability, and what it means | Yes | Yes | In [LOGIC-102](../LOGIC-102/) |
 | Causal decision theory | Yes | | Left out |
 | Monte Carlo simulation, optimization | | Yes | Left out |
@@ -80,5 +86,5 @@ registers belong to another course. Architecture decision records are in [ARCH-1
 Every idea taken from somebody else carries a numbered note. The list, with links, is the Sources
 view of the page, and each entry says what was read.
 
-The logarithm used as a scale of utility in lesson 4 is an assumption chosen to show the idea.
-The payoffs in lesson 9 and the vote counts in lesson 10 are invented.
+The assumption in lesson 4, that each doubling of money is worth the same, was chosen to show the idea.
+The help desk figures, the gains in lesson 9 and the votes in lesson 10 are invented.

@@ -6,13 +6,13 @@ Status: draft
 Owner: zo
 Human id: logic-102-readme
 Update trigger: when a lesson, an interactive or a source changes
-Last updated: 2027-01-01
+Last updated: 2027-01-02
 -->
 
 Evidence and probability at college level, for a working adult. It starts where
 [LOGIC-100](../LOGIC-100/README.md), lesson 5, stops, so it assumes base rates and the odds form of
-Bayes' theorem. The examples are ordinary working cases (suppliers, releases, hiring, online tests),
-and all are invented.
+Bayes' theorem. One invented situation carries the course: a company replaces its old billing system, the reader
+runs the project, and the director keeps asking how sure they are. The research and the named people are real.
 
 - **Take it:** [the course](https://alonzo-anthologies.pages.dev/learning-series/LOGIC-102/)
 - **How it works:** [the course guide](../COURSE-GUIDE.md), shared by every course in the series
@@ -22,20 +22,26 @@ and all are invented.
 | # | Lesson | You can then |
 | --- | --- | --- |
 | 1 | Starting from past projects | Choose past cases to compare with, and give an honest number for the case in front of you |
-| 2 | Numbers that contradict each other | Find the impossible pairs in a set of estimates, and work out "and", "or" and "given" |
+| 2 | Numbers that contradict each other | Find the estimates in a risk list that can't all be true, and work out "both", "at least one" and "given" |
 | 3 | Failures that come together | Tell when two chances may be multiplied, and put a number on a shared cause |
 | 4 | What makes evidence strong | Weigh a sign, or a silence, by comparing how often you'd see it either way |
 | 5 | Counting the same evidence twice | Trace evidence to its sources, and count each source once |
 | 6 | How the evidence reached you | Correct for who chose what you see, and for what never reached you |
 | 7 | What a sample can tell you | Read an interval correctly, and separate luck from a lean that no sample size cures |
-| 8 | What a p-value says | Say what a test result does and doesn't show, and what you'd add to get a probability |
-| 9 | Why surprising results fade | Estimate how many announced wins are false, and run tests that keep their error rate |
+| 8 | Testing a change | Read the result of a test, and say what a p-value does and doesn't show |
+| 9 | Why good results fade | Estimate how many announced wins are false, and run tests that keep their error rate |
 | 10 | Keeping score | Score forecasts, and tell calibrated numbers from useful ones |
+
+The situation moves on with the lessons: past projects (1), the risk register (2), the two copies and the bill
+checks (3), the vendor's request for early payment (4), a news story and the report that quotes it (5), the
+vendor's success stories (6), a survey about the new bill after go-live (7), a test of an early payment reminder
+(8 and 9), and the reader's own forecasts (10). Numbers carry over between lessons, such as the 55% in lesson 2
+and the odds of 5.3 to 9 in lesson 5, so a change in one lesson has to be followed through.
 
 Each lesson ends in tactical and strategic exercises with worked answers. Review 1
 follows lesson 6, and review 2 covers the whole course after lesson 10. The closing project has a
-tactical part (an evidence file for one live claim) and a strategic part (a position on how your team
-makes such claims over the next year).
+tactical part (the evidence on one open question at work) and a strategic part (a position on how your team
+makes its estimates over the next year).
 
 ## Against college courses
 
@@ -47,10 +53,10 @@ from 2013, hosted on a University of Washington faculty site.
 | Topic | Here |
 | --- | --- |
 | Interpretations of probability, reference classes (philosophy course) | Lesson 1, two readings of the several. Classical, logical and propensity accounts are left to the reading |
-| Axioms, conditional probability, Dutch books (all three, in parts) | Lesson 2 |
+| Axioms, conditional probability, Dutch books (all three, in parts) | Lesson 2. Betting prices are in folds |
 | Independence, common causes, conditional independence (MIT, Harvard) | Lessons 3 and 5 |
-| Bayesian updating with odds (MIT) | Lessons 4 and 5, for two rival claims. Continuous priors appear once, as a picture, in lesson 8 |
-| Monty Hall and selection (Harvard) | Lesson 6, as a case at work |
+| Bayesian updating with odds (MIT) | Lessons 4 and 5, for two rival claims. Continuous priors appear once, as a picture, in a fold in lesson 8 |
+| Monty Hall and selection (Harvard) | Lesson 6. Monty Hall is in a fold, as a case at work |
 | Confidence intervals, significance tests, comparing Bayes with tests (MIT) | Lessons 7 and 8 |
 | Power, repeated looks, false positive risk, replication | Lesson 9. Not in the topic list of any of the three |
 | Scoring rules (philosophy course), calibration | Lesson 10 |
@@ -66,8 +72,8 @@ a fold in lesson 8. Causes and the design of experiments are in LOGIC-103, and e
 | --- | --- |
 | [index.html](index.html) | The course. One page that opens from disk. Its shared blocks come from `../shared` |
 
-Every interactive waits for an estimate before it shows a result, and the text that gives the result away
-appears after the run. Lesson 9 has the simulation of looking at a running test, and lesson 5 the double
+Each interactive comes after its idea has been explained, and the text says what to look for. Detail that the
+main line doesn't need is in closed folds under "Going deeper". Lesson 9 has the simulation of looking at a running test, and lesson 5 the double
 counting of one source. LOGIC-103 and LOGIC-104 link to them. The simulations use a seeded generator, so
 a first visit shows the same runs each time. The figures
 compute what they show from the rates given in the lesson.

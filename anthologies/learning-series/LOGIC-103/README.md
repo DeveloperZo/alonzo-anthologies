@@ -1,4 +1,4 @@
-# LOGIC-103: What would have happened otherwise?
+# LOGIC-103: Causes and experiments
 
 <!--
 Purpose: What LOGIC-103 covers and leaves out, where it lives, how to change it, and the sources behind it.
@@ -6,33 +6,36 @@ Status: draft
 Owner: zo
 Human id: logic-103-readme
 Update trigger: when a lesson, an interactive or a source changes
-Last updated: 2027-01-01
+Last updated: 2027-01-02
 -->
 
-Causes and experiments at college level, for a working adult. It starts where
-[LOGIC-100](../LOGIC-100/README.md), lesson 6, stops. The course treats every causal claim as a
-comparison with something nobody saw, and asks what can fairly stand in for it: random assignment when
-you can choose who gets the change, other designs when you can't. The cases come from ordinary
-working life, and all are invented.
+Causes and experiments at college level, for a working adult. One made-up company carries the
+course. It repairs kitchen equipment from sixty branches in three regions, and the reader is its head
+of operations. One region has tried a guided form for taking repair requests and reports that it worked.
+The reader is asked whether to pay for it everywhere, and the lessons follow that question from the
+first report to the advice on the last region. The research cases are real.
+
+It takes up causes where [LOGIC-100](../LOGIC-100/README.md), lesson 6, stops, and describes again
+anything it uses from there.
 
 - **Take it:** [the course](https://alonzo-anthologies.pages.dev/learning-series/LOGIC-103/)
 - **How it works:** [the course guide](../COURSE-GUIDE.md), shared by every course in the series
 
 ## Lessons
 
-| # | Lesson | You can then |
-| --- | --- | --- |
-| 1 | What a cause is compared with | Split a gap into an effect and a head start, and say whose effect it is |
-| 2 | What random assignment buys | Say what random assignment guarantees, and work out how often luck alone would match your result |
-| 3 | Designing a test you'd believe | Set the unit, outcome, size and stopping point, and say what the test can't catch |
-| 4 | When people don't take what they were assigned | Read a test in which people declined, switched or dropped out |
-| 5 | What to hold fixed | Draw the causes, and choose what to compare like with like on and what to leave alone |
-| 6 | Patterns made by choosing | Spot a link that comes from who was hired, who stayed or who answered |
-| 7 | Why the worst improve | Work out how much of an improvement was coming anyway |
-| 8 | Borrowing another group's change | Compare two changes, and test the assumption that they'd have matched |
-| 9 | Cutoffs and near-lotteries | Compare cases at a line, or cases that met a different nudge, and say what could spoil it |
-| 10 | Will it work here? | Carry a result to your own mix of cases, and list what it needs in order to work |
-| 11 | What caused this one? | Test the causes of a single event, and say which you named and why |
+| # | Lesson | In the company | You can then |
+| --- | --- | --- | --- |
+| 1 | What a result is compared with | The first report: five branches against five | Split a gap into an effect and a head start |
+| 2 | Leaving the choice to chance | A draw among eight more branches | Say what a draw makes fair, and work out how often luck alone would match your result |
+| 3 | Planning a test that can answer | The plan for a test at the national support desk | Set the unit, outcome, size, stopping point and decision |
+| 4 | When people don't use what they're given | The desk's result, where four in ten ignored the form | Read a trial in which people declined or dropped out |
+| 5 | Comparing like with like | Training records from an older system | Draw the causes, and choose what to hold fixed and what to leave alone |
+| 6 | Patterns made by how cases were picked | The weekly list of problem jobs, and hiring | Spot a link that comes from how cases got into the group |
+| 7 | Why the worst improve anyway | A coach sent to the ten worst branches | Work out how much of an improvement was coming anyway |
+| 8 | Learning from another region's change | North adopts the form, South doesn't | Compare two changes, and test the assumption that they'd have matched |
+| 9 | Using a cutoff, or a chance event | A refresher course with a pass mark, and loan machines | Compare cases at a line, or cases that met a different nudge |
+| 10 | Will it work somewhere else? | The advice on South | Carry a result to another mix of cases, and list what it needs |
+| 11 | What caused one particular event? | A cold room out for nine days, and a lost contract | Test the causes of a single event, and say which you named and why |
 
 Each lesson ends in tactical and strategic exercises with answers. Review 1 follows
 lesson 6. Review 2 covers the whole course after lesson 11. The project judges a change of the

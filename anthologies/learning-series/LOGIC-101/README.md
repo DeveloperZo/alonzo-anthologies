@@ -1,4 +1,4 @@
-# LOGIC-101: Can this rule book contradict itself?
+# LOGIC-101: Formal logic
 
 <!--
 Purpose: What LOGIC-101 covers and leaves out, where it lives, how to change it, and the sources behind it.
@@ -6,13 +6,22 @@ Status: draft
 Owner: zo
 Human id: logic-101-readme
 Update trigger: when a lesson, an interactive or a source changes
-Last updated: 2027-01-01
+Last updated: 2027-01-02
 -->
 
 Formal logic at college level, for a working adult. How to write a rule in symbols, check a set of
-rules, prove what follows from them, and say what checking can't do. It starts where lessons 1 to 4
-of LOGIC-100 stop. The examples are approval rules, access policies, contracts and ledgers, and all
-are invented except one: a 2024 United States Supreme Court case about the word "and".
+rules, prove what follows from them, and say what checking can't do. It starts where lessons 1 to 3
+of LOGIC-100 stop.
+
+One situation carries the course. A company that looks after buildings is moving its payment and
+approval rules from three documents, by Finance, Legal and Operations, into software. The reader owns
+the combined rule book, and Priya, who leads the developers, asks what the sentences mean. The
+company is invented. These cases are real: a dairy's overtime dispute (lesson 1), a 2024 United States
+Supreme Court case (lesson 2), Amazon's policy checker (lesson 4), an audit in Missouri (lesson 6)
+and a database fault found by a model checker (lesson 10).
+
+Symbols come in one at a time, each beside the sentence it stands for. Lessons 2 to 10 open with a
+closed list of the ones met so far.
 
 - **Take it:** [the course](https://alonzo-anthologies.pages.dev/learning-series/LOGIC-101/)
 - **How it works:** [the course guide](../COURSE-GUIDE.md), shared by every course in the series
@@ -21,16 +30,16 @@ are invented except one: a 2024 United States Supreme Court case about the word 
 
 | # | Lesson | You can then |
 | --- | --- | --- |
-| 1 | The main connective | Write a rule in symbols, and show which case its two readings treat differently |
-| 2 | Two wordings, one rule | Prove that two wordings agree, push a "not" through, and turn a long policy into a short one |
-| 3 | Hunt for the case that breaks it | Test any argument built from and, or, not and if with a truth tree |
-| 4 | A whole set of rules | Find the conflicts, the dead ends and the redundant rules in a policy |
-| 5 | Look inside the sentence | Translate "every", "some", "no" and "only", and write the query that audits the rule |
-| 6 | Who can approve for whom | Read two quantifiers off a grid, and say what a relation does and doesn't guarantee |
-| 7 | The same one, and exactly one | Say "two different people", "at most one" and "the", and find the three ways "the" can fail |
-| 8 | Proof about anyone at all | Prove a claim about "every" or "some", and find the name that breaks a bad proof |
-| 9 | However many there are | Prove a claim for every number of steps, and find the step that fails |
-| 10 | What checking can't do | Say what a solver's answer does and doesn't show, and when no method exists |
+| 1 | One sentence, two rules | Write a rule in symbols, and find the case that shows which reading its author meant |
+| 2 | Two wordings, one rule | Tell whether two wordings agree, push a "not" through, and make a long rule short |
+| 3 | Looking for the case that breaks it | Test any argument built from and, or, not and if with a truth tree |
+| 4 | Checking the whole rule book | Find the conflicts, the situations the rules can't handle and the redundant rules |
+| 5 | Every, some and none | Write "every", "some", "no" and "only", and the search that tests the rule |
+| 6 | Who can approve for whom | Read two quantifiers off a grid, and say what an approval rule does and doesn't guarantee |
+| 7 | Two different people, and the one owner | Say "two different people", "at most one" and "the", and find the three ways "the" can fail |
+| 8 | Proving it for every payment | Prove a claim about "every" or "some", and find the line that breaks a bad proof |
+| 9 | Proving it for any number of steps | Prove that something stays true after any number of changes, and find the step that fails |
+| 10 | What a checker can and can't settle | Say what a checker's answer does and doesn't show, and when no method exists |
 
 Each lesson ends in tactical exercises (a bounded move on a given case) and strategic ones (a
 decision that lasts months or years), with answers. Four of them, in lessons 1, 4, 5 and 7, are for
@@ -55,9 +64,9 @@ Compared on 2027-01-01 with the calendar of
 | Properties of relations | MIT, forall x | Lesson 6 |
 | Identity and definite descriptions | MIT, forall x | Lesson 7 |
 | Proofs with quantifiers | MIT, forall x | Lesson 8 |
-| Induction | MIT, CS103, Open Logic Text | Lesson 9, ordinary and strong |
-| Soundness, completeness | MIT, Open Logic Text | Proved for trees in lesson 3. Stated for quantifiers in lesson 10 |
-| Undecidability, incompleteness | CS103 (unsolvable problems), Open Logic Text | Lesson 10, with a short halting argument |
+| Induction | MIT, CS103, Open Logic Text | Lesson 9, with strong induction in a fold |
+| Soundness, completeness | MIT, Open Logic Text | Argued for trees in a fold of lesson 3. Stated for quantifiers in a fold of lesson 10 |
+| Undecidability, incompleteness | CS103 (unsolvable problems), Open Logic Text | Lesson 10, with a short halting argument and incompleteness in folds |
 
 **Left out, and why:** the full proof of completeness for quantified logic and the formal definition
 of truth under an assignment (several lectures each, and nothing later here rests on the details),

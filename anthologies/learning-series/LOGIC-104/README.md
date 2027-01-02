@@ -1,4 +1,4 @@
-# LOGIC-104: How do we settle this together?
+# LOGIC-104: Argument with other people
 
 <!--
 Purpose: What LOGIC-104 covers and leaves out, where it lives, and the sources behind it.
@@ -6,14 +6,20 @@ Status: draft
 Owner: zo
 Human id: logic-104-readme
 Update trigger: when a lesson, an interactive or a source changes
-Last updated: 2027-01-01
+Last updated: 2027-01-02
 -->
 
 Argument between people, at college level, for a working adult. It starts where
 [LOGIC-100](../LOGIC-100/README.md) stops and asks whether the reasoning that several people do
 together is any good: what's in dispute, who has to show what, whether the reasons, numbers and
 sources hold, what groups do to it all, and how to finish when people still disagree. Each lesson
-has two to four tactical exercises and at least one strategic one, with answers. The cases come from ordinary working life, and all are invented.
+has two to four tactical exercises and at least one strategic one, with answers.
+
+One made-up dispute carries the course. A company makes booking software for clinics, and its product
+team and its support team have argued for months about cutting the release review from three days to one.
+The reader chairs the meetings and brings back an answer that both teams will act on. Exercises use other
+situations. The Challenger conference call (lesson 3), the vote on the word "planet" (lesson 1), the pill
+warning of 1995 (lesson 5) and the internet group that doesn't vote (lesson 10) are real.
 
 - **Take it:** [the course](https://alonzo-anthologies.pages.dev/learning-series/LOGIC-104/)
 - **How it works:** [the course guide](../COURSE-GUIDE.md), shared by every course in the series
@@ -22,16 +28,16 @@ has two to four tactical exercises and at least one strategic one, with answers.
 
 | # | Lesson | You can then |
 | --- | --- | --- |
-| 1 | What exactly is in dispute | Find the one question on which both sides differ and the decision turns |
-| 2 | What kind of conversation this is | Tell finding out from making a deal, and stop a bargain from being used as a finding |
-| 3 | Who has to show what | Set the burden, the standard and the default, and say who has to answer now |
-| 4 | Familiar patterns and their weak points | Ask the question that decides an analogy, a slippery slope, a sign or a plan |
-| 5 | Numbers in an argument | Find the choices behind a figure, and restate it in terms you can use |
-| 6 | Trusting what you can't check | Weigh experts who disagree, and count separate looks at the facts |
-| 7 | Moves that break the discussion | Say what a remark broke, and repair it without starting a second fight |
-| 8 | What groups do to reasoning | Tell when talking will help, and get the facts that only one person has |
-| 9 | Finding the crux | Find the one statement whose answer would move somebody, and check that |
-| 10 | When it doesn't settle | End a dispute that's still open, and record what would reopen it |
+| 1 | Finding the real question | Sort out a long argument, and write down the one question that would settle it |
+| 2 | Finding out, or making a deal | Notice when a group has stopped finding out and started to bargain, and keep the two apart |
+| 3 | Who has to show what | Agree beforehand on who has to show what, how much is enough, and what happens otherwise |
+| 4 | Four common reasons, and how to test them | Ask the question that tests an analogy, a slippery slope, a plan or a sign |
+| 5 | Numbers in an argument | Find out what was chosen before a figure was worked out, and restate it |
+| 6 | Trusting experts you can't check | Choose between experts who disagree, and turn the disagreement into something you can see |
+| 7 | When the discussion goes wrong | Say what went wrong in a heated exchange, and get people back to the point |
+| 8 | Getting everybody's facts on the table | Tell when a group can simply talk, and get out the facts that one person has |
+| 9 | Finding what would change somebody's mind | Find the one thing worth checking, and agree beforehand on what the answer will mean |
+| 10 | Deciding when you still disagree | End a dispute fairly when people still disagree, and record what would reopen it |
 
 Review 1 follows lesson 7 and mixes lessons 1 to 7. Review 2 follows lesson 10 and covers the whole course, with more from
 lessons 8 to 10. Lessons 1, 5 and 9 have a "This week" exercise on the reader's own work. The project closes the course. Its tactical
