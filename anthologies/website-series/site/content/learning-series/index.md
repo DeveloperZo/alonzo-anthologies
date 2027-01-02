@@ -32,7 +32,39 @@ What will this change cost, what design would make it cheaper, and will that des
 
 <!-- end ARCH -->
 
+## Software engineering
+
 <!-- SENG courses -->
+
+All seven follow one change, a late fee, through one company's billing system. Each can be taken alone.
+
+### [SENG-099: What software engineering is](/learning-series/SENG-099/)
+
+What has to go right when software changes? One short message from Finance, and everything behind it: what was meant, how you'd find out whether it works, and how a team keeps understanding its own code. Seven lessons. No programming needed.
+
+### [SENG-100: Getting one change right](/learning-series/SENG-100/)
+
+What exactly must change, and how do you know it's right? One change to a billing system, from the first message to the night it goes live. Eight lessons, with short code anyone who programs can read.
+
+### [SENG-101: Requirements](/learning-series/SENG-101/)
+
+What does the person asking really need? Find out, write a rule that two people read the same way, and check that it's worth building. Eight lessons. No code.
+
+### [SENG-102: Software testing](/learning-series/SENG-102/)
+
+How far can you trust what your tests tell you? Choose cases that matter, check that the tests would notice a mistake, and decide when it's enough. Nine lessons.
+
+### [SENG-103: Working in existing code](/learning-series/SENG-103/)
+
+How do you change nine-year-old code that nobody on the team wrote? Read it, record what it does, change it in safe steps, and decide what to do about the rest. Seven lessons.
+
+### [SENG-104: Delivery](/learning-series/SENG-104/)
+
+How does a finished change reach every customer safely, and how do you get the next one there sooner? Seven lessons, with simulations to operate.
+
+### [SENG-105: Running software](/learning-series/SENG-105/)
+
+The change is live and people depend on it. Decide what to watch, when to wake a person, what to do when it breaks, and how to stay ahead. Ten lessons.
 
 <!-- end SENG -->
 
