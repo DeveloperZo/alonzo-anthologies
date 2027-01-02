@@ -24,7 +24,7 @@ lessons 3 and 7, name the lesson to reread. The evidence in numbers, and the cas
 | --- | --- | --- | --- | --- |
 | 1. What are they telling you? | 1 | Showing that you've listened | Tuesday, September 9 | Give replies that depend on what was said and could be corrected |
 | | 2 | Hearing what somebody only hints at | The same half hour, and Wednesday | Separate what's reported, felt and wanted, and check a guess aloud |
-| 2. What do you ask? | 3 | Choosing what to ask | Thursday | Plan open, follow-up and closed questions, and avoid asking for a "no" |
+| 2. What do you ask? | 3 | Choosing what to ask | Thursday | Plan open, follow-up and closed questions, and avoid asking to hear that all is well |
 | 3. What do you say back? | 4 | Deciding, advising, or helping somebody think | Friday, and the Thursday after | Choose the kind of answer that fits whose decision it is |
 | | 5 | Giving feedback that helps | The engineer's plan, September 29 | Write feedback that stays on the work |
 | | 6 | Holding a conversation you've been putting off | The senior reviewer, November | Open on what can be checked, handle anger, and know what goes to HR |
@@ -35,8 +35,8 @@ The project is three real conversations, prepared and reviewed, and a three-mont
 **Facts of the case, to keep the same everywhere:** the on-call week of September 1 and again of October 27; nine calls in that first week,
 four from the export alert, against two or three in an ordinary week; reported in March; the alert rings at 3:00 and the old export ends
 about 3:30; from Thursday the reader knows that the engineer
-sits up an hour for each alert, that two others silence it, and that the engineer wonders about another team; finance starts at 6:00 on the first two working days of a month; a rerun of the old export takes six hours; section 4 of the
-plan lacks a way back; a new hotel chain joins January 12.
+sits up for each alert until the export finishes, that two others silence it, and that the engineer wonders about another team; finance starts at 6:00 on the first two working days of a month; a rerun of the old export takes six hours; section 4 of the
+plan lacks a way back; a new hotel chain joins January 12, and with it the new export would run until 9:00, when finance needs the file by 8:00.
 
 **Interactives:** guess-first sliders on real data (lessons 1 and 3), two branching conversations
 (lessons 3 and 6) and one shown turn by turn (lesson 4), and card sorts (lessons 1, 2, 4, 5 and 6). In the conversations, and before

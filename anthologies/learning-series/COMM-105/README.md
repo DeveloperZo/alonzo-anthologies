@@ -50,11 +50,12 @@ The facts of the case have to agree across lessons:
 - 40 city branches moved in the trial run. The other 260 need repair at about five a day with a second person, which is
   52 working days: February 9 to April 21, then final checks.
 - Who knows when. Thursday: the account manager at your desk in the morning, the contract owner at 2:00, the sales
-  director later in that call, the record at 4:40, the money for help approved that evening. Friday: the outside firm at 8:30,
+  director later in that call, the finance lead and the support manager by phone before the 2:45 message, the record at 4:40 to the people who were there, the money for help approved that evening. Friday: the outside firm at 8:30,
   its written yes at 9:10, your team at 9:30, the sponsor's assistant asks at 9:40, the sponsor at 10:00.
 - Before 9:10 on Friday the date is always said with "if we can hire help". After it, with "if we can repair five a day".
 - The penalty is $15,000 a week, so $120,000 for eight weeks.
-- The specialist: 30 days, three a week for ten weeks, a limit of $1,600 a day ($48,000), offered $1,200, asked $1,500, settled at $1,350.
+- The specialist: 30 days, three a week for ten weeks, a limit of $1,600 a day ($48,000), offered $1,200, asked $1,500, settled at $1,350. The five branches a day already allows for the days
+  the specialist isn't there, and the old payroll system lets in only two people at a time.
 - The deal: first offered with a $40,000 credit, settled at $60,000. By the table it costs $64,000 and is worth $170,000,
   so the gains over the penalty are $56,000 and $50,000. The customer's column is rough guesses.
 - The directory fault: visible from 7:10 to 9:55, 1,140 people, statements at 10:05, 12:00 and 2:00.

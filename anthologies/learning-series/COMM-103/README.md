@@ -49,7 +49,7 @@ MIT Sloan's 15.721 was also opened, but its syllabus is about data slides and gi
 | Source and message factors | Lessons 2 to 4 |
 | Dual processing (ELM) | Lesson 4, in a fold with its replication record. The heuristic-systematic model is left out |
 | Social proof, commitment | Lesson 6, with field results and failed repeats |
-| Reactance, inoculation | Lessons 7 and 9 |
+| Reactance, inoculation | Lesson 7, and Lesson 9 with the research in a fold |
 | Ethics | Lessons 8 and 9 |
 
 **Left out:** self-persuasion, deep canvassing, cognitive dissonance, balance and social judgment theory, fear appeals (EPPM), liking,

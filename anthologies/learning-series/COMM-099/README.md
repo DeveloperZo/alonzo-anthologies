@@ -14,7 +14,8 @@ The course before COMM-100. Its question: what has to happen for one person to u
 **One situation carries it.** The reader leads a platform team and posted "Can you look at the login issue
 when you get a chance?" in a busy channel. A week later nothing has happened, and a demonstration is two days
 off. Four people recur by name: Theo and Ruth on the team, Marta in sales and Omar in support. The test site is wiped
-every Monday, which closes the easy way out (an older password). The lessons find out what became of that line, get the login fixed, and end with the channel itself.
+every Monday, which closes the easy way out (an older password). The live service has the fault too, but few customers
+meet it and support had a workaround, which is why nobody raised it. The lessons find out what became of that line, get the login fixed, and end with the channel itself.
 Three questions, after Warren Weaver's three levels of 1949, give the parts: Did it arrive? Was it understood
 as meant? What did it do? Each school of thought arrives where the situation needs it, one at a time.
 
