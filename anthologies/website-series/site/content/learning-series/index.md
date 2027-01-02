@@ -106,7 +106,7 @@ How do you change nine-year-old code that nobody on the team wrote? Read it, rec
 
 ### [SENG-104: Delivery](/learning-series/SENG-104/)
 
-How does a finished change reach every customer safely, and how do you get the next one there sooner? Seven lessons, with simulations to operate.
+How does a finished change reach every customer safely, and how do you get the next one there sooner? Eight lessons, with simulations to operate.
 
 ### [SENG-105: Running software](/learning-series/SENG-105/)
 

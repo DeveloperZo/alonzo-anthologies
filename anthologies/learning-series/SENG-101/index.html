@@ -139,7 +139,7 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <div class="change"><b>From the head of Finance</b>Charge a 2% late fee on invoices more than 30 days past due.</div>
 <p>A developer on your team reads it and says they could have it running by Friday. You believe them. You'd still like a few days first, because the message leaves a good deal open. In the picture, the message is on the left, in four pieces, and beside each piece is something it doesn't say.</p>
 <div id="hero" style="margin-bottom:24px"></div>
-<p>Somebody will answer every one of those questions. If nobody asks Finance, a developer will answer them while writing the code, probably without noticing. This course follows the weeks before the code is written, and then a change that comes some months later.</p>
+<p>Somebody will answer every one of those questions. If nobody asks Finance, a developer will answer them while writing the code, probably without noticing. This course follows the weeks before the code is written, and then a change that comes some months later. Each course in the series tells this story from its own side, and some pass quickly over weeks that this one follows closely, so the dates don't always line up between them.</p>
 <p>The company, its people and its figures are made up. The research, and the people named in it, are real, and the numbered notes say where each finding comes from.</p>
 <h2>The questions of the course</h2>
 <ol class="work">
@@ -162,8 +162,8 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 </div>
 <h3 class="part">3. Is it worth it, and is it right?</h3>
 <div class="steps">
-<div><h3><a href="#lesson-6">Lesson 6: Disagreement and order</a></h3><p>Find out what kind of disagreement you have, who settles it, and which piece of work should come first.</p></div>
-<div><h3><a href="#lesson-7">Lesson 7: Whether the change will work</a></h3><p>Decide how you'll know that an idea worked, and try it cheaply before you build all of it.</p></div>
+<div><h3><a href="#lesson-6">Lesson 6: Whether the change will work</a></h3><p>Decide how you'll know that an idea worked, and try something cheaper before you build it.</p></div>
+<div><h3><a href="#lesson-7">Lesson 7: When people want different things</a></h3><p>Find out what a disagreement is made of, who settles it, and what each order of the work would cost.</p></div>
 <div><h3><a href="#lesson-8">Lesson 8: Checking the rule, and changing it</a></h3><p>Find a mistake in a written rule before it's built, and work out what a later change will touch.</p></div>
 <div><h3><a href="#review-2">Review 2: The whole course</a></h3><p>Eight new cases from any of the lessons.</p></div>
 <div><h3><a href="#project">Project: One request, from sentence to decision</a></h3><p>Do the same work on a request your own team has waiting.</p></div>
@@ -176,12 +176,12 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <h1>Lesson 1: The request and the requirement</h1>
 <p class="lead">The head of Finance has asked for a late fee, and nobody has started on it. Before you look at the details, it helps to know what the fee is for, and what Billing would have to know in order to charge it correctly.</p>
 <h2>What the head of Finance wants</h2>
-<p>You ask for half an hour, and the head of Finance explains. Some customers pay late because nothing happens when they do. Chasing them takes up two people's time, and the company waits for money it has already earned. They'd like customers who still owe something a month after the due date to pay a little extra. They hope that knowing this, more customers will pay sooner.</p>
+<p>You ask for half an hour, and the head of Finance explains. Some customers pay late because nothing happens when they do. Chasing them takes up two people's time, and the company waits for money it has already earned. They'd like customers who still owe something a month after the due date to pay a little extra. They hope the charge will get more customers to pay sooner.</p>
 <p>None of that mentions software. It's about customers, money and time, and it would make just as much sense if the invoices were kept in a paper ledger.</p>
 <p>Your team's part is different. You'll write something for the nightly job, and the job can't see a customer deciding to pay. All it can look at is what Billing has on record. So the next thing to find out is how a payment gets onto that record.</p>
 <h2>How Billing finds out about a payment</h2>
 <p>When a customer pays, the money goes to the company's bank. The bank sends the company a file listing the payments it has received. Each night Billing loads the latest file, and marks the invoices in it as paid. The two people in Finance tell you that a payment usually shows up in the file within a day. Around weekends and holidays it can take three.</p>
-<p>Now think about the night the fee would be charged. An invoice is "31 days past due" on the 31st day after its due date. At the end of that day the job loads the bank's file, looks at each invoice that's 31 days past due, and adds a fee if the record says money is still owed.</p>
+<p>Now think about the night the fee would be charged. An invoice is "31 days past due" on the 31st day after its due date. At 2 that morning the job loads the bank's file, looks at each invoice that's 31 days past due, and adds a fee if the record says money is still owed.</p>
 <p>Below is one customer and one invoice. The first slider sets the day the customer pays, counted from the due date. The second sets how long the payment takes to reach Billing's record. The picture shows the customer's side. Billing's side appears when you run the job. With the settings as they are, the customer pays on day 29 and the payment takes three days. Guess what the job will do, and then run it.</p>
 <div class="lab" id="lab-1">
 <div class="two"><div>
@@ -191,7 +191,7 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <button type="button" id="w-run" disabled>Run the job</button>
 </div><div id="fig-1"></div></div>
 <p id="w-say" aria-live="polite" style="min-height:3.2em;margin-top:12px"></p></div>
-<p>The customer who paid on day 29 is charged a fee. They owed nothing on day 31, but Billing's record still said they did. Try a delay of zero, and the trouble goes away whatever day they pay. With any longer delay, there are a few days on which a customer can pay in time and be charged anyway.</p>
+<p>The customer who paid on day 29 is charged a fee. They owed nothing on day 31, but Billing's record still said they did. Try a delay of zero, and the trouble goes away whatever day they pay. With a delay of even one day, there's at least one day on which a customer can pay in time and be charged anyway.</p>
 <p>Look at where the mistake is. The job followed its instructions exactly, and a test of the job would pass. What was wrong is something everybody took for granted and nobody wrote down: that a payment is on the record as soon as it's made.</p>
 <h2>Three things to write down</h2>
 <p>It helps to keep two places apart. One is the world, where customers, contracts and bank accounts exist whether or not you write any software. The other is the software itself, with its tables and its nightly job. They meet in the few things both can see: the bank's file, the invoice, the statement.</p>
@@ -200,7 +200,7 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <div class="def">
 <p><b>Requirement:</b> something people want to be true in the world. A customer who still owes money a month after the due date pays extra.</p>
 <p><b>Specification:</b> what the software will do, in terms of what it can see and set. Each night, add a fee to each invoice whose record shows a balance on day 31.</p>
-<p><b>Domain assumption:</b> something you're relying on to be true of the world, whatever the software does. Payments are on record by the night of day 31.</p>
+<p><b>Domain assumption:</b> something you're relying on to be true of the world, whatever the software does. Any payment made by day 30 is on Billing's record when the job runs on day 31.</p>
 </div>
 <p>The three fit together like an argument. If the software meets its specification, and the assumptions are true, then the requirement is met. That also tells you the two ways it can fail. The software may not do what the specification says, and testing can find that. Or an assumption may be false, and then every test passes and a customer who has paid still gets a fee.</p>
 <p>Here are six statements from your notes about the fee. Decide which kind each one is.</p>
@@ -209,18 +209,19 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <ol class="work">
 <li><p><b>Write the requirement without any software in it.</b> "A customer who still owes money on an invoice 31 days after its due date is charged 2% of what they owe." Somebody with a paper ledger could do that, so there's no software hiding in it.</p></li>
 <li><p><b>Write what the software will do.</b> "Each night, for each invoice that's 31 or more days past its due date and shows a balance on record, and has no fee yet, add a fee of 2% of that balance."</p></li>
-<li><p><b>Ask what has to be true for the second to bring about the first.</b> Payments are on record by the night of day 31. The due date on Billing's record is the one printed on the customer's copy. The balance on record is the amount the customer really owes.</p></li>
+<li><p><b>Ask what has to be true for the second to bring about the first.</b> Any payment made by day 30 is on Billing's record when the job runs on day 31. The due date on Billing's record is the one printed on the customer's copy. The balance on record is the amount the customer really owes.</p></li>
 <li><p><b>Check each one with somebody who knows.</b> The two people in Finance have already told you about the bank's file. It can be three days late, so the first assumption is false. You ask about the other two as well, and as far as they know, both hold.</p></li>
-<li><p><b>Decide what to do about the false one.</b> You can see three ways.</p><p>The job could wait until day 34, when any payment made by day 31 must have reached the file, and go by the date the customer paid. Or it could charge on day 31 as planned, and take the fee back if a payment dated day 31 or earlier turns up afterward. Or the requirement itself could change, to "has no payment <i>on our record</i> by day 31".</p></li>
+<li><p><b>Decide what to do about the false one.</b> You can see three ways.</p><p>The job could wait until day 34, when any payment made by day 30 must have reached the file, and go by the date the customer paid. Or it could charge on day 31 as planned, and take the fee back if a payment dated day 30 or earlier turns up afterward. Or the requirement itself could change, to "has no payment <i>on our record</i> by day 30".</p></li>
 </ol>
-<p>The third way needs no extra code, but it means charging people whose money has already arrived. That isn't your decision. It belongs to the head of Finance, and to whoever looks after the contracts. You describe all three, and the head of Finance picks the second: charge on day 31, and take the fee back if the payment turns out to have been in time.</p>
-<p>You've found one piece of work that the message didn't mention, and you found it before anybody wrote code.</p>
+<p>The third way needs no extra code, but it means charging people whose money has already arrived. That isn't your decision. It belongs to the head of Finance, and to whoever looks after the contracts. You describe all three, and the head of Finance picks the second: charge on day 31, and take the fee back if the payment turns out to have been in time. Finance will do that itself. Billing already lets them enter a credit adjustment, which takes an amount off what a customer owes, so your team has nothing extra to build.</p>
+<p>The message didn't mention any of this. Now it's decided, with a name beside it, before anybody has written code.</p>
 <h2>The reason behind the requirement</h2>
 <p>There's one more assumption in what the head of Finance said, further out. They hope the fee will get customers to pay sooner. That only follows if customers pay late by choice, and if 2% is enough to change their minds. A customer who never received the invoice won't pay sooner because of a fee.</p>
-<p>You can't settle that today, and you don't need to before writing the rule. Write it beside the other assumptions, marked as unchecked. Lesson 7 comes back to it.</p>
+<p>You can't settle that today, and you don't need to before writing the rule. Write it beside the other assumptions, marked as unchecked. Lesson 6 comes back to it.</p>
 <h2>The evidence, and the case against it</h2>
-<p>A survey of 228 companies in 10 countries asked which requirements problems they had. Nearly half, 48%, named requirements that were incomplete or hidden. A quarter named people who have trouble separating what they need from a solution they already have in mind.<sup data-s="napire"></sup> The answers came from people who build the software, describing their own experience. The authors say they can't tell how well the sample represents companies in general.</p>
-<p>So the two problems in this lesson, a request that arrives as a solution and an assumption nobody stated, are at least familiar ones.</p>
+<p>False assumptions of this kind have done real harm. On September 14, 1993, a Lufthansa Airbus A320 came in to land at Warsaw in heavy rain. Two of the systems that slow it down, the spoilers on the wings and the reverse thrust of the engines, were meant to work only once the aircraft was on the ground. Their software had to judge that from what it could see, which was mostly the weight resting on the two main legs of the landing gear. The crew had tilted the aircraft against the wind they expected, and the left leg touched down about nine seconds after the right.<sup data-s="warsaw"></sup> During those nine seconds the pilots couldn't get any of the braking to work.<sup data-s="warsaw2"></sup> The aircraft ran off the end of the runway, and two people died.</p>
+<p>The accident report put the main cause on the crew's decisions, and the weather played a part too,<sup data-s="warsaw"></sup> so the software doesn't explain the accident alone. But the requirement was about being on the ground, the software went by weight, and for nine seconds the two weren't the same.</p>
+<p>More ordinary cases seem to be common. In a survey of 228 companies in 10 countries, 48% named incomplete or hidden requirements among their problems. These are the opinions of people who build software, and the authors can't tell how well they represent companies in general.<sup data-s="napire"></sup></p>
 <h2>Going deeper</h2>
 <details class="fold"><summary>Where the separation stops helping</summary><div>
 <ul>
@@ -232,9 +233,6 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <details class="fold"><summary>The line depends on whose software you mean</summary><div>
 <p>To your team, the arrival of the bank's file is a fact about the world. To the people who build the bank's system, it's their specification. Neither is wrong. It means you have to say which software you're talking about before you sort statements into kinds.</p>
 <p>The separation is an argument about how to think clearly. We found no experiment that tests whether teams who use it do better.</p>
-</div></details>
-<details class="fold"><summary>How far to follow the question "why"</summary><div>
-<p>Asking why moves you outward: a fee, so that customers pay sooner, so that the company needn't borrow while it waits, so that the company stays in business. Stop when you reach something that the person in front of you isn't responsible for. For the head of Finance, being paid sooner is a good place to stop.</p>
 </div></details>
 <h2>Exercises</h2>
 <h3 class="sort-of tactical">Tactical</h3>
@@ -265,11 +263,11 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <h3 class="sort-of strategic">Strategic</h3>
 <ol class="problems strategic">
 <li><span class="kind">Judge</span>
-<p>Suppose it had gone differently, and you hadn't asked about the bank's file. The fee is a week from going live, the head of Finance has announced the date to customers, and only now does a collector mention the three-day delay. Around 400 invoices a month reach day 31, about 13 a night, and in a typical month about 50 of those have a payment already on its way. Taking a fee back automatically needs another three weeks of work. Support and Finance will live with whatever you decide for at least a year, since customers will remember how the fee began. What do you recommend, to whom, and what would change your mind?</p>
+<p>Suppose it had gone differently, and you hadn't asked about the bank's file. The fee is a week from going live, the head of Finance has announced the date to customers, and only now does one of the two people in Finance mention the three-day delay. Around 400 invoices a month reach day 31, about 13 a night, and in a typical month about 50 of those have a payment already on its way. Having the job wait for late payments would need another three weeks of work. Support and Finance will live with whatever you decide for at least a year, since customers will remember how the fee began. What do you recommend, to whom, and what would change your mind?</p>
 <details><summary>Compare your answer</summary><div>
-<p><b>A model choice:</b> go to the head of Finance and recommend keeping the date, with a person in the middle. For the first month or so, the job lists the night's fees without charging them. Each morning one of the two people in Finance checks about 13 lines against the bank's website and releases the right ones, which is perhaps half an hour. The automatic way of taking a fee back follows three weeks later. Without this, about one fee in eight would be wrong in the first month of something customers won't like anyway.</p>
-<p><b>What would change it:</b> volume. At 130 a night the collectors can't check by hand, and the date should move. The contract could change it too: if the terms say that a payment counts when the company records it, the 50 fees aren't mistakes, and the question becomes whether the company wants to charge them.</p>
-<p><b>Also defensible:</b> charge on the announced date and reverse wrong fees by hand the same day a customer complains. That's the head of Finance's choice to make, if they've seen the figure of 50 a month.</p>
+<p><b>A model choice:</b> go to the head of Finance and recommend keeping the date, with a person in the middle. For the first month or so, the job lists the night's fees without charging them. Each morning one of the two people in Finance checks about 13 lines against the bank's website and releases the right ones, which is perhaps half an hour. If the job is changed to wait for late payments, that follows three weeks later. Without this, about one fee in eight would be wrong in the first month of something customers won't like anyway.</p>
+<p><b>What would change it:</b> volume. At 130 a night, two people can't check by hand, and the date should move. The contract could change it too: if the terms say that a payment counts when the company records it, the 50 fees aren't mistakes, and the question becomes whether the company wants to charge them.</p>
+<p><b>Also defensible:</b> charge on the announced date, and have Finance take the wrong fees back with a credit adjustment as the payments turn up. That's the head of Finance's choice to make, if they've seen the figure of 50 a month.</p>
 <p><b>The usual miss:</b> treating it as a bug to be fixed quietly. What's unsettled is whether "paid" means sent, received or recorded, and the team can't decide that alone.</p>
 </div></details></li>
 <li><span class="kind">Plan</span>
@@ -302,7 +300,7 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <li><b>Legal,</b> who know what customers have agreed to.</li>
 <li><b>Customers who paid late,</b> who are the only ones who know why.</li>
 </ul>
-<p>Each takes an hour or two, and together they'd take eight. Say you have five. Below are the six sources, and ten facts about the fee. Which source holds which fact is part of our story, and you can't see it in advance, as you couldn't in life. Choose up to five hours of sources and guess how many of the ten facts you'll come back with.</p>
+<p>Each takes an hour or two, and together they'd take eight. Say you have five. Below are the six sources, and ten facts about the fee. As in real life, you won't know in advance what each source can tell you. Choose up to five hours of sources and guess how many of the ten facts you'll come back with.</p>
 <div class="lab" id="lab-2"><div class="two"><div><div id="e-pick"></div><p><b id="e-hours">0 of 5 hours spent</b></p><label for="e-guess">Facts you expect to find</label><select id="e-guess"></select><button type="button" id="e-run" disabled>Go and find out</button></div><div><div id="fig-2"></div><p id="e-say" aria-live="polite" style="margin-top:12px"></p></div></div></div>
 <p>Try a second plan and compare. Several different plans find eight of the ten, and none finds more. They miss different things, though. One never learns why customers pay late. Another never learns what the contract allows, or that the collectors keep a list of disputes in a spreadsheet of their own, where the nightly job can't see it. In the lab, that last one comes up only if you sit and watch. In the worked example further down, you get to it in conversation, by asking to be shown something.</p>
 <p>So there isn't a best plan to memorize. Ask which missing fact would hurt most. If nobody has promised the fee to anyone, why customers pay late matters most, because it could show that the fee won't help. If it's going ahead anyway, the exceptions matter more.</p>
@@ -315,8 +313,9 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <tr><td><b>Records</b></td><td>How many, how often, how late</td><td>Whatever was never entered</td></tr>
 </tbody></table></div>
 <p>You can also use one to check another. If the head of Finance says that disputes are rare, count the rows in the spreadsheet.</p>
+<h2>Who else has a part in the fee</h2>
+<p>So far you've thought of people to ask. Others are affected by the fee and weren't on your list. To find them, follow the fee and see whose hands it passes through. Finance decides on the fee. Legal says whether it's allowed. Your team calculates it. A customer pays it, or calls a support agent to argue about it. And a manager at the end counts it in the Revenue report. You won't talk to all of them, but now you've chosen whom to leave out.</p>
 <div class="def"><p><b>Stakeholder:</b> somebody who'll be affected by a change, or who can stop it.</p><p><b>Elicitation:</b> the work of finding out what stakeholders need, by talking, watching, reading and counting.</p></div>
-<p>To find the stakeholders, follow the thing that's changing and see whose hands it passes through. Finance decides on the fee. Legal says whether it's allowed. Your team calculates it. A customer pays it, or calls a support agent to argue about it. And a manager at the end counts it in the Revenue report. You won't talk to all of them, but now you've chosen whom to leave out.</p>
 <h2>Worked example: an hour with a collector</h2>
 <p>You sit down with one of the collectors. Here are five things you might ask, in order, and what comes back.</p>
 <ol class="work">
@@ -336,7 +335,7 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <p>One small study found "a slight negative influence" of experience on how much an interview turned up. It started with 12 students, and only 10 and 7 of them were in the later analyses, so it's a caution and nothing more. The authors suggest that confidence in one's own experience may get in the way.<sup data-s="aranda"></sup></p>
 </div></details>
 <details class="fold"><summary>When to stop asking</summary><div>
-<p>There's no proof that you've finished. A workable rule is to stop when two sources in a row have added nothing that would change what you build, or when the next answer would cost more to get than being wrong about it.</p>
+<p>There's no proof that you've finished. A workable rule is to stop when two sources in a row have told you nothing that would change what you build. Stop too if finding the next answer would cost more than a wrong guess.</p>
 </div></details>
 <details class="fold"><summary>When people would rather not tell you</summary><div>
 <p>If a change might remove somebody's job or expose a shortcut, they'll be careful with what they say. Be honest about what the change is for. Records help here, and so does watching, if they agree to it.</p>
@@ -378,14 +377,14 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <li><span class="kind">Judge</span>
 <p>The Inventory team is going to replace the handheld scanners' software that 60 warehouse staff use on the night shift. The replacement will be in use for about ten years. The operations director offers to speak for the staff and asks the team not to disturb them, because the busy season starts in two months. What do you advise the team to do, and what would change your mind?</p>
 <details><summary>Compare your answer</summary><div>
-<p><b>A model choice:</b> accept the director as the voice on goals and priorities, and ask for one narrow thing besides: one person, two nights, watching and not interviewing, with the notes shown to the director first. Give a reason the director cares about, such as what one slow week in the busy season would cost. In the meantime, pull the error and timing records from the old scanners, which disturbs nobody. Ten years of use is a good reason to spend two nights now.</p>
+<p><b>A model choice:</b> accept the director as the voice on goals and priorities, and ask for one small thing as well: that one person may spend two nights watching, without interviewing anybody, and show the director the notes first. Give a reason the director cares about, such as what one slow week in the busy season would cost. In the meantime, pull the error and timing records from the old scanners, which disturbs nobody. Ten years of use is a good reason to spend two nights now.</p>
 <p><b>What would change it:</b> if there's a labor dispute going on, a stranger with a notebook does harm, and the shift supervisors and the records have to do. If the director worked nights until last year, their own account is worth much more.</p>
 <p><b>Also defensible:</b> wait until after the busy season to design anything, and use the time to run a small trial with five volunteers.</p>
 </div></details></li>
 <li><span class="kind">Your system</span>
 <p>Think of the system you know best and of whoever usually speaks for its users. For the coming year, decide which decisions you'll accept from that person alone, and which need a second source. Say what the second source would be, and what it would cost.</p>
 <details><summary>What good looks like</summary><div>
-<p><b>A model choice:</b> sort by what the speaker can see. Accept them alone on goals, priorities and budget. Ask for a second source whenever a change touches how the daily work is done, or when a claim has a number in it. Name the source: an hour of watching each quarter, or a standard query on the records. For most teams that's a day or two a quarter. Tell the speaker about the arrangement yourself, and offer them the notes.</p>
+<p><b>A model choice:</b> sort by what the speaker can see. On goals, priorities and budget, that person's word is enough. Ask for a second source whenever a change touches how the daily work is done, or when a claim has a number in it. Name the source: an hour of watching each quarter, or a standard query on the records. For most teams that's a day or two a quarter. Tell the speaker about the arrangement yourself, and offer them the notes.</p>
 <p><b>What would change it:</b> evidence from your own past. Look at the last ten changes that had to be redone. If a second source would have caught none of them, the speaker is doing well, and you can do less.</p>
 <p><b>Also defensible:</b> bring one daily user into every planning meeting instead, if you can keep that up for a year.</p>
 </div></details></li>
@@ -399,23 +398,23 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <h1>Lesson 3: Stories, scenarios and use cases</h1>
 <p class="lead">You've talked to Finance, sat with a collector and looked at the records. The developers who'll build the fee weren't there, so the next job is to write down what you learned in a form they can use. There are three common forms, and each one shows some things and leaves others out.</p>
 <h2>A card for the plan</h2>
-<p>Your team plans its work with cards on a wall, one sentence or so to a card. The developer who'll build the fee writes one:</p>
+<p>Your team plans its work on a shared board, with a sentence or so to a card. The developer who'll build the fee writes one:</p>
 <div class="change"><b>Card</b>As the head of Finance, I want a 2% fee added to overdue invoices, so that customers pay sooner.</div>
 <p>This is called a <b>user story</b>. It names somebody, says what they want, and says why. The "why" is useful: when a question comes up later, a developer can ask which answer would get customers to pay sooner. And because it's so short, it's easy to put in order with the other cards.</p>
 <p>It's short on purpose. It stands for a conversation that still has to happen. So you wouldn't expect it to mention the disputes you heard about in lesson 2, and it doesn't. It also tells you what one person wants, and the customer who'll be charged wants something else. Nobody will write a card for them, because they never asked for the feature.</p>
 <h2>One case, all the way through</h2>
 <p>To get the conversation going, you take one invoice and write down, day by day and with amounts, what would happen to it if the fee were already running:</p>
-<div class="change"><b>Invoice 1017</b>It was for $1,000 and due on March 1. By the night of April 1, nothing had been paid. The job adds a fee of $20. The next monthly statement shows $1,020. On April 20 the customer pays $1,000.</div>
+<div class="change"><b>Invoice 1017</b>It was for $1,000 and due on March 1. By the night of April 1, nothing had been paid. The job adds a fee of $20. The statement that goes out on May 1 shows $1,020. On May 20 the customer pays $1,000.</div>
 <p>This is a <b>scenario</b>. Partway through writing it you have to stop and decide things. Does the fee go on invoice 1017, or on a new invoice of its own? And what about that last sentence? The customer has paid what they ordered and left out the $20. Is the invoice paid or not?</p>
 <p>The card let everybody pass over those questions. The scenario doesn't, because you can't write down an amount without choosing it. What it can't tell you is how many other cases there are. This is one customer, on one path.</p>
-<h2>Every way the path can go</h2>
-<p>To look for the others, write down the ordinary path in a few steps. Then go back to each step and ask what else could be true there. That's a <b>use case</b>. Here are all three forms, for the same five steps.</p>
+<h2>What else can happen at each step</h2>
+<p>To find the other cases, write down the ordinary path in a few steps. Then go back to each step and ask what else could be true there. That's a <b>use case</b>. Here are all three forms, for the same five steps.</p>
 <div class="three" id="fig-3"></div>
 <p>Read down the first picture, and the three steps in the middle are bare. In the second, every step has an amount, and there's only one way through. In the third, each step has a branch, and two of the branches end in a question that nobody has answered yet.</p>
 <div class="def">
 <p><b>User story:</b> who wants something, what it is and why, in a sentence or two.</p>
 <p><b>Scenario:</b> one case followed from beginning to end, with actual values.</p>
-<p><b>Use case:</b> a goal, the ordinary steps toward it, and what else can happen at each step. Those branches are called its <b>extensions</b>.</p>
+<p><b>Use case:</b> somebody's goal, the ordinary steps toward it, and what else can happen at each step. Those branches are called its <b>extensions</b>.</p>
 </div>
 <h2>Worked example: finding the branches of the fee</h2>
 <ol class="work">
@@ -424,9 +423,9 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <li><p><b>Ask at each step what else could be true.</b></p><p>At the first step, the invoice may be disputed. At the second, part of it may have been paid, so the fee should be worked out on the rest. At the third, the job may stop halfway through the night, and the next run mustn't charge anybody twice. At the fourth, the customer may no longer get statements by email. At the fifth, they may pay and leave out the $20.</p></li>
 <li><p><b>Mark what you can't answer.</b> You know what to do about the first three. The last two are open.</p></li>
 <li><p><b>Take the open ones to the person who can decide.</b> The collectors say that customers leave small amounts off all the time. The head of Finance hadn't thought of it, and decides: the $20 stays on the next statement, and nobody phones about it. The automatic reminder mentions it, and that's all. Customers without email get a printed statement, as they do now.</p></li>
-<li><p><b>Cut the work into cards again.</b> The first card is the ordinary path with the first three branches. The second is taking a fee back, which lesson 1 showed you'd need. The third is showing a leftover fee on later statements. Each can be finished separately, as long as the second is ready soon after the first.</p></li>
+<li><p><b>Cut the work into cards again.</b> The first card is the ordinary path with the first three branches. The second is showing a leftover fee on later statements. (Taking a fee back needs no card, since Finance does it by hand.) Under each card go its <b>acceptance criteria</b>, the conditions it has to meet to count as done. They're often written like this: "Given an invoice with $1,000 unpaid, when the job runs for day 31, then the invoice shows a fee of $20."</p></li>
 </ol>
-<p>That took about half an hour. The use case has done its work, and you can throw it away once the cards exist. What lasts is the decisions it brought out.</p>
+<p>You can throw the use case away once the cards exist. What lasts is the decisions it brought out.</p>
 <h2>Which form to start with</h2>
 <p>Choose by what you don't know yet. If you don't know what to do first, write stories and put them in order. If you suspect two people mean different things, give them one scenario with numbers. If you're worried about what could go wrong in something with several steps, write a use case.</p>
 <p>Whichever you choose, ask one more question at the end: who's affected by this and appears nowhere in it? For the fee, that's the customer, and the support agent who'll take their call.</p>
@@ -448,13 +447,13 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <h3 class="sort-of tactical">Tactical</h3>
 <ol class="problems tactical">
 <li><span class="kind">Recall</span>
-<p>A developer shows you the card for the fee and says, "The requirement is on here." What does the card hold that a developer will need later, and which two things from this lesson will they not find on it?</p>
+<p>A developer shows you the card for the fee and says, "The requirement is on here." Name one thing on the card that will help a developer later. Then name two things about the fee that they'd still have to find out.</p>
 <details><summary>Answer</summary><div>
-<p>It holds who wants the fee and why, and the reason will help them choose between possible answers.</p>
-<p>It doesn't hold the branches, such as a disputed or a part-paid invoice. And it doesn't say anything from the customer's side, or the support agent's. You could also say that it has no amounts, so two people can agree with it and mean different fees.</p>
+<p>The reason, "so that customers pay sooner", will help them choose between possible answers.</p>
+<p>They'd still have to find out what happens on the branches, such as a disputed or a part-paid invoice, and what the fee comes to on a real invoice. What it means for the customer and the support agent isn't there either. Any two of these will do.</p>
 </div></details></li>
 <li><span class="kind">Apply</span>
-<p>The company wants customers to be able to pay an invoice by card on its website. The ordinary path: 1. The customer chooses an invoice. 2. They enter a card. 3. The card company approves the payment. 4. Billing records the payment. 5. A receipt is emailed. Write at least one extension for each step, and mark the two that could cost the most.</p>
+<p>Customers can pay an invoice by card on the company's website. The ordinary path: 1. The customer chooses an invoice. 2. They enter a card. 3. The card company approves the payment. 4. Billing records the payment. 5. A receipt is emailed. Write at least one extension for each step, and mark the two that could cost the most.</p>
 <details><summary>Answer</summary><div>
 <ul>
 <li>Step 1: a colleague of theirs paid the same invoice a minute ago.</li>
@@ -512,11 +511,11 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <p>One example settles one case. To cover the others, you need the words in the rule to have fixed meanings. Three of them need it: "past due", "unpaid" and "disputed".</p>
 <p>Define each so that somebody could test it. That is, given an invoice, two people would come to the same answer without talking to each other.</p>
 <div class="def">
-<p><b>Days past due:</b> today's date minus the due date, counted in calendar days. An invoice due on March 1 is 31 days past due on April 1.</p>
+<p><b>Days past due:</b> the date on which the job runs minus the due date, counted in calendar days. The job runs at 2 in the morning. So on the run of April 1, an invoice due on March 1 is 31 days past due.</p>
 <p><b>Unpaid balance:</b> the invoice total minus the payments on record. A late fee isn't part of it, so there's never a fee on a fee.</p>
-<p><b>Disputed:</b> somebody has entered a dispute on the invoice, in Support or in Finance, and it hasn't been closed. It starts on the day it's entered, and it covers the whole invoice.</p>
+<p><b>Disputed:</b> somebody has entered a dispute on the invoice, in Support or in Finance, and it hasn't been closed. A dispute counts from the day it's entered, and covers the whole invoice.</p>
 </div>
-<p>The last one took some discussion. Customers sometimes dispute one line out of ten. The collectors could have recorded which line, but they don't today, and the head of Finance decides that the whole invoice will wait. That's simple, and now it's written down. A short list like this one is called a <b>glossary</b>.</p>
+<p>The first one matters to the customer. It makes day 30 the last day to pay in, because the fee comes at 2 in the morning on day 31. The last one took some discussion, because customers sometimes dispute one line out of ten. The head of Finance decides that the whole invoice will wait. A short list like this is called a <b>glossary</b>.</p>
 <h2>When several conditions combine</h2>
 <p>The rule also depends on several things at once. An invoice may be late, or disputed, or have a fee already, in any combination. In a sentence, it's easy to miss a combination nobody thought about. In a table you can lay them all out and see.</p>
 <h2>Worked example: a table for the fee</h2>
@@ -529,13 +528,22 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <li><p><b>Write down the amount, since the table doesn't hold it.</b> 2% of the unpaid balance, rounded to the nearest cent, with half a cent rounded up. For $1,234.75 unpaid, 2% is $24.695, so the fee is $24.70.</p></li>
 </ol>
 <div class="def"><p><b>Decision table:</b> every combination of a set of conditions, with one outcome for each.</p></div>
-<p>To finish, write an example for each column and send those as well. Invoice 1017 with $1,000 unpaid on day 30 gets nothing. On day 31 it gets $20. On day 31 with an open dispute it gets nothing, and on day 32, if it was charged the night before, nothing more.</p>
-<p>The rule is now settled, and it's the one the rest of the course uses:</p>
-<div class="change"><b>The late fee</b>Once per invoice, charge 2% of the unpaid balance, with half a cent rounded up, when the invoice is 31 or more days past due. Don't charge it while the invoice is disputed.</div>
+<p>Then write an example for each column and send those as well. Each is about invoice 1017, with $1,000 unpaid.</p>
+<ul>
+<li>Day 30: no fee.</li>
+<li>Day 31: $20.</li>
+<li>Day 31, with an open dispute: no fee.</li>
+<li>Day 32, with the $20 already charged for day 31: no second fee.</li>
+</ul>
+<h2>From which day the rule counts</h2>
+<p>One question is left, and no single invoice brings it up. On the day the fee starts, about 1,900 older invoices will already be more than 30 days late. By the rule so far, all of them would be charged on the first night, although nobody has told those customers about a fee.</p>
+<p>You ask the head of Finance, who decides that only invoices due on or after November 1 count. Customers with older ones will get a letter first. The rule is now settled, and it's the one the rest of the course uses:</p>
+<div class="change"><b>The late fee</b>Once per invoice, charge 2% of the unpaid balance, with half a cent rounded up, when the invoice is 31 or more days past due. Don't charge the fee while the invoice is disputed. Only invoices due on or after November 1 count.</div>
+<p>Beside it you note what was decided in lesson 1. If a payment made by day 30 reaches the record late, Finance takes the fee back with a credit adjustment.</p>
 <h2>The evidence, and the case against it</h2>
 <p>There are long lists of advice about wording requirements, and not all of it has been tested. In one experiment, 25 people, 19 of them working in the field and 6 of them students, read requirements that had certain faults planted in them. They then drew a diagram of what each requirement described. Sentences in the passive voice made only a small difference. Pronouns that could point at two things, such as an "it" with two possible meanings, led people to connect the wrong things.<sup data-s="frattini"></sup></p>
-<p>We read only the summary and the account of who took part. The experiment measured diagrams, and it can't say what would have happened to the code. Still, it suggests where to look first. Check every "it" and "its". Then check that the sentence says who acts, wherever that could be one of two parties.</p>
-<p>Precision has a limit of its own. A complete table for a fee that the contract forbids is still wrong, and lessons 5 and 8 deal with that.</p>
+<p>The experiment measured diagrams, so it can't say what would have happened to the code. Still, it suggests where to look first. Check every "it" and "its". Then check that the sentence says who acts, wherever that could be one of two parties.</p>
+<p>Precision has a limit of its own. A complete table for a fee that the contract forbids is still wrong, and lesson 5 deals with that.</p>
 <h2>Going deeper</h2>
 <details class="fold"><summary>Sentence patterns: EARS</summary><div>
 <p>Alistair Mavin and colleagues wrote a small set of patterns for requirements, the Easy Approach to Requirements Syntax, or <b>EARS</b>. Each pattern leaves a place for the condition and for who acts.<sup data-s="ears"></sup></p>
@@ -553,24 +561,24 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <p>In a study first posted in 2025, six AI models worked on up to 500 real problem reports from open source projects, both complete and with details removed. Left to themselves, they mostly didn't ask about what was missing. When they had to ask, and somebody answered, results on the thinned reports improved by up to 74%.<sup data-s="ambig"></sup> Another model had removed the details, and the person answering was simulated, and may have been more helpful than a busy colleague.</p>
 </div></details>
 <details class="fold"><summary>The rule as code</summary><div>
-<p>Each condition answers a question that the first sentence left open. Amounts are whole cents.</p>
+<p>Each condition answers a question that the first sentence left open. Amounts are whole cents, and FEE_START is November 1.</p>
 <pre><code>const unpaid = invoice.total - invoice.paid;   // payments on record
 const due = invoice.daysPastDue &gt; 30      // day 30 is not late enough
+  &amp;&amp; invoice.dueDate &gt;= FEE_START      // older ones get a letter
   &amp;&amp; !invoice.disputed
   &amp;&amp; !invoice.lateFeeCharged              // once per invoice
   &amp;&amp; unpaid &gt; 0;
 // 2%, half a cent rounded up
 const fee = due ? Math.floor((unpaid * 2 + 50) / 100) : 0;</code></pre>
 </div></details>
-<details class="fold"><summary>Large tables, and questions that can wait</summary><div>
+<details class="fold"><summary>Tables that get too large</summary><div>
 <p>Ten yes-or-no conditions give 1,024 combinations. Split a rule like that into smaller ones that feed each other.</p>
-<p>And not every question has to be answered at once. If you'll learn the answer by trying something, write down that it's open and who will decide. An open question everybody can see does less harm than a guess nobody knows about.</p>
 </div></details>
 <h2>Exercises</h2>
 <h3 class="sort-of tactical">Tactical</h3>
 <ol class="problems tactical">
 <li><span class="kind">Apply</span>
-<p>Use the settled rule to give the fee for each invoice tonight. None has a fee yet. (a) $500 total, nothing paid, 30 days past due. (b) $2,310.40 total, $310.40 paid, 31 days past due. (c) $1,000 total, nothing paid, 33 days past due, with a dispute entered on day 20 and still open. (d) The same as (c), except that a collector closed the dispute this morning.</p>
+<p>Use the settled rule to give the fee for each invoice tonight. All four fell due after November 1, and none has a fee yet. (a) $500 total, nothing paid, 30 days past due. (b) $2,310.40 total, $310.40 paid, 31 days past due. (c) $1,000 total, nothing paid, 33 days past due, with a dispute entered on day 20 and still open. (d) The same as (c), except that a collector closed the dispute this morning.</p>
 <details><summary>Answer</summary><div>
 <p>(a) None. Day 30 isn't more than 30.</p>
 <p>(b) $2,310.40 less $310.40 is $2,000 unpaid, and 2% of that is $40.00.</p>
@@ -589,7 +597,7 @@ const fee = due ? Math.floor((unpaid * 2 + 50) / 100) : 0;</code></pre>
 <details><summary>Answer</summary><div>
 <p>There are three conditions (five years, manager, part-time), so eight combinations. The four full-time ones are clear: 25 days for five years, for a manager, and for both, and 20 for neither.</p>
 <p>The four part-time ones aren't. By one reading, part-timers fall under "everyone else" and get 20. By another, "unless" takes them out of this rule altogether, and some other rule applies, perhaps 25 or 20 days in proportion to their hours. By a third, "unless" belongs only to the managers, so a part-timer with five years' service gets 25.</p>
-<p>If you counted only three, leaving out the part-timer with neither five years nor a manager's job, that's fair. Most readings give them 20.</p>
+<p>You may have listed only three doubtful combinations, and left out the part-timer with neither five years' service nor a manager's job. That's fine too, since most readings give that person 20 days.</p>
 <p>An example would settle the rest: "Three days a week, six years' service, not a manager. How many days?"</p>
 </div></details></li>
 <li><span class="kind">This week</span>
@@ -601,7 +609,7 @@ const fee = due ? Math.floor((unpaid * 2 + 50) / 100) : 0;</code></pre>
 <h3 class="sort-of strategic">Strategic</h3>
 <ol class="problems strategic">
 <li><span class="kind">Judge</span>
-<p>Seven people now answer for rules in Billing, Orders and the Revenue report. In the past year three faults reached customers because two teams read a rule differently. Each cost about a week to put right. A colleague suggests that from now on no rule about money may be built without a decision table approved by Finance. Finance has told you that they can spare about two hours a month. What policy would you propose for the next year, and what would change your mind?</p>
+<p>Billing, Orders and the Revenue report each apply rules about money, and different people look after them. In the past year three faults reached customers because two teams read a rule differently. Each cost about a week to put right. A colleague suggests that from now on no rule about money may be built without a decision table approved by Finance. Finance has told you that they can spare about two hours a month. What policy would you propose for the next year, and what would change your mind?</p>
 <details><summary>Compare your answer</summary><div>
 <p><b>A model choice:</b> ask for a table and examples only where a rule has two or more conditions and a wrong result would reach a customer or the books. Have Finance approve the examples, and not the tables, because checking eight amounts takes them ten minutes. That fits in two hours a month if there are fewer than about ten such rules a month. Small wording changes go through without it. Count the faults of this kind for a year. There were three, so if there are still three, the policy isn't working.</p>
 <p><b>What would change it:</b> if the three faults turn out to have come from rules that were clear and coded wrongly, this is a testing problem, and tables approved by Finance won't help. If Finance can't keep to two hours, name one person per team who may approve, and have Finance check a sample.</p>
@@ -659,7 +667,7 @@ const fee = due ? Math.floor((unpaid * 2 + 50) / 100) : 0;</code></pre>
 <details><summary>Compare your answer</summary><div>
 <p><b>A model choice:</b> ask for one year of loan records and permission to phone ten people who were late. The app assumes that people forget. If that's so, a text message two days before the due date could be tried at one branch next month for very little, and the staff could keep it going for years. Propose spending a few thousand dollars on that trial, and deciding about the rest in six months.</p>
 <p><b>What would change it:</b> if the grant pays for an app and nothing else, build the reminder into the smallest app that qualifies, and put aside money for its upkeep. If the calls show that people are late because they can't get to the library, neither an app nor a message helps, and the money is better spent on return boxes.</p>
-<p><b>Also defensible:</b> question the goal. If a late book costs the library almost nothing, count missing books instead.</p>
+<p><b>Also defensible:</b> ask whether late books are the right thing to work on. If a late book costs the library almost nothing and a lost one has to be replaced, aim at lost books.</p>
 </div></details></li>
 <li><span class="kind">Plan</span>
 <p>Your company buys a delivery-planning system from a supplier. The contract has a 90-page specification that both sides signed. In the sixth week, the sentence "the system shall respond promptly" turns into an argument, and the supplier wants $45,000 more for a faster design. The dispatchers who will use the system weren't asked. Five more stages of the project are still to come, over 14 months. Decide what you'd do about "promptly", and how you'd keep the next 14 months from going the same way.</p>
@@ -685,14 +693,14 @@ const fee = due ? Math.floor((unpaid * 2 + 50) / 100) : 0;</code></pre>
 <h1>Lesson 5: Constraints and qualities</h1>
 <p class="lead">The rule for the fee is settled, so you know what Billing has to do. People have also been telling you how it should do it. The nightly job mustn't take too long, customers should be able to read the new line on their statement, and the whole thing has to be legal. Everybody agrees with all three, and so far nobody could say whether you've met them.</p>
 <h2>From a wish to something you can check</h2>
-<p>Start with the nightly job. It begins at 2 in the morning, to close the day that has just ended. It loads the bank's file, and now it will work out fees as well. On the first of the month it also prepares the statements for about 3,000 customers, which go out at 6. That's what's behind "mustn't take too long".</p>
+<p>Start with the nightly job. It begins at 2 in the morning, and it may take about two hours. It loads the bank's file, and now it will work out fees as well. On the first of the month it also prepares the statements for about 3,000 customers, which go out at 6. That's what's behind "mustn't take too long".</p>
 <p>To turn that into something you can check, answer four questions. What will you measure? Under what conditions? What's the limit? How will somebody look it up?</p>
 <div class="change"><b>The nightly job</b>On the first of the month, with 3,000 statements to prepare, the job that starts at 2 a.m. has finished by 4 a.m., according to its own log.</div>
-<p>Why 4, when the statements go out at 6? If the job fails, somebody has to start it again, and the second run may also need two hours. A limit of 4 leaves room for one failure. The picture shows both runs.</p>
+<p>Why 4, when the statements go out at 6? If the job fails, it has to run again, and the second run may also need two hours. A limit of 4 leaves room for one more run, as the picture shows, and nothing to spare. So you add that a job that fails has to start again by itself, without waiting for somebody to wake up. If it fails in its last minutes, the restart itself may make the statements a few minutes late, and Finance can live with that.</p>
 <div id="fig-5" style="margin-bottom:20px"></div>
-<p>The conditions are easy to leave out. On an ordinary night, with no statements, the job takes a few minutes, and a check on an ordinary night would tell you nothing about the first of the month.</p>
+<p>The conditions are easy to leave out. On an ordinary night there are no statements to prepare, so a check then would tell you little about the first of the month.</p>
 <h2>Where the limit comes from</h2>
-<p>Anybody can make up a number, and a made-up one looks as solid as a good one. Write down beside each limit where it came from. There are three good places.</p>
+<p>Anybody can make up a number, and a made-up one looks as solid as a good one. Write down beside each limit where it came from. There are three good places, and the job's limit came from the second.</p>
 <ul>
 <li><b>What happens today.</b> If people are content with things as they are, "no slower than now" will do, once you've measured now.</li>
 <li><b>The point where something goes wrong.</b> For the job, that's the statements going out at 6.</li>
@@ -709,37 +717,39 @@ const fee = due ? Math.floor((unpaid * 2 + 50) / 100) : 0;</code></pre>
 <p id="k-say" aria-live="polite" style="min-height:4.6em;margin-top:12px"></p></div>
 <div id="k-show"></div></div></div>
 <p>The lightest gray that passes on white is #767676. The next one, #777777, comes to 4.48 and fails, although most people couldn't tell the two apart. With the number in hand, the designer and Support have nothing left to argue about. The designer can have any gray up to that one.</p>
-<p>It settles only what it measures, though. A statement can pass on contrast and still be useless to a customer whose software reads it aloud.</p>
+<p>It settles only what it measures, though. A statement can pass on contrast and still be useless to a customer whose software reads it aloud. And once some qualities have numbers, people attend to those and forget the rest. "The line about the fee shouldn't sound like a threat" matters to customers, and it has no unit. For a quality like that, name a person who'll judge it, and show them the text.</p>
 <h2>Qualities and constraints</h2>
-<p>You now have two kinds of statement that your rule didn't contain.</p>
+<p>The rule from lesson 4 said what Billing must do. Now you have two other kinds of statement beside it.</p>
 <div class="def">
+<p><b>Functional requirement:</b> something the software must do. The rule for the fee is one.</p>
 <p><b>Quality requirement:</b> how well the software must do something, such as how fast or how readably.</p>
 <p><b>Constraint:</b> a limit that you aren't free to trade away, because a law, a contract or something you can't change sets it.</p>
 </div>
-<p>One statement can be both. Readable text is a quality, and the company could weigh it against the designer's wishes. If a customer's contract demands WCAG level AA, then 4.5 is a constraint as well, and there's nothing to weigh. To tell whether you have a constraint, ask who would stop you if you ignored it. If nobody would, it's a preference, and it has a price like any other.</p>
-<p>Quality requirements are often called "non-functional", as if they weren't about what the software does. Jonas Eckhardt and two colleagues looked at 530 requirements with that label, from 11 specifications at five companies. About three quarters of them described something the system does.<sup data-s="eckhardt"></sup> Those can be written, built and tested like any other requirement. The companies were selected, and about one in six of the original requirements was left out as too vague or out of scope, so don't lean on the exact share.</p>
+<p>A statement can be a quality and a constraint at once. Readable text is a quality, and the company could weigh it against the designer's wishes. If a customer's contract demands WCAG level AA, then 4.5 is a constraint as well, and there's nothing to weigh. To tell whether you have a constraint, ask what would happen if you ignored it. If a law or a contract would be broken, or the thing simply couldn't work, it's a constraint. If somebody would be disappointed, it's a preference, and it has a price like any other.</p>
+<p>Some qualities go unmentioned until you ask. Nobody has said who may take a fee off an invoice, because everybody assumes that it's Finance. So you write that down as well, as a requirement about security: "Only Finance can take a fee off an invoice, and Billing records who did it and why." It has no number in it, and it can still be checked. Sign in as a support agent, and try.</p>
 <h2>Worked example: is the fee legal?</h2>
 <p>"It has to be legal" is the hardest of the three, because the details depend on the customer's country and contract. You won't answer it yourself. Your part is to turn it into questions for Legal and to turn their answers into something Billing can follow. This shows the way of working, and isn't legal advice.</p>
 <ol class="work">
 <li><p><b>List what could apply.</b> There's the contract between the company and the customer, and the law on late payment where the customer is. You ask Legal to confirm the list.</p></li>
-<li><p><b>Get an answer on the contract.</b> The company's standard terms have allowed a late charge of up to 2% for years, and Finance has never used it. Most customers signed those terms. So the fee is allowed for them, and 2% is now a constraint: Finance can't later raise it to 3% without new terms.</p></li>
-<li><p><b>Look at one of the laws.</b> Some customers are in the United Kingdom. There, when a contract between businesses sets no rate, the supplier can claim interest at 8% a year above the Bank of England's base rate.<sup data-s="ukgov"></sup> A contract can put its own remedy in place of that only if it's a substantial one, which depends on whether it's enough to compensate the supplier or to deter late payment, and whether relying on it is fair.<sup data-s="ukact"></sup></p><p>Whether a single charge of 2% is substantial is a question for Legal, and you put it to them in those words.</p></li>
+<li><p><b>Get an answer on the contract.</b> The company's standard terms have allowed a late charge of up to 2% for years, and Finance has never used it. Most customers signed those terms, and Legal confirms in writing that the fee is allowed for them. That also makes 2% a constraint: Finance can't later raise it to 3% without new terms.</p></li>
+<li><p><b>Look at one of the laws.</b> Some customers are in the United Kingdom. There, when a contract between businesses sets no rate, the supplier can claim interest at 8% a year above the Bank of England's base rate.<sup data-s="ukgov"></sup> A contract can set its own late charge in place of that interest, but only if the charge is what the law calls substantial. Two things count in deciding that: whether the charge is enough to compensate the supplier or to discourage late payment, and whether it's fair to rely on it.<sup data-s="ukact"></sup></p><p>Whether a single charge of 2% is substantial is a question for Legal, and you put it to them in those words.</p></li>
 <li><p><b>Write down the source, and the day you looked.</b> Rules change. In December 2026 a bill was before the UK Parliament<sup data-s="ukbill"></sup> that would require interest at 8% above the base rate on late payments between businesses, and limit payment terms to 60 days.<sup data-s="ukover"></sup> An entry with the date, the person in Legal who confirmed it and a day to look again tells the next reader whether to trust it.</p></li>
-<li><p><b>Ask what Billing now has to know.</b> Here it's which customers signed the standard terms and which have a contract of their own. You aren't sure that Billing's records show that. You write it down as an open question, with a name beside it.</p></li>
+<li><p><b>Ask what Billing now has to know.</b> Here it's which customers are on the standard terms. About 300 aren't. They have contracts of their own, and Legal will need some months to read them all. Until then nobody knows whether the fee is allowed for them, so they can't be charged it. You write that down as a requirement: "At launch the fee is switched on only for the customers on a list, and the list holds only customers on the standard terms."</p></li>
 </ol>
-<p>The last step is easy to skip, since the legal answer feels like the end. But a legal rule that depends on a fact the software doesn't have can't be followed by the software. Lesson 8 shows what became of this one.</p>
-<h2>The case against numbers</h2>
-<p>What has a number gets attention, and what has none may be dropped. That's a real cost. "The notice shouldn't sound like a threat" matters to customers, and it has no unit. Name a person who'll judge it, and show them the text. And keep numbers for the qualities where missing the limit would do some harm.</p>
+<p>The last step is easy to skip, since the legal answer feels like the end. But a legal rule that depends on a fact the software doesn't have can't be followed by the software. And a question about who may be charged has to be answered before anybody is, or the people it concerns have to be left out. Lesson 8 comes back to the 300.</p>
 <h2>Going deeper</h2>
-<details class="fold"><summary>Qualities nobody mentioned: security and privacy</summary><div>
+<details class="fold"><summary>Finding the qualities nobody mentioned</summary><div>
 <p>People ask for speed because they've felt its absence. They rarely mention who shouldn't be able to do something. An international standard, ISO/IEC 25010, sorts a product's quality into nine characteristics,<sup data-s="iso"></sup> and going through a list like that is one way to notice what's missing.</p>
-<p>For the fee, two are worth writing down. <b>Security:</b> only a collector or their supervisor can take a fee back, and Billing records who did it and why. <b>Privacy:</b> a support agent sees that an invoice is disputed, and doesn't see the collectors' private notes about the customer.</p>
-<p>To test the first, write an <b>abuse case</b>: a scenario in which somebody means harm. "A support agent's friend owes $20,000. The agent takes the $400 fee off and leaves the reason blank." If your requirements don't say what happens next, they have a gap.</p>
+<p>Beside the requirement about taking fees off, one about <b>privacy</b> is worth writing down for the fee: a support agent sees that an invoice is disputed, and doesn't see the collectors' private notes about the customer.</p>
+<p>To test the one about security, write an <b>abuse case</b>: a scenario in which somebody means harm. "A support agent's friend owes $20,000. The agent takes the $400 fee off and leaves the reason blank." If your requirements don't say what happens next, they have a gap.</p>
 </div></details>
-<details class="fold"><summary>A rule whose date moved</summary><div>
+<details class="fold"><summary>Why "non-functional" is a poor name for qualities</summary><div>
+<p>Quality requirements are often called "non-functional", as if they weren't about what the software does. Jonas Eckhardt and two colleagues looked at 530 requirements with that label, from 11 specifications at five companies. About three quarters of them described something the system does.<sup data-s="eckhardt"></sup> Those can be written, built and tested like any other requirement. The companies were selected, and about one in six of the requirements was left out as vague or out of scope, so the share is only a guide.</p>
+</div></details>
+<details class="fold"><summary>US accessibility rules for public bodies</summary><div>
 <p>In the United States, a federal rule requires state and local governments to make their web content meet WCAG 2.1 at level AA. Those serving 50,000 people or more had until April 24, 2026. Four days before, an interim rule moved that to April 26, 2027, and the date for smaller governments, and special districts of any size, to April 26, 2028. It has exceptions, and it can change again. It also covers content that a public body provides through contracts with others,<sup data-s="ada26"></sup> so a supplier can find the requirement in its next contract.</p>
 </div></details>
-<details class="fold"><summary>Limits that hold one at a time</summary><div>
+<details class="fold"><summary>When every screen is fast and the whole job is slow</summary><div>
 <p>Each screen can meet its limit, and a job that crosses six screens still takes too long. Write at least one requirement for a whole piece of work, from beginning to end.</p>
 <p>And a limit checked once, before release, only tells you about that day. <a href="../SENG-105/#lesson-1">SENG-105, lesson 1</a> is about watching it afterward. For requirements that shape the design of a whole system, see <a href="../ARCH-100/#lesson-2">ARCH-100, lesson 2</a>.</p>
 </div></details>
@@ -753,10 +763,10 @@ const fee = due ? Math.floor((unpaid * 2 + 50) / 100) : 0;</code></pre>
 <p>The limit is the point where something goes wrong: the agent starts apologizing. The "95 of 100" is a choice you made, and you should say so. It means that an agent taking 40 calls a day would have to apologize about twice. Ask an agent whether that's acceptable.</p>
 </div></details></li>
 <li><span class="kind">Analyze</span>
-<p>For each of these, say whether it's a constraint or a preference, and who would stop you. (a) A developer: "The fee has to be stored in our existing database." (b) Legal: "We have to keep invoices for as long as the tax authority says." (c) The designer: "Small print on the statement has to be our brand gray," which is #999999 and has a contrast of 2.85 to 1 on white. A large customer's contract requires WCAG level AA.</p>
+<p>For each of these, say whether it's a constraint or a preference, and what would happen if you ignored it. (a) A developer: "The fee has to be stored in our existing database." (b) Legal: "We have to keep invoices for as long as the tax authority says." (c) The designer: "Small print on the statement has to be our brand gray," which is #999999 and has a contrast of 2.85 to 1 on white. A large customer's contract requires WCAG level AA.</p>
 <details><summary>Answer</summary><div>
-<p>(a) You can't tell yet. Ask who'd refuse a second database. If the answer is a person with the authority to refuse, it's a constraint for your team. If it's "we've always done it this way", it's a preference, and probably a sensible one.</p>
-<p>(b) A constraint. The tax authority would stop you. Look up the period for each country, and write down the source and the date.</p>
+<p>(a) You can't tell yet. Ask what would happen if you used a second database. If a contract or a company rule would be broken, it's a constraint for your team. If the answer is "we've always done it this way", it's a preference, and probably a sensible one.</p>
+<p>(b) A constraint. You'd be breaking the law. Look up the period for each country, and write down the source and the date.</p>
 <p>(c) A preference, and it runs into a constraint. 2.85 is below 4.5, and the customer can hold you to the contract. Small print has to be darker. The brand gray can stay where it isn't text.</p>
 </div></details></li>
 <li><span class="kind">Apply</span>
@@ -776,7 +786,7 @@ const fee = due ? Math.floor((unpaid * 2 + 50) / 100) : 0;</code></pre>
 <p><b>Also defensible:</b> pay for an outside audit first, which takes a few weeks and gives you a list the cities will trust.</p>
 </div></details></li>
 <li><span class="kind">Your system</span>
-<p>List the limits that your own system is said to have: speeds, hours, budgets, technologies, rules. For each, find who'd stop you if you ignored it. Then pick the one that costs your team most, and decide whether you'd ask to have it lifted in the coming year.</p>
+<p>List the limits that your own system is said to have: speeds, hours, budgets, technologies, rules. For each, find out what would happen if you ignored it. Then pick the one that costs your team most, and decide whether you'd ask to have it lifted in the coming year.</p>
 <details><summary>What good looks like</summary><div>
 <p><b>A model choice:</b> a short table with the limit, its source, the day it was last checked and the cost. In most such lists some entries have no source anybody can name. Choose the expensive one with the weakest source, work out what the team could do in a year without it, and take that to whoever could lift it. Ask for a trial on one part of the system if lifting it altogether is too much.</p>
 <p><b>What would change it:</b> finding the source. If it turns out to be a contract or a law, stop asking, and put the clause in the table for the next person.</p>
@@ -789,143 +799,53 @@ const fee = due ? Math.floor((unpaid * 2 + 50) / 100) : 0;</code></pre>
 </section>
 
 <section id="v-lesson-6">
-<h1>Lesson 6: Disagreement and order</h1>
-<p class="lead">You have a rule, its limits and a list of what has to be built. The next step is getting agreement to build it, and finding it a place among the other work your team has promised. Word of the fee has gone around by now, and not everybody likes it.</p>
-<h2>Three views of the fee</h2>
-<p>The head of Finance wants to charge every late invoice. The head of Sales comes to see you and wants nine large customers left out. They're the nine the collector told you about in lesson 2, who always pay late and always pay in the end. The head of Support would rather have no fee at all, because Support will take the calls.</p>
-<p>You could pick one of these yourself and build it. But then an engineering team would have decided which customers the company charges, and nobody would have noticed it being decided. What you can do is find out what the disagreement is made of, because there's more than one kind here.</p>
-<h2>What kind of disagreement is it?</h2>
-<p>You get the three of them to talk to you, one at a time, and write down what each says.</p>
-<p><b>Some of it is about words.</b> The head of Sales says that the nine customers "aren't really late". It turns out that in Sales, a customer counts as late after 60 days. You show them invoice 1017 and the definition from lesson 4, and that part is over within a minute.</p>
-<p><b>Some of it is about facts.</b> The head of Support expects hundreds of calls a month. The head of Finance expects ten. Nobody needs to win that argument, because it can be counted. About 400 invoices a month will get a fee. If one in ten of those customers calls, that's 40 calls. You don't know yet whether it's one in ten, and you can find out in the first month.</p>
-<p><b>What's left is about what people want.</b> Sales gains if the nine are spared, and Finance loses the fees and has to explain the exception. They both understand the words and agree on the facts. No amount of looking things up will settle it. It needs somebody who answers for both Sales and Finance. In this company, that's the managing director.</p>
-<p>That order is useful: first words, then facts, then wants. The first two you can often clear up yourself. What remains is usually small enough to fit on a page, with the choice, what each option would cost and what you recommend.</p>
-<p>The managing director reads your page and decides. Everybody is charged, including the nine, because an exception would be hard to defend to the other customers. Sales will hear a week ahead, so that they can call the nine themselves. You write down who decided, when and why.</p>
-<h2>What should the team build first?</h2>
-<p>The fee isn't the only thing your team has been asked for. Two other requests are waiting, and the three will be built one after another. For each, you have an estimate of how long it will take and what it's worth to the company for every week that it's in use.</p>
-<div class="scroll"><table><thead><tr><th>Request</th><th>Weeks to build</th><th>Worth per week in use</th></tr></thead><tbody>
-<tr><td>The late fee</td><td>3</td><td>$1,800</td></tr><tr><td>A page where customers can pay by card</td><td>6</td><td>$2,400</td></tr><tr><td>An export of invoices for the auditors</td><td>1</td><td>$800</td></tr></tbody></table></div>
-<p>The $1,800 comes from the head of Finance: about 400 fees a month of around $20 each is $8,000 a month, or a little over $1,800 a week if they're all paid. The other two are estimates by the people who asked for them.</p>
-<p>Each week that a request isn't finished, the company goes without what it's worth. That's its <b>cost of delay</b>. If the fee is finished at the end of week 4, its delay has cost 4 &times; $1,800 = $7,200.</p>
-<p>Each of the three has to wait for whatever comes before it, so the order changes the total. Which order would you choose? Press the requests in that order. The boxes show when each is being built, and the amounts on the right show what its delay has cost by the time it's ready.</p>
-<div class="lab" id="lab-6"><div class="opts" id="o-opts" role="group" aria-label="Build order"></div><div id="fig-6" style="margin-top:14px"></div><p id="o-say" aria-live="polite" style="min-height:4.4em;margin:12px 0 0"></p></div>
-<p>The card page is worth the most each week, so it's tempting to start there. But it takes six weeks, and the other two lose money all that time. The cheapest order starts with the smallest request.</p>
-<h2>Worked example: finding the cheapest order</h2>
-<p>Take two requests next to each other in the queue. Whichever goes first makes the other one wait for as long as it takes to build. So a request earns an early place by being worth a lot, and also by being short. One number combines the two: its value per week, divided by the weeks it takes.</p>
-<ol class="work">
-<li><p><b>Divide.</b> The export: $800 &divide; 1 = 800. The fee: $1,800 &divide; 3 = 600. The card page: $2,400 &divide; 6 = 400.</p></li>
-<li><p><b>Put the largest first.</b> The export, then the fee, then the card page.</p></li>
-<li><p><b>Work out what the waiting costs.</b> The export is ready after week 1, the fee after week 4 and the card page after week 10.</p><p>That's 1 &times; $800 + 4 &times; $1,800 + 10 &times; $2,400 = $32,000.</p></li>
-<li><p><b>Compare with starting from the most valuable.</b> The card page, the fee and then the export comes to 6 &times; $2,400 + 9 &times; $1,800 + 10 &times; $800 = $38,600. The same work, in another order, costs $6,600 more.</p></li>
-<li><p><b>Ask how wrong the estimates could be before the order changes.</b> The fee would move ahead of the export if it were worth more than 3 &times; 800 = $2,400 a week. It would fall behind the card page below 3 &times; 400 = $1,200. Finance thinks that not every fee will be paid, and that the true figure is somewhere between $1,300 and $1,900. Anywhere in that range the order stays the same, so there's no need to refine the estimate.</p></li>
-</ol>
-<p>The sum assumes that the team does one thing at a time, that each request is worth the same every week, and that nothing has a deadline. The last is the one to watch. If the auditors only come in week 9, the export is worth nothing until then and a great deal after, and it can go second.</p>
-<p>This is arithmetic, so it doesn't need a study behind it. What goes into it does, and the weakest part is the assumption that each request will be worth what its requester said. The next lesson is about that.</p>
-<h2>Going deeper</h2>
-<details class="fold"><summary>When to leave the sum alone</summary><div>
-<ul>
-<li><b>Work you have to do.</b> Law, security and contracts don't compete on weekly value. Place them by their deadlines first, and put the rest in order around them.</li>
-<li><b>Values that can't be estimated.</b> If a figure could be ten times too high or too low, don't divide it. Spend a few days finding out more about it.</li>
-<li><b>Requests that depend on each other.</b> If the card page needed the export first, the two would move together.</li>
-</ul>
-</div></details>
-<details class="fold"><summary>Why dividing gives the best order</summary><div>
-<p>Call two neighboring requests A and B. If A goes first, B's value is delayed by A's weeks. If B goes first, A's value is delayed by B's weeks. Everything before and after the pair stays as it was. So A should go first when A's value times B's weeks is larger than B's value times A's weeks. Divide both sides by both lengths, and that says: when A's value per week of work is larger. If every neighboring pair is in the right order, no swap can improve the total.</p>
-</div></details>
-<h2>Exercises</h2>
-<h3 class="sort-of tactical">Tactical</h3>
-<ol class="problems tactical">
-<li><span class="kind">Apply</span>
-<p>The Inventory team has three requests. A: a screen for counting stock, 2 weeks, worth $1,500 a week. B: automatic reordering, 4 weeks, worth $2,000 a week. C: a list of slow-selling items, 1 week, worth $500 a week. Find the cheapest order and what its delay costs. Then work out what it costs to start with the most valuable and go down.</p>
-<details><summary>Answer</summary><div>
-<p>Per week of work: A is 750, B is 500 and C is 500. A goes first, and B and C are tied.</p>
-<p>A, B, C: 2 &times; 1,500 + 6 &times; 2,000 + 7 &times; 500 = 3,000 + 12,000 + 3,500 = $18,500. A, C, B: 3,000 + 3 &times; 500 + 7 &times; 2,000 = 3,000 + 1,500 + 14,000 = $18,500, the same.</p>
-<p>Most valuable first is B, A, C: 4 &times; 2,000 + 6 &times; 1,500 + 7 &times; 500 = 8,000 + 9,000 + 3,500 = $20,500.</p>
-</div></details></li>
-<li><span class="kind">Apply</span>
-<p>The manager who asked for the card page would like it to come before the fee. Using the table in the lesson, how much would it have to be worth each week for that? And at $2,400 a week, how short would it have to be? Say which of the two answers you'd take to the manager.</p>
-<details><summary>Answer</summary><div>
-<p>The fee has 600 per week of work. At six weeks, the card page needs more than 6 &times; 600 = $3,600 a week. At $2,400 a week, it needs to take less than 2,400 &divide; 600 = 4 weeks.</p>
-<p>The second is probably more use. It gives the two of you something to look for: a first version that takes three weeks and brings in most of the value, perhaps without saved cards.</p>
-</div></details></li>
-<li><span class="kind">Analyze</span>
-<p>In a hospital pharmacy, the head pharmacist and the head of nursing disagree about a screen that warns when two medicines shouldn't be given together. The pharmacist says it must appear "every time". The head of nursing says that it already appears so often that nurses click past it, and that the night staff will refuse more. What in this is about words, what is about facts, and what's left for somebody to decide?</p>
-<details><summary>Answer</summary><div>
-<p><b>Words:</b> "every time" could mean every dose, or each time two medicines are first combined for a patient. Ask about one patient who gets the same pair three times a day.</p>
-<p><b>Facts:</b> how often the warning appears now, and how often it's clicked away within a second or two. The system can probably count both.</p>
-<p><b>Wants:</b> the pharmacist answers for missed interactions and the head of nursing for the nurses' time and attention. Once the count is known, how many extra warnings are worth one missed interaction goes to somebody who answers for both, such as the medical director.</p>
-</div></details></li>
-<li><span class="kind">This week</span>
-<p>Take the two or three requests at the top of your own team's list. Ask whoever wanted each one what it's worth for every week it's in use, and how they got that figure. Work out the order as in the lesson, and then how far the weakest estimate would have to move to change it. Done when you have a half-page with the order and that one figure, and somebody outside your team has read it and disagreed with a number or accepted it.</p>
-<details><summary>What good looks like</summary><div>
-<p>Each value has a source beside it, even if it's "the head of Sales, by feel". Required work is placed by its deadline and left out of the sum. The half-page names the one estimate that could change the order, and by how much. If no plausible change alters the order, you can stop estimating, and that's worth saying too.</p>
-</div></details></li>
-</ol>
-<h3 class="sort-of strategic">Strategic</h3>
-<ol class="problems strategic">
-<li><span class="kind">Judge</span>
-<p>The head of Sales has promised a large customer a special report by March. It would take your team four weeks, and so the late fee, which the head of Finance has been promised by the same date, would be late by a month. This is the third promise of this kind in a year. Your own manager is away for two weeks. What do you do about this one, and what do you propose so that the coming year goes differently?</p>
-<details><summary>Compare your answer</summary><div>
-<p><b>A model choice:</b> for this one, get three facts from each of them within a day: what a month's delay costs, what the smallest useful version is, and who promised what in writing. Put both on one short call, with that page and a recommendation, such as a report made by hand for this customer each week while the fee stays on schedule. If they can't agree, it goes to the managing director, since your manager can't decide between those two either.</p>
-<p>For the year, propose that Sales may promise a date for new work only after your team has given one, with an answer guaranteed in two working days. The guarantee is what makes it acceptable to Sales.</p>
-<p><b>What would change it:</b> a signed contract with a penalty puts the report first, and Finance should hear it the same day. If the three promises brought in far more than the work they pushed aside, set aside time for such promises instead of trying to stop them.</p>
-<p><b>Also defensible:</b> keep to the existing plan until the managing director changes it, provided both heads know that today.</p>
-<p><b>The usual miss:</b> telling each of them "we'll try". Each will hear it as a yes.</p>
-</div></details></li>
-<li><span class="kind">Judge</span>
-<p>Once the fee is running, the collectors will keep finding customers they'd rather not charge. The managing director decided "no exceptions", and can't be asked every week. Over the next two or three years, who should be allowed to excuse a customer, and how would you know whether the arrangement was being abused or was too strict?</p>
-<details><summary>Compare your answer</summary><div>
-<p><b>A model choice:</b> the collectors' supervisor may take a fee back for a stated reason, up to a yearly limit per customer, and the head of Finance sees a list each quarter. Nobody may excuse a customer in advance, which keeps the managing director's decision intact. The requirement for Billing is small: who, when, why. Watch two figures, the share of fees taken back and how many of those belong to the same few customers.</p>
-<p><b>What would change it:</b> if more than perhaps one fee in ten is taken back, either the rule is wrong somewhere or the reasons are too easy, and the quarterly list will show which. If the nine large customers account for most of them, there's an exception after all, and the managing director should decide on it openly.</p>
-<p><b>Also defensible:</b> no fees taken back except for late bank files, for the first year, to find out how many complaints there really are.</p>
-</div></details></li>
-</ol>
-<div class="pager"><a class="btn" href="#lesson-7">Lesson 7</a><a class="btn plain" href="#lesson-5">Lesson 5</a></div>
-</section>
-
-<section id="v-lesson-7">
-<h1>Lesson 7: Whether the change will work</h1>
-<p class="lead">The export comes first and takes a week. The fee is next. Before your team spends three weeks on it, there's an assumption left over from lesson 1 that hasn't been checked: that a fee will get customers to pay sooner. This lesson is about finding out how likely that is, and how you'd know.</p>
+<h1>Lesson 6: Whether the change will work</h1>
+<p class="lead">The rule for the fee is settled, and so is the question of who can be charged. Building it would take your team about three weeks. Before they start, there's an assumption left over from lesson 1 that hasn't been checked: that a fee will get customers to pay sooner. This lesson is about finding out how likely that is, and how you'd know.</p>
 <h2>How often ideas do what they're meant to</h2>
 <p>The head of Finance is good at the job and expects the fee to work. It seems rude to doubt it. But most people who propose a change are competent and expect it to work, and a few companies have kept count of how that turns out.</p>
 <p>Large websites can try an idea on some of their visitors and not on others, and compare the two groups. Ron Kohavi and two colleagues described in 2009 how that had gone at Microsoft. Only about a third of the ideas improved what they were designed to improve. By the authors' estimate, roughly another third made no difference, and the last third made things worse.<sup data-s="exp09"></sup></p>
 <p>In 2022 Kohavi and two other authors collected figures from more companies. At Bing, Microsoft's search engine, about 15% of ideas succeeded. At Booking.com, Google Ads and Netflix it was about 10%, and for Airbnb's search, 8%.<sup data-s="busters"></sup></p>
-<div id="fig-7b" style="margin-bottom:20px"></div>
+<div id="fig-6b" style="margin-bottom:20px"></div>
 <p>Your company's case is different in some ways. These sites have been improved for years, so the easy gains are gone, and a fee where there was none is a bigger step than a change to a search page. The authors call their later figures "ballpark estimates", too.<sup data-s="busters"></sup> So 10% isn't the chance that the fee will work. What you can take from these companies is that the people who proposed the ideas couldn't tell beforehand which would succeed. They had to look.</p>
 <h2>Deciding what "worked" means</h2>
-<p>So before anybody builds it, you ask the head of Finance what they'd want to see after the fee has run for a while. "That it works" isn't enough to go on. You need something to count, and what it is now.</p>
-<p>Billing's records give you the second part. Each month about 600 invoices reach 20 days past due without being paid. Ten days later about 400 of them are still unpaid. In other words, a third get paid in those ten days and two thirds don't. If the fee gets customers to pay sooner, more than a third should be paid by day 30, before the fee would be charged.</p>
-<p>The income from the fee is another thing you could count, and it's easier. But if the fee did what the head of Finance hopes, it would bring in <i>less</i> over time, because fewer customers would be late. So the two of you settle on the first: the share of those 600 that are paid by day 30.</p>
+<p>So you ask the head of Finance what they'd want to see after the fee has run for a while. "That it works" isn't enough to go on. You need something to count, and what it is now.</p>
+<p>The income from the fee would be easy to count. But if the fee does what the head of Finance hopes, fewer customers will be late, and it will bring in <i>less</i> as time goes on. What they want is fewer late invoices. So the two of you decide to count those. Of the 9,000 or so invoices that fall due in a month, about 400 are still unpaid 31 days later. That's 4.4%.</p>
+<p>The share is taken of all the invoices that fell due, for a reason. It might seem more exact to start from invoices that are already 20 days late, and see how many of those get paid in time. But some customers may pay early to stay clear of the fee, and then they'd never be in that count. The fee would be working, and the count could miss it.</p>
+<p>Then you ask how far the number has to fall for the fee to have been worth the trouble. The head of Finance thinks about it and says 300 a month.</p>
 <h2>Trying something smaller first</h2>
-<p>The fee takes three weeks to build, and it's awkward to withdraw. There's a cheaper way to learn something about these customers. A collector could send a polite note on day 20, saying that the invoice is overdue and asking whether anything's wrong. If many customers pay once a person writes to them, and not only the nightly job, a note might be enough, and no fee would be needed.</p>
+<p>There's a cheaper way to learn something about these customers. A collector could send a polite note on day 20, saying that the invoice is overdue and asking whether anything's wrong. If many customers pay once a person writes to them, a note might be enough, and no fee would be needed.</p>
+<p>About 600 invoices a month reach day 20 unpaid. By day 30 about 200 of them have been paid, which is a third, and the other 400 are the late ones. To get from 400 to 300, the note would have to bring that third up to a half. The head of Finance agrees that if it does, the fee can be dropped. It's worth agreeing on that before the first note goes out, while nobody has a result to defend.</p>
 <p>To see what the note does, you can't simply send it to everybody and compare with last month. One month isn't like the next, and a few large customers paying early would look like success. Instead you split this month's 600 into two halves by chance. One half gets the note and the other doesn't. Whatever else is going on that month happens to both.</p>
 <p>You do the splitting by customer and not by invoice. Otherwise a customer with two late invoices could end up in both halves, and a note about one would get them to pay the other.</p>
 <div class="def"><p><b>Trial:</b> giving a change to part of the customers, chosen by chance, and comparing them with the rest.</p></div>
 <h2>How far apart two halves can be by luck</h2>
 <p>Suppose the note does nothing at all. Would the two halves then come out the same? Not exactly. Each customer pays or doesn't for reasons of their own, and some months one half will happen to hold more of those who'd have paid anyway.</p>
 <p>Below, the computer runs the trial 20 times with a note that has no effect. Every customer has the same one-in-three chance of paying by day 30, whichever half they're in. Each dot is one trial. It shows how many percentage points the half with the note was ahead or behind. The slider sets how many customers are in each half. Start with 50. Guess in how many of the 20 trials the useless note will seem to be ahead by 6 points or more, and run it. Then try 300, which is about what you'd have in one month.</p>
-<div class="lab" id="lab-7"><div class="two"><div>
+<div class="lab" id="lab-6"><div class="two"><div>
 <label for="t-n">Customers in each half: <b id="t-n-v">50</b></label><input type="range" id="t-n" min="50" max="1500" step="50" value="50">
 <label for="t-g">Trials out of 20 where the useless note looks 6 points better</label><select id="t-g"></select>
-<button type="button" id="t-run" disabled>Run 20 trials</button></div><div><div id="fig-7"></div></div></div>
+<button type="button" id="t-run" disabled>Run 20 trials</button></div><div><div id="fig-6"></div></div></div>
 <p id="t-say" aria-live="polite" style="min-height:3.2em;margin:12px 0 0"></p></div>
 <p>With 50 in each half, a note that does nothing looks 6 points better in about 6 trials out of 20. With 300 it's more like one in fifteen, and with 1,500 you'd hardly ever see it. Larger groups don't make the note work any better. They make luck count for less.</p>
 <h2>Worked example: reading the result</h2>
-<p>It takes a month for 300 invoices to reach day 20 in each half, and ten more days to see who pays. Your team builds the auditors' export in the first week, and spends the rest of the time on repairs that had been waiting. About six weeks after the start, the results are in.</p>
+<p>It takes a month for 300 invoices to reach day 20 in each half, and ten more days to see who pays. About six weeks after the start, the results are in.</p>
 <ol class="work">
 <li><p><b>Count both halves.</b> With the note, 118 of 300 invoices were paid by day 30. Without it, 100 of 300 were.</p></li>
 <li><p><b>Turn that into shares.</b> 118 &divide; 300 is 39%, and 100 &divide; 300 is 33%. The half with the note was ahead by 6 points.</p></li>
-<li><p><b>Ask whether luck could have done it.</b> In the trials above with 300 in each half, a useless note got that far about once in fifteen tries. So the note may have helped a little, and you can't be sure of it from one month.</p></li>
-<li><p><b>Ask whether it would matter if it were real.</b> Even with the note, 182 of the 300 were still unpaid. If 6 points is the true effect, it brings the 400 late invoices a month down to about 364. The collectors' work would hardly change.</p></li>
-<li><p><b>Take it to the person who decides.</b> You tell the head of Finance what you found: a reminder alone is unlikely to solve this. Most of the customers who got the note still hadn't paid ten days later. That fits with what the head of Finance said at the start, that nothing happens to them if they don't.</p></li>
+<li><p><b>Ask whether luck could have done it.</b> In the lab with 300 in each half, a useless note got that far about once in fifteen tries. So the note may have helped a little, and you can't be sure of it from one month.</p></li>
+<li><p><b>Compare it with what you agreed.</b> The note had to get half of the invoices paid, which is about 17 points more than a third. Luck can hide part of an effect as well as add to it, so the true figure may be higher than 6. But it's probably somewhere between 2 points worse and 14 points better, and even 14 isn't enough. (The second fold below shows how to work out that range.)</p></li>
+<li><p><b>Take it to the person who decides.</b> You tell the head of Finance that a note alone is unlikely to bring late invoices down to 300. Most of the customers who got one still hadn't paid ten days later. That fits with what the head of Finance said at the start, that nothing happens to them if they don't.</p></li>
 </ol>
-<p>The head of Finance decides to go ahead with the fee. They also decide to stop the notes for now, so that in three months it will be clear which change did what. The trial hasn't shown that the fee will work. It has shown that a cheaper answer probably isn't enough. It had a price, too: the fee starts about five weeks later than it could have, and by lesson 6's figure of $1,800 a week that's about $9,000. You told the head of Finance so before the trial began.</p>
-<p>Write down the last piece as well: three months after the fee starts, you'll both look at the share paid by day 30, which is a third now. If it's still a third, the head of Finance will decide whether the fee is worth keeping for the income alone. Deciding that now is easier than deciding it once everybody has got used to the money.</p>
-<h2>Where a trial isn't the answer</h2>
-<p>Some changes are right whatever a trial says. A law may require one, or it may prevent a rare disaster that a month won't show. And if only 20 customers a month are affected, a trial would take years. Then talk to the customers, or watch a few of them, and accept that you'll know less.</p>
+<p>The head of Finance decides to go ahead with the fee. The trial hasn't shown that the fee will work. It has shown that a cheaper answer probably isn't enough.</p>
+<h2>How you'll know about the fee</h2>
+<p>You'd learn most about the fee in the same way, by charging half the customers and comparing them with the rest. You suggest it, and the head of Finance says no. Two customers who signed the same terms and paid equally late would be treated differently, and nobody wants to explain that to them. So you'll compare with the months before, and accept that a change of season could look like an effect of the fee. The notes stop, so that there's one thing fewer to confuse the result.</p>
+<p>Write down what you've agreed: how many invoices are late now, the mark of 300, and a date three months after the fee starts when you'll both look. If it's still about 400 by then, the head of Finance will decide whether the fee is worth keeping for the income alone. That's easier to settle now than once everybody has got used to the money.</p>
+<h2>What the trial cost, and where one isn't the answer</h2>
+<p>A collector spent a little time each day on the notes. Your team was finishing repairs that it had already begun, so nothing was held up. If the team had been free, six weeks of waiting would have had a price, and lesson 7 shows how to work it out.</p>
+<p>Some changes are right whatever a trial says. The law may require the change, or the change may prevent a rare disaster that wouldn't show up in a month. And if only 20 customers a month are affected, a trial would take years. Then talk to the customers, or watch a few of them, and accept that you'll know less.</p>
 <h2>Going deeper</h2>
 <details class="fold"><summary>When a winning result is a false alarm</summary><div>
-<p>Trials have a rule for when a result counts as a success, and now and then luck gets a useless idea past it. The fewer ideas are any good, the larger the share of successes that are luck. The authors of the 2022 paper worked out that when 10% of ideas truly work, about 22% of the results that pass the usual test are false alarms.<sup data-s="busters"></sup> So repeat a good result before you build a lot on it, above all when the idea seemed unlikely.</p>
+<p>Trials have a rule for when a result counts as a success, and now and then a useless idea passes by luck. If most of the ideas you try are useless, those lucky passes make up a large share of everything that passes. The authors of the 2022 paper worked out that when 10% of ideas truly work, and the trials catch 80% of those, about 22% of the results that pass the usual test are false alarms.<sup data-s="busters"></sup> So repeat a good result before you build a lot on it, above all when the idea seemed unlikely.</p>
 </div></details>
 <details class="fold"><summary>A rough range for the difference</summary><div>
 <p>With shares p and q from groups of n and m, the difference is likely to be within 2 &times; &radic;(p(1 &minus; p)/n + q(1 &minus; q)/m) of the truth. For the note: 0.393 &times; 0.607 &divide; 300 + 0.333 &times; 0.667 &divide; 300 = 0.00154, whose root is 0.039. Twice that is about 8 points, so the true effect is probably somewhere between 2 points worse and 14 points better.</p><p>The formula treats every invoice as a separate case. Here some customers have several, and those tend to be paid together, so the real range is a little wider.</p>
@@ -939,15 +859,15 @@ const fee = due ? Math.floor((unpaid * 2 + 50) / 100) : 0;</code></pre>
 <p>The 10% describes that company's ideas, tried on a website that had already been improved for years, and judged by a number each idea was meant to move. The fee is another kind of change for another kind of customer. What does carry over is that the people who proposed those ideas expected them to work, and most didn't. That's a reason to decide how you'll check, and it isn't an estimate for the fee.</p>
 </div></details></li>
 <li><span class="kind">Apply</span>
-<p>The fee has been running for three months. Of 1,800 invoices that reached 20 days past due, 720 were paid by day 30. Before the fee, it was one third. Work out the share now, and about how many fewer invoices a month are late. Then name one thing other than the fee that could explain it.</p>
+<p>The fee has been running for three months. In that time 27,000 invoices fell due, and 1,080 of them were still unpaid 31 days later. Before the fee it was 400 of 9,000 in a month. Work out the share now, and how many late invoices that makes a month. Has the fee reached the mark that the head of Finance set? Then name one thing other than the fee that could explain the change.</p>
 <details><summary>Answer</summary><div>
-<p>720 &divide; 1,800 is 40%. A month has about 600 such invoices. Before, 400 were still unpaid at day 30, and now it's 60% of 600, which is 360. So about 40 fewer a month.</p>
-<p>Something else could be the season, since customers may have more cash in some months. Or the calls that Sales made to the nine large customers, or a few big customers who changed their own payment system. There's no second half to compare with this time, because everybody got the fee. Comparing with the same three months a year earlier would help with the season.</p>
+<p>1,080 &divide; 27,000 is 4%, where it used to be 4.4%. Over three months, 1,080 is 360 a month, so about 40 fewer. The mark was 300, so no, it hasn't.</p>
+<p>Something else could be the season, since customers may have more cash in some months. Or a few large customers changed their own payment system. There's no second half to compare with this time. Comparing with the same three months a year earlier would help with the season.</p>
 </div></details></li>
 <li><span class="kind">Analyze</span>
-<p>A dental practice sends a text message to 100 patients who are due for a check-up, and 50 of them book within two weeks. It sends nothing to 100 others, chosen by chance, and 40 book. The manager wants to announce that messages raise bookings by a quarter. Use the lab with 100 customers in each half to see what luck can do. What can the manager say, and what would make it firmer?</p>
+<p>A dental practice sends a text message to 100 patients who are due for a check-up, and 50 of them book within two weeks. It sends nothing to 100 others, chosen by chance, and 40 book. The manager wants to announce that messages raise bookings by a quarter. The two halves in the lab can stand for the two groups of patients. Set it to 100, and see what luck can do. What can the manager say, and what would make it firmer?</p>
 <details><summary>Answer</summary><div>
-<p>The difference is 10 points, 50% against 40%. "By a quarter" is 10 out of 40, so the sum is right, but it sounds firmer than it is. In the lab, with 100 in each half, a message that does nothing looks 6 points better or more in about 4 trials out of 20, and in one or two it gets to 10.</p>
+<p>The difference is 10 points, 50% against 40%. "By a quarter" is 10 out of 40, so the arithmetic is right, but it sounds firmer than it is. In the lab, with 100 in each half, a message that does nothing looks 6 points better or more in about 4 trials out of 20, and in one or two it gets to 10.</p>
 <p>The manager can say: "It looks promising, and we'll keep going." Larger groups would make it firmer. (By the formula in the second fold, 100 in each group gives a range of about 14 points either way, and 400 gives about 7.)</p>
 </div></details></li>
 </ol>
@@ -971,57 +891,156 @@ const fee = due ? Math.floor((unpaid * 2 + 50) / 100) : 0;</code></pre>
 </ol>
 <h2>Reading</h2>
 <p>Kohavi, Crook and Longbotham, "Online Experimentation at Microsoft".<sup data-s="exp09"></sup> Read the part on how often ideas succeed. Look at where each figure comes from, since some are counted and some are a manager's impression.</p>
+<div class="pager"><a class="btn" href="#lesson-7">Lesson 7</a><a class="btn plain" href="#lesson-5">Lesson 5</a></div>
+</section>
+
+<section id="v-lesson-7">
+<h1>Lesson 7: When people want different things</h1>
+<p class="lead">The head of Finance has decided to go ahead with the fee. Word of it has gone around by now, and not everybody likes it. Some of your colleagues want other customers charged, or none, and some would rather your team built something else first. This lesson is about what such disagreements are made of, and how to get them settled.</p>
+<h2>Who should be charged</h2>
+<p>The head of Finance wants to charge every late invoice that the rule covers. The head of Sales comes to see you and wants nine large customers left out. They're the nine the collector told you about in lesson 2, who always pay late and always pay in the end. They're all on the standard terms, so the fee is allowed for them. The head of Support would rather have no fee at all, because Support will take the calls.</p>
+<p>You could pick one of these yourself and build it. But then an engineering team would have decided which customers the company charges, and nobody would have noticed it being decided. So you talk to the three of them, one at a time, and write down what each says. It turns out that they disagree in more than one way.</p>
+<p><b>Some of it is about words.</b> The head of Sales says that the nine customers "aren't really late". In Sales, a customer counts as late after 60 days. You show them invoice 1017 and the definition from lesson 4, and that part is over within a minute.</p>
+<p><b>Some of it is about facts.</b> The head of Support expects hundreds of calls a month, and the head of Finance expects ten. Nobody needs to win that argument, because calls can be counted. At most about 400 invoices a month will get a fee. If one in ten of those customers calls, that's 40 calls. You don't know yet whether it's one in ten, and you can find out in the first month.</p>
+<p><b>What's left is about what people want.</b> Sales gains if the nine are spared, and Finance loses the fees and has to explain the exception. They both understand the words and agree on the facts, and looking things up won't settle it. It needs somebody who answers for both Sales and Finance. In this company, that's the managing director.</p>
+<p>We'd suggest taking them in that order: first words, then facts, then wants. The first two you can often clear up yourself. What remains is usually small enough to fit on a page, with the choice, what each option would cost and what you recommend.</p>
+<p>The managing director reads your page and decides. The nine are charged like everybody else on the standard terms, because an exception would be hard to defend to the others. Sales will hear a week ahead, so that they can call the nine themselves. You write down who decided, when and why.</p>
+<h2>What to build first</h2>
+<p>The second disagreement is about your team's time. Two other requests are waiting. The head of Sales wants a page where customers can pay all their open invoices at once by card. The company's accountant wants an export of invoices for the auditors, because they put those lists together by hand every week. Each of the three people says that theirs is urgent, and your team builds one thing at a time.</p>
+<p>"Urgent" is a word that each of them uses in their own way, so you ask for facts instead. How long will it take? And what's it worth to the company for every week that it's in use?</p>
+<div class="scroll"><table><thead><tr><th>Request</th><th>Weeks to build</th><th>Worth per week in use</th></tr></thead><tbody>
+<tr><td>The late fee</td><td>3</td><td>$1,800</td></tr><tr><td>A page where customers can pay by card</td><td>6</td><td>$2,400</td></tr><tr><td>An export of invoices for the auditors</td><td>1</td><td>$800</td></tr></tbody></table></div>
+<p>The weeks are your team's estimates, and the values come from the people who asked. For the fee, the head of Finance reckoned that about 400 fees a month of around $20 each is $8,000 a month, or a little over $1,800 a week if they're all paid. That counts only the fees. It leaves out what Finance wants most, which is being paid sooner and chasing less, so you'll have to ask later how far off it could be.</p>
+<p>Each week that a request isn't finished, the company goes without what it's worth. That's its <b>cost of delay</b>. If the fee is finished at the end of week 4, its delay has cost 4 &times; $1,800 = $7,200.</p>
+<p>Each of the three has to wait for whatever comes before it, so the order changes the total. Which order would you choose? Press the requests in that order. The boxes show when each is being built, and the amounts on the right show what its delay has cost by the time it's ready.</p>
+<div class="lab" id="lab-7"><div class="opts" id="o-opts" role="group" aria-label="Build order"></div><div id="fig-7" style="margin-top:14px"></div><p id="o-say" aria-live="polite" style="min-height:4.4em;margin:12px 0 0"></p></div>
+<p>The card page is worth the most each week, so it's tempting to start there. But it takes six weeks, and the other two lose money all that time. The cheapest order starts with the smallest request.</p>
+<h2>Worked example: finding the cheapest order</h2>
+<p>Take two requests next to each other in the queue. Whichever goes first makes the other one wait for as long as it takes to build. So a request earns an early place by being worth a lot, and also by being short. One number combines the two: its value per week, divided by the weeks it takes. Ordering by that number is often called <b>weighted shortest job first</b>.</p>
+<ol class="work">
+<li><p><b>Divide.</b> The export: $800 &divide; 1 = 800. The fee: $1,800 &divide; 3 = 600. The card page: $2,400 &divide; 6 = 400.</p></li>
+<li><p><b>Put the largest first.</b> The export, then the fee, then the card page.</p></li>
+<li><p><b>Work out what the waiting costs.</b> The export is ready after week 1, the fee after week 4 and the card page after week 10.</p><p>That's 1 &times; $800 + 4 &times; $1,800 + 10 &times; $2,400 = $32,000.</p></li>
+<li><p><b>Compare with starting from the most valuable.</b> The card page, the fee and then the export comes to 6 &times; $2,400 + 9 &times; $1,800 + 10 &times; $800 = $38,600. The same work, in another order, costs $6,600 more.</p></li>
+<li><p><b>Ask how wrong the estimates could be before the order changes.</b> The fee would move ahead of the export if it were worth more than 3 &times; 800 = $2,400 a week. It would fall behind the card page below 3 &times; 400 = $1,200. You ask the head of Finance about both. If some of the fees are never paid, they say, it might be $1,300. If all are paid and each collector also saves a day a week, it might be $2,300. Anywhere between those the order stays the same, so you can stop estimating.</p></li>
+</ol>
+<p>You show the table to all three. The head of Sales isn't happy that the card page comes last, but can see why, and can see which figure would have to be wrong. Your team starts on the export.</p>
+<p>The calculation assumes that the team does one thing at a time, that each request is worth the same every week, and that nothing has a deadline. The last is the one to watch. If the auditors only come in week 9, the export is worth nothing until then and a great deal after, and it can go second.</p>
+<h2>What it costs when one of them has to wait</h2>
+<p>The trial in lesson 6 took six weeks and held nothing up, because your team was busy with something else. Suppose it had started now, with the team free and these three requests waiting. The fee couldn't be started until the end of week 6. What would that have cost?</p>
+<p>It's natural to look only at the fee. The export takes week 1, the team waits until the end of week 6, and the fee is ready after week 9 and not week 4. That's five weeks at $1,800, or $9,000. But the card page stands behind the fee in the queue, and it would be five weeks late as well. And nobody makes the team sit and wait. It could build the card page in the meantime.</p>
+<div class="scroll"><table><thead><tr><th>Plan</th><th>Export ready</th><th>Fee ready</th><th>Card page ready</th><th>Cost of delay</th></tr></thead><tbody>
+<tr><td>No trial</td><td>week 1</td><td>week 4</td><td>week 10</td><td>$32,000</td></tr>
+<tr><td>Trial, and the team waits for it</td><td>week 1</td><td>week 9</td><td>week 15</td><td>$53,000</td></tr>
+<tr><td>Trial, with the card page built meanwhile</td><td>week 1</td><td>week 10</td><td>week 7</td><td>$35,600</td></tr></tbody></table></div>
+<p>So the true price of an idle team is $21,000, and not $9,000, because everything behind the fee waits too. Changing the order brings it down to $3,600. On the other side, building a fee that turned out not to be needed would hold up the card page by three weeks for nothing, and that's $7,200. Whether the trial is worth its price depends on how likely you think that is.</p>
+<h2>The evidence, and the case against it</h2>
+<p>Joshua Arnold and &Ouml;zlem Y&uuml;ce wrote in 2013 about using this method at the shipping company Maersk Line. About 70 requests were waiting for one of its systems, and each was given a value per week. The top quarter averaged $230,000 a week, and the bottom quarter $220. Until then a request had been either in the next release or not, and nothing showed that some were worth a thousand times as much as others.<sup data-s="arnold"></sup></p>
+<p>Those values are estimates, like the ones in your table. Requests also got finished in about half the time, but the company had changed several other practices too, and the authors say the gains didn't come from this one alone.<sup data-s="arnold"></sup> It's one company, described by people who took part in the work.</p>
+<h2>Going deeper</h2>
+<details class="fold"><summary>When this calculation misleads</summary><div>
+<ul>
+<li><b>Work you have to do.</b> Law, security and contracts don't compete on weekly value. Place them by their deadlines first, and put the rest in order around them.</li>
+<li><b>Values that can't be estimated.</b> If a figure could be ten times too high or too low, don't divide it. Spend a few days finding out more about it.</li>
+<li><b>Requests that depend on each other.</b> If the card page needed the export first, the two would move together.</li>
+</ul>
+</div></details>
+<h2>Exercises</h2>
+<h3 class="sort-of tactical">Tactical</h3>
+<ol class="problems tactical">
+<li><span class="kind">Apply</span>
+<p>The Inventory team has three requests. A: a screen for counting stock, 2 weeks, worth $1,500 a week. B: automatic reordering, 4 weeks, worth $2,000 a week. C: a list of slow-selling items, 1 week, worth $500 a week. Find the cheapest order and what its delay costs. Then the team learns that B can't start until the end of week 3, because a supplier has to send its prices first. What does that wait cost?</p>
+<details><summary>Answer</summary><div>
+<p>Per week of work: A is 750, B is 500 and C is 500. A goes first, and B and C are tied.</p>
+<p>A, B, C: 2 &times; 1,500 + 6 &times; 2,000 + 7 &times; 500 = 3,000 + 12,000 + 3,500 = $18,500. A, C, B: 3,000 + 3 &times; 500 + 7 &times; 2,000 = 3,000 + 1,500 + 14,000 = $18,500, the same.</p>
+<p>The wait costs nothing. A and C together take exactly three weeks, so the team does A, C, B, which was one of the two cheapest orders anyway. It would cost something if the team did A and then sat waiting for B.</p>
+</div></details></li>
+<li><span class="kind">Analyze</span>
+<p>In a hospital pharmacy, the head pharmacist and the head of nursing disagree about a screen that warns when two medicines shouldn't be given together. The pharmacist says it must appear "every time". The head of nursing says that it already appears so often that nurses click past it, and that the night staff will refuse more. What in this is about words, what is about facts, and what's left for somebody to decide?</p>
+<details><summary>Answer</summary><div>
+<p><b>Words:</b> "every time" could mean every dose, or each time two medicines are first combined for a patient. Ask about one patient who gets the same pair three times a day.</p>
+<p><b>Facts:</b> how often the warning appears now, and how often it's clicked away within a second or two. The system can probably count both.</p>
+<p><b>Wants:</b> the pharmacist answers for missed interactions and the head of nursing for the nurses' time and attention. Once the count is known, how many extra warnings are worth one missed interaction goes to somebody who answers for both, such as the medical director.</p>
+</div></details></li>
+<li><span class="kind">This week</span>
+<p>Take the two or three requests at the top of your own team's list. Ask whoever wanted each one what it's worth for every week it's in use, and how they got that figure. Work out the order as in the lesson, and then how far the weakest estimate would have to move to change it. Done when you have a half-page with the order and that one figure, and somebody outside your team has read it and disagreed with a number or accepted it.</p>
+<details><summary>What good looks like</summary><div>
+<p>Each value has a source beside it, even if it's "the head of Sales, by feel". Required work is placed by its deadline and left out of the calculation. The half-page names the one estimate that could change the order, and by how much. If no plausible change alters the order, you can stop estimating, and that's worth saying too.</p>
+</div></details></li>
+</ol>
+<h3 class="sort-of strategic">Strategic</h3>
+<ol class="problems strategic">
+<li><span class="kind">Judge</span>
+<p>The head of Sales has promised a large customer a special report by March. It would take your team four weeks, and so the late fee, which the head of Finance has been promised by the same date, would be late by a month. This is the third promise of this kind in a year. Your own manager is away for two weeks. What do you do about this one, and what do you propose so that the coming year goes differently?</p>
+<details><summary>Compare your answer</summary><div>
+<p><b>A model choice:</b> for this one, get three facts from each of them within a day: what a month's delay costs, what the smallest useful version is, and who promised what in writing. Put both on one short call, with that page and a recommendation, such as a report made by hand for this customer each week while the fee stays on schedule. If they can't agree, it goes to the managing director, since your manager can't decide between those two either.</p>
+<p>For the year, propose that Sales may promise a date for new work only after your team has given one, with an answer guaranteed in two working days. The guarantee is what makes it acceptable to Sales.</p>
+<p><b>What would change it:</b> a signed contract with a penalty puts the report first, and Finance should hear it the same day. If the three promises brought in far more than the work they pushed aside, set aside time for such promises instead of trying to stop them.</p>
+<p><b>Also defensible:</b> keep to the existing plan until the managing director changes it, provided both heads know that today.</p>
+<p><b>The usual miss:</b> telling each of them "we'll try". Each will hear it as a yes.</p>
+</div></details></li>
+<li><span class="kind">Judge</span>
+<p>Once the fee is running, the collectors will keep finding customers they'd rather not charge. The managing director decided "no exceptions", and can't be asked every week. Over the next two or three years, who should be allowed to excuse a customer, and how would you know whether the arrangement was being abused or was too strict?</p>
+<details><summary>Compare your answer</summary><div>
+<p><b>A model choice:</b> the collectors' supervisor may take a fee back with a credit adjustment, for a stated reason and up to a yearly limit per customer, and the head of Finance sees a list each quarter. Nobody may excuse a customer in advance, which keeps the managing director's decision intact. The requirement for Billing is small: who, when, why. Watch two figures, the share of fees taken back and how many of those belong to the same few customers.</p>
+<p><b>What would change it:</b> if more than perhaps one fee in ten is taken back, either the rule is wrong somewhere or the reasons are too easy, and the quarterly list will show which. If the nine large customers account for most of them, there's an exception after all, and the managing director should decide on it openly.</p>
+<p><b>Also defensible:</b> no fees taken back except for late bank files, for the first year, to find out how many complaints there really are.</p>
+</div></details></li>
+</ol>
+<h2>Reading</h2>
+<p>Arnold and Y&uuml;ce, "Black Swan Farming using Cost of Delay".<sup data-s="arnold"></sup> Look at the chart of what the waiting requests were worth, and at how the values were put together and challenged.</p>
 <div class="pager"><a class="btn" href="#lesson-8">Lesson 8</a><a class="btn plain" href="#lesson-6">Lesson 6</a></div>
 </section>
 
 <section id="v-lesson-8">
 <h1>Lesson 8: Checking the rule, and changing it</h1>
-<p class="lead">The fee has been approved and given its place, and a developer can start on Monday. There's one more thing to do first. The rule passed through several hands on its way to paper, so you want to be sure that what's written there is still what Finance meant. And once it's built, sooner or later Finance will want it changed.</p>
+<p class="lead">The fee has been approved and has its place in the queue, and a developer can start on Monday. There's one more thing to do first. The rule passed through several hands on its way to paper, so you want to be sure that what's written there is still what Finance meant. And once it's built, sooner or later Finance will want it changed.</p>
 <h2>A page that everybody approved</h2>
 <p>A developer has written everything up in four pages and sent them to the head of Finance, the collectors and Legal. All of them reply that it looks good. On the second page is this sentence:</p>
 <div class="change"><b>From the write-up</b>An invoice that is still unpaid 31 or more days after its date is charged 2% of what is unpaid, once, unless it is disputed.</div>
-<p>You read it too, and nothing in it bothers you. But you know that it's hard to see a mistake in a description, especially when you already know what it's supposed to say. So rather than ask people to read it again, you do what the sentence says to some real invoices, and show them the result.</p>
+<p>To make the rule easier to read, the developer has put it in their own words and left out the definitions from lesson 4. The sentence after this one gives the start date, November 1. You read it too, and nothing in it bothers you. But you know that it's hard to see a mistake in a description, especially when you already know what it's supposed to say. So rather than ask people to read it again, you do what the sentence says to some real invoices, and show them the result.</p>
 <h2>Showing people what would happen</h2>
-<p>Here are six invoices from Billing's records, as they'd look on a night you pick for the test, May 10. Beside each is the fee that the sentence in the write-up would give. Take the collector's place. You know these customers, and you know when each invoice was due. Which fee would you object to?</p>
+<p>Here are six invoices from Billing's records, as they stood last spring on May 10, a night you've picked for the test. They're all older than the start date, so for the test you leave that part of the rule aside. Beside each is the fee that the sentence in the write-up would give. Take the collector's place. You know these customers, and you know when each invoice was due. Which fee would you object to?</p>
 <div class="lab" id="lab-8"><p id="c-say" aria-live="polite" style="min-height:4.6em"></p><div id="c-list"></div></div>
 <p>The write-up says "after its date". An invoice has two dates, the day it was issued and the day it was due. The developer took the first, and the head of Finance read the second. Everybody had read the sentence, and everybody had filled the gap with what seemed normal to them, as in lesson 4.</p>
-<p>For five of the six invoices it makes no difference which date you use, so a couple of examples chosen in a hurry could have missed it. A collector looking at six cases they know sees the other one almost at once, because that customer's payment isn't a month late yet.</p>
-<div class="def"><p><b>Validation:</b> checking that this is the right product. Before anything's built, that means checking the requirement with the people who have the need.</p>
+<p>For five of the six invoices it makes no difference which date you use, so a couple of examples chosen in a hurry could have missed it. For one invoice the date does matter, and a collector who knows these six customers spots it almost at once, because that customer's payment isn't a month late yet. The examples from lesson 4 wouldn't have shown it. They say how many days past due an invoice is, and not which date that was counted from.</p>
+<div class="def"><p><b>Validation:</b> checking that what you plan to build is what people need. Before anything's built, that means going through the requirement with the people who have the need. <b>Verification</b> is the other check, that the finished software does what the requirement says.</p>
 <p><b>Acceptance examples:</b> cases with agreed results that will decide whether the finished work is right.</p></div>
-<p>The six invoices, with the corrected amounts, become the acceptance examples for the fee. Whoever builds it can run them, and so can the next person who changes it. <a href="../SENG-102/#lesson-2">SENG-102, lesson 2</a> is about choosing test cases more thoroughly.</p>
+<p>The write-up now says "after its due date". The six invoices, with the corrected amounts and with their dates moved to after November 1, become the acceptance examples for the fee. You add a seventh that fell due on October 31 and is never charged. These are the acceptance criteria from lesson 3, with real values in them. Whoever builds it can run them, and so can the next person who changes it. <a href="../SENG-102/#lesson-2">SENG-102, lesson 2</a> is about choosing test cases more thoroughly.</p>
 <h2>Showing people what it will look like</h2>
 <p>Amounts are one thing to check. What people will see is another, and for that you make something they can look at. In a spreadsheet, you put together a statement with the fee on it and show it to the head of Finance. They say at once that the line about the fee has to show what the 2% was worked out from. A customer who has paid part of the invoice since then wouldn't recognize the amount. Page three of the write-up had described that line, and nobody had noticed what was missing.</p>
 <p>A rough version, made only to learn from, is called a <b>prototype</b>. This one took you ten minutes.</p>
 <p>A Danish maker of sound-measuring instruments, Br&uuml;el &amp; Kj&aelig;r, tried the same thing on a larger scale, and Soren Lauesen and Otto Vinter wrote about it in 2001. They went through a sample of problem reports from one product, and a little over half had to do with requirements. For its next product, the team wrote out the tasks users would do, and tried rough drawings of the screens on users before building them. The new product had about 70% fewer usability problems per screen than the earlier one.<sup data-s="lauesen"></sup></p>
 <p>That's one team and two different products, and two new practices were introduced at the same time. So it shows that the approach worked well once, and it can't say how much of the 70% came from the drawings.</p>
 <h2>Then the rule changes</h2>
-<p>The fee goes live. Some months later the head of Finance writes again: "Government customers can't be charged the fee." A developer looks at the code and says that it's one more condition, an hour's work.</p>
-<p>You've learned to ask first what's behind a request like that. But there's a second question now. The rule has been running for months, and other things have been built on it. What else does the change touch?</p>
+<p>The fee goes live in December, for the customers on the standard terms. The 300 with contracts of their own were left off the list, as you agreed in lesson 5. Some months later Legal has read all 300, and the head of Finance writes again:</p>
+<div class="change"><b>From the head of Finance</b>Legal is through the contracts. Please charge the fee to the customers whose contract allows it.</div>
+<p>A developer says that it's an hour's work, since they only have to be added to the list. You've learned to ask first what's behind a request like that. But there's a second question now. The rule has been running for months, and other things have been built on it. What else does the change touch?</p>
 <div id="fig-8" style="margin-bottom:20px"></div>
 <p>Following a requirement back to its reason, and forward to everything made from it, is called <b>traceability</b>. Some companies buy a tool for it. Your team did something simpler. When the rule was settled you gave it a short name, FEE-3, and everybody put that name in the tests, in the notes on each change to the code, and beside the wording on the statement. A search for "FEE-3" now finds most of what's in the picture.</p>
 <h2>Worked example: one change to the rule</h2>
 <ol class="work">
-<li><p><b>Ask for the reason.</b> The head of Finance explains that some agencies signed contracts of their own, which don't allow late charges. This is the question left open in lesson 5. So the rule isn't about government. It's about customers whose contract excludes the fee, and a school or a hospital may be one of them too.</p></li>
-<li><p><b>Write the new rule, with an example.</b> "No fee is charged to a customer whose contract excludes late fees." Invoice: $1,000 unpaid, 45 days past due, contract excludes fees. Fee: nothing.</p></li>
-<li><p><b>Ask about what has already happened.</b> The fee has been running for months, and some of these customers have been charged. Will they get the money back? Will they get new statements? The head of Finance hadn't thought about it, and decides that they'll get both.</p></li>
-<li><p><b>Follow the rule to what was made from it.</b> The calculation needs another condition, and its tests another example. Each customer record needs a new field, and a person in Legal has to read 300 contracts to fill it in. The small print on the statement changes, and so does the help page, and next year's forecast will be a little lower.</p></li>
-<li><p><b>Say what it will cost and what has to wait.</b> The code is still an hour. The contracts take Legal about four days, and the refunds take a collector another. Your team's next piece of work starts a few days late.</p></li>
-<li><p><b>Get a decision, and keep it.</b> One line beside FEE-3: what changed, why, who decided and when. In two years it will be the only answer to "why don't we charge these people?"</p></li>
+<li><p><b>Ask what the words cover.</b> You ask Legal for their list. Of the 300 contracts, 180 rule out any late charge. Another 100 allow the same as the standard terms, 2% after 30 days. The last 20 allow a charge, but a smaller one or a later one. Does "allows it" include those 20? The head of Finance says no. A second kind of fee isn't worth building for 20 customers.</p></li>
+<li><p><b>Write the new rule, with an example on each side.</b> "The fee applies to customers on the standard terms, and to customers whose own contract allows 2% from day 31." With $1,000 unpaid on day 31, a customer whose contract allows 2% is charged $20. One whose contract allows 1% is charged nothing.</p></li>
+<li><p><b>Ask about what's already there.</b> Some of the 100 have invoices that fell due since November 1 and are already more than 30 days late. Put these customers on the list tonight, and all of those would be charged at once, before anybody has told them. It's the question of older invoices from lesson 4 again. The head of Finance decides to write to them first, and to count only their invoices due on or after June 1.</p></li>
+<li><p><b>Follow the rule to what was made from it.</b> The calculation has one start date for everybody, and now it needs one for each customer. Its tests need another example. Each customer record gets a new field for the date, to be filled in for 100 customers. The small print on the statement says "under our standard terms", which isn't true for them. The help page says the same, and next year's forecast will be a little higher.</p></li>
+<li><p><b>Say what it will cost and what has to wait.</b> The hour has become four days for your team. Legal has to read the new small print, and a collector needs a day for the letters. Your team's next piece of work starts a few days late.</p></li>
+<li><p><b>Get a decision, and keep it.</b> One line beside FEE-3: what changed, why, who decided and when. In two years it will be the only answer to "why don't we charge the other 200?"</p></li>
 </ol>
 <p>Those steps are called <b>change control</b>. How much of it you need depends on what a mistake would cost. For the wording on a help page, tell the team. For a rule about money, one named person agrees. Where a regulator has approved the rule, there will be a formal procedure, and it isn't yours to shorten.</p>
 <p>This is where the course leaves the fee. It began as one sentence, and what you have now is a rule with one meaning, the reason for it, the cases that show whether it's right, and the name of the person who decided each part.</p>
 <h2>Going deeper</h2>
 <details class="fold"><summary>Giving each reader one thing to look for</summary><div>
 <p>"Please review this" gives people nothing to do but read. You can ask each of them one question instead. The collector: "Which of the last ten invoices you handled would this get wrong?" A tester: "For each rule, how would I know that it had failed?"</p>
-<p>Something close to that has been tested. Adam Porter and colleagues had graduate students, and later 21 professional developers, inspect requirements documents in teams of three. Teams whose readers each followed a procedure for finding one kind of fault found more faults than teams without guidance. Teams with a general checklist did no better than those without guidance.<sup data-s="porter"></sup> Then another group repeated the experiment and "did not find any empirical evidence of better performance" from the procedures.<sup data-s="fusaro"></sup> The results conflict, and none of the studies tested a single question in an email, which is a much lighter version and our own suggestion.</p>
+<p>Something close to that has been tested. Adam Porter and colleagues had graduate students, and later 21 professional developers, inspect requirements documents in teams of three. Teams whose readers each followed a procedure for finding one kind of fault found more faults than teams without guidance. Teams with a general checklist did no better than those without guidance.<sup data-s="porter"></sup> Then another group repeated the experiment and "did not find any empirical evidence of better performance" from the procedures.<sup data-s="fusaro"></sup> The results conflict, and none of the studies tested a single question in an email, which is a much lighter version.</p>
 </div></details>
 <details class="fold"><summary>Do links from requirements to code pay for themselves?</summary><div>
-<p>In one experiment, 71 people made changes to two programs that others had written. For half the tasks they could see which code belonged to which requirement. With the links, they were 24% faster on average, and had 50% more correct solutions.<sup data-s="trace"></sup> We read only the summary. In real life somebody has to make the links and keep them right, and the time saved has to pay for that. It's a reason to link the rules that matter, and to use links that are made as part of the work, like FEE-3.</p>
+<p>In one experiment, 71 people made changes to two programs that others had written. For half the tasks they could see which code belonged to which requirement. With the links, they were 24% faster on average, and had 50% more correct solutions.<sup data-s="trace"></sup> In real life somebody has to make the links and keep them right, and the time saved has to pay for that. It's a reason to link the rules that matter, and to use links that are made as part of the work, like FEE-3.</p>
 </div></details>
 <details class="fold"><summary>What these checks can't find</summary><div>
 <ul>
 <li><b>A mistake everybody shares.</b> If you and the head of Finance both misread the contract, your examples will agree with each other and be wrong. Have at least one come from somebody who wasn't in the discussions.</li>
-<li><b>Whether the fee works.</b> No review can tell you. That's what the look after three months is for, in lesson 7.</li>
+<li><b>Whether the fee works.</b> No review can tell you. That's what the look after three months is for, in lesson 6.</li>
 </ul>
 </div></details>
 <h2>Exercises</h2>
@@ -1141,11 +1160,11 @@ const fee = due ? Math.floor((unpaid * 2 + 50) / 100) : 0;</code></pre>
 <p><b>Also defensible:</b> stop building for two weeks, if the eleven all touch the same few rules.</p>
 </div></details></li>
 <li><span class="kind">Judge</span>
-<p>The late fee has been running for six months. It brings in about $5,200 a month. The share of invoices paid by day 30 rose from one third to 40% in the first months, and has since gone back to one third. Support spends about 25 hours a month on calls about the fee, at roughly $40 an hour. The head of Finance is pleased with the income, and has asked you to extend the fee to two more countries next year. Has the requirement been met? What do you recommend?</p>
+<p>The late fee has been running for six months. It brings in about $5,200 a month. Before the fee, about 400 of the 9,000 invoices that fall due in a month were still unpaid 31 days later. In the first three months that fell to 300, which was the mark that the head of Finance had set beforehand. Since then it has gone back to 400. Support spends about 25 hours a month on calls about the fee, at roughly $40 an hour. The head of Finance is pleased with the income, and has asked you to extend the fee to two more countries next year. Has the requirement been met? What do you recommend?</p>
 <details><summary>Compare your answer</summary><div>
-<p><b>A model choice:</b> the rule was built as agreed, and whether the requirement is met depends on what it was. At the start, the head of Finance hoped that customers would pay sooner. For a few months more of them did, and now they don't. The fee does cover part of the cost of waiting: $5,200 less 25 &times; $40 = $1,000 leaves about $4,200 a month. Put both facts in front of the head of Finance, and ask which aim the fee is now meant to serve. If it's the income, extend it once Legal has looked at both countries. If it's being paid sooner, don't extend something that didn't do that, and try the next idea on a part of the customers first.</p>
+<p><b>A model choice:</b> the rule was built as agreed, and whether the requirement is met depends on what it was. At the start, the head of Finance hoped that customers would pay sooner. For three months more of them did, and now they don't. The fee does cover part of the cost of waiting: $5,200 less 25 &times; $40 = $1,000 leaves about $4,200 a month. Put both facts in front of the head of Finance, and ask which aim the fee is now meant to serve. If it's the income, extend it once Legal has looked at both countries. If it's being paid sooner, don't extend something that didn't do that, and try the next idea on a part of the customers first.</p>
 <p><b>What would change it:</b> customers leaving. Count how many of those who were charged have ordered less since. Losing one large customer could cost more than $4,200 a month.</p>
-<p><b>Also defensible:</b> extend it to one country, with the share paid by day 30 written down in advance as the thing to watch.</p>
+<p><b>Also defensible:</b> extend it to one country, with the share of invoices still unpaid on day 31 written down in advance as the thing to watch.</p>
 <p><b>The usual miss:</b> calling it a success because the software works, or because the income was never expected.</p>
 </div></details></li>
 </ol>
@@ -1162,7 +1181,7 @@ const fee = due ? Math.floor((unpaid * 2 + 50) / 100) : 0;</code></pre>
 <li><p><b>The request, word for word.</b> Under it, write the requirement it seems to serve, with no software in it. (Lesson 1)</p></li>
 <li><p><b>What the system will do, and what you're relying on.</b> List the assumptions about the world that connect the two. Mark each as checked, with how and by whom, or as unchecked. Check the two that would do the most harm if they were false. (Lesson 1)</p></li>
 <li><p><b>What you found in three different kinds of source:</b> one conversation, one thing you watched or counted, and one document. For each, write what it confirmed, changed or contradicted. (Lesson 2)</p></li>
-<li><p><b>The rule,</b> as a decision table or a few sentences, with a glossary of the words that people were using differently. (Lesson 4)</p></li>
+<li><p><b>The rule,</b> as a decision table or a few sentences, with a glossary of the words that people were using differently. Say from which day it counts, and what happens to cases that already exist then. (Lesson 4)</p></li>
 <li><p><b>Five to eight real cases,</b> with the result the rule gives for each, checked by somebody who knows those cases. Choose at least two where another reading of the request would give another result, and write that reading beside them. (Lessons 4 and 8)</p></li>
 <li><p><b>One quality and one constraint,</b> written so that they can be checked. For the constraint, give its source and the day you read it. (Lesson 5)</p></li>
 </ol>
@@ -1170,9 +1189,9 @@ const fee = due ? Math.floor((unpaid * 2 + 50) / 100) : 0;</code></pre>
 <p>The result is one page for the named person who can say yes or no. It looks at the next year, and not only at the building.</p>
 <ol class="work">
 <li><p><b>What you recommend:</b> build it, build something smaller, try it out first, or don't build it.</p></li>
-<li><p><b>What it's worth and what has to wait,</b> as a range, with where the figures came from. Say how far off the estimate could be before the order of your team's work would change. (Lesson 6)</p></li>
-<li><p><b>The disagreement that's left</b> once words and facts are out of the way: who wants what, and what each choice costs them. (Lesson 6)</p></li>
-<li><p><b>How you'll know in a year whether it was worth it:</b> what you'll count, what it is now, when you'll look, and what you'd do if it hadn't moved. (Lesson 7)</p></li>
+<li><p><b>What it's worth and what has to wait,</b> as a range, with where the figures came from. Say how far off the estimate could be before the order of your team's work would change. (Lesson 7)</p></li>
+<li><p><b>The disagreement that's left</b> once words and facts are out of the way: who wants what, and what each choice costs them. (Lesson 7)</p></li>
+<li><p><b>How you'll know in a year whether it was worth it:</b> what you'll count, what it is now, when you'll look, and what you'd do if it hadn't moved. (Lesson 6)</p></li>
 </ol>
 <p>Then have the meeting. Afterward, write down what was decided, by whom and why, and anything the person corrected.</p>
 <h2>How to judge it</h2>
@@ -1279,18 +1298,18 @@ $('hero').innerHTML=svg(440,302,'The message from Finance in four pieces, each w
 const draw=shown=>{const p=+$('w-pay').value,n=+$('w-lag').value,r=p+n,X=d=>20+(d-25)*25;
  $('w-pay-v').textContent=p;$('w-lag-v').textContent=n;
  const bar=(a,b,y,c,w)=>b>a?`<rect x="${X(a)}" y="${y}" width="${X(b)-X(a)}" height="28" fill="none" stroke="${c}" stroke-width="${w}"/>`:'',word=(a,b,y,t,c='')=>b-a>=2?tx((X(a)+X(b))/2,y+19,t,'s',c):'',e=Math.min(r,41);
- $('fig-1').innerHTML=svg(440,246,`Days counted from the due date. The customer pays on day ${p}. The job runs at the end of day 31. `+(shown?`Billing's record shows the payment from day ${r}.`:'What Billing\'s record shows is hidden until you run the job.'),
+ $('fig-1').innerHTML=svg(440,246,`Days counted from the due date. The customer pays on day ${p}. The job runs at 2 in the morning on day 31. `+(shown?`Billing's record shows the payment from day ${r}.`:'What Billing\'s record shows is hidden until you run the job.'),
   tx(20,22,'What the customer has done','s','var(--ink)','start')+bar(25,p,32,S,1.5)+bar(p,41,32,G,2.6)+word(25,p,32,'owes')+word(p,41,32,'paid',G)
   +tx(20,98,'What Billing\'s record says','s','var(--ink)','start')+(shown?(r>p?`<rect x="${X(p)}" y="108" width="${X(e)-X(p)}" height="28" fill="${P}" opacity=".22"/>`:'')+bar(25,e,108,S,1.5)+bar(e,41,108,G,2.6)+word(25,p,108,'owes')+word(p,e,108,r-p<3?'...':'wrong',P)+word(e,41,108,'paid',G)
     :`<rect x="${X(25)}" y="108" width="400" height="28" fill="none" stroke="${S}" stroke-width="1.5" stroke-dasharray="6 5"/>`+tx(310,127,'run the job to see','s'))
-  +ln(X(32),30,X(32),164,O,4)+tx(X(32),184,'the job runs, end of day 31','s',O)
+  +ln(X(31),30,X(31),164,O,4)+tx(X(31),184,'the job runs, 2 a.m. on day 31','s',O)
   +ln(X(25),202,X(41),202,S,2)+[25,28,31,34,37,40].map(d=>ln(X(d)+12.5,198,X(d)+12.5,206,S,2)+tx(X(d)+12.5,224,d,'s')).join('')+tx(220,242,'days past due','s'))};
 const ready=()=>{$('w-run').disabled=!$('w-guess').value};
 ['w-pay','w-lag'].forEach(i=>$(i).addEventListener('input',()=>{$('w-guess').value='';$('w-say').textContent='';ready();draw(false)}));
 $('w-guess').addEventListener('change',()=>{ready();$('w-say').textContent='';draw(false)});
-$('w-run').addEventListener('click',()=>{const p=+$('w-pay').value,n=+$('w-lag').value,owes=p>31,record=p+n>31,
+$('w-run').addEventListener('click',()=>{const p=+$('w-pay').value,n=+$('w-lag').value,owes=p>30,record=p+n>30,
  is=record?(owes?'A fee, and it was due':'A fee, and none was due'):'No fee, and none was due',ok=$('w-guess').value===is;draw(true);
- $('w-say').innerHTML=`<b class="${ok?'ok':'bad'}">${is}.</b> ${record&&!owes?`The customer paid on day ${p}, and Billing's record didn't show it until day ${p+n}. On the night of day 31 the record was wrong, and the job went by the record.`:record?`The customer still owed the money that night, and the record said so.`:`The payment was on record by day ${p+n}, in time for the job.`}${ok?'':' You guessed: '+$('w-guess').value.toLowerCase()+'.'}`});
+ $('w-say').innerHTML=`<b class="${ok?'ok':'bad'}">${is}.</b> ${record&&!owes?`The customer paid on day ${p}, and Billing's record didn't show it until day ${p+n}. Early on day 31 the record was wrong, and the job went by the record.`:record?`The customer still owed the money that night, and the record said so.`:`The payment was on record by day ${p+n}, in time for the job.`}${ok?'':' You guessed: '+$('w-guess').value.toLowerCase()+'.'}`});
 draw(false);
 $('fig-1b').innerHTML=svg(440,372,'Two overlapping areas. Above, the world: a customer pays, a contract is signed, money reaches the bank. The requirement is about this area. Below, the software: stored balances, the nightly job, its code. In the overlap is what both can see: the bank file, the invoice and the statement. The specification is about the overlap. Domain assumptions connect the world to the overlap.',
  `<rect x="6" y="6" width="428" height="222" rx="10" fill="none" stroke="${B}" stroke-width="2.4"/><rect x="26" y="134" width="388" height="230" rx="10" fill="none" stroke="var(--ink)" stroke-width="2.4"/>`
@@ -1309,7 +1328,7 @@ sorter('sort-1',['Requirement','Domain assumption','Specification'],[
 
 /* ---------- lesson 2: five hours, six sources ---------- */
 {
-const F=['why Finance wants a fee','once, or every month','2% of which amount','some are disputed','nine customers let off','a private dispute list','how many are late','how late they get','what contracts allow','why customers pay late'],
+const F=['why Finance wants a fee','when they want it to start','who decides about it','some are disputed','nine customers let off','a private dispute list','how many are late','how late they get','what contracts allow','why customers pay late'],
  SRC=[['Head of Finance',1,[0,1,2]],['Talk to a collector',1,[3,4]],['Watch a collector work',2,[3,5]],['Billing\'s records',1,[6,7]],['Legal',1,[8]],['Call customers who paid late',2,[9]]],LIMIT=5;
 const pick=()=>SRC.filter((_,i)=>$('e-'+i).checked),hours=()=>pick().reduce((a,s)=>a+s[1],0),found=()=>new Set(pick().flatMap(s=>s[2]));
 const draw=seen=>{$('fig-2').innerHTML=svg(440,292,seen?'Facts found: '+[...seen].map(i=>F[i]).join(', ')+'. Not found: '+F.filter((_,i)=>!seen.has(i)).join(', ')+'.':'Ten things worth knowing: '+F.join(', ')+'. None found yet.',
@@ -1366,25 +1385,10 @@ $('k-range').addEventListener('input',()=>{guess=null;draw()});
 $('k-opts').addEventListener('click',e=>{if(e.target.dataset.g){guess=+e.target.dataset.g;draw()}});draw();
 }
 
-/* ---------- lesson 6: the order of three requests ---------- */
-{
-const J={fee:['Late fee',3,1800],card:['Card page',6,2400],exp:['Export',1,800]},K=Object.keys(J);let ord=[];
-const live=o=>{let t=0;return o.map(k=>t+=J[k][1])},cost=o=>live(o).reduce((a,t,i)=>a+t*J[o[i]][2],0);
-const perm=a=>a.length<2?[a]:a.flatMap((x,i)=>perm([...a.slice(0,i),...a.slice(i+1)]).map(p=>[x,...p])),best=perm(K).sort((a,b)=>cost(a)-cost(b))[0];
-const draw=()=>{const l=live(ord),X=w=>100+w*25;
- $('o-opts').innerHTML=K.map(k=>`<button type="button" data-k="${k}" ${ord.includes(k)?'disabled':''}>${J[k][0]}</button>`).join('')+(ord.length?'<button type="button" data-k="">Start over</button>':'');
- $('fig-6').innerHTML=svg(440,214,ord.length?'Order so far: '+ord.map((k,i)=>`${J[k][0]}, ready after week ${l[i]}, its delay costs ${usdw(l[i]*J[k][2])}`).join('. ')+'.':'An empty ten-week calendar with a row for each of the three places in the queue.',
-  [0,1,2].map(i=>{const y=6+i*52,k=ord[i];if(!k)return tx(6,y+24,(i+1)+'.','s','','start')+ln(100,y+18,350,y+18,'var(--line)',2,'stroke-dasharray="4 6"');
-   const s=l[i]-J[k][1];return tx(6,y+24,J[k][0],'s','var(--ink)','start')+(s?ln(X(0),y+18,X(s),y+18,P,3,'stroke-dasharray="4 5"'):'')+`<rect x="${X(s)}" y="${y+4}" width="${X(l[i])-X(s)}" height="28" fill="none" stroke="${O}" stroke-width="2.4"/>`+tx(434,y+24,usdw(l[i]*J[k][2]),'s',P,'end')}).join('')
-  +ln(100,166,350,166,S,2)+[0,2,4,6,8,10].map(w=>ln(X(w),162,X(w),170,S,2)+tx(X(w),188,w,'s')).join('')+tx(225,208,'weeks','s'));
- const c=cost(ord);$('o-say').innerHTML=ord.length<3?'Dashed line: waiting. Box: being built. On the right: what the delay has cost by the time it\'s ready.':`In your order, the delay costs <b>${usdw(c)}</b> in all. ${c===cost(best)?'No other order of these three costs less.':`The cheapest order is ${best.map(k=>J[k][0].toLowerCase()).join(', then ')}, at ${usdw(cost(best))}. That's ${usdw(c-cost(best))} less for the same work.`}`};
-$('o-opts').addEventListener('click',e=>{const k=e.target.dataset.k;if(k===undefined)return;ord=k?[...ord,k]:[];draw()});draw();
-}
-
-/* ---------- lesson 7: how many ideas worked, and what luck does ---------- */
+/* ---------- lesson 6: how many ideas worked, and what luck does ---------- */
 {
 const D=[['Microsoft, 2009',100/3,'about a third'],['Bing',15,'15%'],['Booking.com, Google Ads, Netflix',10,'about 10%'],['Airbnb search',8,'8%']];
-$('fig-7b').innerHTML=svg(440,232,'Share of tried ideas that improved what they were meant to improve. Microsoft in 2009: about a third. Bing: 15 percent. Booking.com, Google Ads and Netflix: about 10 percent. Airbnb search: 8 percent.',
+$('fig-6b').innerHTML=svg(440,232,'Share of tried ideas that improved what they were meant to improve. Microsoft in 2009: about a third. Bing: 15 percent. Booking.com, Google Ads and Netflix: about 10 percent. Airbnb search: 8 percent.',
  D.map(([t,p,l],i)=>{const y=4+i*52;return tx(6,y+14,t,'s','var(--ink)','start')+`<rect x="6" y="${y+21}" width="320" height="18" fill="none" stroke="${S}" stroke-width="1.4"/><rect x="6" y="${y+21}" width="${320*p/100}" height="18" fill="${G}" opacity=".75"/>`+tx(338,y+36,l,'s',G,'start')}).join('')+tx(6,226,'green: improved what it was meant to. whole bar: all ideas tried','s','','start'));
 /* a real simulation: each customer pays by day 30 with chance 1/3, in both halves */
 const AHEAD=6,T=20;let seed=101;
@@ -1392,7 +1396,7 @@ const rng=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t
 const paid=n=>{let k=0;for(let i=0;i<n;i++)if(rng()<1/3)k++;return k};
 const draw=d=>{const X=v=>220+Math.max(-32,Math.min(32,v))*6.2,seen={};
  const pts=(d||[]).map(v=>{const b=Math.floor((v+1e-9-AHEAD)/1.8),hit=b>=0?P:B,n=seen[b]=(seen[b]||0)+1;return dot(X(AHEAD+(b+.5)*1.8),166-(n-1)*12,4.8,hit,hit)}).join('');
- $('fig-7').innerHTML=svg(440,234,d?`Twenty trials of a note with no effect. In ${d.filter(v=>v>=AHEAD).length} of them the half with the note was ahead by 6 points or more.`:'An empty line from 30 points behind to 30 points ahead, waiting for 20 trials.',
+ $('fig-6').innerHTML=svg(440,234,d?`Twenty trials of a note with no effect. In ${d.filter(v=>v>=AHEAD).length} of them the half with the note was ahead by 6 points or more.`:'An empty line from 30 points behind to 30 points ahead, waiting for 20 trials.',
   `<rect x="${X(AHEAD)}" y="26" width="${434-X(AHEAD)}" height="150" fill="${P}" opacity=".08"/>`+tx(430,20,'looks 6 points better, or more','s',P,'end')+ln(20,176,420,176,S,2)+[-30,-20,-10,0,10,20,30].map(v=>ln(X(v),172,X(v),180,S,2)+tx(X(v),198,(v>0?'+':v<0?'&minus;':'')+Math.abs(v),'s')).join('')+tx(220,224,'points ahead, for the half with the note','s')+pts)};
 $('t-g').innerHTML='<option value="">Your guess...</option>'+Array.from({length:T+1},(_,i)=>`<option>${i}</option>`).join('');
 const ready=()=>{$('t-run').disabled=!$('t-g').value};
@@ -1403,6 +1407,21 @@ $('t-run').addEventListener('click',()=>{const n=+$('t-n').value,g=+$('t-g').val
 draw();
 }
 
+/* ---------- lesson 7: the order of three requests ---------- */
+{
+const J={fee:['Late fee',3,1800],card:['Card page',6,2400],exp:['Export',1,800]},K=Object.keys(J);let ord=[];
+const live=o=>{let t=0;return o.map(k=>t+=J[k][1])},cost=o=>live(o).reduce((a,t,i)=>a+t*J[o[i]][2],0);
+const perm=a=>a.length<2?[a]:a.flatMap((x,i)=>perm([...a.slice(0,i),...a.slice(i+1)]).map(p=>[x,...p])),best=perm(K).sort((a,b)=>cost(a)-cost(b))[0];
+const draw=()=>{const l=live(ord),X=w=>100+w*25;
+ $('o-opts').innerHTML=K.map(k=>`<button type="button" data-k="${k}" ${ord.includes(k)?'disabled':''}>${J[k][0]}</button>`).join('')+(ord.length?'<button type="button" data-k="">Start over</button>':'');
+ $('fig-7').innerHTML=svg(440,214,ord.length?'Order so far: '+ord.map((k,i)=>`${J[k][0]}, ready after week ${l[i]}, its delay costs ${usdw(l[i]*J[k][2])}`).join('. ')+'.':'An empty ten-week calendar with a row for each of the three places in the queue.',
+  [0,1,2].map(i=>{const y=6+i*52,k=ord[i];if(!k)return tx(6,y+24,(i+1)+'.','s','','start')+ln(100,y+18,350,y+18,'var(--line)',2,'stroke-dasharray="4 6"');
+   const s=l[i]-J[k][1];return tx(6,y+24,J[k][0],'s','var(--ink)','start')+(s?ln(X(0),y+18,X(s),y+18,P,3,'stroke-dasharray="4 5"'):'')+`<rect x="${X(s)}" y="${y+4}" width="${X(l[i])-X(s)}" height="28" fill="none" stroke="${O}" stroke-width="2.4"/>`+tx(434,y+24,usdw(l[i]*J[k][2]),'s',P,'end')}).join('')
+  +ln(100,166,350,166,S,2)+[0,2,4,6,8,10].map(w=>ln(X(w),162,X(w),170,S,2)+tx(X(w),188,w,'s')).join('')+tx(225,208,'weeks','s'));
+ const c=cost(ord);$('o-say').innerHTML=ord.length<3?'Dashed line: waiting. Box: being built. On the right: what the delay has cost by the time it\'s ready.':`In your order, the delay costs <b>${usdw(c)}</b> in all. ${c===cost(best)?'No other order of these three costs less.':`The cheapest order is ${best.map(k=>J[k][0].toLowerCase()).join(', then ')}, at ${usdw(cost(best))}. That's ${usdw(c-cost(best))} less for the same work.`}`};
+$('o-opts').addEventListener('click',e=>{const k=e.target.dataset.k;if(k===undefined)return;ord=k?[...ord,k]:[];draw()});draw();
+}
+
 /* ---------- lesson 8: six real invoices under the sentence in the write-up ---------- */
 {
 const day=s=>Date.parse(s+'T00:00Z')/864e5,NIGHT=day('2027-05-10'),show=s=>new Date(s+'T00:00Z').toLocaleDateString('en-US',{month:'long',day:'numeric',timeZone:'UTC'});
@@ -1410,13 +1429,13 @@ const INV=[[1057,1000,0,'2027-01-30','2027-03-01',0],[1063,640,0,'2027-03-02','2
 /* from: 3 counts from the issue date, as the write-up was read. 4 counts from the due date, as Finance meant it */
 const fee=(v,from)=>NIGHT-day(v[from])>30&&!v[5]?pct2((v[1]-v[2])*100):0,wrong=v=>fee(v,3)!==fee(v,4);let done=null;
 const draw=()=>{$('c-list').innerHTML='<div class="steps">'+INV.map((v,i)=>`<div><h3>Invoice ${v[0]}</h3><div><p>${usdw(v[1])}, issued ${show(v[3])}, due ${show(v[4])}. ${v[5]?'The customer disputes it.':v[2]?usdw(v[2])+' has been paid.':'Nothing has been paid.'}<br>The write-up gives: <b>${fee(v,3)?'a fee of '+usd(fee(v,3)):'no fee'}</b></p>${done===null?`<button type="button" class="plain" data-i="${i}" style="min-height:44px">I'd object to this one</button>`:`<p class="${wrong(v)?'bad':'ok'}">${NIGHT-day(v[4])<0?`Not due for another ${day(v[4])-NIGHT} days`:`${NIGHT-day(v[4])} days past due`}, ${NIGHT-day(v[3])} days since it was issued. Finance meant: ${fee(v,4)?usd(fee(v,4)):'no fee'}.</p>`}</div></div>`).join('')+'</div>'+(done===null?'':'<button type="button" class="plain" data-i="again">Start again</button>');
- $('c-say').innerHTML=done===null?'Tonight is May 10. Work out which fee a collector would object to, and choose it.':wrong(INV[done])?`<b class="ok">That's the one.</b> Invoice ${INV[done][0]} was due on ${show(INV[done][4])}, so it's only ${NIGHT-day(INV[done][4])} days past due. The write-up charges it because ${NIGHT-day(INV[done][3])} days have gone by since it was issued.`:`<b class="bad">That one is as Finance meant it.</b> The one to object to is invoice ${INV.find(wrong)[0]}. It was due on ${show(INV.find(wrong)[4])}, and it's only ${NIGHT-day(INV.find(wrong)[4])} days past due.`};
+ $('c-say').innerHTML=done===null?'The night is May 10. Work out which fee a collector would object to, and choose it.':wrong(INV[done])?`<b class="ok">That's the one.</b> Invoice ${INV[done][0]} was due on ${show(INV[done][4])}, so it's only ${NIGHT-day(INV[done][4])} days past due. The write-up charges it because ${NIGHT-day(INV[done][3])} days have gone by since it was issued.`:`<b class="bad">That one is as Finance meant it.</b> The one to object to is invoice ${INV.find(wrong)[0]}. It was due on ${show(INV.find(wrong)[4])}, and it's only ${NIGHT-day(INV.find(wrong)[4])} days past due.`};
 $('c-list').addEventListener('click',e=>{const i=e.target.dataset.i;if(i===undefined)return;done=i==='again'?null:+i;draw();$('c-say').scrollIntoView({block:'nearest'})});draw();
 /* what one rule came from, and what was made from it */
-const R=[['the calculation','one more condition'],['its tests','one more example'],['the customer record','a new field, 300 to fill in'],['small print on the statement','new wording'],['the help page','new wording'],['next year\'s forecast','a little lower']];
-$('fig-8').innerHTML=svg(440,470,'The rule FEE-3. Above it, where it came from: the contracts. Also above it, what it has already done: fees charged to these customers, which may have to be paid back. Below it, six things made from it, which all change: the calculation, its tests, the customer record with 300 entries to fill in, the small print on the statement, the help page and next year\'s forecast.',
- box(6,6,196,54,'the contracts','where it came from',B)+box(238,6,196,54,'fees already charged','pay them back?',P)+ar(104,62,176,98,B)+ar(264,98,336,62,P)+box(135,100,170,54,'FEE-3','who is charged',O,4)
- +ln(20,178,20,434,O,3)+ln(20,178,220,178,O,3)+ln(220,155,220,178,O,3)+R.map(([t,s],i)=>{const y=190+i*46;return ar(20,y+19,46,y+19,O)+`<rect x="48" y="${y}" width="386" height="38" fill="none" stroke="${O}" stroke-width="1.6"/>`+tx(60,y+24,t,'s','var(--ink)','start')+tx(424,y+24,s,'s','','end')}).join(''));
+const R=[['the calculation','a start date for each customer'],['its tests','one more example'],['the customer record','a new field, 100 to fill in'],['small print on the statement','new wording'],['the help page','new wording'],['next year\'s forecast','a little higher']];
+$('fig-8').innerHTML=svg(440,470,'The rule FEE-3. Above it, where it came from: the contracts. Also above it, what exists already: these customers\' invoices that are late today, which would all be charged on the first night. Below it, six things made from it, which all change: the calculation, its tests, the customer record with 100 entries to fill in, the small print on the statement, the help page and next year\'s forecast.',
+ box(6,6,196,54,'the contracts','where it came from',B)+box(238,6,196,54,'invoices already late','charge them too?',P)+ar(104,62,176,98,B)+ar(264,98,336,62,P)+box(135,100,170,54,'FEE-3','who is charged',O,4)
+ +ln(20,178,20,440,O,3)+ln(20,178,220,178,O,3)+ln(220,155,220,178,O,3)+R.map(([t,s],i)=>{const y=190+i*46;return ar(20,y+19,46,y+19,O)+`<rect x="48" y="${y}" width="386" height="38" fill="none" stroke="${O}" stroke-width="1.6"/>`+tx(60,y+24,t,'s','var(--ink)','start')+tx(424,y+24,s,'s','','end')}).join(''));
 }
 where(PART);
 sources([
@@ -1429,6 +1448,16 @@ sources([
 "Michael Jackson, \"Problem frames and software engineering\", Information and Software Technology 47, 2005. Read for the account of the machine, the problem world and the requirement.",
 "https://files.ifi.uzh.ch/rerg/amadeus/teaching/courses/ase_ss07/Jackson2005.pdf",
 "jackson05"
+],
+[
+"Wikipedia, \"Lufthansa Flight 2904\". Read for the conditions built into the braking systems, the landing and the causes given in the Polish accident report. The report itself couldn't be opened.",
+"https://en.wikipedia.org/wiki/Lufthansa_Flight_2904",
+"warsaw"
+],
+[
+"Bielefeld University, RVS group, compendium of computer-related incidents, page on the A320 accident at Warsaw. Read for the timing.",
+"https://rvs-bi.de/publications/compendium/incidents_and_accidents/warsaw_a320.html",
+"warsaw2"
 ],
 [
 "Daniel Méndez Fernández and others, \"Naming the Pain in Requirements Engineering: Contemporary Problems, Causes, and Effects in Practice\", 2016. Preprint, read for the sample, Table 9 and the threats to validity.",
@@ -1509,6 +1538,11 @@ sources([
 "Ron Kohavi, Alex Deng and Lukas Vermeer, \"A/B Testing Intuition Busters: Common Misunderstandings in Online Controlled Experiments\", 2022. Read for Table 2 and the text around it.",
 "https://airbnb.tech/wp-content/uploads/sites/19/2025/10/ABTestingIntuitionBusters.pdf",
 "busters"
+],
+[
+"Joshua J. Arnold and Özlem Yüce, \"Black Swan Farming using Cost of Delay\", 2013. The authors' web version, read for the values of the waiting requests, the ordering, the results and the limits.",
+"https://blackswanfarming.com/black-swan-farming-using-cost-of-delay/",
+"arnold"
 ],
 [
 "Soren Lauesen and Otto Vinter, \"Preventing Requirement Defects: An Experiment in Process Improvement\", Requirements Engineering 6, 2001. Read for the defect reports, the practices chosen, the results and the limits.",

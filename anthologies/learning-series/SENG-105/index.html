@@ -133,10 +133,10 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <p class="lead">Releasing a change ends one job and starts another. From then on a team has to notice when the software stops doing what people need, get it working again, and see to it that the next failure is smaller. This course is about that job.</p>
 <h2>The service we'll follow</h2>
 <p>Picture a company that sells workshop and office supplies to about 3,000 other businesses. It takes their orders through its own platform, which has a few large parts. Orders is the site where customers buy. Inventory knows what's in stock. Support and Finance have screens of their own. If you know the company from an earlier course, you can go straight to the late fee, two paragraphs down.</p>
-<p>You lead the team that looks after one more part, Billing. Billing sends about 9,000 invoices a month, averaging about $1,000. It records the payments as they come in, and it emails every customer a statement once a month. Much of its routine work is done by a job that runs every night while the office is empty.</p>
-<p>Some customers pay late, so the head of Finance asked for a late fee: 2% of whatever is still unpaid, charged once, when an invoice is 31 or more days past its due date. Your team built it, and it has been live since December. The nightly job now charges about 13 invoices a night.</p>
-<p>One thing was put off. When the fee went live, nearly two thousand older invoices were already over 30 days late. Finance wanted those customers to get a letter first, and a few months to pay. Whoever still hadn't paid would get the fee later, on one night at the end of April. By then, 1,140 of the older invoices were still unpaid.</p>
-<p>Your team now answers for all of this, day and night. The course follows it from March into the summer. It starts with quiet weeks in which you work out what to watch. Then there's a bad Monday and a bad morning, and afterward the work of making both less likely.</p>
+<p>You lead the team that looks after one more part, Billing. It runs as a program of its own, and your team can release it by itself, which it does about once a week. Billing sends about 9,000 invoices a month, averaging about $1,000. It records the payments as they come in, and it emails every customer a statement once a month. Much of its routine work is done by a job that runs every night while the office is empty.</p>
+<p>Some customers pay late, so the head of Finance asked for a late fee: 2% of whatever is still unpaid, charged once, when an invoice is 31 or more days past its due date. It applies to invoices that were due on or after November 1. Your team built it, and it has been live since December. The nightly job now charges about 13 invoices a night.</p>
+<p>The older invoices were put off. In November about 1,900 of them were already over 30 days late. Finance wanted those customers to get a letter first, and a few months to pay. Whoever still hadn't paid would get the fee later, on one night at the end of April. By then, 1,140 of the older invoices were still unpaid.</p>
+<p>Your team now answers for all of this, day and night. The course follows it from March into the summer. It starts with quiet weeks in which you work out what to watch. Then there's a Monday when customers can't order and a morning of wrong statements, and afterward the work of making both less likely.</p>
 <div id="fig-year" class="wide"></div>
 <p>The company and its figures are made up, so that the sums stay simple. The research, and the outages at Google, Amazon and GitLab, are real, and the numbered notes say where each finding comes from.</p>
 <h2>The lessons</h2>
@@ -154,11 +154,11 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <p>Take the first of the three, because it happens most often: a customer opens an invoice. When has that gone well? You talk to the support team, and settle on this: the right page appears within two seconds.</p>
 <h2>Counting the times it went well</h2>
 <p>Now there's something to count. Over four weeks Billing gets about 200,000 requests for an invoice page. Some come from people, and many come from customers' own accounting programs, which collect new invoices automatically. Each request either got the right page within two seconds or it didn't.</p>
-<p>Divide the ones that went well by all of them, and you have one number between 0% and 100%. Suppose 199,840 went well last month. That's 99.92%. Google's reliability engineers recommend this form for most measures of a service, because every such number then reads the same way, whatever it's about.<sup data-s="wbslo"></sup></p>
-<p>The statements can be counted in the same form: statements delivered by 07:00 on the first of the month, out of all that were due.</p>
+<p>Divide the ones that went well by all of them, and you have one number between 0% and 100%. Last month 199,840 went well. That's 99.92%. Google's reliability engineers recommend this form for most measures of a service, because every such number then reads the same way, whatever it's about.<sup data-s="wbslo"></sup></p>
+<p>The statements can be counted in the same form: statements delivered by noon on the first of the month, out of all that were due.</p>
 <h2>How good is good enough</h2>
 <p>Is 99.92% good? That depends on what you were aiming for, and so far you haven't said. So you sit down with the head of Finance and the person who runs Support, and agree on a target: 99.9% of invoice pages should open properly, counted over four weeks at a time.</p>
-<p>Why not aim for 100%? Partly because nobody would notice the difference. Google's engineers point out that a person using a phone that works 99% of the time can't tell a service that works 99.99% of the time from one that works 99.999% of it.<sup data-s="risk"></sup> The last bit costs the most, and it's lost in everything else that goes wrong between you and the customer. Besides, every release carries a small risk, so a team that's allowed no failures at all couldn't change anything.</p>
+<p>Why not aim for 100%? Partly because nobody would notice the difference. Google's engineers make the point with a phone that fails about once in a hundred tries. Its owner can't tell whether your service fails once in ten thousand or once in a hundred thousand.<sup data-s="risk"></sup> The last bit of reliability also costs the most. Besides, every release carries a small risk, so a team that's allowed no failures at all couldn't change anything.</p>
 <p>A target of 99.9% has a useful other side. It means that 0.1% of requests may fail. Out of 200,000, that's 200 in four weeks. You can think of those 200 as an allowance that gets used up as the weeks go by.</p>
 <div id="fig-budget" style="margin-bottom:20px"></div>
 <p>In the picture, ordinary small failures use up the allowance slowly. On day 20 a bad release uses up a large piece of it at once. At the end there's a little left, so the target was met.</p>
@@ -169,24 +169,24 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <p><b>Error budget:</b> the failures that the objective leaves room for. Here it's 200 requests in four weeks.</p>
 </div>
 <h2>Worked example: may a risky change go out this week?</h2>
-<p>The allowance is useful because it turns an argument into a sum. Here's one that could well come up.</p>
 <p>Suppose it's day 20 of the four weeks. This morning a bad release broke 40% of invoice pages for 12 minutes, in a busy hour with about 25 requests a minute. A developer on your team has another change ready, to the database. While it runs, invoice pages will fail for about two minutes. Should it go out this week?</p>
 <ol class="work">
-<li><b>Work out the allowance.</b> 200,000 × 0.1% = 200 failed requests in the four weeks.</li>
+<li><b>Work out the error budget.</b> 200,000 × 0.1% = 200 failed requests in the four weeks.</li>
 <li><b>Work out what this morning used.</b> 12 minutes × 25 a minute is 300 requests, and 40% of them failed. That's 120.</li>
 <li><b>Set aside what ordinary failures will use.</b> About 2 in every 10,000 requests fail for small reasons. Over the whole period that's 40.</li>
 <li><b>See what's left.</b> 200 - 120 - 40 = 40.</li>
 <li><b>Compare it with what the change needs.</b> In a busy hour, two minutes is about 50 requests, which is more than the 40 you have. At night Billing gets about one request a minute, so the same two minutes would use 2.</li>
 </ol>
 <p>So you tell the developer to run it at night, or to wait eight days for the next period to start. Nobody had to argue about whether the team is being careless or the developer impatient.</p>
-<p>This only holds if people agreed to it beforehand. Write down what happens when the allowance runs out, usually that the next piece of work is on reliability, and who may make an exception.<sup data-s="wbslo"></sup></p>
+<p>This only holds if people agreed to it beforehand. Write down what happens when the error budget runs out, usually that the next piece of work is on reliability, and who may make an exception.<sup data-s="wbslo"></sup></p>
 <h2>Trying other outages</h2>
-<p>Here is the same service: 200,000 requests in four weeks. You can choose the target, how long an outage lasts, what share of requests it breaks, and the time of day. Watch how much the time of day matters. Guess how much of the allowance the outage uses, and then see.</p>
+<p>Here is the same service: 200,000 requests in four weeks. You can choose the target, how long an outage lasts, what share of requests it breaks, and the time of day. Watch how much the time of day matters. Guess how much of the error budget the outage uses, and then see.</p>
 <div class="lab" id="lab-budget"></div>
-<p>An outage of the same length can use up a small part of the allowance at night and all of it in a busy hour, because what you're counting is people who didn't get their invoice.</p>
+<p>An outage of the same length can use up a small part of the error budget at night and all of it in a busy hour, because what you're counting is people who didn't get their invoice.</p>
 <h2>The late fee needs something else</h2>
-<p>An allowance suits things that happen often and are all alike. It doesn't suit the late fee. A target of 99.9% would mean that it's acceptable to charge one customer in a thousand wrongly, and never tell them.</p>
-<p>For money, agree on a repair instead: every wrong fee is found and put right before the customer's next statement goes out. That takes a check that compares the fees that were charged with the fees that the rule says were due, every morning before anything is sent. Your team doesn't have such a check yet. You have a count each morning of customers who should have been charged and weren't. Nothing yet looks for fees that are wrong, or that shouldn't be there. You put the check on the list of things to build, behind two features that Sales is waiting for.</p>
+<p>An error budget suits things that happen often and are all alike. It doesn't suit the late fee. A target of 99.9% would mean that it's acceptable to charge one customer in a thousand wrongly, and never tell them.</p>
+<p>For money, agree on a repair instead: every wrong fee is found and put right before the customer's next statement goes out. That takes a check that compares the fees that were charged with the fees that the rule says were due, every morning before anything is sent. Your team has half of it. Each morning a report lists invoices that should have got a fee and didn't. Nothing looks for the opposite, a fee that's wrong or shouldn't be there. You put that on the list of things to build, behind two features that Sales is waiting for.</p>
+<p>Now you can answer your manager: "99.92% of invoice pages opened properly last month, and we've agreed on a target of 99.9%. I can't yet tell you that every fee was right. That needs a check we haven't built."</p>
 <h2>How far to trust one number</h2>
 <p>One overall number can hide the people it's meant to protect. In 2020, engineers at Google described what they found when they looked closely at their own office services. Among one large group of users, 1% of them made 62% of the requests, so the overall share mostly described those few. And two services, Drive and Hangouts, had exactly the same figure for a month, 99.972%, although one had a single bad spell and the other had many small ones.<sup data-s="hauer"></sup></p>
 <p>For Billing, that means looking at your largest customers separately. If one company's accounting program makes a third of all the requests, a bad week for a small customer won't show in the total.</p>
@@ -196,7 +196,7 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <p>The example used fixed periods: the count starts again every four weeks. Many teams count the last 28 days instead, moving forward a day at a time. Google's workbook describes both, and says that the rolling kind is closer to what users feel.<sup data-s="wbslo"></sup> It changes the advice in the example. With a rolling count, this morning's 120 failures stay in the total for 28 days, so waiting eight days would free almost nothing.</p>
 </div></details>
 <details class="fold"><summary>Why count requests and not minutes?</summary><div>
-<p>99.9% of four weeks allows 40.3 minutes of downtime. Twelve minutes at 40% is worth 4.8 of them, or 12% of the allowance. Counted in requests, the same release used 60%. It happened in an hour with five times the average traffic, and minutes treat 03:00 and 11:00 as equal.</p>
+<p>99.9% of four weeks allows 40.3 minutes of downtime. Twelve minutes at 40% is worth 4.8 of them, or 12% of the error budget. Counted in requests, the same release used 60%. It happened in an hour with five times the average traffic, and minutes treat 03:00 and 11:00 as equal.</p>
 </div></details>
 <details class="fold"><summary>What a contract adds</summary><div>
 <p>A <b>service level agreement (SLA)</b> is a contract that says what happens if a promised level is missed.<sup data-s="srebslo"></sup> It's usually set lower than the team's own objective, so that the team finds out before the customer's lawyers do.</p>
@@ -204,7 +204,7 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <details class="fold"><summary>Where counting stops working</summary><div>
 <ul>
 <li><b>Few events.</b> The head of Finance's own report is opened about 300 times in four weeks. At 99.9% it may fail 0.3 times, so a single failure misses the target. Count over a longer time, or judge each failure by itself.</li>
-<li><b>Failures that should never happen.</b> Lost payments and leaked records don't belong in an allowance.</li>
+<li><b>Failures that should never happen.</b> Lost payments and leaked records don't belong in an error budget.</li>
 <li><b>Things you depend on.</b> If an invoice page needs three other services, and each works 99.9% of the time on its own, the page can expect 0.999 × 0.999 × 0.999 = 99.7%. A stricter target needs a page that can do without them for a while.</li>
 </ul>
 </div></details>
@@ -214,7 +214,7 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <li><span class="kind">Apply</span>
 <p>Customers can also pay an invoice by card on a page of Billing's. The target for that page is 99.5% over four weeks, and it gets 60,000 requests in that time. Last Thursday something went wrong: for 20 minutes, 30% of requests failed, at 9 requests a minute. How many requests may fail in the four weeks, and what share of them did Thursday use?</p>
 <details><summary>Answer</summary><div>
-<p>60,000 × 0.5% = 300 may fail. On Thursday there were 20 × 9 = 180 requests, and 30% of them is 54. That's 54 / 300 = 18% of the allowance.</p>
+<p>60,000 × 0.5% = 300 may fail. On Thursday there were 20 × 9 = 180 requests, and 30% of them is 54. That's 54 / 300 = 18% of the error budget.</p>
 </div></details></li>
 <li><span class="kind">Apply</span>
 <p>Three people in the company have asked you to help them measure something. For each, say what you'd count as going well, and out of what. (a) Inventory writes a stock file every night, and the warehouse picks it up at 05:00. (b) The Orders site has a search box. (c) A manager wants to measure "customers are happy with invoicing".</p>
@@ -252,10 +252,10 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <p><b>Also defensible:</b> keep 99.99% and treat the refund as a discount, if the margin can stand it. Or ask what the customer is afraid of. It's often the last day of the month, and you could promise that day more tightly than the rest.</p>
 </div></details></li>
 <li><span class="kind">Judge</span>
-<p>The team that looks after Orders has met its 99.9% target every month for a year, and has used about 20% of its allowance. It also makes every finished change wait a week on a test system before customers get it, because of an outage four years ago. The product owner wants to end the practice. What would you advise for the coming year?</p>
+<p>The team that looks after Orders has met its 99.9% target every month for a year, and has used about 20% of its error budget. It also makes every finished change wait a week on a test system before customers get it, because of an outage four years ago. The product owner wants to end the practice. What would you advise for the coming year?</p>
 <details><summary>Compare your answer</summary><div>
-<p><b>A model choice:</b> end it for small changes, for two quarters, and say beforehand what would bring it back, for instance using half of the allowance in one week. A large unused allowance means that the company is paying for more caution than it agreed to want.</p>
-<p>First check that the target covers what the wait protects. If the worry is wrong totals, and the target only counts pages that open, then the unused allowance says nothing about that worry.</p>
+<p><b>A model choice:</b> end it for small changes, for two quarters, and say beforehand what would bring it back, for instance using half of the error budget in one week. A large unused error budget means that the company is paying for more caution than it agreed to want.</p>
+<p>First check that the target covers what the wait protects. If the worry is wrong totals, and the target only counts pages that open, then the unused error budget says nothing about that worry.</p>
 <p><b>What would change it:</b> other teams who now rely on the 99.98% they've been getting. Google's engineers warn that people build on what a service delivers, whatever it promised.<sup data-s="srebslo"></sup></p>
 <p><b>Also defensible:</b> keep the wait and tighten the target, if customers would notice the difference.</p>
 </div></details></li>
@@ -275,24 +275,24 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <p>Nobody waited 940 ms. Most pages were much quicker, and one in five was far slower. The average mixed the two groups and gave you a number that describes neither.</p>
 <p>A better way to read them is to put the 100 times in order, from quickest to slowest, and ask how long the page at a certain place took. The 50th took 100 ms. The 95th took 4,300 ms. Now the slow pages can be seen.</p>
 <div class="def"><p><b>Percentile:</b> a place in that order. The 95th percentile, written p95, is the time that 95% of requests were at or under. The 50th, p50, is also called the median.</p></div>
-<p>Percentiles only show what's above or below their own place in the order, so it matters which one you look at. Below are 1,000 invoice pages from all customers. Most are quick, and some are slow. You set how many are slow and how slow they are. Before you look, mark which of the four figures you expect to be over one second.</p>
+<p>A percentile tells you about one place in the order. If 3% of pages are slow, the page at place 95 is still a quick one, so it matters which percentile you look at. Below are 1,000 invoice pages from all customers. Most are quick, and some are slow. You set how many are slow and how slow they are. Before you look, mark which of the four figures you expect to be over one second.</p>
 <div class="lab" id="lab-pct"></div>
 <p>With 3% slow, p95 shows nothing and p99 shows the whole delay. That's why teams usually watch two or three percentiles, and why the share of pages within two seconds is a good partner to them: it counts every slow page, however few there are.</p>
 <h2>Following one slow page</h2>
 <p>Now you know that one in five of this customer's pages is slow. You still don't know why. A count of slow pages can't tell you, because it has forgotten everything else about them. You need to look at one of those pages more closely.</p>
-<p>When a customer opens an invoice, Billing does several things in a row. It checks the sign-in, loads the invoice from the database, and asks an outside company's tax service for the tax rate. Then it draws the page. Billing notes when each of those steps began and ended. Here is that record for one of the slow pages, invoice 88213.</p>
+<p>When a customer opens an invoice, Billing does several things in a row. It checks the sign-in, and loads the invoice from the database. For each article on it, the page shows the current name and a picture, and Billing asks Inventory for those. Then it draws the page. Billing notes when each of those steps began and ended. Here is that record for one of the slow pages, invoice 88213.</p>
 <div id="fig-trace" class="wide"></div>
-<p>Each bar is one step, drawn at the time it ran. No single step is slow. But the page asks the tax service 40 times, once for each line of the invoice, and waits for each answer before it asks again. Forty waits of 90 ms are 3.6 of the 4.3 seconds. A contractor who orders for many sites gets long invoices, which is why this customer noticed and others didn't.</p>
+<p>Each bar is one step, drawn at the time it ran. No single step is slow. But the page asks Inventory 40 times, once for each line of the invoice, and waits for each answer before it asks again. Forty waits of 90 ms are 3.6 of the 4.3 seconds. A contractor who orders for many sites gets long invoices, which is why this customer noticed and others didn't.</p>
 <h2>Three kinds of record</h2>
-<p>You've now used two kinds of record, and you'd want a third before changing any code. Each answers a different question.</p>
-<p>The first was a count: how many pages, and how slow. It's cheap, so you can keep it for every request. The second was the picture of one page's steps, which showed where the time went. The third is a line of text that Billing writes when something happens, with the facts you'd want in hand: invoice 88213, customer 5120, 40 lines, 40 questions to the tax service.</p>
+<p>You've used two kinds of record so far. A third helps before you change any code. Each answers a different question.</p>
+<p>The first was a count: how many pages, and how slow. It's cheap, so you can keep it for every request. The second was the picture of one page's steps, which showed where the time went. The third is a line of text that Billing writes when something happens, with the facts you'd want in hand: invoice 88213, customer 5120, 40 lines, 40 questions to Inventory. If each of those facts is a field with a name, and not part of a sentence, it's called a <b>structured log</b>, and you can search it for every page that asked more than 20 times.</p>
 <div class="def">
 <p><b>Metric:</b> a number measured over time, such as pages per minute or p95. It says how many, and how bad.</p>
 <p><b>Trace:</b> the steps of one request, with their times, in every service it passed through. It says where.</p>
 <p><b>Log:</b> a record of one event, with its details. It says what exactly happened.</p>
 </div>
-<p>They're most useful together. If Billing gives every request an id, and writes it on the trace and on each log line, you can go from "pages got slow on Monday" to one slow page, and from there to what was special about it. That's the path you just followed.</p>
-<p>Your developer changes the page to ask for all 40 rates in one question. The contractor's invoices now open in under a second.</p>
+<p>They're most useful together. If Billing gives every request an id, and writes it on the trace and on each log line, you can go from "pages got slow on Monday" to one slow page, and from there to what was special about it. That's the path you just followed. OpenTelemetry is an open-source standard for producing all three kinds, and it isn't tied to one vendor's product.<sup data-s="otel"></sup></p>
+<p>Your developer changes the page to ask about all 40 articles in one question. The contractor's invoices now open in under a second.</p>
 <h2>What these records can't tell you</h2>
 <p>All three describe what Billing did. None of them knows what it should have done. If the nightly job charged a wrong fee, the metric would count a fee, the trace would be quick, and the log line would be true. Seeing a wrong amount takes a comparison with the rule, which is the check that's still on your list from lesson 1.</p>
 <p>They also can't show requests that never arrived. If a customer's network can't reach you, your figures may even improve, because the people with the worst connection have disappeared from them. So teams usually test from outside as well.</p>
@@ -318,7 +318,7 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <h3 class="sort-of tactical">Tactical</h3>
 <ol class="problems tactical">
 <li><span class="kind">Recall</span>
-<p>Three colleagues ask you something about Billing. For each, would you look at a metric, a trace or a log? (a) The head of Finance: how many statements went out on the first? (b) A support agent: which tax rate did the tax service return for invoice 88213? (c) A developer: recording a payment now takes three seconds. Which step takes the time?</p>
+<p>Three colleagues ask you something about Billing. For each, would you look at a metric, a trace or a log? (a) The head of Finance: how many statements went out on the first? (b) A support agent: which article on invoice 88213 did Inventory say it didn't know? (c) A developer: recording a payment now takes three seconds. Which step takes the time?</p>
 <details><summary>Answer</summary><div>
 <p>(a) A metric. It's a count. (b) A log. It's a detail of one event. (c) A trace. It shows the steps of one request, with their times.</p>
 </div></details></li>
@@ -339,7 +339,7 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
   provider, providerCode: err.code,
   amountCents, attempt
 });</code></pre>
-<p>Named fields can be searched, so "every failure from this provider since midnight" is one question. The request id joins the line to the trace. The card number has to go, because a log is copied to many places and read by many people. The name adds nothing that the customer's id doesn't.</p>
+<p>This is a structured log. Named fields can be searched, so "every failure from this provider since midnight" is one question. The request id joins the line to the trace. The card number has to go, because a log is copied to many places and read by many people. The name adds nothing that the customer's id doesn't.</p>
 </div></details></li>
 <li><span class="kind">Deeper</span>
 <p>This one uses "Why not put the customer's number on every metric?" above. Billing counts the emails it sends, with labels for template (15 values), mail provider (3), outcome (4) and region (6). A developer wants to add the domain that each email goes to, of which there are about 2,000. How many series are there before and after? Where would you put the domain?</p>
@@ -364,7 +364,7 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <p><b>A model choice:</b> begin with what buyers do most: find a concert, and pay. Build the share of times that each went well, counted where requests arrive. No service has to be changed for it, and the company can tell for the first time whether it's working. Next, pass one request id through all eight services and have every log line carry it. Then add traces, on the path from search to payment first.</p>
 <p>Stop there and spend the last month on the people who'll be left with it: a page that explains how to get from a complaint to a cause, tried out on a real complaint.</p>
 <p><b>What would change it:</b> if buyers already tell you within minutes that something's wrong, and it then takes days to find where, start with the request id.</p>
-<p><b>Also defensible:</b> traces everywhere in the first month, using a standard library, if the eight services are written in the same language and share a framework.</p>
+<p><b>Also defensible:</b> traces everywhere in the first month, using OpenTelemetry, if the eight services are written in the same language and share a framework.</p>
 </div></details></li>
 </ol>
 <h2>Reading</h2>
@@ -373,47 +373,48 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 
 <section id="v-lesson-3">
 <h1>Lesson 3: Deciding when to wake somebody</h1>
-<p>You can now tell how Billing is doing when you look. But nobody looks at night, and that's when the nightly job runs. Six people on your team have agreed to take turns: for a week at a time, one of them keeps a phone beside the bed. Your job is to decide what makes that phone ring.</p>
+<p>You can now tell how Billing is doing when you look. But nobody looks at night, and that's when the nightly job runs. Some of what goes wrong then can't wait for the office to open. The statements leave at 06:00 on the first of the month, and they can't be taken back once they're in customers' mailboxes. Customers' accounting programs begin to collect invoices early in the morning.</p>
+<p>So the six people on your team have agreed to take turns: for a week at a time, one of them keeps a phone beside the bed. Your job is to decide what makes that phone ring, and what can wait for 08:00.</p>
 <p>A developer offers a simple start. A small program will open an invoice page once a minute, all day and all night, and ring the phone if it fails. The developer has tested it for a few weeks, and it gives the right answer 99.9% of the time. This lesson is about what would happen if you switched it on, and what would be better.</p>
 <h2>Counting a month of calls</h2>
 <p>Work through one month of 30 days. That's 43,200 minutes, and so 43,200 tests.</p>
 <p>Suppose Billing really breaks four times in the month, and the program notices every time. That's four calls that matter.</p>
-<p>In all the other minutes Billing is fine. But the program is wrong once in a thousand tests, perhaps because its own network hiccuped. Once in a thousand, over 43,196 healthy minutes, is about 43 false alarms.</p>
+<p>In all the other minutes Billing is fine. But the program is wrong once in a thousand tests, perhaps because its own connection dropped for a moment. Once in a thousand, over 43,196 healthy minutes, is about 43 false alarms.</p>
 <div id="fig-base" style="margin-bottom:20px"></div>
 <p>So the phone rings 47 times, and four of those calls are about something real. That's 9%. The program is as good as the developer said. There are simply so many healthy minutes that even a small share of them gives far more calls than the four that matter.</p>
 <div class="def"><p><b>Precision:</b> of all the alerts that went off, the share that were about something real. Here it's 4 of 47.</p></div>
 <p>The fix has to deal with the healthy minutes, since that's where the false calls come from. Two failed tests in a row before the phone rings would already remove most of them, if the program's mistakes come one at a time.</p>
 <h2>What false alarms do to people</h2>
 <p>It would be easy to accept the 43 calls as the price of safety. There's some evidence about that from another place where alarms ring all day.</p>
-<p>In 2015, researchers published a study in which they had filmed 36 nurses at a children's hospital for 210 hours. They looked at the alarms on the machines that watch a patient's breathing and heart. In intensive care, 87% of those alarms needed nothing done. Then the researchers measured how long a nurse who was out of the room took to respond. When the patient had set off fewer than 30 needless alarms in the last two hours, the median was 1.6 minutes. When the patient had set off 80 or more, it was 16 minutes.<sup data-s="bonafide"></sup></p>
-<p>It was a small study. On the hospital's ordinary ward the times didn't rise steadily with the number of alarms, and nurses with more alarms may also have had more to do. An office team isn't a hospital either. It's still a reason for care: a needless call tonight may slow down the answer to the next one.</p>
+<p>In 2015, researchers published a study in which they had filmed 36 nurses at a children's hospital for 210 hours. They looked at the alarms on the machines that watch a patient's breathing and heart. In intensive care, 87% of those alarms needed nothing done. Then the researchers measured how long a nurse who was out of the room took to respond. By their model, it was about 3 minutes when the patient had set off fewer than 30 needless alarms in the last two hours, and 8.5 when it was 80 or more. On the ordinary ward it went from about 8 minutes to 16.<sup data-s="bonafide"></sup></p>
+<p>It was a small study, and nurses with more alarms may also have had more to do. An office team isn't a hospital either. It's still a reason for care: a needless call tonight may slow down the answer to the next one.</p>
 <p>So the phone should ring only when a person is needed now. Anything that can wait becomes a note for the morning.</p>
 <h2>Ringing for harm</h2>
 <p>What should it ring for, then? A common choice is the state of the machines, for example "the processor has been over 90% busy for five minutes". But a busy processor may be a problem or may be a server doing its job, and the person who wakes up has to begin by finding out which.</p>
 <p>Compare that with "2% of customers can't open an invoice". You don't have to ask whether it matters. It also covers causes that nobody thought of beforehand, because whatever went wrong, this is what it looks like to a customer.</p>
-<p>You already have a measure of that kind of harm. In lesson 1 the allowance was 0.1% of requests over four weeks. What matters in the night is how fast it's being used up.</p>
-<div class="def"><p><b>Burn rate:</b> how many times faster than planned the allowance is being used. At a burn rate of 1 it lasts exactly four weeks. If 1% of requests are failing and 0.1% is allowed, the burn rate is 10.<sup data-s="wbalert"></sup></p></div>
+<p>You already have a measure of that kind of harm. In lesson 1 the error budget was 0.1% of requests over four weeks. What matters in the night is how fast it's being used up.</p>
+<div class="def"><p><b>Burn rate:</b> how many times faster than planned the error budget is being used up. At a burn rate of 1 it lasts exactly four weeks. If 1% of requests are failing and 0.1% is allowed, the burn rate is 10.<sup data-s="wbalert"></sup></p></div>
 <h2>Worked example: an alert for invoice pages</h2>
-<p>You decide that the person on duty should be woken when 2% of the four weeks' allowance has gone in a single hour. Here is how that becomes a rule.</p>
+<p>You decide that the person on duty should be woken when 2% of the four weeks' error budget has gone in a single hour. Here is how that becomes a rule.</p>
 <ol class="work">
-<li><b>Turn it into a burn rate.</b> Four weeks is 672 hours. At the planned speed, one hour uses 1/672 of the allowance. Using 2% in an hour is 0.02 × 672 = 13.4 times as fast.</li>
+<li><b>Turn it into a burn rate.</b> Four weeks is 672 hours. At the planned speed, one hour uses 1/672 of the error budget. Using 2% in an hour is 0.02 × 672 = 13.4 times as fast.</li>
 <li><b>Turn that into a share of failures.</b> 13.4 × 0.1% = 1.34%. Ring when more than 1.34% of the last hour's requests failed.</li>
-<li><b>See how soon it rings.</b> If everything fails, the hour's share passes 1.34% in under a minute. If 2% fail, it takes about 40 minutes. Worse problems ring sooner, which is what you want.</li>
+<li><b>See how soon it rings.</b> The rule looks at the whole last hour. If everything fails, one bad minute is already 1/60 of the hour, or 1.7%, so it rings within the first minute. If 2% fail, it takes 1.34 / 2 of an hour, or about 40 minutes. Worse problems ring sooner, which is what you want.</li>
 <li><b>Make it stop.</b> After a five-minute outage, the hour's share would stay high for most of an hour, although Billing is fine again. So also require that the last five minutes are above 1.34%. The hour says that it matters, and the five minutes say that it's still going on.</li>
 <li><b>Check the quiet hours.</b> At night Billing gets about one request a minute, or 60 in an hour. A single failure is 1.7%, and would wake that person. So add a last condition: at least five requests in the hour have failed.</li>
 </ol>
 <p>Now suppose that something starts to fail, and keeps failing at the same rate. Set how much fails, and guess who hears about it. The lab runs your rule, and two slower ones that catch smaller leaks: one looks at six hours and also wakes the person on duty, and one looks at three days and only leaves a note.</p>
 <div class="lab" id="lab-burn"></div>
-<p>A small, steady leak never trips the fast rule, and yet it can use up the whole allowance in days. That's what the slower ones are for.</p>
+<p>A small, steady leak never trips the fast rule, and yet it can use up the whole error budget in days. That's what the slower ones are for.</p>
 <h2>The nightly job needs its own alert</h2>
-<p>A share of requests says nothing about the nightly job, because the job runs once. What you'd want to hear about is something missing: it's 05:00, and the job hasn't reported that it finished. An alert like that also catches the night when the job never started.</p>
-<p>You set it up. It looks at the report that the job's scheduler gives, which says either <i>succeeded</i> or nothing. Keep that in mind for lesson 5.</p>
+<p>A share of requests says nothing about the nightly job, because the job runs once. What you'd want to hear about is something missing: the job usually finishes by about 04:00, and it hasn't reported that it did. An alert like that also catches the night when the job never started.</p>
+<p>You've had one since before the launch, and it rings at 06:00. That's when the statements leave, so you move it to 05:00. It looks at the report that the job's scheduler gives, which says either <i>succeeded</i> or nothing.</p>
 <h2>The harm that nobody was told about</h2>
 <p>Cutting alerts has a risk of its own, which is missing something real. In 2023, researchers at Microsoft looked back at incidents that had been noticed late or badly, in more than 300 services. They sorted 579 repairs that teams had made to their monitoring afterward, mostly with the help of a language model. In 40% of them, the gap had been that no alert existed at all. And incidents reported by customers took, on average, about ten times as long to notice as those reported by an alert.<sup data-s="ganatra"></sup></p>
-<p>Problems that alerts miss may also be stranger ones, so the ten times isn't all due to the missing alert. Even so, it points the same way as this lesson. Remove the alerts about machines, and then ask which harm to customers nobody would be told about.</p>
+<p>Problems that alerts miss may also be stranger ones, so the missing alert may explain only part of the gap. Even so, it points the same way as this lesson. Remove the alerts about machines, and then ask which harm to customers nobody would be told about.</p>
 <h2>Going deeper</h2>
 <details class="fold"><summary>The three rules as code</summary><div>
-<p>These are the three rules from the lab. Google's workbook suggests burn rates of 14.4, 6 and 1 as a starting point, for an allowance of 30 days.<sup data-s="wbalert"></sup> The first is 13.4 here because ours is four weeks.</p>
+<p>These are the three rules from the lab. Google's workbook suggests burn rates of 14.4, 6 and 1 as a starting point, for an error budget of 30 days.<sup data-s="wbalert"></sup> The first is 13.4 here because ours is four weeks.</p>
 <pre><code>// Target 99.9%. failed(w) is the share of requests that
 // failed in the last w minutes, count(w) how many failed.
 const allowed = 0.001;
@@ -441,14 +442,14 @@ const note = burning(1, 4320, 360);</code></pre>
 <p>Catching 95% gives about 24 right ones in 124, or 19%. Halving the wrong stops gives 20 in 70, or 29%. The second helps the two people more. The first stops about four more frauds a month, which matters more to the people whose cards were used. So it depends on whose problem you're solving.</p>
 </div></details></li>
 <li><span class="kind">Apply</span>
-<p>The Orders team has a target for its search page: 99.5% of searches answered within a second, over four weeks. It wants a slower alert that looks at six hours, with a burn rate of 6. At which share of failures does it ring? How much of the allowance has gone if searches fail at that rate for six hours? And how long would a steady 1% of failures take to use up the whole allowance?</p>
+<p>The Orders team has a target for its search page: 99.5% of searches answered within a second, over four weeks. It wants a slower alert that looks at six hours, with a burn rate of 6. At which share of failures does it ring? How much of the error budget has gone if searches fail at that rate for six hours? And how long would a steady 1% of failures take to use up the whole error budget?</p>
 <details><summary>Answer</summary><div>
-<p>0.5% may fail, so the rule rings above 6 × 0.5% = 3%. Six hours at six times the planned speed uses 6 × 6 / 672 = 5.4% of the allowance. A steady 1% is a burn rate of 2, so the four weeks' allowance lasts two weeks. This rule never rings for it, and a slower one should leave a note.</p>
+<p>0.5% may fail, so the rule rings above 6 × 0.5% = 3%. Six hours at six times the planned speed uses 6 × 6 / 672 = 5.4% of the error budget. A steady 1% is a burn rate of 2, so the four weeks' error budget lasts two weeks. This rule never rings for it, and a slower one should leave a note.</p>
 </div></details></li>
 <li><span class="kind">Analyze</span>
-<p>Here are six alerts that other teams in the company have today. For each, decide whether it should wake somebody, leave a note, or be removed. (a) A processor has been over 80% busy for five minutes. (b) 3% of card payments failed in the last hour, and in the last five minutes. (c) It's 05:30 on the first, and the statements that are due at 07:00 haven't been prepared. (d) Inventory's disk will be full in nine days. (e) One of six Orders servers restarted. (f) It's noon, and there have been 60% fewer orders than on a usual Tuesday.</p>
+<p>Here are six alerts that other teams in the company have today. For each, decide whether it should wake somebody, leave a note, or be removed. (a) A processor has been over 80% busy for five minutes. (b) 3% of card payments failed in the last hour, and in the last five minutes. (c) It's 04:30 on the first, and the statements that leave at 06:00 haven't been prepared. (d) Inventory's disk will be full in nine days. (e) One of six Orders servers restarted. (f) It's noon, and there have been 60% fewer orders than on a usual Tuesday.</p>
 <details><summary>Answer</summary><div>
-<p>(a) Remove the alert and keep the chart. (b) Wake somebody. (c) Wake somebody, if they can still rescue the 07:00 deadline. If nobody can, it's a message for whoever tells the customers. (d) Leave a note. (e) Remove it, if the other five carried on. If it keeps happening, count the restarts and leave a note. (f) Tell the team at once. People are at work, so nobody has to be woken, and a sudden lack of orders is often the only sign that something in front of them broke.</p>
+<p>(a) Remove the alert and keep the chart. (b) Wake somebody. (c) Wake somebody, if they can still have them ready by 06:00. If nobody can, it's a message for whoever tells the customers. (d) Leave a note. (e) Remove it, if the other five carried on. If it keeps happening, count the restarts and leave a note. (f) Tell the team at once. People are at work, so nobody has to be woken, and a sudden lack of orders is often the only sign that something in front of them broke.</p>
 </div></details></li>
 <li><span class="kind">This week</span>
 <p>Look up, for last month, every alert your team received outside working hours. Count them by the rule that sent them, and mark the ones where the person on duty then did something.</p>
@@ -483,19 +484,20 @@ const note = burning(1, 4320, 360);</code></pre>
 <section id="v-lesson-4">
 <h1>Lesson 4: When a short fault becomes a long one</h1>
 <p>So far Billing has had a quiet month. This lesson is about the first Monday of April, when customers couldn't buy anything for forty minutes, and the reason was Billing.</p>
-<p>To see how that's possible, you need to know about one more thing Billing does. Customers buy on account: they order now and pay the invoice later. So whenever a customer opens a page on the Orders site, Orders asks Billing a short question: may this company still buy on account? We'll call it the credit check. In a busy hour Orders asks about 7 times a second. Billing can answer 10 a second, so there's room to spare.</p>
+<p>To see how that's possible, you need to know about one more thing Billing does. Customers buy on account: they order now and pay the invoice later. So before Orders shows a customer a price or takes an order, it asks Billing a short question: may this company still buy on account? We'll call it the credit check.</p>
+<p>Most of these questions don't come from people. About 600 customers have connected their own purchasing programs to Orders, and in the busiest hour each program looks up prices and stock about 40 times. Together with the people on the site, that makes about 7 credit checks a second. Billing works out each answer from scratch, by adding up all of the customer's invoices, payments and disputes. That keeps a server busy for about 0.4 seconds, so Billing's four servers together can answer 10 a second. There's room to spare.</p>
 <h2>What happened that Monday</h2>
-<p>At 09:10 a backup of Billing's database began, and for ten seconds the database answered nobody. Then it carried on as before. In those ten seconds, 70 credit checks came in and waited.</p>
-<p>Ten seconds shouldn't matter much. But at 09:20 customers still couldn't order. Billing's servers were busier than they'd ever been, the database was healthy, and hardly a single credit check was getting through. It went on until 09:50, when a developer on the Orders team switched off one setting and you restarted Billing. After that, everything worked.</p>
+<p>At 09:10 a backup of Billing's database began. It had been due in the night and was started late. For ten seconds the database stopped answering, and then it carried on as before. In those ten seconds, 70 credit checks came in and waited.</p>
+<p>Ten seconds shouldn't matter much. But within a few minutes your alert for invoice pages rang, because the same four servers show those, and you began to look there. At 09:20 Support called: customers couldn't order. Nothing had been watching the credit check. Billing's servers were busier than they'd ever been, the database was healthy, and hardly a single credit check was getting through. It went on until 09:50, when a developer on the Orders team switched off one setting and you restarted Billing. After that, everything worked.</p>
 <p>The setting was about what Orders does when Billing is slow. Orders waits two seconds for an answer. If none has come, it gives up on that request and sends the same question again. It does so up to three times. You can find a setting like that in almost any system, because most failures are brief and a second try often works.</p>
 <h2>Why it didn't recover</h2>
-<p>Here is that Monday in a simulation, run twice. The service, the load and the ten-second stop are the same both times. In the first run Orders asks once and then gives up. In the second it tries again, up to three times. The orange line is how many credit checks arrive each second, and the green line is how many are answered in time to be of use.</p>
+<p>Here is that Monday in a simulation, run twice. The service, the load and the ten-second stop are the same both times. In the first run Orders asks once and then gives up. In the second it tries again, up to three times. The orange line is how many credit checks arrive each second, and the green line is how many are answered in time.</p>
 <div id="fig-meta" class="two"></div>
 <p>In the first run Billing catches up with the questions that were waiting, and 19 seconds after the stop ends, all is well.</p>
 <p>Now follow the second. When the database wakes up, nearly 200 questions are waiting in line: the 70 that customers caused, and the repeats that Orders has already sent for most of them. Billing begins with the oldest. That one has been waiting for almost ten seconds. Orders gave up on it eight seconds ago, but Billing has no way of knowing, so it does the work and sends an answer that Orders is no longer waiting for.</p>
 <p>Meanwhile Orders has sent the question again, and that one joins the end of the line. By the time Billing reaches it, its two seconds are over too. So Orders sends it once more.</p>
-<p>Every question is now asked four times: once, and then three more. That makes 28 a second, for a service that can answer 10. The line can only get longer, and everything at the front of it is too old. Billing is working as hard as it can, and none of the work is of any use.</p>
-<p>The database had been fine since 09:10. What kept Billing down was the trying again.</p>
+<p>Every question is now asked four times: once, and then three more. That makes 28 a second, for a service that can answer 10. The line can only get longer, and everything at the front of it is too old. Billing is working as hard as it can, and every answer comes too late.</p>
+<p>The database had been fine since 09:10. The retries kept Billing down.</p>
 <div class="def">
 <p><b>Retry:</b> sending the same request again because the first one failed or took too long.</p>
 <p><b>Metastable failure:</b> an overload that keeps itself going after the thing that started it has gone.<sup data-s="meta"></sup> Here the ten-second stop started it, and the retries kept it going.</p>
@@ -508,17 +510,19 @@ const note = burning(1, 4320, 360);</code></pre>
 <li><b>Find the load that would be safe.</b> Four times the load has to stay under 10, so the load has to be under 2.5 a second.</li>
 <li><b>Find a way out.</b> Something has to bring the arriving requests below 10 a second. An engineer can switch off the retries, or turn away part of the requests for a while. By then the line is very long and full of old questions, so it has to be thrown away too. That's what restarting Billing did on Monday. With the retries still on, a restart alone could have been just one more stop.</li>
 </ol>
-<p>Step 3 is worth a second look. On an ordinary day Billing runs at 7 out of 10, and anybody would say that there's 30% to spare. With three retries, the load at which it's sure to recover from a stop is under 2.5. Nothing on any chart had shown that.</p>
+<p>On an ordinary day Billing runs at 7 out of 10, which looks like 30% to spare. With three retries, the load at which it's sure to recover from a stop is under 2.5. Nothing on any chart had shown that.</p>
 <h2>Two changes that would have prevented it</h2>
 <p>The first change is to limit the retries as a share of all requests. Let Orders send at most one retry for every ten new questions. On a normal day customers wouldn't notice, since few requests need one. When everything fails, the extra load is 10% in place of 300%. Google's engineers report that with such a limit the load on a failing service grew to 1.1 times normal, against nearly 3 times when each request was simply tried up to three times.<sup data-s="handle"></sup> It's called a <b>retry budget</b>.</p>
 <p>The second change is on Billing's side. It can look at how long each question has been waiting, and throw away the ones that can't be answered in time. That costs almost nothing, and the next one in line may still be of use.</p>
-<p>Now try them. You set the load, the length of the stop and the number of retries, and choose a protection. Besides the two above, the lab offers a third protection that many systems use, which is to wait longer before each new try. Before you run a case, guess how soon useful work is back to normal.</p>
+<p>Now try them. You set the load, the length of the stop and the number of retries, and choose a protection. Besides the two above, the lab offers a third protection that many systems use, which is to wait longer before each new try. Before you run a case, guess how soon Billing answers as many questions in time as it did before the stop.</p>
 <div class="lab" id="lab-load"></div>
 <p>Waiting 1, 2 and then 4 seconds before trying again doesn't rescue Billing at 7 a second. Each question is still sent four times, only later. What helps is sending fewer, or not working on the ones that are too old.</p>
+<p>Those forty minutes also broke about 1,000 invoice pages (40 minutes at 25 a minute), five times what the error budget allows for four weeks. By the agreement from lesson 1, the next piece of work is on reliability. By the end of April, Orders has its retry budget, Billing throws away questions that are too old, and the credit check has an alert of its own.</p>
+<p>You also ask the Orders team whether they need a fresh answer every time. Orders could keep each answer for two minutes, and let customers look at prices while Billing is down. That would remove part of the load and much of that Monday's harm. They agree, and they have no time for it before the autumn. How much one part should depend on another is a question of architecture, which <a href="../ARCH-100/">ARCH-100</a> takes up.</p>
 <p>One condition comes with every retry. It's only safe if doing the work twice has the same effect as doing it once. Asking a question twice is harmless. Charging a fee twice isn't, and <a href="../SENG-100/#lesson-5">SENG-100, lesson 5</a> shows how to make a write safe to repeat.</p>
 <h2>How common is it?</h2>
-<p>In 2022, Lexiang Huang and colleagues published a study of 22 failures of this kind, collected from 11 organizations. Retries kept more than half of them going. Most lasted between 4 and 10 hours. In over half of the cases, people got the service back by turning requests away.<sup data-s="meta"></sup></p>
-<p>One more, from June 2025 (the same outage as in <a href="../SENG-104/#lesson-4">SENG-104, lesson 4</a>), shows that an outage can go on after its cause is gone. An error in one of Google's central services caused a worldwide outage. Within about 40 minutes, engineers had switched off the faulty part everywhere. But in one large region, all the copies of the service then restarted at the same moment and overwhelmed the database they depended on. That region took up to 2 hours and 40 minutes.<sup data-s="gcp"></sup></p>
+<p>In 2022, Lexiang Huang and colleagues published a study of 22 failures of this kind, collected from 11 organizations. Retries kept more than half of them going. They lasted from an hour and a half to three days, and about a third took 4 to 10 hours. In over half of the cases, people got the service back by turning requests away.<sup data-s="meta"></sup></p>
+<p>Google had an outage in June 2025 that went on after its cause was gone. (<a href="../SENG-104/#lesson-5">SENG-104, lesson 5</a> mentions it too.) An error in a central service stopped many others worldwide. Within about 40 minutes, engineers had switched off the faulty part everywhere. But in one large region, all the copies of the service then restarted at the same moment and overwhelmed the database they depended on. That region took up to 2 hours and 40 minutes.<sup data-s="gcp"></sup></p>
 <p>These are failures that engineers found worth writing about, and the authors of the study chose the ones that fit the pattern. So they don't tell you how likely it is for Billing. And retries do earn their place: most failures are short and scattered, and one more try hides them completely. The advice is to limit them, and to keep them.</p>
 <h2>Going deeper</h2>
 <details class="fold"><summary>Retries multiply when several layers do it</summary><div>
@@ -536,6 +540,7 @@ async function callWithRetry(call, deadline, sleep) {
   for (let attempt = 0; ; attempt++) {
     try {
       const left = deadline - Date.now();
+      if (left &lt;= 0) throw new Error('deadline');
       return await call(Math.min(1000, left));
     } catch (err) {
       const wait = Math.random() * 100 * 2 ** attempt;
@@ -551,7 +556,7 @@ async function callWithRetry(call, deadline, sleep) {
 <p>They also offer a <b>circuit breaker</b>. After enough failures it stops calling for a while and fails at once, then lets a single call through to see whether the service is back. It protects a struggling service, and the caller has to have something sensible to do in the meantime.</p>
 </div></details>
 <details class="fold"><summary>A longer example: Amazon, October 2025</summary><div>
-<p>A fault in Amazon's system for network names made one of its databases, DynamoDB, unreachable in its Virginia region. The database was back by 2:25 in the morning. By then the system that manages the machines customers rent had so much work waiting that each piece timed out before it was finished. Amazon's report calls that state congestive collapse. Engineers limited the incoming work and restarted parts of the system, and everything was back at 1:50 in the afternoon.<sup data-s="aws"></sup></p>
+<p>A fault in Amazon's system for network names made one of its databases, DynamoDB, unreachable in its Virginia region. The database was back by 2:25 in the morning. By then the system that manages the machines customers rent had so much work waiting that each piece timed out before it was finished. Amazon's report calls that state congestive collapse. Engineers limited the incoming work and restarted parts of the system, and renting machines worked normally again at 1:50 in the afternoon. Some other services took longer.<sup data-s="aws"></sup></p>
 </div></details>
 <details class="fold"><summary>Where the simulation stops being true</summary><div>
 <ul>
@@ -574,7 +579,7 @@ async function callWithRetry(call, deadline, sleep) {
 <p>The line grows to 20 × 6 = 120. Afterward there's room for 4 more a second than arrive, so it takes 30 seconds. At 9 a second the line is 180, with 1 a second to spare: 180 seconds. The spare capacity is what you recover with.</p>
 </div></details></li>
 <li><span class="kind">Analyze</span>
-<p>This is how Billing asked for a tax rate until last month. Find three things that could turn a short fault in the tax service into a long one in Billing.</p>
+<p>When Billing creates an invoice, it asks an outside company's tax service for the tax rate. This is how it did that until last month. Find three things that could turn a short fault in the tax service into a long one in Billing.</p>
 <pre><code>async function getRate(country) {
   while (true) {
     try { return await fetch(taxUrl + country); }
@@ -603,7 +608,7 @@ async function callWithRetry(call, deadline, sleep) {
 <p><b>Also defensible:</b> pay for a second tax service, if Finance accepts no stored rate at all.</p>
 </div></details></li>
 <li><span class="kind">Plan</span>
-<p>After that Monday you look further. The phone app tries each request 3 times, the Orders site 3 times, a shared library 3 times and the database driver twice. So one tap can become 3 × 3 × 3 × 2 = 54 calls to Billing's database. Four teams own those four places. The busiest weeks of the year begin in five months. What do you want to have in place by then, and how do you get four teams to do it?</p>
+<p>In the days after that Monday, before anything has been changed, you look at another path, the one by which a customer opens an invoice in the phone app. The app tries each request 3 times, the site that passes it on 3 times, a shared library 3 times and the database driver twice. So one tap can become 3 × 3 × 3 × 2 = 54 calls to Billing's database. Four teams own those four places. The busiest weeks of the year begin in five months. What do you want to have in place by then, and how do you get four teams to do it?</p>
 <details><summary>Compare your answer</summary><div>
 <p><b>A model choice:</b> first a switch, then a rule. In the first month, find the one place that covers the most traffic, probably the shared library, and make sure that its retries can be switched off in a minute. Try that on a quiet morning. Then propose one rule to the other teams: the part nearest the user retries, and everybody else passes the failure up. Give them the number 54 and the story of the forty minutes, and a date two months before the busy weeks. Test it together once.</p>
 <p><b>What would change it:</b> a test that shows Billing recovering at full load with everything left on. Then the rule can wait.</p>
@@ -618,7 +623,7 @@ async function callWithRetry(call, deadline, sleep) {
 <section id="v-lesson-5">
 <h1>Lesson 5: Acting before you know the cause</h1>
 <p>It's the morning of May 1. During the night, two things happened that had been planned for weeks.</p>
-<p>The first was the older invoices. When the late fee went live in December, it left out the invoices that were already more than 30 days late. Finance wanted to send those customers a letter before charging them. The letters went out, many customers paid, and 1,140 of those invoices are still unpaid. So last night the nightly job had an extra step, used only once: it went through Finance's list and added a fee of 2% to each of the 1,140.</p>
+<p>The first was the older invoices, the ones that were already late when the fee went live. The letters had gone out, and 1,140 were still unpaid. So last night the nightly job had an extra step, used only once: it went through Finance's list and added a fee of 2% to each.</p>
 <p>The second happens every month. At 06:00 on the first, Billing starts to email the statements. They go out in two batches, half the customers at 06:00 and the other half at 11:00.</p>
 <p>At 09:05 a support agent calls you. A customer is on the phone with a statement that shows two late fees for the same invoice, both dated today.</p>
 <h2>Two questions, and which comes first</h2>
@@ -626,22 +631,8 @@ async function callWithRetry(call, deadline, sleep) {
 <p>There's another question: what gets worse while you read? At 11:00 the other half of the statements goes out. If other invoices have two fees as well, many more customers will get a wrong statement in less than two hours. Tonight the job will run again.</p>
 <p>Holding the 11:00 batch takes two minutes. It doesn't explain anything, and it doesn't repair a single invoice. If you turn out to be wrong, you let it go an hour later and little is lost. So you hold it, and the nightly job too, and then you look for the reason.</p>
 <div class="def"><p><b>Mitigation:</b> something you do to reduce the harm now, whether or not you know the cause. Hold a job, switch off a feature, go back to the previous version, turn away part of the traffic.</p></div>
-<h2>When you can't be sure that it will help</h2>
-<p>Holding a batch was an easy decision, because you knew that it would stop the harm. Often you don't know. Here's another morning, a week earlier.</p>
-<p>At 10:00, one in five invoice pages began to fail. At 09:50 a new version of Billing had gone out. Perhaps that was the reason, but a few other things had changed that morning as well. You'd have said there was a 40% chance that it was the new version. Going back to the old one takes 10 minutes. Finding the fault and repairing it takes about two hours. Is it worth going back, on a 40% chance?</p>
-<div id="fig-try" style="margin-bottom:20px"></div>
-<ol class="work">
-<li><b>Look for the cause first.</b> Pages keep failing for about 120 minutes.</li>
-<li><b>Go back first.</b> You always spend the 10 minutes. In 40 cases out of 100, that ends it. In the other 60 you still have the 120 minutes to go. On average that's 10 + 0.6 × 120 = 82 minutes.</li>
-<li><b>Find the point where the two are equal.</b> Trying first is better whenever the chance is more than 10 / 120, which is about 8%.</li>
-</ol>
-<p>So a fairly small chance is enough. You don't need to believe that the new version did it, only that it may well have, and that going back is quick and does no damage.</p>
-<p>The last condition is important. The sum only counts time. An attempt that could make things worse, such as restoring yesterday's database over this morning's payments, needs much better reasons.</p>
-<p>Try other cases. Set how long the attempt takes, the chance that it works, and how long the full search would take. Guess which is better before you look.</p>
-<div class="lab" id="lab-try"></div>
-<p>If two people are there, one can try while the other looks. And before you restart or go back, take a minute to save the logs. They may be the only trace of the cause, and you'll want them later.</p>
 <h2>Who does what</h2>
-<p>Back to May 1. Picture the call at 09:20 if nobody had taken charge. Four people from your team are in it. One has begun to remove fees by hand. One is running the job again to see what it does, and hasn't noticed that it's connected to the real database. One is explaining the situation to Support for the second time. They're all trying to help, and none of them knows what the others have changed.</p>
+<p>Picture the call at 09:20 if nobody had taken charge. Four people from your team are in it. One has begun to remove fees by hand. One is running the job again to see what it does, and hasn't noticed that it's connected to the real database. One is explaining the situation to Support for the second time. They're all trying to help, and none of them knows what the others have changed.</p>
 <p>What's missing is a person who isn't fixing anything, and who knows what everybody else is doing. So you divide the work into three parts:</p>
 <div class="def">
 <p><b>The lead</b> keeps the whole picture, decides what comes next, and says who does it. The lead doesn't touch the system.</p>
@@ -661,11 +652,24 @@ async function callWithRetry(call, deadline, sleep) {
 <li><b>09:15. Stop what makes it worse.</b> You hold the 11:00 statements and tonight's job.</li>
 <li><b>09:20. Check that it stopped.</b> A developer looks at the mail waiting to go out. Nothing has been sent since 09:15.</li>
 <li><b>09:30. Tell people.</b> The message above goes to Support first, so that they have it before the next customer calls. Then it goes to the customers.</li>
-<li><b>10:30. Plan the repair with Finance.</b> Each second fee gets an entry that cancels it. Nobody deletes the fee, because statements have gone out and the books have to show what happened. A second person reads the script, and you try it on ten invoices first.</li>
-<li><b>15:30. Show that it's over.</b> The same count as at 09:05 now finds no invoice with two uncanceled fees. There are 1,140 canceling entries, one for each. The held statements go out, the customers who got a wrong one in the morning are sent a corrected one, and the nightly job may run again. You say in the channel that the incident is closed.</li>
+<li><b>10:30. Plan the repair with Finance.</b> Each second fee gets a credit adjustment, the entry that Finance already uses to take a charge back. Nobody deletes the fee, because statements have gone out and the books have to show what happened. A second person reads the script, and you try it on ten invoices first.</li>
+<li><b>15:30. Show that it's over.</b> The same count as at 09:05 now finds no invoice with two uncanceled fees. There are 1,140 credit adjustments, one for each. The held statements go out, the customers who got a wrong one in the morning are sent a corrected one, and the nightly job may run again. You say in the channel that the incident is closed.</li>
 </ol>
 <div id="fig-night" class="wide"></div>
 <p>The picture shows why noticing matters so much. The second fees were added from 02:14 on, and for nearly seven hours nobody knew. Your alert from lesson 3 never rang, because the scheduler's report said <i>succeeded</i>. How that could happen is the subject of the next lesson.</p>
+<h2>When you can't be sure that it will help</h2>
+<p>On May 1 you knew that holding the statements would stop the harm. Often you don't know. A week earlier, at 10:00, one in five invoice pages had begun to fail. At 09:50 a new version of Billing had gone out. Perhaps that was the reason, but a few other things had changed that morning as well. You'd have said there was a 40% chance that it was the new version. Going back to the old one takes 10 minutes. Finding the fault and repairing it takes about two hours. Is it worth going back, on a 40% chance?</p>
+<div id="fig-try" style="margin-bottom:20px"></div>
+<ol class="work">
+<li><b>Look for the cause first.</b> Pages keep failing for about 120 minutes.</li>
+<li><b>Go back first.</b> You always spend the 10 minutes. In 40 cases out of 100, that ends it. In the other 60 you still have the 120 minutes to go. On average that's 10 + 0.6 × 120 = 82 minutes.</li>
+<li><b>Find the point where the two are equal.</b> Trying first is better whenever the chance is more than 10 / 120, which is about 8%.</li>
+</ol>
+<p>So a fairly small chance is enough. You don't need to believe that the new version did it, only that it may well have, and that going back is quick and does no damage.</p>
+<p>The last condition is important. The sum only counts time. An attempt that could make things worse, such as restoring yesterday's database over this morning's payments, needs much better reasons.</p>
+<p>Try other cases. Set how long the attempt takes, the chance that it works, and how long the full search would take. Guess which is better before you look.</p>
+<div class="lab" id="lab-try"></div>
+<p>If two people are there, one can try while the other looks. And before you restart or go back, take a minute to save the logs. They may be the only trace of the cause, and you'll want them later.</p>
 <h2>How far to trust this advice</h2>
 <p>Researchers at Microsoft read the reviews of 152 serious incidents in Microsoft Teams, and published what they found in 2022. About 40% came from faults in code or configuration. Yet nearly 80% of the incidents were ended without repairing either. Teams went back to an earlier version, added machines or moved traffic elsewhere.<sup data-s="ghosh"></sup> So in that product, most incidents could be stopped without removing their cause. The study doesn't say whether people acted before they knew the cause or after.</p>
 <p>The advice on roles rests on less. We found no comparison of teams with and without them. Laura Maguire, who studies how engineers work together during outages, warns that in a fast incident the lead "tends to become a workload and activity bottleneck", because everybody waits for one person to be told and to decide. Maguire finds the arrangement better suited to slower events with few people.<sup data-s="maguire"></sup> So use the three roles to end confusion, and loosen them if people are waiting for you.</p>
@@ -681,7 +685,7 @@ async function callWithRetry(call, deadline, sleep) {
 <ul>
 <li><b>Somebody has broken in.</b> Shutting an intruder out at once can tell them that they've been seen, and can destroy evidence. Agree beforehand who decides that.</li>
 <li><b>The harm is old and slow.</b> Wrong totals in last quarter's report need a careful plan. They don't need a call at night.</li>
-<li><b>It can't be undone.</b> Some changes to stored data have no way back. <a href="../SENG-104/#lesson-5">SENG-104, lesson 5</a> is about avoiding that position.</li>
+<li><b>It can't be undone.</b> Some changes to stored data have no way back. <a href="../SENG-104/#lesson-6">SENG-104, lesson 6</a> is about avoiding that position.</li>
 </ul>
 </div></details>
 <h2>Exercises</h2>
@@ -715,7 +719,7 @@ async function callWithRetry(call, deadline, sleep) {
 <p><b>Also defensible:</b> have your manager join each call to look after the board member, which works from the first day and uses up a manager.</p>
 </div></details></li>
 <li><span class="kind">Plan</span>
-<p>On May 1, you held the statements without asking. Afterward the head of Finance says that it was right, and also that it worries them. Statements that go out a day late bring payments in about a day late, and that's roughly $300,000. Last year there were five occasions when a developer wanted to hold the statements, and in three of them nothing was wrong. Write the rule for the coming years: who may hold them, and for how long?</p>
+<p>On May 1, you held the statements without asking. Afterward the head of Finance says that it was right, and also that it worries them. Statements that go out a day late bring payments in about a day late, and a day's payments come to roughly $300,000. Last year there were five occasions when a developer wanted to hold the statements, and in three of them nothing was wrong. Write the rule for the coming years: who may hold them, and for how long?</p>
 <details><summary>Compare your answer</summary><div>
 <p><b>A model choice:</b> whoever is on duty may hold them at once, for up to four hours, and must tell Finance within 15 minutes. Holding them longer is for the head of Finance, or a named deputy, to decide. Every hold gets one line in a list: when, why, and whether something was wrong. Look at the list after a year.</p>
 <p>Four hours late costs Finance almost nothing, even if three holds in five are needless. Wrong statements can't be called back. That difference is why the person on duty shouldn't need permission, and why the longer and more expensive hold should need it.</p>
@@ -730,20 +734,21 @@ async function callWithRetry(call, deadline, sleep) {
 <section id="v-lesson-6">
 <h1>Lesson 6: Learning from what happened</h1>
 <p>It's a few days after May 1. The second fees have been canceled and the customers have been told. Your manager asks for a written review: what happened, and what will be different.</p>
-<p>One of your developers has read the logs, and now you know how the night went. At 02:00 the nightly job began, this time with Finance's list of 1,140 older invoices as well. It had written all the fees when, at 02:14, its connection to the scheduler dropped. The scheduler is the program that starts jobs and notes how they ended. It never heard that this one had finished. It's set up to run a job again when it gets no result, so it did, and the second run added 1,140 more fees.</p>
+<p>One of your developers has read the logs, and now you know how the night went. At 02:00 the nightly job began, this time with Finance's list of 1,140 older invoices as well. It had already charged the older invoices when, at 02:14, its connection to the scheduler dropped. The scheduler is the program that starts jobs and notes how they ended. To the scheduler, a job it can't hear from has failed. The job runs on one server only, and the scheduler starts it again if it fails. So it did, and the second run added 1,140 more fees.</p>
 <p>The developer has already drafted the review. It says: "Cause: the code for the older invoices didn't consider that the job could run twice. Action: remind developers to consider it." Every word of that is true. This lesson is about why it isn't enough, and what to write in its place.</p>
 <h2>What had to be true</h2>
 <p>Suppose the draft is right, and the missing thought is the cause. Then look at what else was needed for customers to open a wrong statement that morning.</p>
 <p>The connection had to drop, just after the fees had been written. The scheduler had to run the job again. The database had to accept the second fee. It does refuse a second late fee for the same invoice, and that's why the ordinary 13 fees of that night were fine. But the older invoices had been entered as <i>adjustments</i>, the kind of entry that Finance uses for corrections by hand. An invoice can have several of those, so nothing stopped a second one.</p>
 <p>Then nobody noticed. The screen that shows the night's jobs lists only the last run, and the last run had succeeded. No check compared the fees with the rule. That check has been on your list since March. And the statements go out at 06:00 whatever the night has been like.</p>
 <div id="fig-cond" class="wide"></div>
-<p>Take away any of the first three, and there are no second fees. Take away one of the next two, and the fees are still wrong, but somebody may know before 06:00. If the statements had waited for an all-clear, no customer would have seen them. The draft touches on the second of these six, and leaves out the other five.</p>
+<p>Without 1, 2 or 3 there are no second fees. Without 4 or 5 the fees are still wrong, but somebody may know before 06:00. Without 6, no customer sees them.</p>
+<p>Three more were decisions, and they were yours. The step ran four hours before the statements left. It ran for all 1,140 at once: with twenty invoices on an earlier night, the same fault would have made twenty wrong fees and no wrong statements. And in March you put the missing check behind two features that Sales was waiting for. The draft mentions only number 2, that the job ran again.</p>
 <div class="def"><p><b>Contributing factor:</b> something without which the event wouldn't have happened, or would have been smaller.</p></div>
-<p>Many companies ask for <i>the</i> root cause. Richard Cook, a physician who studied accidents, argued against that in a short paper that many operations teams still read. A serious accident, Cook wrote, takes several small failures together. Each of them is necessary, and only the combination is enough, so naming one of them as the root cause is wrong.<sup data-s="cook"></sup> A bug in a piece of code usually does have a line you can point to. An incident needs more than that line.</p>
+<p>Many companies ask for <i>the</i> root cause. Richard Cook, a physician who studied accidents, argued against that in a short paper that many operations teams still read. A serious accident, Cook wrote, takes several small failures together. No single one would have caused it alone, so calling one of them the root cause is wrong.<sup data-s="cook"></sup> A bug in a piece of code usually does have a line you can point to. An incident needs more than that line.</p>
 <h2>How it looked at the time</h2>
 <p>The draft has a second weakness. It says what the developer "didn't consider". Today it's plain that the job could run twice, because it did. Was it plain in April?</p>
-<p>There's an old experiment about that question. In 1975 the psychologist Baruch Fischhoff had people read about an event and judge how likely its various endings had been. Some of them were told how it really ended. They rated the real ending as more likely than the others did, and most weren't aware that knowing it had changed their judgment.<sup data-s="fischhoff"></sup> The effect is called <b>hindsight bias</b>. Everybody who writes a review already knows the ending.</p>
-<p>So for each decision, write down what the person could see at that moment, and why what they did made sense. In April, two people reviewed the extra step. They checked that the amount was right and that only Finance's list was used. The team had protected the ordinary fee against a second run before it went live. But this step wrote adjustments and not late fees, and neither reviewer connected the two. Neither knew that the scheduler repeats a job on its own, and nothing in the change told them. The same is probably true of the next change.</p>
+<p>There's an old experiment about that question. In 1975 the psychologist Baruch Fischhoff had people read about an event and judge how likely its various endings had been. Some of them were told how it really ended. Those who'd been told rated that ending as more likely than people who hadn't been told, and they were largely unaware that knowing it had changed their judgment.<sup data-s="fischhoff"></sup> The effect is called <b>hindsight bias</b>. Everybody who writes a review already knows the ending.</p>
+<p>So for each decision, write down what the person could see at that moment, and why what they did made sense. In April, two people reviewed the extra step. They checked that the amount was right and that only Finance's list was used. The team had protected the ordinary fee against a second run before it went live. But this step wrote adjustments and not late fees, and neither reviewer connected the two. Neither had in mind that the scheduler repeats a job on its own, and nothing in the change told them. Your own decisions get the same treatment. The end of April was the date in the letters, and a step that had been reviewed twice seemed safe to run for everybody.</p>
 <p>Each of the sentences below comes from a draft review of some outage. Decide whether it reports what happened, or judges it by how it ended.</p>
 <div class="sort" id="sort-hind"></div>
 <p>Words such as "should have", "failed to" and "ignored" are a good sign that a sentence is judging.</p>
@@ -765,7 +770,7 @@ async function callWithRetry(call, deadline, sleep) {
 <tr><td><b>Tell somebody</b></td><td>An alert when a job has run twice</td><td>A person who's awake and knows what it means</td></tr>
 <tr><td><b>Ask people to be careful</b></td><td>A reminder, training, a line on a checklist</td><td>Memory</td></tr></tbody></table></div>
 <p>The actions at the top cost more now and keep working. Those at the bottom are cheap and fade. Hospitals have a long record with this. A study at one American medical center looked at 302 reviews of serious events over eight years. The most common answers were training, a change to a process, and repeating the policy, and the same kinds of events kept coming back.<sup data-s="kellogg"></sup></p>
-<p>For May 1 you choose the first two, give each an owner and a date, and put them on the same list as the team's other work. Your check from March finally has a date. Two or three actions can be finished. A list of fifteen usually isn't.</p>
+<p>For May 1 you choose the first two, give each an owner and a date, and put them on the same list as the team's other work. Your check from March finally has a date. You add one for your own part: the tool that charges from a list now runs twenty invoices first and stops until Finance has looked at them. Two or three actions can be finished. A list of fifteen usually isn't.</p>
 <h2>Do reviews prevent anything?</h2>
 <p>It isn't known. We found no controlled study of reviews in software teams. The hospital study is a warning, since it shows years of reviews followed by the same events, when the actions were weak.</p>
 <p>There's some encouragement from a neighboring field. An analysis of 46 samples with 2,136 people found that groups who talked over a task afterward did about 25% better at it than groups who didn't.<sup data-s="debrief"></sup> Those were mostly tasks that the same people would do again. An outage rarely comes back in the same form, so don't expect that figure from your reviews.</p>
@@ -777,7 +782,7 @@ async function callWithRetry(call, deadline, sleep) {
 <p>A few long incidents carry most of the average, and whether one of them falls into this quarter is chance. Štěpán Davidovič at Google used this kind of simulation in a 2021 report, and called such averages "poorly suited for decision making or trend analysis".<sup data-s="davidovic"></sup> The fewer and the more uneven your incidents, the more that holds. It tells you more to report how many of the actions were finished, and whether a factor has come back.</p>
 </div></details>
 <details class="fold"><summary>Which events deserve a review?</summary><div>
-<p>Agree on it beforehand, so that nobody has to argue on the day. For Billing it could be: customers' money was wrong, more than a fifth of the month's allowance went at once, or the people who know the system best were surprised.</p>
+<p>Agree on it beforehand, so that nobody has to argue on the day. For Billing it could be: customers' money was wrong, more than a fifth of the month's error budget went at once, or the people who know the system best were surprised.</p>
 </div></details>
 <details class="fold"><summary>What about somebody who broke a rule on purpose?</summary><div>
 <p>If a person bypassed a control for their own gain, that's a matter for another process. Keep the two apart. If people fear that the review may be used against them, they stop telling you what they did.</p>
@@ -841,9 +846,9 @@ async function callWithRetry(call, deadline, sleep) {
 <h3 class="sort-of tactical">Tactical</h3>
 <ol class="problems tactical">
 <li><span class="kind">Apply</span>
-<p>A hotel booking site has a target: 99.9% of searches are answered within a second, over four weeks. It expects 5,000,000 searches in that time. Two weeks have passed, and 3,100 searches have failed or been too slow. If it goes on like this, will the site meet its target? How many times faster than planned is it using up its allowance?</p>
+<p>A hotel booking site has a target: 99.9% of searches are answered within a second, over four weeks. It expects 5,000,000 searches in that time. Two weeks have passed, and 3,100 searches have failed or been too slow. If it goes on like this, will the site meet its target? How many times faster than planned is it using up its error budget?</p>
 <details><summary>Answer</summary><div>
-<p>5,000,000 × 0.1% = 5,000 may fail in the four weeks. After two weeks, 2,500 would be on plan, and it's 3,100. That's 3,100 / 2,500 = 1.24 times as fast. It would end at 6,200, so it misses, and the allowance is gone after 28 / 1.24 = 22.6 days. The person on duty needn't be woken for that. It's a reason to hold back a risky release.</p>
+<p>5,000,000 × 0.1% = 5,000 may fail in the four weeks. After two weeks, 2,500 would be on plan, and it's 3,100. That's 3,100 / 2,500 = 1.24 times as fast. It would end at 6,200, so it misses, and the error budget is gone after 28 / 1.24 = 22.6 days. The person on duty needn't be woken for that. It's a reason to hold back a risky release.</p>
 </div></details></li>
 <li><span class="kind">Apply</span>
 <p>The Inventory team has a page for the other teams that says: "Average answer: 240 ms. Servers up: 100%." People in the warehouse say that large stock lists take forever. Of all lists, 1.5% are large and take 9 seconds each. The others take about 110 ms. Can both be right? What should the page show?</p>
@@ -895,7 +900,7 @@ async function callWithRetry(call, deadline, sleep) {
 <p>When a new customer signs up, your company's site checks their address with an outside service before it accepts the form. That service promises to work 99% of the time. Your own target for the form is 99.9%. The supplier offers a plan for $18,000 a year more that promises 99.9%. The contract would run for three years. What do you recommend?</p>
 <details><summary>Compare your answer</summary><div>
 <p><b>A model choice:</b> don't buy it, and change the form so that it doesn't need the answer at once. If the service hasn't answered within half a second, accept the form and check the address later. Then the supplier's 99% no longer limits yours.</p>
-<p>Even the better plan wouldn't be enough by itself. If the supplier fails 0.1% of the time, that uses up your whole allowance and leaves nothing for your own failures.</p>
+<p>Even the better plan wouldn't be enough by itself. If the supplier fails 0.1% of the time, that uses up your whole error budget and leaves nothing for your own failures.</p>
 <p><b>What would change it:</b> a law that requires the check before the account is opened. Then you need a second supplier, or a lower target.</p>
 <p><b>Also defensible:</b> measure for two months what the supplier really delivers, and decide then. It may be far better or worse than 99%.</p>
 </div></details></li>
@@ -918,36 +923,47 @@ async function callWithRetry(call, deadline, sleep) {
 <p>A group of security specialists has boiled this work down to four questions: what are we working on, what can go wrong, what are we going to do about it, and did we do a good enough job?<sup data-s="tmm"></sup> The drawing answers the first. Now take the second, one crossing at a time.</p>
 <h2>Worked example: the four crossings</h2>
 <ol class="work">
-<li><b>A customer opens an invoice.</b> The address of the page ends in the invoice's number, for instance <code>/invoices/88213</code>. What if a customer changes the number? You try it with a test account, and another company's invoice appears. Billing checks that the person has signed in. It never checks that the invoice is theirs. This has to be repaired today: look the invoice up by its number and the customer's number together. Then search the logs for anybody who found this before you did.</li>
-<li><b>Billing sends email through the mail company.</b> It proves who it is with a key, which is a long secret text. Anybody who has the key can send invoices in your name, with their own bank account on them. The key is in a settings file that 14 people can read. You decide to move it to a store for secrets, and to replace it.</li>
+<li><b>A customer opens an invoice.</b> The address of the page ends in the invoice's number, for instance <code>/invoices/88213</code>. What if a customer changes the number? You try it with a test account, and another company's invoice appears. Billing checks that the person has signed in. It never checks that the invoice is theirs. This one can't wait, and the next section is about it.</li>
+<li><b>Billing sends email through the mail company.</b> Billing proves who it is with a key, which is a long secret text. Anybody who has the key can send invoices in your name, with their own bank account on them. The key is in a settings file that 14 people can read. You decide to move it to a store for secrets, and to replace it.</li>
 <li><b>The nightly job writes to the database.</b> It signs in with the account that owns the database, so it may do anything. If an attacker takes over the job, so may they. You decide to cut its rights.</li>
 <li><b>The web service reads from the database.</b> This program is the one that strangers can reach. Its account can read every table, including the bank details, which it never shows to anybody. It gets an account of its own, without them.</li>
 </ol>
-<p>Look at the first one again. No tool that checks your software for known flaws would have reported it, since every program involved is up to date and does what it was told. It was found by asking a question about a crossing.</p>
-<h2>Limiting what a break-in is worth</h2>
+<h2>The first crossing is an incident</h2>
+<p>You stop the exercise there. Customers' invoices have been open to other customers, and that's an incident, although no page is slow and nobody has called. So you work as you did on May 1. You take the lead, and the first question is what stops the harm.</p>
+<p>The repair is small: look the invoice up by its number and the customer's number together. It takes two hours to write, test and release. Until then you switch the invoice pages off. That uses up the month's error budget, and it's still right. A page that nobody can open for two hours does less harm than one that the wrong company can read.</p>
+<p>You call two people within the hour, before you know how bad it is: your manager, and the person who answers for privacy in the company. Whether customers must be told is for them to decide with Legal, and some laws leave only a few days for that.</p>
+<p>What they need from you is who saw what. Billing's log has a line for every invoice that was opened, with the invoice and the customer who was signed in. You save a copy of it first, and then search for lines where the two don't belong together. There are 11, from three customers. But the log goes back only 90 days, and the fault is older. Your report says both, because "we found 11" and "there were 11" are different statements.</p>
+<p>A real company shows what a slow answer can lead to. In May 2019 a journalist told First American Financial, a large American title insurance company, that its system for sharing documents was open to strangers. More than 800 million images could be seen, going back to 2003, some with social security numbers and financial information. The company's own security staff had found the fault several months earlier. It hadn't been repaired as the company's rules required, and the executives who made its public statements hadn't been told.<sup data-s="firstam"></sup></p>
+<p>Specialists call the fault in Billing <b>broken access control</b>, and it's first on OWASP's list of the ten most serious risks for web applications.<sup data-s="owasp"></sup> A scanner that looks for published flaws wouldn't have reported it, since Billing's programs are up to date and did what they were told.</p>
+<h2>Limiting what an attacker gains</h2>
 <p>Crossings 3 and 4 have the same answer. You can't be sure that the nightly job has no flaw. But you can decide how much an attacker gains by finding one.</p>
 <p>What does the job need? Take the part of it that charges late fees. It reads invoices and payments, and it adds fees. So you give that part an account of its own, which can do those things and nothing else.</p>
 <pre><code>CREATE ROLE late_fee_job LOGIN;
 GRANT SELECT ON invoices, payments TO late_fee_job;
 GRANT SELECT, INSERT ON fees TO late_fee_job;
--- no changing or deleting, no customers, no bank details</code></pre>
+-- no changing or deleting, no customers, no bank details
+-- if fees numbers its rows with a serial id, also:
+-- GRANT USAGE ON SEQUENCE fees_id_seq TO late_fee_job;</code></pre>
 <p>With the owner's account, an attacker who took over the job could read or destroy every table. With this one they could read who owes what, and add false fees. That's still bad. But false fees can be found and canceled, as they were on May 1, and a destroyed database is much harder to put right.</p>
 <div class="def"><p><b>Least privilege:</b> giving each person and each program only the rights that their work needs.</p></div>
-<p>Rights tend to grow over the years, because developers ask for more when something doesn't work, and hardly ever for less. So it's worth looking at them again each year.</p>
+<p>Rights tend to grow over the years, because developers ask for more when something doesn't work, and hardly ever for less. Look at them again each year.</p>
 <h2>When a key gets out</h2>
 <p>Crossing 2 was about a key. Keys get out more easily than you'd think, because a key that's written in a file is copied with the file, to every laptop and every backup.</p>
 <p>In 2019, researchers published what they found when they searched GitHub, a site where many programmers keep their code in public. They watched new files for nearly six months, and searched a copy of 13% of the public projects. They found keys in more than 100,000 projects, and thousands of new ones appeared every day. About two weeks after a key had been published, only 19% had been removed.<sup data-s="meli"></sup></p>
 <p>If it happens to you, the first step is always the same: make the key useless, by revoking it at the company that issued it. Then look at what it was used for. Removing the file doesn't help, because somebody may have copied the key already.</p>
 <p>That only works if you can replace a key without stopping Billing. So try it on a quiet day. Let the old and the new key both work for a while, move every program to the new one, and then revoke the old.</p>
-<h2>Where this stops working</h2>
+<h2>What the drawing misses</h2>
 <p>The drawing shows what you know about. A forgotten test system with a copy of the customers' data won't be on it, unless somebody remembers. So ask the person who's been there longest, and treat the drawing as something to correct every few months.</p>
 <p>It also says little about people being fooled. Somebody who's talked into approving a sign-in gives the attacker all of that person's rights. Limiting those rights is what still helps.</p>
 <h2>Going deeper</h2>
+<details class="fold"><summary>Six prompts for "what can go wrong"</summary><div>
+<p>If a crossing suggests nothing to you, Microsoft's list <b>STRIDE</b> gives six things to ask.<sup data-s="stride"></sup> Could somebody pretend to be another person (spoofing)? Change data (tampering)? Do something and deny it (repudiation)? Read what isn't theirs (information disclosure)? Make it unusable for others (denial of service)? Get more rights than they were given (elevation of privilege)? Crossing 1 failed on the fourth.</p>
+</div></details>
 <details class="fold"><summary>Keys that expire by themselves</summary><div>
 <p>Many cloud providers can give a program a key that works for an hour or less, and renew it automatically. Then a key that got out is worthless by the time most people find it. Where you have the choice, prefer that to a key that works for years.</p>
 </div></details>
 <details class="fold"><summary>Where security comes in before this</summary><div>
-<p>This lesson starts from software that's already running. Checking what a stranger can send you, and who may do what, belongs in the change itself. <a href="../SENG-100/">SENG-100</a> is about making a change, and <a href="../SENG-104/#lesson-6">SENG-104, lesson 6</a> is about the code you take from others.</p>
+<p>This lesson starts from software that's already running. Checking what a stranger can send you, and who may do what, belongs in the change itself. <a href="../SENG-100/">SENG-100</a> is about making a change, and <a href="../SENG-104/#lesson-7">SENG-104, lesson 7</a> is about the code you take from others.</p>
 </div></details>
 <h2>Exercises</h2>
 <h3 class="sort-of tactical">Tactical</h3>
@@ -989,7 +1005,14 @@ GRANT SELECT, INSERT ON fees TO late_fee_job;
 <h3 class="sort-of strategic">Strategic</h3>
 <ol class="problems strategic">
 <li><span class="kind">Plan</span>
-<p>The head of Finance's question leads to a decision. For the rest of the year you have one engineer for Billing's security. There are four proposals: have an outside firm try to break in, for $30,000; replace every key that's older than a year, of which there are 23; give each of Billing's nine programs its own limited account; or let customers sign in with a second step besides the password. Today a password alone protects each customer's invoices. What do you do, and in which order?</p>
+<p>The head of Finance's question leads to a decision. For the rest of the year you have one engineer for Billing's security. Today a password alone protects each customer's invoices. There are four proposals:</p>
+<ul>
+<li>(a) An outside firm tries to break in, for $30,000.</li>
+<li>(b) Replace the 23 keys that are older than a year.</li>
+<li>(c) Give each of Billing's nine programs its own limited account.</li>
+<li>(d) Let customers sign in with a second step besides the password.</li>
+</ul>
+<p>What do you do, and in which order?</p>
 <details><summary>Compare your answer</summary><div>
 <p><b>A model choice:</b> the second step at sign-in first. Passwords alone protect the invoices of 3,000 companies, people use the same password in several places, and this closes that door for everybody at once. Next, the accounts, one program at a time, beginning with the web service, because strangers can reach it. Replace the keys along the way, as each program is touched. Have the outside firm come at the end of the year. Today it would mostly report what you already know.</p>
 <p><b>What would change it:</b> if one of the 23 keys opens everything. Replace that one this week, before any plan. If a large customer requires an outside report, the firm moves up for that reason.</p>
@@ -1003,39 +1026,47 @@ GRANT SELECT, INSERT ON fees TO late_fee_job;
 
 <section id="v-lesson-8">
 <h1>Lesson 8: Which security flaws to fix first</h1>
-<p>The drawing from lesson 7 showed what was wrong with your own code and settings. Billing also runs on a great deal that other people wrote: an operating system, a database, a web framework and dozens of libraries. Flaws are found in all of them, all the time. A researcher publishes the flaw, and the maker publishes a new version without it.</p>
-<p>The company has a scanner that compares what you run with the published flaws. Its list for Billing has 40 entries this week. You strike out the ones in programs that are installed and never run, and you put together those that the same new version would repair. Eight remain.</p>
-<p>Each of the eight means installing a new version, and a new version is a release like any other. It has to be tested, and it can break something. Your team can do three this week. Which three?</p>
-<h2>What the scanner's order means</h2>
-<p>The scanner sorts its list by a score from 0 to 10, and the obvious plan is to begin at the top. So look at what the score says.</p>
-<p>It's called CVSS, and it describes how bad it would be if somebody used the flaw. A flaw that lets a stranger take over the whole machine scores near 10. One that reveals a little information to somebody who's already signed in scores low.</p>
-<p>That's useful, and it leaves out two things you need. It doesn't say whether anybody is using the flaw, or ever will. And it knows nothing about Billing. A flaw with a score of 9.8 in a tool that only your own team can reach is less urgent than one with 7.5 on a machine that faces the internet.</p>
-<h2>Two public lists, and your own drawing</h2>
-<p>Both gaps can be filled. For the first there are two public sources.</p>
-<p>The US government's cybersecurity agency, CISA, keeps a list of flaws that are known to have been used in real attacks. It's called the <b>KEV</b> list, for known exploited vulnerabilities. If one of your flaws is on it, somebody is already using it.</p>
-<p>For the others there's an estimate. <b>EPSS</b> gives each published flaw a probability that somebody, somewhere, will try to use it in the next 30 days.<sup data-s="epss"></sup> It's calculated every day, by an international association of security teams called FIRST.</p>
-<p>The second gap is yours to fill. Can somebody outside reach the thing that has the flaw? That's on your drawing.</p>
-<p>So now each flaw has three facts beside its score: is it being used, how likely is it to be used soon, and can it be reached here. Here are the eight. The programs and the numbers are invented, and of the kind you'd see. They're sorted the way the scanner sorts them. Tick the three that you'd install this week.</p>
+<p>Lesson 7 was about mistakes in your own code and settings. But most of what runs when a customer opens an invoice was written by other people. Billing is delivered to its servers as one package, called a <b>container image</b>. Inside it are your team's code, its libraries, the runtime that executes the code, and a small set of files from an operating system.</p>
+<p>Flaws are found in all of these. Somebody publishes the flaw, and the maker publishes a repaired version. Your customers go on using the old one until your team builds a new image and releases it.</p>
+<p>At the end of May, the company's scanner reports one. It's a program that compares what's in each image with the published flaws. The flaw is in the web framework, the library that receives every request to Billing, and it has a score of 9.8 out of 10. The developer who looks into it says that it can wait, because hardly anybody has ever tried to use it. Your manager asks who's right, the scanner or the developer. To answer, you need three facts about the flaw.</p>
+<h2>How bad would it be?</h2>
+<p>The first is the score. It's called CVSS, and the one that scanners usually show combines how easy the flaw is to use with how bad the result would be.<sup data-s="cvss"></sup> This one can be used over the network without signing in, and it would let a stranger take over the program. That's what 9.8 means, and the scanner is right about it.</p>
+<p>The score doesn't say whether anybody is using the flaw. It also describes the library wherever it's installed, and knows nothing about how Billing uses it.</p>
+<h2>Is anybody using it?</h2>
+<p>That's the developer's point, and two public lists help to check it. The US government's cybersecurity agency, CISA, keeps a list of flaws that are known to have been used in real attacks. It's called <b>KEV</b>, for known exploited vulnerabilities. The framework's flaw isn't on it.</p>
+<p>For flaws that aren't on the list, there's an estimate. <b>EPSS</b> gives each published flaw a probability that attackers will try to use it, somewhere in the world, in the next 30 days.<sup data-s="epss"></sup> FIRST, an international association of security teams, calculates it every day. For this flaw it's 2%. So the developer is right as well, for this month.</p>
+<h2>Can anything from outside reach it?</h2>
+<p>The third fact isn't on any public list. Does something that a stranger sends ever arrive at the faulty code? Your drawing from lesson 7 helps to answer that. For the framework it's plainly yes, because every request passes through it. For a library that only reads your own company's logo, it would be no.</p>
+<p>So you can tell your manager that both are right. If somebody finds an easy way to use this flaw, Billing is open to it at once. Nobody seems to have one today. The repair needn't go out tonight, and it shouldn't wait for months either.</p>
+<h2>What waiting has cost: Equifax, 2017</h2>
+<p>How fast that can change is known from a real case. In March 2017 a serious flaw was announced in Apache Struts, a web framework. Equifax, one of the large American credit bureaus, used it for a site where people could dispute what was in their file. Within days of the announcement, strangers were scanning Equifax's systems.</p>
+<p>The company did send a warning to its own staff, but the list of recipients was out of date. A week later it scanned its systems, and the scan didn't find the flaw on that site. In May, attackers began to get at the data. Equifax noticed on July 29. The personal details of at least 145.5 million people had been taken.<sup data-s="equifax"></sup></p>
+<p>The warning and the scan had both missed that site, so the flaw stayed open and nothing showed it. For Billing, then, you want two things: dates that are short enough, and a check that the repair really arrived.</p>
+<h2>Eight flaws, and room for three</h2>
+<p>The framework isn't alone. The scanner lists 40 flaws in Billing's image. Many are in programs that came with the operating system files and that Billing never starts. A developer takes those programs out of the image, which is the best repair there is. Several of the rest are in the same library, and one new version repairs them together. Eight are left.</p>
+<p>Each of the eight means a new version of something, and Billing has to be tested with it. There's room for three in the next release. Here are the eight with the three facts, sorted by score as the scanner sorts them. The flaws and their numbers are invented, and of the kind you'd see. Tick the three that you'd take.</p>
 <div class="lab" id="lab-patch"></div>
-<p>The order that does best starts with the flaws that are in use and can be reached. After those come the ones that are likely to be used and can be reached. EPSS alone would have you spend one of your three on the database server, which can't be reached from outside. The estimate covers the whole world, and it can't know that.</p>
-<h2>Does choosing by likelihood work?</h2>
-<p>FIRST, which calculates EPSS, tested two simple rules against each other. It looked at October 2023, and at about 139,000 published flaws. During that month, attackers tried to use 2.7% of them.<sup data-s="epss"></sup></p>
-<p>The first rule was to repair everything with a severity score of 7 or more. That meant repairing 57% of all the flaws, and it covered 82% of the ones that were attacked. The second rule was to repair everything with an EPSS of 10% or more. That meant repairing 2.7% of the flaws, and it covered 63% of the attacked ones.<sup data-s="epss"></sup></p>
-<p>So the second rule is a small fraction of the work, and it misses more. Neither is enough by itself, which is why you'd want the KEV list and your drawing beside it. Two cautions: the test was made by the people who make EPSS, and with an earlier version than today's.</p>
-<p>How much does the order matter in practice? Verizon publishes a yearly report on break-ins. According to a press account, the 2026 edition covers more than 22,000 of them. About 31% began with a flaw that hadn't been repaired, and 13% with stolen sign-ins. Of the flaws on the KEV list, organizations had repaired 26%, and the median time for a full repair was 43 days.<sup data-s="dbir"></sup> These are the cases that Verizon and its partners got to know about. Still, if flaws that are known to be in use stay open for weeks, it's worth spending the first hours on those.</p>
+<p>The order that does best begins with flaws that attackers already use and that something from outside can reach. Here those are the file upload and the compression library, which has the lowest score of all. After them comes the sign-in library, which is likely to be attacked. EPSS alone would have you spend one of the three on the runtime's debugging port, which is closed in Billing. The estimate covers the whole world, and can't know that.</p>
 <h2>Worked example: a rule for the rest of the year</h2>
-<p>Choosing by hand every Monday won't last. You turn what you did into a rule that whoever is on duty can apply.</p>
+<p>Choosing by hand each week won't last, so you turn it into a rule that the person on duty can apply. The days count from the day a repaired version is published.</p>
 <ol class="work">
-<li><b>In use, and reachable from outside:</b> install the new version within three days, and stop other work for it if necessary. This week that's the gateway that staff use for remote access (the VPN gateway) and the mail gateway.</li>
-<li><b>Likely (EPSS of 10% or more), and reachable:</b> within two weeks. This week that's the library for signing in.</li>
-<li><b>In use or likely, and not reachable from outside:</b> within a month. An attacker who gets in by another way could use it next. That's the database server, and the operating system's flaw, which is in use but needs a sign-in first.</li>
-<li><b>Everything else:</b> with the regular update that you do each quarter. The web framework has a score of 9.8 and an EPSS of 2%. It waits, and the person on duty looks at the numbers again each week, because they change.</li>
+<li><b>Attackers are using it, and it can be reached from outside:</b> within three days, in a release of its own if necessary. If there's no repaired version yet, switch that part off or block what reaches it. Look in the logs for signs that somebody was faster. Today that's the file upload and the compression library.</li>
+<li><b>It can be reached from outside, and it's critical (a score of 9 or more) or likely to be used (an EPSS of 10% or more):</b> within two weeks. That's the sign-in library, and the web framework too, whatever its EPSS.</li>
+<li><b>It can't be reached from outside, and it's critical, likely or already used:</b> within a month. An attacker who gets in by another way could use it next. Here that's the other four.</li>
+<li><b>Everything else:</b> with the regular updates, and within 90 days.</li>
 </ol>
-<p>The days are your own choice. What makes the rule work is that the team can keep it. Ask the head of Finance and whoever is responsible for security to agree to it, so that the choice isn't made again each time under pressure.</p>
-<h2>Where this stops working</h2>
-<p>A new flaw may be used within hours, before any list mentions it. For those, watch the announcements of the few products that Billing depends on most, and be able to install a new version within a day.</p>
-<p>An estimate for the whole world also says nothing about somebody who wants your company in particular. They may use a flaw that hardly anybody else does. Against them, the limited rights from lesson 7 help more than the order of repairs.</p>
+<p>Then you take the rule to the person responsible for security, who has to be able to defend it. They add three conditions. "It can't be reached" counts only when somebody has written down how they checked. A date that can't be kept needs their agreement, with a new date and what protects Billing until then. And a repair is finished when the scanner no longer finds the flaw in the image that customers are using, not when a developer has changed a line.</p>
+<p>Much of this can happen without anybody choosing. Billing is released about once a week. If each build starts from the newest operating system files and the newest repaired version of the runtime, and the tests pass, those repairs arrive by themselves.</p>
+<h2>Does choosing by likelihood work?</h2>
+<p>FIRST tested two simple rules on about 139,000 published flaws, to see which ones would have covered the flaws that attackers tried to use in October 2023. Repairing everything with a score of 7 or more meant repairing 57% of all flaws, and covered 82% of the attacked ones. Repairing everything with an EPSS of 10% or more meant repairing 2.7%, and covered 63%.<sup data-s="epss"></sup></p>
+<p>So likelihood saves most of the work and misses more. That's why the rule above also uses the score and the KEV list. Two cautions: the test was made by the people who make EPSS, and with an earlier version than today's.</p>
+<h2>What the lists miss</h2>
+<p>A new flaw may be used within hours, before any list mentions it. For those, watch the announcements of the few libraries that Billing depends on most, and be able to release a repair within a day.</p>
+<p>"Reachable" is also a judgment, and it can be wrong. The PDF library only makes statements from Billing's own data. But each customer chose the company name that's printed on them, so a little of what a stranger wrote does get there. That's a reason for the month in step 3, and for writing down who checked.</p>
 <h2>Going deeper</h2>
+<details class="fold"><summary>How long repairs take elsewhere</summary><div>
+<p>Verizon publishes a yearly report on break-ins. According to a press account of the 2026 edition, about 31% of them began with a flaw that hadn't been repaired. Of the flaws on the KEV list, organizations had fully repaired only 26%, and the median repair took 43 days.<sup data-s="dbir"></sup> These are the cases that Verizon and its partners got to know about.</p>
+</div></details>
 <details class="fold"><summary>What US government agencies do</summary><div>
 <p>In June 2026, CISA issued a directive that tells federal agencies how to order their repairs. It uses four facts: whether the system is exposed, whether the flaw is on the KEV list, whether an attack can be automated, and how much control it gives.<sup data-s="bod"></sup> It replaced two earlier directives.<sup data-s="boddays"></sup> The idea is the same as in this lesson, and the time allowed depends on the four facts together.</p>
 </div></details>
@@ -1043,15 +1074,15 @@ GRANT SELECT, INSERT ON fees TO late_fee_job;
 <p>If one flaw has a 1% chance of being used in 30 days, that sounds like nothing. With 50 such flaws that were independent of each other, the chance that at least one is used would be 1 - 0.99<sup>50</sup> = 39%. Use EPSS to decide the order. Don't use it to close entries for good.</p>
 </div></details>
 <details class="fold"><summary>When a new version breaks something</summary><div>
-<p>Treat it as you'd treat any other release: give it to a small part of the traffic first, and have a way back. <a href="../SENG-104/#lesson-4">SENG-104, lesson 4</a> is about that.</p>
+<p>Treat it as you'd treat any other release: give it to a small part of the traffic first, and have a way back. <a href="../SENG-104/#lesson-5">SENG-104, lesson 5</a> is about that.</p>
 </div></details>
 <h2>Exercises</h2>
 <h3 class="sort-of tactical">Tactical</h3>
 <ol class="problems tactical">
 <li><span class="kind">Apply</span>
-<p>The Orders team asks you which of these flaws to repair first. Put them in order and give your reasons. (a) A score of 9.8 and an EPSS of 0.3%, on the public site. (b) A score of 6.8, on the KEV list, on the public mail server. (c) A score of 9.1 and an EPSS of 45%, on a test machine that can't be reached from outside and holds a copy of real customer data. (d) A score of 7.2 and an EPSS of 60%, on the public sign-in page.</p>
+<p>The Orders team asks you which of these flaws to repair first. Put them in order and give your reasons. (a) A score of 9.8 and an EPSS of 0.3%, on the public site. (b) A score of 6.8, on the KEV list, in the part that reads order files from customers' purchasing programs. (c) A score of 9.1 and an EPSS of 45%, on a test machine that can't be reached from outside and holds a copy of real customer data. (d) A score of 7.2 and an EPSS of 60%, on the public sign-in page.</p>
 <details><summary>Answer</summary><div>
-<p>(b) first, because it's in use and can be reached. Then (d), which is likely to be used and can be reached. For the third place there's a case for either. (a) can be reached and is rarely attacked. (c) can't be reached directly, but would give real data to anybody who's already inside.</p>
+<p>(b) first, within three days, because attackers are using it and customers' files reach it. Then (d) and (a), both within two weeks. Both can be reached, and (d) goes first because it's far more likely to be attacked. Then (c), within a month. It can't be reached directly, but would give real data to anybody who's already inside.</p>
 <p>The best answer to (c) is to remove the customer data from the test machine. Then the flaw matters much less.</p>
 </div></details></li>
 <li><span class="kind">Apply</span>
@@ -1061,9 +1092,9 @@ GRANT SELECT, INSERT ON fees TO late_fee_job;
 <p>The second rule leaves 10 attacked flaws open, and the first leaves 5. With the 543 repairs saved, the group could look for those 10, starting with what can be reached from outside.</p>
 </div></details></li>
 <li><span class="kind">Recall</span>
-<p>Your manager has seen the eight flaws in this lesson's table. The mail gateway has a score of 6.5, and you're repairing it this week. The image tool has a score of 9.8, and it waits. "Why are we leaving a 9.8 open and working on a 6.5?" Answer in three or four sentences, without abbreviations.</p>
+<p>Your manager has seen the eight flaws in this lesson's table. The compression library has a score of 6.5, and you're repairing it this week. The library that reads the company's logo has a score of 9.8, and it waits. "Why are we leaving a 9.8 open and working on a 6.5?" Answer in three or four sentences, without abbreviations.</p>
 <details><summary>Answer</summary><div>
-<p>For example: "The score says how bad it would be if somebody used the flaw. The 6.5 is on a machine that faces the internet, and criminals are known to be using it now. The 9.8 is in a tool that only our own team can reach, and hardly anybody has tried to use it. We'll repair that one with this quarter's update, and we check every week whether that has changed."</p>
+<p>For example: "The score says how easy a flaw would be to use and how bad the result would be. It doesn't say whether anybody is using it. The 6.5 is in a part that opens files from customers, and criminals are known to be using it now. The 9.8 is in a part that only ever reads our own logo, and hardly anybody has tried to use it. We'll repair that one within the month, and we check every week whether anything has changed."</p>
 </div></details></li>
 </ol>
 <h3 class="sort-of strategic">Strategic</h3>
@@ -1071,7 +1102,7 @@ GRANT SELECT, INSERT ON fees TO late_fee_job;
 <li><span class="kind">Judge</span>
 <p>A university has asked for bids to supply its workshops for three years. Winning would bring a third of this year's growth. One line in the tender says: "All critical vulnerabilities are patched within 7 days." It would become part of the contract. Of the flaws in all your systems, 11 have a critical score. The oldest has been open for 60 days. Nine of them are in parts that can't be reached from outside. What do you answer, and what do you change?</p>
 <details><summary>Compare your answer</summary><div>
-<p><b>A model choice:</b> don't confirm it, and answer with a rule that you can keep for three years: "Flaws known to be in use, on systems that can be reached from outside: 3 days. Other critical flaws on such systems: 14 days. All others: 90 days, with a recorded reason." Repair the two that can be reached before you send the answer, so that it's true on the day you sign. A false statement in a contract will be read again after the first break-in.</p>
+<p><b>A model choice:</b> don't confirm it, and answer with a rule that you can keep for three years: "Flaws that attackers are known to use, on systems that can be reached from outside: 3 days. Other critical flaws on such systems: 14 days. Critical flaws elsewhere: 30 days. All others: 90 days. Exceptions are recorded, with a reason and a date." Repair the two that can be reached before you send the answer, and any of the nine that are older than 30 days, so that it's true on the day you sign. A false statement in a contract will be read again after the first break-in.</p>
 <p>Many buyers accept a reasoned rule, since their own security team has to choose in the same way.</p>
 <p><b>What would change it:</b> a regulator that fixes the 7 days for this customer. Then work out what it costs to do that for everything, each year, and whether the contract covers it.</p>
 <p><b>Also defensible:</b> remove the nine parts if nobody uses them, and confirm the line for what's left.</p>
@@ -1095,7 +1126,7 @@ GRANT SELECT, INSERT ON fees TO late_fee_job;
 <p>You ask what makes the work so tiring, and hear about two things. There are chores that come back every week, and there are the nights. Neither shows on any chart. Both can be counted, and that's what this lesson does.</p>
 <h2>The bank line that stops the import</h2>
 <p>One chore comes up in every conversation. Each night, Billing imports a file from the bank with the payments that customers have made. About six times a week, a line in that file has something that Billing can't read, such as an invoice number with a letter in it. The import stops. In the morning a developer finds the line, takes it out, starts the import again and enters that payment by hand. It takes 25 minutes.</p>
-<p>It has to be done, or the payments don't arrive in Billing, and customers get late fees that they don't owe. But when it's done, nothing is better than before, and next week it has to be done again.</p>
+<p>It has to be done. Until the payments are in, Billing can't know who has paid, so on those nights the job finishes without charging late fees, and a developer has them charged once the import is mended. But when it's done, nothing is better than before, and next week it has to be done again.</p>
 <div class="def"><p><b>Toil:</b> work needed to keep a service running that's manual, comes back again and again, and leaves nothing better behind. It usually grows as the service grows.<sup data-s="toil"></sup></p></div>
 <p>Writing the review in lesson 6 wasn't toil, although it was hard, because it changed something. Neither is a dull meeting. The word is for work that a program could do, or that shouldn't be needed at all.</p>
 <h2>Worked example: should you automate it?</h2>
@@ -1104,24 +1135,28 @@ GRANT SELECT, INSERT ON fees TO late_fee_job;
 <li><b>What does the chore cost now?</b> 6 × 25 minutes is 2.5 hours a week, or 130 hours a year.</li>
 <li><b>What would the program cost to keep?</b> The bank changes its file now and then, and a developer has to look after the program. Say an hour a week, or 52 hours a year. This is the part that's easiest to leave out.</li>
 <li><b>What would it save?</b> 130 - 52 = 78 hours a year.</li>
-<li><b>When has it paid for itself?</b> 60 / 78 of a year, which is a little over nine months. If the import is going to be replaced next spring, it's hardly worth doing.</li>
-<li><b>Is there a smaller repair?</b> The import could skip a line that it can't read, carry on, and put the line on a list for Finance. That's perhaps six hours of work. Finance then spends a few minutes on each line, and your team doesn't have to take anything out or start anything again.</li>
+<li><b>How long until it has saved the time it cost?</b> 60 / 78 of a year, which is a little over nine months. If the import is going to be replaced next spring, it's hardly worth doing.</li>
+<li><b>Is there a smaller repair?</b> The import could skip a line that it can't read, carry on, and put the line on a list for Finance. That's perhaps six hours of work. Until Finance has dealt with the line, the customer it came from gets no late fee. Finance then spends a few minutes on each, and your team doesn't have to take anything out or start anything again.</li>
 </ol>
 <p>You choose the smaller one. It removes most of the 130 hours for a tenth of the price. The full program remains possible later, if the list turns out to be long.</p>
 <p>Ask step 5 about every chore. Some can be made smaller, and some turn out to be no longer needed by anybody.</p>
-<p>The looking after in step 2 decides more than it seems to. Try some chores of your own. Set how often the chore comes up, how long it takes, and what the program would cost to write and to keep. Then guess when it has paid for itself.</p>
+<p>The looking after in step 2 decides more than it seems to. Try some chores of your own. Set how often the chore comes up, how long it takes, and what the program would cost to write and to keep. Then guess how long it takes until the program has saved the time it cost.</p>
 <div class="lab" id="lab-chore"></div>
 <p>If looking after the program takes as long as the chore did, it never pays, however well it's written.</p>
 <h2>The nights</h2>
-<p>Now for the phone. Six people share it, a week at a time. Over the past three months it rang at night about three times a week. How much is that for one person?</p>
-<p>Three a week is 156 a year. Shared by six, that's 26 nights a year on which each of them is woken.</p>
-<p>If the two people who've had enough stop, four are left, and 26 becomes 39. Then others will want to stop as well. You could also go the other way. Halve the number of calls, and everybody's 26 becomes 13, without anybody new.</p>
+<p>Now for the phone. Six people share it, a week at a time. Since March it has rung on 39 nights in 13 weeks, which is three a week. Over a year that's 156, so each of the six would be woken 26 times.</p>
+<p>If the two people who've had enough stop, four are left, and 26 becomes 39. Then others will want to stop as well. So before you look for more people, you go through the 39 calls with the developers who took them, and sort them by what had happened.</p>
+<div class="scroll"><table><thead><tr><th>What rang</th><th>Calls</th><th>What the person could do</th></tr></thead><tbody>
+<tr><td>The nightly job hadn't finished by 05:00, because the bank's file came late</td><td>17</td><td>Wait for the file</td></tr>
+<tr><td>Invoice pages were failing, and every failure came from one customer's program with an old password</td><td>10</td><td>Nothing. No other customer was affected</td></tr>
+<tr><td>Something in Billing was broken</td><td>12</td><td>Stop the harm or repair it</td></tr></tbody></table></div>
+<p>You set those alerts up yourself in March, and two of their reasons don't need a person at night. A late file does no harm until the statements leave. So it becomes a note for 08:00, except on the last night of the month. Refusing an old password is what Billing should do, so those requests no longer count as failures, and Support writes to the customer.</p>
+<p>That leaves the 12. At that rate it's 48 calls a year, or eight nights for each of the six.</p>
 <div id="fig-nights" style="margin-bottom:20px"></div>
-<p>So the first thing to work on is the calls, as in lesson 3.</p>
-<p>Does a broken night matter for the work? Researchers gave 45 students a programming task. Twenty-three of them hadn't slept at all the night before, and the quality of their code was about half that of the others.<sup data-s="fucci"></sup> They were students, and a whole night without sleep is worse than one call at 03:00. It's still a good reason not to have the person who was up repair the database the next morning. You make it a rule that whoever was woken starts late the next day, so that nobody has to ask.</p>
+<p>Does a broken night matter for the work? Researchers gave 45 students a programming task. Twenty-three of them hadn't slept at all the night before, and the quality of their code was about half that of the others.<sup data-s="fucci"></sup> They were students, and a whole night without sleep is worse than one call at 03:00. It's still a good reason not to have the person who was up repair the database the next morning. You make it a rule that whoever was woken starts late the next day, so that nobody has to ask. You also settle with your manager what people get for a week with the phone, in pay or in time off. Until now they've done it for nothing.</p>
 <h2>How much is too much?</h2>
-<p>Google has written down its own limits. Engineers who look after services should spend less than half of their time on toil.<sup data-s="toil"></sup> They should be on call for at most a quarter of it, and handle no more than two incidents in a shift of 12 hours, because each one takes about six hours once the follow-up is counted.<sup data-s="oncall"></sup></p>
-<p>Google also asks for at least eight people where one office covers day and night, with two of them on duty at any time.<sup data-s="oncall"></sup> You have six, and one on duty. So each of you carries the phone a sixth of the time, which is within their quarter, but only because there's no second person to help, and by Google's count your team is too small for this.</p>
+<p>Google has written down its own limits. Engineers who look after services should spend less than half of their time on toil.<sup data-s="toil"></sup> Nobody should be on call for more than a quarter of their time. And nobody should handle more than two incidents in a 12-hour shift, because each takes about six hours with the follow-up.<sup data-s="oncall"></sup></p>
+<p>Google also asks for at least eight people where one office covers day and night, with two of them on duty at any time.<sup data-s="oncall"></sup> You have six, with one on duty. Each of them has the phone a sixth of the time, which is inside Google's quarter. But nobody backs that person up. With two on duty it would be a third, so by Google's count your team is too small.</p>
 <p>Those are one large company's rules, based on its experience. We found no study that compared one limit with another. Google also has teams in different time zones, so that the night shift in one place is daytime in the other, and most companies don't have that. Take the limits as a place to start, and agree on your own before you need them. Then watch for the signs that they're too high: people swapping shifts, silencing the phone, or leaving.</p>
 <h2>Going deeper</h2>
 <details class="fold"><summary>What automation takes away</summary><div>
@@ -1142,7 +1177,7 @@ GRANT SELECT, INSERT ON fees TO late_fee_job;
 <p>(a), (c) and (e): they're done by hand, come back, and leave nothing better behind. (b) lasts. (d) doesn't come back, unless the auditor asks the same thing every year. Then save the query. For (e), stop doing it. That's cheaper than automating it.</p>
 </div></details></li>
 <li><span class="kind">Apply</span>
-<p>Every Friday a developer on your team puts together a report on late payments for the head of Finance. It takes 40 minutes. A program to do it would take 30 hours to write, and 15 minutes a week to look after. When has it paid for itself? The head of Finance now mentions that once a month would be enough. What does that change?</p>
+<p>Every Friday a developer on your team puts together a report on late payments for the head of Finance. It takes 40 minutes. A program to do it would take 30 hours to write, and 15 minutes a week to look after. How long until it has saved the time it cost? The head of Finance now mentions that once a month would be enough. What does that change?</p>
 <details><summary>Answer</summary><div>
 <p>It saves 25 minutes a week, or 21.7 hours a year. 30 / 21.7 is about 1.4 years.</p>
 <p>Once a month by hand costs 12 × 40 minutes = 8 hours a year, where it now costs 34.7. That saves 26.7 hours a year and takes nothing to build, so it beats the program.</p>
@@ -1164,9 +1199,9 @@ GRANT SELECT, INSERT ON fees TO late_fee_job;
 <p><b>Also defensible:</b> paying people for the nights, which is fair in any case. It doesn't give anybody their sleep back.</p>
 </div></details></li>
 <li><span class="kind">Plan</span>
-<p>The lead of the Orders team suggests putting your two teams' rotations together for good. Orders has eight people and is called four times a week at night. Your team has six and is called three times. Each of the 14 would be on duty once every 14 weeks, for both services. Your developers don't know Orders' code, and theirs don't know Billing's. What do you propose, and how would the coming year go?</p>
+<p>The lead of the Orders team wants to put its rotation together with the Support console's for good, and asks for your advice. Orders now has eight people taking turns and is called four times a week at night. The Support console has six and is called three times. Each of the 14 would be on duty once every 14 weeks, for both services. Neither team knows the other's code. What do you advise, and how would the coming year go?</p>
 <details><summary>Compare your answer</summary><div>
-<p>Work out the nights first. Seven calls a week among 14 people is 364 / 14 = 26 a year for each. Today it's 208 / 8 = 26 in Orders and 156 / 6 = 26 in yours. So nobody would be woken less. They'd have longer breaks between, and seven calls in the week when it's their turn.</p>
+<p>Work out the nights first. Seven calls a week among 14 people is 364 / 14 = 26 a year for each. Today it's 208 / 8 = 26 in Orders and 156 / 6 = 26 for the Support console. So nobody would be woken less. They'd have longer breaks between, and seven calls in the week when it's their turn.</p>
 <p><b>A model choice:</b> not yet. Spend six months on making both services fit for the other team: fewer calls, and one page per alert that says what to do. Test each page on a person from the other team. Then try the shared rotation for three months, with one person from each team reachable as a second, and decide.</p>
 <p><b>What would change it:</b> if either team falls below five people. Then a shared rotation is better than the one they'd have.</p>
 <p><b>Also defensible:</b> stay separate, and lend each other a person for holidays. It asks less of everybody.</p>
@@ -1179,10 +1214,10 @@ GRANT SELECT, INSERT ON fees TO late_fee_job;
 
 <section id="v-lesson-10">
 <h1>Lesson 10: Knowing when Billing will run out of room</h1>
-<p>In lesson 4 you met the credit check, the short question that Orders asks Billing whenever a customer opens a page. In April, Billing could answer 10 of those a second and was asked about 7 in its busiest hours. It's June now, and that's still about right, because few customers joined in the spring. Sales expects many more from now on, and the busiest weeks of the year come in the autumn.</p>
+<p>In lesson 4 you met the credit check, the short question that Orders asks Billing before it shows a price or takes an order. In April, Billing could answer 10 of those a second and was asked about 7 in its busiest hours. It's June now, and that's still about right, because few customers joined in the spring. Sales expects many more from now on, and the busiest weeks of the year come in the autumn.</p>
 <p>The head of Finance is planning next year's budget and wants to know whether Billing needs more servers, and when. You'd like to give a month, and say what it depends on. That's the last question of the course.</p>
-<h2>Seven out of ten sounds like plenty</h2>
-<p>Billing's web pages run on four servers that share the work, and the same four answer the credit checks. Each can answer 2.5 credit checks a second, so the four together can answer 10. With 7 in the busiest hour, 30% is unused.</p>
+<h2>How much room is left with one server missing</h2>
+<p>Billing's web pages run on four servers that share the work, and the same four answer the credit checks. Each can answer 2.5 credit checks a second, so the four together can answer 10. Invoice pages hardly count beside that, with 25 a minute at most. With 7 credit checks a second in the busiest hour, 30% is unused.</p>
 <p>Then you think of what an ordinary week is like. Servers break down now and then. You also take one out yourself, about once a week, when a new version is installed. With three servers left, Billing can answer 7.5 a second. Against that, 7 is already 93%.</p>
 <p>So the question isn't how much room the four have. It's how much is left when one of them is missing, at the busiest time.</p>
 <div class="def"><p><b>Headroom:</b> the room between the busiest load and what the service can handle with its largest single part missing.</p></div>
@@ -1192,11 +1227,11 @@ GRANT SELECT, INSERT ON fees TO late_fee_job;
 <ol class="work">
 <li><b>How much can it still grow?</b> 7.5 / 7 = 1.071, so by about 7%.</li>
 <li><b>How long does that take?</b> After one month at 3% it has grown by 3%. After two, 1.03 × 1.03 = 1.061. After three, 1.093. So it passes 7% early in the third month, after about 2.3 months.</li>
-<li><b>How long does it take to get a server?</b> If your company buys its own machines, ordering and installing may take two months. Then you have to order now. If it rents them from a cloud provider, it takes ten minutes, and you can wait until the load gets close.</li>
+<li><b>How long does it take to get a server?</b> The company owns its machines, and a new one takes two months to arrive and be set up. With 2.3 months left, you have to order this week.</li>
 <li><b>What does a fifth server change?</b> With five and one missing there are four left, which can answer 10 a second. 10 / 7 = 1.43, and at 3% a month that's about 12 months.</li>
 </ol>
-<p>Now you can answer the head of Finance: "We have room until the middle of August. A fifth server costs about $10,000 a year and takes us into next summer. This assumes that we grow by 3% a month."</p>
-<p>Notice how the answer is built. It gives a month, what it costs to move that month, and the assumption it rests on. If Sales brings in a large customer, the head of Finance will know that the date has changed.</p>
+<p>Now you can answer the head of Finance: "We have room until the middle of August. A fifth server costs about $10,000 a year and takes us into next summer, if we order it this week. This assumes that we grow by 3% a month."</p>
+<p>Notice how the answer is built. It gives a month, what it costs to move that month, and the assumption it rests on. If Sales brings in a large customer, the head of Finance will know that the date has changed. It also leaves out one thing on purpose: Orders has agreed to ask less often, and has no date for it yet, so you don't count on it.</p>
 <h2>How full may each server be?</h2>
 <p>The same reasoning gives a rule that you can use without a chart. With two servers, one has to be able to carry everything, so neither may be more than half full. With three, two have to carry it, so each may be 67% full. With four it's 75%. With ten it's 90%.</p>
 <p>Here you can try your own case. Choose the number of servers, how full they are together in the busiest hour, and how fast the load grows. Guess how long it takes until you can't afford to lose one.</p>
@@ -1206,15 +1241,15 @@ GRANT SELECT, INSERT ON fees TO late_fee_job;
 <p>Everything above depends on the 2.5 credit checks a second that one server can do. That figure has to be measured. Google's engineers advise testing a part until it breaks, so that you know where its limit is and how it behaves beyond it.<sup data-s="cascade"></sup> For Billing, send more and more requests to one test server until answers take longer than your target allows. The last load before that is the number you want.</p>
 <p>It will be lower than you'd expect from how busy the processor looks. A line of waiting requests forms well before a server is completely full. <a href="../SENG-104/#lesson-1">SENG-104, lesson 1</a> shows why.</p>
 <p>Also remember lesson 4. Headroom is what Billing uses to recover after a stop. At 93% it recovers slowly even if nobody tries again.</p>
-<h2>Where this stops working</h2>
+<h2>When a growth estimate is wrong</h2>
 <p>Growth of 3% a month is a smooth line, and real growth isn't. One new customer can add a year's worth on a Monday. So ask Sales every month who's about to sign.</p>
-<p>More servers also don't help if something else is the limit. All four of Billing's ask the same database. Suppose it can answer 16 questions a second. Seven servers could already ask it 17.5, so an eighth wouldn't get you any more answers.</p>
+<p>More servers also don't help if something else is the limit. All four of Billing's ask the same database. Suppose it can answer 16 questions a second. Six servers ask it at most 15. A seventh would bring that to 17.5, more than it can answer, so an eighth adds nothing.</p>
 <h2>Going deeper</h2>
 <details class="fold"><summary>Can't the cloud add servers by itself?</summary><div>
-<p>It can, and for a load that rises over an hour it works well. It doesn't help with a sudden jump, because a new server takes minutes to start, and the failure in lesson 4 took seconds. It can also make a fault expensive: a service that's stuck in retries will ask for more and more servers until it reaches the limit you've set. So set one.</p>
+<p>If you rent machines, a new one takes minutes and not two months, so you can wait until the load gets close. Many cloud providers also add them automatically, and for a load that rises over an hour it works well. It doesn't help with a sudden jump, because a new server takes minutes to start, and the failure in lesson 4 took seconds. It can also make a fault expensive: a service that's stuck in retries will ask for more and more servers until it reaches the limit you've set. So set one.</p>
 </div></details>
 <details class="fold"><summary>The same sum with a logarithm</summary><div>
-<p>The time until a load reaches a limit is log(limit / load) ÷ log(1 + growth). For Billing that's log(1.071) ÷ log(1.03) = 2.3 months. With any kind of logarithm the answer is the same.</p>
+<p>The time until a load reaches a limit is log(limit / load) ÷ log(1 + growth). For Billing that's log(1.071) ÷ log(1.03) = 2.3 months.</p>
 </div></details>
 <details class="fold"><summary>When the largest part isn't a server</summary><div>
 <p>Three servers in one building are lost together if the building loses power. Then the largest single part is the building. Count whatever can fail in one event.</p>
@@ -1242,15 +1277,15 @@ GRANT SELECT, INSERT ON fees TO late_fee_job;
 <h3 class="sort-of strategic">Strategic</h3>
 <ol class="problems strategic">
 <li><span class="kind">Judge</span>
-<p>It's autumn. Billing got its fifth server and is at 85% of what it can handle with one missing. The load now grows by 4% a month. The head of Finance has to fix the budget for next year, and there are two ways. Each further server costs $10,000 a year. Or a developer could spend a month on making the credit check cheaper. They think they could halve its cost, and they aren't sure. A month of their time costs about $13,000. What do you recommend for the year?</p>
+<p>It's autumn. Billing got its fifth server and is at 85% of what it can handle with one missing. The load now grows by 4% a month. The head of Finance has to fix the budget for next year, and there are two ways. Each further server costs $10,000 a year. Each takes two months to arrive. Or a developer could work with the Orders team for a month, so that Orders keeps each answer to a credit check for two minutes. They think that would halve the number of checks, and they aren't sure. A month of their time costs about $13,000. What do you recommend for the year?</p>
 <details><summary>Compare your answer</summary><div>
-<p>Work out the time first. 1 / 0.85 = 1.176, and at 4% a month that takes a little over four months.</p>
-<p><b>A model choice:</b> there's time to try the cheaper code once. Give the developer two weeks to measure and try, with a test at the end: can one server now handle at least 30% more? If so, finish it. If not, add a server in the third month. Put $10,000 in the budget either way, and say what would release it. At 4% a month the load will be 60% higher in a year. Halving the cost would cover that by itself, and a gain of 30% wouldn't.</p>
-<p><b>What would change it:</b> a contract that's lost if the busiest day fails. Then add the server now, and do the work on the code without a deadline.</p>
-<p><b>Also defensible:</b> servers only. Two more cost $20,000 a year, and the developer can build something customers see.</p>
+<p>Work out the time first. 1 / 0.85 = 1.176, and at 4% a month that takes a little over four months. A server takes two of those to arrive, so the last day to order one is two months from now.</p>
+<p><b>A model choice:</b> count first. Billing's log has the customer and the time of every check, so in two days the developer can find out how many checks repeat one from the past two minutes. If it's 30% or more, do the work. Even 30% fewer brings the 85% down to about 60%, and at 4% a month that lasts 13 months. If it's less, order a server at once. Put $10,000 in the budget either way, and say what would release it.</p>
+<p><b>What would change it:</b> a contract that's lost if the busiest day fails. Then order the server now, and do the other work without a deadline.</p>
+<p><b>Also defensible:</b> servers only. The load will be 60% higher in a year, which takes two more. They cost $20,000 a year, and the developer can build something customers see.</p>
 </div></details></li>
 <li><span class="kind">Plan</span>
-<p>Sales is talking to a chain of hardware stores. If it signs, it would add 40% to Billing's busiest hour, from one day to the next, some time in the next nine months. Sales gives it an even chance. Billing is at 80% of what it can handle with one server missing. The company owns its machines, and a new one takes two months to arrive. What do you agree on with Sales and Finance?</p>
+<p>Sales is talking to a chain of hardware stores. If it signs, it would add 40% to Billing's busiest hour, from one day to the next, some time in the next nine months. Sales gives it an even chance. Billing is at 80% of what it can handle with one server missing. A new server takes two months to arrive. What do you agree on with Sales and Finance?</p>
 <details><summary>Compare your answer</summary><div>
 <p>With the chain, Billing would be at 80% × 1.4 = 112%, so it couldn't lose a server on a busy day.</p>
 <p><b>A model choice:</b> tie the order to a date that Sales controls. Agree that Sales tells you when the contract goes to the customer, and that the chain's first day is at least ten weeks after signing. Then order the servers on the day of signing. Nobody spends money on a contract that may never come, and the new customer's first weeks go well. Use the time to measure what one server can really handle, since all of this rests on that number.</p>
@@ -1279,12 +1314,12 @@ GRANT SELECT, INSERT ON fees TO late_fee_job;
 <p>Four servers can handle 800. In 12 months the load grows by a factor of 1.02<sup>12</sup> = 1.268, to about 888. So no. With a sixth server, and one of the six missing, five can handle 1,000. That's enough, at 89%.</p>
 </div></details></li>
 <li><span class="kind">Apply</span>
-<p>The scanner shows these four for the Support console. Say which one you'd repair this week and which one can wait for the quarterly update, with your reasons. (a) A score of 9.9 and an EPSS of 0.5%, in a tool that only works from inside the office. (b) A score of 7.1, on the KEV list, in the part that receives files from customers. (c) A score of 8.0 and an EPSS of 30%, in the part that customers use for chat. (d) A score of 5.0 and an EPSS of 0.1%, in the same part as (c).</p>
+<p>The scanner shows these four for the Support console. For each, say how soon you'd repair it by the rule in lesson 8, and why. (a) A score of 9.9 and an EPSS of 0.5%, in a tool that only works from inside the office. (b) A score of 7.1, on the KEV list, in the part that receives files from customers. (c) A score of 8.0 and an EPSS of 30%, in the part that customers use for chat. (d) A score of 5.0 and an EPSS of 0.1%, in the same part as (c).</p>
 <details><summary>Answer</summary><div>
-<p>(b) this week: it's in use, and strangers can reach it. Then (c), within the two weeks of lesson 8's rule. (a) and (d) can wait for the quarterly update. (d) may well be repaired along with (c), since both are in the same part.</p>
+<p>(b) within three days: attackers are using it, and customers' files reach it. (c) within two weeks, because it's likely to be attacked and can be reached. (a) within a month: it's critical, but only people inside the office can reach it. (d) with the regular updates, in 90 days at most. It may well be repaired along with (c), since both are in the same part.</p>
 </div></details></li>
 <li><span class="kind">Apply</span>
-<p>Twice a week, a customer's card payment arrives with the wrong invoice number, and a developer in Billing spends 30 minutes finding the right one. A developer could build a search that suggests the right invoice, in 20 hours. It would bring the 30 minutes down to 5, and needs about 10 hours of care a year. When has it paid for itself?</p>
+<p>Twice a week, a customer's card payment arrives with the wrong invoice number, and a developer in Billing spends 30 minutes finding the right one. A developer could build a search that suggests the right invoice, in 20 hours. It would bring the 30 minutes down to 5, and needs about 10 hours of care a year. How long until it has saved the time it cost?</p>
 <details><summary>Answer</summary><div>
 <p>Today it takes 2 × 30 minutes = 1 hour a week, or 52 a year. With the search it's 2 × 5 minutes a week, or 8.7 hours a year, plus 10 hours of care: 18.7. It saves 33.3 hours a year, and 20 / 33.3 is about seven months.</p>
 </div></details></li>
@@ -1330,10 +1365,10 @@ GRANT SELECT, INSERT ON fees TO late_fee_job;
 <h2>Tactical part</h2>
 <p>Produce six short pieces. Together they shouldn't be longer than four pages.</p>
 <ol class="work">
-<li><b>What working means.</b> Name two or three things that people come to the service for. For each, say what you'd count as going well, out of what, and where you'd count it. Add last month's figure. Propose a target for the most important one, and work out the allowance.</li>
+<li><b>What working means.</b> Name two or three things that people come to the service for. For each, say what you'd count as going well, out of what, and where you'd count it. Add last month's figure. Propose a target for the most important one, and work out the error budget.</li>
 <li><b>What would have told you.</b> Take the last three times that something went wrong. When did it begin, when did somebody know, and how? Then write the one alert that would have noticed soonest, and look up how often it would have rung for nothing last month.</li>
 <li><b>Whether it comes back by itself.</b> List the calls that the service makes and receives. For each, write down how long the caller waits and how often it tries. Compare the load when everything fails with what the service can handle.</li>
-<li><b>What a break-in is worth.</b> Draw what crosses a trust boundary. For three crossings, say what could go wrong, what prevents it today, and what the account or key could do in the wrong hands.</li>
+<li><b>What an attacker would gain.</b> Draw what crosses a trust boundary. For three crossings, say what could go wrong, what prevents it today, and what the account or key could do in the wrong hands.</li>
 <li><b>How long you have.</b> Give the busiest load, the limit with the largest part missing, the growth, and the month in which they meet. Beside it, write the calls per person at night, and the hours of toil in a week.</li>
 <li><b>One page for three in the morning.</b> How to tell what's broken, the two or three actions that reduce harm soonest, how to undo each of them, and whom to call. Give it to a colleague who doesn't know the service, and watch them use it on a pretend failure. Then correct what stopped them.</li>
 </ol>
@@ -1464,7 +1499,7 @@ $('fig-budget').innerHTML=(()=>{const X=d=>70+d*16,Y=v=>230-v,p=[];let used=0;
 <label for="lb-m">Minutes: <b id="lb-mv"></b></label><input type="range" id="lb-m" min="1" max="120" value="30">
 <label for="lb-f">Share of requests failing: <b id="lb-fv"></b></label><input type="range" id="lb-f" min="1" max="100" value="50">
 <label>When <select id="lb-w"><option value="25">busy hour, 25 a minute</option><option value="5">average, 5 a minute</option><option value="1" selected>night, 1 a minute</option></select></label>
-<p><b>How much of the allowance does it use?</b></p><div class="opts">${B.map((b,i)=>`<button type="button" data-i="${i}">${b}</button>`).join('')}</div><p id="lb-o" aria-live="polite" style="min-height:5em;margin-top:12px"></p>`;
+<p><b>How much of the error budget does it use?</b></p><div class="opts">${B.map((b,i)=>`<button type="button" data-i="${i}">${b}</button>`).join('')}</div><p id="lb-o" aria-live="polite" style="min-height:5em;margin-top:12px"></p>`;
  const v=i=>+$(i).value,lab=()=>{$('lb-mv').textContent=v('lb-m');$('lb-fv').textContent=v('lb-f')+'%';$('lb-o').textContent='';el.querySelectorAll('.opts button').forEach(b=>b.ariaPressed='false')};
  ['lb-s','lb-m','lb-f','lb-w'].forEach(i=>$(i).addEventListener('input',lab));lab();
  el.querySelector('.opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('.opts button').forEach(x=>x.ariaPressed=String(x===b));
@@ -1475,8 +1510,8 @@ $('fig-budget').innerHTML=(()=>{const X=d=>70+d*16,Y=v=>230-v,p=[];let used=0;
 /* ---------- lesson 2: one trace, percentiles, fan-out ---------- */
 $('fig-trace').innerHTML=(()=>{const X=ms=>230+ms*.168,r=(a,b,y,c)=>`<rect x="${X(a)}" y="${y}" width="${Math.max(2,X(b)-X(a))}" height="20" rx="2" fill="${c}" fill-opacity=".3" stroke="${c}" stroke-width="1.4"/>`;
  let calls='';for(let i=0;i<40;i++)calls+=`<rect x="${X(260+i*90)+.6}" y="132" width="${90*.168-1.6}" height="20" fill="${P}" fill-opacity=".45" stroke="${P}" stroke-width="1"/>`;
- return svg(1000,262,'A trace of one page load, 4.3 seconds long. The page span covers the whole width. Inside it, sign-in check takes 60 milliseconds and loading the invoice 200. Then the tax service is called 40 times one after another, 90 milliseconds each, filling 3.6 seconds. Drawing the page takes the last 440 milliseconds.',
- [['GET /invoices/88213',56],['check sign-in',86],['load invoice',116],['tax service, 40 times',146],['draw the page',176]].map(([t,y],i)=>tx(i?36:20,y,t,i?'s':'','','start')).join('')+
+ return svg(1000,262,'A trace of one page load, 4.3 seconds long. The page span covers the whole width. Inside it, sign-in check takes 60 milliseconds and loading the invoice 200. Then Inventory is asked 40 times one after another, 90 milliseconds each, filling 3.6 seconds. Drawing the page takes the last 440 milliseconds.',
+ [['GET /invoices/88213',56],['check sign-in',86],['load invoice',116],['ask Inventory, 40 times',146],['draw the page',176]].map(([t,y],i)=>tx(i?36:20,y,t,i?'s':'','','start')).join('')+
  r(0,4300,40,B)+r(0,60,70,B)+r(60,260,100,B)+calls+r(3860,4300,160,B)+
  tx(X(2060),124,'3.6 s: forty waits of 90 ms, one after another','',P)+
  [0,1,2,3,4].map(s=>ln(X(s*1000),194,X(s*1000),202,S,2)+tx(X(s*1000),222,s+' s','s')).join('')+ln(X(0),194,X(4300),194,S,2)+tx(X(4300),222,'4.3 s','s','','middle')+
@@ -1513,7 +1548,7 @@ const fire=(e,b,long,short,allowed=.001)=>{const th=b*allowed;return e<=th?null:
  const e=()=>E[+$('lu-e').value],f=x=>+(x*100).toFixed(2)+'%',clear=()=>{$('lu-ev').textContent=f(e());$('lu-o').innerHTML='';el.querySelectorAll('.opts button').forEach(b=>b.ariaPressed='false')};$('lu-e').addEventListener('input',clear);clear();
  el.querySelector('.opts').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;el.querySelectorAll('.opts button').forEach(x=>x.ariaPressed=String(x===b));
   const t=R.map(r=>fire(e(),r[2],r[3],r[4])),w=Math.min(...[t[0],t[1]].map(x=>x??1e9)),k=w<=15?0:w<1e9?1:t[2]!==null?2:3,h=672*.001/e(),spent=m=>m===null?'':f(m/60/h);
-  $('lu-o').innerHTML=`<p><b class="${k===+b.dataset.i?'ok">As you said.':'bad">Not that one.'}</b> The burn rate is ${+(e()/.001).toFixed(1)}, and the four weeks\' allowance ${h>672.01?'outlasts the four weeks':Math.abs(h-672)<.01?'lasts exactly four weeks':'is gone in '+time(Math.round(h*60))}.</p><div class="scroll"><table><thead><tr><th>Rule</th><th>Rings after</th><th>Allowance gone by then</th></tr></thead><tbody>${R.map((r,i)=>`<tr><td>${r[0]} (${r[1]})</td><td>${time(t[i])}</td><td>${spent(t[i])}</td></tr>`).join('')}</tbody></table></div>`})})();
+  $('lu-o').innerHTML=`<p><b class="${k===+b.dataset.i?'ok">As you said.':'bad">Not that one.'}</b> The burn rate is ${+(e()/.001).toFixed(1)}, and the four weeks\' error budget ${h>672.01?'outlasts the four weeks':Math.abs(h-672)<.01?'lasts exactly four weeks':'is gone in '+time(Math.round(h*60))}.</p><div class="scroll"><table><thead><tr><th>Rule</th><th>Rings after</th><th>Error budget gone by then</th></tr></thead><tbody>${R.map((r,i)=>`<tr><td>${r[0]} (${r[1]})</td><td>${time(t[i])}</td><td>${spent(t[i])}</td></tr>`).join('')}</tbody></table></div>`})})();
 
 /* ---------- lesson 4: one service under load. Every 0.1 s new requests arrive, and the service works first in, first out.
    Callers give up after 2 s and may send again. An expired request still takes up capacity unless drop is on. ---------- */
@@ -1540,12 +1575,12 @@ $('fig-meta').innerHTML=(()=>{const a=overload({load:70,retries:0,cut:10}),b=ove
 <label for="ll-c">Billing stops for: <b id="ll-cv"></b></label><input type="range" id="ll-c" min="1" max="20" value="10">
 <label for="ll-r">Orders tries again</label><select id="ll-r"><option value="0">never</option><option value="1">once</option><option value="2">twice</option><option value="3" selected>three times</option></select>
 <label for="ll-p">Protection</label><select id="ll-p"><option value="none">none</option><option value="wait">wait 1, 2, then 4 seconds</option><option value="budget">one retry for ten requests</option><option value="drop">Billing drops what's too old</option></select>
-<p><b>After the stop, when is useful work back to normal?</b></p><div class="opts">${['Within 30 seconds','Later, but by itself','Not within the time shown'].map((t,i)=>`<button type="button" data-i="${i}">${t}</button>`).join('')}</div><div id="ll-o" aria-live="polite" style="margin-top:16px;min-height:6em"></div>`;
+<p><b>After the stop, when is Billing answering in time as before?</b></p><div class="opts">${['Within 30 seconds','Later, but by itself','Not within the time shown'].map((t,i)=>`<button type="button" data-i="${i}">${t}</button>`).join('')}</div><div id="ll-o" aria-live="polite" style="margin-top:16px;min-height:6em"></div>`;
  const clear=()=>{$('ll-lv').textContent=$('ll-l').value+' of 10';$('ll-cv').textContent=$('ll-c').value+' s';$('ll-o').innerHTML='';el.querySelectorAll('.opts button').forEach(b=>b.ariaPressed='false')};['ll-l','ll-c','ll-r','ll-p'].forEach(i=>$(i).addEventListener('input',clear));clear();
  const n=x=>+(x/10).toFixed(1);
  el.querySelector('.opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('.opts button').forEach(x=>x.ariaPressed=String(x===b));
   const p=$('ll-p').value,o={load:Math.round(+$('ll-l').value*10),cut:+$('ll-c').value,retries:+$('ll-r').value,wait:p==='wait'?1:0,budget:p==='budget'?.1:0,drop:p==='drop'},r=overload(o),k=r.back===null?2:r.back<=30?0:1,all=o.load*(1+o.retries),
-  why=r.back===null?(p==='budget'&&o.retries&&o.load*1.1>=100?`Even limited, the retries bring the load to ${n(o.load*1.1)} a second, and Billing can answer 10.`:p==='budget'&&o.retries?`With the limit, at most ${n(o.load*1.1)} a second arrive. That leaves ${n(100-o.load*1.1)} to clear the line with, so it does come back, but later than the time shown.`:all>100?`When everything fails, ${n(o.load)} × ${1+o.retries} = ${n(all)} requests arrive each second, and Billing can answer 10.`:`With every retry, ${n(all)} a second arrive. That leaves too little to clear the line in the time shown.`)
+  why=r.back===null?(p==='budget'&&o.retries&&o.load*1.1>=100?`Even limited, the retries bring the load to ${n(o.load*1.1)} a second, and Billing can answer 10.`:p==='budget'&&o.retries?`With the limit, at most ${n(o.load*1.1)} a second arrive. That leaves ${n(100-o.load*1.1)} to clear the line with, so it does come back, but later than the time shown.`:all>100?`When everything fails, ${n(o.load)} × ${1+o.retries} = ${n(all)} requests arrive each second, and Billing can answer 10.`:o.retries?`With every retry, ${n(all)} a second arrive. That leaves too little to clear the line in the time shown.`:`Nobody tries again, but only ${n(100-o.load)} a second is left to clear the line, so it takes longer than the time shown.`)
    :p==='drop'&&o.retries?'Billing wastes nothing on questions that nobody is waiting for, so what it does finish counts, and the retries die away.':p==='budget'&&o.retries?`The limit holds the load to at most ${n(o.load*1.1)} a second.`:!o.retries?`Nobody tries again, so the ${n(100-o.load)} a second to spare clears the line.`:all<=100?`Even with every retry, ${n(o.load)} × ${1+o.retries} = ${n(all)} a second is no more than Billing can answer.`:'The stop was over before enough requests were given up to keep it going.';
   $('ll-o').innerHTML=`<p><b class="${k===+b.dataset.i?'ok">As you said.':'bad">Not that one.'}</b> ${r.back===null?'Still not back at the end.':r.back<1?'Back at once.':'Back after '+Math.round(r.back)+' seconds.'} ${why}</p>`+runPlot(r,o.cut,'Requests arriving and requests answered in time over 180 seconds, for the settings you chose.')})})();
 
@@ -1571,8 +1606,8 @@ $('fig-try').innerHTML=(()=>{const X=m=>30+m*3.9,r=(a,b,y,c)=>`<rect x="${X(a)}"
 /* ---------- lesson 6: conditions, hindsight, and the average that misleads ---------- */
 $('fig-cond').innerHTML=(()=>{const C=[['The connection dropped','after the fees were written'],['The scheduler repeats','any job with no result'],['Adjustments may repeat','so the database accepted them'],['The screen shows','the last run only'],['Nothing compares','fees with the rule'],['Statements go at 06:00','whatever the night was like']];
  const y=i=>[34,84,134,214,264,324][i],bx=(x,yy,w,h,c)=>`<rect x="${x}" y="${yy}" width="${w}" height="${h}" rx="3" fill="var(--bg)" stroke="${c}" stroke-width="2"/>`;
- return svg(1000,372,'Six conditions on the left, and what they led to. The first three together gave 1,140 second fees at 02:14. The fourth and fifth are why nobody knew for nearly seven hours. The sixth is why customers got wrong statements from 06:00.',
- C.map(([a,b],i)=>dot(24,y(i),6,B,B)+tx(42,y(i)+4,a,'','','start')+tx(42,y(i)+23,b,'s','','start')).join('')+
+ return svg(1000,372,'Six numbered conditions on the left, and what they led to. The first three together gave 1,140 second fees at 02:14. The fourth and fifth are why nobody knew for nearly seven hours. The sixth is why customers got wrong statements from 06:00.',
+ C.map(([a,b],i)=>`<circle cx="22" cy="${y(i)+4}" r="13" fill="var(--bg)" stroke="${B}" stroke-width="2"/>`+tx(22,y(i)+10,i+1,'',B)+tx(42,y(i)+4,a,'','','start')+tx(42,y(i)+23,b,'s','','start')).join('')+
  [0,1,2].map(i=>ln(262,y(i)+6,400,90,B,3)).join('')+bx(400,58,200,64,O)+tx(500,86,'1,140 second fees')+tx(500,107,'02:14','s')+
  [3,4].map(i=>ln(262,y(i)+6,400,244,B,3)).join('')+bx(400,212,200,64,O)+tx(500,240,'Nobody knew')+tx(500,261,'until 09:05','s')+
  ar(600,90,694,186,O)+ar(600,244,694,212,O)+ln(262,y(5)+6,690,y(5)+6,B,3)+ar(690,y(5)+6,760,238,B)+
@@ -1606,14 +1641,14 @@ $('fig-threat').innerHTML=(()=>{const B2=(x,y,w,h,t,s,c='var(--ink)')=>`<rect x=
  B2(320,70,190,58,'Web service','shows invoices')+B2(320,226,190,58,'Nightly job','adds late fees')+
  `<rect x="720" y="58" width="220" height="238" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.8"/>`+tx(830,86,'Database')+[['invoices',0],['fees',0],['customers',1],['bank details',1]].map(([t,s],i)=>`<rect x="744" y="${100+i*46}" width="172" height="36" rx="3" fill="${s?P:B}" fill-opacity=".14" stroke="${s?P:B}" stroke-width="1.5"/>`+tx(830,123+i*46,t)).join('')+
  ar(185,99,320,99,O)+ar(320,120,105,226,O)+ar(510,255,720,255,O)+ar(720,99,510,99,O)+num(215,99,1)+num(215,172,2)+num(640,255,3)+num(640,99,4))})();
-(()=>{const el=$('lab-patch'),V=[['Web framework, public site',9.8,.02,0,1],['Image tool, used by your own team only',9.8,.004,0,0],['PDF library, reads only files we make',9.1,.03,0,0],['Database server, no outside access',8.8,.52,0,0],['Sign-in library, public site',8.1,.41,0,1],['Operating system flaw, needs a login first',7.8,.05,1,0],['VPN gateway, faces the internet',7.5,.88,1,1],['Mail gateway, faces the internet',6.5,.62,1,1]];
- el.innerHTML=`<p><b>This week's eight.</b> Tick three.</p><div class="scroll"><table><thead><tr><th></th><th>What, and where</th><th>Score</th><th>EPSS</th><th>KEV</th></tr></thead><tbody>${V.map((v,i)=>`<tr><td><input type="checkbox" data-i="${i}" aria-label="${v[0]}"></td><td>${v[0]}</td><td>${v[1]}</td><td>${+(v[2]*100).toFixed(1)}%</td><td>${v[3]?'yes':''}</td></tr>`).join('')}</tbody></table></div><button type="button" id="lp-do" disabled>Install these three</button><div id="lp-out" aria-live="polite" style="min-height:9em;margin-top:12px"></div>`;
+(()=>{const el=$('lab-patch'),V=[['Web framework, every request passes through it',9.8,.02,0,1],['Picture library, reads only our own logo',9.8,.004,0,0],['PDF library, makes statements from our own data',9.1,.03,0,0],['Runtime, flaw in a debugging port that\'s closed',8.8,.52,0,0],['Sign-in library, used by every customer',8.1,.41,0,1],['Operating system files, needs an account on the server',7.8,.05,1,0],['File upload, opens papers that customers send',7.5,.88,1,1],['Compression library, unpacks those papers',6.5,.62,1,1]];
+ el.innerHTML=`<p><b>The eight in Billing's image.</b> Tick three.</p><div class="scroll"><table><thead><tr><th></th><th>What, and where</th><th>Score</th><th>EPSS</th><th>KEV</th></tr></thead><tbody>${V.map((v,i)=>`<tr><td><input type="checkbox" data-i="${i}" aria-label="${v[0]}"></td><td>${v[0]}</td><td>${v[1]}</td><td>${+(v[2]*100).toFixed(1)}%</td><td>${v[3]?'yes':''}</td></tr>`).join('')}</tbody></table></div><button type="button" id="lp-do" disabled>Put these three in the release</button><div id="lp-out" aria-live="polite" style="min-height:9em;margin-top:12px"></div>`;
  const c=[...el.querySelectorAll('input')],pick=()=>c.filter(x=>x.checked).map(x=>+x.dataset.i);
  el.addEventListener('change',()=>{const p=pick();$('lp-do').disabled=p.length!==3;$('lp-out').innerHTML=p.length>3?'<p>Three at most.</p>':''});
- /* of the flaws an outsider can reach and that stay open: how many are in use, and the largest EPSS among the rest */
+ /* of the flaws an outsider can reach and that stay open: how many attackers use, and the largest EPSS among the rest */
  const left=p=>{const o=V.filter((v,i)=>!p.includes(i)&&v[4]),r=o.filter(v=>!v[3]);return[o.filter(v=>v[3]).length,r.length?Math.max(...r.map(v=>v[2])):0]};
  $('lp-do').addEventListener('click',()=>{const by=f=>V.map((v,i)=>[f(v),i]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]),row=(n,p)=>{const[k,e]=left(p);return`<tr><td>${n}</td><td>${p.map(i=>V[i][0].split(',')[0]).join('; ')}</td><td class="${k?'bad':'ok'}">${k} of 2</td><td>${+(e*100).toFixed(1)}%</td></tr>`},p=pick(),[k,e]=left(p);
-  $('lp-out').innerHTML=`<p><b class="${!k&&e<.1?'ok">Nothing in active use is left within reach.':k?'bad">'+k+' left open that attackers use today, facing the internet.':'bad">The sign-in library is still open, and it\'s likely to be attacked.'}</b></p><div class="scroll"><table><thead><tr><th>Choice</th><th>Installed</th><th>In use and reachable, left open</th><th>Highest EPSS left, reachable, not in use</th></tr></thead><tbody>${row('Yours',p)}${row('By the score',by(v=>v[1]))}${row('By EPSS alone',by(v=>v[2]))}${row('In use and reachable, then likely and reachable',by(v=>v[4]*(v[3]+v[2])))}</tbody></table></div><p>"Reachable" means from outside. That column isn't on the scanner's list. It comes from your drawing.</p>`})})();
+  $('lp-out').innerHTML=`<p><b class="${!k&&e<.1?'ok">Nothing that attackers use today is left within reach.':k?'bad">'+k+' left open that attackers use today and can reach.':'bad">The sign-in library is still open, and it\'s likely to be attacked.'}</b></p><div class="scroll"><table><thead><tr><th>Choice</th><th>Repaired</th><th>Exploited and reachable, left open</th><th>Highest EPSS left among the other reachable ones</th></tr></thead><tbody>${row('Yours',p)}${row('By the score',by(v=>v[1]))}${row('By EPSS alone',by(v=>v[2]))}${row('Exploited and reachable, then likely and reachable',by(v=>v[4]*(v[3]+v[2])))}</tbody></table></div><p>"Reachable" means that something from outside arrives there. That isn't on the scanner's list. It comes from your drawing.</p>`})})();
 
 /* ---------- lesson 10: headroom over time ---------- */
 const capPlot=({n,each,peak,g,months=12,u=''})=>{const f=v=>+v.toFixed(1)+u;const all=n*each,one=(n-1)*each,at=m=>peak*(1+g)**m,top=Math.max(all,Math.min(at(months),all*1.25))*1.06,X=m=>62+m*(440/months),Y=v=>250-v/top*220;let d='',k=0;for(let m=0;m<=months+1e-9;m+=.1){if(at(m)>top)break;d+=(k++?'L':'M')+X(m).toFixed(1)+' '+Y(at(m)).toFixed(1)}
@@ -1639,13 +1674,13 @@ $('fig-cap').innerHTML=capPlot({n:4,each:2.5,peak:7,g:.03});
 <label for="lh-m">Minutes each time: <b id="lh-mv"></b></label><input type="range" id="lh-m" min="5" max="60" step="5" value="20">
 <label for="lh-b">Hours to write the program: <b id="lh-bv"></b></label><input type="range" id="lh-b" min="5" max="200" step="5" value="40">
 <label for="lh-k">Minutes a week to look after it: <b id="lh-kv"></b></label><input type="range" id="lh-k" min="0" max="120" step="5" value="30">
-<p><b>When has the program paid for itself?</b></p><div class="opts">${O4.map((t,i)=>`<button type="button" data-i="${i}">${t}</button>`).join('')}</div><p id="lh-o" aria-live="polite" style="min-height:6em;margin-top:12px"></p>`;
+<p><b>How long until the program has saved the time it cost?</b></p><div class="opts">${O4.map((t,i)=>`<button type="button" data-i="${i}">${t}</button>`).join('')}</div><p id="lh-o" aria-live="polite" style="min-height:6em;margin-top:12px"></p>`;
  const v=i=>+$(i).value,ids=['lh-n','lh-m','lh-b','lh-k'],clear=()=>{ids.forEach(i=>$(i+'v').textContent=v(i));$('lh-o').textContent='';el.querySelectorAll('.opts button').forEach(b=>b.ariaPressed='false')};ids.forEach(i=>$(i).addEventListener('input',clear));clear();
  el.querySelector('.opts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('.opts button').forEach(x=>x.ariaPressed=String(x===b));
   const now=v('lh-n')*v('lh-m')*52/60,keep=v('lh-k')*52/60,save=now-keep,m=save>0?v('lh-b')/save*12:Infinity,k=m<=3?0:m<=12?1:m<=36?2:3,f=x=>+x.toFixed(1);
   $('lh-o').innerHTML=`<b class="${k===+b.dataset.i?'ok">As you said.':'bad">Not that one.'}</b> By hand it takes ${f(now)} hours a year. Looking after the program takes ${f(keep)}. ${save>0?`That saves ${f(save)} a year, so the ${v('lh-b')} hours are paid back after ${m<24?f(m)+' months':f(m/12)+' years'}.${keep>0?` Leave out the looking after, and you'd have said ${f(v('lh-b')/now*12)} months.`:''}`:'So it never pays back.'}`})})();
-$('fig-nights').innerHTML=(()=>{const R=[['Six people, 3 calls a week',26,S],['Four people, 3 calls a week',39,P],['Six people, half the calls',13,G]];
- return svg(560,250,'Nights that each person is woken in a year, one square for each. Six people with 3 calls a week: 26. Four people with 3 calls a week: 39. Six people with half the calls: 13.',
+$('fig-nights').innerHTML=(()=>{const R=[['Six people, 3 calls a week',26,S],['Four people, 3 calls a week',39,P],['Six people, only the 12 calls that needed a person',8,G]];
+ return svg(560,250,'Nights that each person is woken in a year, one square for each. Six people with 3 calls a week: 26. Four people with 3 calls a week: 39. Six people with only the calls that needed a person: 8.',
  R.map(([t,n,c],i)=>{const y=22+i*78;return tx(10,y,t,'','','start')+Array.from({length:n},(_,k)=>`<rect x="${10+k*12.4}" y="${y+14}" width="9" height="22" rx="1.5" fill="${c}" fill-opacity=".35" stroke="${c}" stroke-width="1.2"/>`).join('')+tx(10+n*12.4+10,y+31,n,'',c===S?'':c,'start')}).join('')+tx(10,240,'nights woken a year, for each person','s','','start'))})();
 
 const menu=outline([
@@ -1660,7 +1695,7 @@ const menu=outline([
 after:[['review-1','Nine questions, mixed.']]},
 {q:'How do we stay ahead?',lessons:[
 ['What an attacker could do to Billing','A mistake added 1,140 fees. What could somebody do on purpose?','Find the places where an attacker could get in, and limit what they\'d gain.'],
-['Which security flaws to fix first','There are eight known flaws in what Billing runs on, and time for three. Which ones?','Put security repairs in order, and turn the order into a rule.'],
+['Which security flaws to fix first','Billing is built from other people\'s code, and flaws are found in it. Which do you repair first?','Put security repairs in order, and write a rule that a security lead would accept.'],
 ['Repeated work and nights on call','The team is tired. Which work can you take away?','Decide what to automate, and how many night calls a team can carry.'],
 ['Knowing when Billing will run out of room','Next year\'s budget is being planned. When does Billing need another server?','Name the month in which a service runs out of room, and what that depends on.']],
 after:[['review-2','Eight questions, mostly on lessons 7 to 10.'],['project','A review of a service you answer for, and one proposal.']]}]);
@@ -1689,6 +1724,11 @@ sources([
 "Prometheus project, \"Metric and label naming\".",
 "https://prometheus.io/docs/practices/naming/",
 "promname"
+],
+[
+"OpenTelemetry project, \"What is OpenTelemetry?\".",
+"https://opentelemetry.io/docs/what-is-opentelemetry/",
+"otel"
 ],
 [
 "Jeffrey Dean and Luiz André Barroso, \"The Tail at Scale\", Communications of the ACM, 2013.",
@@ -1786,14 +1826,39 @@ sources([
 "tmm"
 ],
 [
+"US Securities and Exchange Commission, press release 2021-102, on First American Financial, 2021.",
+"https://www.sec.gov/news/press-release/2021-102",
+"firstam"
+],
+[
+"OWASP, \"A01:2025 Broken Access Control\", in OWASP Top 10:2025.",
+"https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/index.html",
+"owasp"
+],
+[
+"Microsoft, \"Microsoft Threat Modeling Tool threats\".",
+"https://learn.microsoft.com/azure/security/develop/threat-modeling-tool-threats",
+"stride"
+],
+[
 "Michael Meli, Matthew McNiece and Bradley Reaves, \"How Bad Can It Git? Characterizing Secret Leakage in Public GitHub Repositories\", NDSS, 2019. Abstract and section V read.",
 "https://ndss-symposium.org/wp-content/uploads/2019/02/ndss2019_04B-3_Meli_paper.pdf",
 "meli"
 ],
 [
+"IBM, \"What is the Common Vulnerability Scoring System (CVSS)?\". A company's account of the standard. The standard itself wasn't read.",
+"https://www.ibm.com/think/topics/cvss",
+"cvss"
+],
+[
 "Forum of Incident Response and Security Teams (FIRST), \"The EPSS Model\".",
 "https://www.first.org/epss/model",
 "epss"
+],
+[
+"US Government Accountability Office, \"Data Protection: Actions Taken by Equifax and Federal Agencies in Response to the 2017 Breach\", GAO-18-559, 2018. Parts read: how the break-in happened and was found.",
+"https://www.warren.senate.gov/imo/media/doc/2018.09.06%20GAO%20Equifax%20report.pdf",
+"equifax"
 ],
 [
 "SecurityWeek, \"Verizon DBIR 2026: Vulnerability Exploitation Overtakes Credential Theft as Top Breach Vector\", 2026. A press account. The report itself wasn't read.",

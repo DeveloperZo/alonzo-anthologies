@@ -25,15 +25,15 @@ The approach and look are shared with every course: see the [course guide](../CO
 | | **What exactly must change?** | | |
 | 1 | Describing the change | Now, wanted, must stay. Reproduction | The first night on 24 invoices |
 | 2 | Writing the rule down | Precondition, postcondition, invariant. Changes that are safe for callers | Change a function's promise and run its three callers |
-| | **How do I build it so that it holds?** | | |
+| | **How do you build it without breaking anything?** | | |
 | 3 | Releasing in small steps | Release order, and what can't be taken back | Release six pieces in any order |
 | 4 | Code another person can read | Names, deciding apart from doing | Count what a reader holds, line by line |
 | 5 | When the job stops halfway | Partial failure, idempotence, outbox, error handling | Stop a job and run it again |
 | | Review 1 | Lessons 1 to 5 | |
-| | **How do I know that it's right?** | | |
+| | **How do you know that it's right?** | | |
 | 6 | Tests as you build | A test is worth the mistakes it notices. Regression tests | Put a mistake in and run one test |
 | 7 | Finding the cause of a fault | Hypothesis and prediction, bisection | Find one commit in 128 |
-| 8 | Reviewing a change, including one a tool wrote | Reading from the rule. Evidence on generated code | Review a generated change |
+| 8 | Reviewing a change, including one a tool wrote | Reading from what has to be true. What a generated change leaves out | Run a generated change on six phone calls |
 | | Review 2 | The whole course | |
 | | Project | A real change, from request to a decision on its release | |
 

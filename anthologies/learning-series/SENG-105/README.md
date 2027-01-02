@@ -34,8 +34,8 @@ The look and writing rules are shared with every course: see the [course guide](
 | 6 | Learning from what happened | Contributing factors, hindsight, strong actions | Report or judgment. Average repair time (fold) |
 | | Review 1 | Lessons 1 to 6, mixed | |
 | | **How do we stay ahead?** | | |
-| 7 | What an attacker could do to Billing | Trust boundary, threat model, least privilege | |
-| 8 | Which security flaws to fix first | Severity, KEV, EPSS | Choose three of eight |
+| 7 | What an attacker could do to Billing | Trust boundary, threat model, broken access control, least privilege | |
+| 8 | Which security flaws to fix first | Severity, KEV, EPSS, reachability, a repair rule with dates | Choose three of eight flaws in Billing's own image |
 | 9 | Repeated work and nights on call | Toil, load per person | When a program pays back |
 | 10 | Knowing when Billing will run out of room | Headroom | Months until it runs out |
 | | Review 2 | The whole course, mostly 7 to 10 | |
@@ -51,7 +51,7 @@ vulnerability work are in one or both, and are here.
 
 Left out on purpose:
 
-- **Containers, Kubernetes, cloud networking and infrastructure as code.** They're most of both courses, they're tools, and they change. The lessons hold whatever runs underneath.
+- **Containers, Kubernetes, cloud networking and infrastructure as code.** They're most of both courses, they're tools, and they change. The lessons hold whatever runs underneath. Lesson 8 says what a container image is, and no more.
 - **Pipelines, canaries and database changes.** [SENG-104](../SENG-104/) teaches them.
 - **Chaos engineering and disaster recovery.** Only the two recovery targets and practicing a restore are here (lesson 5, in a fold). A full treatment needs a course of its own.
 - **Queueing theory.** SENG-104 lesson 1 has it. Lesson 4 here simulates one queue.

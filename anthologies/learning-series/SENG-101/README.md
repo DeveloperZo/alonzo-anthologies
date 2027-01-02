@@ -31,8 +31,8 @@ The look and writing rules are shared with every course: see the [course guide](
 |   | Review 1 | Lessons 1 to 4 | |
 | 5 | Constraints and qualities | Limits that can be checked, and where they come from | Contrast of gray text |
 |   | **Is it worth it, and is it right?** | | |
-| 6 | Disagreement and order | Words, facts and wants; cost of delay | The order of three requests |
-| 7 | Whether the change will work | How often ideas succeed, a small trial, what luck does | Twenty trials of a note with no effect |
+| 6 | Whether the change will work | How often ideas succeed, a measure that moves if the fee works, a small trial, what luck does | Twenty trials of a note with no effect |
+| 7 | When people want different things | Words, facts and wants; cost of delay; what waiting costs | The order of three requests |
 | 8 | Checking the rule, and changing it | Validation, acceptance examples, prototype, traceability, change control | Six invoices under a wrongly worded rule |
 |   | Review 2 | The whole course | |
 |   | Project | One waiting request, from sentence to decision | |
@@ -67,6 +67,7 @@ traceability are in the folds under "Going deeper".
 | [index.html](index.html) | The course page. One file, opens from disk. The shared parts are written in by `../sync.mjs` |
 
 The late fee is settled in lesson 4: once per invoice, 2% of the unpaid balance (earlier late fees don't count
-toward it), half a cent rounded up, when the invoice is 31 or more days past due, and not while disputed. The
+toward it), half a cent rounded up, when the invoice is 31 or more days past due, not while disputed, and only for invoices due on or after November 1. About 300 customers with contracts of their own are left out at launch (lesson 5), and 100 of them are added in lesson 8.
+A fee charged wrongly is taken back by Finance with a credit adjustment (lesson 1). The
 company sends about 9,000 invoices a month, and about 400 go more than 30 days past due. The labs compute their
-results on the page. Lesson 7's trials are drawn by a random number generator with a fixed start.
+results on the page. Lesson 6's trials are drawn by a random number generator with a fixed start.

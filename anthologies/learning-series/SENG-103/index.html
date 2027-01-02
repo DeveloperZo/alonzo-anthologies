@@ -133,13 +133,14 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <p class="lead">Most changes go into code that somebody else wrote, that people depend on every day, and that nobody remembers completely. This course is about finding out what such code does, changing it without surprises, and deciding how much more of your time it deserves.</p>
 <h2>The change we'll follow</h2>
 <p>Picture a company that sells workshop and office supplies to other businesses. Customers order through the company's own platform, and you lead the team that looks after one part of it, called Billing. Billing sends the invoices, records payments as they come in, and emails each customer a monthly statement. Its routine work is done by a job that runs every night. If you know the company from an earlier course, you can skip to the request.</p>
-<p>The company sends about 9,000 invoices a month, averaging about $1,000. About 400 of them go more than 30 days past due. Apart from an email, nothing happens to a customer who pays late, and two people in Finance spend much of their week chasing the money. So the head of Finance has written to you.</p>
+<p><a href="../SENG-100/">SENG-100</a> follows the same late fee and looks at how to build a change well. Here you look at the same work from the side of the code it has to go into, which is old, mostly untested, and written by people who have left.</p>
+<p>The company sends about 9,000 invoices a month, averaging about $1,000. About 400 of them go more than 30 days past due. Apart from an automatic email that most of them have learned to ignore, nothing happens to a customer who pays late, and two people in Finance spend much of their week chasing the money. So the head of Finance has written to you.</p>
 <div class="change"><b>From the head of Finance</b>Charge a 2% late fee on invoices more than 30 days past due.</div>
-<p>The details have been settled since then. The fee is charged once per invoice, when it's 31 or more days past due. It's 2% of the balance that's still unpaid, with half a cent rounded up, and it isn't charged while the customer is disputing the invoice. A customer who owes $1,000 pays $20.</p>
-<p>What's left is the code. Billing is nine years old, and the people who wrote it have gone. The fee belongs in the oldest part, around the nightly job, and this part of it has no tests. The one developer on your team who knew it well has moved to another company, and nobody else has read all of it. The fee itself will take a few lines. Most of the work lies in finding out where those lines can safely go, and that's where the course begins.</p>
-<p>Once the fee is in, you'll look at the rest of Billing: which of this old code is worth improving, and whether some of it should be replaced.</p>
+<p>The details have been settled since then. The fee is charged once per invoice, when it's 31 or more days past due. It's 2% of the balance that's still unpaid, with half a cent rounded up, and it isn't charged while the customer is disputing the invoice. Only invoices due on or after November 1 count. About 1,900 older ones are already late, and those customers will get a letter first. A customer who owes $1,000 on a new invoice pays $20.</p>
+<p>What's left is the code. Billing is nine years old, and the people who wrote it have gone. The fee belongs in the oldest part, around the nightly job, and this part of it has no tests. The one developer on your team who knew it well was going to help with the fee, but has just moved to another company, and nobody else has read all of it. The fee itself will take a few lines. Most of the work lies in finding out where those lines can safely go, and that's where the course begins.</p>
+<p>Once the fee is in, you'll look at the rest of Billing: which of this old code is worth improving, how to switch off a part that others use, and whether to replace the rest.</p>
 <div id="hero" class="wide" style="margin-bottom:24px"></div>
-<p>The company, its code and its figures are made up, so that they stay small enough to follow. The studies are real, and so are the two open source projects measured in lesson 4 and the FBI case in lesson 7. The numbered notes say where each finding comes from.</p>
+<p>The company, its code and its figures are made up, so that they stay small enough to follow. The studies are real, and so are the two open source projects measured in lesson 4, the Flash case in lesson 6 and the FBI case in lesson 7. The numbered notes say where each finding comes from.</p>
 <h2>The lessons</h2>
 <div id="lessons"></div>
 <p>The code is short JavaScript that a C# developer can read. The course assumes you can already get one change right, which is what <a href="../SENG-100/">SENG-100</a> is about. Changing the structure of a whole system belongs to <a href="../ARCH-100/">ARCH-100</a>.</p>
@@ -149,7 +150,7 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <h1>Lesson 1: Reading unfamiliar code</h1>
 <p>The rule for the late fee has been agreed, and a developer on your team is ready to start. Neither of you has worked in this part of Billing before. So you sit down together with the code for a morning. You'd like to come away knowing where the fee belongs, and fairly sure that it will charge the right customers there.</p>
 <h2>The nightly job</h2>
-<p>To charge the fee, some program has to look at every invoice regularly and notice when one has become too late. Billing already has a program that does this. At two o'clock each night a job goes through the invoices and works out what's still owed on each. When an invoice is more than 30 days past due, the job marks it as late and sends the customer an email, the overdue notice. That's as much as anybody can tell you, so you open the file.</p>
+<p>To charge the fee, some program has to look at every invoice regularly and notice when one has become too late. Billing already has a program that does this. At two o'clock each night a job goes through the invoices and works out what's still owed on each. When an invoice is more than 30 days past due, the job marks it as late and sends the customer an email, the overdue notice. Support knows these emails well. Customers complain that they get too many, and plenty of them filter them out. That's as much as anybody can tell you, so you open the file.</p>
 <pre>// nightly.js, runs at 02:00
 function runNightly(invoices, send) {
   const now = new Date();
@@ -173,7 +174,7 @@ function runNightly(invoices, send) {
 <p>You can settle the first one from the page in front of you. The job runs every night, and nothing in it asks whether it has dealt with this invoice before. An invoice that's LATE tonight passes the same test tomorrow. So the fee would be charged every night. An invoice of $1,000 would grow to $1,020, then to $1,040.40, and after 30 nights it would stand at $1,811.35. The code will need some way to remember that a fee has been charged.</p>
 <p>The second one can't be settled here. The job only looks at the status and trusts it. Whatever puts an invoice on HOLD, or takes it off again, is in some other file.</p>
 <h2>What else changes the status?</h2>
-<p>The real Billing is far too big to show on a page. For this lesson it has been cut down to eight small files, 49 lines altogether, each keeping only the part that touches an invoice. All of them belong to Billing. One, support.js, is called by the Support console, where support agents handle disputes.</p>
+<p>The real Billing is far too big to show on a page. For this lesson we've taken eight of its files and cut them down to 49 lines altogether. The rest of Billing never touches an invoice's status. One, support.js, is called by the Support console, where support agents handle disputes.</p>
 <p>Below you can do what you'd do in an editor: search all the files for a word, and open any of them. You're looking for every place that can take an invoice off HOLD while the customer still owes money. The counter shows how many lines you've opened. Look around first, then answer.</p>
 <div class="lab" id="lab-read"></div>
 <p>If you searched for HOLD, you found support.js. That's the code that knows about disputes, and it behaves well. The trouble is in payments.js, which never mentions them. When the bank reports a payment, that file sets the status to OPEN, with a comment saying that the nightly job will sort it out.</p>
@@ -203,22 +204,19 @@ function runNightly(invoices, send) {
 <div id="fig-time"></div>
 <p style="margin-top:14px">Don't lean too hard on the exact 58%. The software guessed what people were doing from which window was open and whether they were typing, and the authors say that some of it will have been labeled wrongly.<sup data-s="xia"></sup> But even a large error would leave reading well ahead of typing.</p>
 <h2>Going deeper</h2>
-<details class="fold"><summary>Where this stops working</summary><div>
+<details class="fold"><summary>Programs outside your code that change the value</summary><div>
 <p>Following a value by searching finds only the writers that are in your code. If the Support console updated the invoice table directly, its code would be in another team's repository, and your search would show nothing. So before you rely on a list of writers, find out which other programs are allowed to connect to the same data. Whoever runs the database can usually tell you.</p></div></details>
-<details class="fold"><summary>Writers that a search misses in your own code</summary><div>
+<details class="fold"><summary>Writers that a search misses, and how to find out why a line is there</summary><div>
 <p>Some code changes a value without naming it. A script may update a column in the database. A mapping library may copy whole objects, field by field. A form may save every field it was given. If the value you're following goes through any of these, look for the places that handle the whole invoice as well as the ones that mention the status.</p>
-<p>Searching also tells you what the code does and seldom why. The message on the commit that added a line may say, and so may the person who wrote it. Researchers call the job of finding the code behind a given behavior <b>feature location</b>.</p></div></details>
-<details class="fold"><summary>What made understanding slow for those 78 developers</summary><div>
-<p>The researchers went back to 200 stretches in which a developer had spent more than 20 minutes understanding something. The usual causes were missing comments, missing documents, unclear names, and searches that had to be refined several times. Senior developers spent a smaller share of their time on understanding than junior ones.<sup data-s="xia"></sup></p></div></details>
+<p>Searching also tells you what the code does and seldom why. The history may. <code>git blame payments.js</code> names the commit and the person that last changed each line of the file, and that commit's message may hold the reason. If a later commit only moved the line, <code>git log -S"status = 'OPEN'"</code> finds the commits that added or removed that text.<sup data-s="blame"></sup> Researchers call the job of finding the code behind a given behavior <b>feature location</b>.</p></div></details>
 <details class="fold"><summary>Can an AI tool do the reading for you?</summary><div>
-<p>The evidence is mixed. In a 2025 trial, 16 developers working on large projects they already knew well were slower with AI tools.<sup data-s="metr"></sup> A follow-up by the same group pointed the other way, and the group itself calls it weak evidence.<sup data-s="metr2"></sup> <a href="../SENG-099/#lesson-6">SENG-099, lesson 6</a> looks at both.</p>
-<p>Learning something new is closer to this lesson. In another trial, 52 people, mostly professional developers, had to use a Python library they didn't know. Those who had an AI assistant weren't significantly faster, and they scored about 4 points lower on a 27-point quiz afterward. The authors then sorted people by how they'd used the assistant. Those who asked it to explain things tended to score better than those who had it write the code. But those groups were small, one had seven people and another two, and people had chosen for themselves how to work. So it may say more about the people than about the method.<sup data-s="skill"></sup></p>
+<p>In one trial, 52 people, mostly professional developers, had to use a Python library they didn't know. Those who had an assistant weren't significantly faster, and scored about 4 points lower on a 27-point quiz afterward.<sup data-s="skill"></sup> For developers working on code they already know, the evidence is mixed, and <a href="../SENG-099/#lesson-6">SENG-099, lesson 6</a> looks at it.</p>
 <p>Our advice is to treat a tool's explanation as a first guess. Use it in step 5: predict something from it, and run that.</p></div></details>
 <h2>Exercises</h2>
 <h3 class="sort-of tactical">Tactical</h3>
 <ol class="problems tactical">
 <li><span class="kind">Apply</span><p>A customer has an invoice for $1,000.50. It's 40 days past due and nothing has been paid. The nightly job, as it stands today, runs two nights in a row. What does the customer receive? Then suppose the developer's line for the fee had been added first. What would the customer owe after the second night?</p><details><summary>Answer</summary><div><p>Two emails, and both say "Overdue: $1000.5". The job doesn't remember that it sent one yesterday, and dividing by 100 drops the last zero.</p><p>With the extra line, working in cents: 2% of 100,050 is 2,001, so the amount becomes 102,051. On the second night 2% of 102,051 is 2,041.02, which rounds to 2,041, so it becomes 104,092. The customer would owe $1,040.92. Under the agreed rule there is one fee of $20.01, so it should be $1,020.51.</p></div></details></li>
-<li><span class="kind">Apply</span><p>The Revenue report tells managers how much money customers still owe the company. In the lab above, that figure comes from <code>outstanding()</code> in report.js. Take one invoice for $1,000 on which the customer has paid $400. What does the report add for it? Which files leave payments out when they show an amount, and what would you do about that today?</p><details><summary>Answer</summary><div><p>The report adds $1,000. It skips invoices that are PAID and adds up <code>amount</code> for the rest, and nothing ever lowers <code>amount</code>. The nightly job subtracts payments first, so it would say $600.</p><p>Two files leave payments out: report.js and statement.js, which prints <code>amount</code> for the customer. Today you'd write it down and ask Finance what they take the report's figure to mean. A colleague in Finance may already be correcting for it in a spreadsheet. Lesson 5 comes back to this.</p></div></details></li>
+<li><span class="kind">Apply</span><p>The Revenue report tells managers how much money customers still owe the company. In the lab above, that figure comes from <code>outstanding()</code> in report.js. Take one invoice for $1,000 on which the customer has paid $400. What does the report add for it, and what does the customer's statement show? What would you do about the difference today?</p><details><summary>Answer</summary><div><p>The report adds $1,000. It skips invoices that are PAID and adds up <code>amount</code> for the rest, and nothing ever lowers <code>amount</code>. The statement subtracts payments first, as the nightly job does, so it shows $600.</p><p>Today you'd write it down and ask Finance what they take the report's figure to mean. It may be a mistake. It may also be exactly what they want, the full value of every invoice that isn't settled. A colleague there may even be correcting for it in a spreadsheet, and would be caught out if it changed.</p></div></details></li>
 <li><span class="kind">Analyze</span><p>Each invoice also has a list called <code>notes</code>. A developer wants to remove it, to make the invoice simpler. Use the lab to find everything that writes it and everything that reads it. What may you conclude, and what would you check before removing it?</p><details><summary>Answer</summary><div><p>Three places write it: issue.js creates the empty list, and support.js adds to it when a dispute starts and when it ends. In these eight files nothing reads it.</p><p>So you may conclude that these eight files don't need it, and no more. The notes are written for the Support console, which probably shows them to the agents. Check the console's code, any exports, and who else connects to the database.</p></div></details></li>
 <li><span class="kind">This week</span><p>Pick one value that decides something in a system you work on, such as whether a user may log in or whether an order ships. List every place that can change it, inside and outside your repository. Then predict one thing from the list that you've never seen happen, and run it on a test system. <b>Done when</b> the list names a file or program for each writer, and your prediction has been run and marked right or wrong.</p><details><summary>What good looks like</summary><div><p>The list has at least one writer you didn't expect, or a line saying how you looked outside the repository. The prediction is a particular one, such as "if an administrator resets the password, a blocked user is no longer blocked". If it came out wrong, you've learned more than if it came out right. Look for the writer you missed.</p></div></details></li>
 </ol>
@@ -246,12 +244,12 @@ function runNightly(invoices, send) {
 <p>The job asks the computer for the time. Run it in a test, and it can only tell you about today. It also sends email, but that's less of a problem. The program that starts the job hands it a <code>send</code> function, so a test can hand it a different one that only keeps the texts in a list.</p>
 <p>The developer gives the clock the same treatment, by adding a parameter:</p>
 <pre>function runNightly(invoices, send, now = new Date())</pre>
-<p>Anything that starts the job in the old way still gets the real time. A test can pass in June 1. This is the one change you make before there are any tests, so it ought to be about this small.</p>
+<p>Anything that starts the job in the old way still gets the real time. A test can pass in December 2. This is the one change you make before there are any tests, so it ought to be about this small.</p>
 <p>In the picture, the left side is the job before that change. A test can already collect the emails in a list, but the job reaches past it to the real clock. On the right, the test supplies both.</p>
 <div id="fig-seam"></div>
 <div class="def" style="margin-top:18px"><p><b>Seam:</b> "a place where you can alter behavior in your program without editing in that place."<sup data-s="seam"></sup> Here the job's list of parameters is the seam. Whoever calls the job chooses the clock and the mailer.</p></div>
 <h2>Worked example: recording five cases</h2>
-<p>The developer makes up one invoice to work with: $1,000.50, due on May 1, nothing paid. On May 31 it's 30 days late, and on June 1 it's 31.</p>
+<p>The developer makes up one invoice to work with: $1,000.50, due on November 1, nothing paid. On December 1 it's 30 days late, and on December 2 it's 31.</p>
 <ol class="work">
 <li><p><b>Write a helper that runs one invoice through one night.</b> It gives back everything the job could have touched: the whole invoice as it is afterward, and the emails. Keeping the whole invoice matters, because a later change may write something you aren't thinking of now.</p>
 <pre>function night(inv, now) {
@@ -259,16 +257,16 @@ function runNightly(invoices, send) {
   runNightly([inv], (to, text) =&gt; sent.push(text), new Date(now));
   return { invoice: inv, sent };
 }</pre></li>
-<li><p><b>Run it once, and look.</b> On June 1 the invoice comes back with the status LATE, nothing else in it has changed, and the list holds one email: "Overdue: $1000.5".</p></li>
+<li><p><b>Run it once, and look.</b> On December 2 the invoice comes back with the status LATE, nothing else in it has changed, and the list holds one email: "Overdue: $1000.5".</p></li>
 <li><p><b>Save that as the expected result.</b> Now it's a test. It says "this is what the job does", and makes no claim that it's right.</p></li>
 <li><p><b>Repeat where the code could go another way.</b> The job has three conditions: is anything owed, is it more than 30 days, is it on HOLD. So the developer picks a case on each side of each.</p>
 <div class="scroll"><table><thead><tr><th>Night</th><th>The invoice before</th><th>Status after</th><th>Email</th></tr></thead><tbody>
-<tr><td>May 31</td><td>OPEN, 30 days late</td><td>OPEN</td><td>none</td></tr>
-<tr><td>June 1</td><td>OPEN, 31 days late</td><td>LATE</td><td>"Overdue: $1000.5"</td></tr>
-<tr><td>June 1</td><td>HOLD, 31 days late</td><td>HOLD</td><td>none</td></tr>
-<tr><td>June 2</td><td>already LATE</td><td>LATE</td><td>"Overdue: $1000.5"</td></tr>
-<tr><td>June 1</td><td>OPEN, paid in full</td><td>PAID</td><td>none</td></tr></tbody></table></div></li>
-<li><p><b>Mark whatever looks odd.</b> The email that repeats every night and the missing zero both get a comment in the test: "odd, asked Finance on June 3". Neither gets fixed now.</p></li>
+<tr><td>December 1</td><td>OPEN, 30 days late</td><td>OPEN</td><td>none</td></tr>
+<tr><td>December 2</td><td>OPEN, 31 days late</td><td>LATE</td><td>"Overdue: $1000.5"</td></tr>
+<tr><td>December 2</td><td>HOLD, 31 days late</td><td>HOLD</td><td>none</td></tr>
+<tr><td>December 3</td><td>already LATE</td><td>LATE</td><td>"Overdue: $1000.5"</td></tr>
+<tr><td>December 2</td><td>OPEN, paid in full</td><td>PAID</td><td>none</td></tr></tbody></table></div></li>
+<li><p><b>Mark whatever looks odd.</b> The email that repeats every night and the missing zero both get a comment in the test: "odd, have asked Finance". Neither gets fixed now.</p></li>
 </ol>
 <h2>Comparing a whole month</h2>
 <p>Those five cases were chosen by somebody who had read the code and knew where to look. You may wonder about the invoices that nobody thought of. Billing has plenty of real ones to try. Take a copy of 9,000 of them, about a month's worth, and include some that are long overdue. Mask the customers' names and addresses. Run the old job on the copy, run the changed job on the same copy, and compare what comes out.</p>
@@ -280,9 +278,9 @@ function runNightly(invoices, send) {
 <h2>The evidence, and the case against it</h2>
 <p>Recorded output does catch faults. In user interface work it goes by the name of snapshot testing, and a study looked at 340 open source projects that use it. In the 51 projects where the researchers could plant small faults in the code, the tests found over 1.3 times as many with the snapshots as without them.<sup data-s="snap"></sup></p>
 <p>The weak point is the person who reads the differences. The researchers also asked 60 developers what problems they had. 22% named false alarms, and 17% said that it's easy to overlook a real difference and save the new output as the correct one.<sup data-s="snap"></sup> Many tools can accept every difference with a single key. So keep each comparison small enough that a reviewer will really read it, and ask for a reason with each difference that's accepted.</p>
-<p>We found no study that compares recording first with simply being careful. The case for it is the reasoning in this lesson.</p>
+<p>The case for recording first is the reasoning in this lesson. It hasn't been tested against simply being careful, as far as we know.</p>
 <h2>Going deeper</h2>
-<details class="fold"><summary>Where this stops working</summary><div>
+<details class="fold"><summary>A record keeps the mistakes too</summary><div>
 <p>A record protects mistakes as well. Once "$1000.5" is an expected result, the next person may take it for something that was intended. That's why the fifth step, marking what looks odd, belongs to the method.</p></div></details>
 <details class="fold"><summary>Running both versions in production</summary><div>
 <p>You can also make the comparison on live data. The old version answers as before, the new one runs beside it, and only the differences are logged. GitHub's Scientist library works this way: callers always get the old version's answer.<sup data-s="scientist"></sup> It's safe only if the new version has no effects of its own. Two versions that both send the email will send it twice.</p></div></details>
@@ -319,7 +317,7 @@ invoiceNumber(new Date(2026, 5, 1), () =&gt; 0.1234567)
 <li><span class="kind">Judge</span><p>A chain of pharmacies prints its own medicine labels. Its developers keep 2,000 saved labels and compare every new release with them. Each monthly release changes about 300 labels, mostly because of small layout fixes. Reading all 300 takes a day, so for the last year they've accepted them all with one key. Nothing has gone wrong so far. The head of pharmacy asks whether the comparison is worth keeping. What do you recommend for the next year?</p><details><summary>Compare your answer</summary><div><p><b>A model choice:</b> keep it, and change it so that a person can read what it reports. Compare the content of a label (drug, dose, warnings) separately from its layout. A difference in content stops the release and needs a named pharmacist to accept it. Layout differences can be looked at in a sample of ten. Then release layout fixes apart from everything else, so that in most months no content should differ at all.</p><p><b>What would change it:</b> if content and layout can't be separated in the saved files, do it with fewer labels: fifty that cover the unusual cases, read in full every time.</p><p><b>Also defensible:</b> drop the saved labels and write direct tests for dose and warnings, if the rules for those are written down. Here, unlike in Billing, they probably are.</p></div></details></li>
 </ol>
 <h2>Reading</h2>
-<p>Michael Feathers, <i>Working Effectively with Legacy Code</i>, chapter 4, "The Seam Model", which is free to read.<sup data-s="seam"></sup> Look for the difference between the place where behavior can be swapped and the place where somebody decides which one to use.</p>
+<p>Michael Feathers, <i>Working Effectively with Legacy Code</i>, chapter 4, "The Seam Model", which is free to read.<sup data-s="seam"></sup> Look for what Feathers calls the enabling point: the place where you decide which version runs.</p>
 </section>
 
 <section id="v-lesson-3">
@@ -332,11 +330,11 @@ invoiceNumber(new Date(2026, 5, 1), () =&gt; 0.1234567)
 <div class="def"><p><b>Refactoring:</b> changing how code is arranged without changing what it does for anybody who uses it.</p></div>
 <h2>Why the steps are small</h2>
 <div class="two"><div>
-<p>Even with a good record, somebody will sooner or later move something they shouldn't have. What matters then is how far you have to look for it. If you ran the tests after every edit, it was the last edit. You undo it and look at it again. If you made twelve edits first, it could be any of them.</p>
+<p>Even with a good record, somebody will sooner or later move something they shouldn't have. What matters then is how long it takes to find the mistake. If you ran the tests after every edit, the mistake is in the last one. Undo that edit and look at it again. If you made twelve edits first, the mistake could be in any of them.</p>
 <p>So a good step is the smallest one that leaves the code working. You can commit it, and if somebody calls you away, you can stop there.</p>
 </div><div id="fig-steps"></div></div>
 <h2>Worked example: making room, then adding the fee</h2>
-<p>The developer plans six commits. The first three only move code, and the recorded tests have to come out the same after each.</p>
+<p>The developer plans seven steps. The first three only move code, and the recorded tests have to come out the same after each.</p>
 <ol class="work">
 <li><p><b>Give the sum a name.</b> The lines that subtract the payments move into a function called <code>unpaid(inv)</code>. Nothing differs.</p></li>
 <li><p><b>Give the days a name.</b> The date arithmetic moves into <code>daysLate(inv, now)</code>. Nothing differs.</p></li>
@@ -350,49 +348,54 @@ invoiceNumber(new Date(2026, 5, 1), () =&gt; 0.1234567)
 }</pre>
 <p>Nothing differs. As an extra check, we ran the original job and this one on 20,000 random invoices, and they agreed on all of them. The place the developer was missing now exists: it's the last line of <code>decide</code>.</p></li>
 </ol>
-<p>The next three change what Billing does, or get it ready for the change. Each stands alone and says what should differ.</p>
+<p>The other four change what Billing does, or get it ready for the change. Each stands alone and says what should differ.</p>
 <ol class="work" style="counter-reset:w 3">
 <li><p><b>Keep a dispute open.</b> In lesson 1 you found that any payment takes a disputed invoice off HOLD. In payments.js, the status is now reset only if the invoice isn't disputed:</p>
 <pre>if (inv.status !== 'HOLD') inv.status = 'OPEN';</pre>
 <p>The test for it was written first. Dispute an invoice, pay $10, and expect HOLD. It failed before the change, and it passes now.</p></li>
-<li><p><b>Count the fee in what a customer owes.</b> Until now a customer owed the amount minus the payments. Soon it will be the amount, plus the fee if there is one, minus the payments. So <code>unpaid</code> now starts from <code>inv.amount + (inv.fee || 0)</code>, and the customer's statement adds the fee in the same way. No invoice has a fee yet, so nothing differs today. But without this commit, the next one would record fees that nobody is ever asked to pay. (The Revenue report adds up the original amounts and leaves out payments as well. Changing that is up to Finance, so for now it stays as it is.)</p></li>
-<li><p><b>Charge the fee.</b> The last line of <code>decide</code> becomes three, and the loop stores the fee on the invoice whenever it's given one. (The real Billing keeps fees in a table of their own. One field is enough to follow here.)</p>
-<pre>const fee = cents =&gt; Math.floor((cents * 2 + 50) / 100);
+<li><p><b>Put right what's already stored.</b> That commit protects disputes from now on. But some invoices lost theirs before today, and in the database they look like any other unpaid invoice. The fee would be charged on them as well. Comparing old and new code can't show this, because both see the same wrong status.</p>
+<p>The invoices' notes can. Support writes one when a dispute begins and another when it ends. So the developer lists the unpaid invoices that have a dispute with a beginning, no end, and a status other than HOLD. There are 11. Support looks at each, confirms that 9 are still disputed, and puts those back on HOLD.</p></li>
+<li><p><b>Count the fee in what a customer owes.</b> Until now a customer owed the amount minus the payments. Soon it will be the amount, plus the fee if there is one, minus the payments. So <code>unpaid</code> now starts from <code>inv.amount + (inv.fee || 0)</code>, and two other files that work out the same thing, for the customer's statement and for the page where customers pay online, add the fee in the same way. No invoice has a fee yet, so nothing differs today. But without this commit, the next one would record fees that nobody is ever asked to pay. (The Revenue report adds up the original amounts. Finance has answered that this is what they want, so it stays as it is.)</p></li>
+<li><p><b>Charge the fee.</b> The last line of <code>decide</code> makes way for a few new ones, and the loop stores the fee on the invoice whenever it's given one. An invoice due before November 1 gets none. Without that condition, the first night would charge some 1,900 older invoices, whose customers haven't had their letter. (The real Billing keeps fees in a table of their own. One field is enough to follow here.)</p>
+<pre>const FEE_START = new Date('2026-11-01');   // a setting
+const fee = cents =&gt; Math.floor((cents * 2 + 50) / 100);
 
 // in decide, in place of the last line:
-const charge = inv.fee ? 0 : fee(due);      // once per invoice
+const owesFee = !inv.fee                    // once per invoice
+  &amp;&amp; inv.due &gt;= FEE_START;
+const charge = owesFee ? fee(due) : 0;
 return { status: 'LATE', fee: charge,
          mail: 'Overdue: $' + (due + charge) / 100 };
 
 // in the loop:
 if (next.fee) inv.fee = next.fee;</pre>
-<p>In the comparison, every invoice that's late and not disputed now has a fee and a new total in its email. No other invoice differs.</p></li>
+<p>The 9,000 copied invoices are older than November, so for the comparison the developer sets the start date a year back. Every invoice that's late and not disputed now has a fee and a new total in its email. No other invoice differs. With the real date, none of them differs.</p></li>
 </ol>
-<p>To see that the pieces fit, follow one test invoice for $1,000, due on May 1.</p>
+<p>To see that the pieces fit, follow one test invoice for $1,000, due on November 1.</p>
 <div class="scroll"><table><thead><tr><th>Night</th><th>What happened since the last run</th><th>Fee on the invoice</th><th>What the job does</th></tr></thead><tbody>
-<tr><td>May 31</td><td>nothing</td><td>none</td><td>nothing, it's 30 days late</td></tr>
-<tr><td>June 1</td><td>nothing</td><td>$20</td><td>LATE, "Overdue: $1020"</td></tr>
-<tr><td>June 2</td><td>nothing</td><td>still $20</td><td>LATE, "Overdue: $1020"</td></tr>
-<tr><td>June 3</td><td>customer pays $1,000</td><td>still $20</td><td>LATE, "Overdue: $20"</td></tr>
-<tr><td>June 4</td><td>customer pays $20</td><td>still $20</td><td>PAID</td></tr></tbody></table></div>
-<p>There's one question left for the head of Finance. On the first night, every invoice that's already more than 30 days late will be charged at once, including some that have been late for months. Is that what Finance wants? The code can do it either way, so the choice has to be made before the change is released. You ask, and Finance wants the older ones left out for now, so the change gets a start date.</p>
-<h2>Is it really a refactoring?</h2>
-<p>Four of those commits claimed that nothing differs. A claim like that is easy to make and sometimes wrong. Below are five edits to the original job, each offered by a developer as just a cleanup. For each, read the code and decide whether the job would still do exactly the same. The page then runs the old and the new version on 2,000 random invoices, run at random hours, and shows the first difference it finds.</p>
+<tr><td>December 1</td><td>nothing</td><td>none</td><td>nothing, it's 30 days late</td></tr>
+<tr><td>December 2</td><td>nothing</td><td>$20</td><td>LATE, "Overdue: $1020"</td></tr>
+<tr><td>December 3</td><td>nothing</td><td>still $20</td><td>LATE, "Overdue: $1020"</td></tr>
+<tr><td>December 4</td><td>customer pays $1,000</td><td>still $20</td><td>LATE, "Overdue: $20"</td></tr>
+<tr><td>December 5</td><td>customer pays $20</td><td>still $20</td><td>PAID</td></tr></tbody></table></div>
+<p>December 2 is also the first night on which the real Billing can charge anybody. About 13 invoices will be 31 days late that night, few enough for the two people in Finance to look at each one.</p>
+<h2>Five edits that claim to change nothing</h2>
+<p>Four of those steps, the first three and the sixth, claimed that nothing differs. A claim like that is easy to make and sometimes wrong. Below are five edits to the original job, each offered by a developer as just a cleanup. For each, read the code and decide whether the job would still do exactly the same. The page then runs the old and the new version on 2,000 random invoices, run at random hours, and shows the first difference it finds.</p>
 <div class="lab" id="lab-steps"></div>
-<p>The three that changed something did it only in particular cases: an invoice with no payments, a disputed invoice that had been paid, a run in the afternoon. On an ordinary invoice at two in the morning, two of the three look fine. That's why a refactoring needs a comparison on many cases, and why the person making it can't simply vouch for it.</p>
+<p>The three that changed something did it only in particular cases: an invoice with no payments, a disputed invoice that had been paid, a run in the afternoon. Run at two in the morning, on an unpaid invoice that isn't disputed, the edits to the HOLD check and to the rounding look fine. That's why a refactoring needs a comparison on many cases, and why the person making it can't simply vouch for it.</p>
 <h2>The evidence, and the case against it</h2>
 <p>At Microsoft, researchers asked 328 engineers about refactoring. When the engineers defined the word themselves, 46% didn't mention that behavior should stay the same, and 77% said that refactoring carries a risk of new bugs.<sup data-s="kim"></sup> So if somebody tells you that they refactored a piece of code, it's fair to ask what they compared.</p>
-<p>That risk shows up in the history of real projects. Another group of researchers went through 103 Java projects and looked at which commits later needed a fix. Commits that included refactoring needed one more often than other commits. Counted by changed file, the odds were typically about twice as high. Counted by changed line, they were about 1.1 times as high. Then the researchers read 384 cases themselves, and judged that the refactoring had played a part in 38% of them.<sup data-s="dipenta"></sup></p>
-<p>Neither study shows whether refactoring is worth it in the long run. Our advice, which goes no further than this evidence does, is to refactor to make a particular change easier, in code you're about to touch anyway. That's what the developer did here.</p>
+<p>That risk shows up in the history of real projects. Another group of researchers went through 103 Java projects and looked at which commits later needed a fix. Commits that included refactoring were more likely to need one. For each file changed, the odds were typically about twice as high. For each line changed, they were only about 1.1 times as high, so much of the difference may come from refactoring commits being larger. Then the researchers read 384 cases themselves, and judged that the refactoring had played a part in 38% of them.<sup data-s="dipenta"></sup></p>
+<p>Neither study shows whether refactoring is worth it in the long run. Our advice is to refactor when it makes a particular change easier, in code you're about to touch anyway. That's what the developer did here.</p>
 <h2>Going deeper</h2>
-<details class="fold"><summary>Where this stops working</summary><div>
+<details class="fold"><summary>What a comparison of results can't see</summary><div>
 <p>A comparison of results sees only results. A rearranged job can be slower, lock a table for longer, or make its database calls in another order, while every invoice comes out the same. When one of those matters, it needs a measurement of its own.</p></div></details>
 <details class="fold"><summary>Did refactoring pay at Microsoft?</summary><div>
 <p>In the same study, the quarter of Windows 7's program files that had been refactored most saw a 12% larger drop in defects after release than the rest. The authors say that this doesn't show the refactoring was the cause.<sup data-s="kim"></sup> The engineers also said they did 86% of their refactoring by hand, on average. Renaming with the development tool is safer than renaming by hand, because the tool finds every use of the name.</p></div></details>
 <details class="fold"><summary>Large mechanical changes with AI tools</summary><div>
 <p>Google has described changing a number type throughout its advertising code. By its own account, 80% of the code modifications that went in were written entirely by an AI model, and the engineers who did the work estimated that it took half the time.<sup data-s="gmig"></sup> That's a company writing about itself. A change like that still depends on having some way to tell whether the results differ.</p></div></details>
 <details class="fold"><summary>When other people use what you're rearranging</summary><div>
-<p>Renaming a function that only your team calls is a refactoring. Renaming one that other teams call, or a column they read, changes something for people whose tests you can't run. <a href="#lesson-6">Lesson 6</a> is about that. Changes to stored data need old and new forms side by side for a while, which <a href="../SENG-104/#lesson-5">SENG-104, lesson 5</a> takes up.</p></div></details>
+<p>Renaming a function that only your team calls is a refactoring. Renaming one that other teams call, or a column they read, changes something for people whose tests you can't run. <a href="#lesson-6">Lesson 6</a> is about that. Changes to stored data need old and new forms side by side for a while, which <a href="../SENG-104/#lesson-6">SENG-104, lesson 6</a> takes up.</p></div></details>
 <h2>Exercises</h2>
 <h3 class="sort-of tactical">Tactical</h3>
 <ol class="problems tactical">
@@ -409,7 +412,7 @@ if (next.fee) inv.fee = next.fee;</pre>
 <li><span class="kind">Analyze</span><p>A parcel company bills its customers at the end of each day with the C# code below. It collects the parcels that are ready, marks each as billed, and logs how many there were. A developer removes <code>ToList()</code> because "it only makes a needless copy". Two parcels are ready. What does the log say before the edit, and after?</p><pre>var ready = parcels.Where(p =&gt; p.Status == Ready).ToList();
 foreach (var p in ready) p.Status = Billed;
 log.Info($"{ready.Count()} billed");</pre><details><summary>Answer</summary><div><p>Before: 2. The list was filled once, at the start. After: 0. Without <code>ToList()</code>, <code>ready</code> is a question that gets asked again each time it's used. When <code>Count()</code> asks it, no parcel is Ready any more.</p><p>Both parcels are still billed, so a test that looks only at the parcels would pass. To catch this, the record has to include the log.</p></div></details></li>
-<li><span class="kind">Apply</span><p>Back at Billing, the work on the fee could have been done in many orders. Put these five steps in a safe one, and say which of them change behavior. (a) Charge the fee. (b) Pass the clock in. (c) Record what the job does now. (d) Extract <code>decide</code>. (e) Keep a dispute open when a payment arrives.</p><details><summary>Answer</summary><div><p>b, c, d, e, a. You can't record day 30 until you can choose the day, so b comes before c. You shouldn't move code before you have a record, so c comes before d. Then e and a, which both change behavior, one at a time. The fee comes last, because charging it while payments still end disputes would bill customers who mustn't be billed.</p><p>Doing e before d is fine as well. Doing d before c isn't.</p></div></details></li>
+<li><span class="kind">Apply</span><p>Back at Billing, the work on the fee could have been done in many orders. Put these six steps in a safe one, and say which of them change behavior. (a) Charge the fee. (b) Pass the clock in. (c) Record what the job does now. (d) Extract <code>decide</code>. (e) Keep a dispute open when a payment arrives. (f) Put the invoices that have already lost their dispute back on HOLD.</p><details><summary>Answer</summary><div><p>b, c, d, e, f, a. You can't record day 30 until you can choose the day, so b comes before c. You shouldn't move code before you have a record, so c comes before d. Then e, f and a, one at a time. Of the six, e and a change what the code does, and f changes stored data. If f came before e, the next payment could undo it. The fee comes last, because until e and f are done it would be charged to customers who mustn't pay it.</p><p>Doing e before d is fine as well. Doing d before c isn't.</p></div></details></li>
 </ol>
 <h3 class="sort-of strategic">Strategic</h3>
 <ol class="problems strategic">
@@ -425,7 +428,7 @@ log.Info($"{ready.Count()} billed");</pre><details><summary>Answer</summary><div
 <p>The fee is finished and on its way to release. It took most of two weeks, for a rule that Finance can state in one sentence, and your director has asked why. You explain about the job that forgets and the disputes that get lost. The director takes the point and makes an offer. Over the next year you may spend twelve developer days on making Billing easier to change.</p>
 <p>Twelve days won't go far in nine years of code, so you want to spend them in the right place. You ask the team which part is worst. Five people name three different parts, and most of them name the part they worked on last.</p>
 <h2>What the history can tell you</h2>
-<p>There's another witness. The repository has kept a record of every change to Billing for nine years: when it was made, by whom, and which files it touched. That won't tell you which code is ugly. It will tell you which code people keep having to go back to, and that's where the work has been.</p>
+<p>The repository has kept a record of every change to Billing for nine years: when it was made, by whom, and which files it touched. That won't tell you which code is ugly. It will tell you which code people keep having to go back to, and that's where the work has been.</p>
 <p>One command counts how many commits touched each file in the past year, and puts the highest first:</p>
 <pre>git log --since="12 months ago" --no-merges --format= --name-only \
   | sort | uniq -c | sort -rn | head -20</pre>
@@ -445,7 +448,7 @@ log.Info($"{ready.Count()} billed");</pre><details><summary>Answer</summary><div
 <li><p><b>Ask the people who changed it what was hard.</b> Three developers worked on payments last year. Two of them give the same answer without hearing each other. A payment changes what a customer owes, and that's worked out in several other files, so each change has to be checked in all of them.</p></li>
 </ol>
 <p>Now you have a candidate for the twelve days: the way Billing works out a customer's balance. It came from the list and from the people, and neither would have been enough. Whether it's worth the money is the question for <a href="#lesson-5">lesson 5</a>.</p>
-<h2>Does it hold up in a real system?</h2>
+<h2>The same count in a real web shop</h2>
 <p>Billing is made up, so its history will agree with whatever we like. To see how a list like this does in practice, we counted a real one. nopCommerce is an open source web shop written in C#, and its whole history is public. We took each of its 2,425 source files as they stood at the end of 2020, and counted how many commits had touched it that year. Then we looked ahead, to see which files were repaired in 2021.</p>
 <p>In the picture each dot is one file. Files further right are longer, and files higher up changed more often. The pink ones were repaired the following year, and the larger a pink dot is, the more often.</p>
 <div id="fig-scatter"></div>
@@ -457,10 +460,11 @@ log.Info($"{ready.Count()} billed");</pre><details><summary>Answer</summary><div
 <div class="lab" id="lab-hot"></div>
 <p>So counting commits is worth doing, and its advantage is modest. In nopCommerce the list by commits found 23% of the fixes where blind reading would find 20%, and it was ahead in 8 of the 10 years. In Kill Bill it found 36%. Allowing for size helped in one system and hurt in the other. Two projects can't tell you which list will work best on yours. They do suggest not choosing by size alone.</p>
 <h2>The evidence, and the case against it</h2>
-<p>People who sell this idea often say that 20% of the files hold 80% of the defects. Two researchers tested that on 100 open source projects. On average it held, if a fix that touches three files counts three times. But most fixes touched several files, and usually fewer than half of a fix's other files were in that top 20% as well. The number of changes went along with the number of fixes only moderately (a correlation of 0.6), and size weakly (0.4). The authors conclude that the worst fifth is hard to pick out from numbers like these, and that concentrating on it alone "would probably be misguided".<sup data-s="walk"></sup></p>
-<p>That fits how you used the list. It told you where to begin asking, and the choice came from the answers.</p>
+<p>People who sell this idea often say that 20% of the files hold 80% of the defects. Two researchers tested that on 100 open source projects. On average it held, but only with a certain way of counting, in which a fix that touches three files counts as three defects. Most fixes did touch several files. And when one of them was among the worst 20%, usually fewer than half of the others were.</p>
+<p>The researchers also asked how well the number of changes to a file predicts its number of fixes. They used a correlation, where 1 would be a perfect match and 0 none. It was 0.6 for changes and 0.4 for size. The authors conclude that the worst fifth is hard to pick out from numbers like these, and that concentrating on it alone "would probably be misguided".<sup data-s="walk"></sup></p>
+<p>That fits how you used the list. It told you where to begin asking, and the choice came from the answers. So you can tell your director that the history and two developers point to the same place, the customer's balance, and that you'll be back with what it would cost and what it would save.</p>
 <h2>Going deeper</h2>
-<details class="fold"><summary>Where this stops working</summary><div>
+<details class="fold"><summary>Files that nobody dares to change</summary><div>
 <p>The history can't show you changes that nobody dared to make. If everybody on the team steers around a file, it has few commits and looks calm. So ask one more question of the people who work there: is there something you'd have changed last year, and didn't?</p></div></details>
 <details class="fold"><summary>How we counted, and what's weak about it</summary><div>
 <p>A fix is a commit whose title contains fix, fixes, fixed or bug. That misses fixes described in other words, and it counts corrected typing errors. A fix that touches three files counts three times. We left out commits that touched more than 50 files, and we left out tests and database migrations. Renamed files were followed to their new names.</p>
@@ -468,8 +472,6 @@ log.Info($"{ready.Count()} billed");</pre><details><summary>Answer</summary><div
 <details class="fold"><summary>What about code smells?</summary><div>
 <p>Developers call certain signs of trouble <b>code smells</b>, such as one class that does everything, or the same lines in two places. Do they show you where the work will be hard? In one study, six developers were hired to change four Java systems that all did the same job, and each worked for three to four weeks. The researchers counted twelve kinds of smell in the files. Once file size and number of changes were allowed for, none of the smells went with more effort, and one went with less.<sup data-s="smell"></sup> With six developers, that can't show that smells are harmless. It does suggest not starting from a list of them.</p>
 <p>A study by a company that sells a code quality tool points the other way. In 39 commercial codebases, files that its tool rated low had 15 times as many defects as files it rated high. File size wasn't allowed for, and the paper says that it can't tell which causes which.<sup data-s="codered"></sup></p></div></details>
-<details class="fold"><summary>What happened when Google showed developers the list</summary><div>
-<p>Google marked files that were likely to have bugs, so that developers would see the mark during review. The researchers "found no identifiable change in developer behavior".<sup data-s="lewis"></sup> The mark didn't say what to do about it.</p></div></details>
 <details class="fold"><summary>Other ways the count can mislead you</summary><div>
 <ul>
 <li>Reformatting, mass renames and generated code add commits without any trouble behind them. Leave out the commits that touch hundreds of files.</li>
@@ -495,22 +497,24 @@ log.Info($"{ready.Count()} billed");</pre><details><summary>Answer</summary><div
 
 <section id="v-lesson-5">
 <h1>Lesson 5: Technical debt as a decision</h1>
-<p>The change history and the team pointed you to the same place: the way Billing works out what a customer owes. You have twelve developer days for the year. Before you spend most of them there, you'd like to know what you'd get for it.</p>
-<h2>Three answers to one question</h2>
-<p>First, what exactly is wrong? Take one invoice for $1,000. It went late, so it has a fee of $20, and since then the customer has paid $400. They owe $620. Three files in Billing work out a figure for that invoice, each with its own few lines of code.</p>
-<div class="scroll"><table><thead><tr><th>File</th><th>How it gets its figure</th><th>What it says</th></tr></thead><tbody>
-<tr><td>nightly.js, for the overdue email</td><td>amount + fee - payments</td><td>$620</td></tr>
-<tr><td>statement.js, for the customer's monthly statement</td><td>amount + fee</td><td>$1,020</td></tr>
-<tr><td>report.js, for the Revenue report</td><td>amount</td><td>$1,000</td></tr></tbody></table></div>
-<p>So a customer can get an email asking for $620 and a statement showing $1,020. And whenever the rule changes, as it did for the fee, a developer has to remember all three files.</p>
+<p>The change history and the team pointed you to the same place: the way Billing works out what a customer owes. You have twelve developer days for the year, and your director expects to hear what they'd buy. Before you ask for most of them, you want to see what the trouble is and what it costs.</p>
+<h2>One sum, written in three places</h2>
+<p>You sit down with the developer who built the late fee and take one invoice as an example. It was for $1,000. It went late, so it has a fee of $20, and since then the customer has paid $400. They owe $1,000 + $20 - $400 = $620.</p>
+<p>Billing needs that figure for three things, and each of the three has its own few lines of code to work it out.</p>
+<div class="scroll"><table><thead><tr><th>File</th><th>What it needs the figure for</th><th>What it says today</th></tr></thead><tbody>
+<tr><td>nightly.js</td><td>the overdue email</td><td>$620</td></tr>
+<tr><td>statement.js</td><td>the monthly statement</td><td>$620</td></tr>
+<tr><td>pay-page.js</td><td>the page where customers pay online</td><td>$620</td></tr></tbody></table></div>
+<p>All three are right. No customer sees anything wrong, and nothing here needs repairing today. What it costs you is work. When the fee went in, the same line had to be added in three places, and each place had to be checked by itself. The developer knew of all three only because they had searched for every place that reads what a customer owes.</p>
+<p>And there's more to come. From the new year, a customer who sends back part of an order will get part of the invoice refunded. If $50 of goods come back on this invoice, the customer owes $570, and all three files have to learn that too.</p>
 <h2>A complaint and a proposal</h2>
 <p>Two developers bring this up with you in the same week. The first says: "The balance logic is a mess. We really need to clean it up."</p>
-<p>The second says: "Each change to how balances work costs us about three extra hours, because we have to check three places. We made four such changes last year. Putting it all in one function would take about 60 hours, most of it spent finding out who relies on the report's figure."</p>
+<p>The second says: "Each change to how balances work costs us about three extra hours, because we have to change and check three places. We made four such changes last year. Putting it all in one function would take about 60 hours. Writing the function is a day of that. The rest is recording what the three places do now, and then comparing a month of emails, statements and payments before and after."</p>
 <p>They're describing the same code. You can agree with the first, but there's nothing to decide. The second has told you what it costs to fix and what it costs to leave. You can say yes to that, and you can also say no.</p>
 <p>Developers often call code like this technical debt, and the comparison gives names to the two costs.</p>
-<div class="def"><p><b>Principal:</b> what it costs to fix the code now. Here, about 60 hours.</p><p><b>Interest:</b> what it costs, again and again, to leave it. Here, about 3 hours for each change.</p></div>
-<p>Unlike a loan, this debt charges interest only when somebody touches the code. Ugly code that nobody has to read or change costs no hours.</p>
-<h2>Does it pay back?</h2>
+<div class="def"><p><b>Technical debt:</b> code that works, and that makes later changes cost more than they need to.</p><p><b>Principal:</b> what it costs to fix the code now. Here, about 60 hours.</p><p><b>Interest:</b> what it costs, again and again, to leave it. Here, about 3 hours for each change.</p></div>
+<p>Unlike a loan, this debt charges interest only when somebody touches the code. Ugly code that nobody has to read or change costs no hours. And a fault is something else again. If one of the three files showed customers a wrong amount, you wouldn't work out when repairing it pays off. You'd repair it.</p>
+<h2>When the repair pays for itself</h2>
 <p>The box below holds the second developer's figures: 60 hours to fix, 3 extra hours for each change, and 4 changes a year. Say first whether the fix would pay for itself within three years. Then you'll see a chart. The orange line is the cost of the fix, and the green line adds up the hours saved, month by month. Where they meet, it has paid for itself. You can move each figure and see what makes the difference.</p>
 <div class="lab" id="lab-debt"></div>
 <p>With last year's four changes, it doesn't pay. The saving is the number of changes times the extra hours for each, so both matter equally. The number of changes is the easier one to find out, because it's in the history and in the plans.</p>
@@ -518,20 +522,20 @@ log.Info($"{ready.Count()} billed");</pre><details><summary>Answer</summary><div
 <h2>Worked example: a proposal you can decide on</h2>
 <p>Together with the second developer, you turn the remark into half a page.</p>
 <ol class="work">
-<li><p><b>Name the code, and what it makes harder.</b> "The customer's balance is worked out in nightly.js, statement.js and report.js. Each change to the rules for balances has to be made and checked in all three."</p></li>
-<li><p><b>Count how often.</b> There were 4 such changes last year. For the next twelve months 12 are planned. Partial refunds are coming, and nearly everything on this year's list touches balances.</p></li>
+<li><p><b>Name the code, and what it makes harder.</b> "What a customer owes is worked out in nightly.js, statement.js and pay-page.js. Each change to the rules for balances has to be made and checked in all three."</p></li>
+<li><p><b>Count how often.</b> There were 4 such changes last year. For the next twelve months 12 are planned. Partial refunds alone are several, and nearly everything else on the list touches balances.</p></li>
 <li><p><b>Estimate the extra work from real cases.</b> The last three changes took about 2, 3 and 4 hours longer than they'd have taken in one place. Call it 3.</p></li>
 <li><p><b>Work it out.</b> Twelve changes at 3 hours each is 36 hours a year. 60 ÷ 36 = 1.67 years, so the fix pays for itself in month 20. After three years it has saved 108 hours, which is 48 more than it cost.</p></li>
-<li><p><b>Try a gloomier view.</b> Suppose there's a 30% chance each year that this code gets replaced. Then it pays back in month 30, and the gain after three years shrinks to about 7 hours. By hours alone, it's now close to even.</p></li>
-<li><p><b>Add what isn't hours.</b> Statements that show more than a customer owes lead to calls to Support. And the Revenue report says that customers owe more than they do. If the head of Finance plans with that figure, one wrong decision could outweigh all the hours above.</p></li>
-<li><p><b>Say who pays, and when you'd start.</b> "Developers lose the hours. Customers, Support and Finance get the wrong figures. Start in March, with the work on refunds. If refunds are dropped, fix only the statement."</p></li>
+<li><p><b>Try a gloomier view.</b> Suppose the chance that this code is still here after a year is only 70%. (Set the last slider to 70 to see it.) Then it pays back in month 30, and the gain after three years shrinks to about 7 hours. By hours alone, it's now close to even.</p></li>
+<li><p><b>Add what isn't hours.</b> All three places were found in November because somebody searched for them. Had one been missed, the statement would have asked for $1,020 and the payment page might have refused it. Each of the twelve changes brings another chance of that, and customers and Support would be the ones to find out.</p></li>
+<li><p><b>Say who pays, and when you'd start.</b> "Developers lose the hours. Customers and Support pay if we miss a place. Start in January, as the first step of partial refunds. If refunds are dropped, leave it as it is."</p></li>
 </ol>
-<p>You approve it. It will use 60 of the 96 hours in your twelve days. What decided it was the planned work on refunds, together with the wrong figures that other people see. The first developer's remark, true as it was, would have left you to guess at both.</p>
+<p>You approve it. It will use 60 of the 96 hours in your twelve days. The planned work on refunds decided it: with last year's four changes, the same proposal would have been turned down, and rightly. The first developer's remark, true as it was, would have left you to guess.</p>
 <h2>The evidence, and the case against it</h2>
 <p>How much time does debt like this cost in general? In one study, 43 developers reported twice a week for seven weeks how much of their time had been wasted because of it. The average was 23%.<sup data-s="besker"></sup> That's their own estimate. It shows that they feel the cost. It doesn't show that fixing the debt would give them the 23% back.</p>
-<p>Could a tool have found Billing's problem for you? Google tried something like it. Its researchers asked engineers where three kinds of debt slowed them down: code that had decayed, teams that lacked the knowledge, and migrations. Then they looked for a measure that would have predicted the answers, among 117 that the company already collected. No single one did. Combinations were usually right when they pointed somewhere, but they missed most of the places that engineers named. The authors add that better measures may exist.<sup data-s="gdebt"></sup> Their explanation is that debt is the gap between the code as it is and the code as it ought to be by now, and the second half can't be read from the code.</p>
+<p>You found this trouble by counting commits and asking people. Could a tool have pointed it out for you? Google tried something like it. Its researchers asked engineers where three kinds of debt slowed them down: code that had decayed, teams that lacked the knowledge, and migrations. Then they looked for a measure that would have predicted the answers, among 117 that the company already collected. No single one did. Combinations were usually right when they pointed somewhere, but they missed most of the places that engineers named. The authors add that better measures may exist.<sup data-s="gdebt"></sup> Their explanation is that debt is the gap between the code as it is and the code as it ought to be by now, and the second half can't be read from the code.</p>
 <h2>Going deeper</h2>
-<details class="fold"><summary>Where this stops working</summary><div>
+<details class="fold"><summary>Harm that's rare and large</summary><div>
 <p>Harm that's rare and large doesn't fit into hours. Suppose there's a 2% chance each year that a wrong balance leads to an $80,000 mistake. On average that's $1,600 a year, but you'll never see $1,600. There will be nothing, or there will be $80,000. Treat something like that as a risk, with a person who answers for it, and keep it out of the sum.</p></div></details>
 <details class="fold"><summary>When debt is usually worth paying, and when it isn't</summary><div>
 <div class="scroll"><table><thead><tr><th>Worth fixing when</th><th>Worth leaving when</th></tr></thead><tbody>
@@ -541,7 +545,7 @@ log.Info($"{ready.Count()} billed");</pre><details><summary>Answer</summary><div
 <tr><td>The fix can go in piece by piece</td><td>Nothing improves until all of it is done</td></tr></tbody></table></div>
 <p>This is our advice, drawn from the sum in the lesson.</p></div></details>
 <details class="fold"><summary>When the borrower isn't the one who pays</summary><div>
-<p>A loan is paid back by whoever took it. With code it's often somebody else. The team that cut the corner has moved on and the next team pays, or Support does, by explaining a wrong statement fifty times. If the people who pay aren't in the room when you decide to leave something, ask them first.</p></div></details>
+<p>A loan is paid back by whoever took it. With code it's often somebody else. The team that cut the corner has moved on and the next team pays, or Support does, by explaining fifty times why a page shows an old amount. If the people who pay aren't in the room when you decide to leave something, ask them first.</p></div></details>
 <details class="fold"><summary>Where the comparison with debt comes from, and where it ends</summary><div>
 <p>The comparison is Ward Cunningham's, and he meant something narrower by it. <a href="../SENG-099/#lesson-5">SENG-099, lesson 5</a> has the story. It's also only a comparison. Nobody tells you the balance or the interest rate, so the figures in this lesson are rough estimates. If the answer changes when 3 hours becomes 2, call it even and decide on something else. Choosing between designs for a whole system is in <a href="../ARCH-100/#lesson-3">ARCH-100, lesson 3</a>.</p></div></details>
 <h2>Exercises</h2>
@@ -567,7 +571,8 @@ log.Info($"{ready.Count()} billed");</pre><details><summary>Answer</summary><div
 <h3 class="sort-of tactical">Tactical</h3>
 <ol class="problems tactical">
 <li><span class="kind">Analyze</span><p>A dentist's practice sends reminders by text message, and patients can opt out. The program that sends them contains this line: <code>if (!patient.optedOut) sendReminder(patient);</code> Now and then, a patient who opted out gets a reminder anyway. You search the code for <code>optedOut = false</code> and find nothing. What do you search for next, and which writers could still be missing from your results?</p><details><summary>Answer</summary><div><p>Search for the field itself, <code>optedOut</code>, and read each line that could change it, such as <code>optedOut = form.value</code>. Then look for code that replaces the whole patient record, such as an import or <code>{...patient, ...update}</code>. That's a common cause: the field is never mentioned, and it goes back to its default.</p><p>Your results could still miss a database script, another system that writes to the same table, and a mapper that sets fields by name. There could also be a second copy of the record somewhere that's out of date.</p></div></details></li>
-<li><span class="kind">Analyze</span><p>The order platform has a page that lists a customer's invoices, a limited number at a time. A commit called "Refactor: simplify null handling" changes one line behind it from <code>const limit = opts.limit || 50</code> to <code>const limit = opts.limit ?? 50</code>. In JavaScript, <code>||</code> uses the 50 when the value is missing, empty or 0. <code>??</code> uses it only when the value is missing. Is this a refactoring? Which input settles it?</p><details><summary>Answer</summary><div><p>No. With a limit of 0, the old line gives 50 and the new one gives 0. An empty text differs as well. If some screen sends 0 to mean "the usual number", it will now show an empty page.</p><p>The new line may be the better one. It's still a change of behavior, and the title should say so, and the author should find out who sends 0.</p></div></details></li>
+<li><span class="kind">Analyze</span><p>The order platform has a page that lists a customer's invoices, 50 at a time unless a screen asks for another number. Before the commit below, a screen that asked for 0 got 50. After it, a screen that asks for 0 gets 0. The commit is called "Refactor: simplify null handling". Is it a refactoring? What would you ask of its author?</p><pre>- const limit = opts.limit || 50;   // 50 if missing, empty or 0
++ const limit = opts.limit ?? 50;   // 50 only if missing</pre><details><summary>Answer</summary><div><p>No, because a limit of 0 gives a different result. An empty text does as well. If some screen sends 0 to mean "the usual number", it will now show an empty page.</p><p>The new line may be the better one. It's still a change of behavior, and the title should say so, and the author should find out who sends 0.</p></div></details></li>
 <li><span class="kind">Apply</span><p>A town library's lending system had 90 bug fixes last year. The five files that had changed most <i>the year before</i> had 27 of them. Those five files hold 12,000 of the system's 80,000 lines. Did the list of changed files help?</p><details><summary>Answer</summary><div><p>27 of 90 is 30% of the fixes, and 12,000 of 80,000 is 15% of the lines. Reading those five files, you'd have met fixes at twice the rate of reading at random. So yes. But 70% of the fixes were somewhere else, and the list gives you no reason to ignore the rest.</p><p>It matters that the list came from the year before. If it had come from the same year, the 90 fixes would themselves have been among the changes that put files on the list.</p></div></details></li>
 <li><span class="kind">Apply</span><p>At the end of each month a support agent prepares a list of disputed invoices by hand, because the Support console can't export them. It takes two hours, and agents need it 18 times a year. A developer could add the export in 24 hours. When does that pay for itself, and how far ahead are you after three years? Then you look closer: the list was made 18 times last year, but only 3 times in the last six months. What does that change?</p><details><summary>Answer</summary><div><p>2 × 18 = 36 hours a year, or 3 a month. 24 ÷ 3 = 8 months. After three years you've saved 108 hours for 24, so you're 84 ahead.</p><p>At the recent rate it's 6 times a year, 12 hours, and it takes two years to pay back. Find out why it slowed down before you choose. If whoever used the list has stopped needing it, the lower figure is the right one, and it may go to zero.</p></div></details></li>
 </ol>
@@ -581,48 +586,55 @@ log.Info($"{ready.Count()} billed");</pre><details><summary>Answer</summary><div
 
 <section id="v-lesson-6">
 <h1>Lesson 6: Changing what others rely on</h1>
-<p>Some months have passed, and the repair from <a href="#lesson-5">lesson 5</a> is done. Billing now works out a customer's balance in one place, and there's a new statement that shows the right figure.</p>
-<p>That leaves two small jobs. A support agent has asked whether the overdue emails could say $1,000.50, since customers keep asking what "$1000.5" means. And the old statement is still running next to the new one, and you'd like to switch it off. Each looks like an hour's work. Up to now, though, you've mostly changed things that only Billing uses. Both of these are used by other people's programs as well.</p>
-<h2>One line that six programs use</h2>
-<p>When the balance was repaired, the code that writes an amount was also gathered into one small function. It's given a number of cents and returns a text.</p>
-<pre>const money = cents =&gt; '$' + cents / 100;
-
-money(100050)   // '$1000.5'</pre>
-<p>Six programs now use it. One writes the overdue emails. One prints the statement. Another prepares a file for the bank. The Revenue report and the Support console, which belong to other teams, found it useful and use it too. The sixth is a test. All that was ever promised about the function is that it returns an amount as text.</p>
-<p>The box below goes through four changes that somebody might make to it. Each one keeps that promise. The table shows what every program does with the text. Read the table, decide how many of the six will go wrong, and then the page makes the change and runs them all. It tries four amounts: $1,000.50, $10,000.50, $100,000.50, and a refund of $25, which is a negative amount.</p>
-<div class="lab" id="lab-money"></div>
-<p>The change that the support agent asked for, with the comma, is the one that breaks the most. The developer chooses another way. The emails get a function of their own that writes $1,000.50, and <code>money</code> stays as it is.</p>
-<h2>People rely on what they can see</h2>
+<p>Some months have passed. The repair from <a href="#lesson-5">lesson 5</a> is done, Billing works out what a customer owes in one place, and partial refunds are live. They've left you with something you'd now like to be rid of.</p>
+<p>Besides the monthly email, Billing offers each customer's statement as a file that other programs can download. It has always had one line for each invoice, with the invoice number, what's owed and the status:</p>
+<pre>1042  400  OPEN
+1043  1000.5  LATE</pre>
+<p>A refund didn't fit into that. So the team added a second layout, which also shows what has been refunded, and writes amounts the way people do:</p>
+<pre>1042  400.00  OPEN  0.00
+1043  1,000.50  LATE  0.00</pre>
+<p>Programs ask for the new layout at a new address, and the old one is still at the old address. From now on, every change to statements has to be made in both. So you'd like to switch the old layout off.</p>
+<h2>A shortcut that keeps every promise</h2>
+<p>You don't know who downloads the old file. Billing's documentation has a short page about it, which says that each line gives the number of an invoice, what's owed on it, and its status.</p>
+<p>A developer on your team has read that page and suggests a shortcut. Let the old address return the new layout. The number, the amount and the status are all still there, in the same order, so everything the page promises stays true. Nobody would have to be found or asked, and there'd be one layout to look after from tomorrow.</p>
+<p>Whether that's safe depends on what those programs rely on. Is it only what the page promises?</p>
+<h2>What happened to the sound in Flash</h2>
+<p>In 2010, that question came up on Linux. This case is real. Nearly every program on Linux uses a shared library called glibc, and one of its functions, <code>memcpy</code>, copies a block of data from one place in memory to another. Its documentation makes one condition: the two places mustn't overlap. For overlapping places there's another function.<sup data-s="lwn"></sup></p>
+<p>That year glibc got a faster version of <code>memcpy</code>, which on some processors copied the block from back to front. It kept its promise. But at the end of September, somebody using Fedora, a version of Linux, reported strange sound on websites that played it through Adobe's Flash Player, and others soon confirmed it. Some weeks later one of them used a tool that checks how programs use memory, and saw Flash calling <code>memcpy</code> with places that overlapped.<sup data-s="flash"></sup> That had always been against the rules. With the old version it had also worked, so nobody had noticed.</p>
+<p>In the bug report, people argued about whose fault it was. One developer's answer was "Tell adobe". Linus Torvalds, who started Linux, wrote that he was disappointed to see it closed as not a bug.<sup data-s="flash"></sup> Meanwhile, users had been given a correct library and had lost their sound.</p>
+<h2>What programs do with a line of the file</h2>
+<p>Back to the statement file. Six programs download it. You don't know that yet, and finding them is the next section's work. But suppose for a moment that you could look inside all six and see what each does with a line.</p>
+<p>The box below shows them. It makes the differences between the old layout and the new one by one, and at the end all of them together, which is the developer's shortcut. Each time, read what the programs do and decide how many of the six will go wrong. Then the page runs them on three invoices, with $400, $1,000.50 and $12,000 owed.</p>
+<div class="lab" id="lab-file"></div>
+<p>The shortcut would have kept every promise on the page and broken five programs out of six. One of the five wouldn't even have noticed: it would have read 1,000.50 as 1.</p>
 <div class="two"><div>
-<p>The people who used <code>money</code> weren't being careless. Whoever wrote the bank file looked at what came out, saw a dollar sign followed by a number, and wrote code that fit. There was no comma, so they had no reason to ask about commas.</p>
-<p>So what you wrote down is only part of what you've promised. The rest is whatever other programs have come to count on: how a text is laid out, the order of a list, how long an answer takes, the wording of an error.</p>
+<p>The people who wrote those programs weren't being careless. They looked at the file, saw digits and a point, and wrote code that fit. There was no comma, so they had no reason to ask about commas.</p>
+<p>So what you wrote down is only part of what you've promised. The rest is whatever other programs have come to count on, such as how a text is laid out, the order of a list, or how long an answer takes.</p>
 </div><div id="fig-hyrum"></div></div>
 <div class="def"><p><b>Hyrum's law:</b> with enough users, "all observable behaviors of your system will be depended on by somebody".<sup data-s="swe1"></sup> It's named after Hyrum Wright, an engineer at Google. It sums up experience, and it hasn't been measured as a law.</p></div>
-<p>For your second job that means a promise won't tell you who uses the old statement, or for what. You have to go and look.</p>
-<h2>Worked example: switching off the old statement</h2>
-<p>Other programs fetch the old statement over the network, at a fixed address. You'd like to have it gone by the summer.</p>
+<h2>Worked example: switching off the old layout</h2>
+<p>So the shortcut is out. Every user has to be found, and moved to the new address. You'd like the old one gone by the summer.</p>
 <ol class="work">
-<li><p><b>Find out who uses it.</b> The developer has Billing log who asks for an old statement, for a whole month, since some programs run only at the end of one. The log shows three programs inside the company, two customers who collect their statements automatically, and about 40 requests a day from something that doesn't say who it is.</p></li>
-<li><p><b>Check that each of them could use the new one.</b> One of the three is the program that prepares the bank file. It needs plain numbers, and the new statement only has amounts written as text. So plain numbers are added first, before anybody is asked to move.</p></li>
-<li><p><b>Stop anybody new from starting.</b> The old statement is marked as on its way out, and disappears from the documentation and the examples.</p></li>
+<li><p><b>Find out who uses it.</b> The developer has Billing log who asks for the old file, for a whole month, since some programs run only at the end of one. The log shows three programs inside the company, two customers who collect their statements automatically, and about 40 requests a day from something that doesn't say who it is.</p></li>
+<li><p><b>Check that each of them could use the new one.</b> One of the three prepares a file for the bank. It needs plain numbers, and the new layout writes 1,000.50. So the new layout gets one more column, with the plain number, before anybody is asked to move.</p></li>
+<li><p><b>Stop anybody new from starting.</b> The old layout is marked as on its way out, and disappears from the documentation and the examples.</p></li>
 <li><p><b>Move the three programs inside the company yourself.</b> Your team knows exactly what's different by now, and each of the others would have to learn it.</p></li>
-<li><p><b>Give the two customers a date.</b> Check their contracts first. Then send them the date, an example of the new request, and the name of a person they can ask.</p></li>
-<li><p><b>Switch it off for an hour,</b> on a day you've announced, and later for a whole day. In the first hour an accountant calls: their spreadsheet has stopped filling in. That was the 40 requests a day. Now they can be moved as well.</p></li>
+<li><p><b>Give the two customers a date.</b> Check their contracts first. Then send them the date, an example of the new file, and the name of a person they can ask.</p></li>
+<li><p><b>Switch it off for an hour,</b> on a day you've announced, and later for a whole day. In the first hour a customer's accountant calls: their spreadsheet has stopped filling in. That was the 40 requests a day. Now they can be moved as well.</p></li>
 <li><p><b>Remove it,</b> with its tests, its settings and its alerts. Keep a way to bring it back for a week or two.</p></li>
 </ol>
 <div class="def"><p><b>Deprecation:</b> moving users away from something in an orderly way, and then removing it.</p></div>
-<p>So the hour's work took about three months, most of it waiting. Before you begin something like this, make sure that somebody has the time to go through to the end. If it stops after the third step, you have two statements to look after for good.</p>
-<h2>When you're the one who relies on something</h2>
-<p>Billing is on the other side of this as well. It uses a library, written by people you've never met, to produce the PDF of each invoice. From time to time a new version appears, and you have to guess what it might break.</p>
-<p>The usual clue is the version number. Many projects follow a scheme in which 2.4.1 is made of three parts. The last goes up for a fix. The middle goes up for something new that shouldn't break anybody. The first goes up when the change isn't compatible with what came before.<sup data-s="semver"></sup></p>
-<div class="def"><p><b>Semantic versioning:</b> version numbers that say whether, in the author's view, existing users will have to change something.</p></div>
+<p>It took about three months, most of it waiting. Before you begin something like this, make sure that a developer has the time to go through to the end. If it stops after the third step, you have two layouts to look after for good.</p>
 <h2>The evidence, and the case against it</h2>
-<p>How often is the author right? A group of researchers checked 119,879 upgrades of Java libraries. Where the number said that nobody should be affected, 20.1% of the upgrades did remove or change something that other programs could call. That sounds bad. But when they looked at the programs using those libraries, only 7.9% used the part that had changed.<sup data-s="bb"></sup></p>
-<p>Two things qualify that. It had been improving, with 16% of such upgrades breaking something in 2018. And the study could only check whether programs still fit together. A change like the comma in $1,000.50 fits together perfectly well, so it wasn't counted.<sup data-s="bb"></sup></p>
-<p>On switching things off, the best account we found is Google's own, in a chapter by Hyrum Wright. Its experience is that warnings alone rarely get existing users to move, that the moving goes best when one team does it for everybody, and that switching something off for a planned while, longer each time, brings unknown users to light.<sup data-s="swe15"></sup> That's the practice of one very large company, and the worked example borrows from it. We found no study that compares ways of retiring software.</p>
+<p>The best account we found of switching things off is Google's own, in a chapter by Hyrum Wright. Its experience is that warnings alone rarely get existing users to move, that the moving goes best when one team does it for everybody, and that switching something off for a planned while, longer each time, brings unknown users to light.<sup data-s="swe15"></sup> That's the practice of one very large company, and the worked example borrows from it.</p>
+<p>It isn't always possible to move everybody. The makers of glibc couldn't change programs that other people had already built. So in 2011 they kept both behaviors. Programs built before then get a copy that tolerates overlapping places, and newly built ones get the fast one.<sup data-s="glibc214"></sup> Keeping something old for good has a cost, and sometimes it's the right one to pay.</p>
 <h2>Going deeper</h2>
-<details class="fold"><summary>Where this stops working</summary><div>
-<p>All of this depends on being able to see your users. If you publish a library or a file format, there's no log to look at. Then assume that somebody relies on everything that shows, and add new things next to the old ones where you can.</p></div></details>
+<details class="fold"><summary>When you can't see your users</summary><div>
+<p>The worked example depends on a log. If you publish a library or a file format, there's none to look at. Then assume that somebody relies on everything that shows, and add new things next to the old ones where you can.</p></div></details>
+<details class="fold"><summary>When you're the one who relies on something: version numbers</summary><div>
+<p>Billing uses a library, written by people you've never met, to produce the PDF of each invoice. When a new version appears, its number is a clue to what it might break. Many projects follow <b>semantic versioning</b>, in which 2.4.1 has three parts. The last goes up for a fix. The middle goes up for something new that shouldn't break anybody. The first goes up when the change isn't compatible with what came before.<sup data-s="semver"></sup></p>
+<p>The number is the author's opinion. Researchers checked 119,879 upgrades of Java libraries. Where the number said that nobody should be affected, 20.1% of the upgrades did remove or change something that other programs could call, and 7.9% of the programs using those libraries used the part that had changed.<sup data-s="bb"></sup></p>
+<p>Two things to add. Library authors had been getting better at it: by 2018, 16% of such upgrades broke something. And the study could only check whether programs still fit together. A change like the comma in 1,000.50 fits together perfectly well, so it wasn't counted.<sup data-s="bb"></sup></p></div></details>
 <details class="fold"><summary>A policy for upgrading what you depend on</summary><div>
 <p>This is our advice.</p>
 <ul>
@@ -631,20 +643,15 @@ money(100050)   // '$1000.5'</pre>
 <li><b>Keep the contact narrow.</b> If only one file talks to the PDF library, only one file has to change.</li>
 <li><b>Know the end dates.</b> For each framework and database, write down when support ends, and plan back from there.</li>
 </ul>
-<p>Whether to trust a library at all is a question for <a href="../SENG-104/#lesson-6">SENG-104, lesson 6</a>.</p></div></details>
-<details class="fold"><summary>Do projects keep up with their libraries, and would the tests notice?</summary><div>
-<p>In a study of over 4,600 open source projects, 81.5% still used versions that were out of date. The researchers also wrote to projects that hadn't reacted to a published security warning about a library they used. Sixteen developers answered. Eleven of them hadn't known about the warning, and a common reason for not upgrading was that it was extra work.<sup data-s="kula"></sup> So part of any policy is making sure that somebody hears the warnings.</p>
-<p>Another study looked at how well tests watch over libraries, in open source Java projects. The tests reached 58% of the calls to libraries that the project used directly, and 20% of the calls to libraries that those libraries used. When faults were planted in the direct ones, the tests caught 47%.<sup data-s="hej"></sup></p></div></details>
-<details class="fold"><summary>How quickly the chance adds up</summary><div>
-<p>Suppose each program that uses yours has a 1% chance of relying on some detail you never promised. With one user you can forget about it. With 69 it's an even chance that at least one of them does, and with 300 it's 95%. That assumes the users decide independently of each other. If they all copied the same example, they'll all break together.</p></div></details>
-<details class="fold"><summary>Would it have been safe to change it anyway?</summary><div>
-<p>Taken too far, Hyrum's law forbids every change, since somebody can see each one. Weigh who's hurt by the change against who's hurt by leaving things as they are, and announce it. Microsoft's own rules for the .NET libraries are a useful model. They don't allow a method to return a different value than before, or a number to change its precision, even though programs would still compile.<sup data-s="netrules"></sup> In a company where all the code is in one repository, you can sometimes do better, and find and fix every user in the same change.</p></div></details>
+<p>Whether to trust a library at all is a question for <a href="../SENG-104/#lesson-7">SENG-104, lesson 7</a>.</p></div></details>
+<details class="fold"><summary>If somebody relies on everything, may you still change anything?</summary><div>
+<p>Taken too far, Hyrum's law forbids every change, since somebody can see each one. Weigh who's hurt by the change against who's hurt by leaving things as they are, and announce it. Microsoft's own rules for the .NET libraries are a useful model. They don't allow a method to return a different value than before, or a number to change its precision, even though programs would still compile.<sup data-s="netrules"></sup></p></div></details>
 <h2>Exercises</h2>
 <h3 class="sort-of tactical">Tactical</h3>
 <ol class="problems tactical">
-<li><span class="kind">Apply</span><p>You publish a small library that other companies use to read dates from text. It's at version 2.4.1 and follows semantic versioning. What number comes next for each of these changes, taken alone? (a) It no longer crashes on an empty text. (b) It gets a new function, and nothing else changes. (c) An old function is marked as on its way out, but still works. (d) It now refuses dates such as 02/31, which until today it turned into March 3.</p><details><summary>Answer</summary><div><p>(a) 2.4.2, a fix. (b) 2.5.0, something new. (c) 2.5.0. The specification asks for the middle number to go up when part of the public interface is marked as deprecated.</p><p>(d) By the letter it could be 2.4.2, if the documentation never allowed such dates, since it corrects wrong behavior. But programs that ran yesterday will stop today. 3.0.0 tells them so. Another good answer is 2.5.0 with the strict check as something they can turn on.</p></div></details></li>
 <li><span class="kind">Analyze</span><p>A transit company wants to remove an old service that gives out train times. Last month's log is below. The company's phone app exists in two versions, and version 4 is no longer updated. Write the next step for each row. Then say what the log can't tell you.</p><div class="scroll"><table><thead><tr><th>Who asked</th><th>Requests</th><th>Last one</th></tr></thead><tbody><tr><td>phone app, version 5</td><td>18,000</td><td>today</td></tr><tr><td>phone app, version 4</td><td>310</td><td>today</td></tr><tr><td>timetable-print</td><td>1</td><td>the 1st</td></tr><tr><td>(no name)</td><td>55</td><td>the 14th</td></tr></tbody></table></div><details><summary>Answer</summary><div><p><b>Version 5:</b> release an update that uses the new service, and wait until most people have it. <b>Version 4:</b> these people don't update. Decide with whoever owns the app whether they get a message or are made to update. <b>timetable-print:</b> one request a month, and perhaps the most important one, since it may fill the printed timetables. Find its owner now. <b>No name:</b> look up the network address or the key it uses. If that leads nowhere, a short announced switch-off will find the owner.</p><p>The log can't show a program that runs once a quarter or once a year. Ask the people who do yearly work, and look back twelve months if older logs were kept.</p></div></details></li>
 <li><span class="kind">Apply</span><p>Billing returns a customer's invoices as a list, and it has always been in the order they were created. You never promised that. Twelve programs use the list, and a faster version would return it in no fixed order. You guess that each program has a 5% chance of relying on the order. How likely is it that at least one does? What could you do that's better than guessing?</p><details><summary>Answer</summary><div><p>The chance that none of them does is 0.95 multiplied by itself twelve times, which is 0.54. So it's 46% that at least one does, provided that they're independent of each other.</p><p>Twelve programs are few enough to search, or to ask about, in an afternoon. You could also return the list in random order on the test system for a week and see who complains. And if the order costs little to keep, keep it, and offer the fast version separately.</p></div></details></li>
+<li><span class="kind">Deeper</span><p>You publish a small library that other companies use to read dates from text. It's at version 2.4.1 and follows semantic versioning. What number comes next for each of these changes, taken alone? (a) It no longer crashes on an empty text. (b) It gets a new function, and nothing else changes. (c) An old function is marked as on its way out, but still works. (d) It now refuses dates such as 02/31, which until today it turned into March 3.</p><details><summary>Answer</summary><div><p>(a) 2.4.2, a fix. (b) 2.5.0, something new. (c) 2.5.0. The specification asks for the middle number to go up when part of the public interface is marked as deprecated.</p><p>(d) By the letter it could be 2.4.2, if the documentation never allowed such dates, since it corrects wrong behavior. But programs that ran yesterday will stop today. 3.0.0 tells them so. Another good answer is 2.5.0 with the strict check as something they can turn on.</p></div></details></li>
 </ol>
 <h3 class="sort-of strategic">Strategic</h3>
 <ol class="problems strategic">
@@ -658,24 +665,28 @@ money(100050)   // '$1000.5'</pre>
 
 <section id="v-lesson-7">
 <h1>Lesson 7: Repair, replace or leave it</h1>
-<p>Most of a year has gone by. The fee is running, the balance is worked out in one place, and the old statement is gone. Now the developer who did much of that work comes to you with a bigger idea. Billing is nine years old, it uses an old version of the language, and apart from what the two of you have recorded these files still have no tests. Why not stop patching, and write a new one?</p>
-<p>The developer knows this code better than anybody, so the idea deserves a proper answer. The plan is simple enough. By the team's count, Billing does about 600 separate things worth keeping, such as marking a paid invoice or skipping a disputed one. A new team could rebuild about 40 of them a month. 600 divided by 40 is 15 months.</p>
+<p>Most of a year has gone by. The fee is running, the balance is worked out in one place, and the old layout of the statement file is gone. Now the developer who did much of that work comes to you with a bigger idea. Billing is nine years old and uses an old version of the language. Apart from the cases that the two of you recorded, these files still have no tests. Why not stop patching, and write a new one?</p>
+<p>The developer knows this code better than anybody now, so the idea deserves a proper answer, and they've come with figures. They listed every separate thing that one part of Billing does and that's worth keeping, such as marking a paid invoice or skipping a disputed one, and got 75. Billing has about eight parts of that size, so call it 600. A small team could rebuild about 25 of them a month. 600 divided by 25 is 24 months.</p>
 <h2>The old Billing won't stand still</h2>
-<p>There's one thing the sum leaves out. While the new Billing is being written, customers, tax rules and Finance will go on asking for changes. Those have to go into the old one, because it's the one in use. Over the last year, the old files around the nightly job had to learn something new about once a month. (Billing as a whole had many more changes, but most were in other files, or small.) Each of those changes brought some 15 new things with it, if you count every case that the change has to handle. So the new one has to catch up with something that keeps moving.</p>
-<p>In the chart below, the blue line is the number of things the old Billing does, and it climbs by 15 a month. The orange line is the new one, which starts from nothing. Where they meet, you can switch over. Guess when that is. Then move the sliders, and see what would bring it closer.</p>
+<p>There's one thing the sum leaves out. While the new Billing is being written, customers, tax rules and Finance will go on asking for changes. Those have to go into the old one, because it's the one in use, and each adds something that the new one will have to do as well.</p>
+<p>How fast does it grow? If Billing came to do 600 things in nine years, that's between 5 and 6 more each month. Say 5. So the new one has to catch up with something that keeps moving.</p>
+<p>In the chart below, the blue line is the number of things the old Billing does, and it climbs by 5 a month. The orange line is the new one, which starts from nothing. Where they meet, you can switch over. Guess when that is. Then move the sliders, and see what would bring it closer.</p>
 <div class="lab" id="lab-chase"></div>
-<p>The date moves from 15 months to 24. What worries you more is what you'd have before that date. If the company stops the project after 20 months, for whatever reason, the new Billing can't replace the old one, and nothing has been gained.</p>
+<p>The date moves from 24 months to 30. What worries you more is what you'd have before that date. If the company stops the project after 24 months, for whatever reason, the new Billing can't replace the old one, and nothing has been gained.</p>
+<p>Something like that has happened, in a real case that's well documented. In the early 2000s the FBI set out to replace its aging case system with a new one, called the Virtual Case File. The contractor delivered a first version in December 2003. The FBI didn't accept it, because it wasn't a working system and didn't meet the requirements. A year later government auditors found it still unfinished, "after more than three years and $170 million expected to be spent". Among the reasons they gave were "poorly defined and slowly evolving design requirements" and weak oversight. The old system was still in use.<sup data-s="fbi"></sup></p>
+<p>One failure can't show that rewrites fail. It does show what the risk looks like: years of spending, and nothing to switch over to.</p>
 <h2>Replacing it in pieces</h2>
-<p>There's another way to get a new Billing, and you've already done it once. The new statement was built next to the old one, users were moved over, and the old one was removed. The rest could go the same way, one part at a time:</p>
+<p>There's another way to get a new Billing, and you've already done it once. The new layout of the statement file was built next to the old one, users were moved over, and the old one was removed. The rest could go the same way, one part at a time:</p>
 <ol>
 <li>Send every use of the part through one place, so that you can direct it to the old version or the new.</li>
 <li>Build the new version of that part alone.</li>
 <li>Run both on the same data and compare, as in <a href="#lesson-2">lesson 2</a>.</li>
 <li>Switch over, and delete the old part before starting on the next.</li>
 </ol>
-<p>Altogether this is usually more work, because old and new have to live side by side. In return, each part is useful as soon as it's done, and you can stop after any of them.</p>
+<div class="def"><p><b>Strangler fig:</b> replacing a system part by part, with the old and the new running side by side, until nothing of the old one is left. Martin Fowler named it after a plant he saw in Queensland, which grows around a tree and in time takes its place.<sup data-s="fig"></sup></p></div>
+<p>Altogether this is often more work, because you also have to build what lets old and new live side by side, and throw it away at the end. In return, each part is useful as soon as it's done, and you can stop after any of them.</p>
 <h2>What a new version would have to know</h2>
-<p>Either way, your team has to know what those 600 things are. Think of what came out of 14 lines this year. A payment ended a dispute. An email went out every night. A disputed invoice that had been paid turned into a paid one. None of it was written down anywhere, and one of the three was harmful.</p>
+<p>Either way, your team has to know what those 600 things are. Think of what came out of the nightly job and the files around it this year. A payment ended a dispute. An email went out every night. A disputed invoice that had been paid turned into a paid one. None of it was written down anywhere, and one of the three was harmful.</p>
 <p>A team that starts afresh from a list of requirements would miss some of that, and customers would report which. A team that copies the old code faithfully would bring the harmful part along as well. So whichever way you go, a developer has to do the kind of reading and recording you did for the fee, for every part that gets replaced.</p>
 <h2>Worked example: five options</h2>
 <p>The developer's question was whether to patch or rewrite. There are more choices than that, and you go through all of them together.</p>
@@ -683,7 +694,7 @@ money(100050)   // '$1000.5'</pre>
 <tr><td><b>Leave it alone</b></td><td>it works and hardly changes</td><td>No. About a dozen changes to these files are planned for next year as well</td></tr>
 <tr><td><b>Repair it where you change it</b></td><td>the trouble is in a few places that you can name</td><td>Yes. This year it was three: the status, the balance and the clock</td></tr>
 <tr><td><b>Replace it in pieces</b></td><td>what it's built on has to go, and the parts can be separated</td><td>Perhaps later. The emails could go first</td></tr>
-<tr><td><b>Rewrite it and switch over</b></td><td>it's small, or the old one can really be frozen</td><td>No. Finance won't agree to 15 months without changes</td></tr>
+<tr><td><b>Rewrite it and switch over</b></td><td>it's small, or the old one can really be frozen</td><td>No. Finance won't agree to two years without changes</td></tr>
 <tr><td><b>Retire it</b></td><td>a product you can buy does the job, or nobody needs it</td><td>Ask the head of Finance. Many companies buy their invoicing</td></tr></tbody></table></div>
 <ol class="work">
 <li><p><b>Ask what hurts.</b> The developer names three things: the old language version, the missing tests, and that nobody understands the whole. Only the first has to do with the technology. Tests can be added to old code, and so can understanding, as you've both seen.</p></li>
@@ -692,45 +703,39 @@ money(100050)   // '$1000.5'</pre>
 <li><p><b>Agree on what would change your mind, and when you'll look.</b> You write it down together: "We go on repairing where we change things. If support for the language version is given an end date, or if the next four changes take twice as long as we expect, we start replacing it in pieces, beginning with the emails. We look again in October."</p></li>
 </ol>
 <p>The developer didn't get a rewrite. They did get a reasoned answer, and a date on which the question comes up again.</p>
-<h2>Who knows how it works?</h2>
-<p>One more thing came out of that conversation. The developer knows this code better than anybody. What if they left? Each of the five options needs a person who understands the old Billing, including the option to replace it.</p>
-<p>So you draw up a list of Billing's parts, and note who could change each of them safely. In the picture, A to D are the four developers on your team who work on this part. On the left is the list today. On the right, two of them have gone.</p>
-<div id="fig-truck"></div>
-<p style="margin-top:14px">Five of the eight parts would have nobody. People have a blunt name for this.</p>
-<div class="def"><p><b>Truck factor</b>, or bus factor: the smallest number of people whose leaving would put the work in serious trouble. One way to estimate it is to take away the person who knows the most files, then the next, and to stop when fewer than half of the files have anybody left.<sup data-s="truck"></sup></p></div>
-<p>For Billing it's 2. Without A, six of the eight parts still have somebody. Without A and B it's three, which is under half. The most useful thing you can do is put a second name in the rows that have only one. Give the next change in such a part to a developer who doesn't know it, and let the one who does review it. That change will be slower. After it, two people know the part.</p>
+<p>Whichever option you choose, it needs people who understand the old Billing, and today that's mostly this one developer. <a href="../SENG-099/#lesson-5">SENG-099, lesson 5</a> shows how to find the parts that depend on one person, and how to change that.</p>
 <h2>The evidence, and the case against it</h2>
-<p>We found no study that compares many rewrites with many repairs. What there is comes from single cases, and the ones that get examined in public are mostly those that went badly.</p>
-<p>One of them is real and well documented. In the early 2000s the FBI set out to replace its aging case system with a new one, called the Virtual Case File. The contractor delivered a first version in December 2003. The FBI didn't accept it, because it wasn't a working system and didn't meet the requirements. A year later government auditors found it still unfinished, "after more than three years and $170 million expected to be spent". Among the reasons they gave were "poorly defined and slowly evolving design requirements" and weak oversight. The old system was still in use.<sup data-s="fbi"></sup></p>
-<p>One failure can't show that rewrites fail. It does show what the risk looks like: years of spending, and nothing to switch over to.</p>
-<p>How common is a low truck factor? Researchers estimated it for 133 popular open source projects, from the record of who had changed which file. In 65% of them it was 2 or less. But when they asked the developers, only about half agreed, fully or in part, that the project would be in trouble without the people named.<sup data-s="truck"></sup> So treat the number as a reason to go and ask.</p>
+<p>We found no study that compares many rewrites with many repairs. What there is comes from single cases like the FBI's, and the ones that get examined in public are mostly those that went badly.</p>
+<p>On replacing in pieces there's the word of people who do it for a living. Fowler says that replacing a large system in one go has mostly ended badly in his experience, and that working in pieces carries less risk and pays off earlier. He adds that it doesn't make the work easy.<sup data-s="fig"></sup> That's experience, and it hasn't been measured. The sum with the two lines is ours, and you can check it with your own figures.</p>
 <h2>Going deeper</h2>
-<details class="fold"><summary>Where this stops working</summary><div>
-<p>Sometimes a rewrite is right. What the system is built on may no longer exist, or nobody can turn its source into a running program any more. Or it's small enough to redo in two weeks. In the last case, the chase hardly has time to begin.</p></div></details>
+<details class="fold"><summary>When a rewrite is right</summary><div>
+<p>What the system is built on may no longer exist, or nobody can turn its source into a running program any more. Or it's small enough to redo in two weeks. In two weeks, the old system hardly has time to grow.</p></div></details>
 <details class="fold"><summary>What the chart leaves out</summary><div>
 <p>It counts all 600 things as equal. In practice the last tenth tends to hold the strangest cases, and takes the longest, so read its dates as the early end. Google's book on its own practice says that moving to an entirely new system "is extremely expensive, and the costs are frequently underestimated".<sup data-s="swe15"></sup></p></div></details>
-<details class="fold"><summary>What happens when the key people do leave</summary><div>
-<p>A later study followed 1,932 open source projects. In 16% of them, all the key developers left at some point. 41% of those projects survived, because somebody new took over.<sup data-s="abandon"></sup> So losing them is serious, and it isn't always the end.</p>
-<p>An estimate based on commits has a blind spot of its own. The support agent who knows why every odd invoice exists doesn't appear in the history at all.</p></div></details>
+<details class="fold"><summary>Truck factor: a number for how much depends on a few people</summary><div>
+<p>Suppose you list eight parts of Billing, and note who could change each of them safely. In the picture, A to D are the four developers on your team who work on this code. On the right, two of them have gone, and five of the eight parts have nobody.</p>
+<div id="fig-truck"></div>
+<p style="margin-top:14px"><b>Truck factor</b>, or bus factor, is the smallest number of people whose leaving would put the work in serious trouble. One way to estimate it is to take away the person who knows the most files, then the next, and to stop when fewer than half of the files have anybody left.<sup data-s="truck"></sup> Here it's 2. Without A, six of the eight parts still have somebody. Without A and B it's three, which is under half.</p>
+<p>How common is a low truck factor? Researchers estimated it for 133 popular open source projects, from the record of who had changed which file. In 65% of them it was 2 or less. But when they asked the developers, only about half agreed, fully or in part, that the project would be in trouble without the people named.<sup data-s="truck"></sup> So treat the number as a reason to go and ask.</p>
+<p>A later study followed 1,932 open source projects. In 16% of them, all the key developers left at some point, and 41% of those projects survived because somebody new took over.<sup data-s="abandon"></sup></p></div></details>
 <details class="fold"><summary>Does AI make rewriting cheap?</summary><div>
 <p>It makes the typing cheaper. We expect that to help most where there's already a strong comparison between old and new, like the one in lesson 2. Finding out what the old system does, and showing that the new one does it too, won't speed up by as much. This is our reasoning, and we have no study to point to.</p></div></details>
 <details class="fold"><summary>Keeping what people know</summary><div>
-<p>Write down reasons, because the code can't show them. "We email every night because Finance asked for it in 2023" is worth more than a description of the loop. And when somebody is about to leave, use their last weeks for handing over. Let the person who takes over do the work, and the one who's leaving watch.</p></div></details>
+<p>Write down reasons, because the code can't show them. "No fee before day 31, because our standard terms say so, and Legal has confirmed it" is worth more than a description of the loop. And when somebody is about to leave, use their last weeks for handing over. Let the person who takes over do the work, and the one who's leaving watch.</p></div></details>
 <h2>Exercises</h2>
 <h3 class="sort-of tactical">Tactical</h3>
 <ol class="problems tactical">
 <li><span class="kind">Apply</span><p>A wholesaler of building materials wants to rewrite its order system and switch over when the new one can do everything. The old one does 900 things worth keeping and gains 20 a month. The team can rebuild 50 a month, so the plan says 18 months. When will the new system really catch up? And when, if the business agrees to only 5 new things a month?</p><details><summary>Answer</summary><div><p>The gap closes by 50 - 20 = 30 a month. 900 ÷ 30 = 30 months, a year later than the plan, which was 900 ÷ 50 = 18 and ignored the growth. With 5 a month it's 900 ÷ 45 = 20 months.</p><p>So ten of the twelve missing months depend on something the business controls. That's what to talk to them about: "ten months earlier, if you can live with five changes a month" is an offer they can weigh.</p></div></details></li>
-<li><span class="kind">Apply</span><p>A second team at the company looks after Inventory, which keeps track of stock. Its code has ten files, and these people know them: file 1 A, file 2 A, file 3 A and B, file 4 B, file 5 B and C, file 6 C, file 7 A, file 8 D, file 9 A, file 10 A and D. Work out the truck factor with the method in the box. Then teach one more person one more file so that it goes up.</p><details><summary>Answer</summary><div><p>A knows six files, the most. Without A, files 3, 4, 5, 6, 8 and 10 still have somebody. That's six of ten, so go on. Among those, B knows three, and C and D two each. Without B as well, files 5, 6, 8 and 10 are left, four of ten, which is under half. The truck factor is 2.</p><p>To raise it, teach C one of the files that only A knows, such as file 7. Now five of ten have somebody after A and B leave, which isn't under half, so it takes a third person. The factor is 3.</p><p>One file moved it, so the number is rough. The rows with a single name are what to act on.</p></div></details></li>
 <li><span class="kind">Analyze</span><p>Suppose a new team rebuilt the nightly job knowing only what the head of Finance had asked for, and your settled rule for the fee. Go back over lessons 1 and 2. List five things that the original job and its neighbors did and that the new team wouldn't know about. Mark each one keep, drop, or ask.</p><details><summary>Answer</summary><div><p>Several lists are right. For example: an invoice on HOLD gets no overdue email (keep). A customer who pays too much is marked PAID (keep, and ask what happens to the extra money). A disputed invoice that's been paid becomes PAID (ask Support). The email is sent again every night (ask Finance). A payment takes an invoice off HOLD (drop). The missing zero in "$1000.5" (drop, once you know who reads it).</p><p>Most of them need a conversation with somebody. Plans for a rewrite seldom count that time.</p></div></details></li>
-<li><span class="kind">This week</span><p>List the parts of a system that your team looks after, eight to fifteen of them. For each, write the names of those who could safely change it on their own. Let the people concerned correct the list. <b>Done when</b> every row has been confirmed by somebody named in it, and one row with a single name has a second person assigned to its next change.</p><details><summary>What good looks like</summary><div><p>Somebody took their own name off a row. That's a sign the list is honest. The row you chose to act on is one that changes often or hurts when it's wrong, and not simply the easiest one to teach.</p></div></details></li>
+<li><span class="kind">This week</span><p>Choose a system that somebody at work has called ready for a rewrite. Estimate how many things it does, by listing them for one file or one screen and multiplying. Work out how many a month have been added, from the history or from its age. Guess how many a month your team could rebuild, and work out when a new one would catch up. <b>Done when</b> you have three numbers, each with a note of where it came from, and a month.</p><details><summary>What good looks like</summary><div><p>You counted one file or screen properly, and the list has at least one thing on it that isn't in any document. The speed is a range, such as 20 to 30 a month, so the answer is a range as well. If the range runs from one year to four, that's a fair result: nobody should promise a date yet.</p></div></details></li>
 </ol>
 <h3 class="sort-of strategic">Strategic</h3>
 <ol class="problems strategic">
 <li><span class="kind">Judge</span><p>A furniture maker has a new head of engineering, who wants to rewrite the seven-year-old order system in the language used at their last company. They expect it to take a year. There are five developers. Two are keen, one knows the old system well, and two have no strong view. The business wants new delivery options this year. You're one of the five, and you've been asked for your view at tomorrow's meeting. What do you recommend?</p><details><summary>Compare your answer</summary><div><p><b>A model choice:</b> ask what should be better afterward, in terms that anybody could check, such as "a new delivery option in one week, and not five". Then propose a trial. Build the first new delivery option the new way, put it in use within two months, and delete whatever it replaces. Compare the time it took, and what broke. The person who knows the old system has to be part of it.</p><p>That gives the new head a fair chance to be right, and limits the loss if they aren't. Say plainly that running two languages is a cost for as long as it lasts.</p><p><b>What would change it:</b> if you can't hire for the old language, or it's losing support, then replacing it is settled, and the question is which part goes first.</p><p><b>Also defensible:</b> decline for this year because of the delivery options, and agree on a date to decide.</p></div></details></li>
-<li><span class="kind">Plan</span><p>The only person who understands Billing's export to the bank resigns, and has three weeks left. They're also halfway through a feature that you've promised to Finance for the end of the month. The export has to keep working for years, and the bank changes its rules about twice a year. What do they do with the three weeks, and what do you do in the months after?</p><details><summary>Compare your answer</summary><div><p><b>A model choice:</b> handing over comes first, and the promised date moves. Tell Finance this week. Name the person who takes over today. In the first week they make a real change to the export, with the expert beside them. In the second they run a month end on test data by themselves, and write down everything that surprised them. The third is for questions, and for recording what the export produces from real data, so that there's something to compare with later.</p><p>In the following months, the bank's next change goes to that person with a third as reviewer, so that you don't end up with one expert again.</p><p><b>What would change it:</b> if the feature has a date set by law, split the time, and at least record what the export does.</p><p><b>Also defensible:</b> agree to pay the expert for a few hours of questions after they've left, in addition to the handover.</p><p><b>The usual miss:</b> asking them to spend three weeks writing documentation. They'll describe what they find difficult, and the next person will get stuck on what they find obvious.</p></div></details></li>
+<li><span class="kind">Plan</span><p>It's October, and the makers of the language have announced that support for the version Billing uses will end in 24 months. A trial of the newer version shows that it runs about two thirds of Billing as it is. The other third, some 200 things, would have to be written again: all of the emails, and most of the code that takes in payments from the bank. Two developers can rebuild about 25 things a month between them if they do little else. Finance will go on asking for about one change a month. Plan the 24 months.</p><details><summary>Compare your answer</summary><div><p><b>A model choice:</b> replace that third in pieces, and move the rest as it is. 200 ÷ 25 is 8 months if nothing else happens, so plan for about 12 and start within three months. The emails go first. They're smaller, a mistake in one is embarrassing but costs no money, and you learn how fast you really are. Payments come next, recorded first and then run side by side with the old code through at least one month end. The switch to the new version comes after that, with half a year to spare.</p><p>After the emails, compare your speed with the 25 a month and redraw the plan. And since payments have to be rewritten anyway, get a price in the first two months for a product that could do that part.</p><p><b>What would change it:</b> if Finance's changes fall mostly in the third that has to be rewritten, they'll slow you down and some will have to be built twice. Then agree with Finance on a few months without changes to payments.</p><p><b>Also defensible:</b> payments first, because it's the harder part and you'd rather have the surprises early. Then allow more time for it, since it's also where you'd be learning.</p><p><b>The usual miss:</b> taking the announcement as the reason for a full rewrite. Two thirds of Billing would run as it is.</p></div></details></li>
 </ol>
 <h2>Reading</h2>
-<p>Avelino and colleagues, "A Novel Approach for Estimating Truck Factors" (2016).<sup data-s="truck"></sup> It's short. Look at how the estimate is made, and then at what the developers of those projects said about it.</p>
+<p>Martin Fowler, "Strangler Fig" (2024), a short article.<sup data-s="fig"></sup> Look for what he says has to be built only to be thrown away, and why he thinks it's worth it.</p>
 </section>
 
 <section id="v-review-2">
@@ -739,8 +744,8 @@ money(100050)   // '$1000.5'</pre>
 <h3 class="sort-of tactical">Tactical</h3>
 <ol class="problems tactical">
 <li><span class="kind">Analyze</span><p>A chain of coffee shops gives its customers points for what they buy, and takes points back when they return something. Its code has a function <code>addPoints(user, n)</code>, and for a return <code>n</code> is negative. A developer replaces <code>user.points += n</code> with <code>user.points = Math.max(0, user.points + n)</code>, so that no customer can go below zero, and calls it a cleanup. Which input shows a difference, and why might it cost money?</p><details><summary>Answer</summary><div><p>A customer with 50 points, and <code>n = -80</code>. Before, they'd have -30. Now they have 0.</p><p>Suppose they earned 80 points on a purchase, spent 30 of them, and then returned what they'd bought. The old code left them owing 30, which their next purchase would pay off. In the new code the debt disappears, so buying, spending and returning gives away free points. It's a new rule, and whoever runs the program should decide on it. Also look for code that checks for points below 0.</p></div></details></li>
-<li><span class="kind">Apply</span><p>Your team publishes a library that other teams at the company use. Its function <code>FindCustomer(id)</code> has always returned an empty result, <code>null</code>, when there's no such customer. The documentation doesn't mention that case. You want it to raise an error that names the missing customer. The library is at version 3.2.0. What number would you give the new version, and what would you write in the release notes?</p><details><summary>Answer</summary><div><p>4.0.0. You could argue for less, since the documentation promised nothing. But every program that checks for <code>null</code> today would stop with an error tomorrow, and those programs were written by people who looked at what came back. Another good answer is 3.3.0 with a second function, such as <code>GetCustomer(id)</code>, that raises the error, and the old one left alone.</p><p>In the release notes for 4.0.0: "FindCustomer now raises CustomerNotFound when there's no such customer. It used to return null. If you check for null, catch the error instead." That names what people will notice, and what to do about it.</p></div></details></li>
-<li><span class="kind">Apply</span><p>A charity's donation system has eight files, and three people who work on it. Files 1, 2, 4, 7 and 8 are known only to P. File 3 is known to P and Q, file 5 only to Q, and file 6 to P and R. What's the truck factor? If you could spread the knowledge of two files this quarter, which would you choose, and what else would you need to know?</p><details><summary>Answer</summary><div><p>P knows seven of the eight. Without P, files 3, 5 and 6 still have somebody. That's three of eight, under half, so the factor is 1.</p><p>The list can't tell you which two to choose. Five files are known only to P, and in this respect they're all alike. You'd need to know which of them change most often, and which do the most harm when they're wrong.</p></div></details></li>
+<li><span class="kind">Apply</span><p>Your team publishes a library that other teams at the company use. Its function <code>FindCustomer(id)</code> has always returned an empty result, <code>null</code>, when there's no such customer. The documentation doesn't mention that case. You want it to raise an error that names the missing customer. Who might notice, and how would you bring the change in?</p><details><summary>Answer</summary><div><p>Every program that checks for <code>null</code> today. The documentation promised nothing, but the people who wrote those programs looked at what came back, and tomorrow their programs would stop with an error.</p><p>So add a second function, such as <code>GetCustomer(id)</code>, that raises the error, and leave the old one alone. Then write in the documentation what each does when there's no such customer. If you want the old one gone, find its callers, which a search can do inside one company, and move them first.</p><p>Changing <code>FindCustomer</code> itself can be right if you move every caller in the same release, and the release notes say what changed and what to do about it.</p></div></details></li>
+<li><span class="kind">Apply</span><p>A charity's donation system has eight files, and three people who work on it. Files 1, 2, 4, 7 and 8 are known only to P. File 3 is known to P and Q, file 5 only to Q, and file 6 to P and R. P is thinking of leaving. Which files would have nobody? If you could spread the knowledge of two files this quarter, which would you choose, and what else would you need to know?</p><details><summary>Answer</summary><div><p>P knows seven of the eight. Without P, files 3, 5 and 6 still have somebody, and the other five have nobody.</p><p>The list can't tell you which two to choose. Five files are known only to P, and in this respect they're all alike. You'd need to know which of them change most often, and which do the most harm when they're wrong.</p></div></details></li>
 <li><span class="kind">Analyze</span><p>The Inventory team wants to record what its nightly stock count does, before changing it. They run it on a copy of the data on Monday and again on Tuesday, with no change to the code. The two outputs differ in every line, because each line ends with the time it was written. Three lines also differ in the stock figure. What should they do about each of the two differences before they change anything?</p><details><summary>Answer</summary><div><p>The times will differ on every run. Replace them with a fixed text in both outputs before comparing, or pass the clock in so that a test can set it.</p><p>The three stock figures need an explanation first. Same code and same data should give the same result, so something else is being read: the day of the week, a live table that wasn't copied, or the order in which things are processed. Until they know which, they can't tell a difference that they cause from one that was there already. It's also possibly a fault that nobody had noticed.</p></div></details></li>
 </ol>
 <h3 class="sort-of strategic">Strategic</h3>
@@ -760,7 +765,7 @@ money(100050)   // '$1000.5'</pre>
 <ol class="work">
 <li><b>The question and the trail.</b> Write down the one question you had to answer before changing anything. List the values that the answer depends on, and every writer of each. Add one prediction you made, and what happened when you ran it.</li>
 <li><b>The record.</b> Give five to ten recorded cases, on both sides of each condition, with what the code did before you touched it. Mark each oddity as keep, drop or ask, and say whom you asked.</li>
-<li><b>The steps.</b> List the commits, each marked "nothing differs" or with what should differ. Every change of behavior has a commit of its own.</li>
+<li><b>The steps.</b> List the commits, each marked "nothing differs" or with what should differ. Every change of behavior has a commit of its own. If the old behavior has already left wrong records behind, say which ones, and how they'll be put right.</li>
 <li><b>The comparison.</b> Run old and new on real or realistic data. Say how many cases you ran, how many came out differently, and the reason for each kind of difference.</li>
 </ol>
 <h2>Strategic part</h2>
@@ -897,9 +902,9 @@ function recordPayment(inv, amount, on) {
     payments: [], notes: [], status: 'OPEN' };
 }`,
 'statement.js':`function statement(customer, invoices) {
-  return invoices
-    .filter(i => i.customer === customer)
-    .map(i => i.id + '  ' + i.amount / 100 + '  ' + i.status)
+  const paid = i => i.payments.reduce((s, p) => s + p.amount, 0);
+  return invoices.filter(i => i.customer === customer)
+    .map(i => i.id + '  ' + (i.amount - paid(i)) / 100 + '  ' + i.status)
     .join('\\n');
 }`,
 'report.js':`function outstanding(invoices) {
@@ -923,14 +928,14 @@ const night=(inv,now)=>{let due=inv.amount;for(const p of inv.payments)due-=p.am
  return{status:inv.status,mail:null}};
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const attempt=(f,...a)=>{try{return f(...a)}catch(e){return{error:e.constructor.name}}};
-/* lesson 2: the developer's tidier version of the same decision, and a made-up month of 9,000 invoices, all seen on the night of June 1 */
+/* lesson 2: the developer's tidier version of the same decision, and a made-up month of 9,000 invoices, all seen on the night of December 2 */
 const TIDY=(inv,now)=>{if(inv.status==='HOLD')return{status:'HOLD',mail:null};
  const due=inv.amount-(inv.payments.length?inv.payments[0].amount:0);
  if(due===0)return{status:'PAID',mail:null};
  if((now-inv.due)/DAY>=31)return{status:'LATE',mail:'Overdue: $'+due/100};
  return{status:inv.status,mail:null}};
-const JUNE1=Date.UTC(2026,5,1,2),MAY=d=>Date.UTC(2026,4,d);
-const RECORDED=[[100050,0,'2026-05-31T02:00Z','OPEN'],[100050,0,'2026-06-01T02:00Z','OPEN'],[100050,0,'2026-06-01T02:00Z','HOLD'],[100050,0,'2026-06-02T02:00Z','LATE'],[100050,100050,'2026-06-01T02:00Z','OPEN']].map(([amount,paid,n,status])=>[{amount,payments:paid?[{amount:paid}]:[],due:MAY(1),status},Date.parse(n)]);
+const DEC2=Date.UTC(2026,11,2,2),NOV=d=>Date.UTC(2026,10,d);
+const RECORDED=[[100050,0,'2026-12-01T02:00Z','OPEN'],[100050,0,'2026-12-02T02:00Z','OPEN'],[100050,0,'2026-12-02T02:00Z','HOLD'],[100050,0,'2026-12-03T02:00Z','LATE'],[100050,100050,'2026-12-02T02:00Z','OPEN']].map(([amount,paid,n,status])=>[{amount,payments:paid?[{amount:paid}]:[],due:NOV(1),status},Date.parse(n)]);
 const KINDS=[['Two payments',i=>i.status!=='HOLD'&&i.payments.length>1],['Overpaid',i=>i.status!=='HOLD'&&i.payments.length===1&&i.payments[0].amount>i.amount],['Paid in full, then disputed',i=>i.status==='HOLD']];
 /* lesson 3: five edits somebody calls a refactoring */
 const EDITS=[
@@ -961,8 +966,8 @@ if (isLate && inv.status !== 'HOLD') { ... }`,(inv,now)=>{let due=inv.amount;for
 const rng=s=>()=>(s=(s*1664525+1013904223)>>>0)/2**32;
 const month=(n=9000,seed=11)=>{const r=rng(seed),L=[];for(let i=0;i<n;i++){const amount=Math.round(2e3*Math.exp(3.4*Math.sqrt(-2*Math.log(1-r()))*.42))*5,u=r(),late=Math.floor(r()*70)-25,h=r()<.02;
  const payments=u<.77?[{amount}]:u<.80?[{amount:Math.round(amount*.4)}]:u<.82?(x=>[{amount:x},{amount:amount-x}])(Math.round(amount*.5)):u<.824?[{amount:amount+1000}]:[];
- L.push({amount,payments,due:JUNE1-2*36e5-DAY*late,status:h?'HOLD':'OPEN'})}return L};
-const sortDiffs=L=>{const out=KINDS.map(([n])=>({n,count:0,ex:null})),other=[];for(const inv of L){const a=night(inv,JUNE1),b=TIDY(inv,JUNE1);if(same(a,b))continue;const k=KINDS.findIndex(([,f])=>f(inv));if(k<0){other.push(inv);continue}out[k].count++;if(!out[k].ex||(out[k].ex[2].mail===null&&b.mail))out[k].ex=[inv,a,b]}return{out,other,total:out.reduce((s,k)=>s+k.count,0)+other.length}};
+ L.push({amount,payments,due:DEC2-2*36e5-DAY*late,status:h?'HOLD':'OPEN'})}return L};
+const sortDiffs=L=>{const out=KINDS.map(([n])=>({n,count:0,ex:null})),other=[];for(const inv of L){const a=night(inv,DEC2),b=TIDY(inv,DEC2);if(same(a,b))continue;const k=KINDS.findIndex(([,f])=>f(inv));if(k<0){other.push(inv);continue}out[k].count++;if(!out[k].ex||(out[k].ex[2].mail===null&&b.mail))out[k].ex=[inv,a,b]}return{out,other,total:out.reduce((s,k)=>s+k.count,0)+other.length}};
 const NOW0=Date.UTC(2026,5,15);
 const randomNight=r=>{const pick=a=>a[Math.floor(r()*a.length)],amount=pick([1205,5000,100000,100050]),n=pick([0,0,1,2]);
  const payments=Array.from({length:n},()=>({amount:pick([500,Math.round(amount/2),amount])}));
@@ -970,23 +975,25 @@ const randomNight=r=>{const pick=a=>a[Math.floor(r()*a.length)],amount=pick([120
 const compare=(f,n=2000,seed=7)=>{const r=rng(seed);let d=0,first=null;for(let i=0;i<n;i++){const[inv,now]=randomNight(r),a=night(inv,now),b=attempt(f,inv,now);if(!same(a,b)){d++;first=first||[inv,now,a,b]}}return{d,n,first}};
 /* lesson 5: hours saved by paying a debt down now. stay: chance each year that the code is still there. */
 const payback=({cost,extra,changes,stay,years})=>{let sum=0,cross=null,line=[0];for(let m=1;m<=years*12;m++){sum+=extra*changes/12*Math.pow(stay,(m-1)/12);line.push(sum);if(cross===null&&sum>=cost)cross=m}return{sum,net:sum-cost,cross,line}};
-/* lesson 6: six programs that use money(cents), and four changes to it. Each program is run on four amounts, and its result is compared with the one it gets from the old function. */
-const MONEY0=c=>'$'+c/100,AMOUNTS=[100050,1000050,10000050,-2500];
-const USES=[
-['Overdue email',"'Overdue: ' + money(c)",(m,c)=>'Overdue: '+m(c),v=>/^Overdue: -?\$-?[\d,]+(\.\d+)?$/.test(v),'A person reads it. Any clear amount will do.'],
-['Bank export',"parseFloat(money(c).slice(1))",(m,c)=>parseFloat(m(c).slice(1)),null,'Cuts off the first character and reads the rest as a number.'],
-['Revenue report',"Number(money(c).replace('$', ''))",(m,c)=>Number(m(c).replace('$','')),null,'Takes out the dollar sign and reads a number.'],
-['Support console',"money(c).startsWith('$-')",(m,c)=>m(c).startsWith('$-'),null,'Spots a refund by where the minus sign sits.'],
-['Printed statement',"money(c).padStart(9)",(m,c)=>m(c).padStart(9).length,null,'Has a column nine characters wide.'],
-['A test',"money(100050) === '$1000.5'",(m,c)=>m(c)==='$1000.5',null,'Compares the exact text.']];
+/* lesson 6: six programs that read a line of the statement file, and four versions of the line. Each program runs on three invoices, and its result is compared with the one it gets from the old layout. */
 const grp=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,',');
-const CHANGES=[
-['Always two decimals: $1000.50',c=>'$'+(c/100).toFixed(2)],
-['Two decimals and a thousands comma: $1,000.50',c=>{const[a,b]=(c/100).toFixed(2).split('.');return'$'+grp(a)+'.'+b}],
-['The minus sign in front: -$25',c=>(c<0?'-':'')+'$'+Math.abs(c)/100],
-['The same text, built a faster way',c=>'$'.concat(String(c/100))]];
-/* for each program, the first amount it goes wrong on, or null */
-const breaks=f=>USES.map(([,,run,ok])=>{for(const c of AMOUNTS){const v=attempt(run,f,c),old=run(MONEY0,c);if(ok?!ok(v):!Object.is(v,old))return{c,v,old}}return null});
+const ROWS=[[1042,40000,'OPEN',0],[1043,100050,'LATE',0],[1044,1200000,'LATE',50000]];
+const two=c=>(c/100).toFixed(2),comma=c=>{const[a,b]=two(c).split('.');return grp(a)+'.'+b};
+const OLDLINE=([id,c,s])=>[id,c/100,s].join('  ');
+const LAYOUTS=[
+['Always two decimals',([id,c,s])=>[id,two(c),s].join('  ')],
+['Two decimals, and a comma in the thousands',([id,c,s])=>[id,comma(c),s].join('  ')],
+['The old amounts, and the refund at the end',([id,c,s,r])=>[id,c/100,s,r/100].join('  ')],
+['All of it at once: the new layout',([id,c,s,r])=>[id,comma(c),s,two(r)].join('  ')]];
+const USES=[
+['Support console',"show(line)",l=>l,1,'Shows the line to a support agent, who reads it.'],
+['Bank program',"Number(line.split('  ')[1])",l=>Number(l.split('  ')[1]),0,'Takes the second part and turns it into a number.'],
+['Orders',"line.endsWith('LATE')",l=>l.endsWith('LATE'),0,'Holds back new orders if the line ends with LATE.'],
+['First customer\'s bookkeeping',"line.split('  ').length === 3",l=>l.split('  ').length===3,0,'Accepts a line only if it has exactly three parts.'],
+['Second customer\'s program',"parseFloat(line.split('  ')[1])",l=>parseFloat(l.split('  ')[1]),0,'Reads digits from the second part until something else comes.'],
+['An accountant\'s spreadsheet',"/^\\d+  ([\\d.]+)  /.exec(line)[1]",l=>+/^\d+  ([\d.]+)  /.exec(l)[1],0,'Looks for an amount made of digits and a point.']];
+/* for each program, the first invoice it goes wrong on, or null */
+const breaks=f=>USES.map(([,,run,person])=>{if(person)return null;for(const r of ROWS){const v=attempt(run,f(r)),old=run(OLDLINE(r));if(!Object.is(v,old))return{r,v,old}}return null});
 /* lesson 7: a rewrite chasing a system that is still growing. Sizes in points of working behaviour. */
 const chase=({size,speed,growth})=>speed<=growth?Infinity:size/(speed-growth);
 /* truck factor by greedy removal: files -> authors. Files are left without an author until half or more are. */
@@ -1019,7 +1026,7 @@ $('fig-status').innerHTML=svg(560,312,'The status field in the middle. Four file
  tx(85,24,'Writers','s')+tx(475,24,'Readers','s')+W.map(([n,s,c],i)=>box(10,38+i*68,150,54,n,s,c,c===P?5:3)+ar(160,65+i*68,226,128+i*18,c)).join('')+box(228,112,104,86,'status','',B,5)+R.map(([n,s],i)=>box(400,58+i*80,150,54,n,s)+ar(332,135+i*20,398,85+i*80,S)).join(''))}
 /* lesson 2: the seam */
 {const f=(x,ok)=>{const c=ok?G:P;return sq(x+20,86,180,92,'var(--ink)',2)+tx(x+110,128,'runNightly')+tx(x+110,150,'the rule','s')+(ok?ln(x+20,86,x+200,86,G,6):'')+ln(x+20,178,x+200,178,G,6)
- +box(x+20,8,112,38,ok?'June 1':'real clock','',c)+(ok?ar(x+76,46,x+76,82,c):ar(x+76,46,x+76,104,c))+box(x+20,218,180,38,'a list, not mail','',G)+ar(x+110,181,x+110,216,G)};
+ +box(x+20,8,112,38,ok?'December 2':'real clock','',c)+(ok?ar(x+76,46,x+76,82,c):ar(x+76,46,x+76,104,c))+box(x+20,218,180,38,'a list, not mail','',G)+ar(x+110,181,x+110,216,G)};
 $('fig-seam').innerHTML=svg(460,300,'Left, before: a test can already pass in a list to catch the mail, but the function reaches out to the real clock by itself. Right, after: the date is passed in as well. The rule inside is unchanged. Thick green edges mark where a test can swap something.',f(0,false)+f(230,true)+tx(110,290,'The test can\'t pick the date','s',P)+tx(340,290,'The test picks both','s',G))}
 /* lesson 3: how many edits are under suspicion */
 {const row=(y,every,bad)=>{let o=ln(30,y,every===1?310:500,y,'var(--line)',3);for(let i=0;i<12;i++){const x=50+i*40,s=every===1?i===bad:true;if(every===1&&i>bad)continue;o+=`<circle cx="${x}" cy="${y}" r="9" fill="${s?'var(--pink)':'var(--bg)'}" fill-opacity="${s?.9:1}" stroke="${s?P:O}" stroke-width="2"/>`;if(every===1)o+=i===bad?cross(x,y-26):tick(x,y-26)}if(every!==1)o+=cross(512,y-26);return o};
@@ -1031,10 +1038,10 @@ $('fig-scatter').innerHTML=svg(560,452,'Scatter plot of 816 source files in nopC
  +[...PTS].sort((a,b)=>a[2]-b[2]).map(([l,c,f])=>`<circle cx="${X(l).toFixed(1)}" cy="${Y(c).toFixed(1)}" r="${(f?2.6+1.5*Math.sqrt(f):2).toFixed(1)}" fill="${f?P:S}" fill-opacity="${f?.6:.4}"/>`).join('')
  +tx(295,442,'Lines in the file','s')+tx(6,18,'Commits in 2020','s','','start')+tx(552,18,'pink: fixed in 2021','s',P,'end')+tx(552,58,'the installer, 1 fix','s','var(--ink)','end')+ln(X(9408),64,X(9408),Y(41)-5,S,1.6)+tx(X(2513)+6,80,'ProductService, 14 fixes','s','var(--ink)','end')+ln(X(2513),84,X(2513),Y(34)-10,S,1.6))}
 /* lesson 6: promised and observable */
-{$('fig-hyrum').innerHTML=svg(560,300,'A large outline holds everything a caller can observe: text layout, order of results, speed, error wording. A smaller green box inside it holds what is promised. Of eight callers, three lean only on the promise, and five lean on something outside it.',
- `<rect x="10" y="40" width="540" height="250" rx="10" fill="none" stroke="${S}" stroke-width="1.8" stroke-dasharray="6 5"/>`+tx(20,26,'Everything a caller can observe','','','start')+sq(40,120,190,120,G,3)+tx(135,148,'What is promised','',G)+lines(135,172,['an amount, as text'],'s')
- +[[80,212],[135,212],[190,212]].map(([x,y])=>dot(x,y,8,G,G)).join('')
- +[[300,90,'no thousands comma'],[300,130,'the minus sign comes second'],[300,170,'it fits in nine characters'],[300,210,'it starts with one symbol'],[300,250,'1000.5, without the last zero']].map(([x,y,t])=>dot(x,y,8,P,P)+tx(x+18,y+5,t,'s','','start')).join('')+tx(135,272,'dots: callers','s'))}
+{$('fig-hyrum').innerHTML=svg(560,300,'A large outline holds everything a caller can observe: the layout of a line, where the status comes, what an amount looks like. A smaller green box inside it holds what is promised. Of six programs, one leans only on the promise, and five lean on something outside it.',
+ `<rect x="10" y="40" width="540" height="250" rx="10" fill="none" stroke="${S}" stroke-width="1.8" stroke-dasharray="6 5"/>`+tx(20,26,'Everything a caller can observe','','','start')+sq(40,120,190,120,G,3)+tx(135,148,'What is promised','',G)+lines(135,172,['number, amount, status'],'s')
+ +[[135,212]].map(([x,y])=>dot(x,y,8,G,G)).join('')
+ +[[290,90,'the status comes last'],[290,145,'a line has three parts'],[290,200,'no commas in an amount'],[314,200],[338,200]].map(([x,y,t])=>dot(x,y,8,P,P)+(t?tx(x-8,y+(y===200?30:30),t,'s','','start'):'')).join('')+tx(135,272,'dots: programs','s'))}
 /* lesson 7: truck factor, files by people */
 {const F=[['Invoice rules','AB'],['Payments','A'],['Nightly job','A'],['Bank import','AC'],['Statements','B'],['Support tools','B'],['Exports','C'],['Login','BD']],P4='ABCD',g=(x0,gone,t,n)=>tx(x0+ (x0<100?214:60),22,t)+[...P4].map((p,j)=>tx(x0+(x0<100?154:0)+j*40,52,p,'',gone.includes(p)?P:'')).join('')+F.map(([n,a],i)=>(x0<100?tx(x0+118,83+i*30,n,'s','','end'):'')+[...P4].map((p,j)=>{const x=x0+(x0<100?154:0)+j*40,on=a.includes(p),lost=gone.includes(p);return on?`<rect x="${x-13}" y="${66+i*30}" width="26" height="22" rx="2" fill="${lost?'none':G}" fill-opacity=".75" stroke="${lost?P:G}" stroke-width="1.6" ${lost?'stroke-dasharray="3 3"':''}/>`:`<rect x="${x-13}" y="${66+i*30}" width="26" height="22" rx="2" fill="none" stroke="var(--line)"/>`}).join('')+(gone&&![...a].some(p=>!gone.includes(p))?cross(x0+(x0<100?154:0)+160,77+i*30):'')).join('');
 $('fig-truck').innerHTML=svg(560,312,'Eight parts of the code and four people, A to D. Filled squares mark who knows a part. On the right A and B have left: invoice rules, payments, the nightly job, statements and support tools have nobody, five of eight.',g(0,'','Today')+g(350,'AB','A and B have left'))}
@@ -1055,7 +1062,7 @@ pick(el,'a',i=>{$('read-say').innerHTML=i===1?'<b class="ok">Correct.</b> <code>
 const m=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:2}),say=o=>o.status+(o.mail?`, email "${o.mail}"`:', no email');
 el.innerHTML=`<p class="q"><b>Both versions agree on the five recorded cases. On how many of the 9,000 invoices will they differ?</b></p>${btns('n',['None','About 30','About 300','About 3,000'])}<div id="df-out" aria-live="polite"></div>`;
 pick(el,'n',i=>{const L=month(),r=sortDiffs(L),right=r.total<100?1:r.total<1000?2:3;
-$('df-out').innerHTML=`<p style="margin-top:14px"><b class="${i===right?'ok':'bad'}">${r.total} differ.</b> They come in three kinds. For each, one example from the month is shown. Is it a mistake in the tidy version, or a question for somebody?</p>`+r.out.map((k,j)=>{const[inv,a,b]=k.ex;return`<div style="border-top:1px solid var(--line);padding:12px 0"><p><b>${k.n}:</b> ${k.count} invoices.</p><p class="small">Example: invoice ${m(inv.amount)}, paid ${inv.payments.map(p=>m(p.amount)).join(' and ')}, ${Math.floor((JUNE1-inv.due)/DAY)} days past due, ${inv.status}.<br>Old: ${say(a)}.<br>Tidy: ${say(b)}.</p>${btns('k'+j,['A mistake to fix','A question to ask'])}<p id="df-${j}" style="margin:10px 0 0"></p></div>`}).join('');
+$('df-out').innerHTML=`<p style="margin-top:14px"><b class="${i===right?'ok':'bad'}">${r.total} differ.</b> They come in three kinds. For each, one example from the month is shown. Is it a mistake in the tidy version, or a question for somebody?</p>`+r.out.map((k,j)=>{const[inv,a,b]=k.ex;return`<div style="border-top:1px solid var(--line);padding:12px 0"><p><b>${k.n}:</b> ${k.count} invoices.</p><p class="small">Example: invoice ${m(inv.amount)}, paid ${inv.payments.map(p=>m(p.amount)).join(' and ')}, ${Math.floor((DEC2-inv.due)/DAY)} days past due, ${inv.status}.<br>Old: ${say(a)}.<br>Tidy: ${say(b)}.</p>${btns('k'+j,['A mistake to fix','A question to ask'])}<p id="df-${j}" style="margin:10px 0 0"></p></div>`}).join('');
 r.out.forEach((k,j)=>pick(el,'k'+j,v=>{$('df-'+j).innerHTML=`<b class="${v===ANS[j]?'ok">Yes.':'bad">Look again.'}</b> ${WHY[j]}`}))})}
 /* 3: is it a refactoring? */
 {const el=$('lab-steps');let i=0,right=0;const show=()=>{const[t,code,f,why]=EDITS[i];
@@ -1078,40 +1085,30 @@ $('d-fig').innerHTML=svg(560,280,`Hours saved over 36 months, ending at ${Math.r
 $('d-out').innerHTML=r.cross?`<b class="ok">Pays back in month ${r.cross}.</b> After three years you're ${Math.round(r.net)} hours ahead.`:`<b class="bad">Doesn't pay back in three years.</b> You'd be ${Math.round(-r.net)} hours behind.`};
 pick(el,'d',i=>{$('d-body').hidden=false;$('d-say').innerHTML=(i===1?'<b class="ok">Correct.</b>':'<b class="bad">It doesn\'t.</b>')+' Four changes save 12 hours a year, 36 in three years, for a cost of 60. Now move the sliders. Find what has to be true before it pays.';draw()});
 F.forEach(([k])=>$('r-'+k).addEventListener('input',draw))}
-/* 6: change money() and run its callers */
-{const el=$('lab-money');let i=0;const d=c=>(c<0?'-':'')+'$'+(Math.abs(c)/100).toLocaleString('en-US',{minimumFractionDigits:2});const show=()=>{const[t,f]=CHANGES[i];
-el.innerHTML=`<p class="small">Change ${i+1} of ${CHANGES.length}</p><p class="q"><b>${t}</b></p><div class="scroll"><table><thead><tr><th>Program, and what it does with the text</th><th></th></tr></thead><tbody>${USES.map(([a,c,,,w],j)=>`<tr><td><b>${a}.</b> ${w}<br><code>${esc(c)}</code></td><td id="m-${j}"></td></tr>`).join('')}</tbody></table></div><p>How many of the six go wrong on at least one of the four amounts?</p>${btns('m',['0','1','2','3','4','5','6'])}<div id="m-out" aria-live="polite" style="margin-top:12px;min-height:5em"></div><button type="button" class="next plain" id="m-next" hidden>${i<CHANGES.length-1?'Next change':'Start again'}</button>`;
-pick(el,'m',v=>{if(!$('m-next').hidden)return;const k=breaks(f),n=k.filter(Boolean).length;k.forEach((b,j)=>{$('m-'+j).innerHTML=b?`<span class="bad">wrong on ${d(b.c)}</span>`:'<span class="ok">works</span>'});$('m-out').innerHTML=`<p><b class="${v===n?'ok">Correct':'bad">Not correct'}: ${n}.</b> The new function gives ${AMOUNTS.map(f).join(', ')}.</p>`;$('m-next').hidden=false});
-$('m-next').addEventListener('click',()=>{i=(i+1)%CHANGES.length;show()})};show()}
+/* 6: change the line and run its readers */
+{const el=$('lab-file');let i=0;const d=c=>'$'+(c/100).toLocaleString('en-US',{minimumFractionDigits:c%100?2:0});const show=()=>{const[t,f]=LAYOUTS[i];
+el.innerHTML=`<p class="small">Step ${i+1} of ${LAYOUTS.length}</p><p class="q"><b>${t}</b></p><p class="small" style="margin:0">Today, and after the change:</p><pre>${OLDLINE(ROWS[1])}\n${f(ROWS[1])}</pre><div class="scroll"><table><thead><tr><th>Program, and what it does with a line</th><th></th></tr></thead><tbody>${USES.map(([a,c,,,w],j)=>`<tr><td><b>${a}.</b> ${w}<br><code style="white-space:pre-wrap">${esc(c)}</code></td><td id="m-${j}"></td></tr>`).join('')}</tbody></table></div><p>How many of the six go wrong on at least one of the three invoices?</p>${btns('m',['0','1','2','3','4','5','6'])}<div id="m-out" aria-live="polite" style="margin-top:12px;min-height:5em"></div><button type="button" class="next plain" id="m-next" hidden>${i<LAYOUTS.length-1?'Next step':'Start again'}</button>`;
+pick(el,'m',v=>{if(!$('m-next').hidden)return;const k=breaks(f),n=k.filter(Boolean).length;k.forEach((b,j)=>{$('m-'+j).innerHTML=b?`<span class="bad">wrong on ${d(b.r[1])}</span>`:'<span class="ok">works</span>'});$('m-out').innerHTML=`<p><b class="${v===n?'ok">Correct':'bad">Not correct'}: ${n}.</b> ${['An extra zero changes nothing for a program that reads a number.','The bank program gets no number at all, and neither does the spreadsheet. The second customer\'s program stops reading at the comma, so it takes $1,000.50 for $1.','The line no longer ends with LATE, so Orders lets a late customer go on ordering. And four parts aren\'t three, so the first customer\'s bookkeeping refuses every line.','The comma and the extra part each do their damage. Only the support agent can still read every line.'][i]}</p>`;$('m-next').hidden=false});
+$('m-next').addEventListener('click',()=>{i=(i+1)%LAYOUTS.length;show()})};show()}
 /* 7: a rewrite chasing a live system */
-{const el=$('lab-chase'),Q=[12,15,24,40];
-el.innerHTML=`<p class="q"><b>The old Billing does 600 things worth keeping. The new one gets 40 of them a month, while the old one gains 15 new ones a month. When does the new one catch up?</b></p>${btns('c',Q.map(q=>q+' months'))}<div id="c-body" hidden><p id="c-say" style="margin-top:12px"></p>${[['size','Things to rebuild',100,1200,600,50],['speed','Rebuilt per month',5,80,40,5],['growth','New ones a month in the old Billing',0,60,15,5]].map(([k,t,a,b,v,s])=>`<label style="display:block"><span>${t}: <b id="v-c${k}"></b></span><input type="range" style="display:block" id="r-c${k}" min="${a}" max="${b}" step="${s}" value="${v}"></label>`).join('')}<div id="c-fig" style="margin-top:12px"></div><p id="c-out" aria-live="polite"></p></div>`;
+{const el=$('lab-chase'),Q=[20,24,30,48];
+el.innerHTML=`<p class="q"><b>The old Billing does 600 things worth keeping. The new one gets 25 of them a month, while the old one gains 5 new ones a month. When does the new one catch up?</b></p>${btns('c',Q.map(q=>q+' months'))}<div id="c-body" hidden><p id="c-say" style="margin-top:12px"></p>${[['size','Things to rebuild',100,1200,600,50],['speed','Rebuilt per month',5,80,25,5],['growth','New ones a month in the old Billing',0,60,5,5]].map(([k,t,a,b,v,s])=>`<label style="display:block"><span>${t}: <b id="v-c${k}"></b></span><input type="range" style="display:block" id="r-c${k}" min="${a}" max="${b}" step="${s}" value="${v}"></label>`).join('')}<div id="c-fig" style="margin-top:12px"></div><p id="c-out" aria-live="polite"></p></div>`;
 const draw=()=>{const a={size:+$('r-csize').value,speed:+$('r-cspeed').value,growth:+$('r-cgrowth').value};['size','speed','growth'].forEach(k=>$('v-c'+k).textContent=a[k]);const t=chase(a),T=60,top=Math.max(a.size+a.growth*T,a.speed*T,1),X=m=>56+m*6.4,Y=v=>230-v/top*195,ya=Y(a.size+a.growth*T),yb=Y(a.speed*T),near=Math.abs(ya-yb)<18?(18-Math.abs(ya-yb))/2:0,up=ya<=yb?-1:1;
 $('c-fig').innerHTML=svg(560,280,`The old Billing grows from ${a.size} by ${a.growth} a month. The new one grows from 0 by ${a.speed} a month. ${t===Infinity?'They never meet':'They meet after '+Math.round(t)+' months'}.`,tx(10,22,'Things it does','s','','start')+ln(56,230,440,230,'var(--line)',2)+[0,12,24,36,48,60].map(m=>tx(X(m),252,m,'s')).join('')+tx(248,274,'Months','s')+ln(X(0),Y(a.size),X(T),Y(a.size+a.growth*T),B,4)+ln(X(0),Y(0),X(T),Y(a.speed*T),O,4)+tx(450,ya+5+up*near,'old Billing','s',B,'start')+tx(450,yb+5-up*near,'new Billing','s',O,'start')+(t<=T?dot(X(t),Y(a.speed*t),7,G,G):''));
-$('c-out').innerHTML=t===Infinity?'<b class="bad">It never catches up.</b> The old Billing gains at least as fast as the new one is built.':`<b class="${t<=24?'ok':'bad'}">${Math.ceil(t)} months</b> with nothing to switch over to until then.`};
-pick(el,'c',i=>{$('c-body').hidden=false;$('c-say').innerHTML=(i===2?'<b class="ok">Correct.</b>':'<b class="bad">24 months.</b>')+' The gap closes by 40 - 15 = 25 a month, and 600 / 25 = 24. Without the growth it would be 15. Push the growth toward 40 and watch.';draw()});
+$('c-out').innerHTML=t===Infinity?'<b class="bad">It never catches up.</b> The old Billing gains at least as fast as the new one is built.':`<b class="${t<=30?'ok':'bad'}">${Math.ceil(t)} months</b> with nothing to switch over to until then.`};
+pick(el,'c',i=>{$('c-body').hidden=false;$('c-say').innerHTML=(i===2?'<b class="ok">Correct.</b>':'<b class="bad">30 months.</b>')+' The gap closes by 25 - 5 = 20 a month, and 600 ÷ 20 = 30. Without the growth it would be 24. Push the growth toward 25 and watch.';draw()});
 ['size','speed','growth'].forEach(k=>$('r-c'+k).addEventListener('input',draw))}
 
 const menu=outline([
 {q:'What does it do now?',lessons:[['Reading unfamiliar code','Where would the late fee go, and whom would it charge?','Answer one question about code you\'ve never seen, and back the answer with a run.']]},
 {q:'How do I change it safely?',lessons:[['Pinning down behavior','How will you know that your change altered only what you meant it to?','Record what code does before you touch it, and compare old and new on real data.'],['Refactoring in steps','How do you make room for the fee without disturbing anything else?','Rearrange code without changing its results, and keep that apart from changing a rule.']]},
 {q:'Which old code is worth improving?',lessons:[['Finding where the trouble is','Which part of Billing should you improve first?','Use the change history to choose where to look, and know how far to trust it.'],['Technical debt as a decision','Is cleaning up the customer\'s balance worth what it costs?','Put a cost, a saving and a starting point on a cleanup, then do it or decline it.']],after:[['review-1','New cases from the first five lessons.']]},
-{q:'When should old code be replaced?',lessons:[['Changing what others rely on','Who will notice when you change or remove something?','Judge what a change will break for other people, and switch off something they still use.'],['Repair, replace or leave it','Should Billing be rewritten?','Test a proposal to rewrite, and keep the knowledge when people leave.']],after:[['review-2','New cases from all seven lessons.'],['project','One safe change to code you\'re responsible for, and a proposal for its next year.']]}]);
+{q:'When should old code be replaced?',lessons:[['Changing what others rely on','Who will notice when you change or remove something?','Judge what a change will break for other people, and switch off something they still use.'],['Repair, replace or leave it','Should Billing be rewritten?','Test a proposal to rewrite, and choose between repairing, replacing and leaving.']],after:[['review-2','New cases from all seven lessons.'],['project','One safe change to code you\'re responsible for, and a proposal for its next year.']]}]);
 sources([
 [
 "Xin Xia, Lingfeng Bao, David Lo, Zhenchang Xing, Ahmed E. Hassan and Shanping Li, \"Measuring Program Comprehension: A Large-Scale Field Study with Professionals\", IEEE Transactions on Software Engineering 44(10), 2018. Abstract, results, root causes and threats read.",
 "https://xin-xia.github.io/publication/TSE17.pdf",
 "xia"
-],
-[
-"Joel Becker, Nate Rush, Beth Barnes and David Rein, \"Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity\", 2025. Read in part: design, results and factors.",
-"https://arxiv.org/pdf/2507.09089",
-"metr"
-],
-[
-"METR, \"We are Changing our Developer Productivity Experiment Design\", February 2026. Estimates and the section on selection read.",
-"https://metr.org/blog/2026-02-24-uplift-update/",
-"metr2"
 ],
 [
 "Judy Hanwen Shen and Alex Tamkin, \"How AI Impacts Skill Formation\", 2026. Read in part: abstract, results and interaction patterns. The authors worked at Anthropic.",
@@ -1174,11 +1171,6 @@ sources([
 "codered"
 ],
 [
-"Chris Lewis and others, \"Does Bug Prediction Support Human Developers? Findings from a Google Case Study\", ICSE 2013. Abstract and a summary read.",
-"https://neverworkintheory.org/2013/06/06/does-bug-prediction-support-human-developers-findings-from-a-google-case-study.html",
-"lewis"
-],
-[
 "Terese Besker, Antonio Martini and Jan Bosch, \"Software Developer Productivity Loss Due to Technical Debt\", 2019. Read in part: method, results and limits.",
 "https://research.chalmers.se/publication/511450/file/511450_Fulltext.pdf",
 "besker"
@@ -1209,16 +1201,6 @@ sources([
 "netrules"
 ],
 [
-"Raula Gaikovina Kula, Daniel M. German, Ali Ouni, Takashi Ishio and Katsuro Inoue, \"Do Developers Update Their Library Dependencies? An Empirical Study on the Impact of Security Advisories on Library Migration\", 2017. Abstract, sample and survey read.",
-"https://arxiv.org/pdf/1709.04621",
-"kula"
-],
-[
-"Joseph Hejderup and Georgios Gousios, \"Can We Trust Tests To Automate Dependency Updates? A Case Study of Java Projects\", 2021. Abstract and main results read.",
-"https://arxiv.org/pdf/2109.11921",
-"hej"
-],
-[
 "Hyrum Wright, \"Deprecation\", chapter 15 of \"Software Engineering at Google\", 2020. Most of it read.",
 "https://abseil.io/resources/swe-book/html/ch15.html",
 "swe15"
@@ -1237,6 +1219,31 @@ sources([
 "Guilherme Avelino, Eleni Constantinou, Marco Tulio Valente and Alexander Serebrenik, \"On the Abandonment and Survival of Open Source Projects: An Empirical Investigation\", 2019. Abstract and main results read.",
 "https://arxiv.org/pdf/1906.08058",
 "abandon"
+],
+[
+"Git project, \"git-blame\", reference documentation. Description and the passage on searching the history read.",
+"https://code.googlesource.com/git/+/refs/heads/maint/Documentation/git-blame.adoc",
+"blame"
+],
+[
+"Jonathan Corbet, \"Glibc change exposing bugs\", LWN.net, November 10, 2010. The article and most of its comments read.",
+"https://lwn.net/Articles/414467/",
+"lwn"
+],
+[
+"Red Hat Bugzilla, bug 638477, \"Strange sound on mp3 flash website\", opened September 29, 2010. Read in full.",
+"https://bugzilla.redhat.com/show_bug.cgi?id=638477",
+"flash"
+],
+[
+"KDE Bugzilla, bug 275284, \"Valgrind memcpy/memmove redirection stopped working in glibc 2.14/x86_64\", 2011. The comments explaining glibc's two versions read.",
+"https://bugs.kde.org/show_bug.cgi?id=275284",
+"glibc214"
+],
+[
+"Martin Fowler, \"Strangler Fig\", 2024. Read through a summary with quoted passages.",
+"https://www.martinfowler.com/bliki/StranglerFigApplication.html",
+"fig"
 ]
 ],"Each entry says how much of the work was read. The company, Billing and its code are made up. The counts for nopCommerce and Kill Bill in lesson 4, the payback and catch-up models, and any advice without a note are the course's own.");
 views([['start','Start'],['Lessons',menu],['Reviews',['review-1','review-2']],['project','Project'],['sources','Sources']]);
