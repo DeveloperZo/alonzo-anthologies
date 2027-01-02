@@ -49,7 +49,7 @@ svg .s{font-size:14px;fill:var(--soft);font-weight:400}
 .plain{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
-input{width:21px;height:21px;margin:0;flex:none;accent-color:var(--orange)}
+input{width:21px;height:21px;margin:0;flex:none;accent-color:var(--orange)}input[type=range]{width:100%;flex:1 1 auto}
 fieldset{border:0;margin:0 0 10px;padding:0}legend{font-weight:700;padding:0}
 select{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--ink);border-radius:6px;min-height:46px;padding:0 10px;width:100%}
 button:disabled{opacity:.45;cursor:default}
@@ -90,13 +90,16 @@ thead th{border-top:0;color:var(--soft)}
 .kind{color:var(--soft);font-size:15px}
 summary{cursor:pointer;color:var(--blue);min-height:44px;display:flex;align-items:center}
 details>div{background:var(--wash);padding:12px 16px;margin:0 0 12px;border-radius:4px}details>div>:last-child{margin-bottom:0}
-/* the answer to a board or a check, closed until the drawing is done */
+/* an exercise is tactical (use it now) or strategic (judgment, over a longer horizon) */
+.sort-of{margin:26px 0 10px;padding-left:12px;border-left:4px solid var(--blue)}.sort-of.strategic{border-color:var(--orange)}
+.part{margin:22px 0 8px;font-size:21px}
+/* one closed answer under a whole case, in a review or a project */
 .mark{border-top:3px solid var(--green);margin:30px 0 0;padding-top:4px;max-width:calc(66ch + 40px)}.mark>summary{font-weight:600;font-size:17.5px;color:var(--ink)}
 .mark li{margin-bottom:12px}
 .crumb{font-size:15px;color:var(--soft)}
 .pager{margin-top:36px;border-top:1px solid var(--line);padding-top:12px}
 pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;font-size:15px;line-height:1.5;margin:0 0 18px;max-width:calc(66ch + 32px)}
-@media(max-width:760px){nav>div{padding:0 8px;gap:0}nav a,nav button{padding-inline:8px;font-size:14.5px}nav button::after{margin-left:5px}.two,.parts,.steps>div{grid-template-columns:minmax(0,1fr)}.stairs{grid-template-columns:minmax(0,1fr);gap:0}.stairs div{padding-top:12px!important;border-bottom:0;border-radius:0}.out{gap:12px}.out strong{font-size:22px}}
+@media(max-width:760px){nav>div{padding:0 8px;gap:0}nav a,nav button{padding-inline:8px;font-size:14.5px}nav button::after{margin-left:5px}.where li{flex:1 1 45%}.two,.parts,.steps>div{grid-template-columns:minmax(0,1fr)}.stairs{grid-template-columns:minmax(0,1fr);gap:0}.stairs div{padding-top:12px!important;border-bottom:0;border-radius:0}.out{gap:12px}.out strong{font-size:22px}}
 /* shared/course.css: end */
 /* this course only */
 .say{min-height:5.5em;margin-top:10px}
@@ -853,9 +856,9 @@ document.querySelectorAll('[data-s]').forEach(e=>e.innerHTML=e.dataset.s.split('
 own.forEach(o=>{if(!document.querySelector(`[data-s~="${o[2]}"]`))console.error('source never cited',o[2])})};
 
 /* ---------- views: each view is a <section id="v-id">, and #id opens it.
-   ['start','Start'] is a plain tab. ['Boards',['board-1','board-2']] is a menu, and each entry
+   ['start','Start'] is a plain tab. ['Lessons',['lesson-1','lesson-2']] is a menu, and each entry
    is named by its section's h1. {head:'Part 1'} among them is a heading. ['id',null,'tab'] puts a view in that tab's menu. ---------- */
-const views=V=>{const T=[];V.forEach(([a,b,c])=>Array.isArray(b)?T.push([a,b.filter(i=>!i.head),b]):b?T.push([b,[a]]):T.find(t=>t[1].includes(c))[1].push(a));
+const views=V=>{number();const T=[];V.forEach(([a,b,c])=>Array.isArray(b)?T.push([a,b.filter(i=>!i.head),b]):b?T.push([b,[a]]):T.find(t=>t[1].includes(c))[1].push(a));
  const nav=$('nav'),ids=T.flatMap(t=>t[1]),name=i=>$('v-'+i).querySelector('h1').textContent,panel=document.createElement('div');
  panel.className='menu';panel.id='menu';panel.hidden=true;
  nav.innerHTML=T.map(([t,v],i)=>v.length>1?`<button data-t="${i}" aria-expanded="false" aria-controls="menu">${t}</button>`:`<a data-t="${i}" href="#${v[0]}">${t}</a>`).join('');nav.append(panel);
@@ -865,19 +868,34 @@ const views=V=>{const T=[];V.forEach(([a,b,c])=>Array.isArray(b)?T.push([a,b.fil
   tabs.forEach((t,i)=>T[i][1].includes(k)?t.setAttribute('aria-current',T[i][1].length>1?'true':'page'):t.removeAttribute('aria-current'));scrollTo(0,0)};
  nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.closest('a'))close();return}
   const was=b.getAttribute('aria-expanded')==='true';close();if(was)return;
-  const[,v,all=v]=T[b.dataset.t],shut=v.find(i=>$('v-'+i).dataset.shut);
-  panel.innerHTML=(shut?`<p>${$('v-'+shut).dataset.shut}</p>`:'')+all.map(i=>i.head?`<h2>${i.head}</h2>`:`<a href="#${i}" ${i===here()?'aria-current="page"':''}>${name(i)}</a>`).join('');
+  const[,v,all=v]=T[b.dataset.t];
+  panel.innerHTML=all.map(i=>i.head?`<h2>${i.head}</h2>`:`<a href="#${i}" ${i===here()?'aria-current="page"':''}>${name(i)}</a>`).join('');
   b.after(panel);panel.hidden=false;b.setAttribute('aria-expanded','true');panel.style.left=Math.max(16,Math.min(b.offsetLeft,nav.clientWidth-panel.offsetWidth-16))+'px'});
  document.addEventListener('click',e=>{if(!nav.contains(e.target))close()});
  nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget))close()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){const b=nav.querySelector('[aria-expanded=true]');close();b.focus()}});
  addEventListener('hashchange',go);go()};
-/* Views that give away boards stay shut until one button is pressed. It opens all the views in the list. */
-const lock=(ids,why,button,key,back)=>{const all=ids.map(i=>{const v=$('v-'+i),b=document.createElement('div'),g=document.createElement('div');b.append(...v.childNodes);
-  g.innerHTML=`<h1>${b.querySelector('h1').innerHTML.replace('<br>',' ')}</h1><p>${why}</p><button>${button}</button><a class="btn plain" href="#${back}">Back to the boards</a>`;
-  b.hidden=true;v.append(g,b);v.dataset.shut='These open once you\'ve drawn the placement boards.';return[g,b,v]}),open=()=>all.forEach(([g,b,v])=>{g.hidden=true;b.hidden=false;delete v.dataset.shut});
- all.forEach(([g])=>g.querySelector('button').addEventListener('click',()=>{open();scrollTo(0,0);try{localStorage.setItem(key,'1')}catch{}}));
- try{if(localStorage.getItem(key))open()}catch{}};
+
+/* ---------- exercises. Tactical first, then strategic, numbered as one list. See COURSE-GUIDE.md.
+   exercises('x-1',{tactical:[[kind,question,answer,label]],strategic:[...]}) fills <div id="x-1">. The label of the
+   closed answer is "Answer" unless given. Pages that write the same markup by hand look the same. ---------- */
+const exercises=(id,{tactical=[],strategic=[]})=>{const list=(k,t,a)=>a.length?`<h3 class="sort-of ${k}">${t}</h3><ol class="problems ${k}">`+a.map(([kind,q,ans,l='Answer'])=>`<li><span class="kind">${kind}</span>${/^\s*</.test(q)?q:`<p>${q}</p>`}<details><summary>${l}</summary><div>${/^\s*</.test(ans)?ans:`<p>${ans}</p>`}</div></details></li>`).join('')+'</ol>':'';
+ $(id).innerHTML=list('tactical','Tactical',tactical)+list('strategic','Strategic',strategic)};
+const number=()=>document.querySelectorAll('main>section').forEach(s=>{let n=1;s.querySelectorAll('.problems').forEach(o=>{o.start=n;n+=o.children.length})});
+
+/* ---------- the course map. parts: [{q:'What will it cost?',lessons:[[title,question,can]],after:[[view id,what it is]]}].
+   Fills <div id="lessons"> on Start, puts the strip of questions and the lesson's own question on each lesson, adds
+   back and next to every view, and returns the entries for the Lessons menu. Call it before views. ---------- */
+const outline=parts=>{let n=0;const seq=['start'],menu=[],html=[],name=i=>$('v-'+i).querySelector('h1').textContent,
+  strip=p=>`<ol class="where" aria-label="The questions of the course">${parts.map(({q},i)=>`<li${i===p?' class="on"':''}>${i+1}. ${q}</li>`).join('')}</ol>`;
+ parts.forEach(({q,lessons,after=[]},p)=>{menu.push({head:q});
+  html.push(`<h3 class="part">${p+1}. ${q}</h3><div class="steps">`+lessons.map(([t,ask,can])=>{const id='lesson-'+(++n),v=$('v-'+id);seq.push(id);menu.push(id);
+   v.insertAdjacentHTML('afterbegin',strip(p));v.querySelector('h1').insertAdjacentHTML('afterend',`<p class="lead">${ask}</p>`);
+   return`<div><h3><a href="#${id}">${n}. ${t}</a></h3><p>${can}</p></div>`}).join('')
+   +after.map(([id,d])=>{seq.push(id);return`<div><h3><a href="#${id}">${name(id)}</a></h3><p>${d}</p></div>`}).join('')+'</div>')});
+ $('lessons').innerHTML=html.join('');
+ seq.forEach((id,i)=>{const a=seq[i+1],b=seq[i-1];$('v-'+id).insertAdjacentHTML('beforeend',`<div class="pager">${a?`<a class="btn" href="#${a}">${name(a)}</a>`:''}${b?`<a class="btn plain" href="#${b}">${b==='start'?'Start':name(b)}</a>`:''}</div>`)});
+ return menu};
 /* shared/course.js: end */
 /* ---------- figures: start and boards ---------- */
 const lines=(x,y,a,k='',c='',an='middle',h=21)=>a.map((t,i)=>tx(x,y+i*h,t,k,c,an)).join('');

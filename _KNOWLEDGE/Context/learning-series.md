@@ -1,15 +1,21 @@
 # Learning series
 
-Courses in `anthologies/learning-series/`, one self-contained page each: LOGIC-099, LOGIC-100
-and ARCH-100. The rules are in its `COURSE-GUIDE.md`. This file holds decisions the files don't explain.
+Courses in `anthologies/learning-series/`, one self-contained page each, in six subjects:
+LOGIC, ARCH, SENG, COMM, PMO and UXDES, numbered 099 to 105. The rules are in its `COURSE-GUIDE.md`. This file holds decisions the files don't explain.
 
+- **2027-01-02:** Zo on the first LOGIC-102: the examples were "not grounded", and the pacing sounded like
+  "you're trying to run ideas into someones head". The guide's "Pace and grounding" section came from that,
+  and every course has to follow it.
+- **2027-01-01:** Zo asked for the board exercises to go, for exercises "both tactical and strategic in
+  nature", and for 099 to 105 in all five subjects. That replaces the earlier rule against writing later
+  courses ahead. The guide says what the two kinds of exercise are.
 - **2026-12-30:** Zo asked for the courses to be cut to what teaches, and for the series to go on the
   public site. That moved the answers from the `RUBRIC.md` files onto the pages, and took off the
   course process, the lists of later courses and the research about learning. An outline of later
   courses (ARCH-101 to 106 and 200 to 400, LOGIC-101 to 104) is in the git history of the READMEs
-  before that date. Zo wants progress on these courses to decide what comes next (2026-12-28).
-- **Readers are anybody, studying alone.** Pages can't assume somebody will mark a photo. Zo still
-  sends photos of boards, and those are marked against the answers on the page.
+  before that date.
+- **Readers are anybody, studying alone.** Pages can't assume somebody will mark a photo. If Zo
+  sends an answer, mark it against the answer on the page.
 - **How a course reaches the site:** the `StageLearningSeries` emitter copies it. Course links need a
   full page load, set in `spa.inline.ts` beside the same rule for `/resume/`.
 - **Private copies** of the courses exist as claude.ai artifacts from before publication. The site

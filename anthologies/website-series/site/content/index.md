@@ -9,7 +9,7 @@ This is **Alonzo's Anthologies**: writing on systems, AI governance, and technic
 ## Start here
 
 - **[Interactive resume](/resume/#/main-menu)**: Timeline, quests, and printable CV (opens the React app at `/resume/`).
-- **[[learning-series/index|Learning series]]**: Three college-level courses for working adults, in logic and software architecture.
+- **[[learning-series/index|Learning series]]**: College-level courses for working adults, in logic, software and the work around it.
 - **[GitHub](https://github.com/DeveloperZo)**: Source for this site, the resume app, and other projects.
 - **[[where-the-work-goes/index|Where The Work Goes]]**: SDLC in the AI inspired era.
 
