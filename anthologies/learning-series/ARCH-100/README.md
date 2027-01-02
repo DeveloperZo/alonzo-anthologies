@@ -65,8 +65,8 @@ Topics were compared with published syllabi for
 [17-635](https://mse.s3d.cmu.edu/0_documents/syllabi/sp2024/17635-d3-sp2024-software-architecture.pdf) and
 [17-423](https://cmu-swdesign.github.io/), and
 [George Mason SWE 621](https://people.cs.gmu.edu/~tlatoza/teaching/swe621s21/home.html).
-Drivers, quality attributes, modularity, styles, evaluation, documentation of decisions, erosion and a
-project are in all or most of them, and are here.
+Quality attributes, modularity, styles and a project are in most of them. Drivers, evaluation,
+documentation of decisions, and keeping code in line with its design are each in one or two. All are here.
 
 Left out on purpose:
 

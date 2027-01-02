@@ -50,11 +50,11 @@ Compared on 2027-01-01 with [Carnegie Mellon 17-633](https://mse.s3d.cmu.edu/cou
 
 | Topic | Here |
 | --- | --- |
-| What software architecture is, and the architect's role | Lessons 1, 2, 3 and 9. The three courses open with it. Here it's the subject |
+| What software architecture is, and the architect's role | Lessons 1, 2, 3 and 9. All three cover what it is, and George Mason names the architect's role. Here it's the subject |
 | Drivers and quality attributes | Lesson 7, as one of four starting points. How to write scenarios is in ARCH-100 |
 | Domain-driven design, and agile approaches | Lessons 5 to 7: the claim each makes and where it fails |
 | Recording decisions | Lesson 3 on why they matter. Keeping the records is in ARCH-100 |
-| Styles, tactics, evaluation methods, erosion | Left to ARCH-100 and ARCH-103 |
+| Styles, tactics, evaluation methods, and whether code still matches the design | Left to ARCH-100 and ARCH-103 |
 
 **Also left out:** UML, C4 and other notations, since no school depends on one. Enterprise architecture
 frameworks, beyond the idea of a review board, because their subject is a whole company's systems.
