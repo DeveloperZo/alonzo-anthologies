@@ -115,6 +115,9 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 .opts button.yes{box-shadow:inset 0 0 0 3px var(--green);opacity:1}.opts button.no{box-shadow:inset 0 0 0 3px var(--pink);opacity:1}
 .q{font-size:18px}.why{min-height:3.2em}
 .lab button[hidden]{display:none}
+#cs td{padding:8px 10px}
+.blur{filter:blur(5px)}
+.ui button.sec{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--soft)}
 </style>
 </head>
 <body>
@@ -532,7 +535,7 @@ flow('hero','Maya\'s request, and what has to be found out before it can be answ
 flow('fh','How the scanner was meant to work, and what nurses were seen doing',[['Wristband','is on and readable',B],['Scan the wrist','patient is reachable',B],['Scan the packet','label is whole',B],['Match?','somebody sees it',O],['Give the dose','to the right person',G]]);
 fig('f1',820,300,'Guesses placed by how sure the team felt and what it costs to be wrong',
  `<rect x="470" y="20" width="330" height="120" fill="var(--wash)"/>`+ar(90,270,90,20)+ar(90,270,800,270)+tx(445,294,'How unsure you are, once you think about it','s')+lines(44,120,['Cost','of being','wrong'],'s')+
- box(530,46,220,62,'"The wristband','can always be scanned"',P)+box(530,190,220,50,'"They\'ll like the blue case"','',S)+box(140,46,230,62,'"Nurses give medicine','several times a day"','')+box(140,190,230,50,'"It needs charging"','',S)+tx(640,130,'Check these first','',P));
+ box(530,46,220,62,'"The wristband','can always be scanned"',P)+box(530,190,220,50,'"They\'ll like the blue case"','',S)+box(140,46,230,62,'"Nurses give medicine','several times a day"')+box(140,190,230,50,'"It needs charging"','',S)+tx(640,130,'Check these first','',P));
 {const el=$('stock'),n=['Far left','Second','Third','Far right'],v=[12,17,31,40];const d=()=>el.innerHTML='<p class="q">What made people pick one pair over another?</p><div class="opts">'+['The color','Where it lay on the table','What the last person chose','Nothing: it was even'].map((t,i)=>`<button type="button" data-i="${i}">${t}</button>`).join('')+'</div><div id="stg"></div>';d();
  el.addEventListener('click',e=>{const b=e.target.closest('.opts button');if(!b)return;el.querySelectorAll('.opts button').forEach((x,i)=>{x.disabled=true;if(i===1)x.classList.add('yes');else if(x===b)x.classList.add('no')});
  $('stg').innerHTML='<p>Where it lay. The further to the right, the more often a pair was chosen. Nobody mentioned it, and when they were asked about it, nearly everyone denied it.</p>'+svg(760,186,'Share choosing each pair by position, from 12 percent far left to 40 percent far right',n.map((t,i)=>tx(0,32+i*44,t,'','','start')+`<rect x="130" y="${14+i*44}" width="${v[i]*12}" height="26" fill="${i===3?O:S}"/>`+tx(142+v[i]*12,33+i*44,v[i]+'%','','','start')).join(''))})}
@@ -634,7 +637,7 @@ exercises('x-r2',{tactical:[
 const menu=outline([
  {q:'What do you need to know?',lessons:[['Finding the guesses in a plan','Which parts of the plan are really guesses?','Find the costliest guess in a plan, and turn it into a question.'],['What people can and can\'t tell you','Why not just ask the agents what they need?','Choose between asking, watching and counting.']]},
  {q:'How do you find out?',lessons:[['Watching people work','What would nobody think to mention?','Sit beside somebody and come back with observations.'],['Asking about one occasion','Why do good questions get empty answers?','Run an interview that brings back events.'],['How many, and how often','Do all the agents do this, or only the two you met?','Use records first, and write survey questions that don\'t push.'],['Who to talk to, and how many','When have you talked to enough people?','Choose people who differ, and say what the number supports.']],after:[['review-1','Lessons 1 to 6, mixed.']]},
- {q:'What do you make of it?',lessons:[['From notes to findings','What do 60 pages of notes say?','Work up from observations to a finding with its weight.'],['Handing over what you learned','How do your findings reach people who weren\'t there?','Leave something that a team can decide with.']],after:[['review-2','Everything, mixed.'],['project','Two weeks behind one request, and a page that changes a decision.']]}]);
+ {q:'What do you make of what you heard?',lessons:[['From notes to findings','What do 60 pages of notes say?','Work up from observations to a finding with its weight.'],['Handing over what you learned','How do your findings reach people who weren\'t there?','Leave something that a team can decide with.']],after:[['review-2','Everything, mixed.'],['project','Two weeks behind one request, and a page that changes a decision.']]}]);
 sources([
  ['Ross Koppel, Tosha Wetterneck, Joel Leon Telles and Ben-Tzion Karsh, "Workarounds to barcode medication administration systems: their occurrences, causes, and threats to patient safety", Journal of the American Medical Informatics Association 15, 2008.','https://pmc.ncbi.nlm.nih.gov/articles/PMC2442264','koppel'],
  ['Richard Nisbett and Timothy Wilson, "Telling more than we can know: verbal reports on mental processes", Psychological Review 84, 1977.','https://www3.nd.edu/~ghaeffel/Nisbett&Wilson(1977).pdf','nisbett'],
