@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LEARN-100: Learning something well</title>
+<meta name="description" content="How to learn a demanding subject as a working adult: what learning takes, how to practice, and how to know that it worked.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600&display=swap">
+<style>
+/* shared/course.css: start */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17201d);--ink:light-dark(#20262b,#eef3ef);--soft:light-dark(#56616b,#aebbb4);--line:light-dark(#cfd6db,#41504a);--wash:light-dark(#f3f6f7,#1f2b27);
+--blue:light-dark(#1c5db8,#8dbdf7);--green:light-dark(#1d7440,#86d6a1);--orange:light-dark(#b85300,#ffb266);--pink:light-dark(#bd2058,#ff94b5);--strip:light-dark(#ffe8cf,#4a3015)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+/* blue: given or recorded. orange: moving or connecting. green: holds. pink: goes wrong or unknown. */
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+nav{border-bottom:1px solid var(--line);background:var(--bg);position:relative;z-index:5}
+nav>div{max-width:1080px;margin:auto;padding:0 16px;display:flex;flex-wrap:wrap;gap:0 4px;position:relative}
+nav a,nav button{font:500 15.5px/1.3 Inter,system-ui,"Segoe UI",sans-serif;color:var(--soft);background:none;text-decoration:none;border:0;border-radius:0;margin:0;min-height:46px;padding:12px 11px 10px;border-bottom:3px solid transparent;cursor:pointer}
+nav a:hover,nav button:hover{color:var(--ink)}
+nav [aria-current]{color:var(--ink);font-weight:600;border-color:var(--orange)}
+nav button::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 3px 8px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
+nav button[aria-expanded=true]::after{transform:rotate(225deg);margin-bottom:0}
+.menu{position:absolute;top:100%;left:0;width:min(400px,calc(100vw - 32px));max-height:min(70vh,560px);overflow-y:auto;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:0 0 6px 6px;box-shadow:0 12px 28px rgb(0 0 0/.18)}
+.menu[hidden]{display:none}
+.menu a{display:flex;align-items:center;min-height:44px;padding:8px 12px;border:0;border-radius:4px;color:var(--ink);font-weight:400}
+.menu a:hover,.menu a[aria-current]{background:var(--wash)}
+.menu h2{font:600 14px/1.3 Inter,system-ui,"Segoe UI",sans-serif;color:var(--soft);margin:0;padding:12px 12px 4px}
+.menu p{margin:0;padding:8px 12px;font-size:14.5px;color:var(--soft)}
+main{max-width:1080px;margin:auto;padding:clamp(20px,4vw,44px) 16px 72px}
+section[hidden]{display:none}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-weight:600;line-height:1.18;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,42px);margin:0 0 14px}
+h2{font-size:25px;margin:44px 0 10px}
+h3{font-size:18.5px;margin:0 0 6px}
+p{margin:0 0 14px;max-width:66ch}
+ol,ul{margin:0 0 14px;padding-left:1.4em;max-width:66ch}li{margin:0 0 8px}
+a{color:var(--blue)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 44px;align-items:start}
+svg{display:block;width:100%;max-width:560px;margin:0 auto;height:auto}
+svg text{font-family:Inter,system-ui,"Segoe UI",sans-serif;fill:var(--ink);font-size:16px;font-weight:500}
+svg .s{font-size:14px;fill:var(--soft);font-weight:400}
+.change{background:var(--strip);padding:14px 18px;margin:0 0 20px;font-size:18px;border-radius:4px}
+.change b{font:600 18.5px/1.2 "Source Serif 4",Georgia,"Times New Roman",serif;display:block;margin-bottom:4px}
+.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;margin:0 0 20px}
+.parts div{border-top:1px solid var(--line);padding:10px 0 12px}
+.parts p{margin:0}
+.btn,button{display:inline-block;font:600 16px Inter,system-ui,"Segoe UI",sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:11px 20px;min-height:46px;text-decoration:none;cursor:pointer;margin:6px 10px 0 0}
+.plain{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+input{width:21px;height:21px;margin:0;flex:none;accent-color:var(--orange)}input[type=range]{width:100%;flex:1 1 auto}
+fieldset{border:0;margin:0 0 10px;padding:0}legend{font-weight:700;padding:0}
+select{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--ink);border-radius:6px;min-height:46px;padding:0 10px;width:100%}
+button:disabled{opacity:.45;cursor:default}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;border-top:1px solid var(--line);padding-top:12px}
+.out strong{font:600 25px/1.2 "Source Serif 4",Georgia,"Times New Roman",serif;display:block}
+.out p{margin:0 0 8px}
+.bad{color:var(--pink)}.ok{color:var(--green)}
+#say{min-height:5em;margin-top:8px}
+.steps>div{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr);gap:4px 28px;border-top:1px solid var(--line);padding:14px 0}
+.steps p{margin:0}
+.steps>.now{background:var(--strip);padding-inline:12px;margin-inline:-12px;border-radius:4px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px;margin:0 0 24px}
+.small{font-size:15px;color:var(--soft)}
+.stairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;margin:0 0 20px}
+.stairs div{border:1px solid var(--line);border-bottom:0;padding:12px 12px 16px;border-radius:6px 6px 0 0}
+.stairs div:first-child{border-color:var(--orange)}
+.stairs p{margin:0;font-size:16px}
+sup a{text-decoration:none;padding:0 2px}
+#notes li{font-size:15px;overflow-wrap:anywhere}
+.lead{font-size:18.5px;line-height:1.55}
+/* the course's main questions, on top of each lesson, the current one marked */
+.where{list-style:none;display:flex;flex-wrap:wrap;gap:6px 0;padding:0;margin:0 0 26px;max-width:none;font-size:14.5px;color:var(--soft)}
+.where li{margin:0;border-top:3px solid var(--line);padding:7px 18px 0 0;flex:1 1 90px}
+.where .on{border-color:var(--orange);color:var(--ink);font-weight:600}
+/* definition, worked steps, proof, table, problems, readings, back and next */
+.def{border:1px solid var(--blue);border-radius:4px;padding:12px 18px;margin:0 0 20px;max-width:calc(66ch + 40px)}
+.def p{margin:0 0 6px}.def p:last-child{margin:0}
+.work{list-style:none;counter-reset:w;padding:0;max-width:none}
+.work>li{counter-increment:w;position:relative;padding:2px 0 2px 46px;margin:0 0 12px}
+.work>li::before{content:counter(w);position:absolute;left:0;top:0;font:600 21px/1.25 "Source Serif 4",Georgia,"Times New Roman",serif;color:var(--orange)}
+.eq{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-size:19px;line-height:1.45;margin:0 0 16px;padding-left:22px}
+.scroll{overflow-x:auto;margin:0 0 20px}
+table{border-collapse:collapse;font-size:16px;line-height:1.4;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:9px 18px 9px 0;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--soft)}
+.proof td:first-child{color:var(--soft);width:2.5em}.proof td:last-child{color:var(--orange)}
+.problems{padding-left:1.6em;max-width:calc(66ch + 1.6em)}.problems>li{padding:14px 0 6px;margin:0;border-top:1px solid var(--line)}
+.kind{color:var(--soft);font-size:15px}
+summary{cursor:pointer;color:var(--blue);min-height:44px;display:flex;align-items:center}
+details>div{background:var(--wash);padding:12px 16px;margin:0 0 12px;border-radius:4px}details>div>:last-child{margin-bottom:0}
+/* an exercise is tactical (use it now) or strategic (judgment, over a longer horizon) */
+.sort-of{margin:26px 0 10px;padding-left:12px;border-left:4px solid var(--blue)}.sort-of.strategic{border-color:var(--orange)}
+.part{margin:22px 0 8px;font-size:21px}
+/* one closed answer under a whole case, in a review or a project */
+.mark{border-top:3px solid var(--green);margin:30px 0 0;padding-top:4px;max-width:calc(66ch + 40px)}.mark>summary{font-weight:600;font-size:17.5px;color:var(--ink)}
+.mark li{margin-bottom:12px}
+.crumb{font-size:15px;color:var(--soft)}
+.pager{margin-top:36px;border-top:1px solid var(--line);padding-top:12px}
+pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;font-size:15px;line-height:1.5;margin:0 0 18px;max-width:calc(66ch + 32px)}
+@media(max-width:760px){nav>div{padding:0 8px;gap:0}nav a,nav button{padding-inline:8px;font-size:14.5px}nav button::after{margin-left:5px}.where li{flex:1 1 45%}.two,.parts,.steps>div{grid-template-columns:minmax(0,1fr)}.stairs{grid-template-columns:minmax(0,1fr);gap:0}.stairs div{padding-top:12px!important;border-bottom:0;border-radius:0}.out{gap:12px}.out strong{font-size:22px}}
+/* shared/course.css: end */
+.guess{border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin:0 0 22px;max-width:calc(66ch + 36px)}
+.guess p:last-child,.card p:last-child{margin-bottom:0}
+.guess .ask{font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.opts button{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);margin:0;padding:9px 15px;min-height:44px;font-weight:500;font-size:15.5px;text-align:left}
+.opts button[aria-pressed=true]{box-shadow:inset 0 0 0 2.5px var(--orange);font-weight:600}
+.card{border-top:1px solid var(--line);padding:12px 0}
+.card>p{margin-bottom:8px}
+.sl{display:block;cursor:auto}.sl span{display:block}
+.say{min-height:3.2em}
+figure{margin:0 0 24px}figcaption{font-size:15px;color:var(--soft);max-width:66ch;margin-top:8px}
+main>section>div>svg{margin:6px 0 26px}
+</style>
+</head>
+<body>
+<nav aria-label="Course"><div id="nav"></div></nav>
+<main>
+<section id="v-start">
+<p class="crumb"><a href="../">Learning series</a> / LEARN-100</p>
+<h1>Learning something well</h1>
+<p class="lead">You have a job, a limited number of hours and something difficult to learn. This course is about spending those hours so that you can still use what you learned months later, without help.</p>
+<h2>What you have to learn</h2>
+<p>Picture a company that makes the online booking system used by dental clinics. You lead one of its development teams. Everything the system knows, including 40 million appointments, sits in one database. One specialist looks after it.</p>
+<p>The other LEARN courses use the same kind of company. Each one gives you a different job and starts a new story.</p>
+<p>That specialist is leaving. Their last day is Friday, March 26, which is twelve weeks away, and no replacement has been hired. Your director has asked you to take over until there is one, which could be a year.</p>
+<p>You use the database every day, as most developers do. You ask it for data and it answers. You've never had to work out why it has become slow, or why it has stopped answering at all, or get the data back after a failure. From April, when something like that happens at two in the morning, the phone may ring next to your bed. Your director will also pay a firm that can be called in an emergency, and one of your developers will take every second week. Neither the firm nor the developer knows this database. In your weeks the first hour is yours alone, and in the other weeks the developer will call you when they're stuck.</p>
+<p>You can spare five hours a week. That's 60 hours in all. The specialist has offered to give a talk every Monday for an hour, and to record all twelve.</p>
+<div id="hero" style="margin-bottom:24px"></div>
+<p>It's a kind offer. In the course you'll work out with the specialist how to use the same hours better. You don't need to know anything about databases. Each fact is explained when it comes up, and there are only a few.</p>
+<h2>The course, in three parts</h2>
+<div id="lessons"></div>
+<p>Nothing is needed beforehand. <a href="../LEARN-099/">LEARN-099</a> gives the theories behind these methods.</p>
+</section>
+
+<section id="v-lesson-1">
+<h1>Lesson 1: What learning takes</h1>
+<p>You have 60 hours and an offer of twelve talks. Before accepting, it's worth asking what has to be true for anybody to get good at something. Then you can hold the offer up against it.</p>
+<h2>Four conditions</h2>
+<p>Derek Muller trained as a physicist, wrote a doctoral thesis on how people learn from video, and went on to make the science channel Veritasium. In a 2022 video Muller asked why some experts can be trusted and others can't, and went through the research on chess players, doctors, stock pickers and political forecasters. Muller's answer was that four things have to be present.<sup data-s="four foursum"></sup></p>
+<ul>
+<li><b>A subject with patterns in it.</b> Chess has them. The price of a share next week mostly doesn't, so years of watching prices teach very little.</li>
+<li><b>Many attempts.</b> You have to do the thing yourself, again and again. Seeing it done doesn't count.</li>
+<li><b>Feedback, soon.</b> After each attempt you need to find out how it went, while you still remember what you were thinking.</li>
+<li><b>Effort at the edge of what you can do.</b> If it's easy you're repeating, and if it's far too hard you're lost.</li>
+</ul>
+<p>What matters for your plan is how they combine. A great deal of one doesn't make up for having none of another. A thousand attempts with no feedback leave you with a thousand repeated mistakes. So we'll write them as a multiplication.</p>
+<p class="eq">learning = patterns × attempts × feedback × effort</p>
+<p>Muller describes the four in words. The multiplication sign is ours, and it says one thing: if any of them is zero, so is the result. Nobody has measured these on a scale, so don't read the numbers below as anything but a way to find the weakest part of a plan.</p>
+<h2>The twelve talks</h2>
+<p>Start with the offer as it stands. Set each slider to what you think twelve recorded talks would give you, then look at which one is holding the result down.</p>
+<div class="two"><div id="eq-in"></div><div id="eq-out"></div></div>
+<p>Databases do have patterns. When one gets slow there's a reason, and the same few reasons come back. So the first number is high. The other three are low. In a talk you attempt nothing. With no attempt there's nothing to get feedback on. And following a good speaker is easy. The speaker is doing most of the work.</p>
+<div class="def"><p><b>The learning equation</b> (this course's name for it): patterns × attempts × feedback × effort. Use it to ask which factor is nearest to zero, and work on that one first.</p></div>
+<h2>Worked example: rebuilding one Monday</h2>
+<p>You go back to the specialist and ask to change the hour. They agree to try it with the first topic, which is how to find out why a request to the database is slow.</p>
+<ol class="work">
+<li><p><b>Find the factor nearest zero.</b> Attempts. In the talk there aren't any.</p></li>
+<li><p><b>Add attempts.</b> The specialist keeps a practice copy of the database, with made-up patients. They make three requests slow in it, in three different ways. Your job for the week is to find out why.</p></li>
+<li><p><b>Add feedback.</b> You write down your answer for each before you look at theirs. On Monday you compare, and talk about the one you got wrong.</p></li>
+<li><p><b>Check the effort.</b> If you find all three in ten minutes, next week's should be harder. If you can't start, you need an example worked through first.</p></li>
+<li><p><b>Count the cost.</b> The specialist spends an hour planting faults and talking to you. That's the same hour as the talk.</p></li>
+</ol>
+<h2>Where it stops working</h2>
+<p>The equation is about getting better at doing something. If you only need to know a fact once, such as the date a contract ends, look it up. It also says nothing about what you already believe, which is where the next lesson starts. And some subjects do have few patterns. <a href="../LEARN-102/">LEARN-102</a> shows how to tell.</p>
+<h2>Exercises</h2><div id="x-1"></div>
+<h2>Reading</h2>
+<p><a href="https://www.veritasium.com/videos/2022/8/2/the-4-things-you-need-to-be-an-expert">Veritasium, "The 4 things it takes to be an expert"</a>. Watch for the example given for each condition, and ask what it would be in your own work.</p>
+</section>
+
+<section id="v-lesson-2">
+<h1>Lesson 2: Starting from what you already think</h1>
+<p>It's the first week. The topic is why some requests to the database are slow, and you have three slow ones to look into. The natural first step is to read about it. There's a better one, and it takes five minutes.</p>
+<h2>Write down a guess first</h2>
+<p>The specialist gives you one of the three. Clinics can search for a patient by email address, and the search takes eight seconds. The patients are in a table, which you can picture as a very long list, with one line for each patient. There are six million lines.</p>
+<p>"Don't look anything up yet," says the specialist. "Why do you think it's slow?"</p>
+<div id="g-2"></div>
+<p>Most people who've used databases have an idea ready. It may be right, half right or wrong. Writing it down does two things. It shows you what you believe, which you may not have known. And it gives the answer something to hit.</p>
+<h2>What a guess does</h2>
+<p>At Harvard, Catherine Crouch and colleagues tested this with physics demonstrations, such as letting two balls roll down different tracks. Some students only watched. Others first wrote down what they thought would happen. Later, all of them had to explain the same situations on paper.<sup data-s="crouch"></sup></p>
+<div id="f-2"></div>
+<p>Students who only watched explained things hardly better than students who never saw the demonstration: 24% against 22%. With a guess first it was 30%. The guess added about two minutes. None of these figures is high, which tells you how hard explaining is.</p>
+<h2>Why explanations slide off</h2>
+<p>Muller's own research found something close to this. In a study published in 2008, 364 first-year physics students were shown one of four videos. Two of them explained the physics clearly. The other two contained the same explanation, and also said aloud what students usually get wrong, and why it's wrong. Students who saw those gained more than twice as much as those who saw the short, clear explanation.<sup data-s="muller"></sup></p>
+<p>The reason offered is an awkward one. When you hear a clear explanation of something you believe you understand, you don't notice where it disagrees with you. You hear what you already thought.</p>
+<div class="def"><p><b>Prior knowledge:</b> what you already believe about a subject, right or wrong. New information is understood through it.</p></div>
+<h2>Worked example: the slow search</h2>
+<ol class="work">
+<li><p><b>Guess, with a reason.</b> You write: "It's slow because six million is a lot of lines."</p></li>
+<li><p><b>Ask what else would be true if you were right.</b> Then every search of this table should be slow. Searching by patient number takes a fiftieth of a second. So your reason can't be the whole story.</p></li>
+<li><p><b>Look for the difference.</b> The table has an <b>index</b> for patient numbers. That's a separate sorted list which says where each number is, like the index of a book. There's one for email addresses as well.</p></li>
+<li><p><b>Find what stops it.</b> The search asks for the address in small letters, so that "Ana@" and "ana@" match. The index is sorted by the address as it was typed, and the search asks for it in small letters. The two don't match, so the database can't use the index, and reads all six million lines.</p></li>
+<li><p><b>Write down what changed in your picture.</b> "Size alone doesn't make it slow. Having to read everything does. An index helps only if the question matches the way it's sorted."</p></li>
+</ol>
+<p>The last step is the one people skip. Without it, you've fixed a search. With it, you've corrected a belief you'd have used again.</p>
+<h2>Where it stops working</h2>
+<p>A guess needs something to be built from. If you've never met a subject at all, you'll be guessing at random, and that teaches little. Then start with an example (lesson 3). Guessing also goes wrong if you never check. An unchecked guess is one you may remember as the answer.</p>
+<h2>Exercises</h2><div id="x-2"></div>
+<h2>Reading</h2>
+<p><a href="https://core.ac.uk/download/76218714.pdf">Crouch and others, "Classroom demonstrations: learning tools or entertainment?"</a>. Look at the table of results, and at how little time the guess took. <a href="../LEARN-101/">LEARN-101</a> is about beliefs that don't go away this easily.</p>
+</section>
+
+<section id="v-lesson-3">
+<h1>Lesson 3: Not too much at once</h1>
+<p>The first slow search went well. The second one doesn't. It's a report that draws on five tables, and when you ask the database how it plans to answer, you get 40 lines of text. You read them three times and nothing stays.</p>
+<h2>What's filling your head</h2>
+<p>People can hold about three to five separate things in mind at once.<sup data-s="cowan"></sup> A thing can be large, if you already know it as one unit. To the specialist, twelve of those 40 lines are one thing: "it's reading a whole table, and then sorting it." To you they're twelve things.</p>
+<p>Trying harder doesn't help much, because the limit isn't effort. You can only change what has to be held. There are two ways to do that, and they fit different stages.</p>
+<h2>Study a solved one first</h2>
+<p>The first is to start with a problem that somebody else has solved, with every step shown. You don't have to hunt for the way forward, so you can look at why each step was taken.</p>
+<p>It sounds like cheating, and the evidence for it is good. Across 55 studies of mathematics, learners who studied worked examples did better than those who didn't, by about half a standard deviation.<sup data-s="worked"></sup> In a group of 100, with the best first, that would move somebody from 50th place to about 32nd.</p>
+<p>It stops being useful once you know the steps. For people with experience, solving problems with little help works better than being shown.<sup data-s="reversal"></sup> So the solutions should be taken away bit by bit.</p>
+<div id="f-3"></div>
+<div class="def"><p><b>Worked example:</b> a problem with its full solution, each step shown with its reason.</p>
+<p><b>Fading:</b> leaving out more of the solution each time, until you do all of it.</p></div>
+<h2>Learn the parts until they're one thing</h2>
+<p>The second way is to know the pieces so well that several of them become one. In the 40 lines, four phrases do most of the work. They say whether the database is reading a whole table, using an index, matching two tables, or sorting. Spend an hour learning to spot those four, and the same 40 lines become a short story.</p>
+<h2>Worked example: the five-table report</h2>
+<ol class="work">
+<li><p><b>Cut it down.</b> You ask the specialist for a report on two tables. Its plan has eight lines.</p></li>
+<li><p><b>Study a solved one.</b> The specialist has written beside each line what it means, and marked the slow one: a sort of two million lines, to show only the first twenty.</p></li>
+<li><p><b>Do one with the end missing.</b> Another two-table report, explained up to the last three lines. You finish it.</p></li>
+<li><p><b>Do one alone.</b> You get the slow step right, and miss why it was chosen.</p></li>
+<li><p><b>Go back to five tables.</b> It now reads as five familiar things in a row. It takes 25 minutes, and you find it.</p></li>
+</ol>
+<h2>Where it stops working</h2>
+<p>Examples are easy to read and easy to nod at. If you read six in a row without trying one, you're back at the talk. Alternate: one to study, one to do. The same warning applies to cutting things down. Some ideas only make sense together, and if you split them too finely you learn pieces that don't connect.</p>
+<h2>Exercises</h2><div id="x-3"></div>
+<h2>Reading</h2>
+<p><a href="https://singjupost.com/transcript-of-veritasium-what-everyone-gets-wrong-about-ai-and-learning-derek-muller">Derek Muller, "What everyone gets wrong about AI and learning"</a>. The first half is a clear account of what the mind can hold and why effort is needed.</p>
+</section>
+
+<section id="v-lesson-4">
+<h1>Lesson 4: Remembering as practice</h1>
+<p>It's the third week. You have pages of good notes on slow requests, and you plan to spend Thursday evening reading them again. Nearly everybody does this, so it's worth seeing how it compares with the alternative.</p>
+<h2>Read it again, or try to remember it?</h2>
+<p>In 2006 Henry Roediger and Jeffrey Karpicke had 180 students learn a short text about the sun or about sea otters. One group read it in four sessions. Another read it in one session, and in the other three wrote down everything they could remember, with the text put away. A week later everybody was tested.</p>
+<div id="g-4"></div>
+<div id="f-4"></div>
+<p>Five minutes after studying, the readers were ahead, 83% against 71%. A week later it had turned over: 40% for the readers and 61% for those who had been trying to remember.<sup data-s="rk"></sup></p>
+<p>The students had also been asked how much they'd remember. The readers were the most confident of all.<sup data-s="rk"></sup> Reading something a fourth time makes it feel familiar, and the feeling is easily mistaken for knowing.</p>
+<p>So bringing something back from memory is more than a check on learning. It's one of the ways learning happens.</p>
+<div class="def"><p><b>Retrieval practice:</b> learning by bringing something back from memory, without looking, and then checking.</p></div>
+<h2>Does it work for busy professionals?</h2>
+<p>Most of these studies use students. A large trial used more than 26,000 family doctors in the United States. Some were given exam questions again after they'd missed them, and others weren't. On questions they had been given two more times, they got 62% right. Doctors who never saw those questions again got 43%. On newly written questions about the same medicine, more than a year later, the gain was smaller: 60% against 52%.<sup data-s="price"></sup></p>
+<h2>Worked example: Thursday evening</h2>
+<ol class="work">
+<li><p><b>Put the notes away.</b> On a blank page, write everything you can about why a request is slow. It takes ten minutes, and you're annoyed by how little there is.</p></li>
+<li><p><b>Turn it into questions you'll really face.</b> "A search by email is slow. What do I check, in what order?" is better than "What is an index?"</p></li>
+<li><p><b>Check against the notes, in another color.</b> You forgot that the database may choose to read the whole table even when there's an index, because most of the lines are wanted anyway.</p></li>
+<li><p><b>Keep the questions, not the notes.</b> Next time you start from the four questions you missed.</p></li>
+</ol>
+<h2>With an AI assistant beside you</h2>
+<p>You'll be tempted to ask an assistant why the search is slow. It'll tell you, probably correctly, and you'll have read an answer. So use it second. Write your own explanation first. Then ask: "What have I missed?" And check what it says on the machine, because assistants make mistakes in a confident tone. <a href="../LEARN-105/#lesson-5">LEARN-105, lesson 5</a>, has the studies.</p>
+<h2>Where it stops working</h2>
+<p>You can't retrieve what never went in, so first you have to understand it. And if you get something wrong and don't check, you practice the mistake. Over very short intervals rereading wins, as the five-minute result shows. If all you need is to get through a meeting in ten minutes, read your notes.</p>
+<h2>Exercises</h2><div id="x-4"></div>
+<h2>Reading</h2>
+<p><a href="https://www.gwern.net/docs/spaced-repetition/2006-roediger.pdf">Roediger and Karpicke, "Test-enhanced learning"</a>. Look at Experiment 2, and at what the students predicted.</p>
+</section>
+
+<section id="v-lesson-5">
+<h1>Lesson 5: Spreading practice out</h1>
+<p>You now have a good evening's work: try to remember, then check. The remaining question is when to do it. You have nine weeks left, and three more subjects to learn: what makes requests block each other, how to restore the data after a failure, and how to see trouble coming.</p>
+<h2>The same hours, further apart</h2>
+<p>The plan that suggests itself is one subject at a time: three weeks on slow requests, three on blocking, and so on. Each would be finished before the next began. But you need the first one to last until next winter.</p>
+<p>Nicholas Cepeda and colleagues taught 1,354 people a set of obscure facts, had them review once, and tested them up to a year later. What varied was the gap between learning and review.</p>
+<div id="g-5"></div>
+<div id="f-5"></div>
+<p>For a test a year away, a gap of about three weeks was best, and people remembered 77% more than those who reviewed on the same day. For a test after a week, a gap of one day was best. The longer you need to keep something, the longer you can wait before you review it.<sup data-s="cepeda"></sup> If you get it wrong, too long a gap cost much less than too short a one.</p>
+<div class="def"><p><b>Spacing:</b> leaving time between sessions on the same thing.</p></div>
+<h2>Worked example: nine weeks on one page</h2>
+<div id="f-5b"></div>
+<ol class="work">
+<li><p><b>Protect the five hours.</b> They go in the calendar first, and you agree with your director on what won't get done because of them.</p></li>
+<li><p><b>Start each subject and keep it open.</b> Blocking starts in week 4, restoring in week 6, warning signs in week 8.</p></li>
+<li><p><b>Give one of the five hours to old subjects.</b> Every week, one hour goes to questions from earlier weeks, without notes.</p></li>
+<li><p><b>Widen the gaps.</b> What you learned in week 1 came back in week 2. It comes back again in weeks 4, 7 and 11.</p></li>
+<li><p><b>Book the months after.</b> One evening in May, one in August and one in November. By then the specialist is gone and the subject is easy to forget, because most weeks nothing breaks.</p></li>
+</ol>
+<h2>Where it stops working</h2>
+<p>The exact gaps are advice. The study used single facts, and yours aren't. If you remember nothing at all when a subject comes back, the gap was too long, so make the next one shorter. And spacing needs an early start. With four days until an exam, there's little to spread.</p>
+<h2>Exercises</h2><div id="x-5"></div>
+<h2>Reading</h2>
+<p><a href="https://escholarship.org/content/qt0kp5q19x/qt0kp5q19x.pdf?t=lnry4n">Cepeda and others, "Spacing effects in learning"</a>. Look at the figure that shows all the gaps and test dates at once, and find your own.</p>
+</section>
+
+<section id="v-lesson-6">
+<h1>Lesson 6: Mixing different problems</h1>
+<p>It's week six. You've practiced slow requests, and then requests that block each other. In each session you found the cause quickly. Then the specialist plants a fault without saying what kind it is, and you spend 40 minutes looking for a slow request. It was a blocked one.</p>
+<h2>What a page of one kind leaves out</h2>
+<p>When all the problems in a session are of one kind, you know the method before you've read the question. You practice using it. You don't practice choosing it. At two in the morning, nobody will tell you whether you're looking at a slow request or a blocked one. Both look like "the system is hanging".</p>
+<div id="g-6b"></div>
+<div id="f-6b"></div>
+<p>Doug Rohrer and colleagues gave mathematics homework to 54 classes of twelve- and thirteen-year-olds. Half the classes got pages with one kind of problem at a time. The others got the same problems shuffled, so that each could be of any kind. Then everybody got the same short review. About a month after it, in a test nobody had been told about, the first group scored 38% and the second 61%.<sup data-s="rohrer"></sup></p>
+<div class="def"><p><b>Interleaving:</b> mixing different kinds of problem in one session, so that you have to recognize each.</p></div>
+<h2>Worked example: two faults that look alike</h2>
+<ol class="work">
+<li><p><b>Learn each kind by itself first.</b> You did that in weeks 1 to 5. Mixing things you've never met teaches none of them.</p></li>
+<li><p><b>Put two that look alike side by side.</b> In both, the screen hangs. You ask what you could look at to tell them apart.</p></li>
+<li><p><b>Write down the sign.</b> With a slow request, the database is working hard. With a blocked one, it's nearly idle, because everybody is waiting for somebody else.</p></li>
+<li><p><b>From now on, mix.</b> Each week the specialist plants a fault without saying what kind it is. You say which kind you think it is before you look for the cause.</p></li>
+<li><p><b>Count two things:</b> whether you named the right kind, and how long it took you to find the cause. When you name the right kind, you find it quickly. When you don't, you lose half an hour. So recognizing the kind is what you still have to practice, and sessions of one kind would never have shown you that.</p></li>
+</ol>
+<h2>Where it stops working</h2>
+<p>While you're doing it, mixed practice goes worse. In a university physics course, students who got mixed homework made more mistakes on it, and did better on the later tests.<sup data-s="samani"></sup> If you judge by how the evening felt, you'll give up on it. In the mathematics study the mixed pages probably also took longer, and nobody measured that. And there's little point in mixing things that nobody would confuse. Mix those that look alike.</p>
+<h2>Exercises</h2><div id="x-6b"></div>
+<h2>Reading</h2>
+<p><a href="https://Www.Gwern.net/doc/psychology/spaced-repetition/2019-rohrer.pdf">Rohrer and others, "A randomized controlled trial of interleaved mathematics practice"</a>. Look for the limits the authors name themselves.</p>
+</section>
+
+
+<section id="v-review-1">
+<h1>Review 1: lessons 1 to 6</h1>
+<p>A new case for these. An HR manager has ten weeks to learn the employment law of a second country, where the company is opening an office. A local lawyer has sent a 90-page summary and is willing to answer questions.</p>
+<div id="x-r1"></div>
+</section>
+
+<section id="v-lesson-7">
+<h1>Lesson 7: Finding out that you're wrong</h1>
+<p>It's week seven, and the subject is getting the data back after a failure. Every night the system makes a copy of the whole database, called a backup. You've read how to restore one. You've written down the steps from memory and checked them. All of them were right.</p>
+<p>The specialist asks, "Have you done it?"</p>
+<h2>What your notes can't tell you</h2>
+<p>You try that evening, on the practice machine. The restore stops halfway, because the disk is full. You find more space and start again. It works, and takes three hours and ten minutes. The last real restore, two years ago, took one. The data has grown since, and nobody has told your director that the clinics would now be without their calendars for three hours. And what you got back was last night's data. Everything the clinics had entered since was missing.</p>
+<p>Your steps matched your notes. Only the real thing could show you that they weren't enough. Good feedback comes from something that doesn't care what you expected: the machine, the customer, the finished part that fits or doesn't.</p>
+<div id="f-6"></div>
+<h2>What makes feedback useful</h2>
+<p>On average, feedback helps people learn, by about half a standard deviation across 435 studies. Feedback that explains what went wrong and what to do about it does far more than praise or a mark.<sup data-s="wis"></sup> But in an older review more than a third of the results showed people getting worse afterward, and the risk was greatest when the feedback drew attention to the person and away from the task.<sup data-s="kluger"></sup></p>
+<p>That gives you three things to ask for.</p>
+<ul>
+<li><b>About the task.</b> "You checked the disk last. Check it first" can be used. "You're doing well" can't.</li>
+<li><b>Soon enough to connect.</b> You need to remember what you were thinking when you did it.</li>
+<li><b>Able to say no.</b> If nothing you did could have produced a bad result, a good result tells you nothing.</li>
+</ul>
+<div class="def"><p><b>Informative feedback:</b> a result that depends on what you did, arrives while you remember why you did it, and could have come out badly.</p></div>
+<h2>Mistakes you were sure of</h2>
+<p>Write down how sure you are before you check. Researchers have found that people correct a mistake more readily when they'd been confident about it. It surprises them, and sometimes they half knew the right answer.<sup data-s="hyper"></sup> But when they forget the correction, those same confident mistakes are the ones most likely to return.<sup data-s="week"></sup> So a mistake you were sure of goes to the top of next week's questions.</p>
+<h2>Worked example: three sources of feedback for one week</h2>
+<ol class="work">
+<li><p><b>The machine.</b> Restore last night's backup and time it. It works or it doesn't. The backup holds real patients, so the practice machine is locked down like the live one, and you wipe it afterward.</p></li>
+<li><p><b>A comparison.</b> Write your plan for a restore at two in the morning. Then read the specialist's notes from a real one, two years ago. You forgot to tell the clinics.</p></li>
+<li><p><b>The specialist.</b> Ask one narrow question: "What would you have done differently in the first ten minutes?" It gets a better answer than "How did I do?"</p></li>
+</ol>
+<h2>Where it stops working</h2>
+<p>Constant feedback can become a crutch. If the specialist corrects every step as you take it, you learn to wait for the correction. Finish the attempt first. And some work gives its verdict months later, or hides it. Then you have to build the feedback yourself, which <a href="../LEARN-102/#lesson-4">LEARN-102, lesson 4</a> is about.</p>
+<h2>Exercises</h2><div id="x-6"></div>
+<h2>Reading</h2>
+<p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6987456">Wisniewski, Zierer and Hattie, "The power of feedback revisited"</a>. Look at Table 3, which separates the kinds of feedback.</p>
+</section>
+
+<section id="v-lesson-8">
+<h1>Lesson 8: Knowing what you know</h1>
+<p>Week ten. Your director stops you in the hallway and asks, "Are you ready?" You have the feeling that you are. This lesson is about how much that feeling is worth.</p>
+<h2>Three reasons to doubt the feeling</h2>
+<p>You've met the first. In the sea-otter study, the group that reread the text was the most confident and remembered the least.</p>
+<p>The second comes from physics classes at Harvard. In 2019 Louis Deslauriers and colleagues taught the same lesson in two ways. In one, a skilled lecturer explained everything. In the other, students first worked on the problems in small groups and then had them explained. Each of 149 students had one topic each way.<sup data-s="desl"></sup></p>
+<div id="f-7"></div>
+<p>They learned more when they had to work, and felt they had learned less. The struggle that helped them was what made it feel worse.</p>
+<p>The third is about explanations. Leonid Rozenblit and Frank Keil asked people how well they understood everyday devices, such as a zipper or a lock. Then they asked for a written step-by-step explanation of how one works. After trying, nearly everybody rated their own understanding lower.<sup data-s="ioed"></sup> They'd been familiar with the object, and had taken that for knowing how it works.</p>
+<div class="def"><p><b>Fluency:</b> how easily something comes to mind or goes in. It feels like understanding, and often isn't.</p>
+<p><b>Calibration:</b> how well your confidence matches your results.</p></div>
+<h2>Worked example: an answer for your director</h2>
+<ol class="work">
+<li><p><b>Say what "ready" means.</b> You and the specialist agree on it: find the cause of an unnamed fault within 30 minutes, four times out of five, and restore a backup without help.</p></li>
+<li><p><b>Predict first.</b> You think you'd find four of the five.</p></li>
+<li><p><b>Take the test under real conditions.</b> The specialist plants five faults you haven't seen. There are no notes and nobody to ask. You find three in time.</p></li>
+<li><p><b>Read the misses.</b> Both were cases where one request was holding up all the others, and you took them for slow requests. That's a specific gap, and you have two weeks.</p></li>
+<li><p><b>Explain it aloud.</b> You explain blocking to a colleague, step by step. You get stuck at the point where a waiting request makes others wait behind it. That's the piece that's missing.</p></li>
+</ol>
+<div class="change"><b>To your director</b>"Not yet. I found three out of five planted faults last week, and we'd set four as the mark. I miss the cases where requests block each other. I'm spending the next two weeks on those and will take the test again on March 24. I've restored a backup twice on my own. It takes a little over three hours, and we'd lose whatever was entered since the night before. I'd like to talk about copying more often. If I miss the mark again on the 24th, I'd want the specialist available for a paid month in April. Could you ask them now?"</div>
+<h2>Where it stops working</h2>
+<p>A test shows how you do on that kind of test. Five planted faults come from one person's idea of what goes wrong. And some feelings deserve attention. If you can't say what you don't understand but something bothers you, look there.</p>
+<h2>Exercises</h2><div id="x-7"></div>
+<h2>Reading</h2>
+<p><a href="https://openlab.citytech.cuny.edu/gamelab/files/2023/01/Deslauriersa-et-al-2019.pdf">Deslauriers and others, "Measuring actual learning versus feeling of learning"</a>. Look for what the authors told later students at the start of the course.</p>
+</section>
+
+<section id="v-lesson-9">
+<h1>Lesson 9: Using it where nobody told you to</h1>
+<p>On March 24 you found four of the five causes. Two days later the specialist left. In May the clinics' statistics page begins to hang every Monday at nine. It isn't a database page. It belongs to another team, and uses another kind of storage that you've never worked on. They ask whether you have any ideas.</p>
+<p>What you learned over the winter applies here. Whether you'll notice is another matter.</p>
+<h2>Knowing it and thinking of it</h2>
+<p>In 1980 Mary Gick and Keith Holyoak gave students a medical puzzle. A patient has a tumor. A strong ray would destroy it, and would also destroy the healthy tissue on the way. A weak ray is harmless to both. What can the doctor do?</p>
+<div id="g-8"></div>
+<p>The answer is to send several weak rays from different directions, so that they meet at the tumor. Before the puzzle, students had memorized a story about a general who captures a fortress by splitting an army over many roads. It's the same idea. When they were told that the story might help, 11 of 12 solved it. When nobody mentioned the story, 3 of 15 did.<sup data-s="gick"></sup></p>
+<div id="f-8"></div>
+<p>They had the knowledge. What was missing was the thought that it applied. One was about soldiers and the other about medicine, and people search their memory by what things look like on the surface.</p>
+<div class="def"><p><b>Transfer:</b> using something you learned in a situation that looks different from the one you learned it in.</p>
+<p><b>Structure:</b> how the parts of a problem are related, whatever the problem is about.</p></div>
+<h2>What makes it more likely</h2>
+<p>The best-supported way is to compare cases. A review of 57 experiments found that learners who compared two or more cases did better than those who studied them in other ways, by half a standard deviation.<sup data-s="contrast"></sup> When two cases look different and work the same, what they share is the structure.</p>
+<p>So when you've solved something, don't stop at the fix. Ask what it's an example of. Put it into words that don't mention databases.</p>
+<h2>Worked example: the Monday page</h2>
+<ol class="work">
+<li><p><b>Recall two cases.</b> In March, one long report had reserved a table for itself while it ran, which is called a lock, and everybody who needed the table waited. In week one a slow search read everything to find one line.</p></li>
+<li><p><b>Say each without the details.</b> "Many wait for one thing that somebody is holding." "It reads everything because it has no way to go straight there."</p></li>
+<li><p><b>Ask what each would predict on the Monday page.</b> If people are waiting for something held, the machine is idle while the page hangs. If it's reading everything, the machine is busy.</p></li>
+<li><p><b>Look.</b> It's idle. You ask the other team, "What runs on Monday at nine that could be holding something?" A weekly export starts at nine, and locks the file the page reads.</p></li>
+</ol>
+<p>You knew nothing about their storage. You knew what it looks like when many wait for one.</p>
+<h2>Where it stops working</h2>
+<p>Transfer to subjects far from the one you learned is rare, and courses that promise to train "thinking" in general have a poor record. Muller says flatly that there's no general thinking skill: what looks like one is a great deal of knowledge about a subject.<sup data-s="talk"></sup> That puts it more strongly than some researchers would, but it's a good default. A surface match can also mislead you. The Monday page might have been something else, which is why step 4 is to look.</p>
+<h2>Exercises</h2><div id="x-8"></div>
+<h2>Reading</h2>
+<p><a href="https://www.lrdc.pitt.edu/Schunn/papers/ContrastingCasesMeta-AlfieriEtAl2013.pdf">Alfieri, Nokes-Malach and Schunn, "Learning through case comparisons"</a>. Look for when the rule should be given: before or after the cases.</p>
+</section>
+
+<section id="v-review-2">
+<h1>Review 2: the whole course</h1>
+<p>A last new case. The head of purchasing at a furniture maker signs about 30 supplier contracts a year. Until now a lawyer has read each one. From next January the head of purchasing will read the ordinary ones alone, and wants to learn to spot the terms that cause trouble.</p>
+<div id="x-r2"></div>
+</section>
+
+<section id="v-project">
+<h1>Project: a plan for something you have to learn</h1>
+<p class="lead">Choose something your work will need from you within a year, and that you can't do yet. It should be a thing you do, such as "restore the database alone", and not a topic such as "databases".</p>
+<h2>Tactical: the first two weeks</h2>
+<ol class="work">
+<li><p><b>Write the test.</b> What would you have to do, under what conditions, for a colleague who knows the subject to call you ready? Include a number.</p></li>
+<li><p><b>Rate your current plan</b> on the four factors, and name the one nearest zero.</p></li>
+<li><p><b>Write down five things you believe</b> about the subject, before you read anything. Mark how sure you are of each.</p></li>
+<li><p><b>Get one worked example</b> from somebody who knows, with the reasons beside the steps.</p></li>
+<li><p><b>Make two attempts</b> at the thing itself, each with feedback that could have said no.</p></li>
+<li><p><b>Write eight questions</b> from those two weeks and book three dates to answer them without notes.</p></li>
+</ol>
+<p><b>Done when</b> the test is written, both attempts have been checked against something outside your own head, and the three dates are in your calendar.</p>
+<h2>Strategic: the next year</h2>
+<p>Write half a page on these three questions.</p>
+<ul>
+<li>What will you need to be able to do a year from now that you can't do today, and what makes you think so?</li>
+<li>Which of it should you learn, which should somebody else on your team learn, and which should be bought or looked up each time?</li>
+<li>What will you stop doing to find the hours? Name it.</li>
+</ul>
+<details class="mark"><summary>What good looks like</summary><div>
+<ul>
+<li><b>The test could be failed.</b> "Understand our contracts better" can't be. "Find the three costly terms in a contract I haven't seen, in 20 minutes" can.</li>
+<li><b>The weakest factor gets the change.</b> For most people it's attempts or feedback. If your plan adds more reading, look again.</li>
+<li><b>Each of your five beliefs met something that could have shown it wrong.</b> If all five held, say which one came closest to failing.</li>
+<li><b>The feedback came from outside.</b> A machine, a real case with a known result, or a person asked a narrow question.</li>
+<li><b>The year's plan turns something down.</b> A list of everything that would be useful isn't a decision. A good answer names one skill to leave to a colleague, and says what you'd do if that colleague left.</li>
+<li><b>The hours are real.</b> They come out of something named, and they survive a busy month.</li>
+</ul></div></details>
+</section>
+
+<section id="v-sources"></section>
+</main>
+<script>
+/* shared/course.js: start */
+const $=i=>document.getElementById(i);
+/* ---------- drawing. Weights run from 2 (quiet) to 5 (marked). ---------- */
+const ln=(x1,y1,x2,y2,c='var(--ink)',w=3,x='')=>`<path d="M${x1} ${y1}L${x2} ${y2}" fill="none" stroke="${c}" stroke-width="${w*.6}" ${x}/>`;
+const box=(x,y,w,h,t,s='',c='var(--ink)',lw=3,x2='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="none" stroke="${c}" stroke-width="${lw*.6}" ${x2}/>`+tx(x+w/2,y+h/2+(s?-4:6),t)+(s?tx(x+w/2,y+h/2+16,s,'s'):'');
+const tx=(x,y,t,k='',c='',a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${k}" ${c?`style="fill:${c}"`:''}>${t}</text>`;
+const ar=(x1,y1,x2,y2,c='var(--ink)',x='')=>{const a=Math.atan2(y2-y1,x2-x1),h=d=>x2-11*Math.cos(a+d)+' '+(y2-11*Math.sin(a+d));return ln(x1,y1,x2-8*Math.cos(a),y2-8*Math.sin(a),c,3,x)+`<path d="M${x2} ${y2}L${h(.4)}L${h(-.4)}Z" fill="${c}"/>`};
+const svg=(w,h,label,b)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${b}</svg>`;
+/* colour roles, see COURSE-GUIDE.md */
+const O='var(--orange)',P='var(--pink)',G='var(--green)',B='var(--blue)',S='var(--soft)';
+
+/* ---------- lists and sources ---------- */
+const rows=a=>a.map(([h,p,k],i)=>`<div${k==='now'?' class="now"':''}><h3>${h}</h3><p>${p}</p></div>`).join('');
+/* own: the course's sources, [text, link, key] each. In a page, <sup data-s="key key"></sup> becomes
+   the numbered notes for those keys. Call sources last. about: how far to trust them, shown above the list. */
+const sources=(own,about='')=>{$('v-sources').innerHTML=`<h1>Sources</h1>${about&&`<p>${about}</p>`}<ol id="notes">`+own.map(([a,b])=>`<li>${a} <a href="${b}">${b.replace('https://','')}</a></li>`).join('')+'</ol>';
+document.querySelectorAll('[data-s]').forEach(e=>e.innerHTML=e.dataset.s.split(' ').map(k=>{const i=own.findIndex(o=>o[2]===k)+1;if(!i)console.error('no source',k);return`<a href="#sources" aria-label="Source ${i}">${i}</a>`}).join(' '));
+own.forEach(o=>{if(!document.querySelector(`[data-s~="${o[2]}"]`))console.error('source never cited',o[2])})};
+
+/* ---------- views: each view is a <section id="v-id">, and #id opens it.
+   ['start','Start'] is a plain tab. ['Lessons',['lesson-1','lesson-2']] is a menu, and each entry
+   is named by its section's h1. {head:'Part 1'} among them is a heading. ['id',null,'tab'] puts a view in that tab's menu. ---------- */
+const views=V=>{number();const T=[];V.forEach(([a,b,c])=>Array.isArray(b)?T.push([a,b.filter(i=>!i.head),b]):b?T.push([b,[a]]):T.find(t=>t[1].includes(c))[1].push(a));
+ const nav=$('nav'),ids=T.flatMap(t=>t[1]),name=i=>$('v-'+i).querySelector('h1').textContent,panel=document.createElement('div');
+ panel.className='menu';panel.id='menu';panel.hidden=true;
+ nav.innerHTML=T.map(([t,v],i)=>v.length>1?`<button data-t="${i}" aria-expanded="false" aria-controls="menu">${t}</button>`:`<a data-t="${i}" href="#${v[0]}">${t}</a>`).join('');nav.append(panel);
+ const tabs=[...nav.querySelectorAll('[data-t]')],here=()=>ids.includes(location.hash.slice(1))?location.hash.slice(1):ids[0];
+ const close=()=>{panel.hidden=true;tabs.forEach(t=>t.ariaExpanded&&t.setAttribute('aria-expanded','false'))};
+ const go=()=>{const k=here();close();ids.forEach(v=>$('v-'+v).hidden=v!==k);
+  tabs.forEach((t,i)=>T[i][1].includes(k)?t.setAttribute('aria-current',T[i][1].length>1?'true':'page'):t.removeAttribute('aria-current'));scrollTo(0,0)};
+ nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.closest('a'))close();return}
+  const was=b.getAttribute('aria-expanded')==='true';close();if(was)return;
+  const[,v,all=v]=T[b.dataset.t];
+  panel.innerHTML=all.map(i=>i.head?`<h2>${i.head}</h2>`:`<a href="#${i}" ${i===here()?'aria-current="page"':''}>${name(i)}</a>`).join('');
+  b.after(panel);panel.hidden=false;b.setAttribute('aria-expanded','true');panel.style.left=Math.max(16,Math.min(b.offsetLeft,nav.clientWidth-panel.offsetWidth-16))+'px'});
+ document.addEventListener('click',e=>{if(!nav.contains(e.target))close()});
+ nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget))close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){const b=nav.querySelector('[aria-expanded=true]');close();b.focus()}});
+ addEventListener('hashchange',go);go()};
+
+/* ---------- exercises. Tactical first, then strategic, numbered as one list. See COURSE-GUIDE.md.
+   exercises('x-1',{tactical:[[kind,question,answer,label]],strategic:[...]}) fills <div id="x-1">. The label of the
+   closed answer is "Answer" unless given. Pages that write the same markup by hand look the same. ---------- */
+const exercises=(id,{tactical=[],strategic=[]})=>{const list=(k,t,a)=>a.length?`<h3 class="sort-of ${k}">${t}</h3><ol class="problems ${k}">`+a.map(([kind,q,ans,l='Answer'])=>`<li><span class="kind">${kind}</span>${/^\s*</.test(q)?q:`<p>${q}</p>`}<details><summary>${l}</summary><div>${/^\s*</.test(ans)?ans:`<p>${ans}</p>`}</div></details></li>`).join('')+'</ol>':'';
+ $(id).innerHTML=list('tactical','Tactical',tactical)+list('strategic','Strategic',strategic)};
+const number=()=>document.querySelectorAll('main>section').forEach(s=>{let n=1;s.querySelectorAll('.problems').forEach(o=>{o.start=n;n+=o.children.length})});
+
+/* ---------- the course map. parts: [{q:'What will it cost?',lessons:[[title,question,can]],after:[[view id,what it is]]}].
+   Fills <div id="lessons"> on Start, puts the strip of questions and the lesson's own question on each lesson, adds
+   back and next to every view, and returns the entries for the Lessons menu. Call it before views. ---------- */
+const outline=parts=>{let n=0;const seq=['start'],menu=[],html=[],name=i=>$('v-'+i).querySelector('h1').textContent,
+  strip=p=>`<ol class="where" aria-label="The questions of the course">${parts.map(({q},i)=>`<li${i===p?' class="on"':''}>${i+1}. ${q}</li>`).join('')}</ol>`;
+ parts.forEach(({q,lessons,after=[]},p)=>{menu.push({head:q});
+  html.push(`<h3 class="part">${p+1}. ${q}</h3><div class="steps">`+lessons.map(([t,ask,can])=>{const id='lesson-'+(++n),v=$('v-'+id);seq.push(id);menu.push(id);
+   v.insertAdjacentHTML('afterbegin',strip(p));v.querySelector('h1').insertAdjacentHTML('afterend',`<p class="lead">${ask}</p>`);
+   return`<div><h3><a href="#${id}">${n}. ${t}</a></h3><p>${can}</p></div>`}).join('')
+   +after.map(([id,d])=>{seq.push(id);return`<div><h3><a href="#${id}">${name(id)}</a></h3><p>${d}</p></div>`}).join('')+'</div>')});
+ $('lessons').innerHTML=html.join('');
+ seq.forEach((id,i)=>{const a=seq[i+1],b=seq[i-1];$('v-'+id).insertAdjacentHTML('beforeend',`<div class="pager">${a?`<a class="btn" href="#${a}">${name(a)}</a>`:''}${b?`<a class="btn plain" href="#${b}">${b==='start'?'Start':name(b)}</a>`:''}</div>`)});
+ return menu};
+/* shared/course.js: end */
+</script>
+<script>
+/* ---------- helpers for the LEARN pages: bars, a guess before the result, cards to sort, a line chart ---------- */
+/* bars('id','what it shows',[[label,value,colour,text]],{max,zero}) */
+const bars=(id,label,r,{max=100}={})=>{$(id).innerHTML=svg(560,r.length*52+6,label,r.map(([t,v,c=B,s=v+'%'],i)=>{const y=i*52;return tx(0,y+17,t,'','','start')+`<rect x="0" y="${y+25}" width="480" height="15" style="fill:var(--wash)"/><rect x="0" y="${y+25}" width="${480*v/max}" height="15" style="fill:${c}"/>`+tx(490,y+38,s,'','','start')}).join(''))};
+/* guess('id',{q,opts,tell}) asks for a choice, or {q,min,max,step,val,unit,tell} for a number. tell: HTML, or a function of the guess. fig: the id of a figure that stays hidden until then */
+const guess=(id,{q,opts,min,max,step=1,val,unit='',tell,fig})=>{const e=$(id),f=fig&&$(fig),show=g=>{if(f)f.hidden=false;e.querySelector('.tell').innerHTML=typeof tell==='function'?tell(g):tell};if(f)f.hidden=true;e.className='guess';
+ if(opts){e.innerHTML=`<p class="ask">${q}</p><div class="opts">${opts.map((o,i)=>`<button type="button" aria-pressed="false" data-i="${i}">${o}</button>`).join('')}</div><div class="tell" aria-live="polite"></div>`;
+  e.addEventListener('click',v=>{const b=v.target.closest('button');if(!b)return;e.querySelectorAll('button').forEach(k=>k.setAttribute('aria-pressed',k===b));show(+b.dataset.i)})}
+ else{e.innerHTML=`<label class="sl"><span class="ask">${q}</span><span>Your guess: <b class="g"></b></span><input type="range" min="${min}" max="${max}" step="${step}" value="${val}"></label><button type="button">Show the result</button><div class="tell" aria-live="polite" style="margin-top:12px"></div>`;
+  const r=e.querySelector('input'),w=()=>{e.querySelector('.g').textContent=r.value+unit};r.addEventListener('input',w);w();e.querySelector('button').addEventListener('click',()=>show(+r.value))}};
+/* cards('id',['one kind','another'],[[text,index of the right kind,why]]) */
+const cards=(id,kinds,a)=>{$(id).className='guess';$(id).innerHTML=a.map(([t],i)=>`<div class="card"><p>${t}</p><div class="opts">${kinds.map((k,j)=>`<button type="button" aria-pressed="false" data-c="${i}" data-k="${j}">${k}</button>`).join('')}</div><p class="tell" aria-live="polite"></p></div>`).join('');
+ $(id).addEventListener('click',v=>{const b=v.target.closest('button');if(!b)return;const c=b.closest('.card'),[,k,w]=a[b.dataset.c],ok=+b.dataset.k===k;c.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  c.querySelector('.tell').innerHTML=(ok?'<b class="ok">Yes.</b> ':`<b class="bad">Closer to "${kinds[k]}".</b> `)+w})};
+/* chart('label',{x:[min,max],y:[min,max],xt:[[at,text]],yt:[[at,text]],lines:[[points,colour]],dots:[[x,y,colour]],marks:[[x,y,text,anchor,colour]],xl,yl}) returns an svg */
+const chart=(label,{x,y,xt,yt,lines=[],dots=[],marks=[],xl='',yl=''})=>{const X=v=>70+460*(v-x[0])/(x[1]-x[0]),Y=v=>270-225*(v-y[0])/(y[1]-y[0]);
+ return svg(560,335,label,tx(70,22,yl,'s','','start')+ln(70,270,530,270,'var(--line)',3)+yt.map(([v,t])=>ln(70,Y(v),530,Y(v),'var(--line)',1.6)+tx(60,Y(v)+5,t,'s','','end')).join('')+xt.map(([v,t])=>tx(X(v),293,t,'s')).join('')+tx(300,322,xl,'s')
+ +lines.map(([p,c])=>`<polyline points="${p.map(([a,b])=>X(a)+','+Y(b)).join(' ')}" fill="none" stroke="${c}" stroke-width="2.6"/>`).join('')+dots.map(([a,b,c])=>`<circle cx="${X(a)}" cy="${Y(b)}" r="6" style="fill:${c}"/>`).join('')+marks.map(([a,b,t,k='start',c=''])=>tx(X(a),Y(b),t,'',c,k)).join(''))};
+/* chain: boxes left to right with arrows. [[title,small line,colour]] */
+const chain=(label,a,w=560)=>{const g=26,b=(w-4-g*(a.length-1))/a.length;return svg(w,84,label,a.map(([t,s='',c],i)=>{const x=2+i*(b+g);return box(x,8,b,66,t,s,c)+(i?ar(x-g+3,41,x-3,41,O):'')}).join(''))};
+</script>
+<script>
+{
+$('hero').innerHTML=svg(560,120,'Twelve weeks to March 26 with five hours in each, and after that a year alone.',Array.from({length:12},(_,i)=>`<rect x="${4+i*26}" y="40" width="20" height="40" rx="2" style="fill:${B}"/>`).join('')+ln(322,26,322,94,P,4)+tx(4,24,'Twelve weeks, five hours in each','','','start')+tx(4,104,'The specialist is here','s','','start')+ln(330,60,552,60,S,3,'stroke-dasharray="6 6"')+tx(332,24,'March 26','',P,'start')+tx(332,104,'On your own, perhaps a year','s','','start'));
+{const F=[['Patterns','Is there something to learn?',8],['Attempts','How often do you do it yourself?',5],['Feedback','Do you find out how it went?',5],['Effort','Is it at the edge of what you can do?',5]],v=F.map(f=>f[2]),set=[['The twelve talks',[8,1,1,2]],['The rebuilt Mondays',[8,6,7,7]]];
+$('eq-in').innerHTML=F.map(([n,q],i)=>`<label class="sl"><span><b>${n}</b>, <b id="e${i}"></b> of 10. ${q}</span><input type="range" min="0" max="10" value="${v[i]}" data-f="${i}"></label>`).join('')+`<div class="opts" style="margin-top:12px">${set.map(([t],i)=>`<button type="button" data-p="${i}">${t}</button>`).join('')}</div>`;
+const d=()=>{const m=Math.min(...v),p=v.reduce((a,b)=>a*b,1)/100,w=F.filter((_,i)=>v[i]===m).map(f=>f[0].toLowerCase());v.forEach((x,i)=>{$('e'+i).textContent=x;$('eq-in').querySelector(`[data-f="${i}"]`).value=x});
+$('eq-out').innerHTML=svg(460,290,'The four factors as bars, and their product out of 100.',F.map(([n],i)=>tx(110,36+i*44,n,'','','end')+`<rect x="124" y="${20+i*44}" width="300" height="22" style="fill:var(--wash)"/><rect x="124" y="${20+i*44}" width="${v[i]*30}" height="22" style="fill:${v[i]===m?P:B}"/>`).join('')+ln(10,204,450,204,'var(--ink)',3)+tx(110,242,'Learning','','','end')+`<rect x="124" y="222" width="300" height="30" style="fill:var(--wash)"/><rect x="124" y="222" width="${Math.max(p*3,p?1:0)}" height="30" style="fill:${G}"/>`+tx(124,278,p?`${p<1?'less than 1':Math.round(p)} out of 100`:'nothing','s','','start'))+`<p class="say" aria-live="polite">Weakest: <b>${w.length>3?'none stands out':w.join(', ')}</b>.</p>`};
+$('eq-in').addEventListener('input',e=>{if(e.target.dataset.f){v[e.target.dataset.f]=+e.target.value;d()}});$('eq-in').addEventListener('click',e=>{const k=e.target.dataset.p;if(k){set[k][1].forEach((x,i)=>v[i]=x);d()}});d()}
+guess('g-2',{q:'What\'s your guess? Pick the reason that\'s nearest to what you\'d say.',opts:['Six million lines is a lot','It has no sorted list of email addresses to look in','The machine is too small','I have no idea'],tell:g=>['<p>Hold on to that. The worked example below tests it.</p>','<p>A good guess, and a common one. It happens to be wrong here. The worked example shows how you\'d find out.</p>','<p>Possible. If so, other searches on the same machine should be slow as well. The worked example looks at that.</p>','<p>That\'s an honest answer, and useful. Pick the one that seems least unlikely, so that you have something to test.</p>'][g]});
+bars('f-2','Share of students who could explain the result correctly: no demonstration 22 percent, watched 24, guessed first 30, guessed and discussed 32.',[['Never saw the demonstration',22,S],['Only watched',24,P],['Wrote a guess, then watched',30,O],['Guessed, watched and discussed',32,G]],{max:50});
+$('f-3').innerHTML=svg(560,190,'Four problems in a row. In the first every step is given. In each later one more steps are left for you, until the last is all yours.',['Study it','Finish it','Do most of it','Do it all'].map((t,i)=>{const x=10+i*140;return tx(x+55,20,t)+[0,1,2,3].map(j=>{const own=j>=4-[0,1,3,4][i];return`<rect x="${x}" y="${34+j*32}" width="110" height="24" rx="3" fill="none" stroke="${own?O:B}" stroke-width="1.8" ${own?'stroke-dasharray="5 4"':''}/>`+tx(x+55,51+j*32,own?'you':'shown','s',own?O:B)}).join('')}).join(''));
+guess('g-4',{fig:'f-4',q:'Which group remembered more a week later?',opts:['Read it in four sessions','Read it once, then tried to remember it three times','About the same'],tell:g=>g===1?'<p>Yes, and by a wide margin.</p>':'<p>Most people expect that, and so did the students. It went the other way.</p>'});
+$('f-4').innerHTML=chart('Share of the text recalled. Readers fall from 83 to 40 percent in a week, those who practiced remembering from 71 to 61.',{x:[0,1],y:[0,100],xt:[[0.12,'After 5 minutes'],[.88,'After a week']],yt:[[0,'0%'],[50,'50%'],[100,'100%']],yl:'Share of the text remembered',lines:[[[[.12,83],[.88,40]],P],[[[.12,71],[.88,61]],G]],dots:[[.12,83,P],[.88,40,P],[.12,71,G],[.88,61,G]],marks:[[.14,90,'83 Read four times','start',P],[.14,57,'71 Tried to remember','start',G],[.9,38,'40','start',P],[.9,59,'61','start',G]]});
+guess('g-5',{fig:'f-5',q:'The test is a year away and you can review once. How many days after learning should you do it?',min:0,max:105,step:1,val:2,unit:' days',tell:g=>`<p>The best gap in the study was about 21 days. ${g<8?'Most people would do it much sooner.':g>60?'That\'s later than the best, and still better than the same day.':'You were in the right region.'}</p>`});
+$('f-5').innerHTML=svg(560,262,'The best gap before reviewing, for four test dates: 1 day for a test after a week, 11 days for five weeks, 21 days for ten weeks and 21 days for fifty weeks. The gain over same-day review was 10, 59, 111 and 77 percent.',tx(4,20,'Test after','s','','start')+tx(120,20,'Best gap before reviewing','s','','start')+tx(420,20,'Remembered more','s','','start')+[['1 week',1,10],['5 weeks',11,59],['10 weeks',21,111],['50 weeks',21,77]].map(([t,g,p],i)=>{const y=40+i*54;return tx(4,y+21,t,'','','start')+`<rect x="120" y="${y+4}" width="${g*9}" height="24" style="fill:${O}"/>`+tx(128+g*9,y+21,g+(g>1?' days':' day'),'','','start')+tx(420,y+21,'+'+p+'%','',G,'start')}).join('')+tx(556,256,'than with same-day review','s','','end'));
+{const W=[['Slow requests',1,[1,2,3,4,7,11],B],['Blocking',4,[4,5,7,9,12],O],['Restoring',6,[6,7,8,10,12],G],['Warning signs',8,[8,9,10,11],P]];
+$('f-5b').innerHTML=svg(560,232,'Twelve weeks. Each subject starts at a different time and comes back at widening gaps.',Array.from({length:12},(_,i)=>tx(146+i*35,20,i+1,'s')).join('')+tx(4,20,'Week','s','','start')+W.map(([t,,w,c],r)=>tx(4,62+r*46,t,'','','start')+ln(130,56+r*46,545,56+r*46,'var(--line)',2)+w.map(k=>`<circle cx="${146+(k-1)*35}" cy="${56+r*46}" r="9" style="fill:${c}"/>`).join('')).join('')+tx(4,226,'A dot is a week in which the subject comes up','s','','start'))}
+$('f-6').innerHTML=svg(560,196,'Checking your steps against your notes can only show whether you remembered them. Checking against the machine can show that the steps are wrong.',box(4,60,150,70,'Your steps','from memory',B)+ar(158,80,300,40,S)+ar(158,110,300,150,O)+box(306,8,250,66,'Your notes','Did I remember them?',S)+box(306,118,250,66,'The machine','Do they work?',G));
+$('f-7').innerHTML=svg(560,190,'Compared with the lecture, working on the problems first raised test scores by 0.46 standard deviations and lowered the feeling of having learned by 0.56.',ln(280,16,280,160,'var(--ink)',2)+`<rect x="280" y="30" width="161" height="34" style="fill:${G}"/><rect x="84" y="96" width="196" height="34" style="fill:${P}"/>`+tx(270,52,'What they learned','','','end')+tx(450,52,'+0.46','','','start')+tx(290,118,'What they felt they learned','','','start')+tx(76,118,'−0.56','','','end')+tx(280,182,'The lecture is zero. Bars show working on the problems first.','s'));
+guess('g-8',{q:'What would you try?',opts:['Find a path that avoids healthy tissue','Use a ray of medium strength','Send weak rays from several sides','Something else'],tell:g=>g===2?'<p>That\'s the solution. In the study about one student in ten found it with no help at all.</p>':'<p>Many people say so, and it\'s reasonable. There\'s one that always works. Read on.</p>'});
+$('f-8').innerHTML=svg(560,260,'Left, the general\'s small groups take many roads to the fortress. Right, weak rays from many sides meet at the tumor. Below, 11 of 12 solved it when told the story might help, 3 of 15 when not told.',[[130,'The fortress',B],[430,'The tumor',O]].map(([x,t,c])=>[0,1,2,3,4,5].map(i=>{const a=i*Math.PI/3+.3;return ar(x+82*Math.cos(a),105+82*Math.sin(a),x+20*Math.cos(a),105+20*Math.sin(a),c)}).join('')+`<circle cx="${x}" cy="105" r="13" fill="none" stroke="var(--ink)" stroke-width="2.4"/>`+tx(x,16,t)).join('')+tx(130,222,'11 of 12 solved it','',G)+tx(130,244,'told that the story might help','s')+tx(430,222,'3 of 15 solved it','',P)+tx(430,244,'nobody mentioned the story','s'));
+guess('g-6b',{fig:'f-6b',q:'After the homework comes a short review, and a month later a surprise test. Who does better?',opts:['Those who practiced one kind at a time','Those who got them mixed','No difference'],tell:g=>`<p>${g===1?'Yes, ':''}<b>those who got them mixed</b>, by a wide margin.</p>`});
+bars('f-6b','Scores on a surprise test about a month later: one kind of problem at a time 38 percent, mixed 61 percent.',[['One kind of problem at a time',38,S],['Mixed',61,G]]);
+exercises('x-1',{tactical:[
+['Recall','Name the four factors, and say why the course multiplies them and doesn\'t add them.','Patterns in the subject, attempts, feedback, and effort at the edge of what you can do. Multiplying says that a lot of one can\'t make up for the absence of another: if one is zero, so is the result.'],
+['Apply','A new manager wants to get better at job interviews. They do about 20 a year and choose quickly. They never find out how the people they turned down did elsewhere, and hear about the ones they hired only if something goes wrong. Which factor is weakest, and what would raise it?','Feedback. There are attempts, but nearly nothing comes back, and what does come back is one-sided. To raise it: write a prediction at the end of each interview ("will be strong at X, weak at Y"), and compare it with the person\'s first six-month review. It still says nothing about the people turned down, so it raises the factor without making it high.'],
+['This week','Take something you\'re trying to learn now. Rate your present way of doing it from 0 to 10 on each factor, with one fact behind each number.','<p>Done when you have four numbers, each with a fact ("attempts: 2, because I\'ve tried it once in a month"), and one change that raises the lowest.</p><p>If all four came out above 6, ask somebody who has watched you.</p>','What good looks like']],
+strategic:[
+['Judge','Your department has $20,000 for learning next year. One proposal is a subscription to a library of 5,000 video courses for 40 people. The other is to give eight people four paid hours a week for ten weeks, with an expert who sets real problems. Which would you fund, and what would change your mind?','<p>Run both through the factors. The library gives patterns and little else: attempts, feedback and effort are left to each person to arrange, and most won\'t. The second has all four, for a fifth as many people.</p><p>The second is stronger if the department needs particular skills that have to work. The library can be right if the need is broad and shallow, or if people already have projects to practice on.</p><p>Ask what last year\'s library use was after the first month. Dividing the cost by the number of people makes the library look far cheaper, but it counts people who can log in, and many of them won\'t.</p>','Compare your answer']]});
+exercises('x-2',{tactical:[
+['Recall','In the Harvard study, how much did only watching the demonstration help, and what changed the result?','Hardly at all: 24% could explain it, against 22% of those who never saw it. Writing a guess first brought it to 30%, for about two minutes more.'],
+['Apply','You\'re about to read a report on why customers leave your company. Write down what you\'d do in the five minutes before opening it.','Write your own top three reasons, in order, with a rough share for each and how sure you are. Then read, and mark where the report differs. Without the list, whatever it says will seem to be what you expected.'],
+['Analyze','A colleague guessed wrong, read the right answer, said "Of course, I knew that", and moved on. What was lost, and what one question would save it?','The belief behind the wrong guess was never looked at, so it will produce the same mistake in another case. Ask: "What did you think was going on, such that your first answer made sense?" Then say what has to change in that picture.']],
+strategic:[
+['Judge','You\'re taking over a team in a part of the business you don\'t know. You can spend your first month listening with an open mind, or write down in the first week what you think is wrong and test it. Your director favors listening. What do you do?','<p>You\'ll form views in the first week whether you write them down or not. Writing them down makes them visible, so they can be tested. Keep them private at first, because a new manager\'s guess, said aloud, sounds like a decision and will shape what people tell you.</p><p>So: listen in public, predict in private, and go back to the list each Friday to see what has changed. Somebody who knows nothing at all about the field is right to listen first.</p><p></p>','Compare your answer']]});
+exercises('x-3',{tactical:[
+['Recall','Why do worked examples help beginners, and when do they stop helping?','A beginner doesn\'t have to search for the way forward, so attention is free for the reasons behind each step. Once the steps are familiar, the example adds reading and no help, and solving problems works better.'],
+['Apply','You want to teach a colleague to read a company\'s cash-flow statement. You have one from last year, one from this year and one from a competitor. Plan three sessions using fading.','First: last year\'s statement with your notes beside each part, and why it matters. Second: this year\'s, with notes on the first half only, and the colleague completes the rest. Third: the competitor\'s, with no notes, then compare conclusions. The third is also a new company, so it checks that they aren\'t just remembering yours.'],
+['Analyze','A course on spreadsheets shows 30 solved examples in a row, each clear. Learners rate it highly and can\'t do the thirty-first. Explain.','Reading solved examples feels like being able to do them. There were no attempts, so nothing showed the gap. Alternate: study one, do one, and leave more of the steps out as they go.']],
+strategic:[
+['Plan','Your team must move to a new programming language or a new core tool within nine months, while doing its normal work. Two people know it well and eight don\'t. How do you use the two?','<p>Early on, the two are worth most as authors of good examples: real tasks from your own work, solved, with the reasons written beside the steps. Then the eight do tasks with parts left out, and the two review. Later the eight work alone and the two are on call.</p><p>Treat the two differently from the eight. Sending all ten to a beginners\' course wastes their time. Protect their hours, or the normal work will swallow them.</p><p>Hiring a trainer is reasonable if the two can\'t be spared, provided the examples come from your work. Don\'t give the two all the hard tasks because they\'re fast. In month nine you\'d still have only two.</p>','Compare your answer']]});
+exercises('x-4',{tactical:[
+['Recall','What happened after five minutes and after a week in the study of the two texts?','After five minutes those who reread were ahead, 83% to 71%. After a week those who had practiced remembering were ahead, 61% to 40%.'],
+['Apply','You took six pages of notes at a two-day course on negotiation. Turn that into 20 minutes of work that uses this lesson.','Put the notes away. Write, from memory, what you\'d do in a negotiation you have coming up: how you\'d open, what you\'d ask, where you\'d stop. Then compare with the notes and mark what you left out. Turn each gap into a question and answer them again next week.'],
+['This week','At the end of one meeting this week, before you look at anything, write down what was decided, who does what, and by when. Then compare with the minutes or with a colleague.','<p>Done when you have your version, the other version, and a list of the differences.</p><p>Most people are surprised by one of them. That\'s the point: the check is cheap, and the feeling of having followed the meeting wasn\'t evidence.</p>','What good looks like']],
+strategic:[
+['Judge','Your company requires everybody to reread the 30-page security policy each year and check a box. You could replace that with ten questions, spread over the year, about situations people really meet, each with the answer explained. Legal is uneasy, because the checked box is a clear record. What do you recommend?','<p>The two serve different purposes. The checked box proves that people were told. The questions make it more likely that they\'ll know what to do. Keep the record if the law needs it, as a signature on a one-page summary, and move the effort into the questions.</p><p>A good answer names what legal needs, and shows that answers to questions are also a record, and a better one. It also deals with the risk that wrong answers on file look bad.</p><p>What would change it: a regulator who demands the reading itself. Make the case with what people do when a suspicious email arrives. That the policy is boring won\'t persuade legal.</p>','Compare your answer']]});
+exercises('x-5',{tactical:[
+['Recall','How does the best gap depend on when you\'ll need the thing?','The longer you need to keep it, the longer you can wait before reviewing. For a test after a week, a day was best. For one a year away, about three weeks.'],
+['Apply','In five weeks you have to testify before a committee. You can spend six hours preparing. Lay out the hours.','For example: two hours now, an hour about ten days later, another about ten days after that, and two hours in the last week with a colleague asking hard questions. From the second session on, you work without notes. Any plan is good if the subject comes back at least twice, with days between.'],
+['Analyze','A trainer taught 20 people a procedure that they\'ll need in three months. You suggest spreading the practice out. The trainer says, "We did: three hours in the morning and three in the afternoon." What would you answer?','A lunch break isn\'t much of a gap if people need it in three months. Six hours on two days some weeks apart would cost the same, apart from getting everybody together twice. That may be the real reason, and then it should be said.']],
+strategic:[
+['Plan','Once a year your organization practices its plan for a major emergency, for a full day. It costs the same as four shorter exercises. Most people stay about three years. What would you do over the next two years, and what does a full day give you that you\'d lose?','<p>Four shorter ones spread the practice, catch people who have joined since, and allow different situations each time. Without practice, most of the day is forgotten by the next one.</p><p>A full day shows things that short ones can\'t: handoffs, tiredness, whether the phone list works for eight hours. So a good plan has perhaps one longer and two or three short ones, with the kind of emergency not announced.</p><p>Whichever you choose, say how much you expect people to remember eleven months later.</p>','Compare your answer']]});
+exercises('x-6b',{tactical:[
+['Recall','What does mixing different kinds of problem train that practicing one kind at a time doesn\'t?','Recognizing which kind of problem you have. When a page has only one kind, you know the method before reading.'],
+['Analyze','A trainer mixed up the exercises, and scores during the course fell from 76% to 67%. The trainer wants to go back. What would you say?','Lower scores during practice are what you\'d expect, and the students in the physics study also did worse on their mixed homework, and better on the later tests. What counts is how people do later. Ask for a check some weeks after the course before deciding. It\'s also fair to ask whether people had met each kind of problem once before the mixing began.']],
+strategic:[
+['Plan','You run the service desk of a large hospital. Over a year, 30 people have to learn to handle twelve kinds of fault. The textbook has a chapter on each. You may decide on the order and the exercises, and you lose two hours a week of everybody\'s working time. What does the year look like?','<p>Begin with the three or four kinds that are most often confused, and not with chapter 1. Each gets one session by itself, and then they\'re mixed at once. The others join one by one. Kinds that nobody would confuse can stay with the book.</p><p>Every session starts with cases from earlier months, without saying which. Twice in the year, test with real past cases, and count how often people name the right kind.</p><p>Two hours a week for 30 people is about 3,000 hours a year, so ask after three months whether one would do. If people are leaving every few months, a shorter program for the four most common kinds is the better choice.</p>','Compare your answer']]});
+exercises('x-r1',{tactical:[
+['Apply','Dismissing somebody for poor work and letting somebody go because the job has ended look alike, and follow different rules. How should the manager practice them?','First a case or two of each kind by itself. Then mixed cases that don\'t say which kind they are, and the manager names the kind before looking up the rule. Lesson 6.'],
+['Analyze','The manager plans to read the 90-page summary twice, underlining the important parts. Which of the four factors does this plan leave near zero?','Attempts and feedback. Reading the summary isn\'t an attempt at the job, so there\'s nothing to get feedback on. Effort may be low too, since a second reading goes smoothly. The subject has patterns, so that one\'s fine. Lesson 1, and lesson 4 for the second reading.'],
+['Apply','Before reading about notice periods, the manager writes: "An employee can be dismissed with four weeks\' notice." In the new country it takes a stated reason and a formal process. What should the manager write next, and why?','What the guess assumed: that notice is enough, as it is at home. Then how the picture changes: here the reason and the process come first, and notice is a detail. Otherwise the manager learns a new number and keeps the wrong idea. Lesson 2.'],
+['Apply','Suggest three questions for the manager to answer from memory in week three, in a form that fits the job.','They should be situations, for example: "A team leader wants to dismiss somebody in their second month. What do I ask first?" "An employee has been ill for six weeks. What may I not do?" "Somebody asks to work from another country. Who has to agree?" Avoid "What is the notice period?" alone. Lesson 4.']],
+strategic:[
+['Plan','The lawyer charges $300 an hour. The manager can afford ten hours over the ten weeks. How should they be spent, and what should the manager be able to decide alone by the end?','<p>Don\'t spend them on having the summary explained. Spend them on checking attempts: the manager writes what they\'d do in five or six realistic cases, and the lawyer says what\'s wrong and why. One early hour goes to one case worked through aloud.</p><p>Spread them: about one a week, with one kept for three months after the opening. The manager should end up able to handle routine questions and, above all, to recognize the cases that must go to the lawyer.</p><p>Spending the hours on rewriting contracts may be right if nothing has been prepared yet. The usual miss is to aim at knowing the law, when the goal is knowing when to ask. Lessons 1, 3 and 5.</p>','Compare your answer']]});
+exercises('x-6',{tactical:[
+['Recall','What three things make feedback informative?','It depends on what you did, it arrives while you remember why you did it, and it could have come out badly.'],
+['Apply','After a presentation you ask five colleagues, "How was it?" and all say, "Good." Write two better questions.','For example: "What decision do you think I was asking for?" and "At which slide did you stop following?" Each can show a failure, and each is about the talk, not about you. The first is the stronger, because a wrong answer proves that something didn\'t get across.'],
+['Analyze','A salesperson judges their own pitch by whether the customer buys. Name two reasons why that\'s weak feedback, and something better.','Customers buy or don\'t for many reasons that have nothing to do with the pitch, such as budget or timing. And the answer may come months later. Better: after each call, write what the customer said was the main problem, and check it with the customer in the next message. That comes within a day, and depends on the listening.']],
+strategic:[
+['Judge','You manage analysts who write forecasts for next year\'s sales. Results come in twelve months later, when everyone has moved on. A colleague says that in this work, feedback is impossible. What could you set up over the next year?','<p>Break the forecast into parts that can be checked sooner: next month\'s orders, whether a named customer renews, a price change by March. Have analysts write a probability for each, and score them every month. Then compare forecasts with one another before the result is known, and discuss the differences.</p><p>Also test the method on old data: give analysts the figures up to two years ago, and compare their forecast with what happened.</p><p>Your colleague has a point about the yearly total. One number a year teaches very little. So don\'t wait for it. <a href="../LOGIC-102/">LOGIC-102</a> shows how to score forecasts.</p>','Compare your answer']]});
+exercises('x-7',{tactical:[
+['Recall','In the Harvard classes, what did working on the problems first do to learning, and to the feeling of learning?','Learning went up, by about 0.46 standard deviations. The feeling of having learned went down, by about 0.56.'],
+['Apply','Pick something you believe you understand that others depend on, such as how your company sets its prices. Explain it in writing, step by step, in five minutes. Where did you get stuck?','There\'s no single right answer. Look for words that stand in for a step, such as "and then it\'s adjusted". Each one marks something you\'re familiar with and couldn\'t explain. In the research, people rated their own understanding much lower after trying this.','What good looks like'],
+['Analyze','Somebody says they were 90% sure of each of 20 answers and got 14 right. Are they well calibrated? What would you tell them?','No. At 90% they should have gotten about 18. They got 70%. Tell them that their "90% sure" has meant about 70% so far, and that on this subject they should check before acting when they feel that sure.']],
+strategic:[
+['Your work','Choose a role in your organization where somebody is called ready after a set time ("after three months they can work alone"). Replace the time with a test. Say who it would hold back, who it would free earlier, and what could go wrong.','<p>A good answer gives two to four tasks from the real work, the conditions, and a number to reach. It says who judges, and it was tried on somebody who is already good at the job. If they fail it, the test is wrong.</p><p>It expects that some people will be ready sooner. It names a risk, such as people practicing for the test, or being ashamed to fail it, and says what it would do: change the cases, and let them try again without a record.</p>','What good looks like']]});
+exercises('x-8',{tactical:[
+['Recall','Why did so few students solve the tumor puzzle without a hint, when they had all memorized the story?','They didn\'t think of it. The story was about an army and the puzzle about medicine, and people are reminded by what things look like on the surface. The shared structure doesn\'t announce itself.'],
+['Apply','State what these two have in common, without mentioning either: a supermarket opens an express checkout for small baskets; a hospital sets up a separate room for minor injuries.','Small jobs get their own line, so they don\'t wait behind large ones. Once it\'s said that way you can look for it elsewhere, such as small requests to your team. Check that it fits: if the small jobs are rare, somebody stands idle.'],
+['Analyze','A chess champion is hired to teach managers strategy. What would you expect to carry over to business?','Little of the skill itself, since it rests on thousands of board positions. A few habits may carry over if they\'re taught with business cases beside the chess ones, such as asking what the other side wants to do next. Without such cases, expect an enjoyable day.']],
+strategic:[
+['Judge','After every serious failure your organization writes a report of several pages. Over four years there are 60, and the same kinds of failure still happen. You have one person for three months. What should they do with the 60 reports?','<p>Don\'t ask for a summary of each. Ask the person to put them side by side and group them by structure: "one thing everybody depended on", "a warning that went to nobody". Each group gets two or three very different cases, and a sentence that mentions no system. Then use those pairs to train people, and ask in each new project, "Which of these could happen here?"</p><p>A searchable archive sounds sensible, but people search by surface, and the next failure will look different.</p><p>If the 60 turn out to have nothing in common, that\'s also worth knowing, and the money should go elsewhere. The usual miss is to fix each case and never ask what it was a case of.</p>','Compare your answer']]});
+exercises('x-r2',{tactical:[
+['Apply','The lawyer offers a list of the twelve most dangerous terms, with definitions. Design the first two sessions using something better than reading the list.','First: two old contracts, one of which went wrong. The head of purchasing marks what worries them and says why, before the lawyer shows what mattered. Second: one contract worked through with the lawyer\'s reasons beside each term, then another with only half the notes. The list is useful afterward, to check against. Lessons 2 and 3.'],
+['Analyze','After a month the head of purchasing says, "I read contracts much faster now, so I\'m ready." What does the speed show, and what would you ask for?','It shows fluency, which can come from familiarity alone. Ask for a test: five unseen contracts, three with a planted problem, no notes, and a prediction of how many they\'ll find. Lesson 8.'],
+['Analyze','The head of purchasing learns from furniture contracts and then misses the same problem in a contract for cleaning services. What happened, and what would have prevented it?','The term was linked to its surface, such as timber and delivery dates. Comparing contracts from different trades with the same problem would have shown the structure: for example, "the price can change and we can\'t leave". Lesson 9.']],
+strategic:[
+['Plan','Write the head of purchasing\'s plan for the year, on one page. Say what the lawyer does in each quarter, and when it would be safe to stop sending ordinary contracts.','<p>A strong plan uses old contracts whose outcome is known, so there are many attempts with quick feedback. Thirty a year is too few to learn from as they come. The lawyer\'s time shifts from explaining, to checking, to spot checks. Practice returns at widening gaps, in mixed order.</p><p>Stopping depends on a result and not on a date. For example: the head of purchasing and the lawyer read the next 15 contracts separately, and the head misses nothing that the lawyer calls serious. After that the lawyer still reads one in five, and everything above a set value.</p><p>The usual misses are to let January decide, and to forget the cost of one serious miss. Lessons 1 to 9.</p>','Compare your answer']]});
+const menu=outline([
+{q:'What does learning take?',lessons:[
+['What learning takes','Is an offer of twelve good talks a plan?','Find the weakest part of any plan for learning, and fix that first.'],
+['Starting from what you already think','What should you do before you read anything?','Write down a guess with a reason, and use the result to change your picture.']]},
+{q:'How should you practice?',lessons:[
+['Not too much at once','What do you do when you read it three times and nothing stays?','Cut a problem down, study a solved one, and take the help away in steps.'],
+['Remembering as practice','Should you read your notes again on Thursday?','Practice by remembering, with questions that fit the job.'],
+['Spreading practice out','When should you come back to what you learned in the first week?','Lay out weeks of practice so that it lasts.'],
+['Mixing different problems','How do you learn to tell two problems apart when they look the same?','Mix practice so that you have to recognize what you\'re looking at.']],after:[['review-1','Lessons 1 to 6, mixed, on learning another country\'s employment law.']]},
+{q:'Did it work?',lessons:[
+['Finding out that you\'re wrong','Your steps match your notes. Is that enough?','Arrange feedback that could say no, and use confident mistakes well.'],
+['Knowing what you know','Your director asks whether you\'re ready. How would you know?','Replace a feeling with a test, and report the result.'],
+['Using it where nobody told you to','Why don\'t people use what they know on a problem that looks different?','Compare cases, and say what a solution is an example of.']],after:[['review-2','The whole course, on reading supplier contracts.'],['project','A plan for something your work needs from you, for the next two weeks and the next year.']]}]);
+sources([["Veritasium (Derek Muller), \"The 4 things it takes to be an expert\", 2022. The video's page and reference list, and a published summary of the video.", "https://www.veritasium.com/videos/2022/8/2/the-4-things-you-need-to-be-an-expert", "four"],
+["A viewer's summary of the same video, which names the four conditions.", "https://glasp.co/youtube/5eW6Eagr9XA", "foursum"],
+["Crouch and others, \"Classroom demonstrations: learning tools or entertainment?\", 2004.", "https://core.ac.uk/download/76218714.pdf", "crouch"],
+["Muller, Bewes, Sharma and Reimann, \"Saying the wrong thing: improving learning with multimedia by including misconceptions\", 2008.", "https://library.tuit.uz/knigiPDF/Ebsco/8-3848.pdf", "muller"],
+["Cowan, \"The magical mystery four: how is working memory capacity limited, and why?\", 2010.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC2864034", "cowan"],
+["Barbieri and others, \"A meta-analysis of the worked examples effect on mathematics performance\", 2023. Abstract.", "https://link.springer.com/content/pdf/10.1007/s10648-023-09745-1.pdf", "worked"],
+["Tetzlaff and others, a meta-analysis of the expertise reversal effect, 2025.", "https://d-nb.info/1398457086/34", "reversal"],
+["Roediger and Karpicke, \"Test-enhanced learning\", 2006.", "https://www.gwern.net/docs/spaced-repetition/2006-roediger.pdf", "rk"],
+["Price and others, \"The effect of spaced repetition on learning and knowledge transfer in a large cohort of practicing physicians\", 2025. Abstract.", "https://pubmed.ncbi.nlm.nih.gov/39250798/", "price"],
+["Cepeda and others, \"Spacing effects in learning: a temporal ridgeline of optimal retention\", 2008.", "https://escholarship.org/content/qt0kp5q19x/qt0kp5q19x.pdf?t=lnry4n", "cepeda"],
+["Rohrer and others, \"A randomized controlled trial of interleaved mathematics practice\", 2020.", "https://Www.Gwern.net/doc/psychology/spaced-repetition/2019-rohrer.pdf", "rohrer"],
+["Samani and Pan, \"Interleaved practice enhances memory and problem-solving ability in undergraduate physics\", 2021.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC8589969", "samani"],
+["Wisniewski, Zierer and Hattie, \"The power of feedback revisited\", 2020.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC6987456", "wis"],
+["Kluger and DeNisi, \"The effects of feedback interventions on performance\", 1996. Abstract.", "https://cris.huji.ac.il/en/publications/the-effects-of-feedback-interventions-on-performance-a-historical/", "kluger"],
+["Metcalfe and Finn, \"People's hypercorrection of high-confidence errors: did they know it all along?\", 2011.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3079415", "hyper"],
+["Butler, Fazio and Marsh, \"The hypercorrection effect persists over a week, but high-confidence errors return\", 2011. Abstract.", "https://profiles.wustl.edu/en/publications/the-hypercorrection-effect-persists-over-a-week-but-high-confiden/", "week"],
+["Deslauriers and others, \"Measuring actual learning versus feeling of learning in response to being actively engaged in the classroom\", 2019.", "https://openlab.citytech.cuny.edu/gamelab/files/2023/01/Deslauriersa-et-al-2019.pdf", "desl"],
+["Rozenblit and Keil, \"The misunderstood limits of folk science: an illusion of explanatory depth\", 2002. Studies 1 to 11.", "https://pmc.ncbi.nlm.nih.gov/articles/PMC3062901", "ioed"],
+["Gick and Holyoak, \"Analogical problem solving\", 1980. Experiments IV and V.", "https://deepblue.lib.umich.edu/bitstream/handle/2027.42/23210/0000139.pdf;sequence=1", "gick"],
+["Alfieri, Nokes-Malach and Schunn, \"Learning through case comparisons: a meta-analytic review\", 2013.", "https://www.lrdc.pitt.edu/Schunn/papers/ContrastingCasesMeta-AlfieriEtAl2013.pdf", "contrast"],
+["Derek Muller, \"What everyone gets wrong about AI and learning\", a talk at the Perimeter Institute, 2025. Read as a transcript.", "https://singjupost.com/transcript-of-veritasium-what-everyone-gets-wrong-about-ai-and-learning-derek-muller", "talk"]],"The company, the plan and its hours are made up. The database facts describe PostgreSQL and are kept to ones that don't change between versions. The learning equation is the course's own way of writing down four conditions that Derek Muller sets out in words; nobody has measured it as a formula. Where only an abstract or a summary was read, the entry says so.");
+views([['start','Start'],['Lessons',menu],['Reviews',['review-1','review-2']],['project','Project'],['sources','Sources']]);
+}
+</script>
+</body>
+</html>

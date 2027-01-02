@@ -215,3 +215,39 @@ The new page looks better. Does it work better? Eight lessons on expert review, 
 A hundred screens, 12 teams and five designers. Eight lessons on accessibility, design systems, honest persuasion, interfaces that use AI, and making the case for the work.
 
 <!-- end UXDES -->
+
+## Learning and misinformation
+
+<!-- LEARN courses -->
+
+All seven use the same kind of company, each with a different job and a story of its own.
+
+### [LEARN-099: Schools of thought on learning](/learning-series/LEARN-099/)
+
+New people pass the quiz and then pass on 40 calls in 100. Four colleagues know why, and each has a different school of thought behind the answer. Nine lessons on what each school explains, and two popular theories that don't hold up. No background needed.
+
+### [LEARN-100: Learning something well](/learning-series/LEARN-100/)
+
+A specialist leaves in twelve weeks, and you have five hours a week to learn what they know. Nine lessons on spending those hours so that you can still do it months later, built on Derek Muller's four conditions for expertise and the research behind them.
+
+### [LEARN-101: When what you know is wrong](/learning-series/LEARN-101/)
+
+You explain it clearly, everybody nods, and nobody changes their mind. Eight lessons on finding the idea underneath, and on what does move it, with your own ideas last.
+
+### [LEARN-102: Practice and expertise](/learning-series/LEARN-102/)
+
+Two people on the team find nearly every fault, and they can't go on forever. Eight lessons on what makes practice work, what it can't do, and when to trust somebody's judgment.
+
+### [LEARN-103: Checking what you're told](/learning-series/LEARN-103/)
+
+A supplier's slides make five claims, and you have two weeks. Nine lessons on finding out what's worth believing: sources, numbers, studies, pictures and answers from AI.
+
+### [LEARN-104: Correcting what isn't true](/learning-series/LEARN-104/)
+
+The system was down for nine hours, and a post says you were hacked. Eight lessons on whether to answer, what to say, what a correction can do, and how to be ready the next time.
+
+### [LEARN-105: Helping other people learn](/learning-series/LEARN-105/)
+
+24 new people start on April 5, and you have four weeks with them. Eight lessons on planning from the job back, explaining, practice, AI assistants, and finding out whether it worked.
+
+<!-- end LEARN -->

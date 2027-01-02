@@ -151,7 +151,7 @@ The research behind these rules, which is about learning and so stays off the pa
 
 ## Who teaches what
 
-Six subjects, each numbered 099 (the schools of thought, for orientation) and then 100 to 105.
+Seven subjects, each numbered 099 (the schools of thought, for orientation) and then 100 to 105.
 Where two subjects meet, one teaches it and the other links to it.
 
 | Subject | Teaches | Leaves to others |
@@ -162,6 +162,7 @@ Where two subjects meet, one teaches it and the other links to it.
 | COMM | Speaking, writing and being understood | Whether the argument holds to LOGIC |
 | PMO | Scope, schedule, risk, people and money in a project | How the software is built to SENG |
 | UXDES | What people need, and how screens, flows, information structure, forms and design systems meet it | Requirements and code to SENG, writing in general to COMM, experiment statistics to LOGIC |
+| LEARN | How people learn and become expert, teaching others, checking claims, and correcting false ones | How strong evidence is, in numbers, to LOGIC; persuasion and crisis statements to COMM |
 
 ## The shared files
 
