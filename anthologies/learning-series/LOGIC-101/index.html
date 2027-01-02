@@ -109,6 +109,8 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 .fold{border-top:1px solid var(--line)}.fold>summary{font-weight:600;color:var(--ink)}.fold>div{background:none;padding:4px 0 12px}
 .trio{display:flex;flex-wrap:wrap;gap:12px 24px;margin:0 0 20px}.trio p{margin:0 0 6px;min-height:3em}.trio>div{flex:1 1 240px;max-width:300px}
 .say{min-height:3.5em;margin-top:10px}
+/* a message the reader sends: framed, where a rule or a question that arrives is shaded */
+.send{background:none;border:1.5px solid var(--ink)}
 .row{display:flex;flex-wrap:wrap}.row label{margin-right:20px}
 .row .pick{margin:0 8px 8px 0;background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink);padding:9px 14px}
 #o-4{margin-top:18px}[id^=fig-]{margin-bottom:14px}td[colspan]{padding-top:20px;border-top:0}
@@ -143,7 +145,7 @@ button[hidden]{display:none}
 <p>The company, its people and its figures are made up. The court cases, the audit, the research and the people named in them are real, and the numbered notes say where each comes from.</p>
 <h2>The course, in four parts</h2>
 <div id="lessons"></div>
-<p>The course uses if-then, truth tables and simple proofs, which are lessons 1 to 3 of <a href="../LOGIC-100/">LOGIC-100</a>. You don't need to have met any symbols. They're introduced one at a time, each beside the sentence it stands for, and from lesson 2 on, every lesson has a list of the ones met so far.</p>
+<p>The course uses if-then, truth tables and simple proofs, which are lessons 1 to 3 of <a href="../LOGIC-100/">LOGIC-100</a>. You don't need to have met any symbols. They're introduced one at a time, each beside the sentence it stands for, and from lesson 2 on, every lesson has two closed lists near the top: the symbols met so far, and the rules settled so far.</p>
 </section>
 
 <section id="v-lesson-1">
@@ -163,7 +165,7 @@ button[hidden]{display:none}
 <div class="pair"><p>Finance approves or the director signs.</p><p><i class="f">F ∨ D</i></p></div>
 <p>Read it as "F or D". The two signs are easy to confuse at first. It may help that <i class="f n">∧</i> looks a little like the A of "and".</p>
 <h2>Brackets show what goes together</h2>
-<p>Now we can write the whole rule, or at least what it asks for before a payment goes out. We'll take it that no payment goes out in any other way. If we simply copy the sentence from left to right we get L ∧ F ∨ D, and that's as unclear as the English was. What's missing is a way to say which two parts belong together. Brackets do that, as they do in arithmetic.</p>
+<p>Now we can write the whole rule, or at least what it asks for before a payment goes out. If we simply copy the sentence from left to right we get L ∧ F ∨ D, and that's as unclear as the English was. What's missing is a way to say which two parts belong together. Brackets do that, as they do in arithmetic.</p>
 <p>In the first reading, the two approvals belong together, and the director's signature is another way to get the payment out.</p>
 <div class="pair"><p>Legal and Finance both approve, or else the director signs.</p><p><i class="f">(L ∧ F) ∨ D</i></p></div>
 <p>In the second, Finance and the director belong together. Either of them will do, but Legal is always needed.</p>
@@ -180,8 +182,9 @@ button[hidden]{display:none}
 <div><div id="o-1" class="out"></div><p id="s-1" class="say" aria-live="polite"></p></div></div>
 <p>Three approvals, each given or not, make eight kinds of payment. The readings disagree on two of them: the director has signed and Legal hasn't approved, with or without Finance. So everything that's unclear in the sentence comes down to the question Priya asked.</p>
 <p>That gives you something useful to send to the finance director. It wouldn't get you far to ask where the brackets go. It's easier to answer a question about one payment.</p>
-<div class="change"><b>To the finance director</b>"Suppose you've signed for a $4,000 elevator repair, and Legal hasn't approved it. Should the payment go out?"</div>
+<div class="change send"><b>To the finance director</b>"Suppose you've signed for a $4,000 elevator repair, and Legal hasn't approved it. Should the payment go out?"</div>
 <p>The answer comes back the same day: no, Legal always has to agree. So the rule is the second reading, <i class="f n">L ∧ (F ∨ D)</i>, and that's what goes to Priya.</p>
+<p>Legal doesn't read 2,000 invoices a month to do this. Its approval means that it has confirmed there's a contract covering the work, and for a regular supplier that takes one look at a list.</p>
 <div class="def">
 <p><b>Main connective:</b> the sign that's applied last, at the top of the tree. In <i class="f n">L ∧ (F ∨ D)</i> it's the "and".</p>
 <p><b>Scope:</b> the part of the formula that a sign applies to, which is everything below it in the tree. In the same formula, the scope of the "or" is F and D.</p>
@@ -192,14 +195,18 @@ button[hidden]{display:none}
 <p>The dairy said they were. It read the last words as two kinds of work, packing and distribution. The drivers read them as one kind of work, packing, which might be done for shipment or for distribution.<sup data-s="oak"></sup> With brackets, the two readings look like this:</p>
 <div class="pair"><p>The dairy's reading</p><p><i class="f">(packing for shipment) or (distribution)</i></p></div>
 <div class="pair"><p>The drivers' reading</p><p><i class="f">packing for (shipment or distribution)</i></p></div>
-<p>In 2017 a federal appeals court decided that the words alone didn't settle it. Maine's courts read an unclear wage law in the way that protects workers, so the drivers' reading won the appeal.<sup data-s="oak"></sup> The dairy later agreed to pay $5 million to settle the case, and the legislature rewrote the list with semicolons, ending in "packing for shipment; or distributing of".<sup data-s="aba"></sup></p>
+<p>In 2017 a federal appeals court decided that the words alone didn't settle it. Maine's courts read an unclear wage law in the way that protects workers, so the drivers' reading won the appeal.<sup data-s="oak"></sup> The dairy later agreed to pay $5 million to settle the case, and the legislature rewrote the list with semicolons, ending in "packing for shipment; or distributing of".<sup data-s="aba"></sup> That made distribution an item of its own, which was the dairy's reading.</p>
 <h2>Two more signs: "not" and "if"</h2>
 <p>The next rule on Priya's list has a "not" and an "if" in it, so we need a sign for each.</p>
 <p>The sign for "not" is <i class="f n">¬</i>. It goes in front of what it denies, and it applies only to what comes straight after it. If B says that a supplier is blocked:</p>
 <div class="pair"><p>The supplier isn't blocked.</p><p><i class="f">¬B</i></p></div>
 <p>The sign for "if … then" is an arrow, <i class="f n">→</i>. What comes before the arrow is the "if" part. If P says that a supplier is paid, and C says that it has a contract:</p>
 <div class="pair"><p>If a supplier is paid, then it has a contract.</p><p><i class="f">P → C</i></p></div>
-<p>As in <a href="../LOGIC-100/#lesson-1">LOGIC-100</a>, an if-then rules out exactly one situation: the first part is true and the second is false. Here, that's a supplier that's paid without a contract. "A supplier is paid <b>only if</b> it has a contract" rules out the same situation, so it has the same formula.</p>
+<p>As in <a href="../LOGIC-100/#lesson-1">LOGIC-100</a>, an if-then rules out exactly one situation: the first part is true and the second is false. Here, that's a supplier that's paid without a contract.</p>
+<p>"Only if" takes a moment longer. Take the sentence "a supplier is paid <b>only if</b> it has a contract". It's tempting to put the contract in front, because it comes after the word "if". But the sentence doesn't say that having a contract gets a supplier paid. It says that you won't find a supplier that's paid and has no contract. That's the situation <i class="f n">P → C</i> rules out, so "paid" goes in front here too.</p>
+<p>The release rule is an "only if" as well. <i class="f n">L ∧ (F ∨ D)</i> is what has to be true before a payment goes out. With R for "the payment is released", the whole rule is:</p>
+<div class="pair"><p>A payment is released only if Legal approves, and Finance or the director does.</p><p><i class="f">R → (L ∧ (F ∨ D))</i></p></div>
+<p>The arrow runs one way. Another rule may still ask for something more before the same payment is released, and we'll meet some that do.</p>
 <h2>Worked example: a rule from Operations</h2>
 <div class="change"><b>From the purchasing guide</b>A supplier may be paid only if it has a contract and isn't blocked, unless the work was an emergency.</div>
 <div class="two"><ol class="work">
@@ -208,16 +215,16 @@ button[hidden]{display:none}
 <li><p><b>Take the first part.</b> "May be paid only if" is an if-then, with "paid" in front: <i class="f n">P → (…)</i>.</p></li>
 <li><p><b>Fill in what's needed.</b> A contract, and not blocked: <i class="f n">C ∧ ¬B</i>.</p></li>
 <li><p><b>Put it together.</b> <i class="f">(P → (C ∧ ¬B)) ∨ E</i>. In words: if the supplier is paid then it has a contract and isn't blocked, or else it was an emergency.</p></li>
-<li><p><b>Read it back as what it rules out.</b> An "or" is false only when both sides are. So the rule is broken when the work wasn't an emergency and the supplier was paid without a contract, or was paid while blocked.</p></li>
+<li><p><b>Read it back as what it rules out.</b> An "or" is false only when both sides are. So the rule is broken when two things are both true: the work wasn't an emergency, and the supplier was paid while it had no contract or was blocked.</p></li>
 </ol><div id="fig-1c"></div></div>
 <p>The last step is the one that catches mistakes. You don't have to show Operations any symbols. You can ask them about the cases.</p>
-<div class="change"><b>To Operations</b>"As I read your rule, it stops us paying a supplier that has no contract or is blocked, and none of that applies in an emergency. So in an emergency we could pay a supplier we've blocked. Is that what you intended?"</div>
+<div class="change send"><b>To Operations</b>"As I read your rule, it stops us paying a supplier that has no contract or is blocked, and none of that applies in an emergency. So in an emergency we could pay a supplier we've blocked. Is that what you intended?"</div>
 <p>Operations replies that they never meant to pay a blocked supplier. They'd been thinking of suppliers whose contract wasn't ready yet. When they take that to Legal, Legal says that it wants a contract in every case, however urgent the work is, and that it can write a short one within the hour. So the exception comes out of the rule, and what Priya builds is <i class="f n">P → (C ∧ ¬B)</i>. That was much easier to settle now than after the software was running.</p>
 <h2>Going deeper</h2>
 <details class="fold"><summary>A fifth sign: "if and only if"</summary><div>
-<p>Some rules run in both directions. "A payment is released if, and only if, Legal approves" says that approval is needed and also that it's enough. The sign is a double arrow, and it's true when the two sides are both true or both false. With R for "the payment is released":</p>
-<div class="pair"><p>The payment is released if and only if Legal approves.</p><p><i class="f">R ↔ L</i></p></div>
-<p>It says the same as <i class="f">(R → L) ∧ (L → R)</i>. Textbooks count it among the basic signs. We won't need it in the rest of the course.</p></div></details>
+<p>Some rules run in both directions. "A visitor is let in if, and only if, they have a badge" says that a badge is needed and also that it's enough. The sign is a double arrow, and it's true when the two sides are both true or both false. With V for "the visitor is let in" and B for "the visitor has a badge":</p>
+<div class="pair"><p>A visitor is let in if and only if they have a badge.</p><p><i class="f">V ↔ B</i></p></div>
+<p>It says the same as <i class="f">(V → B) ∧ (B → V)</i>. Textbooks count it among the basic signs. We won't need it in the rest of the course.</p></div></details>
 <details class="fold"><summary>How often do people get translations wrong?</summary><div>
 <p>One logic textbook marks its exercises by machine, so there are counts. Between 2001 and 2010 the program saw work from more than 55,000 students. Of about 4.6 million first attempts at turning an English sentence into symbols, 70% were right and 13% were wrong. Most of the rest were missing or weren't proper formulas.<sup data-s="edm11"></sup></p>
 <p>The hardest sentences were hard because of scope. "Neither e nor a is to the right of c and to the left of b" was wrong on 54.4% of 34,608 first attempts.<sup data-s="edm11"></sup> In an earlier study of one exercise with about 20 sentences, 14% of its 2,558 students got through without an error.<sup data-s="edm09"></sup> These were students translating sentences about simple geometric scenes, so the figures don't tell you the rate for people reading contracts.</p></div></details>
@@ -240,7 +247,8 @@ button[hidden]{display:none}
 <div class="change"><b>From Operations' purchasing guide</b>Hold an invoice if it has no order number and the goods haven't arrived.</div>
 <p>Priya would like to build this once. They look like one rule written from two directions, and she asks whether she can use either. We want a way to answer that without relying on how the sentences sound.</p>
 <h2>Trying every kind of invoice</h2>
-<p>Two facts matter here. N: the invoice has an order number. G: the goods have arrived. That makes only four kinds of invoice, so we can go through them all. We'll take it that each sentence gives the only reason for holding one.</p>
+<p>Two facts matter here. N: the invoice has an order number. G: the goods have arrived. That makes only four kinds of invoice, so we can go through them all. For a repair there are no goods, so "arrived" means that the building manager has confirmed the work is done.</p>
+<p>We'll take it that each sentence gives the only reason for holding an invoice. Then there's no need for a letter for "hold", as both sentences are about the same action. It's enough to compare when each one says to hold.</p>
 <div class="scroll"><table><thead><tr><th>Order number?</th><th>Goods arrived?</th><th>Finance</th><th>Operations</th></tr></thead><tbody>
 <tr><td>yes</td><td>yes</td><td>pays it</td><td>pays it</td></tr>
 <tr class="hitc"><td>yes</td><td>no</td><td>holds it</td><td>pays it</td></tr>
@@ -264,8 +272,8 @@ button[hidden]{display:none}
 <div class="two"><fieldset id="rw"></fieldset><div><div id="t-2" class="scroll"></div><p id="s-2" class="say" aria-live="polite"></p></div></div>
 <p>The first is the one to use. So the answer to Priya is that the two documents disagree, that Finance's rule is the safer one, and that it can be written as "hold an invoice if the order number or the goods are missing". You can ask Operations to confirm it with a single case: an invoice with an order number, for goods that never came.</p>
 <h2>Worked example: shortening a long rule</h2>
-<p>Knowing when two wordings are equivalent also lets you shorten a rule safely. Legal's rule about which suppliers can be set up in the system has grown over the years, a clause at a time.</p>
-<div class="change"><b>From Legal</b>A supplier is refused if it isn't registered, or is registered but hasn't shown proof of insurance, or has shown proof of insurance and is blocked.</div>
+<p>Knowing when two wordings are equivalent also lets you shorten a rule safely. The software will have a payment list, which holds the suppliers it's allowed to pay. Legal decides who can go on it, so that the people who make payments aren't the ones who add suppliers. Its rule has grown over the years, a clause at a time.</p>
+<div class="change"><b>From Legal</b>A supplier is refused a place on the payment list if it isn't registered, or is registered but hasn't shown proof of insurance, or has shown proof of insurance and is blocked.</div>
 <p>It may be easier to see what it asks for if we can say it in one breath. We'll need one more equivalence, and it's close to common sense. Suppose you're refused if you have no ticket, or if you do have a ticket and you're late. Then you're refused if you have no ticket or you're late. We only get to the second part when the first hasn't applied, so there's no need to repeat that you have a ticket.</p>
 <ol class="work">
 <li><p><b>Put it into symbols.</b> R: registered. S: has shown proof of insurance. B: blocked. The supplier is refused when <i class="f">¬R ∨ (R ∧ ¬S) ∨ (S ∧ B)</i>. In words: not registered, or registered and no proof, or proof shown and blocked.</p></li>
@@ -274,15 +282,7 @@ button[hidden]{display:none}
 <li><p><b>Turn it around, to say who is accepted.</b> A supplier is accepted when none of the three applies. By De Morgan, each part flips and the "or" becomes "and": <i class="f n">R ∧ S ∧ ¬B</i>.</p></li>
 <li><p><b>Check it.</b> Three facts make eight kinds of supplier. Only one of them, registered, with proof of insurance and not blocked, gets through the original wording, and the same one gets through the new wording.</p></li>
 </ol>
-<div class="change"><b>To Priya</b>"A supplier is accepted if it's registered, has shown proof of insurance and isn't blocked. That's the whole rule. Please keep a separate message for each of the three, so that a refused supplier can be told why."</div>
-<h2>A prison sentence that turned on "not" and "and"</h2>
-<p>In 2024 the Supreme Court of the United States had to answer Priya's kind of question. Mark Pulsifer had pleaded guilty to a drug offense, and with his record he faced a minimum of fifteen years. A law lets a judge go below the minimum if, among other things, the defendant "does not have" three things, which the law joins with "and".<sup data-s="pulsifer"></sup></p>
-<p>All three are about the defendant's record. Federal courts give each past offense a number of points.</p>
-<ul><li><b>A:</b> more than four points in total, leaving out any offense worth only one.</li><li><b>B:</b> a past offense worth three points.</li><li><b>C:</b> a past violent offense worth two points.</li></ul>
-<p>Pulsifer had two past offenses worth three points each.<sup data-s="pulsifer"></sup> That gave him B, and six points in all, so he had A as well. He didn't have C.</p>
-<p>His side said that he qualified, since he didn't have all three. That's <i class="f n">¬(A ∧ B ∧ C)</i>, "not all of them". The government said that each item had to be absent. That's <i class="f n">¬A ∧ ¬B ∧ ¬C</i>, "none of them".<sup data-s="pulsifer"></sup></p>
-<div class="two"><div id="fig-2"></div><div><p>Each tile is one combination of the three, and the letters on it are the ones the defendant has. The readings disagree about six of the eight.</p>
-<p>The Court took the second reading, by six votes to three, so Pulsifer didn't qualify. The majority accepted that the words could be read either way on their own, and held that the rest of the law leaves only one reading.<sup data-s="pulsifer"></sup></p></div></div>
+<div class="change send"><b>To Priya</b>"A supplier passes this rule if it's registered, has shown proof of insurance and isn't blocked. That's all the three clauses say. Please keep a separate message for each of the three, so that a refused supplier can be told why."</div>
 <h2>A list of checks, or a list of ways in</h2>
 <p>Two equivalent wordings can also serve two different readers. Somebody processing a payment asks what they have to check. Somebody waiting for a payment asks what would get it released. The release rule from lesson 1 can be written to suit either of them.</p>
 <div class="pair"><p>As checks: Legal approves, and Finance or the director does.</p><p><i class="f">L ∧ (F ∨ D)</i></p></div>
@@ -291,6 +291,18 @@ button[hidden]{display:none}
 <div class="two"><div id="circ">
 <label><input type="checkbox" id="c-L" checked>Legal approves (L)</label><label><input type="checkbox" id="c-F">Finance approves (F)</label><label><input type="checkbox" id="c-D">the director signs (D)</label></div><div id="fig-2c"></div></div>
 <p>Priya's team will probably want the checks. The help page for suppliers may be clearer with the ways in.</p>
+<h2>Turning an if-then around</h2>
+<p>An if-then can be reworded for a different reader too. Finance's rule means that if an invoice is paid, the goods have arrived. That suits an auditor, who starts from a payment. The building manager starts at the other end, looking at an empty loading bay: if the goods haven't arrived, the invoice isn't paid. With P for "paid" and G for "the goods have arrived":</p>
+<div class="pair"><p>If it's paid, the goods have arrived. / If they haven't arrived, it isn't paid.</p><p><i class="f">P → G</i> is the same as <i class="f">¬G → ¬P</i></p></div>
+<p>Both rule out one situation, an invoice that's paid for goods that never came, so they're equivalent. To turn an if-then around, swap the two parts <b>and</b> put a "not" on each. If you only swap them, you get "if the goods have arrived, the invoice is paid". That's a different rule, because the order number might be missing.</p>
+<h2>A prison sentence that turned on "not" and "and"</h2>
+<p>The difference between "not both" and "neither" can decide years of somebody's life. In 2024 the Supreme Court of the United States had to settle it for one sentence of a law. Mark Pulsifer had pleaded guilty to a drug offense, and with his record he faced a minimum of fifteen years. A law lets a judge go below the minimum if, among other things, the defendant "does not have" three things, which the law joins with "and".<sup data-s="pulsifer"></sup></p>
+<p>All three are about the defendant's record. Federal courts give each past offense a number of points.</p>
+<ul><li><b>T:</b> more than four points in total, leaving out any offense worth only one.</li><li><b>H:</b> a past offense worth three points.</li><li><b>V:</b> a past violent offense worth two points.</li></ul>
+<p>Pulsifer had two past offenses worth three points each.<sup data-s="pulsifer"></sup> That gave him H, and six points in all, so he had T as well. He didn't have V.</p>
+<p>His side said that he qualified, since he didn't have all three. That's <i class="f n">¬(T ∧ H ∧ V)</i>, "not all of them". The government said that each item had to be absent. That's <i class="f n">¬T ∧ ¬H ∧ ¬V</i>, "none of them".<sup data-s="pulsifer"></sup></p>
+<div class="two"><div id="fig-2"></div><div><p>Each tile is one combination of the three, and the letters on it are the ones the defendant has. The readings disagree about six of the eight.</p>
+<p>The Court took the second reading, by six votes to three, so Pulsifer didn't qualify. The majority accepted that the words could be read either way on their own, and held that the rest of the law leaves only one reading.<sup data-s="pulsifer"></sup></p></div></div>
 <h2>Going deeper</h2>
 <details class="fold"><summary>The other equivalences in common use</summary><div>
 <div class="scroll"><table><thead><tr><th>Name</th><th>This</th><th>is the same as</th></tr></thead><tbody>
@@ -305,11 +317,10 @@ button[hidden]{display:none}
 </tbody></table></div><p>The first is the one the worked example used. Each can be checked with a truth table of at most eight rows.</p></div></details>
 <details class="fold"><summary>The two shapes have names</summary><div>
 <p>The list of ways in is called <b>disjunctive normal form</b>, or DNF: an "or" of "ands". The list of checks is <b>conjunctive normal form</b>, or CNF: an "and" of "ors". Any rule built from "and", "or", "not" and "if" can be put into either one.</p>
-<p>For the list of ways in, make a truth table and write one "and" for each row that comes out true. For the list of checks, do the same for the rule's negation, and then push the <i class="f n">¬</i> through with De Morgan. In both forms, <i class="f n">¬</i> sits only on single letters. A rule that's never true gets <i class="f n">P ∧ ¬P</i>, and one that's always true gets <i class="f n">P ∨ ¬P</i>.</p></div></details>
+<p>For the list of ways in, make a truth table and write one "and" for each row that comes out true. For the list of checks, write one "and" for each row that comes out false. Joined by "or", they say when the rule is broken. Put a <i class="f n">¬</i> in front of the whole thing, and push it through with De Morgan. In both forms, <i class="f n">¬</i> sits only on single letters. A rule that's never true gets <i class="f n">P ∧ ¬P</i>, and one that's always true gets <i class="f n">P ∨ ¬P</i>.</p></div></details>
 <details class="fold"><summary>Where this stops working</summary><div>
 <ul>
 <li><b>The other shape can be enormous.</b> Ten checks, each with two ways to pass, turn into 1,024 ways in. Keep whichever shape is short.</li>
-<li><b>Same cases, different use.</b> "If an invoice is paid, the goods have arrived" and "if the goods haven't arrived, the invoice isn't paid" are equivalent. The second is easier for somebody standing at an empty loading bay. Choose the form for the person who has to act.</li>
 <li><b>Rewriting loses reasons.</b> A supplier refused under the long rule could be told which clause applied. If people need to know why, keep the reasons somewhere.</li>
 <li><b>Facts about the world can make two rules agree for a while.</b> If only registered suppliers can send in their proof of insurance today, "has shown proof" and "is registered and has shown proof" pick out the same suppliers. That isn't logical equivalence, and it ends on the day somebody accepts proof from an unregistered one.</li>
 </ul></div></details>
@@ -326,7 +337,7 @@ button[hidden]{display:none}
 <div class="change"><b>From the auditor</b>"This payment was properly released. I can see that Finance never approved it. So the director must have signed."</div>
 <h2>Start by supposing the conclusion is false</h2>
 <p>A conclusion follows from some statements when there's no possible case where the statements are true and the conclusion is false. So we can go looking for such a case. If we find one, the conclusion doesn't follow. If we can show that there isn't one, it does.</p>
-<p>We know two things about the payment. The release rule was kept, and Finance didn't approve.</p>
+<p>We know two things about the payment. It was properly released, so the condition for release was met. And Finance didn't approve.</p>
 <div class="pair"><p>Legal approved, and so did Finance or the director.</p><p><i class="f">L ∧ (F ∨ D)</i></p></div>
 <div class="pair"><p>Finance didn't approve.</p><p><i class="f">¬F</i></p></div>
 <p>To those we add the opposite of the auditor's conclusion, to see whether all three can be true together.</p>
@@ -336,21 +347,22 @@ button[hidden]{display:none}
 <div class="trio" id="fig-3s"></div>
 <p>In the second stage, the "and" has been taken apart. It says that both of its sides are true, so we write both underneath: L, and then F ∨ D.</p>
 <p>In the third, the "or" has been taken apart. It says that at least one side is true, and we don't know which, so the page splits into two branches. On the left branch Finance approved. But a line above says that Finance didn't, so that can't be a real case, and we cross the branch off. On the right branch the director signed, and a line above says the director didn't. That one is crossed off as well.</p>
-<p>No branch is left. There's no case in which the rule was kept, Finance didn't approve, and the director didn't sign. So the auditor is right, and you can say so with complete confidence.</p>
+<p>No branch is left. There's no case in which a payment meets the condition, Finance didn't approve, and the director didn't sign. So the auditor is right, and you can say so with complete confidence.</p>
 <h2>When a branch stays open</h2>
 <p>A second message arrives, this time from a colleague in Finance.</p>
 <div class="change"><b>From Finance</b>"The director signed this one. So Finance can't have approved it, or nobody would have troubled the director."</div>
 <p>It sounds likely enough, as a guess about how people behave. Does it follow from the rule? Again we write down what we know, and the opposite of the conclusion, which is that Finance did approve.</p>
 <div class="two"><div id="fig-3o"></div><div>
-<p>This time nothing clashes. When every line has been taken apart and a branch is still standing, its single letters describe a case you can go and look at. Here it's a payment with all three approvals. The rule was kept, the director signed, and Finance had approved too.</p>
+<p>This time nothing clashes. When every line has been taken apart and a branch is still standing, its single letters describe a case you can go and look at. Here it's a payment with all three approvals. The condition was met, the director signed, and Finance had approved too.</p>
 <p>So the conclusion doesn't follow, and you can tell your colleague why: nothing in the rule stops the director from signing something that Finance has already approved.</p>
 <p>The right-hand branch is finished too, and it describes the same case. One open branch is enough.</p></div></div>
 <div class="def">
+<p><b>Valid:</b> said of an argument whose conclusion follows. No possible case makes what's given true and the conclusion false.</p>
 <p><b>Truth tree:</b> a set of lines taken apart one sign at a time, with a branch for each possibility.</p>
 <p><b>Closed branch:</b> one that contains a line and its opposite. No case fits it.</p>
 <p><b>Finished open branch:</b> one where every line has been taken apart and nothing clashes. Its single letters describe a case that makes all the starting lines true. If a letter isn't on the branch, it can be either.</p>
 </div>
-<p>Put together, the method is this. Write down what's given and the opposite of the conclusion, and take the lines apart. If every branch closes, the argument is valid. If a finished branch stays open, it isn't, and the branch tells you why.</p>
+<p>Put together, the method is this. Write down what's given and the opposite of the conclusion, and take the lines apart. If every branch closes, the conclusion follows, and the argument is called valid. If a finished branch stays open, the conclusion doesn't follow, and the branch tells you why.</p>
 <h2>How each kind of line comes apart</h2>
 <p>We've used two rules so far, one for "and" and one for "or". The other signs have rules too, and you don't need to learn them by heart. They follow from what the signs mean, as you saw in lesson 2.</p>
 <div class="two"><div id="fig-3r"></div><div>
@@ -361,7 +373,7 @@ button[hidden]{display:none}
 <p>Here are three more conclusions that people have sent you. Choose one. Its lines are already written down, with the opposite of the conclusion last. Press a button to take a line apart, and carry on until every branch is closed or one is finished and still open. The thing to look for is whether anything survives, and what case it describes.</p>
 <div class="two"><div>
 <fieldset><legend>The message</legend>
-<label><input type="radio" name="a3" value="0" checked><span>If Legal and Finance approved, the payment was released. It wasn't released. Legal approved it. So Finance didn't.</span></label>
+<label><input type="radio" name="a3" value="0" checked><span>In March, every payment that Legal and Finance had both approved was released. This March payment wasn't released. Legal approved it. So Finance didn't.</span></label>
 <label><input type="radio" name="a3" value="1"><span>If an invoice is disputed, we hold it or ask for a credit note. We didn't hold this one. We did ask for a credit note. So it was disputed.</span></label>
 <label><input type="radio" name="a3" value="2"><span>The refund went by bank transfer or by card. If by transfer, it's in the log and there was no fee. If by card, it's in the log. So it's in the log.</span></label>
 </fieldset><p id="k3-l" class="small"></p>
@@ -378,7 +390,7 @@ button[hidden]{display:none}
 <li><p><b>Take the last line.</b> "Canceled or sent back" splits into <i class="f n">C</i> and <i class="f n">B</i>. The branch already says <i class="f n">¬C</i> and <i class="f n">¬B</i>, so both sides close.</p></li>
 <li><p><b>Read the result.</b> Every branch is closed, so the conclusion follows.</p></li>
 </ol><div id="fig-3w"></div></div>
-<div class="change"><b>To the finance director</b>"Yes. If the note is right, that payment should have been held, whichever of the two things happened. We don't need to settle that before we ask the supplier for the money back."</div>
+<div class="change send"><b>To the finance director</b>"Yes. If the note is right, that payment should have been held, whichever of the two things happened. We don't need to settle that before we ask the supplier for the money back."</div>
 <h2>Going deeper</h2>
 <details class="fold"><summary>Why you can trust a tree</summary><div>
 <ul>
@@ -404,29 +416,30 @@ button[hidden]{display:none}
 <section id="v-lesson-4">
 <h1>Lesson 4: Checking the whole rule book</h1>
 <p>So far we've taken rules one at a time. Priya's next question is about several at once. Her team has been testing the software with made-up payments, and one of them has brought it to a halt.</p>
-<p>The payment is for a burst pipe. It's Friday afternoon, water is coming through a clinic's ceiling, and the only plumber who can come has never worked for the company before. The plumber does the job and sends an invoice for $1,800. The software won't pay it today, and it won't leave it until later either.</p>
+<p>The payment is for a burst pipe. It's Friday afternoon, water is coming through a clinic's ceiling, and the only plumber who can come has never worked for the company before. In the test, Legal has a one-page contract and the plumber's proof of insurance within the hour, the plumber does the job, and an invoice arrives for $1,800. The software won't pay it today, and it won't leave it until later either.</p>
 <h2>The four rules that apply</h2>
-<p>You ask which rules the software was using, and there are four.</p>
+<p>You ask which rules the software got stuck on. There are four, and none of them has come up so far.</p>
 <div class="scroll"><table><thead><tr><th></th><th>Whose</th><th>The rule</th></tr></thead><tbody>
 <tr><td>1</td><td>Finance</td><td>An urgent payment is made the same day.</td></tr>
 <tr><td>2</td><td>Legal</td><td>A payment to a new supplier isn't made the same day.</td></tr>
 <tr><td>3</td><td>Operations</td><td>A payment for a site repair is urgent.</td></tr>
 <tr><td>4</td><td>Operations</td><td>A payment for a site repair is made the same day.</td></tr></tbody></table></div>
-<p>Each has a good reason. Small repair firms can't wait a month for their money. Legal's rule is there because fraudsters send invoices in other people's names, and it takes a day to call a new supplier and check its bank details.</p>
+<p>"The same day" is counted from when everything else is in order: the order number, the finished work, the approvals. An invoice that's being held isn't late under these rules.</p>
+<p>Each rule has a good reason. Small repair firms can't wait a month for their money. Legal's rule is there because fraudsters send invoices in other people's names, and it takes a day to call a new supplier and check its bank details. Until that's done, the supplier counts as new.</p>
 <p>Now follow the plumber's invoice through them. It's for a site repair, so rule 3 makes it urgent. It's urgent, so rule 1 says to pay it the same day. The plumber is a new supplier, so rule 2 says not to. Nobody made a mistake. Three people wrote sensible rules, and this payment is one that none of them had in mind.</p>
 <p>Reading the rules one by one wouldn't have shown that. We need to look at them together.</p>
 <h2>Every kind of payment at once</h2>
 <p>Four facts matter in these rules. R: it's for a site repair. U: it's urgent. N: the supplier is new. S: it's paid the same day. Each can be true or false, which makes sixteen kinds of payment. We can take each kind and see whether the rules allow it.</p>
-<p>In the picture, a tile is one kind of payment, and a letter on it means that fact is true. A green tile breaks no rule. The others give the numbers of the rules they break. It's worth looking at three settings, in this order.</p>
+<p>In the picture, a tile is one kind of payment, and a letter on it means that fact is true. A green tile breaks no rule. The others give the numbers of the rules they break. The heavy outline is around the four kinds that are a repair by a new supplier, like the plumber's job. It's worth looking at three settings, in this order.</p>
 <ol>
-<li><b>The four rules alone.</b> Five tiles are green. None of them is a repair by a new supplier, which would have both an R and an N, so the rules have no trouble with any of them.</li>
-<li><b>Tick both facts about the plumber's invoice.</b> Now a tile has to be a repair by a new supplier as well, and no tile is green.</li>
-<li><b>With both still ticked, change rule 1.</b> Suppose Finance agrees to add "unless the supplier is new". You might expect that to settle it. Look at which rules are still in conflict.</li>
+<li><b>The four rules alone.</b> Five tiles are green, and none of them is inside the outline. Every repair by a new supplier breaks at least one rule, whether it's paid the same day or not.</li>
+<li><b>Tick both facts about the plumber's invoice.</b> The tiles that don't fit fade out, and the panel below names the rules that can't all be kept for the four that are left.</li>
+<li><b>With both still ticked, change rule 1.</b> Suppose Finance agrees to add "unless the supplier is new". You might expect that to settle it. Look at which rules the panel names now.</li>
 </ol>
 <div class="two" id="rulebook"><div><fieldset id="rb"></fieldset></div>
 <div><div id="fig-4"></div><p id="s-4" class="say" aria-live="polite"></p></div></div>
 <div id="o-4" class="steps"></div>
-<p>After the change, rule 4 still says that every site repair is paid the same day. It was never needed: rules 3 and 1 already said so between them. But it was a second copy, and when rule 1 changed, the copy didn't.</p>
+<p>After the change, rule 4 still says that every site repair is paid the same day. Until then it hadn't been needed: rules 3 and 1 already said so between them. But it was a second copy, and when rule 1 changed, the copy didn't.</p>
 <p>So the repair to the rule book takes two steps. Finance amends rule 1, and Operations deletes rule 4. The finance director agrees. When a real pipe bursts, the plumber can still come on Friday, and the payment will go out on Monday, once somebody has checked the bank details.</p>
 <h2>The words for this</h2>
 <div class="def">
@@ -438,13 +451,14 @@ button[hidden]{display:none}
 <h2>One search, four questions</h2>
 <p>In lesson 3, we tested a conclusion by searching for a case where the given lines were true and the conclusion wasn't. The same search answers every question we've just asked. Only what you search for changes.</p>
 <div class="scroll"><table><thead><tr><th>You want to know</th><th>Look for a case of</th><th>If there is one</th><th>If there's none</th></tr></thead><tbody>
-<tr><td>Can the rules all be kept?</td><td>the rules</td><td class="ok">Yes, like this</td><td class="bad">No</td></tr>
-<tr><td>Can they be kept for the plumber?</td><td>the rules, with the facts about the plumber</td><td class="ok">Yes, like this</td><td class="bad">No, they conflict here</td></tr>
-<tr><td>Do the rules guarantee Q?</td><td>the rules, with <i class="f n">¬Q</i></td><td class="bad">No, and here's why</td><td class="ok">Yes</td></tr>
-<tr><td>Does rule 4 add anything?</td><td>the other rules, with the opposite of rule 4</td><td class="ok">Yes, it stops this</td><td class="bad">No, it's redundant</td></tr>
+<tr><td>Can the rules all be kept?</td><td>the rules</td><td>Yes, and the case shows how</td><td>No</td></tr>
+<tr><td>Can they be kept for the plumber?</td><td>the rules, with the facts about the plumber</td><td>Yes, and the case shows how</td><td>No, they conflict for this payment</td></tr>
+<tr><td>Do the rules guarantee Q?</td><td>the rules, with <i class="f n">¬Q</i></td><td>No, and the case is the exception</td><td>Yes</td></tr>
+<tr><td>Does rule 4 add anything?</td><td>the other rules, with the opposite of rule 4</td><td>Yes, only rule 4 stops this case</td><td>No, it's redundant</td></tr>
 </tbody></table></div>
 <h2>Worked example: an overdue deposit</h2>
-<p>Having found one conflict, you decide to try some other awkward payments before Priya's testers do. The company is replacing the elevators in an office building. The manufacturer is overseas and wants a deposit, and the deposit is overdue. Five rules apply.</p>
+<p>Having found one conflict, you decide to try some other awkward payments before Priya's testers do. The company needs a spare motor for an elevator. The manufacturer, which it has used for years, is overseas. It wants a $3,000 deposit before it starts, and the deposit is overdue.</p>
+<p>You notice one thing before you begin. The rule from lesson 2 holds every invoice until the goods arrive, so no deposit could ever be paid. Finance agrees to add that deposits don't wait for the goods. Five more rules apply to this payment.</p>
 <div class="change"><b>The rules</b>1. Every overseas payment is made by bank transfer.<br>2. Deposits are never paid by bank transfer. (They go on a company card, so that they can be claimed back.)<br>3. An overdue payment is made the same day.<br>4. A payment made the same day skips the second approval.<br>5. Every deposit needs a second approval.</div>
 <ol class="work">
 <li><p><b>Put them into symbols.</b> V: overseas. T: paid by transfer. Q: it's a deposit. X: overdue. S: paid the same day. A: gets a second approval. The rules are <i class="f n">V → T</i>, <i class="f n">Q → ¬T</i>, <i class="f n">X → S</i>, <i class="f n">S → ¬A</i> and <i class="f n">Q → A</i>. The payment is V, Q and X: overseas, a deposit, and overdue.</p></li>
@@ -453,21 +467,22 @@ button[hidden]{display:none}
 <li><p><b>Set that one aside and look again.</b> Suppose the manufacturer were a local firm, so that rule 1 doesn't apply. It's overdue, so rule 3 gives S, the same day, and rule 4 gives <i class="f n">¬A</i>, no second approval. It's a deposit, so rule 5 gives A. That's a second conflict, and the first one was hiding it.</p></li>
 <li><p><b>Report each as a payment that somebody has to decide about.</b> "The policy is inconsistent" gives nobody anything to do.</p></li>
 </ol>
-<div class="change"><b>To the finance director</b>"Two things need a decision. For overseas deposits, rule 1 says to use a bank transfer and rule 2 says not to. For any overdue deposit, overseas or not, rules 3 and 4 skip the second approval and rule 5 asks for it. In each case, which should win?"</div>
+<div class="change send"><b>To the finance director</b>"Two things need a decision. For overseas deposits, rule 1 says to use a bank transfer and rule 2 says not to. For any overdue deposit, overseas or not, rules 3 and 4 skip the second approval and rule 5 asks for it. In each case, which should win?"</div>
+<p>The director decides that overseas deposits go by transfer, and that nothing skips an approval because it's late. So rule 2 gets an exception, and rule 4 is deleted. You ask for one more change while you're there. Rule 3 would meet Legal's rule about new suppliers just as the urgent rule did, so it gets the same words, "unless the supplier is new".</p>
 <h2>Who does this with thousands of rules?</h2>
 <p>Sixteen tiles fit on a page. Six facts make 64, and a real system has far more. Companies that need this do it with software.</p>
-<p>Amazon's cloud is one. Its customers write policies that say who may read which files, and a policy can easily allow more than its author intended. Engineers there built a tool called Zelkova, which turns a policy into formulas and compares it with another. Their paper gives a small example. One policy lets students read an exam, and teaching assistants read the exam and the answers. A second is meant to do the same job, by letting everybody read the files and then denying the answers to students. The tool shows that the second allows more: anybody who isn't a student can read the answers.<sup data-s="zelkova"></sup></p>
+<p>Amazon's cloud is one. Its customers write policies that say who may read which files, and a policy can easily allow more than its author intended. Engineers there built a tool called Zelkova, which turns a policy into formulas and compares it with another. Their paper gives a small example. One policy lets students read an exam, and teaching assistants read the exam and the answers. A second is meant to do the same job, by letting everybody read the files and then denying the answers to students. The comparison shows that the second allows more: anybody at all who isn't a student can read the answers, including people with no connection to the university.<sup data-s="zelkova"></sup></p>
 <p>That's the third row of the table. Does "allowed by the second policy" entail "allowed by the first"? It doesn't, and the case that breaks it is the thing the author needed to know. In 2018 the tool was answering between a few million and tens of millions of such questions a day, by its authors' own account.<sup data-s="zelkova"></sup></p>
 <h2>Going deeper</h2>
 <details class="fold"><summary>Redundancy in court</summary><div>
-<p>The law in lesson 2 listed three things about a defendant's record: A, more than four points, B, a three-point offense, and C, a violent two-point offense. Part of the argument was about redundancy. The majority said that if "does not have A, B, and C" meant "doesn't have all three", clause A would do nothing. On its account anybody with B and C also has A, since three points and two make five. So taking A out would leave the same people eligible. It counted that against the reading.<sup data-s="pulsifer"></sup></p>
-<p>The dissent denied the premise. Old offenses can stop counting for points, so somebody can have B and C and still not have A.<sup data-s="pulsifer"></sup> A claim that a rule is redundant is only as good as the facts it assumes.</p></div></details>
+<p>The law in lesson 2 listed three things about a defendant's record: T, more than four points, H, a three-point offense, and V, a violent two-point offense. Part of the argument was about redundancy. The majority said that if "does not have" all three meant "doesn't have them all together", T would do nothing. On its account anybody with H and V also has T, since three points and two make five. So taking T out would leave the same people eligible. It counted that against the reading.<sup data-s="pulsifer"></sup></p>
+<p>The dissent said that old offenses stop counting for points, so somebody can have H and V and still not have T. The majority answered that an offense too old to count isn't a three-point or a two-point offense at all, so it doesn't give you H or V either.<sup data-s="pulsifer"></sup> Whether the clause was redundant turned on what "three-point offense" means.</p></div></details>
 <details class="fold"><summary>What follows from a contradiction</summary><div>
 <p>If no case makes all the rules true, there's no counterexample to any conclusion. So by the definition, an inconsistent set entails everything. In practice it means that wherever a conflict bites, the rule book can be quoted in support of any answer.</p></div></details>
 <details class="fold"><summary>Where this stops working</summary><div>
 <ul>
 <li><b>Consistent doesn't mean good.</b> "Nobody may release anything" is perfectly consistent.</li>
-<li><b>A redundant rule isn't always a waste.</b> A reminder can be worth its space. Mark it as a copy, and name the rule it comes from, so that a change to one reaches the other.</li>
+<li><b>A redundant rule isn't always a waste.</b> Our rule book says twice that a blocked supplier isn't paid, once in Operations' rule and once in Legal's, and both teams want to see it. Such a reminder can be worth its space. Mark it as a copy, and name the rule it comes from, so that a change to one reaches the other.</li>
 <li><b>You only find conflicts between things you wrote down.</b> The practice that everybody follows and nobody recorded isn't in the set.</li>
 </ul></div></details>
 <h2>Exercises</h2>
@@ -484,7 +499,7 @@ button[hidden]{display:none}
 
 <section id="v-lesson-5">
 <h1>Lesson 5: Every, some and none</h1>
-<p>The rules so far have been about one payment or one supplier at a time. Priya's team now has a rule from Legal that is about all the suppliers at once. The payment list it mentions is the list of suppliers that the software is allowed to pay.</p>
+<p>The rules so far have been about one payment or one supplier at a time. Priya's team now has a rule from Legal that is about all the suppliers at once. It's about the payment list, the suppliers that the software is allowed to pay. In lesson 2, Legal said that they have to be registered, insured and not blocked. This adds one more thing, as a guard against fraud.</p>
 <div class="change"><b>From Legal</b>Every supplier on the payment list has had its bank details checked.</div>
 <p>Priya doesn't want to take that on trust. She'd like a test that runs every night and tells her if it has stopped being true. To write one we have to say exactly what the sentence claims, and our letters aren't enough for that. In this lesson we add what's missing.</p>
 <h2>Where the letters run out</h2>
@@ -511,10 +526,15 @@ button[hidden]{display:none}
 <p><b>Quantifier:</b> <i class="f n">∀</i> (for every) or <i class="f n">∃</i> (for at least one).</p>
 </div>
 <h2>Five suppliers to try it on</h2>
-<p>Here's a small part of the supplier register. Press a cell to change it, and watch the sentences below. At the start, the rule is false, because Calder is on the list and hasn't been checked. Press Calder's second cell to record a check, and sentence 1 becomes true.</p>
-<p>Sentences 3 and 4 use the other sign in each case, the "and" with "every" and the arrow with "some". People write them by mistake, so it's worth seeing what they say. After you've fixed the rule, sentence 3 is still false, because it says that every supplier is on the list and has been checked. Sentence 4 is true as long as one supplier is off the list, whatever else is going on, so it tells you almost nothing.</p>
+<p>Here's a small part of the supplier register. Press a cell to change it, and watch the sentences. At the start, Legal's rule, sentence 1, is false, because Calder is on the list and hasn't been checked. Press Calder's second cell to record a check, and the sentence becomes true.</p>
 <div class="two"><div id="reg" class="scroll"></div><div id="o-5" class="steps"></div></div>
-<p>There's one more thing to try. Take every supplier off the payment list. The rule is now true, since nothing breaks it, and there's nobody it applies to. A nightly test on an empty list would report that all is well. So you ask Priya for two figures each night: how many suppliers break the rule, and how many it covered.</p>
+<p>Two more sentences look nearly the same, and people often write them by mistake. Each uses the joining sign that belongs with the other quantifier. They're about the same register, so they change along with it.</p>
+<div id="o-5b" class="steps"></div>
+<p>Sentence 3 has "every" with an "and". It says that every supplier is on the list and has been checked. So it's false as long as one supplier isn't on the list, even when Legal's rule is being kept.</p>
+<p>Sentence 4 has "some" with an arrow. It's true as long as one supplier is off the list, whatever else is going on, because an if-then can't be broken when its first part is false. It tells you almost nothing.</p>
+<h2>When nobody is on the list</h2>
+<p>There's one more thing to try. Take every supplier off the payment list. Legal's rule is now true, since nothing breaks it, and there's nobody it applies to.</p>
+<p>A nightly test on an empty list would report that all is well. So you ask Priya for two figures each night: how many suppliers break the rule, and how many it covered.</p>
 <h2>Four sentences you'll meet often</h2>
 <div class="scroll"><table><thead><tr><th>In words</th><th>In symbols</th><th>Read as</th></tr></thead><tbody>
 <tr><td>Every listed supplier is checked</td><td><i class="f">∀x(P(x) → C(x))</i></td><td>for every x, if it's listed, it's checked</td></tr>
@@ -529,17 +549,18 @@ button[hidden]{display:none}
 <div class="pair"><p>No supplier at all has been checked. / Every supplier is unchecked.</p><p><i class="f">¬∃x C(x)</i> is the same as <i class="f">∀x ¬C(x)</i></p></div>
 <p>It's De Morgan again, from lesson 2. "Every" is like a long "and", and "some" is like a long "or".</p>
 <h2>Worked example: a rule with an exception</h2>
-<p>Legal writes back. There's an exception that the first version left out. A few suppliers are on an interim list, and can be paid while their check is being done.</p>
+<p>Legal writes back. There's an exception that the first version left out. The move to new software means that every supplier's bank details are being checked again. A few that the company has paid for years, Calder among them, are on an interim list, and can be paid while that's being done. Legal decides who is on it, and a new supplier can't be.</p>
 <div class="change"><b>From Legal</b>No supplier whose bank details haven't been checked is on the payment list, except those on the interim list.</div>
 <ol class="work">
 <li><p><b>Say what we're talking about.</b> The domain is the company's suppliers. P(x): x is on the payment list. C(x): x has been checked. I(x): x is on the interim list.</p></li>
 <li><p><b>Ask who the rule restricts.</b> Suppliers that haven't been checked and aren't on the interim list. That goes before the arrow: <i class="f n">¬C(x) ∧ ¬I(x)</i>.</p></li>
 <li><p><b>Ask what it says about them.</b> They aren't on the payment list: <i class="f n">¬P(x)</i>.</p></li>
 <li><p><b>Put it together.</b> <i class="f">∀x((¬C(x) ∧ ¬I(x)) → ¬P(x))</i>. For every supplier, if it's unchecked and not on the interim list, then it isn't on the payment list.</p></li>
-<li><p><b>Turn it into something that's easier to check.</b> All those "nots" are hard to hold in your head. Flipping an if-then and negating both parts gives an equivalent one, and De Morgan tidies the result: <i class="f">∀x(P(x) → (C(x) ∨ I(x)))</i>. Every supplier on the payment list has been checked or is on the interim list.</p></li>
+<li><p><b>Turn it into something that's easier to check.</b> All those "nots" are hard to hold in your head. So turn the if-then around, as in lesson 2: swap the two parts and put a "not" on each. If a supplier is on the payment list, then it's not the case that it's unchecked and off the interim list. <i class="f">∀x(P(x) → ¬(¬C(x) ∧ ¬I(x)))</i>.</p></li>
+<li><p><b>Move the "not" in.</b> By De Morgan the "and" becomes an "or", and the two "nots" on each side cancel: <i class="f">∀x(P(x) → (C(x) ∨ I(x)))</i>. Every supplier on the payment list has been checked or is on the interim list.</p></li>
 <li><p><b>Write the test.</b> The rule is broken by a supplier that's on the payment list, hasn't been checked, and isn't on the interim list: <i class="f">∃x(P(x) ∧ ¬C(x) ∧ ¬I(x))</i>.</p></li>
 </ol>
-<div class="change"><b>To Priya</b>"Each night, list every supplier that's on the payment list, hasn't had its bank details checked, and isn't on the interim list. The list should be empty. Show the number of suppliers on the payment list beside it, so that we notice if that drops to nothing."</div>
+<div class="change send"><b>To Priya</b>"Each night, list every supplier that's on the payment list, hasn't had its bank details checked, and isn't on the interim list. The list should be empty. Show the number of suppliers on the payment list beside it, so that we notice if that drops to nothing."</div>
 <h2>Going deeper</h2>
 <details class="fold"><summary>Where this stops working</summary><div>
 <ul>
@@ -556,50 +577,27 @@ button[hidden]{display:none}
 
 <section id="v-lesson-6">
 <h1>Lesson 6: Who can approve for whom</h1>
-<p>The payments are checked by a team of four in Finance: Ana, Ben, Cho and Dev. They spend money themselves now and then, on travel or software, and somebody has to approve those requests too. Finance's policy covers it in two sentences.</p>
+<p>The payments are checked by a team of four in Finance: Ana, Ben, Cho and Dev. Now and then they spend money themselves, on travel or software, and somebody has to approve those requests too. Finance's policy covers it in two sentences.</p>
 <div class="change"><b>From the payment policy</b>Everybody in the team has an approver. Nobody approves their own requests.</div>
-<p>Priya needs to fill in who can approve for whom, and she asks what the two sentences require. They sound like a complete control. We'd like to see what they really guarantee, and the new thing about them is that they're about pairs of people.</p>
+<p>Priya has to fill in who can approve for whom, and she asks what the two sentences require of her. They're the first rules we've met that are about pairs of people. We'll take the first sentence, and then see what the two guarantee together.</p>
 <h2>A statement about two people</h2>
 <p>In lesson 5 a predicate had one place to fill, as in "x is on the payment list". "Can approve for" needs two, one for the approver and one for the person asking. We'll write A(y,x) for "y can approve for x". With b for Ben and c for Cho:</p>
 <div class="pair"><p>Ben can approve for Cho.</p><p><i class="f">A(b,c)</i></p></div>
-<p>The approver always comes first. We've used y for the approver because the policy starts with x, the person asking.</p>
-<p>All the statements of this kind fit in a grid. There's a row for each approver and a column for each person asking, and a filled square means that the one can approve for the other.</p>
+<p>The approver always comes first. All the statements of this kind fit in a grid, with a row for each approver and a column for each person asking. A filled square means that the one can approve for the other.</p>
 <div id="fig-6a"></div>
 <p>Look down the columns. Each has at least one filled square, so each of the four has somebody who can approve for them.</p>
-<h2>"Every" and "some" in one sentence</h2>
-<p>To write the first rule, we need both signs from lesson 5. For every person x, there's some person y who can approve for x.</p>
+<h2>Somebody for each, or somebody for all</h2>
+<p>To write the policy's first sentence we need both signs from lesson 5. For every person x, there's some person y who can approve for x.</p>
 <div class="pair"><p>Everybody has an approver.</p><p><i class="f">∀x∃y A(y,x)</i></p></div>
 <p>Read it from left to right, as "for every x, there's a y such that y can approve for x". Because x comes first, y may be a different person each time. That's the grid above.</p>
 <p>Now suppose we put the "some" first.</p>
 <div class="pair"><p>Somebody can approve for everybody.</p><p><i class="f">∃y∀x A(y,x)</i></p></div>
 <p>This one says "there's a y such that, for every x, y can approve for x". We have to name one person, and that person has to serve for all four. In a grid, it's a full row.</p>
 <div id="fig-6b"></div>
-<p>So the order of the two signs matters. If somebody can approve for everybody, then everybody has an approver. The reverse doesn't hold, as the first grid shows: each column has a square, and no row is full.</p>
-<p>The policy says only the first. You can tell Priya that she doesn't need one super-approver. She does need to make sure that nobody's column is empty.</p>
-<h2>Nobody approves their own</h2>
-<p>The second rule puts the same letter in both places.</p>
-<div class="pair"><p>Nobody approves their own requests.</p><p><i class="f">∀x ¬A(x,x)</i></p></div>
-<p>In words, "for every x, x can't approve for x". On the grid, the squares from the top left corner to the bottom right are empty.</p>
-<p>It's an old rule and a good one, and it can be broken without anybody noticing. In 2019 the state auditor of Missouri looked at the system that the state uses for its finances, which had more than 4,500 user accounts and had processed about $40 billion in a year. The audit found a weakness in the security settings that could let two users approve their own transactions, with nobody else looking at them.<sup data-s="mo"></sup> Two accounts among 4,500 are hard to find by reading. With the rule written as above, finding them is one query: list every x for which A(x,x) is true.</p>
-<h2>Going around in a circle</h2>
-<p>With both rules in place, is there still a way for people to approve each other's spending without anybody outside looking? Ben could approve for Cho, and Cho for Ben. Neither approves their own, and each has an approver. Or three people could do it in a circle.</p>
-<p>The finance director would like to rule circles out as well, whatever their length. Below is a grid you can change, with the same information drawn as arrows from approver to requester. A circle shows up in pink. Try to reach a grid where everybody has an approver and nothing is pink.</p>
-<div class="two"><div><div id="mx" class="scroll"></div><p id="s-6" class="say" aria-live="polite"></p></div><div id="fig-6n"></div></div>
-<div id="o-6" class="steps"></div>
-<p>You'll find that whatever you do, either somebody has no approver or a circle appears. There's a reason for it, and it isn't about these four people. Start with anyone. Go to one of their approvers, then to one of that person's approvers, and keep going. You never get stuck, because everybody has one. But there are only so many people, so sooner or later you come to somebody you've already passed, and that's a circle.</p>
-<p>So the three wishes can't all be granted inside the team. That isn't a fault in anybody's wording, and no better wording would fix it. Something has to give, and the finance director can choose what.</p>
-<div class="change"><b>To the finance director</b>"We can't have all three: an approver for everybody inside the team, nobody approving their own, and no circles. I'd suggest that you approve for the four of them, and that your own requests go to the treasurer on the board. Then there's nobody whose approver is lower down."</div>
-<h2>Does approval pass along?</h2>
-<p>One more question comes up while the grid is being filled in. Ana can approve for Ben, and Ben can approve for Cho. Cho's request is urgent and Ben is away. Can Ana approve it?</p>
-<p>For some relations two steps are as good as one. If Ana is senior to Ben, and Ben to Cho, then Ana is senior to Cho. Approval isn't like that unless somebody has decided that it should be. The policy doesn't say so, and the answer for Priya is no.</p>
-<div class="def">
-<p><b>Relation:</b> a predicate with two or more places, such as "can approve for".</p>
-<p><b>Transitive:</b> two steps are as good as one. <i class="f">∀x∀y∀z((A(x,y) ∧ A(y,z)) → A(x,z))</i>. For any three people, if the first can approve for the second and the second for the third, then the first can approve for the third. The approver is still the one in the first place.</p>
-<p><b>Asymmetric:</b> it never goes both ways. <i class="f">∀x∀y(A(x,y) → ¬A(y,x))</i>. For any two people, if the first can approve for the second, the second can't approve for the first.</p>
-</div>
-<p>Asymmetry is the rule that would stop Ben and Cho from approving for each other. It wouldn't stop a circle of three.</p>
-<h2>Worked example: two readings of one sentence</h2>
-<p>Here's one more sentence from the payment policy, and Priya has asked what the software should do with it.</p>
+<p>"Everybody" includes Ben, so Ben's own square is filled too. The policy's second sentence will have something to say about that.</p>
+<p>So the order of the two signs matters. If somebody can approve for everybody, then everybody has an approver. The reverse doesn't hold, as the first grid shows: each column has a square, and no row is full. The policy asks only for the first, so Priya doesn't need one person who approves for all. She does need to make sure that nobody's column is empty.</p>
+<h2>Worked example: who chases the overdue invoices?</h2>
+<p>The same difference turns up in another sentence of the policy. An invoice that's overdue usually has something wrong with it, such as a missing order number, and somebody has to chase it.</p>
 <div class="change"><b>From the payment policy</b>Every overdue invoice is assigned to somebody in Finance.</div>
 <ol class="work">
 <li><p><b>Say what we're talking about.</b> There are two kinds of thing here, invoices and people, so the domain holds both and we name each kind. O(x): x is an overdue invoice. F(y): y works in Finance. G(x,y): x is assigned to y.</p></li>
@@ -608,9 +606,40 @@ button[hidden]{display:none}
 <li><p><b>Put it together.</b> <i class="f">∀x(O(x) → ∃y(F(y) ∧ G(x,y)))</i>. For every overdue invoice, there's somebody in Finance that it's assigned to. It may be a different person each time.</p></li>
 <li><p><b>Try the other order.</b> <i class="f">∃y(F(y) ∧ ∀x(O(x) → G(x,y)))</i>. There's somebody in Finance that every overdue invoice is assigned to. That's one person with the whole pile.</p></li>
 </ol>
-<div class="change"><b>To Finance</b>"Should overdue invoices be shared out among the four of you, or should they all go to one person? The sentence allows either. Also, it doesn't stop the same invoice from being given to two people. Should it?"</div>
-<p>The last part, one person and no more, needs something we don't have yet. It's the subject of the next lesson.</p>
+<div class="change send"><b>To Finance</b>"Should overdue invoices be shared out among the four of you, or should they all go to one person? People could read the sentence either way. Also, it doesn't stop the same invoice from being given to two people. Should it?"</div>
+<p>Finance wants them shared out. The last part, one person to an invoice and no more, needs a sign that we don't have yet. Lesson 7 brings it in.</p>
+<h2>Nobody approves their own</h2>
+<p>Back to the approvals. The policy's second sentence puts the same letter in both places.</p>
+<div class="pair"><p>Nobody approves their own requests.</p><p><i class="f">∀x ¬A(x,x)</i></p></div>
+<p>In words, "for every x, x can't approve for x". On a grid, the squares from the top left corner to the bottom right are empty. That rules out the full row above, since Ben's row includes Ben. Under this policy no member of the team can approve for the whole team.</p>
+<p>It's an old rule and a good one, and it can be broken without anybody noticing. In 2019 the state auditor of Missouri looked at the system that the state uses for its finances. It had more than 4,500 user accounts, and it had processed about $40 billion in a year. The audit found a weakness in the security settings that could let two users approve their own transactions, with nobody else looking at them.<sup data-s="mo"></sup></p>
+<p>Two accounts among 4,500 are hard to find by reading. With the rule written as above, finding them is one query: list every x for which A(x,x) is true.</p>
+<h2>Approving for each other</h2>
+<p>The finance director reads the two sentences and is still uneasy. Ben could approve for Cho, and Cho for Ben. Neither approves their own, and each has an approver, yet nobody else ever looks at what they spend. One more rule would stop that swap.</p>
+<div class="pair"><p>If one person can approve for another, the other can't approve for them.</p><p><i class="f">∀x∀y(A(x,y) → ¬A(y,x))</i></p></div>
+<p>A swap needs only two people, though. With three, they can pass approvals around in a circle, and the new rule has nothing to say about it.</p>
+<div id="fig-6c"></div>
+<div class="def">
+<p><b>Relation:</b> a predicate with two or more places, such as "can approve for".</p>
+<p><b>Asymmetric:</b> said of a relation that never goes both ways, as in the rule above. The letters x and y may stand for the same person, so it also rules out approving your own.</p>
+</div>
+<h2>Looking for a grid with no circle</h2>
+<p>The finance director would like to rule out circles of any length. Below is a grid you can change, with the same information drawn as arrows from approver to requester. Anything that goes around in a circle turns pink. At the start, Ana is the only one without an approver. Look for somebody who could be Ana's approver without closing a circle.</p>
+<div class="two"><div><div id="mx" class="scroll"></div><p id="s-6" class="say" aria-live="polite"></p></div><div id="fig-6n"></div></div>
+<div id="o-6" class="steps"></div>
+<p>Nobody in the team will do, and it doesn't help to rearrange the others. As soon as everybody has an approver, something is pink.</p>
+<p>There's a reason for it, and it has nothing to do with these four people. Start with anyone. Go to one of their approvers, then to one of that person's approvers, and keep going. You never get stuck, because everybody has one. But there are only so many people, so sooner or later you come to somebody you've already passed, and that's a circle.</p>
+<h2>Going up instead of around</h2>
+<p>So the three wishes can't all be granted inside the team: an approver for everybody, nobody approving their own, and no circles. No better wording would fix that. One of them has to give, and the cheapest is the idea that the approver comes from the team.</p>
+<p>Suppose instead that whoever approves for you is always a level above you. Every step from a person to their approver then goes up, so no number of steps can bring you back to where you began. At the very top you need somebody from outside.</p>
+<div id="fig-6l"></div>
+<div class="change send"><b>To the finance director</b>"The policy as written lets people approve for each other, and no arrangement inside the team of four can prevent it. I'd suggest that you approve for the four of them, and that the treasurer on the board approves for you and stands in when you're away. Every approver is then above the person asking, so approvals can't come around in a circle."</div>
+<p>The director agrees, and that's what goes into the rule book.</p>
 <h2>Going deeper</h2>
+<details class="fold"><summary>Does approval pass along?</summary><div>
+<p>Suppose Ana can approve for Ben, and Ben can approve for Cho. Cho's request is urgent and Ben is away. Can Ana approve it?</p>
+<p>For some relations two steps are as good as one. If Ana is senior to Ben, and Ben to Cho, then Ana is senior to Cho. Such a relation is called <b>transitive:</b> <i class="f">∀x∀y∀z((A(x,y) ∧ A(y,z)) → A(x,z))</i>. For any three people, if the first has it to the second and the second to the third, then the first has it to the third.</p>
+<p>Approval isn't like that unless somebody has decided that it should be. The policy doesn't say so, so the answer for Ana is no.</p></div></details>
 <details class="fold"><summary>More words for relations</summary><div>
 <p><b>Symmetric:</b> it always goes both ways, like "works with". <i class="f">∀x∀y(A(x,y) → A(y,x))</i>.</p>
 <p><b>Reflexive:</b> everything has it to itself, like "is the same age as". <i class="f n">∀x A(x,x)</i>. <b>Irreflexive:</b> nothing does. <i class="f n">∀x ¬A(x,x)</i>, the rule against approving your own.</p>
@@ -619,7 +648,7 @@ button[hidden]{display:none}
 <p>In the machine-marked exercises that lesson 1's fold describes, the hardest item was of this kind. "Every small cube is in back of a particular large cube" was wrong on 69% of 3,520 first attempts.<sup data-s="edm11"></sup> "Particular" is a signal to put <i class="f n">∃</i> first.</p></div></details>
 <details class="fold"><summary>Where this stops working</summary><div>
 <ul>
-<li><b>"There's a circle, of whatever length" can't be said.</b> You can write a sentence for a circle of two, or three, or ten. No single sentence using <i class="f n">∀</i>, <i class="f n">∃</i> and A alone covers every length. The way around that is a second relation. Say that "above" is transitive, that nobody is above themselves, and that whoever approves for you is above you. In a finite company that can be satisfied exactly when there's no circle.</li>
+<li><b>"There's a circle, of whatever length" can't be said.</b> You can write a sentence for a circle of two, or three, or ten. No single sentence using <i class="f n">∀</i>, <i class="f n">∃</i> and A alone covers every length. The way around that is a second relation, as with the levels. Say that "above" passes along, that nobody is above themselves, and that whoever approves for you is above you. In a finite company that can be satisfied exactly when there's no circle.</li>
 <li><b>A property has to come from somewhere.</b> If the policy never says that approval passes along, a proof that assumes it tells you nothing about your company.</li>
 <li><b>The grid is a snapshot.</b> "Nobody approves their own" can hold every day, while Ana files a request on Monday and becomes deputy to its approver on Tuesday.</li>
 </ul></div></details>
@@ -633,6 +662,7 @@ button[hidden]{display:none}
 <h1>Lesson 7: Two different people, and the one owner</h1>
 <p>Large payments get extra care. Finance's policy has a rule for them that most companies would recognize, and Priya's team has already built it.</p>
 <div class="change"><b>From the payment policy</b>Two people in Finance must approve every payment over $10,000.</div>
+<p>Priya has already asked whether the finance director's signature can take the place of the two, as it can for smaller payments. It can't. Above $10,000 both approvals are needed, whoever else has signed.</p>
 <p>In a test, a payment of $12,000 has just gone through. Legal approved it, as it has to, but only one person in Finance did. That was Ana, who has two accounts in the system. One is called "ana". The other, "aruiz", was set up when she started and never closed. She approved the payment once from each.</p>
 <p>The software did what it was told. So we want to find out what it was told, and how to say what the policy means.</p>
 <h2>Two letters can stand for one person</h2>
@@ -654,7 +684,7 @@ button[hidden]{display:none}
 <div class="pair"><p>At most one person approved. Any two approvers you find are the same person.</p><p><i class="f">∀x∀y((A(x) ∧ A(y)) → x=y)</i></p></div>
 <p>"Exactly one" is "at least one" and "at most one" together.<sup data-s="fx26"></sup></p>
 <div class="pair"><p>Exactly one person approved. Here's one, and any approver you find is that one.</p><p><i class="f">∃x(A(x) ∧ ∀y(A(y) → x=y))</i></p></div>
-<p>That's also what we need for the question left over from lesson 6. Finance has answered that each overdue invoice should go to one person and no more.</p>
+<p>That's also what we need for the question left over from lesson 6. Finance has answered that each overdue invoice should go to exactly one person.</p>
 <div class="def"><p><b>Identity:</b> the relation <i class="f n">x=y</i>, true when both sides stand for the same thing. If <i class="f n">a=b</i>, then whatever is true of a is true of b, so you may replace one name with the other.</p></div>
 <h2>What the word "the" takes for granted</h2>
 <p>The next rule that Priya asks about looks simpler. Each building the company looks after has a budget, and somebody is responsible for it.</p>
@@ -675,7 +705,7 @@ button[hidden]{display:none}
 <li><p><b>See what each would do for the clinic.</b> A reminder built on the first reading looks for an owner to write to. The clinic has none, so nothing is sent and nothing is reported. The work sits there, and nobody knows why.</p></li>
 <li><p><b>Choose the second, and split what it finds.</b> The three causes need different people to do something.</p></li>
 </ol>
-<div class="change"><b>To Priya</b>"After three days without a proper signature, check why. If there's one owner who hasn't signed, remind them. If there's no owner, or more than one, tell Operations, because they have to fix the register first."</div>
+<div class="change send"><b>To Priya</b>"After three days without a proper signature, check why. If there's one owner who hasn't signed, remind them. If there's no owner, or more than one, tell Operations, because they have to fix the register first."</div>
 <h2>Going deeper</h2>
 <details class="fold"><summary>A different view of "the"</summary><div>
 <p>Not everybody accepts Russell's reading of ordinary speech. P. F. Strawson held that if there's no owner, "the owner has signed" isn't false. Something it takes for granted has failed, so it's neither true nor false.<sup data-s="fx28"></sup> That may describe conversation better. Software needs an answer in every case, so Russell's version, or a separate check that there's exactly one, is the one to build on.</p></div></details>
@@ -693,70 +723,74 @@ button[hidden]{display:none}
 
 <section id="v-lesson-8">
 <h1>Lesson 8: Proving it for every payment</h1>
-<p>The rule book is nearly finished, and the company's auditors have come to look at it. They don't want to go through the rules one by one. They'd like a few plain assurances, and they'd like to know what each one rests on. The first is this.</p>
-<div class="change"><b>The auditors ask</b>"Can you show us that every payment the software releases has a contract behind it?"</div>
-<p>You could show them a hundred payments that do. They'd be polite about it, and they'd point out that the software will release 2,000 next month. What they want is an argument that covers payments nobody has seen yet. In this lesson we build one.</p>
+<p>The rule book is nearly finished, and the company's auditors have come to look at it before the software goes live. They don't want to go through the rules one by one. They'd like a few plain assurances, and they'd like to know what each one rests on. Their first question is about insurance, because a repair that goes wrong can cost far more than the repair.</p>
+<div class="change"><b>The auditors ask</b>"Can you show us that every payment the software releases will go to a supplier that has shown proof of insurance?"</div>
+<p>You could show them a hundred test payments that do. They'd be polite about it, and they'd point out that the software will release 2,000 a month. What they want is an argument that covers payments nobody has seen yet. In this lesson we build one, and then look at how much it promises.</p>
 <h2>One payment that could be any payment</h2>
-<p>Two things in the rule book bear on the question. Nothing is released unless Legal has approved it. And Legal approves a payment only if there's a contract.</p>
-<p>Now think of a payment. Any one will do, and we won't say anything about its size or its supplier. Call it p. Suppose the software released it. Then Legal approved it, by the first rule. Then it has a contract, by the second. So if p was released, p has a contract.</p>
-<p>We used nothing about p except that it's a payment and that it was released. So the same words would do for any other payment, and we've shown it for all of them. That's the whole idea of the lesson. The rest is about writing it down so that somebody else can check it, and about one way in which it goes wrong.</p>
+<p>Two rules bear on the question, and both were settled in lesson 2. The software pays only suppliers on the payment list. And a supplier can be on that list only if it's registered, has shown proof of insurance and isn't blocked. We need just the middle part of the second one.</p>
+<p>Now think of a payment. Any one will do, and we won't say anything about its size or its supplier. Call it p, and suppose the software released it. Then p goes to a supplier on the payment list, by the first rule. So it goes to a supplier that has shown proof of insurance, by the second.</p>
+<p>We used nothing about p except that it's a payment and that it was released. So the same words would do for any other payment, and we've shown it for all of them. Everything else in the lesson grows out of that idea.</p>
 <h2>The same argument, line by line</h2>
-<p>Write R(x) for "x was released", L(x) for "Legal approved x", and C(x) for "x has a contract". The two rules are our premises.</p>
-<div class="pair"><p>Every released payment was approved by Legal.</p><p><i class="f">∀x(R(x) → L(x))</i></p></div>
-<div class="pair"><p>Every payment that Legal approved has a contract.</p><p><i class="f">∀x(L(x) → C(x))</i></p></div>
-<p>In the table, the middle column says it in symbols and the right-hand column says it in words, with the reason for the step. The bar marks the lines that depend on supposing that p was released, as in <a href="../LOGIC-100/#lesson-3">LOGIC-100, lesson 3</a>.</p>
+<p>Auditors will want to check each step, so we write it down with a reason for every line. Write R(x) for "x was released", L(x) for "x goes to a supplier on the payment list", and S(x) for "x goes to a supplier that has shown proof of insurance". The two rules are where we start.</p>
+<div class="pair"><p>Every released payment goes to a supplier on the list.</p><p><i class="f">∀x(R(x) → L(x))</i></p></div>
+<div class="pair"><p>Every payment to a supplier on the list goes to one that has shown proof.</p><p><i class="f">∀x(L(x) → S(x))</i></p></div>
+<p>In the table, the middle column says it in symbols and the right-hand column gives the reason in words. The bar marks the lines that depend on supposing that p was released, as in <a href="../LOGIC-100/#lesson-3">LOGIC-100, lesson 3</a>.</p>
 <div class="scroll"><table class="proof"><tbody>
 <tr><td>1</td><td><i class="f">∀x(R(x) → L(x))</i></td><td>the first rule</td></tr>
-<tr><td>2</td><td><i class="f">∀x(L(x) → C(x))</i></td><td>the second rule</td></tr>
+<tr><td>2</td><td><i class="f">∀x(L(x) → S(x))</i></td><td>the second rule</td></tr>
 <tr class="sub"><td>3</td><td><i class="f n">R(p)</i></td><td>suppose p was released, where p is any payment</td></tr>
 <tr class="sub"><td>4</td><td><i class="f n">R(p) → L(p)</i></td><td>line 1 holds for every payment, so it holds for p</td></tr>
-<tr class="sub"><td>5</td><td><i class="f n">L(p)</i></td><td>so Legal approved p, from 3 and 4</td></tr>
-<tr class="sub"><td>6</td><td><i class="f n">L(p) → C(p)</i></td><td>line 2 holds for p too</td></tr>
-<tr class="sub"><td>7</td><td><i class="f n">C(p)</i></td><td>so p has a contract, from 5 and 6</td></tr>
-<tr><td>8</td><td><i class="f n">R(p) → C(p)</i></td><td>if p was released, it has a contract, from 3 to 7</td></tr>
-<tr><td>9</td><td><i class="f">∀x(R(x) → C(x))</i></td><td>p could have been any payment, so this holds for every one</td></tr>
+<tr class="sub"><td>5</td><td><i class="f n">L(p)</i></td><td>so p's supplier is on the list, from lines 3 and 4</td></tr>
+<tr class="sub"><td>6</td><td><i class="f n">L(p) → S(p)</i></td><td>line 2 holds for p too</td></tr>
+<tr class="sub"><td>7</td><td><i class="f n">S(p)</i></td><td>so p's supplier has shown proof, from lines 5 and 6</td></tr>
+<tr><td>8</td><td><i class="f n">R(p) → S(p)</i></td><td>if p was released, its supplier has shown proof, from lines 3 to 7</td></tr>
+<tr><td>9</td><td><i class="f">∀x(R(x) → S(x))</i></td><td>p could have been any payment, so this holds for every one</td></tr>
 </tbody></table></div>
-<p>Two of the steps are new. Lines 4 and 6 go <b>down</b>, from a statement about every payment to the same statement about p. That's always allowed. Line 9 goes back <b>up</b>, from p to every payment. That's allowed only if p really could have been any of them. The test is whether anything we're still assuming mentions p. Line 3 did, but we finished with it at line 8.</p>
+<p>Two of the steps are new. Lines 4 and 6 go <b>down</b>, from a statement about every payment to the same statement about p. That's always allowed.</p>
+<p>Line 9 goes back <b>up</b>, from p to every payment. That's allowed only if p really could have been any of them. Suppose we'd begun with "take a payment of $200". Then we'd have shown something about payments of $200 and no others. So before you go up, check whether anything you're still assuming mentions the name. Here line 3 did, but we finished with it at line 8.</p>
 <h2>Giving a name to "some"</h2>
-<p>The auditors' second question starts from something they've noticed.</p>
-<div class="change"><b>The auditors ask</b>"Some of the payments you've released are now in dispute. Does that mean that some payments with a contract are in dispute?"</div>
-<p>This time we know that there's at least one payment of a certain kind, and we don't know which. We can still talk about it, by giving it a name. Call it k. All we may say about k is what we were told: it was released, and it's in dispute. Write D(x) for "x is in dispute".</p>
+<p>The auditors' second question is about jobs that end in an argument.</p>
+<div class="change"><b>The auditors ask</b>"Suppose some of the payments the software releases end up in dispute. Would that mean that some payments to insured suppliers are in dispute?"</div>
+<p>This time we start from "some". There's at least one payment of a certain kind, and we don't know which. We can still talk about it, by giving it a name. Call it k. All we may say about k is what we were told: it was released, and it's in dispute. Write D(x) for "x is in dispute". "Insured" here is short for having shown proof of insurance.</p>
 <div class="pair"><p>Some released payment is in dispute.</p><p><i class="f">∃x(R(x) ∧ D(x))</i></p></div>
 <div class="scroll"><table class="proof"><tbody>
-<tr><td>1</td><td><i class="f">∀x(R(x) → C(x))</i></td><td>every released payment has a contract, which we've just proved</td></tr>
+<tr><td>1</td><td><i class="f">∀x(R(x) → S(x))</i></td><td>every released payment goes to an insured supplier, as we've just proved</td></tr>
 <tr><td>2</td><td><i class="f">∃x(R(x) ∧ D(x))</i></td><td>some released payment is in dispute</td></tr>
 <tr class="sub"><td>3</td><td><i class="f n">R(k) ∧ D(k)</i></td><td>call one of them k, a name we haven't used for anything</td></tr>
-<tr class="sub"><td>4</td><td><i class="f n">R(k) → C(k)</i></td><td>line 1 holds for k</td></tr>
-<tr class="sub"><td>5</td><td><i class="f n">C(k)</i></td><td>k was released, so it has a contract</td></tr>
-<tr class="sub"><td>6</td><td><i class="f n">C(k) ∧ D(k)</i></td><td>k has a contract, and it's in dispute</td></tr>
-<tr class="sub"><td>7</td><td><i class="f">∃x(C(x) ∧ D(x))</i></td><td>so there's some payment with both</td></tr>
-<tr><td>8</td><td><i class="f">∃x(C(x) ∧ D(x))</i></td><td>that no longer mentions k, so we can keep it</td></tr>
+<tr class="sub"><td>4</td><td><i class="f n">R(k) → S(k)</i></td><td>line 1 holds for k</td></tr>
+<tr class="sub"><td>5</td><td><i class="f n">S(k)</i></td><td>k was released (line 3), so its supplier is insured (line 4)</td></tr>
+<tr class="sub"><td>6</td><td><i class="f n">S(k) ∧ D(k)</i></td><td>its supplier is insured (line 5), and k is in dispute (line 3)</td></tr>
+<tr class="sub"><td>7</td><td><i class="f">∃x(S(x) ∧ D(x))</i></td><td>so there's some payment with both, from line 6</td></tr>
+<tr><td>8</td><td><i class="f">∃x(S(x) ∧ D(x))</i></td><td>line 7 doesn't mention k, so it stands without the name</td></tr>
 </tbody></table></div>
+<p>Lines 3 to 7 have the bar beside them, because they all rest on calling the payment k. The name was only a convenience. Once we reach a line that says nothing about k, as line 7 does, we can write it again outside the bar. Line 8 is the same sentence, and it now rests only on lines 1 and 2.</p>
 <p>So the answer is yes. Here too there are two new steps. Going <b>up</b> from k to "some payment", at line 7, is always allowed. Going <b>down</b> from "some payment" to a name, at line 3, has a condition: the name has to be new, because we don't know which payment it is.</p>
+<p>That makes four steps, and two of them have a condition. The drawing puts them together.</p>
 <div id="fig-8"></div>
-<div class="def">
-<p><b>Universal elimination:</b> from "every", go down to any name.</p>
-<p><b>Universal introduction:</b> from a name, go up to "every", if nothing you're still assuming mentions the name.</p>
-<p><b>Existential introduction:</b> from a name, go up to "some".</p>
-<p><b>Existential elimination:</b> from "some", go down to a new name. Close that part of the proof when you reach a line that doesn't mention it.</p>
-</div>
 <h2>Three arguments that go wrong</h2>
-<p>When an argument about "every" or "some" is broken, it's very often because one of those two conditions was forgotten. Here are three that people have sent you. Each sounds reasonable when it's read quickly. Choose one and read it through. The button marks the line that isn't allowed, says why, and gives a small case where the premises are true and the conclusion is false.</p>
+<p>When an argument about "every" or "some" is broken, it's very often because one of those two conditions was forgotten. Here are three that people have sent you. Each sounds reasonable when it's read quickly. Choose one and read it through. The button marks the line that isn't allowed, says why, and gives a small case where what we were told is true and the conclusion is false.</p>
 <fieldset><legend>The argument</legend><div class="row"><label><input type="radio" name="p8" value="0" checked>Late and disputed</label><label><input type="radio" name="p8" value="1">Contract c</label><label><input type="radio" name="p8" value="2">One approver for all</label></div></fieldset>
 <p id="say-8"></p>
 <div class="two"><div><div id="pf-8" class="scroll"></div><button id="b-8">Show the line that fails</button></div><div><p id="s-8" class="say" aria-live="polite"></p><div id="fig-8c"></div></div></div>
 <h2>Worked example: an assurance for the auditors</h2>
-<p>The auditors' last question is about large payments.</p>
+<p>The auditors' last question is about large payments. It's the one they care about most, because a false invoice for a large amount is what a fraudster hopes to get through.</p>
 <div class="change"><b>The auditors ask</b>"Can you assure us that no payment over $10,000 goes to a supplier whose bank details haven't been checked?"</div>
 <ol class="work">
-<li><p><b>Look for a case that breaks it first.</b> It's quicker than a proof, and where you get stuck tells you what the proof needs. Imagine a payment of $15,000 to an unchecked supplier. To be paid at all, the supplier has to be on the payment list. Could an unchecked supplier be on the list? By Legal's rule from lesson 5, yes, if it's on the interim list.</p></li>
+<li><p><b>Look for a case that breaks it first.</b> It's quicker than a proof, and where you get stuck tells you what the proof needs. Imagine a payment of $15,000 to an unchecked supplier. To be paid at all, the supplier has to be on the payment list. Could an unchecked supplier be on the list? By Legal's rule from lesson 5, yes, if it's on the interim list of long-standing suppliers that are being checked again.</p></li>
 <li><p><b>Take the case seriously.</b> Nothing in the rule book stops a large payment to a supplier on the interim list. So we can't give the assurance yet.</p></li>
-<li><p><b>Ask for the rule that's missing.</b> Legal agrees to add one: suppliers on the interim list can't be paid more than $10,000 at a time.</p></li>
-<li><p><b>Now prove it.</b> Take any payment over $10,000 that goes out, and call its supplier s. It's on the payment list, so it has been checked or is on the interim list. By the new rule it isn't on the interim list. So it has been checked. We assumed nothing about s beyond that, so it holds for every such payment.</p></li>
+<li><p><b>Ask for the rule that's missing.</b> Legal agrees to add one: no single payment to a supplier on the interim list can be more than $10,000.</p></li>
+<li><p><b>Now prove it.</b> Take any payment over $10,000 that the software releases, and call its supplier s. It's on the payment list, so it has been checked or is on the interim list. By the new rule it isn't on the interim list. So it has been checked. We assumed nothing else about the payment or about s, so it holds for every such payment.</p></li>
+<li><p><b>Say what it rests on.</b> The proof uses three rules, and it's only as good as they are. If somebody puts an unchecked supplier on the payment list by mistake, the second rule is broken and the conclusion may be false. So the answer has to say who keeps each rule true.</p></li>
 </ol>
-<div class="change"><b>To the auditors</b>"Yes, as of this week. It follows from three rules: only suppliers on the payment list are paid, every supplier on that list has been checked or is on the interim list, and suppliers on the interim list can't be paid more than $10,000 at a time. We added the third because of your question. If any of the three changes, the assurance has to be looked at again."</div>
-<p>It says what's guaranteed and which rules it rests on. It's also a better thing to hand over than a hundred examples, because the auditors can check each of the three.</p>
+<div class="change send"><b>To the auditors</b>"Yes, as long as three rules are kept. Only suppliers on the payment list are paid. Every supplier on that list has been checked or is on the interim list. No single payment to a supplier on the interim list is over $10,000. The software enforces the first and the third. The second is a fact about our records, so we test it every night and can show you the results. We added the third because of your question. It's about single payments, so several smaller ones could still add up to more."</div>
+<p>The proof and the hundred test payments do different jobs. The proof shows that these three rules are enough, whatever payment comes along. It can't show that they're being kept. That's what the nightly test is for, and the auditors' own samples once the software is running, and now they know which three things to look at.</p>
+<p>In the words of <a href="../LOGIC-100/#lesson-2">LOGIC-100, lesson 2</a>, we've shown that the argument is valid. Whether it's also sound depends on the three rules being true of what actually happens.</p>
 <h2>Going deeper</h2>
+<details class="fold"><summary>What textbooks call the four steps</summary><div>
+<p><b>Universal elimination:</b> from "every", go down to any name.</p>
+<p><b>Universal introduction:</b> from a name, go up to "every", if nothing you're still assuming mentions the name.</p>
+<p><b>Existential introduction:</b> from a name, go up to "some".</p>
+<p><b>Existential elimination:</b> from "some", go down to a new name. Close that part of the proof when you reach a line that doesn't mention it.</p></div></details>
 <details class="fold"><summary>A proof from lesson 6</summary><div>
 <p>Lesson 6 said that if somebody can approve for everybody, then everybody has an approver. Here's the proof.</p>
 <div class="scroll"><table class="proof"><tbody>
@@ -764,7 +798,7 @@ button[hidden]{display:none}
 <tr class="sub"><td>2</td><td><i class="f n">∀x A(s,x)</i></td><td>call that person s, a new name</td></tr>
 <tr class="sub"><td>3</td><td><i class="f n">A(s,r)</i></td><td>so s can approve for r, who could be anybody</td></tr>
 <tr class="sub"><td>4</td><td><i class="f n">∃y A(y,r)</i></td><td>so somebody can approve for r</td></tr>
-<tr><td>5</td><td><i class="f n">∃y A(y,r)</i></td><td>s is no longer mentioned, so we can keep it</td></tr>
+<tr><td>5</td><td><i class="f n">∃y A(y,r)</i></td><td>line 4 doesn't mention s, so it stands without the name</td></tr>
 <tr><td>6</td><td><i class="f n">∀x∃y A(y,x)</i></td><td>r could have been anybody</td></tr>
 </tbody></table></div>
 <p>Compare it with the third broken argument above. Here s was named before r, so s can't depend on r. There, s was chosen as the approver <b>of</b> r. The order of the quantifiers is the order in which the names are chosen.</p></div></details>
@@ -774,6 +808,7 @@ button[hidden]{display:none}
 <p>For identity there are two rules. You may write <i class="f n">a=a</i> whenever you like, and from <i class="f n">a=b</i> and a line about a, you may write the same line about b.</p></div></details>
 <details class="fold"><summary>Where this stops working</summary><div>
 <ul>
+<li><b>It covers only what the rules cover.</b> Our proofs are about payments that the software releases. They say nothing about payments made before it, when people worked from three documents that didn't agree. Those have to be looked at themselves.</li>
 <li><b>"Any payment" can't be a typical payment.</b> "Take an average invoice" brings in facts that not every invoice shares.</li>
 <li><b>It can't be one picked at random either.</b> A random sample supports a rate, such as "about 98% have a contract". It doesn't prove "every".</li>
 <li><b>The search may have no end.</b> The trees in lesson 3 always finish. Here you can go on naming new things forever. If you've found neither a proof nor a counterexample, you don't know which one is missing. Lesson 10 comes back to that.</li>
@@ -786,8 +821,8 @@ button[hidden]{display:none}
 
 <section id="v-lesson-9">
 <h1>Lesson 9: Proving it for any number of steps</h1>
-<p>The rules are written, and now the records have to move. The old system keeps a payments ledger, which is a long list of everything paid in and out. Each entry stores its amount, and beside it the balance so far. There are 40,000 entries, and Priya's team has written a program that copies them across and works out every balance afresh.</p>
-<p>The finance director asks how we can be sure that the last balance will be right. Somebody has checked the first 1,000 entries by hand, and they're all correct. That's encouraging, but it says nothing definite about the other 39,000, or about the entries that will be added next year. We'd like an argument that covers all of them, however many there are.</p>
+<p>The rules are written, and now the records have to move. The old system keeps a payments ledger, which is a long list of everything paid in and out. Each entry stores its amount, and beside it the balance so far. There are 40,000 entries. Priya's team has written a program that copies them across and works out every balance afresh.</p>
+<p>The team has compared all 40,000 new balances with the old ones, and they match. That settles the entries we have. The finance director's question is about the others. A couple of thousand will be added every month from now on, and there'll be no old system to compare them with. How can we be sure that the balance will still be right after the next one, and the one after that? We'd like an argument that covers any number of entries, however many there are.</p>
 <h2>Two things to check</h2>
 <p>It helps to look at how a balance is made. The program takes the balance before, adds the amount of the new entry, and stores the result. It does the same thing every time.</p>
 <p>So we don't need to look at every entry. We can check two things. The first is that the balance is right at the start, before there are any entries. The second is that the way an entry is added never spoils a right balance: <b>if</b> the balance before it was right, the balance after it is right too.</p>
@@ -800,28 +835,28 @@ button[hidden]{display:none}
 <li><p><b>Check the start.</b> With no entries, the balance is the opening balance. So P(0) is true.</p></li>
 <li><p><b>Suppose it's right at some point.</b> Take any number k, and suppose that the balance after k entries is the opening balance plus the first k amounts. That's P(k).</p></li>
 <li><p><b>Show that it's right one entry later.</b> The program adds the amount of entry k + 1. So the balance is now the opening balance plus the first k + 1 amounts. That's P(k + 1).</p></li>
-<li><p><b>Conclude.</b> The start is right, and every step carries it on. So P(n) is true for every n, and for 40,000 in particular.</p></li>
+<li><p><b>Conclude.</b> The start is right, and every step carries it on. So P(n) is true for every n, whether that's 40,000 or ten times as many.</p></li>
 </ol>
 <p>The second step may look as if we're assuming what we want to prove. We only suppose it for one number, k, and we use it only to reach the next one. What we've shown is an if-then: if the balance is right after k entries, it's right after k + 1. The first step is what sets it going.</p>
 <div class="def">
-<p><b>Induction:</b> a proof that something holds for every number, by showing that it holds at the start and that each step carries it to the next. The first part is the <b>base case</b>, and the second is the <b>induction step</b>.</p>
+<p><b>Induction:</b> a proof that something holds for every whole number from some starting point on, by showing that it holds at the start and that each step carries it to the next. The first part is the <b>base case</b>, and the second is the <b>induction step</b>.</p>
 </div>
-<div class="change"><b>To the finance director</b>"Every balance the program works out will be right, for any number of entries, as long as the opening balance and the amounts are right and nobody changes a balance by any other route. So that's what we should check: the opening balance, the 40,000 amounts, and who can edit the ledger by hand."</div>
+<div class="change send"><b>To the finance director</b>"The 40,000 balances we moved match the old ones. The ones to come will be right too, for any number of entries, as long as the opening balance and the amounts are right and nobody changes a balance by any other route. So from now on, those are the things to watch: the amounts as they're entered, and who can edit the ledger by hand."</div>
 <p>The last condition matters most in practice. The proof covers balances made by the program. If somebody corrects a figure directly in the database, that's a step the proof knows nothing about.</p>
 <h2>Something that stays true whatever happens</h2>
 <p>The ledger grows in only one way. Most things in a company change in several ways, and the same idea still works. You find something that's true at the start, and show that every allowed change keeps it true. Then it's true at all times. Something like that is called an <b>invariant</b>.</p>
 <h2>Worked example: a limit that's never passed</h2>
-<p>When the company orders a large job, the order has a limit. For the new elevators it's $50,000. The supplier may send several invoices against the order, and Operations wants to know whether the software could ever pay more than the limit in total.</p>
-<p>You ask Priya what can change the total. There are two things. A payment adds to it, and the software allows a payment only if the new total stays at or below $50,000. A credit note, which the supplier sends when something is returned, takes money off. The software deals with changes to an order one at a time, so two payments are never checked at the same moment.</p>
+<p>When the company orders a large job, the order has a limit. For repairing a clinic's roof it's $50,000. The supplier may send several invoices against the order, and Operations wants to know whether the software could ever pay more than the limit in total.</p>
+<p>You ask Priya what can change the total. There are two things. A payment adds to it, and the software allows a payment only if the new total stays at or below $50,000. A credit note, which the supplier sends when something is returned or was charged by mistake, takes money off. The software deals with changes to an order one at a time, so two payments are never checked at the same moment.</p>
 <ol class="work">
 <li><p><b>Say what should always be true.</b> The total paid against the order is never more than $50,000.</p></li>
 <li><p><b>Check the start.</b> When the order is made, nothing has been paid. The total is 0, which is below the limit.</p></li>
 <li><p><b>Check a payment.</b> Suppose the total is within the limit, and a payment is made. The software has checked the new total first, and nothing else changed in between, so it's still within the limit.</p></li>
 <li><p><b>Check a credit note.</b> Suppose the total is within the limit, and a credit note comes in. The total goes down, so it's still within the limit.</p></li>
 <li><p><b>Conclude.</b> It's true at the start, and both changes keep it true. So it's true after any number of payments and credit notes, in any order.</p></li>
-<li><p><b>Ask what else could change it.</b> The proof covers the two changes we listed. Could a credit note be canceled? That would put the money back on the total, and nobody mentioned a check.</p></li>
+<li><p><b>Ask what else could change it.</b> The proof covers the two changes we listed. Could a credit note be canceled? That would put the money back on the total, and nobody mentioned a check. Could the limit itself be lowered after some of it has been paid? If it went from $50,000 to $40,000 when $45,000 had been paid, the total would be over without any payment at all.</p></li>
 </ol>
-<div class="change"><b>To Operations and Priya</b>"As long as changes are handled one at a time, payments and credit notes can never take the total over the limit. Canceling a credit note might. Say $48,000 has been paid, a $5,000 credit brings it down to $43,000, and another $6,000 is paid. If the credit is then canceled, the total is $54,000. Please check the limit there as well."</div>
+<div class="change send"><b>To Operations and Priya</b>"As long as changes are handled one at a time, payments and credit notes can never take the total over the limit. Canceling a credit note might. Say $48,000 has been paid, a $5,000 credit brings it down to $43,000, and another $6,000 is paid. If the credit is then canceled, the total is $54,000. Lowering the limit on an order that's already part paid might do it too. Please check the limit in both places."</div>
 <p>That's often how this kind of proof earns its keep. The steps themselves are easy, and making the list of everything that can change is where the fault turns up.</p>
 <h2>When a step fails at one number</h2>
 <p>Because the steps lean on each other, one bad step is enough to spoil the whole proof, and it can be hard to see. There's a well-known example, usually told about horses and their color. We'll tell it with invoices.</p>
@@ -858,28 +893,40 @@ button[hidden]{display:none}
 <section id="v-lesson-10">
 <h1>Lesson 10: What a checker can and can't settle</h1>
 <p>The software is due to go live in a month. The rule book is in symbols, the conflicts you know of have been settled, and the auditors have their assurances. But the rules will go on changing, and you won't always be there to go through them by hand.</p>
-<p>Priya suggests adding a checker: a program that reads the rules, each time one is changed, and looks for trouble. The finance director likes the idea and asks a reasonable question. If the checker says that all is well, is all well? We'd like to know what it can settle, what it can't, and how to word its findings so that nobody reads more into them than is there.</p>
+<p>Priya suggests adding a checker: a program that reads the rules each time one is changed, and looks for trouble. The finance director likes the idea and asks a reasonable question. If the checker says that all is well, is all well? We'll look at what such a program does, write up what it finds, and then see whether a better one could ever settle everything.</p>
 <h2>A search for a small example</h2>
 <p>One kind of checker works as you did with the grid in lesson 6. It takes some rules and tries to find an arrangement that keeps them all. It tries every possible grid for one person, then for two, then three, then four. It's called a <b>model finder</b>, since lesson 4's word for a case that makes every rule true is a model.</p>
-<p>Here are three sets of rules. The first two are about who can approve for whom, and the third is about who is above whom. Choose one and press the button. With the first set, look at the arrangement it finds.</p>
+<p>Here are three sets of rules to try it on. Set 1 is the approval policy as Finance first wrote it, made stricter so that two people can't swap. Set 2 asks for one person who approves for all. Set 3 is about who is above whom. Choose a set and press the button. With the first one, look at the arrangement it finds.</p>
 <div class="two"><div><fieldset><legend>The rules</legend><div class="row"><label><input type="radio" name="m10" value="0" checked>Set 1</label><label><input type="radio" name="m10" value="1">Set 2</label><label><input type="radio" name="m10" value="2">Set 3</label></div></fieldset>
 <div id="t-10" class="steps"></div><button id="b-10">Search up to 4 people</button></div>
 <div><div id="fig-10"></div><p id="s-10" class="say" aria-live="polite"></p></div></div>
-<p>Set 1 has an answer with three people, and it's a circle. So these three rules don't rule out the circles that the finance director was worried about, and the checker has shown us the smallest one they let through.</p>
+<p>Set 1 has an answer with three people, and it's a circle. So these rules don't rule out what the finance director was worried about in lesson 6, and the checker has shown us the smallest circle they let through.</p>
 <p>For sets 2 and 3 it finds nothing. From its side the two look exactly the same, and they're quite different.</p>
-<ul><li><b>Set 2 is impossible at any size.</b> Somebody can approve for everybody. Everybody includes that person, so they can approve for themselves, and the other rule forbids it.</li>
-<li><b>Set 3 isn't contradictory, but no company could keep it.</b> Everybody has somebody above them. In a finite company you'd come around in a circle, as in lesson 6, and then somebody would be above themselves. It can be kept only if there's no end to the people. The numbers 0, 1, 2 and so on do it, with each number below every larger one.</li></ul>
-<p>So "nothing found up to 4" can mean several things. It took an argument about each set, made by a person, to say which. Could a better program make that argument for us, whatever the rules?</p>
-<h2>What's known about that</h2>
-<p>For rules built only from "and", "or", "not" and "if", the answer is yes. The trees in lesson 3 always finish, and so does a truth table. A question like that is called <b>decidable</b>: there's a method that always stops with the right yes or no.</p>
-<p>For rules with "every" and "some" about pairs of things, the answer is no. In 1936 two mathematicians, Alonzo Church and Alan Turing, each showed that there can't be such a method.<sup data-s="ct olp"></sup> It isn't that nobody has found one. They proved that any method you propose will, for some question, give a wrong answer or never stop. That's what <b>undecidable</b> means.</p>
-<p>It helps to picture what a program can do. It can look for a proof and for a counterexample side by side.</p>
+<p>Set 2 is impossible at any size. Somebody can approve for everybody. Everybody includes that person, so they can approve for themselves, and the other rule forbids it.</p>
+<p>Set 3 can't be kept by any company, because everybody has somebody above them, and with only so many people you'd come around in a circle, as in lesson 6. But the rules don't contradict each other. They can be kept if there's no end to the people. The numbers 0, 1, 2 and so on do it, if we count each larger number as above the smaller ones.</p>
+<p>So "nothing found up to 4" doesn't tell you why nothing was found, or what a larger search would have met. It took an argument about each set, made by a person, to say that.</p>
+<h2>Worked example: wording the findings</h2>
+<p>For the real rule book, Priya's team installs a stronger kind of checker, called an <b>SMT solver</b>. It understands amounts and dates as well as "and" and "or". It can often show that a case is impossible, where a model finder only reports that it didn't find one. Sometimes it gives up and answers "unknown". They keep the model finder for questions about who approves for whom.</p>
+<p>After a week there are four results, and you're writing to the finance director about them. Each came out in a different way, so each needs its own kind of sentence.</p>
+<ol class="work">
+<li><p><b>Does every job over $10,000 get two approvals in Finance?</b> The solver found one that got by with one: a job of $12,000, paid on two invoices of $6,000. So write that the rules don't guarantee it, and give the case. First make sure that it could really happen. It could, since a supplier is free to send two invoices.</p></li>
+<li><p><b>Does Legal approve every payment that's released?</b> The solver showed that no case breaks it. So write that the rules guarantee it, and add "as we've written them", because the solver knows only what it was given.</p></li>
+<li><p><b>Can a stand-in end up approving their own request?</b> In the rest of the company, a deputy takes over when an approver is away, and the deputy may have a deputy too. The model finder tried every arrangement of up to six people and found no way for it to happen. So write that there's none with up to six, and keep the number in the sentence.</p></li>
+<li><p><b>Can a credit note come to more than the payment it's for, when they're in different currencies?</b> The solver ran for an hour and answered "unknown". So write that the question isn't settled. It's neither a pass nor a fail.</p></li>
+</ol>
+<div class="change send"><b>To the finance director</b>"Legal's approval is guaranteed by the rules as we've written them. A job of more than $10,000 can still be paid for with one approval from Finance, if it comes in on two invoices, and the limit for suppliers on the interim list has the same gap. We need a rule about that. We found no way for a deputy to approve their own request, in any arrangement of up to six people; larger groups weren't checked. We don't know yet whether a credit note in another currency can come to more than the payment. None of this tells us whether the rules say what you meant, so I'd still like an hour with you to go through the awkward cases."</div>
+<p>That answers the director's question for this week. All is well in one place, something is wrong in another, and in two places the checker has told you how far it got.</p>
+<h2>Could a better program settle everything?</h2>
+<p>The director reads the last two findings and wonders whether a better checker would clear them up. It depends on what the rules are made of.</p>
+<p>For rules built only from "and", "or", "not" and "if", a program can always settle the question. The trees in lesson 3 always finish, and so does a truth table. A kind of question like that is called <b>decidable</b>: there's a method that always stops with the right yes or no.</p>
+<p>For rules with "every" and "some" about pairs of things, there's no such method. In 1936 two mathematicians, Alonzo Church and Alan Turing, each showed that there can't be one.<sup data-s="ct olp"></sup> It isn't that nobody has found it yet. They proved that any method you propose will, for some question, give a wrong answer or never stop. That's what <b>undecidable</b> means.</p>
+<p>It helps to picture what a program can do. Somebody asks whether a conclusion follows from some rules. The program can look for a proof and for a counterexample side by side.</p>
 <div class="two"><div id="fig-10s"></div><div>
 <p>If the conclusion follows, there's a proof, and a patient search will reach it.<sup data-s="olp"></sup></p>
 <p>If it doesn't follow, there's a case that breaks it. If one of those cases is finite, a patient search will reach that.</p>
-<p>The trouble is at the bottom right, where only endless cases break it.</p></div></div>
-<p>Set 3 can show how that happens. Take its last two rules: nobody is above themselves, and "above" passes along. Does it follow that somebody has nobody above them? In every finite company that's true, so a search for a finite case that breaks it finds nothing. But it doesn't follow, because the endless line of numbers breaks it, so there's no proof to find either. Both searches go on for good, and from outside you can't tell that from a search that's merely slow.</p>
-<p>This sounds worse than it is for a rule book. It's about one method for <b>all</b> questions. Any single question may be easy. And your company has a fixed list of people and suppliers, so most of what you'll ask can be settled by going through them.</p>
+<p>The trouble is at the bottom right, where only endless cases break it, like the endless line of numbers in set 3. Then neither search finds anything, and from outside you can't tell that from a search that's merely slow.</p></div></div>
+<p>This sounds worse than it is for a rule book. It's about one method for <b>all</b> questions, and any single question may be easy.</p>
+<p>Your company also has a fixed list of people and suppliers. Whether a rule is being kept today can be settled by going through them. Whether the rules guarantee something is harder, since that means every way the approvals could be arranged. But with a fixed list there are only so many, so a method exists, even if it may be slow. What no method covers is every question about a list of any length.</p>
 <div class="def">
 <p><b>Decidable:</b> some method always stops with the right yes or no.</p>
 <p><b>Undecidable:</b> no method does that for every question of the kind.</p>
@@ -889,26 +936,23 @@ button[hidden]{display:none}
 <p>So is a checker worth having, if it can't promise everything? Amazon's engineers have described a case. One of them, whom they call T.R., had designed the part of a database called DynamoDB that keeps copies of the data in step when machines fail. Losing a customer's data would be a serious matter, so T.R. had written out informal proofs of the design and tested it heavily. T.R. wanted more confidence still, learned a language for describing such designs exactly, and gave the description to a checker.<sup data-s="amazon"></sup></p>
 <p>The checker found a way to lose data. It needed failures and recoveries to happen in a particular order, and the shortest run that showed it took 35 steps. It had gotten past the design reviews, the code reviews and the testing.<sup data-s="amazon"></sup></p>
 <p>People can follow two or three events in a row and ask what might go wrong. Few can follow every possible order of thirty-five. A checker can, and that makes it worth having, even though it stops at some size and can't tell you what lies beyond.</p>
-<h2>Which tool for which question</h2>
-<p>Priya's team looks at what's available. There are four main kinds, and each gives something up.</p>
+<p>It also can't tell you whether the formulas say what the company means. That's what Priya asked about the very first rule, and it still takes an hour with the people who wrote them.</p>
+<h2>Going deeper</h2>
+<details class="fold"><summary>A question on which both searches run forever</summary><div>
+<p>Take two of the rules in set 3: nobody is above themselves, and "above" passes along. Does it follow that somebody has nobody above them?</p>
+<ol class="work">
+<li><p><b>Look for a proof.</b> There isn't one, because it doesn't follow. The endless line of numbers keeps both rules, and every number there has a larger one above it.</p></li>
+<li><p><b>Look for a finite case that breaks it.</b> That would be a company that keeps both rules, in which everybody has somebody above them. It's set 3 again, and no finite company can do it.</p></li>
+<li><p><b>So neither search finds anything.</b> Both go on for good.</p></li>
+</ol></div></details>
+<details class="fold"><summary>Four kinds of tool, and what each gives up</summary><div>
 <div class="scroll"><table><thead><tr><th>Tool</th><th>What it does</th><th>What it gives up</th></tr></thead><tbody>
 <tr><td><b>SAT solver</b></td><td>Takes rules built from "and", "or", "not" and "if". Finds a case that keeps them, or shows there's none</td><td>Can't handle "every" and "some", unless you list all the people or things. May take too long</td></tr>
 <tr><td><b>SMT solver</b></td><td>Does the same, and understands numbers, dates and text</td><td>Sometimes answers "unknown"</td></tr>
 <tr><td><b>Model finder</b></td><td>Tries every case up to a size you choose</td><td>Says nothing about larger cases</td></tr>
 <tr><td><b>Proof assistant</b></td><td>Checks a proof that a person helps to write</td><td>Takes a lot of somebody's time</td></tr>
 </tbody></table></div>
-<p>For a rule book like yours, the second would do most of the work. It can hold the rules about amounts and dates, and it can run each time a rule changes. Zelkova, the tool from lesson 4, is built on solvers of this kind.</p>
-<h2>Worked example: wording the findings</h2>
-<p>The checker has been running for a week, and you're writing to the finance director about what it found. There are four results, and each supports a different sentence.</p>
-<ol class="work">
-<li><p><b>It found a case that keeps the rules and breaks the claim.</b> The claim was that no job costing more than $10,000 can be paid for with only one person in Finance approving. The case is a job of $12,000 that was paid in two halves of $6,000, each below the amount that needs two. So you can write that the claim doesn't follow, and give the case. Before you do, make sure it could really happen.</p></li>
-<li><p><b>It showed that there's no such case.</b> The claim was that Legal approves every released payment. You can write that it follows from the rules. Add "as we've written them", because the checker knows only what it was given.</p></li>
-<li><p><b>It found nothing, up to a certain size.</b> When an approver is away, a deputy can stand in. The claim was that nobody can end up approving their own request that way. It tried every arrangement of up to six people. Write that no case exists with up to six, and keep the number in the sentence.</p></li>
-<li><p><b>It ran out of time, or answered "unknown".</b> The claim was that a refund never comes to more than the payment, even when the two are in different currencies. Write that the question isn't settled. It's neither a pass nor a fail.</p></li>
-</ol>
-<div class="change"><b>To the finance director</b>"Legal's approval is guaranteed by the rules as we've written them. A job of more than $10,000 can still be paid for with one approval from Finance, if the payment is split, and we need a rule about that. We found no way for somebody to approve their own request through a deputy, in any arrangement of up to six people; larger teams weren't checked. We don't know yet whether a refund in another currency can come to more than the payment. None of this tells us whether the rules say what you meant, so I'd still like an hour with you to go through the awkward cases."</div>
-<p>The last sentence is where the course began. The checker can settle a great many questions about the formulas. Whether the formulas say what the company means is the question Priya asked about the very first rule, and that one still needs the people who wrote them.</p>
-<h2>Going deeper</h2>
+<p>Zelkova, the tool from lesson 4, is built on solvers of the second kind.</p></div></details>
 <details class="fold"><summary>Why no program can do it</summary><div>
 <p>Start with a question programmers know: will this program, on this input, ever stop? Suppose a function <b>stops(p, d)</b> always answered correctly. Write a program <b>contrary(p)</b> that calls stops(p, p), runs forever if the answer is yes, and stops if the answer is no.</p>
 <p>Now run contrary on its own text. If it stops, then stops(contrary, contrary) was no, so the answer was wrong. If it runs forever, the answer was yes, and that was wrong too. So stops can't exist.</p>
@@ -1089,6 +1133,24 @@ const tree=(f,label)=>{const nodes=[],edges=[];let leaf=0,deep=0;
 /* ---------- the symbols met before a lesson, in a closed list at its top ---------- */
 {const SY=[[1,'L','a letter','a whole statement, such as "Legal approves"'],[1,'∧','and','both sides are true'],[1,'∨','or','at least one side is true'],[1,'¬','not','what comes straight after it is false'],[1,'→','if … then','it can\'t be that the first part is true and the second false'],[1,'( )','brackets','what belongs together'],
 [5,'P(x)','x is P','something said of x, such as "x is on the payment list"'],[5,'∀x','for every x','it holds for everything we\'re talking about'],[5,'∃x','there\'s an x','it holds for at least one'],[6,'A(y,x)','y can approve for x','something said of two things, in that order'],[7,'x=y','x is y','they\'re one and the same'],[7,'x≠y','x isn\'t y','they\'re different']];
+/* the rule book so far: [settled in lesson, replaced in lesson or 0, the rule] */
+const RB=[[1,7,'A payment is released only if Legal approves it, and Finance or the finance director does.'],
+[7,0,'A payment is released only if Legal approves it, and Finance or the finance director does. Over $10,000, two different people in Finance have to approve, and the director\'s signature can\'t replace them.'],
+[1,0,'A supplier is paid only if it has a contract and isn\'t blocked, emergency or not.'],
+[2,4,'An invoice is held unless it has an order number and the goods have arrived. For a repair, the building manager confirms the work.'],
+[4,0,'An invoice is held unless it has an order number and the goods have arrived. For a repair, the building manager confirms the work. Deposits don\'t wait for the goods.'],
+[2,0,'Only suppliers on the payment list are paid. To be on it, a supplier has to be registered, have shown proof of insurance and not be blocked.'],
+[4,0,'Site repairs are urgent. A payment that\'s urgent or overdue is made the same day, once everything else is in order, unless the supplier is new.'],
+[4,0,'A payment to a new supplier isn\'t made the same day. Its bank details are checked first.'],
+[4,0,'Overseas payments go by bank transfer. Other deposits go on a company card.'],
+[4,0,'Every deposit gets a second approval, and being late doesn\'t skip it.'],
+[5,8,'Every supplier on the payment list has had its bank details checked, or is on the interim list. Legal decides who is on that, and only long-standing suppliers can be.'],
+[8,0,'Every supplier on the payment list has had its bank details checked, or is on the interim list. Legal decides who is on that, and only long-standing suppliers can be. No single payment to one of them is over $10,000.'],
+[6,0,'The finance director approves what the team in Finance spends. The treasurer on the board approves for the director, and stands in for them.'],
+[7,0,'Every overdue invoice is assigned to exactly one person in Finance.'],
+[7,0,'Each building has exactly one budget owner, who signs for the work. If there\'s none, or more than one, Operations is told.'],
+[9,0,'The total paid against an order never passes its limit. That\'s checked at each payment, when a credit note is canceled and when the limit is lowered.']];
+for(let n=2;n<=10;n++)$('v-lesson-'+n).querySelector('h2').insertAdjacentHTML('beforebegin','<details class="fold"><summary>The rule book so far</summary><div><table><thead><tr><th>Rule</th><th style="white-space:nowrap">Settled in</th></tr></thead><tbody>'+RB.filter(([a,b])=>a<n&&(!b||b>=n)).map(([a,,t])=>`<tr><td>${t}</td><td style="white-space:nowrap">Lesson ${a}</td></tr>`).join('')+'</tbody></table></div></details>');
 for(let n=2;n<=10;n++)$('v-lesson-'+n).querySelector('h2').insertAdjacentHTML('beforebegin','<details class="fold"><summary>The symbols so far</summary><div><table><thead><tr><th>Sign</th><th>Say</th><th>It means</th></tr></thead><tbody>'+SY.filter(s=>s[0]<n).map(([,a,b,c])=>`<tr><td>${F(a)}</td><td>${b}</td><td>${c}</td></tr>`).join('')+'</tbody></table></div></details>')}
 
 /* ---------- start: three documents, one rule book, one system ---------- */
@@ -1114,10 +1176,10 @@ const rew=()=>{const g=RW[+radio('rw').value][0],f=RW[0][0],d=rt.filter(m=>ev(f,
  $('t-2').innerHTML=`<table class="tt"><thead><tr><th>Order number?</th><th>Goods?</th><th>Finance<br>${F(show(f))}</th><th>Rewording<br>${F(show(g))}</th></tr></thead><tbody>`+rt.map(m=>{const a=ev(f,m),b=ev(g,m);return`<tr><td>${m.v.N?'yes':'no'}</td><td>${m.v.G?'yes':'no'}</td><td>${w(a)}</td><td class="${a!==b?'hitc':''}">${w(b)}</td></tr>`}).join('')+'</tbody></table>';
  $('s-2').innerHTML=d?`<b class="bad">A different rule.</b> It treats ${d} of the four kinds of invoice differently.`:'<b class="ok">Equivalent.</b> '+(radio('rw').value==='3'?'It holds the same invoices, though few people would recognize Finance\'s rule in it.':'All four kinds of invoice come out the same.')};
 on('#rw input',rew);rew();
-const abc=cases(['A','B','C']),tile8=(f,t,y)=>{const g=parse(f);return tx(6,y-12,t,'','','start')+abc.map((m,i)=>{const x=4+i*54.5,o=ev(g,m);
- return`<rect x="${x}" y="${y}" width="50" height="62" rx="3" fill="${o?G:'none'}" fill-opacity=".2" stroke="${o?G:S}" stroke-width="${o?3:1.4}"/>`+['A','B','C'].map((l,j)=>tx(x+11+j*14,y+26,m.v[l]?l:'·','s',m.v[l]?'var(--ink)':S)).join('')+tx(x+25,y+50,o?'yes':'no','s',o?G:S)}).join('')};
-$('fig-2').innerHTML=svg(440,218,'Eight kinds of defendant, by which of A, B and C they have. Under the first reading seven qualify, all but the one with all three. Under the second only the one with none does.',
- tile8('¬(A∧B∧C)','Doesn\'t have all three: 7 kinds qualify',34)+tile8('¬A∧¬B∧¬C','Has none of the three: 1 kind qualifies',142));
+const abc=cases(['T','H','V']),tile8=(f,t,y)=>{const g=parse(f);return tx(6,y-12,t,'','','start')+abc.map((m,i)=>{const x=4+i*54.5,o=ev(g,m);
+ return`<rect x="${x}" y="${y}" width="50" height="62" rx="3" fill="${o?G:'none'}" fill-opacity=".2" stroke="${o?G:S}" stroke-width="${o?3:1.4}"/>`+['T','H','V'].map((l,j)=>tx(x+11+j*14,y+26,m.v[l]?l:'·','s',m.v[l]?'var(--ink)':S)).join('')+tx(x+25,y+50,o?'yes':'no','s',o?G:S)}).join('')};
+$('fig-2').innerHTML=svg(440,218,'Eight kinds of defendant, by which of T, H and V they have. Under the first reading seven qualify, all but the one with all three. Under the second only the one with none does.',
+ tile8('¬(T∧H∧V)','Doesn\'t have all three: 7 kinds qualify',34)+tile8('¬T∧¬H∧¬V','Has none of the three: 1 kind qualifies',142));
 const gate=(x,y,l,v)=>`<rect x="${x}" y="${y}" width="58" height="38" rx="3" fill="${v?G:'none'}" fill-opacity=".2" stroke="${v?G:P}" stroke-width="2.6"/>`+tx(x+29,y+25,l);
 const circ=()=>{const v=Object.fromEntries(['L','F','D'].map(l=>[l,$('c-'+l).checked])),a=v.L&&v.F,b=v.L&&v.D,p=a||b,w=(x1,y1,x2,y2,o)=>ln(x1,y1,x2,y2,o?G:S,o?5:3),any=v.F||v.D,out=(y)=>tx(378,y,p?'paid':'held','',p?G:P,'start');
  $('fig-2c').innerHTML=svg(440,356,'The release rule drawn twice. On top, two ways in: L then F, or L then D. Below, two checks in a row: L, then F or D. With these settings the payment is '+(p?'paid':'held')+' in both.',
@@ -1170,14 +1232,17 @@ const AMEND='(U∧¬N)→S',L4=['R','U','N','S'],r16=cases(L4);
 const setNow=()=>Object.keys(RULE).filter(k=>$('kr-'+k).checked).map(k=>({k,f:parse(k==='1'&&$('kr-a').checked?AMEND:RULE[k][0])}));
 const sat=fs=>r16.some(m=>fs.every(f=>ev(f,m)));
 const cores=s=>{const o=[];for(let b=1;b<1<<s.length;b++){const q=s.filter((_,i)=>b>>i&1);if(!sat(q.map(r=>r.f))&&q.every(x=>sat(q.filter(y=>y!==x).map(r=>r.f))))o.push(q.map(r=>r.k))}return o};
-const nm=k=>/\d/.test(k)?'rule '+k:k==='R'?'"it\'s a site repair"':'"the supplier is new"',andList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const andList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 const rowsOf=a=>a.map(([h,p])=>`<div><h3>${h}</h3><p>${p}</p></div>`).join('');
-const rules=()=>{const s=setNow(),left=r16.filter(m=>s.every(r=>ev(r.f,m)));
- $('fig-4').innerHTML=svg(440,300,`Sixteen kinds of payment, by which of R, U, N and S are true. ${left.length} are allowed by everything ticked.`,r16.map((m,i)=>{const x=4+(i%4)*109,y=4+(i>>2)*74,br=s.filter(r=>!ev(r.f,m)).map(r=>r.k),ok=!br.length;
-  return`<rect x="${x}" y="${y}" width="103" height="66" rx="3" fill="${ok?G:'none'}" fill-opacity=".2" stroke="${ok?G:S}" stroke-width="${ok?3:1.3}"/>`+L4.map((l,j)=>tx(x+19+j*22,y+27,m.v[l]?l:'·','',m.v[l]?'var(--ink)':S)).join('')+tx(x+51,y+52,ok?'allowed':(br.length>2?'':'breaks ')+br.join(', '),'s',ok?G:P)}).join(''));
- $('s-4').innerHTML=left.length?`<b class="ok">${left.length} of the 16 kinds of payment ${left.length===1?'is':'are'} allowed.</b> R: site repair. U: urgent. N: new supplier. S: paid the same day. The numbers are the rules.`:'<b class="bad">No kind of payment is allowed.</b> Everything ticked can\'t be kept at once. The pink line on a tile says what it breaks. The numbers are the rules, and an R or an N there means that the tile isn\'t the plumber\'s invoice.';
- $('o-4').innerHTML=left.length?rowsOf(s.filter(r=>/\d/.test(r.k)).map(r=>{const rest=s.filter(x=>x!==r),w=r16.find(m=>rest.every(x=>ev(x.f,m))&&!ev(r.f,m));return['Rule '+r.k,w?`Needed. Without it, the tile ${L4.map(l=>w.v[l]?l:'·').join(' ')} would be allowed too.`:'Adds nothing. The other things you\'ve ticked already rule out everything it rules out.']}))
- :rowsOf(cores(s).map((c,i)=>['Conflict '+(i+1),andList(c.map(nm)).replace(/^./,x=>x.toUpperCase())+' can\'t all hold. Drop any one of them and the rest can.']))};
+/* only rules are ever broken: a tile that doesn't fit the ticked facts fades instead */
+const rules=()=>{const s=setNow(),law=s.filter(r=>/\d/.test(r.k)),fact=s.filter(r=>!/\d/.test(r.k)),fits=m=>fact.every(r=>ev(r.f,m)),fit=r16.filter(fits),left=fit.filter(m=>law.every(r=>ev(r.f,m)));
+ $('fig-4').innerHTML=svg(440,330,`Sixteen kinds of payment, by which of R, U, N and S are true. ${fit.length} fit the facts ticked, and ${left.length} of those are allowed. An outline marks the four that are a repair by a new supplier.`,r16.map((m,i)=>{const x=6+(i%4)*109,y=6+(i>>2)*74,br=law.filter(r=>!ev(r.f,m)).map(r=>r.k),ok=!br.length,f=fits(m);
+  return`<g ${f?'':'opacity=".45"'}><rect x="${x}" y="${y}" width="101" height="64" rx="3" fill="${ok&&f?G:'none'}" fill-opacity=".2" stroke="${ok&&f?G:S}" stroke-width="${ok&&f?3:1.3}"/>`+L4.map((l,j)=>tx(x+18+j*22,y+27,m.v[l]?l:'·','',m.v[l]?'var(--ink)':S)).join('')+tx(x+50,y+51,f?ok?'allowed':(br.length>2?'':'breaks ')+br.join(', '):'doesn\'t fit','s',f?ok?G:P:S)+'</g>'}).join('')
+  +`<rect x="2" y="2" width="218" height="146" rx="5" fill="none" stroke="var(--ink)" stroke-width="3"/>`+tx(4,322,'Heavy outline: a repair by a new supplier','s','','start'));
+ $('s-4').innerHTML=`<b class="${left.length?'ok':'bad'}">${left.length} of the ${fit.length} kinds of payment${fact.length?' that fit':''} ${left.length===1?'is':'are'} allowed.</b> R: site repair. U: urgent. N: new supplier. S: paid the same day.`;
+ const c=cores(s);
+ $('o-4').innerHTML=left.length?rowsOf(law.map(r=>{const rest=law.filter(x=>x!==r),w=r16.find(m=>rest.every(x=>ev(x.f,m))&&!ev(r.f,m));return['Rule '+r.k,w?`Needed. Without it, the tile ${L4.map(l=>w.v[l]?l:'·').join(' ')} would be allowed too.`:'Adds nothing. The other rules you\'ve ticked already rule out everything it rules out.']}))
+ :rowsOf(c.map((q,i)=>['Conflict '+(i+1),`For ${q.includes('R')?q.includes('N')?'a repair by a new supplier':'a site repair':'a new supplier'}, ${andList(q.filter(k=>/\d/.test(k)).map(k=>'rule '+k))} can't all be kept. Drop any one of them and this conflict is gone.`]))+(c.length>1?'<p>Each conflict has to be settled.</p>':'')};
 $('rb').innerHTML='<legend>The rules</legend>'+Object.entries(RULE).map(([k,[f,t]])=>(k==='R'?'</fieldset><fieldset><legend>The plumber\'s invoice</legend>':'')+`<label><input type="checkbox" id="kr-${k}" ${/\d/.test(k)?'checked':''}><span>${/\d/.test(k)?k+'. ':''}${t}. ${F(k==='1'?'<span id="r1f"></span>':show(parse(f)))}</span></label>`+(k==='1'?'<label style="margin-left:31px"><input type="checkbox" id="kr-a"><span>Change rule 1: add "unless the supplier is new"</span></label>':'')).join('');
 const r1f=()=>$('r1f').textContent=show(parse($('kr-a').checked?AMEND:RULE[1][0]));
 $('rulebook').addEventListener('change',()=>{r1f();rules()});r1f();rules();
@@ -1187,14 +1252,14 @@ const SUP=['Arden','Birch','Calder','Dunmore','Elkin'],reg={n:5,v:{P:[1,0,1,0,0]
 const SEN=[['∀x(P(x)→C(x))','Every supplier on the payment list has been checked'],['∃x(P(x)∧C(x))','Some supplier is on the list and has been checked'],['∀x(P(x)∧C(x))','Every supplier is on the list and has been checked'],['∃x(P(x)→C(x))','There\'s a supplier such that, if it\'s on the list, it has been checked']].map(([f,t])=>[parse(f),t]);
 $('reg').innerHTML='<table class="reg"><thead><tr><th>Supplier</th><th>On the payment list, P</th><th>Checked, C</th></tr></thead><tbody>'+SUP.map((s,i)=>`<tr><td>${s}</td>${['P','C'].map(c=>`<td><button type="button" class="cell" data-c="${c}" data-i="${i}" aria-label="${s}: ${c==='P'?'on the payment list':'checked'}"></button></td>`).join('')}</tr>`).join('')+'</tbody></table>';
 const regi=()=>{document.querySelectorAll('#reg .cell').forEach(b=>{const v=reg.v[b.dataset.c][+b.dataset.i];press(b,v);b.textContent=v?'yes':'no'});
- $('o-5').innerHTML=SEN.map(([f,t],i)=>`<div><h3>${i+1}. ${F(show(f))}</h3><p>${t}: ${yes(ev(f,reg))}</p></div>`).join('')};
+ const say=(a,at)=>a.map(([f,t],i)=>`<div><h3>${i+at}. ${F(show(f))}</h3><p>${t}: ${yes(ev(f,reg))}</p></div>`).join('');$('o-5').innerHTML=say(SEN.slice(0,2),1);$('o-5b').innerHTML=say(SEN.slice(2),3)};
 $('reg').addEventListener('click',e=>{const b=e.target.closest('.cell');if(!b)return;reg.v[b.dataset.c][+b.dataset.i]^=1;regi()});regi();
 
 /* ---------- lesson 6: who can approve for whom ---------- */
 const WHO=['Ana','Ben','Cho','Dev'],grid=(id,g,label,cap)=>$(id).innerHTML=svg(440,216,label,tx(128,20,'asks for approval','s','','start')+tx(8,20,'approves','s','','start')+WHO.map((w,i)=>tx(60,76+i*38,w,'','','end')+tx(146+i*38-50,48,w,'s')).join('')
  +g.map((r,i)=>r.map((v,j)=>`<rect x="${80+j*38}" y="${56+i*38}" width="33" height="33" rx="3" fill="${v?O:'none'}" fill-opacity=".65" stroke="${S}" stroke-width="1"/>`).join('')).join('')+cap.map((c,i)=>tx(258,110+i*24,c,'s','','start')).join(''));
 grid('fig-6a',[[0,1,0,1],[1,0,1,0],[0,0,0,0],[0,0,0,0]],'A grid with a row for each approver and a column for each person asking. Ana can approve for Ben and Dev. Ben can approve for Ana and Cho. Every column has a filled square.',['Every column has','a filled square.']);
-grid('fig-6b',[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],'The same grid with the whole of Ben\'s row filled. Ben can approve for everybody.',['One row is full:','Ben can approve','for everybody.']);
+grid('fig-6b',[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],'The same grid with the whole of Ben\'s row filled. Ben can approve for everybody.',['One row is full:','Ben can approve','for everybody,','Ben included.']);
 const loops=m=>{const n=m.n,t=m.v.A.map(x=>!!x);for(let k=0;k<n;k++)for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(t[i*n+k]&&t[k*n+j])t[i*n+j]=true;return t};
 /* dots and arrows for a two-place relation; arrows inside a loop are pink */
 const net=(m,names,label)=>{const n=m.n,t=loops(m),R=n>1?102:0,c=i=>[220+R*1.45*Math.sin(2*Math.PI*i/n+(n===4?-Math.PI/4:0)),150-R*Math.cos(2*Math.PI*i/n+(n===4?-Math.PI/4:0))];let o='';
@@ -1203,6 +1268,12 @@ const net=(m,names,label)=>{const n=m.n,t=loops(m),R=n>1?102:0,c=i=>[220+R*1.45*
   const d=Math.hypot(p-a,q-b),u=(p-a)/d,v=(q-b)/d,k=m.v.A[j*n+i]?8:0;o+=ar(a+u*27-v*k,b+v*27+u*k,p-u*27-v*k,q-v*27+u*k,col)}
  return svg(440,300,label,o+Array.from({length:n},(_,i)=>{const[a,b]=c(i);return`<circle cx="${a}" cy="${b}" r="24" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>`+tx(a,b+6,names[i])}).join(''))};
 
+{const dot=(x,y,t)=>`<circle cx="${x}" cy="${y}" r="26" fill="none" stroke="var(--ink)" stroke-width="2"/>`+tx(x,y+6,t);
+$('fig-6c').innerHTML=svg(440,226,'Two drawings. On the left, Ben and Cho approve for each other. The new rule stops that. On the right, Ana approves for Ben, Ben for Cho and Cho for Ana. The new rule allows it.',
+ dot(40,104,'Ben')+dot(160,104,'Cho')+ar(70,94,130,94,P)+ar(130,114,70,114,P)+tx(100,196,'A swap','')+tx(100,218,'the new rule stops it','s',G)
+ +dot(330,40,'Ana')+dot(400,140,'Ben')+dot(260,140,'Cho')+ar(347,64,383,115,P)+ar(370,140,290,140,P)+ar(277,115,313,64,P)+tx(330,196,'A circle of three','')+tx(330,218,'the new rule allows it','s',P));
+const X=[70,170,270,370];$('fig-6l').innerHTML=svg(440,290,'Three levels. The treasurer on the board approves for the finance director, who approves for Ana, Ben, Cho and Dev. Every arrow runs downward, so there is no circle.',
+ box(96,6,248,44,'Treasurer, on the board','','var(--ink)')+ar(220,54,220,100,O)+box(130,104,180,44,'Finance director','','var(--ink)')+WHO.map((w,i)=>ar(220+(X[i]-220)*.35,152,X[i],208,O)+dot(X[i],236,w)).join('')+tx(232,82,'approves for','s','','start')+tx(220,284,'Every arrow goes down a level.','s'));}
 const app={n:4,v:{A:[0,1,0,0, 0,0,1,1, 0,0,0,0, 0,0,0,0]}};
 const PROPS=[['Everybody has an approver','∀x∃yA(y,x)'],['Nobody approves their own','∀x¬A(x,x)']].map(([t,f])=>[t,parse(f)]);
 $('mx').innerHTML='<table class="reg"><thead><tr><th>Approver</th>'+WHO.map(w=>`<th>${w}</th>`).join('')+'</tr></thead><tbody>'+WHO.map((w,i)=>`<tr><th>${w}</th>${WHO.map((u,j)=>`<td><button type="button" class="cell" data-i="${i*4+j}" aria-label="${w} can approve for ${u}"></button></td>`).join('')}</tr>`).join('')+'</tbody></table>';
@@ -1230,13 +1301,13 @@ $('fig-8').innerHTML=svg(440,330,'Four steps. From every to any name, and from a
  +tx(8,206,'always','s',G,'start')+tx(8,226,'allowed','s',G,'start')+tx(432,206,'always','s',G,'end')+tx(432,226,'allowed','s',G,'end')
  +tx(164,126,'if it could','s',P,'start')+tx(164,146,'be anything','s',P,'start')+tx(188,186,'if the name','s',P,'start')+tx(188,206,'is new','s',P,'start')+tx(220,324,'Green: no condition on the name. Pink: one condition.','s'));
 const BAD=[{p:{L:1,D:1},c:[],prem:['∃xL(x)','∃xD(x)'],con:'∃x(L(x)∧D(x))',say:'"Some invoices are late. Some invoices are disputed. So some late invoices are disputed." L(x): x is late. D(x): x is disputed.',
- l:[['∃xL(x)','some invoice is late'],['∃xD(x)','some invoice is disputed'],['L(a)','call the late one a',1],['D(a)','call the disputed one a',1],['L(a)∧D(a)','so a is both',1],['∃x(L(x)∧D(x))','so some invoice is both',1],['∃x(L(x)∧D(x))','no longer mentions a']],bad:3,
+ l:[['∃xL(x)','some invoice is late'],['∃xD(x)','some invoice is disputed'],['L(a)','call the late one a',1],['D(a)','call the disputed one a',1],['L(a)∧D(a)','so a is both',1],['∃x(L(x)∧D(x))','so some invoice is both',1],['∃x(L(x)∧D(x))','line 6 doesn\'t mention a, so it stands without the name']],bad:3,
  why:'The name a was already taken by the late invoice. Line 2 promises a disputed one, and nothing says it\'s the same invoice. It needed a new name.',n:['Late','Disputed']},
 {p:{H:1,R:1},c:['c'],prem:['∀x(H(x)→R(x))','H(c)'],con:'∀xR(x)',say:'"Every high-value contract is reviewed. Contract c is high-value. So every contract is reviewed." H(x): x is high-value. R(x): x is reviewed.',
  l:[['∀x(H(x)→R(x))','every high-value contract is reviewed'],['H(c)','c is high-value'],['H(c)→R(c)','line 1 holds for c'],['R(c)','so c is reviewed'],['∀xR(x)','c could have been any contract']],bad:4,
  why:'c couldn\'t have been any contract. Line 2 says something special about it, that it\'s high-value, and line 4 depends on that.',n:['High-value','Reviewed']},
 {p:{A:2},c:[],prem:['∀x∃yA(y,x)'],con:'∃y∀xA(y,x)',say:'"Everybody has an approver. So one person can approve for everybody." A(y,x): y can approve for x.',
- l:[['∀x∃yA(y,x)','everybody has an approver'],['∃yA(y,r)','so r has one, where r is anybody'],['A(s,r)','call that approver s',1],['∀xA(s,x)','r could have been anybody',1],['∃y∀xA(y,x)','so somebody can approve for everybody',1],['∃y∀xA(y,x)','no longer mentions s']],bad:3,
+ l:[['∀x∃yA(y,x)','everybody has an approver'],['∃yA(y,r)','so r has one, where r is anybody'],['A(s,r)','call that approver s',1],['∀xA(s,x)','r could have been anybody',1],['∃y∀xA(y,x)','so somebody can approve for everybody',1],['∃y∀xA(y,x)','line 5 doesn\'t mention s, so it stands without the name']],bad:3,
  why:'s was chosen as the approver of r. So at that point r isn\'t just anybody: line 3, which we\'re still supposing, mentions r. Another person may have a different approver.'}];
 const proof8=go=>{const q=BAD[+radio('p8').value];$('say-8').textContent=q.say;$('b-8').hidden=!!go;
  $('pf-8').innerHTML='<table class="proof"><tbody>'+q.l.map(([f,w,s],i)=>`<tr class="${s?'sub':''}${go&&i===q.bad?' hitc':''}"><td>${i+1}</td><td>${F(show(parse(f)))}</td><td>${w}</td></tr>`).join('')+'</tbody></table>';
@@ -1266,7 +1337,7 @@ const over=()=>{const n=+$('sz-9').value;$('sz-9v').textContent=n;const w=Math.m
 $('sz-9').addEventListener('input',over);over();
 
 /* ---------- lesson 10: a small model finder ---------- */
-const FQ=[{f:['∀x∃yA(y,x)','∀x¬A(x,x)','∀x∀y(A(x,y)→¬A(y,x))'],t:['Everybody has an approver','Nobody approves their own','No two people approve for each other']},
+const FQ=[{f:['∀x∃yA(y,x)','∀x∀y(A(x,y)→¬A(y,x))'],t:['Everybody has an approver','Approval never goes both ways, and so nobody approves their own']},
 {f:['∃y∀xA(y,x)','∀x¬A(x,x)'],t:['Somebody can approve for everybody','Nobody approves their own']},
 {f:['∀x∃yA(y,x)','∀x¬A(x,x)','∀x∀y∀z((A(x,y)∧A(y,z))→A(x,z))'],t:['Everybody has somebody above them','Nobody is above themselves','If one is above a second, and the second above a third, the first is above the third']}];
 const model=go=>{const q=FQ[+radio('m10').value],fs=q.f.map(parse);$('t-10').innerHTML=q.f.map((f,i)=>`<div><h3>${q.t[i]}</h3><p>${F(show(fs[i]))}</p></div>`).join('');$('fig-10').innerHTML='';
@@ -1293,7 +1364,7 @@ strategic:[
 ['First.','For each of the 5, write both readings and find one real request that they treat differently. Ask the director what should happen to that request.'],
 ['Then.','Do the same for the 35, and make it a condition of starting the build. Keep the cases, because they can be used to test the system.'],
 ['Also good.','Choose (a) if the director is leaving, since the director wrote the policy and can say what was meant. Six weeks is cheap beside three years of a wrong rule.'],
-['The usual miss.','It\'s tempting to choose (c), or to tidy the wording yourself. Either way, somebody who doesn\'t own the rule picks a reading, and nobody finds out until a request is refused.'],
+['Why not (c).','Somebody who doesn\'t own the rule would pick the reading, and nobody would find out until a request was refused. The same goes for tidying the wording yourself.'],
 ['What would change it.','If the system were dropped, (b) alone would do, and you could settle the rest as they come up.']),CY]]});
 exercises('x-2',{tactical:[
 ['Recall',`<p>Move the "not" inside the brackets, as far as it will go, in each of these. In (a), P says that a form was signed and Q that it was dated. In (b), P says that an order was accepted, Q that it was confirmed and R that it was shipped.</p><div class="pair"><p>(a) It's not the case that the form was signed or wasn't dated.</p><p><i class="f">¬(P ∨ ¬Q)</i></p></div><div class="pair"><p>(b) It's not the case that if the order was accepted, it was confirmed and shipped.</p><p><i class="f">¬(P → (Q ∧ R))</i></p></div>`,`<p>(a) <i class="f n">¬P ∧ Q</i>. The form wasn't signed, and it was dated.</p><p>(b) <i class="f n">P ∧ (¬Q ∨ ¬R)</i>. The order was accepted, and either it wasn't confirmed or it wasn't shipped. An if-then is false only when its first part is true and its second part is false. That gives <i class="f n">P ∧ ¬(Q ∧ R)</i>, and then the "not" goes through the "and".</p><p>A common slip in (b) is to write another if-then, such as "if it was accepted, it wasn't confirmed and shipped". The opposite of an if-then is a plain statement about one case.</p>`],
@@ -1306,7 +1377,7 @@ strategic:[
 ['First.','Check the claim, because everything rests on it. Compare the two versions on every combination of facts by machine, and run last year\'s applications through both. If the results differ, look at the old systems too, since one of them may never have applied the 11 clauses correctly.'],
 ['Then.','Keep the reasons as well as the decision. A supplier who appeals needs to know which condition failed, so the new letters name one of the four. Keep a table that links the old clause numbers to the new conditions until the last appeal under the old text is closed.'],
 ['Also good.','Keep the 11 clauses in force, and publish the four as a summary. That\'s the better choice if a regulator approved the text, or if contracts quote it.'],
-['The usual miss.','It\'s easy to treat two equivalent wordings as the same for every purpose. They agree about who gets credit. They don\'t give the same reasons, and next year\'s change may be one word in one version and a rewrite in the other.'],
+['What equivalence doesn\'t cover.','The two wordings agree about who gets credit. They don\'t give the same reasons, and next year\'s change may be one word in one version and a rewrite in the other.'],
 ['What would change it.','Look for two planned changes that would be short in the old version and long in the new one. Draft them both ways before you commit. If you find any, the old text may be the easier one to keep up.']),CY]]});
 exercises('x-3',{tactical:[
 ['Recall',`<p>Somebody tells you that Q follows from two statements, "if P then Q" and P, and you'd like to test it with a tree. What do you write at the top? What would a finished open branch tell you, and what would an unfinished one tell you?</p>`,`<p>You write the two statements, <i class="f n">P → Q</i> and <i class="f n">P</i>, and under them the opposite of the conclusion, <i class="f n">¬Q</i>.</p><p>A finished open branch describes a case in which the statements are true and the conclusion is false, so the conclusion wouldn't follow. An unfinished one doesn't tell you anything yet, because the next line you take apart may close it.</p>`],
@@ -1332,14 +1403,14 @@ strategic:[
 ['First quarter.','Agree on the kinds of record, and give each one name, because two words for the same thing can look like a conflict. Mark each of the 43 rules as law, contract or habit. Then check each policy by itself for cases it can\'t handle, such as data that\'s due for deletion and is needed for a court case.'],
 ['Then.','Use the renewals to take out contract terms that clash with the other policy. Check the two sets together every six months, so that a combined policy is ready when the databases are.'],
 ['Also good.','Write one policy now, if the same staff already handle both sets of records and are guessing which rule applies.'],
-['The usual miss.','People often say that the stricter rule should apply everywhere. But between "delete within 90 days" and "keep for seven years", neither is the stricter.'],
+['A tempting shortcut.','Somebody will suggest that the stricter rule should apply everywhere. But between "delete within 90 days" and "keep for seven years", neither is the stricter.'],
 ['What would change it.','You\'d want one policy sooner if the databases were going to merge within nine months, or if a regulator asked for it.']),CY],
 ['Plan',`<p>You're responsible for order handling at a medical supplies firm. Two rules in the current policy can't both be kept for some orders. One protects a delivery deadline, and breaking it costs a credit of about $2,000. The other is a legal check, and skipping it risks a fine of up to $50,000.</p><p>Staff have been deciding for themselves which to follow, and two of the last ten such orders led to complaints. It's the third conflict of this kind in two years. Each time, a new rule had been added without anybody asking what it would meet.</p><p>Say which rule wins for now. Then set out how rules will be added over the next two years.</p>`,A(
-['For now.','The legal check wins, and the person who owns both rules puts that in writing. A missed deadline costs a known $2,000. The fine isn\'t certain, but even at the full $50,000 the check is worth keeping whenever skipping it carries more than a 4% chance of the fine.'],
-['Then, for every new rule.','Whoever proposes it names the situations it applies to and the existing rules that also apply there. For each such rule, they write out one case in which both are kept. Keep a list of awkward cases, and try every change on it. One person owns the list.'],
+['For now.','The legal check wins, and the person who owns both rules puts that in writing. It\'s a legal duty, so it isn\'t something to trade against a $2,000 credit.'],
+['What the amounts say.','They point the same way unless the risk is small. At the full $50,000, skipping the check costs more on average once the chance of a fine is above 4%. At a smaller fine that figure is higher, and nobody has told you what the chance is. So don\'t rest the decision on it.'],
+['Then, for every new rule.','Rewriting these two rules settles the third conflict and leaves the cause of a fourth in place. So whoever proposes it names the situations it applies to and the existing rules that also apply there. For each such rule, they write out one case in which both are kept. Keep a list of awkward cases, and try every change on it. One person owns the list.'],
 ['Also good.','Set an order of precedence, with law above contract and contract above house rules. It settles conflicts that nobody foresaw. It also hides them, so record each time it\'s used.'],
-['The usual miss.','It\'s natural to rewrite the two rules and stop there. That settles the third conflict and leaves the cause of the fourth in place.'],
-['What would change it.','If two full years of changes turn up nothing, keep the step only for rules that cross from one team to another. One quiet year isn\'t enough to go on. At three conflicts in two years, about one year in five would be quiet by luck.']),CY]]});
+['What would change it.','If two full years of changes turn up nothing, keep the step only for rules that cross from one team to another. One quiet year isn\'t enough to go on. If conflicts come at random at the present rate, three in two years, about one year in five would be quiet by luck.']),CY]]});
 exercises('x-r1',{tactical:[
 ['Apply',`<p>An accounting firm lets some staff work from home, and its policy says: "Remote staff may use personal devices only if they're enrolled and encrypted or managed by IT." The IT desk has had two different answers about a laptop that IT manages and that was never enrolled.</p><p>Use U for "uses a personal device", E for "it's enrolled", C for "it's encrypted" and M for "it's managed by IT". Write two readings, and show which of them allows the laptop.</p>`,`<p>One reading is <i class="f">U → ((E ∧ C) ∨ M)</i>: the device has to be enrolled and encrypted, or else managed by IT. The other is <i class="f">U → (E ∧ (C ∨ M))</i>: it has to be enrolled, and it also has to be encrypted or managed.</p><p>The laptop is managed and isn't enrolled. The first reading allows it, and the second doesn't. So it's a good case to put to whoever wrote the policy.</p><p class="small">Lesson 1</p>`],
 ['Apply',`<p>A call center's handbook tells staff when to pass a call to a supervisor: "Escalate if it's a security issue, or if it isn't a security issue but a customer has lost money, or if it's a security issue and a customer has lost money." Use S for "it's a security issue" and C for "a customer has lost money". Shorten it without changing which calls are escalated.</p>`,`<p>In symbols it's <i class="f">S ∨ (¬S ∧ C) ∨ (S ∧ C)</i>. The second part needn't repeat that it isn't a security issue, because we only get that far when the first part doesn't apply. That leaves C. The third part is already covered by the first. So it comes down to <i class="f n">S ∨ C</i>.</p><p>"Escalate any security issue, and any call where a customer has lost money."</p><p class="small">Lesson 2</p>`],
@@ -1350,7 +1421,7 @@ strategic:[
 ['Decide.','Choose (a) for the running system, and use the check from (c) as a warning when a change is made. Under (a) a conflict can only close things. That ends incidents like the open folder wherever there\'s a rule that denies. It makes lockouts more likely, so the warning should show who would newly be denied.'],
 ['First.','Search the 140 rules for requests that one allows and another denies. Each is a decision that needs an owner. Settle those before you switch, or the switch itself will lock people out.'],
 ['Also good.','Use (c) alone, if changes can wait a day. It\'s the only choice under which each rule means what it says when it\'s read by itself. (b) suits a single team that reads the list from the top. With four teams, moving one line can change what every line below it does.'],
-['The usual miss.','It\'s easy to think that (a) removes the conflicts. It settles them without telling anybody, and the rule that allows stays in the book looking as if it worked.'],
+['What (a) leaves behind.','It doesn\'t remove the conflicts. It settles them without telling anybody, and the rule that allows stays in the book looking as if it worked.'],
 ['What would change it.','If being locked out costs more than being exposed, as it might for emergency staff in a hospital, then (a) needs an override that\'s logged and reviewed.'])+'<p class="small">Lessons 3 and 4</p>',CY]]});
 exercises('x-5',{tactical:[
 ['Recall',`<p>A colleague wants to write "some supplier on the payment list has been checked", with P(x) for "x is on the payment list" and C(x) for "x has been checked". They've written <i class="f">∃x(P(x) → C(x))</i>. Why isn't that what they mean?</p>`,`<p>It says that there's a supplier such that, if it's on the list, it has been checked. Any supplier that isn't on the list makes that true, because an if-then is only broken when its first part is true. So one unlisted supplier is enough, even if nobody has ever been checked.</p><p>They want <i class="f">∃x(P(x) ∧ C(x))</i>: there's a supplier that's on the list and has been checked.</p>`],
@@ -1367,17 +1438,16 @@ strategic:[
 ['The usual miss.','Many people would repair the one light that was caught and leave it at that. But all 20 are about "every", so all 20 turn green on an empty list.'],
 ['What would change it.','If the counts look right for 18 of them, the committee can have most of the lights back next month with the count beside them, and the rebuilds can wait.']),CY]]});
 exercises('x-6',{tactical:[
-['Recall',`<p>A small clinic has two nurses, Ana and Ben, and a rule that somebody has to check each nurse's medicine orders. A(y,x) means that y can check for x. Somebody says that <i class="f n">∀x∃y A(y,x)</i> and <i class="f n">∃y∀x A(y,x)</i> come to the same thing when there are only two people. Do they? Use the two nurses to show it.</p>`,`<p>They don't come to the same thing. The first says that each nurse has somebody who can check for them. The second says that there's one person who can check for both.</p><p>Suppose Ana can check only for Ben, and Ben only for Ana. Then each has somebody, so the first is true. Nobody can check for both, so the second is false.</p><p>It does work in the other direction. If one person can check for everybody, then everybody has somebody.</p>`],
+['Recall',`<p>A small clinic has two nurses, Nora and Theo, and a rule that somebody has to check each nurse's medicine orders. A(y,x) means that y can check for x. Somebody says that <i class="f n">∀x∃y A(y,x)</i> and <i class="f n">∃y∀x A(y,x)</i> come to the same thing when there are only two people. Do they? Use the two nurses to show it.</p>`,`<p>They don't come to the same thing. The first says that each nurse has somebody who can check for them. The second says that there's one person who can check for both.</p><p>Suppose Nora can check only for Theo, and Theo only for Nora. Then each has somebody, so the first is true. Nobody can check for both, so the second is false.</p><p>It does work in the other direction. If one person can check for everybody, then everybody has somebody.</p>`],
 ['Apply',`<p>An online shop is made up of many software services, and the head of engineering wants to know who owns them. We're talking about services and teams together. S(x): x is a service. T(x): x is a team. O(x,y): x is owned by y.</p><p>Write: (a) Every service is owned by some team. (b) Some team owns every service. (c) No team owns every service.</p>`,`<p>(a) <i class="f">∀x(S(x) → ∃y(T(y) ∧ O(x,y)))</i>. For everything, if it's a service, there's a team that owns it. It may be a different team each time.</p><p>(b) <i class="f">∃y(T(y) ∧ ∀x(S(x) → O(x,y)))</i>. There's a team such that everything that's a service is owned by it.</p><p>(c) This is the opposite of (b). Moving the "not" inside gives <i class="f">∀y(T(y) → ∃x(S(x) ∧ ¬O(x,y)))</i>. For every team, there's some service that it doesn't own. You could also put a <i class="f n">¬</i> in front of (b).</p>`],
-['Analyze',`<p>A software team has a rule that nobody reviews their own code. Before a deadline, Ana reviewed Ben's change and Ben reviewed Ana's, each in about a minute. R(x,y) means that x reviews y's code.</p><p>Was the rule kept? What rule would stop this, and could people still get around that one?</p>`,`<p>The rule is <i class="f n">∀x ¬R(x,x)</i>: for every x, x doesn't review x's own code. It was kept.</p><p>To stop a swap you'd need the relation to be asymmetric: <i class="f">∀x∀y(R(x,y) → ¬R(y,x))</i>. If one person reviews another's code, the other doesn't review theirs.</p><p>Three people could still do it in a circle, with Ana reviewing Ben, Ben reviewing Cho, and Cho reviewing Ana. And if everybody's code has to be reviewed by somebody in the same team, there's always a circle somewhere, by the argument in this lesson. So it may be better to look at how carefully reviews are done than to hunt for circles.</p>`],
-['Apply',`<p>A law firm says that signing authority passes along: if a partner can sign for a colleague, and that colleague can sign for a third person, the partner can sign for the third person. It also says that nobody can sign for themselves. S(x,y) means that x can sign for y.</p><p>Show that, under those two rules, no two people in the firm can sign for each other.</p>`,`<p>Suppose two of them could. Call them a and b. Then <i class="f n">S(a,b)</i> and <i class="f n">S(b,a)</i>: a can sign for b, and b can sign for a.</p><p>Authority passes along, so from a to b and from b to a we get <i class="f n">S(a,a)</i>: a can sign for a. But nobody can sign for themselves. So there can't be two such people.</p><p>The same reasoning rules out longer circles, since you can keep passing authority along until you're back where you started. In the words of this lesson, a transitive relation that nothing has to itself is always asymmetric.</p>`]],
+['Analyze',`<p>A software team has a rule that nobody reviews their own code. Before a deadline, Ines reviewed Joel's change and Joel reviewed Ines's, each in about a minute. R(x,y) means that x reviews y's code.</p><p>Was the rule kept? What rule would stop this, and could people still get around that one?</p>`,`<p>The rule is <i class="f n">∀x ¬R(x,x)</i>: for every x, x doesn't review x's own code. It was kept.</p><p>To stop a swap you'd need the relation to be asymmetric: <i class="f">∀x∀y(R(x,y) → ¬R(y,x))</i>. If one person reviews another's code, the other doesn't review theirs.</p><p>Three people could still do it in a circle, with Ines reviewing Joel, Joel reviewing Kim, and Kim reviewing Ines. And if everybody's code has to be reviewed by somebody in the same team, there's always a circle somewhere, by the argument in this lesson. So it may be better to look at how carefully reviews are done than to hunt for circles.</p>`],
+['Apply',`<p>A law firm says that signing authority passes along: if a partner can sign for a colleague, and that colleague can sign for a third person, the partner can sign for the third person. It also says that nobody can sign for themselves. S(x,y) means that x can sign for y.</p><p>Show that, under those two rules, no two people in the firm can sign for each other.</p>`,`<p>Suppose two of them could. Call them a and b. Then <i class="f n">S(a,b)</i> and <i class="f n">S(b,a)</i>: a can sign for b, and b can sign for a.</p><p>Authority passes along, so from a to b and from b to a we get <i class="f n">S(a,a)</i>: a can sign for a. But nobody can sign for themselves. So there can't be two such people.</p><p>The same reasoning rules out longer circles, since you can keep passing authority along until you're back where you started. So a relation that passes along, and that nobody has to themselves, is always asymmetric.</p>`]],
 strategic:[
 ['Judge',`<p>You've been asked to design the approval of spending for a software company. It has 60 people, and it expects to have 150 in three years. The chief executive wants three guarantees: every request has an approver inside the company, nobody approves their own, and no group of people can approve for each other in a circle.</p><p>What would you tell the chief executive, and what would you propose that will still work at 150 people?</p>`,A(
 ['Tell them.','The three can\'t all hold, at 60 people or at 150. If you go from each person to their approver and on upward, sooner or later you come back to somebody. So one of the three has to give.'],
-['Decide.','Give everybody a level, and require the approver to be at a higher one. That makes circles impossible, and nobody has to search for them. A new employee only needs a level. The guarantee you give up is the first, and only for one person. The chief executive\'s own requests go to the chair of the board.'],
+['Decide.','Give everybody a level, and require the approver to be at a higher one. That makes circles impossible, and nobody has to search for them. A new employee only needs a level. The guarantee you give up is the first, and only for one person. The chief executive\'s own requests go to the chair of the board. If they went to the finance director, you\'d have a circle of two.'],
 ['Also settle.','You also need to say who stands in when an approver is away. If a deputy can be at the same level, circles come back.'],
 ['Also good.','Accept circles and make them visible. The system picks two approvers for anything large, and a quarterly report shows pairs who often approve for each other. That suits a company without clear levels.'],
-['The usual miss.','It\'s tempting to promise all three and add a check for pairs. But the next circle may have three people in it. Another mistake is to send the chief executive\'s requests to the finance director, which makes a circle of two.'],
 ['What would change it.','If people often hold two roles at different levels, somebody could approve their own request in their other role. Then you need a separate rule against that, or the second design.']),CY]]});
 exercises('x-7',{tactical:[
 ['Recall',`<p>A museum requires two people to sign for any object that leaves the building. Its new system checks <i class="f">∃x∃y(A(x) ∧ A(y))</i>, where A(x) means that x signed. What's wrong with that, and what's the smallest repair?</p>`,`<p>It says that there's an x who signed and a y who signed, and nothing stops x and y from being the same person. So one signature is enough to make it true.</p><p>The repair is to add that they're different: <i class="f">∃x∃y(A(x) ∧ A(y) ∧ x≠y)</i>.</p>`],
@@ -1390,7 +1460,7 @@ strategic:[
 ['Decide.','Do (a) today and (b) in two weeks. Fifty payments a month don\'t need 600 approvers. With 40 people, you can check by hand that each has one account, so the rule really is about people, without waiting for (c).'],
 ['First.','Take the right to approve away from the second accounts on the survey list. It will miss some, and that\'s why (b) has to follow. Then look through last year\'s payments for any that were approved twice by one person on the list.'],
 ['Also good.','Do (c), if other work needs it too, such as closing accounts when people leave. Then the two months buy more than this one rule.'],
-['The usual miss.','It\'s tempting to write "two different accounts" into the policy, because that\'s what the system can check. The next audit will then test the system against the wrong rule, and it will pass.'],
+['The trap.','Somebody will want to write "two different accounts" into the policy, because that\'s what the system can check. The next audit will then test the system against the wrong rule, and it will pass.'],
 ['What would change it.','If 40 approvers hold payments up, add names, with one account each. If last year\'s payments include one that the same person approved twice, treat it as an incident and start (c).']),CY]]});
 exercises('x-8',{tactical:[
 ['Recall',`<p>Two of the four steps in this lesson have a condition on the name. Say what each condition is, and why it's there.</p>`,`<p>When you go from "some" down to a name, the name has to be new. You know that there's such a thing, and you don't know which, so you can't give it a name that already belongs to something.</p><p>When you go from a name up to "every", nothing you're still assuming may mention the name. Otherwise the thing you named has something special about it, and what you showed may be true of it alone.</p>`],
@@ -1403,7 +1473,7 @@ strategic:[
 ['Decide.','Sign with encryption. It costs $75,000 over the three years, beside a contract of $540,000. Then you depend on something much smaller, that your own key stays yours. Look at it again if the vendor can show you the argument.'],
 ['First.','Read the design document for that one place, and ask what goes around it: support staff, exports, backups, search. Put the answers in the contract.'],
 ['Also good.','Sign without encryption for the less sensitive contracts, if the design argument holds for ordinary use. Or look elsewhere, if the vendor won\'t say what goes around it.'],
-['The usual miss.','Many people would ask for more tests. Going from 3,000 to 30,000 tells you more about the paths that were tried. A leak is more likely in a path that nobody listed.'],
+['Why not more tests.','Going from 3,000 to 30,000 tells you more about the paths that were tried. A leak is more likely in a path that nobody listed.'],
 ['What would change it.','The vendor might show you a design argument that covers the exceptions as well. Then weigh the risk that\'s left against $25,000 a year, and against what your legal team loses without search.']),CY]]});
 exercises('x-9',{tactical:[
 ['Recall',`<p>A colleague wants to prove that a stock count is right after any number of deliveries. What are the two things they have to show? In the second, what may they suppose, and what may they not?</p>`,`<p>They have to show that the count is right at the start, before any delivery. And they have to show that if it's right after some number of deliveries, it's right after one more.</p><p>In the second, they may suppose that the count is right after k deliveries, for some number k. They may not suppose anything special about k, such as that it's small, and they may not suppose what they're trying to reach, that it's right after k + 1.</p>`],
@@ -1412,44 +1482,44 @@ exercises('x-9',{tactical:[
 ['Analyze',`<p>A support manager is explaining why the team doesn't need more people: "If the team can clear a backlog of some size this week, it can clear a backlog with one more ticket, because one ticket makes no real difference. It can clear a backlog of 1. So it can clear a backlog of any size." Which part of the argument fails?</p>`,`<p>The start is fine, since the team can clear one ticket. The step is the part that fails. There's a largest backlog that the team can clear in a week, and at that size, one more ticket does make a difference. The step is true at most sizes and false at that one, and one failure is enough.</p><p>"No real difference" usually means "a small one". Small differences add up when you take the step many times, so the thing to ask is how large the backlog is now compared with the limit.</p>`]],
 strategic:[
 ['Judge',`<p>You've taken over the stock system of a wholesaler. It shows a negative quantity for 30 of its 90,000 items. You think that "a quantity is never negative" ought to be true at all times.</p><p>The warehouse manager disagrees. Some of the negatives are real sales, made before the delivery had been booked in, and the manager wants nothing blocked until the busy season ends in four months. A developer offers to write a job that sets negative quantities to zero every night. The system will run for another five years, and its stock figures go into the yearly accounts.</p><p>What should always be true, when should the system start to enforce it, and what would you do until then?</p>`,A(
-['Decide.','Take the manager\'s point seriously, because it may mean that your rule is the wrong one. If goods can be sold before they\'re booked in, what should always be true is that the quantity on hand plus expected deliveries is never negative. Enforce that after the season, in the one place where all changes to stock are written.'],
-['First.','List everything that can change a quantity: sales, returns, corrections, imports, and two sales at the same moment. For each, ask whether a good figure before it means a good figure after it. Check the suspects against the history of the 30 items.'],
+['Decide.','Take the manager\'s point seriously, because it may mean that your rule is the wrong one. If goods can be sold before they\'re booked in, what should always be true is that the quantity on hand plus expected deliveries is never negative. After the season, enforce that for sales, in the one place where all changes to stock are written.'],
+['First.','List everything that can change a quantity: sales, returns, corrections, imports, two sales at the same moment, and deliveries that are canceled or arrive short. For each, ask whether a good figure before it means a good figure after it. Check the suspects against the history of the 30 items.'],
 ['Until then.','Let the system report each breach of the new rule without blocking anything, and count them every week. Four months of reports will show whether the manager\'s explanation covers them all.'],
+['What can\'t be blocked.','The system can refuse a sale that would break the rule. It can\'t refuse a delivery that doesn\'t come, so that case needs an alert and somebody who acts on it.'],
 ['Also good.','Keep "never negative", and book deliveries in before anybody can sell against them, if the warehouse can work that way after the season. It\'s the simpler rule.'],
 ['The usual miss.','It would be easy to accept the nightly job. It wipes out the evidence, and it puts a false zero into the accounts.'],
 ['What would change it.','You may find breaches with no expected delivery behind them. Then there\'s a fault in the system, and it can\'t wait for the season to end.']),CY]]});
 exercises('x-10',{tactical:[
 ['Recall',`<p>You want to know whether a set of rules guarantees something. One program has been looking for a proof for a week, and another has been looking for a finite case that breaks it. Neither has stopped. What do you know about the answer, and what could you report?</p>`,`<p>You don't know which way it goes. There may be a proof that's longer than the first program has reached. There may be a finite case that's larger than the second has reached. Or there may be only endless cases, and then neither program will ever stop.</p><p>You can report that it isn't settled, and say how far each search got: for instance, "no case with up to 8 people".</p>`],
-['Apply',`<p>You look after access to files at a payroll bureau, and three checks have come back. (a) A model finder found no way for an outsider to read a payroll file, with up to 4 users and 4 groups. (b) A SAT solver was given the rules for closing accounts, with the opposite of "every leaver's account is closed" for the bureau's list of staff, and it reported that no case exists. (c) An SMT solver stopped at its one-hour limit without an answer to a question about expiry dates.</p><p>Write one sentence for each that you could put in a report.</p>`,`<p>(a) "We found no way for an outsider to read a payroll file with up to 4 users and 4 groups; larger numbers weren't checked."</p><p>(b) "The rules, as we've written them, guarantee that the account of every leaver on the current staff list is closed."</p><p>(c) "The question about expiry dates isn't settled."</p><p>It's worth adding a line that covers all three: none of them shows that the live system does what the rules say.</p>`],
+['Apply',`<p>You look after access to files at a payroll bureau, and three checks have come back. (a) A model finder found no way for an outsider to read a payroll file, with up to 4 users and 4 groups. (b) An SMT solver was given the rules for closing accounts, and asked for a case in which somebody on the bureau's list of staff leaves and their account stays open. It reported that there's no such case. (c) The same solver stopped at its one-hour limit without an answer to a question about expiry dates.</p><p>Write one sentence for each that you could put in a report.</p>`,`<p>(a) "We found no way for an outsider to read a payroll file with up to 4 users and 4 groups; larger numbers weren't checked."</p><p>(b) "The rules, as we've written them, guarantee that the account of every leaver on the current staff list is closed."</p><p>(c) "The question about expiry dates isn't settled."</p><p>It's worth adding a line that covers all three: none of them shows that the live system does what the rules say.</p>`],
 ['Analyze',`<p>A colleague is planning a set of checks and asks which questions a program can always settle, given enough time. (a) Is a rule book about 12 yes-or-no facts consistent? (b) Does one sentence with "every", "some" and a relation between two things follow from some others, for a company of any size? (c) The same as (b), for a company of exactly 60 people. (d) Will a given program ever stop, whatever the program is?</p>`,`<p>(a) A program can always settle this one. Twelve facts make 4,096 cases, and a program can go through them.</p><p>(b) No method settles every question of this kind. The one your colleague has in mind may still be easy.</p><p>(c) A program can settle this one in principle. With exactly 60 people there are only so many ways for the relation to hold between them. But there are 2<sup>3,600</sup> of them, so going through them one by one is out of the question, and a solver would have to be cleverer.</p><p>(d) No program can settle this. It was shown in the 1930s that no program can answer this for every program.</p>`]],
 strategic:[
 ['Judge',`<p>You run the permissions for a company's shared files. Over the years they've grown roles, groups, groups inside groups, and exceptions. Last quarter a contractor could read a finance folder for nine days before anybody noticed. The head of security wants "formal verification, so that it can't happen again".</p><p>You have one good engineer for the next two months, and after that about two days a month for two years. The engineer could do one of these first:</p><p>(a) write a nightly check of the live permissions against a few statements that must hold<br>(b) describe the design to a model finder, and search for a breach at small sizes<br>(c) remove the groups inside groups, and the exceptions.</p><p>Choose, and say what you'd promise the head of security.</p>`,A(
 ['Decide.','Start with (a), in the first month. The users, groups and folders are a known list, so a program can go through them all. It would find a case like the contractor\'s within a day, where this one took nine, and it can be kept up in two days a month.'],
 ['Then.','Use the second month to begin (c). Each exception you remove makes the check and the design easier to reason about for the whole two years.'],
-['Promise.','"These statements hold of the live permissions, and we check them every night." Say what that leaves out: files that were copied elsewhere, folders with the wrong label, faults in the permission software itself, and the hours between checks. Don\'t promise that it can\'t happen.'],
+['Promise.','"These statements hold of the live permissions, and we check them every night." Say what that leaves out: files that were copied elsewhere, folders with the wrong label, faults in the permission software itself, and the hours between checks. "It can\'t happen again" isn\'t something you can offer. Two months spent trying to prove the whole system correct would leave nobody watching the folders meanwhile.'],
 ['Also good.','Start with (b), if groups inside groups have to stay. It can find a series of ordinary changes that leads to a breach before anybody makes them.'],
-['The usual miss.','Many people would try to prove the whole system correct. The two months would go into the description, and nobody would be told when a contractor gets into a folder.'],
 ['What would change it.','If the nightly check fails in most weeks, the design is the problem. Then (b) or (c) should take over the two days a month.']),CY],
 ['Your work',`<p>Choose one thing that your team says a system or a process guarantees. Over the next year, should it be proved, searched for breaches up to some size, tested with examples, or watched while it runs? Choose one, and say what each of the other three would have given you.</p>`,`<p>A strong answer starts from what it would cost to be wrong once. If a single breach is very expensive and can't be undone, it's worth paying for a proof or a search. If a breach can be found and put right within a day, watching is often enough, and it's cheap.</p><p>It writes the guarantee as a sentence that could be false. It says what the chosen way doesn't cover: cases above a certain size, paths that nobody tested, or the time between checks. And it names who will be doing the work in month eight.</p><p>Two things often go wrong. One is choosing by the tool you'd like to try. The other is starting from a guarantee such as "the system is secure", which none of the four can check.</p><p>Finish with a date for looking at it again, and one event before then that would make you change your choice.</p>`,GL]]});
 exercises('x-r2',{tactical:[
 ['Apply',`<p>A head of procurement has just learned that this statement about the firm's contracts is false: "Every contract with a penalty clause was reviewed by Legal and by Finance." They ask you what exactly that means has happened.</p><p>Use P(x) for "x has a penalty clause", L(x) for "Legal reviewed x" and F(x) for "Finance reviewed x". Write the opposite of the statement, move the "not" all the way in, and say what you'd look for.</p>`,`<p>The opposite is <i class="f">¬∀x(P(x) → (L(x) ∧ F(x)))</i>. Moving the "not" in gives <i class="f">∃x(P(x) ∧ (¬L(x) ∨ ¬F(x)))</i>: there's some contract that has a penalty clause and that Legal didn't review, or Finance didn't.</p><p>So at least one contract has slipped past at least one of the two. To find it, list the contracts with a penalty clause that are missing either review.</p><p class="small">Lessons 2 and 5</p>`],
 ['Analyze',`<p>You're taking over a team that looks after a company's computer systems, and there are two handover notes. One says: "There's someone who can restore every system." The other says: "Every system has someone who can restore it." We're talking about people and systems. P(x): x is a person. S(x): x is a system. R(y,x): y can restore x.</p><p>Write both. Then write what you'd like to be true on a night when one person is sick.</p>`,`<p>The first is <i class="f">∃y(P(y) ∧ ∀x(S(x) → R(y,x)))</i>: there's one person who can restore every system. The second is <i class="f">∀x(S(x) → ∃y(P(y) ∧ R(y,x)))</i>: for every system there's a person who can restore it, and it may be a different one each time. If the first is true, so is the second.</p><p>Neither helps if the one person who matters is sick. You'd like two different people for every system: <i class="f">∀x(S(x) → ∃y∃z(P(y) ∧ P(z) ∧ R(y,x) ∧ R(z,x) ∧ y≠z))</i>.</p><p class="small">Lessons 6 and 7</p>`],
-['Apply',`<p>A publisher knows two things. Some contract is with an overseas author and hasn't been signed. And every contract that hasn't been signed is on hold. Prove that some contract with an overseas author is on hold. Use O(x) for "x is with an overseas author", U(x) for "x is unsigned" and H(x) for "x is on hold".</p>`,`<div class="scroll"><table class="proof"><tbody><tr><td>1</td><td><i class="f">∃x(O(x) ∧ U(x))</i></td><td>some overseas contract is unsigned</td></tr><tr><td>2</td><td><i class="f">∀x(U(x) → H(x))</i></td><td>every unsigned contract is on hold</td></tr><tr class="sub"><td>3</td><td><i class="f n">O(k) ∧ U(k)</i></td><td>call one of them k, a new name</td></tr><tr class="sub"><td>4</td><td><i class="f n">U(k) → H(k)</i></td><td>line 2 holds for k</td></tr><tr class="sub"><td>5</td><td><i class="f n">H(k)</i></td><td>k is unsigned, so it's on hold</td></tr><tr class="sub"><td>6</td><td><i class="f n">O(k) ∧ H(k)</i></td><td>k is overseas and on hold</td></tr><tr class="sub"><td>7</td><td><i class="f">∃x(O(x) ∧ H(x))</i></td><td>so some contract is both</td></tr><tr><td>8</td><td><i class="f">∃x(O(x) ∧ H(x))</i></td><td>that no longer mentions k, so we can keep it</td></tr></tbody></table></div><p>Notice the order. The contract behind the "some" gets its name first, and then the rule about every contract is applied to it.</p><p class="small">Lesson 8</p>`],
-['Analyze',`<p>A small theater has 200 seats, and its booking system starts each show with none reserved. "Reserve" adds some seats, and it's allowed only if the total stays at or under 200. "Cancel" gives back seats that were reserved. A model finder tried every series of up to 6 of these operations, and the total never passed 200.</p><p>What does the search show? What would show that it can never happen, however many operations there are?</p>`,`<p>The search shows that no series of 6 or fewer takes the total past 200. It says nothing about the seventh.</p><p>To cover them all, show that "at most 200 are reserved" holds at the start and that each operation keeps it true. At the start, none are reserved. Suppose at most 200 are reserved at some point. If the next operation is a reservation, it's allowed only within the limit. If it's a cancellation, the total goes down. Either way at most 200 are reserved afterward. So it's always true.</p><p>That covers these two operations. If somebody can also change the total by importing a list of group bookings, that needs its own check.</p><p class="small">Lessons 9 and 10</p>`]],
+['Apply',`<p>A publisher knows two things. Some contract is with an overseas author and hasn't been signed. And every contract that hasn't been signed is on hold. Prove that some contract with an overseas author is on hold. Use O(x) for "x is with an overseas author", U(x) for "x is unsigned" and H(x) for "x is on hold".</p>`,`<div class="scroll"><table class="proof"><tbody><tr><td>1</td><td><i class="f">∃x(O(x) ∧ U(x))</i></td><td>some overseas contract is unsigned</td></tr><tr><td>2</td><td><i class="f">∀x(U(x) → H(x))</i></td><td>every unsigned contract is on hold</td></tr><tr class="sub"><td>3</td><td><i class="f n">O(k) ∧ U(k)</i></td><td>call one of them k, a new name</td></tr><tr class="sub"><td>4</td><td><i class="f n">U(k) → H(k)</i></td><td>line 2 holds for k</td></tr><tr class="sub"><td>5</td><td><i class="f n">H(k)</i></td><td>k is unsigned, so it's on hold</td></tr><tr class="sub"><td>6</td><td><i class="f n">O(k) ∧ H(k)</i></td><td>k is overseas and on hold</td></tr><tr class="sub"><td>7</td><td><i class="f">∃x(O(x) ∧ H(x))</i></td><td>so some contract is both</td></tr><tr><td>8</td><td><i class="f">∃x(O(x) ∧ H(x))</i></td><td>line 7 doesn't mention k, so it stands without the name</td></tr></tbody></table></div><p>Notice the order. The contract behind the "some" gets its name first, and then the rule about every contract is applied to it.</p><p class="small">Lesson 8</p>`],
+['Analyze',`<p>A small theater has 200 seats, and its booking system starts each show with none reserved. "Reserve" adds some seats, and it's allowed only if the total stays at or under 200. "Cancel" gives back seats that were reserved. A model finder tried every series of up to 6 of these operations, and the total never passed 200.</p><p>What does the search show? What would show that it can never happen, however many operations there are?</p>`,`<p>The search shows that no series of 6 or fewer takes the total past 200. It says nothing about the seventh.</p><p>To cover them all, show that "at most 200 are reserved" holds at the start and that each operation keeps it true. At the start, none are reserved. Suppose at most 200 are reserved at some point. If the next operation is a reservation, it's allowed only within the limit. If it's a cancellation, the total goes down. Either way at most 200 are reserved afterward. So it's always true.</p><p>This takes it that the system handles one operation at a time. If two reservations can be checked at the same moment, each may fit by itself and the two together may not.</p><p>That covers these two operations. If somebody can also change the total by importing a list of group bookings, that needs its own check.</p><p class="small">Lessons 9 and 10</p>`]],
 strategic:[
 ['Plan',`<p>You're responsible for customer data at a chain of gyms. Every year from now on, a regulator will ask the company to sign this statement: "No customer's data is kept longer than the law allows." Signing it when it's false would be a serious matter for whoever signs.</p><p>You have a policy of 15 rules about keeping data, a job that deletes old records every night, six systems that hold customer data, and an archive that the nightly job doesn't reach. The first signature is due in eight months.</p><p>Say exactly what you'd have the company sign, what evidence you'd collect through the year, and what you'd do about the archive.</p>`,A(
 ['What the sentence contains.','There are three claims in it. The policy stays within the law. The policy can be followed in every situation, even when a court orders some data to be kept. And the systems do what the policy says. The first two are about rules, and the third is about data.'],
 ['Decide.','Sign a statement that says what it covers: these kinds of record, in these systems, between these dates. Bring the archive under the nightly job before the first signature, or name it as an exception with a date. There\'s time in eight months for one of the two.'],
 ['Through the year.','Every night, look in each system for records that are past their limit, and record how many records were checked. Go through the 15 rules at each change, with a table of the kinds of record and the awkward cases. Keep both sets of results, because the signature covers the whole year.'],
 ['Also good.','Set the policy\'s own limits well inside the law. Then one late night doesn\'t make the statement false.'],
-['The usual miss.','Many companies would send the policy as the proof, when it only says what should happen. It\'s also easy to hand over a clean result from six systems and never mention the archive.'],
+['What isn\'t evidence.','The policy itself isn\'t, because it only says what should happen. Nor is a clean result from six systems, if nobody mentions the archive.'],
 ['What would change it.','You may get a court order to keep some data past the limit. Then agree on an exception with the regulator before anybody signs.'])+'<p class="small">Lessons 4, 5 and 10</p>',CY],
 ['Judge',`<p>A research institute has a travel policy that says every trip needs another person's approval. A manager approved a deputy's trip, and the deputy had approved the manager's last one. Two departments disagree about whether that's allowed, and the policy says nothing about it.</p><p>There are 14 departments, and four of them have only two people who can approve. You chair the group that will own the policy for the next three years. Is this trip allowed, and what would you change for everybody?</p>`,A(
 ['This trip.','The rules don\'t decide it. Whether the trip is approved or refused, no rule is broken. So decide it on what the rule is for, and record that you made a decision. Nobody misread anything.'],
 ['For everybody.','Require an approver at a higher level. In the four small departments, name an approver from another department. A rule against swaps alone would still let three people do it in a circle.'],
 ['Check before you publish.','Go through the 14 departments. Ten keep their own approvers, and four have one from outside. Each also needs somebody for the person at the top.'],
 ['Also good.','Allow swaps below a limit, such as $2,000, and look at a list of the pairs every quarter. It costs the small departments nothing.'],
-['The usual miss.','It\'s easy to rule that whatever isn\'t forbidden is allowed, or the reverse, without noticing that it\'s a new rule. It would also decide every other case that the policy doesn\'t mention.'],
+['A rule in disguise.','"Whatever isn\'t forbidden is allowed" sounds like a way to read the policy. It\'s a new rule, and so is the reverse. Either would also decide every other case that the policy doesn\'t mention.'],
 ['What would change it.','If the outside approvers take days to answer, allow swaps below a limit in the four small departments, and keep the list.'])+'<p class="small">Lessons 4 and 6</p>',CY]]});
 
 /* ---------- map, sources, menu ---------- */
@@ -1486,7 +1556,7 @@ sources([
 ['Alexandr Andoni, Dumitru Daniliuc, Sarfraz Khurshid and Darko Marinov, "Evaluating the \'Small Scope Hypothesis\'", 2003. Read: the method, table 3 and the discussion of surviving mutants.','http://users.csc.calpoly.edu/~gfisher/work/specl/documentation/related-work/testing/evaluating_small_scope_hypoth.pdf','scope'],
 ['Open Logic Project, "Undecidability", chapter of the Open Logic Text. Read: the theorems on the decision problem, on validity being semi-decidable, and on finite models.','https://builds.openlogicproject.org/content/turing-machines/undecidability/undecidability.pdf','olp'],
 ['Chris Newcombe and others, excerpt from their report on formal methods at Amazon Web Services, hosted by Leslie Lamport. Read: the excerpt only, not the full article. The authors describe their own work.','https://lamport.azurewebsites.net/tla/amazon-excerpt.html','amazon']
-],'A numbered note marks what comes from somebody else. The logic is standard, and the page proves it or gives a counterexample wherever that\'s short enough. Results stated without a proof or a note are textbook theorems. The company in the course, the cases in the exercises, and every figure in them, are made up.');
+],'A numbered note marks what comes from somebody else. The logic is standard, and the page proves it or gives a counterexample wherever that\'s short enough. Results stated without a proof or a note are textbook theorems. The chapters suggested at the end of lessons are for you to read, and they\'re listed here only where a lesson rests on them. The company in the course, the cases in the exercises, and every figure in them, are made up.');
 views([['start','Start'],['Lessons',menu],['Reviews',['review-1','review-2']],['project','Project'],['sources','Sources']]);
 }
 </script>

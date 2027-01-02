@@ -17,7 +17,8 @@ argument.
 One situation carries the course. You run the account managers at a company that sells shift-planning
 software to about 200 clients on yearly contracts. A large client, Delmar, is using it less, and Priya
 in sales proposes a discount and a training course for every client whose usage drops. You start with the
-contract, go on to last year's records, and answer the proposal in lesson 9. The company and its figures
+contract, go on to last year's records, and answer the proposal in lesson 9, where the contract and the
+records are used together. The company and its figures
 are invented. The public cases in lesson 1 (Rogers and Aliant's contract) and lesson 5 (Michigan's fraud
 system) are real.
 
@@ -38,9 +39,20 @@ system) are real.
 | 8 | Where an objection lands | Say which part an objection touches, what's left, and what would answer it |
 | 9 | Judging a whole argument | Take a full proposal apart, treat it fairly, and answer it at the right strength |
 
+**The contract facts** are used in lessons 1, 2, 3, 5 and 9, so change them together. The standard contract renews
+unless the client gives notice by October 31, and all of last year's clients were on it. For a few weeks last January
+new clients could take introductory terms, with no notice needed in the first year. Delmar joined then, and lesson 3
+proves that it's on the standard contract. Its yearly review is on October 22.
+
+**Rebuttal** has one meaning in lessons 7 and 8 and the reviews: a condition under which the rule doesn't carry you
+from the facts to the claim. The claim may still be true.
+
+Lesson 7 teaches the parts of an argument on Marlow, a small client, where the rule holds, and then shows that the
+same rule doesn't reach Delmar.
+
 The main line of each lesson has about three new terms. The rest is in closed folds under "Going deeper":
 truth tables, the four-card task and the contrapositive (lesson 2), conditional proof and the other proof
-rules (lesson 3, useful before LOGIC-101), deduction, induction and abduction by name (lesson 6), and the six
+rules (lesson 3, useful before LOGIC-101), proving something about any client (lesson 4), deduction, induction and abduction by name (lesson 6), and the six
 questions about experts and the named fallacies (lesson 8).
 
 The figures in lessons 5 to 9 belong together, so change them together. Last year: 100 large clients (10
@@ -68,7 +80,7 @@ Compared on 2026-12-27 with [MIT 24.241 Logic I](https://ocw.mit.edu/courses/24-
 | --- | --- |
 | Connectives, translation, truth tables, validity, soundness | Lessons 1 and 2 |
 | Natural deduction | Lesson 3, three rules and proof by contradiction, with the other rules for if, and, or and not in a fold. The biconditional rules and long derivations are left to the reading |
-| Quantifiers, order of quantifiers, counterexamples | Lesson 4, in words. Proofs with an "all" and a "some" |
+| Quantifiers, order of quantifiers, counterexamples | Lesson 4, in words. Proving an "all" and using a "some" are in a fold |
 | Argument maps, implied premises, charity, common patterns | Lessons 7 to 9, with six named fallacies and not a full list |
 | Probability and causes | Lessons 5 and 6. None of the four covers it in depth |
 
