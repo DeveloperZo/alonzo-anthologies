@@ -23,8 +23,8 @@ One situation runs through it: the returns page of an electronics shop, which ha
 |  | 4 | How many people to watch | Choose a number of people, and say what you may have missed |
 | 2. How good is the design? | 5 | How many can do it, and how fast | Give a completion rate with its range, and compare two designs |
 |  | 6 | Whether people like the page | Use a standard questionnaire, and set it beside what people did |
-|  | 7 | After the launch | Go from a goal to a metric, with a guardrail |
-| 3. What do you do with the results? | 8 | From findings to changes | Rank problems, find the cause, and retest |
+| 3. What do you do with the results? | 7 | From findings to changes | Rank problems, find the cause, and retest |
+|  | 8 | After the launch | Go from a goal to a metric, with a guardrail |
 
 ## Against college courses
 
@@ -37,9 +37,9 @@ Compared on 2027-01-02 with [UT Austin INF 385P Usability, fall 2024](https://is
 | Sample size | Lesson 4 |
 | Completion, time, intervals | Lesson 5 |
 | System Usability Scale | Lesson 6 |
-| A/B tests and analytics | Lesson 7. The statistics of experiments are in LOGIC-103 |
-| Reporting | Lesson 8 |
-| Remote testing | Not covered |
+| A/B tests and analytics | Lesson 8. The statistics of experiments are in LOGIC-103 |
+| Reporting | Lesson 7 |
+| Remote testing | Lesson 5, only as one way to measure |
 | Eye tracking | Not covered |
 
 **Left out:** eye tracking and other physiological measures, cognitive walkthrough in detail, significance testing, and setting up an A/B testing system.

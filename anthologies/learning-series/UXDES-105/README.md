@@ -18,9 +18,9 @@ One situation runs through it: the new head of design at a ticket company, with 
 | Part | # | Lesson | You can then |
 | --- | --- | --- | --- |
 | 1. Who's left out? | 1 | Customers who can't get in | Name the common obstacles, and repair one path from start to end |
-|  | 2 | Checking for it | Combine a program, a person with the standard, and people who depend on it |
+|  | 2 | Checking that disabled people can use it | Combine a program, a person with the standard, and people who depend on it |
 | 2. What do the teams share? | 3 | Three calendars | Turn several versions of a thing into one shared part |
-|  | 4 | Getting it used | Look after a shared part so that teams can rely on it, and say when it pays |
+|  | 4 | Getting teams to use the calendar | Look after a shared part so that teams can rely on it, and work out if it pays |
 | 3. What shouldn't you build? | 5 | The countdown | Test a design for honesty, and offer a fair alternative |
 |  | 6 | When the software answers | Design an AI feature for the times when it fails |
 | 4. How does design get done? | 7 | Designers and developers | Find the gaps early, together |
@@ -43,8 +43,8 @@ Compared on 2027-01-02 with [Johns Hopkins CS 490/690 Human-Computer Interaction
 
 ## Evidence
 
-The Sources view lists every work and says which were read only in part. Evidence for the value of design systems is thin and partly from vendors, and lesson 3 says so. Whether defaults work on average is disputed, and lesson 5 gives both sides. Legal dates were checked on 2027-01-01 and will go out of date.
+The Sources view lists every work and says which were read only in part. Evidence for the value of design systems is thin and partly from vendors, and lesson 3 says so. Whether defaults work on average is disputed, and lesson 5 gives both sides. Legal dates were checked on 2027-01-02 and will go out of date.
 
 ## Files
 
-[index.html](index.html) is the whole course. Its shared blocks come from `../shared` through `node sync.mjs`. Lesson 8's sum (31 parts, 45 hours saved, $90, 250 hours of upkeep for each of 12 teams) is repeated in its figure and its worked example.
+[index.html](index.html) is the whole course. Its shared blocks come from `../shared` through `node sync.mjs`. Lesson 8's sum (31 parts, 45 hours saved, $90, 250 hours of upkeep for each of 12 teams) is repeated in its figure and its worked example. Lesson 4's text states the panel's result for four teams (340 hours against 320), so change both together.

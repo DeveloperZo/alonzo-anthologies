@@ -17,7 +17,7 @@ One situation runs through it: a tool for travel expenses at a company that repa
 
 | Part | # | Lesson | You can then |
 | --- | --- | --- | --- |
-| 1. Do people know what to do? | 1 | Goals, tasks and context | Turn a complaint into a target that can be failed |
+| 1. Do people know what to do? | 1 | Goals, tasks and context | Turn a complaint into a target that you can check |
 |  | 2 | Two gulfs | Say which gulf a problem lies in, and close that one |
 |  | 3 | What people think the tool is | Choose the objects, words and relations before you draw a screen |
 | 2. Where do people go wrong? | 4 | What people can hold in mind | Find what has to be carried, and take the load off |

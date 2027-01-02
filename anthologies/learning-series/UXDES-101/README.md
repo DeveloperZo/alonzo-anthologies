@@ -37,7 +37,7 @@ Compared on 2027-01-02 with [UT Austin I 320U User Research, fall 2024](https://
 | Observation | Lesson 3 |
 | Surveys and questionnaires | Lesson 5 |
 | Sampling and recruiting | Lesson 6 |
-| Ethics and consent | Lesson 6 |
+| Ethics and consent | Lesson 4 |
 | Analysis, affinity | Lesson 7 |
 | Working with stakeholders | Lesson 8 |
 | Group methods | Not covered |
