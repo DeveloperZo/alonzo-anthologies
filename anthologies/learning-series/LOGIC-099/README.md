@@ -13,9 +13,10 @@ The course before LOGIC-100. Zo asked for "the pre-req schools of logic (existen
 strong clear understanding of the schools of thought or the logic zoo of animals" (2026-12-28).
 
 **One situation holds it together.** The reader is head of operations at a company that makes coffee machines.
-The purchasing manager has written a three-sentence memo proposing a cheaper supplier of heating units, although the current
+Dana, the purchasing manager, has written a three-sentence memo proposing a cheaper supplier of heating units, although the current
 one was promised business through June, and the managing director wants a recommendation by the end of March.
-Each lesson moves that month on, and lesson 10 is the memo the reader would sign. Three questions go with it:
+Each lesson moves that month on, and lesson 10 is the memo the reader would sign.
+Owen (production) and Farah (quality) are the other two people with names. Three questions go with it:
 How do you know? What matters? Does it follow? Schools of thought answer the first
 two, and systems of logic settle the third.
 
@@ -42,7 +43,12 @@ navigation and part pages in place of `outline()`.
 | Together | 10 | The memo, rewritten | Rewrite a recommendation with all three questions, and choose a logic when one is needed |
 
 Every lesson and review ends with tactical exercises and then strategic ones, as the guide describes (Zo, 2027-01-01).
-Lessons 3, 7, 9 and 10 have a "This week" exercise, and lessons 5 and 10 a "Your work" one.
+Lessons 3, 7, 9 and 10 have a "This week" exercise, and lessons 5 and 10 a "Your work" one. Most lessons have one strategic case.
+
+**Facts that several lessons share.** Change one and you have to change them all: 2,000 units a year at $100 or $80; an October promise to stay
+through June, on which a small supplier kept two people on; 60 days' notice; "fewer than 3 in 100 fail within two years" (lessons 3 and 10);
+the last 100 repairs, which are half a year's work on machines under two years old, 30 to 40 of them from the heating unit (8 and 10);
+the outside report on an older version (7, 8 and 10); $9,000 to change over, with the certifier's fee (2 and 10).
 
 Review 1 follows lesson 5 and review 2 follows lesson 10. The look-up pages describe the schools and the logics.
 
@@ -69,7 +75,7 @@ Compared on 2026-12-28 with [MIT 24.00 Problems of Philosophy](https://ocw.mit.e
 | --- | --- |
 | Many-valued, modal, epistemic, temporal, intuitionistic, relevant and paraconsistent logics | Lessons 7 and 8, some of it under Going deeper: what each changes and costs. No proofs or formal semantics |
 | Ethics and the meaning of life | Lessons 4 and 5 |
-| Knowledge and meaning | Lessons 2 and 3 |
+| Knowledge and meaning | Lessons 2 and 3. Pragmatism and logical empiricism are under Going deeper in lesson 3, which teaches one test, falsifiability |
 | Conditional logics and counterfactuals | Left out. They need more formal work first |
 | God, free will, consciousness, personal identity | Left out. They're problems, not schools |
 
@@ -81,4 +87,5 @@ philosophy, and medieval scholasticism. Quantum and linear logic are left out of
 
 [index.html](index.html) is the whole course. Its shared blocks come from `../shared` through `node sync.mjs`.
 The laws in lesson 8 are computed by the page from the truth tables, not typed in.
-The Sources view lists every one. Most are Stanford Encyclopedia of Philosophy entries, some read in part.
+The Sources view lists every one. Most are Stanford Encyclopedia of Philosophy entries, read in part through a summarizing reader.
+Lesson 8's real case, the GM ignition switch, rests on the transcript of a congressional hearing.

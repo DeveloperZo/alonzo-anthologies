@@ -22,21 +22,34 @@ runs the project, and the director keeps asking how sure they are. The research 
 | # | Lesson | You can then |
 | --- | --- | --- |
 | 1 | Starting from past projects | Choose past cases to compare with, and give an honest number for the case in front of you |
-| 2 | Numbers that contradict each other | Find the estimates in a risk list that can't all be true, and work out "both", "at least one" and "given" |
+| 2 | Numbers that contradict each other | Find the estimates in a risk list that can't all be true, and work out "both" and "at least one" |
 | 3 | Failures that come together | Tell when two chances may be multiplied, and put a number on a shared cause |
 | 4 | What makes evidence strong | Weigh a sign, or a silence, by comparing how often you'd see it either way |
 | 5 | Counting the same evidence twice | Trace evidence to its sources, and count each source once |
 | 6 | How the evidence reached you | Correct for who chose what you see, and for what never reached you |
 | 7 | What a sample can tell you | Read an interval correctly, and separate luck from a lean that no sample size cures |
 | 8 | Testing a change | Read the result of a test, and say what a p-value does and doesn't show |
-| 9 | Why good results fade | Estimate how many announced wins are false, and run tests that keep their error rate |
+| 9 | Why good results fade | Judge how much of an announced gain is likely to last, and plan a test that can tell you |
 | 10 | Keeping score | Score forecasts, and tell calibrated numbers from useful ones |
 
-The situation moves on with the lessons: past projects (1), the risk register (2), the two copies and the bill
-checks (3), the vendor's request for early payment (4), a news story and the report that quotes it (5), the
-vendor's success stories (6), a survey about the new bill after go-live (7), a test of an early payment reminder
-(8 and 9), and the reader's own forecasts (10). Numbers carry over between lessons, such as the 55% in lesson 2
-and the odds of 5.3 to 9 in lesson 5, so a change in one lesson has to be followed through.
+The situation moves on with the lessons, and each one ends in an answer to somebody. Later lessons rely on the
+earlier answers, so a change in one has to be followed through:
+
+| Lesson | Asked | Answered |
+| --- | --- | --- |
+| 1 | How sure are we about June? | A bit under 60% that it's late (15 of 24 past projects) |
+| 2 | What could go wrong? | Three steps alone give 46%. Tell customers the end of September |
+| 3 | How well protected is the new system? | About ten hours a year with both copies down, where the design says one |
+| 4 | Should we worry about the vendor, and pay early? | 37%. Let the accountant look first |
+| 5 | Two sources now. Pay a second vendor? | 19%, against a line of 25%. Not now, and no early payment |
+| 6 | How much of the promised saving can we budget? | Half (4 of 5 clients picked at random from 52) |
+| 7 | Do more than a third find the new bill confusing? | Yes, 42% of the 340 reached |
+| 8 | Does the early reminder work? | Some evidence: 7 points, interval 0.3 to 13.7 |
+| 9 | Did that test mislead us? | Yes. Forecast 2 points, and run it again with 2,300 on each side |
+| 10 | How good were your numbers? | Brier score 0.148, against 0.24 for the overall rate |
+
+The finance lead gets two answers: a program to check prices against the approved list (3), and not to tell the
+auditors that the new system is no worse (8).
 
 Each lesson ends in tactical and strategic exercises with worked answers. Review 1
 follows lesson 6, and review 2 covers the whole course after lesson 10. The closing project has a
@@ -52,7 +65,7 @@ from 2013, hosted on a University of Washington faculty site.
 
 | Topic | Here |
 | --- | --- |
-| Interpretations of probability, reference classes (philosophy course) | Lesson 1, two readings of the several. Classical, logical and propensity accounts are left to the reading |
+| Interpretations of probability (philosophy course), reference classes | Lesson 1, two readings of the several. Classical, logical and propensity accounts are left to the reading |
 | Axioms, conditional probability, Dutch books (all three, in parts) | Lesson 2. Betting prices are in folds |
 | Independence, common causes, conditional independence (MIT, Harvard) | Lessons 3 and 5 |
 | Bayesian updating with odds (MIT) | Lessons 4 and 5, for two rival claims. Continuous priors appear once, as a picture, in a fold in lesson 8 |
@@ -73,7 +86,7 @@ a fold in lesson 8. Causes and the design of experiments are in LOGIC-103, and e
 | [index.html](index.html) | The course. One page that opens from disk. Its shared blocks come from `../shared` |
 
 Each interactive comes after its idea has been explained, and the text says what to look for. Detail that the
-main line doesn't need is in closed folds under "Going deeper". Lesson 9 has the simulation of looking at a running test, and lesson 5 the double
+main line doesn't need is in closed folds under "Going deeper". Lesson 9 shows what small and large tests announce, and has the simulation of looking at a running test, and lesson 5 the double
 counting of one source. LOGIC-103 and LOGIC-104 link to them. The simulations use a seeded generator, so
 a first visit shows the same runs each time. The figures
 compute what they show from the rates given in the lesson.
