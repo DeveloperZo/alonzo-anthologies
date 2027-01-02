@@ -11,11 +11,12 @@ Last updated: 2027-01-02
 
 It asks: what could go wrong, and what is it worth doing about it? Three questions carry it: What could
 happen? How much does it matter? What will we do about it? One invented project, introduced on the start view,
-runs through every lesson in the order things happen: the reader runs a 1,200-person company's move to a new payroll
-vendor, from August to November, for a January start. The finance director's questions open the lessons, and lesson 3
-sizes the five risks that lessons 6 and 8 use. Lesson 4 helps a second project in the same company, client files moving
-to a new records system, and an office move supplies some smaller cases. The contract comparison in lesson 7 is for
-a system the same company wants built. The payroll move here is a different company from the one in PMO-101.
+carries every lesson in the order things happen: the reader runs the move to a new payroll vendor for a 1,200-person
+heating and cooling service company in the American Midwest, from August to the first live pay run in January. Lesson 3
+sizes its five risks, and lessons 4 to 9 use them: a tree for the old pay records, two stages with a stopping point
+each and a decision on November 30, four responses, the vendor's contract, a $50,000 reserve, and the answer to the finance director's question.
+The real cases in the main line are Queensland Health's payroll (lesson 6), Carillion's hospitals (lesson 7) and
+De Bakker's food company (lesson 9). Exercises use other kinds of work.
 
 Each lesson keeps two or three ideas in its body. Further research, the case against the idea and its limits are in
 closed folds under "Going deeper".
@@ -27,16 +28,17 @@ closed folds under "Going deeper".
 
 | Part | # | Lesson | You can then |
 | --- | --- | --- | --- |
-| 1. What could happen? | 1 | Risk, issue, uncertainty | Write a risk so that somebody can act on it, and tell it from an issue |
+| 1. What could happen? | 1 | Writing a risk somebody can act on | Write a risk so that somebody can act on it, and tell it from an issue |
 | | 2 | Finding risks | Draw risks out of a plan, past projects and the team before the plan is fixed |
-| 2. How much does it matter? | 3 | Probability and impact, and what the matrix gets wrong | Size a risk in real units, and show when a matrix has the order wrong |
+| 2. How much does it matter? | 3 | Sizing risks | Size a risk in real units, say where its chance came from, and show when a matrix has the order wrong |
 | | 4 | Deciding with a tree | Compare choices, price a test, and know when the average is the wrong thing to compare |
 | | 5 | The long tail | Plan for the case an average hides |
 | 3. What will we do about it? | 6 | Responses | Choose what to pay for, with an owner and a trigger |
-| | 7 | Contracts decide who carries it | Buy on terms fixed in advance, and work out who pays when the cost changes |
-| | 8 | Reserves, and keeping the list alive | Size a reserve when risks share a cause, and track it against what's left |
+| | 7 | Contracts, and who pays when the cost changes | Choose a type of contract, and say which risks it can't move |
+| | 8 | Reserves, and how much to hold | Size a reserve when risks share a cause, to a stated risk appetite |
+| | 9 | Keeping the list alive | Track the reserve against what's left, close risks, and report the result |
 
-Review 1 follows lesson 5 and review 2 follows lesson 8. The project is a risk review of real work that
+Review 1 follows lesson 5 and review 2 follows lesson 9. The project is a risk review of real work that
 has to change its plan, budget or contract, with a second page that takes a position on the next year.
 Every lesson has tactical exercises, the last one for this week, and at least one strategic exercise.
 
@@ -50,18 +52,18 @@ Compared on 2027-01-01 with [Florida ICM 6762](https://dcp.ufl.edu/wp-content/up
 
 | Topic | Here |
 | --- | --- |
-| Risk process: identify, analyze, respond, monitor | Lessons 1 to 3, 6 and 8 |
+| Risk process: identify, analyze, respond, monitor | Lessons 1 to 3, 6, 8 and 9 |
 | Decision trees and the value of information | Lesson 4 |
 | Correlation | Lesson 8, through one shared cause. No correlation coefficients |
 | Monte Carlo simulation, probability distributions, simulation software | Left out. Ranges and simulation are in PMO-101. Here five risks are worked out exactly |
 | Utility theory, decisions with several criteria | Left out. Lesson 4 keeps one rule: rule out what you can't recover from, then compare averages |
 | Judgment and bias | Partly, in lessons 2 and 3. Estimating bias is in PMO-101 |
-| Contracts | Lesson 7. Neither syllabus lists it, and it's where many projects place their largest risk. Contract law and disputes are left out |
+| Contracts | Lesson 7, with choosing among bids in a fold. Neither syllabus lists it, and it's where many projects place their largest risk. Contract law and disputes are left out |
 
 Also left out: safety engineering methods such as fault trees, financial hedging, and insurance law.
 
 ## Files
 
 [index.html](index.html) is the whole course. Its shared blocks come from `../shared` through `node sync.mjs`.
-The reserve curve, the matrix and the trees are computed by the page from the stated
+The reserve bars, the matrix and the trees are computed by the page from the stated
 probabilities and costs, not typed in. The Sources view says what was read of each work.

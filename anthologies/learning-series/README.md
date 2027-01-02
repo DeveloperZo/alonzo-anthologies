@@ -46,7 +46,21 @@ to use now, and strategic ones, for judgment over a longer horizon.
 
 <!-- end ARCH -->
 
+## SENG: Software engineering
+
 <!-- SENG courses -->
+
+All seven follow one change, a late fee, through one company's billing system.
+
+| Course | What it teaches | What's in it |
+| --- | --- | --- |
+| [SENG-099](SENG-099/README.md) | What has to go right when software changes: wanting the right thing, building what was meant, and keeping it changeable. No programming needed | Seven lessons and two reviews |
+| [SENG-100](SENG-100/README.md) | One change from message to release: say exactly what must change, build it in steps that hold, and know that it's right | Eight lessons, two reviews and a project |
+| [SENG-101](SENG-101/README.md) | Finding out what a change should do: what people need, a rule with one meaning, and whether it's worth building | Eight lessons, two reviews and a project |
+| [SENG-102](SENG-102/README.md) | How far to trust passing tests: choosing cases, checking that tests would notice a mistake, and deciding when it's enough | Nine lessons, two reviews and a project |
+| [SENG-103](SENG-103/README.md) | Reading code you didn't write, recording what it does, changing it in safe steps, and deciding what to repair, replace or leave | Seven lessons, two reviews and a project |
+| [SENG-104](SENG-104/README.md) | Getting a finished change to users safely: small releases, merging, builds, gradual release, data changes, the supply chain and what to measure | Eight lessons, two reviews and a project |
+| [SENG-105](SENG-105/README.md) | Answering for a service: what working means, alerts, overload, incidents, learning from them, security, on-call work and capacity | Ten lessons, two reviews and a project |
 
 <!-- end SENG -->
 
@@ -57,11 +71,11 @@ to use now, and strategic ones, for judgment over a longer horizon.
 | Course | What it teaches | What's in it |
 | --- | --- | --- |
 | [COMM-099](COMM-099/README.md) | How communication works. One request, followed from sending to its effect: did it arrive, was it understood, what did it do. Schools of thought come in as each answers a step | Seven lessons and two reviews |
-| [COMM-100](COMM-100/README.md) | Getting one message across. One message in writing and speech: purpose, reader, main point, order, sentences, saying it aloud | Seven lessons, two reviews and a project |
+| [COMM-100](COMM-100/README.md) | Getting one message across. One message in writing and speech: purpose, reader, main point, order, sentences, saying it aloud, checking what was heard | Eight lessons, two reviews and a project |
 | [COMM-101](COMM-101/README.md) | Speaking to a room. A ten-minute talk, built from a report to the day itself: claim, order, voice, hands and eyes, questions, rehearsal, nerves | Nine lessons, a full script, two reviews and a project |
 | [COMM-102](COMM-102/README.md) | Listening and one-to-one conversation. Hearing hints, asking, advising or not, feedback, a conversation put off, keeping trust | Seven lessons, two reviews and a project |
 | [COMM-103](COMM-103/README.md) | Persuasion. One proposal and a skeptical finance lead: credibility, reasons, interests, wording, resistance, fairness, timing | Nine lessons, two reviews and a project |
-| [COMM-104](COMM-104/README.md) | Explaining complex things. Five minutes with a board of non-engineers: explanations, comparisons, risk, uncertainty, charts, slides | Nine lessons, two reviews and a project |
+| [COMM-104](COMM-104/README.md) | Explaining complex things. Five minutes with a board of non-engineers: explanations, risk, doubt, a chart, slides, giving the talk and answering the questions | Ten lessons, two reviews and a project |
 | [COMM-105](COMM-105/README.md) | Groups and high stakes. One late delivery: who hears first, meetings, dissent, anger, negotiation, bad news, a first statement, announcing change | Nine lessons, two reviews and a project |
 
 <!-- end COMM -->
@@ -74,11 +88,11 @@ to use now, and strategic ones, for judgment over a longer horizon.
 | --- | --- | --- |
 | [PMO-099](PMO-099/README.md) | What's the work for, how much do we know, and who decides? The schools of project management, each as the answer to one of those | Nine lessons, two reviews and look-up pages |
 | [PMO-100](PMO-100/README.md) | One project from request to close: charter, scope, estimate, schedule, budget, risks, roles, tracking, change and closing | Ten lessons, two reviews and a project |
-| [PMO-101](PMO-101/README.md) | When it will be done and how sure you are: ranges, past projects, networks, people, simulation and buffers | Eight lessons, two reviews and a project |
-| [PMO-102](PMO-102/README.md) | What could go wrong and what it's worth doing about it: sizing, decision trees, long tails, responses, contracts and reserves | Eight lessons, two reviews and a project |
-| [PMO-103](PMO-103/README.md) | Where a running project really stands and what to do about it: accepted work, earned value, flow, queues, reporting, change, recovery and stopping | Eight lessons, two reviews and a project |
+| [PMO-101](PMO-101/README.md) | When it will be done and how sure you are: ranges, past projects, networks, people, simulation and buffers | Nine lessons, two reviews and a project |
+| [PMO-102](PMO-102/README.md) | What could go wrong and what it's worth doing about it: sizing, decision trees, long tails, responses, contracts and reserves | Nine lessons, two reviews and a project |
+| [PMO-103](PMO-103/README.md) | Where a running project really stands and what to do about it: accepted work, earned value, flow, queues, reporting, change, recovery and stopping | Nine lessons, two reviews and a project |
 | [PMO-104](PMO-104/README.md) | Leading work without line authority: stakeholders, decision rights, influence, dependencies, teams, conflict and adoption | Eight lessons, two reviews and a project |
-| [PMO-105](PMO-105/README.md) | Which projects to do, how many at once and whether they paid off: value, limited capacity, gates, programs, benefits and what a project office is for | Eight lessons, two reviews and a project |
+| [PMO-105](PMO-105/README.md) | Which projects to do, how many at once and whether they paid off: value, limited capacity, gates, programs, benefits and what a project office is for | Nine lessons, two reviews and a project |
 
 <!-- end PMO -->
 
