@@ -6,19 +6,23 @@ Status: draft
 Owner: zo
 Human id: logic-099-readme
 Update trigger: when a lesson, an interactive or a source changes
-Last updated: 2026-12-30
+Last updated: 2027-01-02
 -->
 
 The course before LOGIC-100. Zo asked for "the pre-req schools of logic (existentialism etc) and a
 strong clear understanding of the schools of thought or the logic zoo of animals" (2026-12-28).
 
-**One frame holds it together.** The course opens with a three-sentence memo about switching suppliers
-and three questions: How do you know? What matters? Does it follow? Schools of thought answer the first
-two, and systems of logic settle the third. The memo runs through every part.
+**One situation holds it together.** The reader is head of operations at a company that makes coffee machines.
+The purchasing manager has written a three-sentence memo proposing a cheaper supplier of heating units, although the current
+one was promised business through June, and the managing director wants a recommendation by the end of March.
+Each lesson moves that month on, and lesson 10 is the memo the reader would sign. Three questions go with it:
+How do you know? What matters? Does it follow? Schools of thought answer the first
+two, and systems of logic settle the third.
 
 **It differs from the [course guide](../COURSE-GUIDE.md) on purpose.** Zo: "no boards for 099 just
-lessons and reviews" (2026-12-28). So it has no placement boards, checks, or projects,
-and nothing is locked. Answers are on the page, closed under each question.
+lessons and reviews" (2026-12-28). So it has lessons and reviews
+only, with no project. Nothing is locked. Answers are on the page, closed under each question. It also keeps its own
+navigation and part pages in place of `outline()`.
 
 - **Take it:** [the course](https://alonzo-anthologies.pages.dev/learning-series/LOGIC-099/)
 
@@ -26,16 +30,19 @@ and nothing is locked. Answers are on the page, closed under each question.
 
 | Part | # | Lesson | You can then |
 | --- | --- | --- | --- |
-| | 1 | The three questions | Say whether a disagreement is about what's true, what matters or what follows |
-| 1. How do you know? | 2 | Thinking or looking? | Say what would settle a claim: thinking, looking, or neither |
-| | 3 | Does the claim say anything? | Test whether a claim could turn out wrong, and rewrite one that can't lose |
-| 2. What matters? | 4 | What makes it right? | Give the strongest reason from results, from the act and from the person |
+| | 1 | Three questions to ask of a memo | Say whether a disagreement is about what's true, what matters or what follows |
+| 1. How do you know? | 2 | What would settle a claim | Say what would settle each part of a claim: thinking, looking, or neither yet |
+| | 3 | Claims that could turn out wrong | Test whether a claim could turn out wrong, and rewrite one that couldn't |
+| 2. What matters? | 4 | What makes a decision right | Give the strongest reason from results, from the act and from the person |
 | | 5 | Existentialism: who's choosing? | Spot a hidden choice, and say whose it is |
 | 3. Does it follow? | 6 | What "follows" means | Break an argument with one case, and find the sentence it left out |
-| | 7 | Adding words: must, may, knows | Read "must" exactly, and say what follows from each reading |
-| | 8 | More than true and false | Tell missing, conflicting and borderline apart, and name what each repair costs |
-| | 9 | Taking it back: normally, unless | Handle defaults, exceptions and missing records on purpose |
-| Together | 10 | Putting it back together | Take an argument apart with all three questions, and choose a logic when one is needed |
+| | 7 | Must, may and know | Read "must" exactly, and say what follows from each reading |
+| | 8 | More than true and false | Tell blank, conflicting and vague entries apart, and name what each repair costs |
+| | 9 | Conclusions you can take back | Handle defaults, exceptions and missing records on purpose |
+| Together | 10 | The memo, rewritten | Rewrite a recommendation with all three questions, and choose a logic when one is needed |
+
+Every lesson and review ends with tactical exercises and then strategic ones, as the guide describes (Zo, 2027-01-01).
+Lessons 3, 7, 9 and 10 have a "This week" exercise, and lessons 5 and 10 a "Your work" one.
 
 Review 1 follows lesson 5 and review 2 follows lesson 10. The look-up pages describe the schools and the logics.
 
@@ -48,7 +55,9 @@ compartmentalize to aid focus." These rules came out of that. Keep them when edi
 1. **The whole before the parts.** The three questions come first and stay at the top of every lesson, with the current one marked.
 2. **No list before its reason.** A set of schools or logics appears only as answers to a problem the reader has just met.
 3. **The idea, then the case, then the name.** A technical term comes last.
-4. **One idea to a section, and each example beside the idea it shows.** History, criticism and extra terms go in closed folds under "Going deeper". A problem that needs a fold is tagged "Deeper".
+4. **One idea to a section, and each example beside the idea it shows.** History, criticism and extra terms go in closed folds under "Going deeper". No lesson text or exercise needs a fold.
+5. **The reader is in the situation.** Every lesson opens on where the March decision stands, introduces each person and document before using it,
+   and ends its worked example with words the reader could send or say (Zo's note on LOGIC-102, 2027-01-02).
 
 ## Against college courses
 

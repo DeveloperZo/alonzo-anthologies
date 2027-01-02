@@ -6,33 +6,56 @@ Status: draft
 Owner: zo
 Human id: logic-100-readme
 Update trigger: when a lesson, an interactive or a source changes
-Last updated: 2026-12-30
+Last updated: 2027-01-02
 -->
 
 An introduction to logic and argument at college level, for a working adult. The first half is what
 a formal logic course covers: connectives, validity, proof and quantifiers. The second half is what
 those courses often leave out: probability, Toulmin's argument model, objections, and judging a whole
-argument. Answered on a whiteboard or paper, with the answers under each board and check. The examples come from ordinary working life, and all are invented.
+argument.
+
+One situation carries the course. You run the account managers at a company that sells shift-planning
+software to about 200 clients on yearly contracts. A large client, Delmar, is using it less, and Priya
+in sales proposes a discount and a training course for every client whose usage drops. You start with the
+contract, go on to last year's records, and answer the proposal in lesson 9. The company and its figures
+are invented. The public cases in lesson 1 (Rogers and Aliant's contract) and lesson 5 (Michigan's fraud
+system) are real.
 
 - **Take it:** [the course](https://alonzo-anthologies.pages.dev/learning-series/LOGIC-100/)
 - **How it works:** [the course guide](../COURSE-GUIDE.md), shared by every course in the series
 
 ## Lessons
 
-| # | Lesson | You can then | Placed by |
-| --- | --- | --- | --- |
-| 1 | What a sentence rules out | Turn "only if", "unless" and "or" into exact claims, and name the one case that breaks each | Board 1 |
-| 2 | Valid, and how to show it isn't | Test whether a conclusion has to follow, and break an argument with a counterexample | Board 1 |
-| 3 | Proof, one step at a time | Prove a conclusion in steps somebody else can check | Board 2 |
-| 4 | All, some and none | Say exactly what "all", "some" and "every" claim, and refute them with a case | Board 2 |
-| 5 | How far evidence moves you | Work out what a flag, a test or an alert should make you believe | Board 3 |
-| 6 | From past cases to causes | Judge a pattern from past cases, and tell a sign from a cause | Board 3 |
-| 7 | The rule behind the step | Find the unstated rule, and claim no more than it can carry | Board 4 |
-| 8 | Where an objection lands | Place an objection, say what's left, and give the reply it needs | Board 5 |
-| 9 | Judging a whole argument | Map a full argument, state it fairly, and give a verdict at the right strength | Board 5 |
+| # | Lesson | You can then |
+| --- | --- | --- |
+| 1 | What a sentence rules out | Read a rule or a contract clause exactly: what it allows, what it forbids, and what it leaves open |
+| 2 | When a conclusion has to follow | Tell whether a conclusion really follows from its reasons, and show somebody why it doesn't |
+| 3 | Proof, one step at a time | Work something out from known facts, in steps that a colleague can check |
+| 4 | All, some and none | Say what a claim about "every" or "some" commits you to, and what it takes to show it's wrong |
+| 5 | How far evidence moves you | Work out how worried to be when a warning goes off |
+| 6 | From past cases to causes | Judge whether one thing causes another, or whether the two only go together |
+| 7 | The rule behind a reason | Find the general idea somebody is relying on, and decide how far to trust it |
+| 8 | Where an objection lands | Say which part an objection touches, what's left, and what would answer it |
+| 9 | Judging a whole argument | Take a full proposal apart, treat it fairly, and answer it at the right strength |
 
-Each lesson has problems with answers and a closed-book check. A review
-board and project 1 follow lesson 6, and project 2 follows lesson 9.
+The main line of each lesson has about three new terms. The rest is in closed folds under "Going deeper":
+truth tables, the four-card task and the contrapositive (lesson 2), conditional proof and the other proof
+rules (lesson 3, useful before LOGIC-101), deduction, induction and abduction by name (lesson 6), and the six
+questions about experts and the named fallacies (lesson 8).
+
+The figures in lessons 5 to 9 belong together, so change them together. Last year: 100 large clients (10
+left) and 100 small (60 left). The usage alert went off for 80% of those that left and 20% of those that
+stayed, in both sizes. So 8 of 26 large, 48 of 56 small and 56 of 82 in all left after an alert. LOGIC-102
+relies on lesson 5 for base rates and odds, and LOGIC-103 on lesson 6 for the table of size and training.
+
+Each lesson ends with up to four tactical exercises and one or two strategic ones, with answers.
+Review 1 and project 1 (a claim audit) follow lesson 6. Review 2, over the whole course, and
+project 2 follow lesson 9. Project 2 has a tactical part, the decision memo, and a strategic part, a
+position on the year after it.
+
+The five placement boards, nine closed-book checks and the review board were removed on 2027-01-01.
+The cases the lessons needed from the boards are now in the lessons, and the best of the check cases
+are now exercises.
 
 ## Against college courses
 
@@ -44,7 +67,7 @@ Compared on 2026-12-27 with [MIT 24.241 Logic I](https://ocw.mit.edu/courses/24-
 | Topic | Here |
 | --- | --- |
 | Connectives, translation, truth tables, validity, soundness | Lessons 1 and 2 |
-| Natural deduction | Lesson 3, eight rules for if, and, or and not. The biconditional rules and long derivations are left to the reading |
+| Natural deduction | Lesson 3, three rules and proof by contradiction, with the other rules for if, and, or and not in a fold. The biconditional rules and long derivations are left to the reading |
 | Quantifiers, order of quantifiers, counterexamples | Lesson 4, in words. Proofs with an "all" and a "some" |
 | Argument maps, implied premises, charity, common patterns | Lessons 7 to 9, with six named fallacies and not a full list |
 | Probability and causes | Lessons 5 and 6. None of the four covers it in depth |

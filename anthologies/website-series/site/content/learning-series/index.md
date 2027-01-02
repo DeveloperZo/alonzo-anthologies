@@ -20,6 +20,26 @@ When people disagree about what to do, is it about what's true, what matters, or
 
 Prove a conclusion or break it with one case, work out how far evidence should move you, and judge a whole argument fairly. Nine lessons.
 
+### [LOGIC-101: Formal logic](/learning-series/LOGIC-101/)
+
+A company is moving its payment rules into software, and the rules have to be exact. Write them in symbols, look for the case that breaks them, and learn what no checker can promise. Ten lessons. Take LOGIC-100 first.
+
+### [LOGIC-102: Evidence and probability](/learning-series/LOGIC-102/)
+
+You're replacing a billing system, and your director asks whether June is realistic. Learn what a percentage means, how far a piece of evidence should change it, what surveys and tests can tell you, and how good your own forecasts are. Ten lessons.
+
+### [LOGIC-103: Causes and experiments](/learning-series/LOGIC-103/)
+
+One region says that its new way of taking requests worked. Learn how to tell, how to plan a test that can answer, and what to compare when you can't run one. Eleven lessons.
+
+### [LOGIC-104: Argument with other people](/learning-series/LOGIC-104/)
+
+Two teams have argued for months about release reviews, and you've been asked to chair. Find the real question, decide who has to show what, test the reasons, and close with an answer that both sides will act on. Ten lessons.
+
+### [LOGIC-105: From belief to decision](/learning-series/LOGIC-105/)
+
+A help desk contract is ending, and you have to recommend what comes next. Learn to put chances and costs together, decide whether to find out more first, weigh several aims, and allow for what other people will do. Ten lessons.
+
 <!-- end LOGIC -->
 
 ## Software architecture
