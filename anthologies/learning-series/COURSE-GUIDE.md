@@ -6,7 +6,7 @@ Status: draft
 Owner: zo
 Human id: learning-course-guide
 Update trigger: when Zo changes the approach, the look or the standard
-Last updated: 2027-01-01
+Last updated: 2027-01-02
 -->
 
 Zo asked for one approach and theme across the courses (2026-12-26), then for courses
@@ -78,9 +78,28 @@ You should be more general and take care to introduce and compartmentalize to ai
 3. **The idea, then the case, then the name.** The technical term comes last.
 4. **One idea to a section,** with its example beside it. History and side issues go in a closed fold.
 
+## Pace and grounding
+
+Zo on the first LOGIC-102 (2027-01-02): "your examples are not grounded and feel detached [...] you dont
+give reader time to be introduced so your pacing sounds like you're trying to run ideas into someones head."
+So, in every course:
+
+1. **One situation carries the course.** Start introduces it in a few plain paragraphs: what the company does, what the reader is responsible for there, who's asking them for what, and why it matters. Lessons continue it. They don't each invent a company.
+2. **Settle the reader before the problem.** A lesson opens by saying where we are and what we want to find out. No opening on a number, a failure or a correction to a belief, about things the reader hasn't met. Titles and questions never point at something unseen ("this", "it").
+3. **Introduce everything before using it.** Each system, person, document and number gets a sentence saying what it is and why we want it, before anything is done with it.
+4. **One step at a time.** One new idea, then what it changes in the situation, then the next. A paragraph that holds two new ideas is two paragraphs. Say how each section follows from the last.
+5. **One or two main ideas and about three new terms to a lesson.** Anything else goes in a closed fold under "Going deeper", moves to its own lesson, or is cut. Extra rigor belongs in the folds, and nothing in the main line needs them.
+6. **Real cases where there are good ones.** One that happened, told with who and what, grounds an idea better than an invented one. Say which is which.
+7. **An exercise introduces its own case too.** A sentence or two on who, what and why, before the question.
+
+Plain isn't the same as short. Cutting the sentences that connect two ideas makes a page shorter and harder to read.
+
+Then have somebody who hasn't seen the course read it cold, top to bottom, and mark each place they had to go
+back or guess. Fix those before anybody else sees it.
+
 ## A lesson
 
-1. **The question** it answers, opened with the wrong belief people usually bring.
+1. **The question** it answers, reached from the situation the reader is already in.
 2. **The core idea**, built up with a figure. Something to operate or break, where doing beats looking. It asks for a guess before it shows a result.
 3. **Definitions**, short, in a box, once the reader has seen what they name.
 4. **A worked example**, every step shown.
@@ -121,8 +140,8 @@ says which parts are the course's own, so the lessons don't have to.
 
 Examples are generic (Zo, 2026-12-26: "to demonstrate the core point"). Stay inside the subject: ARCH uses
 software systems. Use one anybody knows,
-such as an order platform with a support console and a revenue report, in the fewest parts that still show the idea. No storyline,
-no industry detail. If a detail could change without changing the answer, cut it.
+such as an order platform with a support console and a revenue report, in the fewest parts that still show the idea. Detail has to ground the
+situation or change the answer. Otherwise cut it.
 
 Plain words, short sentences, no em dashes. Labels go on the drawing, beside the part.
 Worked examples don't ask the learner to explain why; exercises do.
@@ -132,7 +151,7 @@ The research behind these rules, which is about learning and so stays off the pa
 
 ## Who teaches what
 
-Five subjects, each numbered 099 (the schools of thought, for orientation) and then 100 to 105.
+Six subjects, each numbered 099 (the schools of thought, for orientation) and then 100 to 105.
 Where two subjects meet, one teaches it and the other links to it.
 
 | Subject | Teaches | Leaves to others |
@@ -142,6 +161,7 @@ Where two subjects meet, one teaches it and the other links to it.
 | SENG | The code, the change and the running service: requirements, tests, refactoring, delivery, observability, incidents | Structure between systems to ARCH |
 | COMM | Speaking, writing and being understood | Whether the argument holds to LOGIC |
 | PMO | Scope, schedule, risk, people and money in a project | How the software is built to SENG |
+| UXDES | What people need, and how screens, flows, information structure, forms and design systems meet it | Requirements and code to SENG, writing in general to COMM, experiment statistics to LOGIC |
 
 ## The shared files
 
