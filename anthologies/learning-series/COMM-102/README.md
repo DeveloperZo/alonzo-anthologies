@@ -67,6 +67,6 @@ question. Nonverbal communication appears only where it bears on listening.
 
 [index.html](index.html) is the whole course. Its shared blocks come from `../shared` through `node sync.mjs`.
 **Limits:** most papers were read in part. Weger 2014, Sackett 2022, *Difficult Conversations*, and Edmondson and Detert
-are secondhand, and six more were read only as abstracts. The Sources view says which, entry by entry.
+are secondhand, and five more were read only as abstracts. The Sources view says which, entry by entry.
 
 The HR table in lesson 6 defers to company policy and cites no law.

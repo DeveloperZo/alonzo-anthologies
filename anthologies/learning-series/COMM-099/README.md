@@ -68,6 +68,6 @@ many failures of ordinary working messages.
 
 [index.html](index.html) is the whole course. Its shared blocks come from `../shared` through `node sync.mjs`.
 The Sources view says which works were read only as an abstract, in part, or through another author.
-Still secondhand: Reddy, Brown and Levinson, Goffman and Cardon. Cardon rests on an unsigned summary.
+Still secondhand: Reddy, Brown and Levinson, Goffman and Cardon. Cardon rests on a blog summary.
 
 The noise slider in lesson 2 removes characters in a fixed scattered order, with no weighting toward the numbers.
