@@ -269,7 +269,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <details class="fold"><summary>Could the page just show what it has?</summary><div>
 <p>It could show the orders after half a second, and say that one part is still loading. That's the cheapest fix of all, and it's a decision about the product. A gap in the list may be fine for somebody browsing, and wrong for somebody checking whether an order was placed. If you choose it, the clause has to say so.</p></div></details>
 <details class="fold"><summary>Why not send every request twice from the start?</summary><div>
-<p>An independent study tried that. It lowered the average time only as long as the load stayed below some level, which the authors put between 25% and 50% of capacity, depending on how much the work varies. For a store that keeps its data in memory, it made things worse at every load above 10%, because sending the copy was expensive beside such a short answer.<sup data-s="vulimiri"></sup></p>
+<p>An independent study tried that. It lowered the average time only as long as the load stayed below some level, which the authors put between 25% and 50% of capacity, depending on how much the work varies. For a store that keeps its data in memory, it made things worse at every load from 10% up, because sending the copy was expensive beside such a short answer.<sup data-s="vulimiri"></sup></p>
 <p>A hedged request goes out late and sends far fewer copies, so it can be used at a higher load. But it runs into the same limit in the end.</p>
 <p>Google's figures in this lesson come from the authors' own systems, picked to show the method.</p></div></details>
 <details class="fold"><summary>Which calls may be sent twice?</summary><div>
@@ -354,7 +354,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <p>σ is the share that queues for something common, and κ the cost of keeping pairs in step. With κ = 0 it's Amdahl's law, and the curve levels off at 1 ÷ σ. With any κ above 0, it peaks and comes down. Here σ = 0.03 and κ = 0.0005, so the peak is at √((1 − σ) ÷ κ) = 44 instances, for a speedup of 13.6. Past that, each machine you add lowers the total.</p>
 <p>The law fits many measured curves. But two free numbers will fit most curves that rise and bend, so a good fit over 1 to 12 instances is weak evidence about 40. Use it to ask what σ and κ are made of in your system.</p></div></details>
 <details class="fold"><summary>Does real traffic behave like the model?</summary><div>
-<p>The formulas are theorems, so the question is whether your traffic fits the assumptions. An analysis of 24 traces of wide-area network traffic found that when people start a session, such as a remote login, the arrivals look random with a steady rate by the hour. Most of the connections that follow don't.<sup data-s="poisson"></sup></p>
+<p>The formulas are theorems, so the question is whether your traffic fits the assumptions. An analysis of 24 traces of wide-area network traffic found that when people start a session, such as a remote login, the arrivals look random with a steady rate by the hour. Many other connections don't, such as the ones that fetch single files or web pages.<sup data-s="poisson"></sup></p>
 <p>Machine traffic bunches: retries, scheduled jobs, a purchasing system that sends all its files on the hour. Bunched arrivals wait longer than these formulas say. A fixed set of callers who each wait for an answer, such as 60 agents on an internal tool, wait less, because a slow system also slows their next request.</p></div></details>
 <details class="fold"><summary>Where this stops working</summary><div>
 <ul><li>Averages need a steady state. A rush that's over in ten minutes never reaches it. There, count the backlog: arrivals above capacity, times how long it lasts.</li>
@@ -403,7 +403,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <p>A failure that takes several copies down together is called a <b>common-cause failure</b>. The second server is still worth buying, since it removes 39 of 44 hours. But 13 minutes was never on offer, and a third server would hardly help.</p>
 
 <h2>What happened at three internet services</h2>
-<p>Shared causes aren't a rare exception. Around 2000, David Oppenheimer and two colleagues went through the failure records of three large internet services. All three were built with redundant machines. In two of them, the largest single cause of failures that reached users was the people operating the service, mostly through configuration errors.<sup data-s="oppenheimer"></sup></p>
+<p>Shared causes aren't a rare exception. In 2003, David Oppenheimer and two colleagues reported on the failure records of three large internet services, a few months of each. All three were built with redundant machines. In two of them, the largest single cause of failures that reached users was the people operating the service, mostly through configuration errors.<sup data-s="oppenheimer"></sup></p>
 <p>Spare machines absorbed many of the hardware and software faults, and far fewer of those errors. For one service the authors took 40 failures and asked what would have helped. They judged that testing in the live system would have helped with 26 of them, and more spare machines with 9.<sup data-s="oppenheimer"></sup></p>
 
 <h2>Worked example: where the other hours go</h2>
@@ -453,7 +453,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <p>We found no measured figure for ordinary business software, so the 10% in this lesson is a placeholder for your own.</p></div></details>
 <details class="fold"><summary>Why do outages happen when there is a spare?</summary><div>
 <ul>
-<li>A survey of 597 outages at 32 cloud services asked why they happened although single points of failure had been designed out. Failures weren't detected, failover code had bugs, and backups failed too. But 59% of the public reports gave no cause, so percentages by cause describe the minority that did.<sup data-s="gunawi"></sup></li>
+<li>A survey of 597 outages at 32 cloud services asked why they happened although single points of failure had been designed out. Failures weren't detected, failover code had bugs, and backups failed too. But for 59% of the outages the public reports gave no cause, so percentages by cause describe the minority that had one.<sup data-s="gunawi"></sup></li>
 <li>In 198 user-reported failures of five distributed data systems, 92% of the catastrophic ones came from wrong handling of an error that wasn't fatal by itself.<sup data-s="yuan"></sup></li>
 </ul>
 <p>This isn't a case against having a spare. Outage studies see only the failures that got through. The faults that a second copy absorbed aren't in them, and the study of three internet services did find that many component failures never reached a user.</p></div></details>
@@ -565,7 +565,7 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 <p>The other remedy is at the callers. If each tried only once more, 700 would become at most 1,400, which is still over 1,000. So it's better to limit the repeats as a whole, for example to one for every ten ordinary requests. Then 700 can't become more than 770, and that fits.</p>
 
 <h2>How often this happens elsewhere</h2>
-<p>In 2022, Lexiang Huang and colleagues collected 22 failures of this kind from the public reports of 11 organizations. Repeated requests kept more than half of them going. About 45% had been set off by the engineers' own changes, and about 35% by a jump in load. They lasted from 1.5 to 73.5 hours, and the most common way out was to turn work away.<sup data-s="huang"></sup></p>
+<p>In 2022, Lexiang Huang and colleagues collected 22 failures of this kind from the public reports of 11 organizations. Repeated requests kept more than half of them going. About 45% had been set off by engineers' errors, such as a bad configuration or release, and about 35% by a jump in load. They lasted from 1.5 to 73.5 hours, and the most common way out was to turn work away.<sup data-s="huang"></sup></p>
 
 <div class="def">
 <p><b>Metastable failure:</b> an overload that continues after its trigger is gone, because something the overload causes, such as retries, keeps it going.<sup data-s="huang"></sup></p>
@@ -674,7 +674,7 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 </ul>
 <p>The other two are open design (don't rely on attackers not knowing how it works) and psychological acceptability (a control that people can live with). They also name compromise recording, with less enthusiasm: sometimes a reliable record of a break-in can stand in for a stronger barrier. The authors offer all of them as warnings rather than rules.</p></div></details>
 <details class="fold"><summary>Do all six letters apply everywhere?</summary><div>
-<p>In the variant of STRIDE that goes element by element, each kind of element gets only the letters that fit it. An outside party gets S and R, a data flow T, I and D.<sup data-s="scandariato"></sup> In this lesson the crossing was taken together with the service that receives it, so all six apply.</p></div></details>
+<p>In the variant of STRIDE that goes element by element, each kind of element gets only the letters that fit it. An outside party gets S and R,<sup data-s="scandariato"></sup> a data flow T, I and D.<sup data-s="element"></sup> In this lesson the crossing was taken together with the service that receives it, so all six apply.</p></div></details>
 <details class="fold"><summary>How well does this kind of analysis work?</summary><div>
 <p>In the study of student teams, 81% of the threats they reported were right. They found 36% of the reference list, at a rate of 1.8 an hour, and denial of service was the category most often missed.<sup data-s="scandariato"></sup> In a later experiment with 22 student teams, only about 40% of the reported threats were right.<sup data-s="replication"></sup> These were students, new to the method and to the system.</p>
 <p>Practitioners are harder to measure. New York City's cyber defense staff were trained in a different method, and 25 of them wrote plans. The organization put eight kinds of control from those plans in place. Over 120 days it logged results such as five privileged accounts that held because of the new sign-in step.<sup data-s="newyork"></sup> There was no comparison group. We found no study that shows systems analyzed in advance get breached less.</p></div></details>
@@ -744,7 +744,7 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 <details class="fold"><summary>When a check can't be made, do you let people in?</summary><div>
 <p>Say the service that holds permissions doesn't answer. To <b>fail open</b> and let people in protects availability. To <b>fail closed</b> and keep them out protects security. Choose for each operation, and not for the system as a whole. An agent who looks up an order's status may go on with permissions that are ten minutes old. A large refund waits.</p></div></details>
 <details class="fold"><summary>What can go wrong with a second copy?</summary><div>
-<p>That keeping copies can cost correctness is well documented. A study of 136 failures caused by network splits in 25 distributed systems found that 80% were catastrophic, such as lost data or stale reads, and 90% were silent. 21% left damage that stayed after the network healed.<sup data-s="partition"></sup> These are widely used systems, and many were designed with such splits in mind. But the sample is of reported failures, so it doesn't say how often splits are survived. What late copies do to readers is in <a href="../ARCH-102/">ARCH-102</a>.</p></div></details>
+<p>That keeping copies can cost correctness is well documented. A study of 136 failures caused by network splits in 25 distributed systems found that 80% were catastrophic, such as lost data or stale reads, and 90% were silent. 21% left damage that stayed after the network healed.<sup data-s="partition"></sup> These are widely used systems, and many were designed with such splits in mind. But the sample is of failures that were reported, or that the authors' own testing tool provoked, so it doesn't say how often splits are survived. What late copies do to readers is in <a href="../ARCH-102/">ARCH-102</a>.</p></div></details>
 <details class="fold"><summary>Where this stops working</summary><div>
 <ul><li>You could add 22 ms to a p99 only because that delay is nearly the same for every order. A step whose time varies needs a row in the budget of lesson 1.</li>
 <li>Here two requests met two promises. With more of each, keep a table: a row for each request, a column for each promise, and a number in every cell that changes.</li></ul></div></details>
@@ -1416,32 +1416,33 @@ after:[['review-2','The whole course, mixed, on another system.'],['project','Th
 
 sources([
 ['Dean and Barroso, "The Tail at Scale", 2013. Google\'s own systems.','https://www.andrew.cmu.edu/user/gaurij/18-847F-Readings/tail_at_scale.pdf','tail'],
-['Vulimiri, Godfrey, Mittal, Sherry, Ratnasamy and Shenker, "Low Latency via Redundancy", 2013. Excerpts read.','https://arxiv.org/pdf/1306.3707','vulimiri'],
+['Vulimiri, Godfrey, Mittal, Sherry, Ratnasamy and Shenker, "Low Latency via Redundancy", 2013.','https://arxiv.org/pdf/1306.3707','vulimiri'],
 ['Brutlag, "Speed Matters for Google Web Search", 2009. A two-page company report.','https://services.google.com/fh/files/blogs/google_delayexp.pdf','brutlag'],
-['Little, "Little\'s Law as Viewed on Its 50th Anniversary", 2011. Excerpts read.','https://people.cs.umass.edu/~emery/classes/cmpsci691st/readings/OS/Littles-Law-50-Years-Later.pdf','little'],
-['Williamson, "Queueing Theory" lecture slides, CPSC 641, University of Calgary. M/M/1, M/G/1 and the Pollaczek-Khinchine formula.','https://cspages.ucalgary.ca/~cwill/CPSC641/slides/perfeval/Queueing2.pdf','calgary'],
-['Gunther, "A General Theory of Computational Scalability Based on Rational Functions", 2008. Excerpts read.','https://arxiv.org/pdf/0808.1431','usl'],
-['Paxson and Floyd, "Wide-Area Traffic: The Failure of Poisson Modeling", 1995. Abstract and excerpts read.','https://www.cs.auckland.ac.nz/compsci742s2c/resources/PF95.pdf','poisson'],
+['Little, "Little\'s Law as Viewed on Its 50th Anniversary", 2011.','https://people.cs.umass.edu/~emery/classes/cmpsci691st/readings/OS/Littles-Law-50-Years-Later.pdf','little'],
+['Williamson, "More Queueing Theory", lecture slides, CPSC 641, University of Calgary. M/M/1, M/G/1 and the Pollaczek-Khinchine formula.','https://cspages.ucalgary.ca/~cwill/CPSC641/slides/perfeval/Queueing2.pdf','calgary'],
+['Gunther, "A General Theory of Computational Scalability Based on Rational Functions", 2008.','https://arxiv.org/pdf/0808.1431','usl'],
+['Paxson and Floyd, "Wide-Area Traffic: The Failure of Poisson Modeling", 1995.','https://www.cs.auckland.ac.nz/compsci742s2c/resources/PF95.pdf','poisson'],
 ['Oppenheimer, Ganapathi and Patterson, "Why Do Internet Services Fail, and What Can Be Done About It?", 2003. Three services. Its tables are images and weren\'t read.','https://www.usenix.org/legacy/events/usits03/tech/full_papers/oppenheimer/oppenheimer_html/index.html','oppenheimer'],
 ['Gunawi and others, "Why Does the Cloud Stop Computing? Lessons from Hundreds of Service Outages", 2016. Read in Murat Demirbas\'s review, which gives its figures.','https://muratbuffalo.blogspot.com/2016/11/why-does-cloud-stop-computing-lessons.html','gunawi'],
 ['Yuan and others, "Simple Testing Can Prevent Most Critical Failures", 2014. Read in the authors\' 2015 magazine version. Cassandra, HBase, HDFS, MapReduce and Redis.','https://www.eecg.utoronto.ca/~stumm/Papers/Yuan-Login15.pdf','yuan'],
-['Ford and others, "Availability in Globally Distributed Storage Systems", 2010. Excerpts read.','https://www.cs.princeton.edu/courses/archive/spring13/cos598C/Ford.pdf','ford'],
-['SINTEF, "Common Cause Failures in Safety Instrumented Systems", report A26922, 2015. Excerpts read. Valves, dampers, detectors and transmitters, not software.','https://www.sintef.no/globalassets/project/pds/reports/sintef-a26922-common-cause-failures-in-safety-instrumented-systems-beta....pdf','sintef'],
+['Ford and others, "Availability in Globally Distributed Storage Systems", 2010.','https://www.cs.princeton.edu/courses/archive/spring13/cos598C/Ford.pdf','ford'],
+['SINTEF, "Common Cause Failures in Safety Instrumented Systems", report A26922, 2015. Valves, dampers, detectors and transmitters, not software.','https://www.sintef.no/globalassets/project/pds/reports/sintef-a26922-common-cause-failures-in-safety-instrumented-systems-beta....pdf','sintef'],
 ['Brooker, "Timeouts, Retries, and Backoff with Jitter", Amazon Builders\' Library. Practice, not a study.','https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter','aws'],
-['Saleh Sedghpour, Klein and Tordsson, "An Empirical Study of Service Mesh Traffic Management Policies for Microservices", 2022. One application and one endpoint. Excerpts read.','https://research.spec.org/icpe_proceedings/2022/proceedings/p17.pdf','mesh'],
+['Saleh Sedghpour, Klein and Tordsson, "An Empirical Study of Service Mesh Traffic Management Policies for Microservices", 2022. One application and one endpoint.','https://research.spec.org/icpe_proceedings/2022/proceedings/p17.pdf','mesh'],
 ['Huang and others, "Metastable Failures in the Wild", 2022. The abstract counts 22 failures, a later section 21.','https://www.usenix.org/system/files/osdi22-huang-lexiang.pdf','huang'],
 ['Google, "Site Reliability Engineering", 2016, chapter 22, "Addressing Cascading Failures".','https://sre.google/sre-book/addressing-cascading-failures/','cascade'],
 ['Saltzer and Schroeder, "The Protection of Information in Computer Systems", 1975, section on basic principles.','https://web.mit.edu/Saltzer/www/publications/protection/Basic.html','saltzer'],
 ['Microsoft, "Threats: Microsoft Threat Modeling Tool". The six STRIDE categories.','https://learn.microsoft.com/azure/security/develop/threat-modeling-tool-threats','stride'],
 ['Scandariato, Wuyts and Joosen, "A Descriptive Study of Microsoft\'s Threat Modeling Technique", 2015. Student teams.','https://lirias.kuleuven.be/retrieve/245643','scandariato'],
-['"A Replication of a Controlled Experiment with Two STRIDE Variants", 2022. 45 students in 22 teams. Precision 0.40 and 0.43. The original experiment had found 0.62 and 0.58.','https://arxiv.org/pdf/2208.01524','replication'],
-['Stevens, Votipka, Redmiles, Ahern, Sweeney and Mazurek, "The Battle for New York: A Case Study of Applied Digital Threat Modeling at the Enterprise Level", 2018. Excerpts read.','https://obj.umiacs.umd.edu/usenix_papers/Mazurek_Paper_USENIX.pdf','newyork'],
+['Osterman, "Threat Modeling Again, STRIDE per Element", Microsoft blog, 2007.','https://learn.microsoft.com/de-de/archive/blogs/larryosterman/threat-modeling-again-stride-per-element','element'],
+['Mbaka and Tuma, "A Replication of a Controlled Experiment with Two STRIDE Variants", 2022. 45 students in 22 teams. Precision 0.40 and 0.43. The original experiment had found 0.62 and 0.58.','https://arxiv.org/pdf/2208.01524','replication'],
+['Stevens, Votipka, Redmiles, Ahern, Sweeney and Mazurek, "The Battle for New York: A Case Study of Applied Digital Threat Modeling at the Enterprise Level", 2018.','https://obj.umiacs.umd.edu/usenix_papers/Mazurek_Paper_USENIX.pdf','newyork'],
 ['Google, "Site Reliability Engineering", 2016, chapter 3, "Embracing Risk".','https://sre.google/sre-book/embracing-risk/','risk'],
 ['Alquraan, Takruri, Alfatafta and Al-Kiswany, "An Analysis of Network-Partitioning Failures in Cloud Systems", 2018.','https://cs.uwaterloo.ca/~amsalqur/neat/NEAT-OSDI18.pdf','partition'],
 ['Schroeder, Wierman and Harchol-Balter, "Open Versus Closed: A Cautionary Tale", 2006.','https://www.usenix.org/legacy/events/nsdi06/tech/full_papers/schroeder/schroeder_html/index.html','open'],
 ['Tene, wrk2, a load generator, its README. Author\'s own measurements.','https://raw.githubusercontent.com/giltene/wrk2/master/README.md','wrk2'],
 ['Alvaro and others, "Automating Failure Testing Research at Internet Scale", 2016. Netflix. The authors call the results preliminary.','https://par.nsf.gov/servlets/purl/10053503','ldfi']
-],'Most of these are studies of a few systems, or accounts by the people who built them, so they show what can happen and not how often. Where only an abstract, excerpts or a review was read, the entry says so. Examples, prices and figures without a note are invented, and the choice of what to do with the findings is practice advice.');
+],'Most of these are studies of a few systems, or accounts by the people who built them, so they show what can happen and not how often. One study was read through a review, and its entry says so. The other papers, reports and pages were opened and read for the passages cited here, and the long ones not from end to end. Examples, prices and figures without a note are invented, and the choice of what to do with the findings is practice advice.');
 views([['start','Start'],['Lessons',menu.filter(x=>x.head||x.startsWith('lesson'))],['Reviews',['review-1','review-2']],['project','Project'],['sources','Sources']]);
 }
 </script>
