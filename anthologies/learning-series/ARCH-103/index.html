@@ -127,8 +127,8 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 
 <section id="v-lesson-1">
 <h1>Lesson 1: Latency budgets</h1>
-<p>Checkout has to answer within 800 ms for 99% of requests. It makes six calls in a row, and a different team owns each. Every team reports a healthy average. Every team also reports a 99th percentile, and those six figures add up to 1,050 ms. Measured at the front door, 99% of checkouts finish in 780 ms.</p>
-<p>So is checkout inside its target with 20 ms to spare, or 250 ms over? It's inside. The sum of the six figures isn't the latency of anything. But nobody can say from these dashboards which team should worry if the 780 becomes 820.</p>
+<p>Checkout has to answer within 800 ms for 99% of requests. It makes five calls in a row, and a different team owns each. Every team reports a healthy average. Every team also reports a 99th percentile, and those five figures add up to 1,050 ms. Measured at the front door, 99% of checkouts finish in 780 ms.</p>
+<p>So is checkout inside its target with 20 ms to spare, or 250 ms over? It's inside. The sum of the five figures isn't the latency of anything. But nobody can say from these dashboards which team should worry if the 780 becomes 820.</p>
 
 <h2>Why the average doesn't help</h2>
 <p>Averages do add up: the average of the whole is the sum of the averages of the parts. That makes them good for capacity sums, and nearly useless here. Take a step that answers in 50 ms for 97 requests in 100, and in 2,000 ms for the other three. Its average is 0.97 × 50 + 0.03 × 2,000 = 108.5 ms, a time no request ever took. The target is about the three.</p>
@@ -136,7 +136,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 
 <h2>Why percentiles don't add</h2>
 <div class="two"><div>
-<p>Adding the 99th percentiles of six steps assumes that the same request is unlucky six times. That's rare when the steps are slow for unrelated reasons, so the sum usually overstates the whole.</p>
+<p>Adding the 99th percentiles of five steps assumes that the same request is unlucky five times. That's rare when the steps are slow for unrelated reasons, so the sum usually overstates the whole.</p>
 <p>It can also understate it. Take two steps in a row. Each answers in 10 ms, except that 0.9% of the time it takes 1,000 ms. The slow share is under 1%, so each step truthfully reports a 99th percentile of 10 ms. The sum says 20 ms.</p>
 <p>But a request is slow if either step is. That's 1 − 0.991<sup>2</sup> = 1.8% of requests, which is over 1%. The 99th percentile of the pair is 1,010 ms.</p>
 </div><div id="fig-pct"></div></div>
@@ -149,7 +149,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <h2>Worked example: 800 ms for 99% of checkouts</h2>
 <ol class="work">
 <li><b>State both totals.</b> 800 ms to spend, and 1.0% of requests allowed to miss.</li>
-<li><b>Divide the time</b> by what each step has to do. The card network is outside your control and slow, so it gets half.</li>
+<li><b>Divide the time</b> by what each step has to do. The card network is outside your control and slow, so it gets half. Check that against its measured times before you rely on it. If it can't do 400 ms, no split of the other 400 will help, and the charge has to leave the request.</li>
 <li><b>Divide the misses</b> the same way, unevenly. Give most to the step you can improve least.</li>
 <li><b>Read each row as a target for its owner.</b> A step allowed to miss 0.2% has to meet its limit at p99.8, not at p99.</li>
 </ol>
@@ -163,9 +163,9 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <tr><td><b>Total</b></td><td><b>800 ms</b></td><td><b>1.00%</b></td><td></td></tr></tbody></table></div>
 <div id="fig-budget"></div></div>
 <ol class="work" start="5" style="counter-reset:w 4">
-<li><b>Check the guarantee.</b> If every step keeps to its row, a checkout can exceed 800 ms only if some step missed, and that happens for at most 0.95% of requests. The target holds.</li>
+<li><b>Check the guarantee.</b> If every step keeps to its row, a checkout can exceed 800 ms only if some step or the reserve was overrun, and that happens for at most 1% of requests. The target holds.</li>
 <li><b>Compare with what most teams do.</b> Five steps that each promise their limit at p99 guarantee only 95% end to end.</li>
-<li><b>Decide what a miss does.</b> Payment gets a timeout at 400 ms. Past it, the order is accepted and charged later, or refused. That choice is part of the budget, because without it one slow step spends everyone's time.</li>
+<li><b>Decide what a miss does.</b> Payment gets a timeout at 400 ms. Past it you don't know whether the card was charged. So the order is accepted as "payment pending", and a later check with the provider settles it. That choice is part of the budget, because without it one slow step spends everyone's time.</li>
 </ol>
 <p>The guarantee is cautious. A step that misses its limit by 10 ms is often rescued by another that finished early, so the measured result will be better than the sum. If you can measure the whole, do. The budget's job is to tell each owner what to hold before the whole exists, and whose row was overdrawn when it slips.</p>
 
@@ -207,8 +207,8 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <ol class="work">
 <li><b>Work backwards to one shard.</b> The page allows 1% slow, so each of 40 calls may be slow with chance 1 − 0.99<sup>1/40</sup> = 0.025%. Each shard would have to be fast at p99.975. Now it's fast at p99.</li>
 <li><b>Ask whether a shard can get there.</b> The slow 1% comes from cleanup in the database, a backup, a neighbor on the same machine, a full queue. Removing all but one in 40 of these is a large program of work with no clear end.</li>
-<li><b>Lower the fan-out instead.</b> If orders were split by customer, one shard would hold the whole history. The page is then slow 1% of the time, which just meets the target. The price is that one very large customer lands on one shard, and that existing orders have to move.</li>
-<li><b>Or send a second copy, late.</b> If a shard hasn't answered in 30 ms, ask its replica too, and use whichever answers first. About 1% of calls are copied. If the two are slow for unrelated reasons, a call is still slow with chance 0.01 × 0.01 = 0.01%, so 0.4% of pages are slow, and most of the rest finish in about 50 ms.</li>
+<li><b>Lower the fan-out instead.</b> If orders were split by customer, one shard would hold the whole history. The page is then slow 1% of the time, which just meets the target. The price: one very large customer lands on one shard, existing orders have to move, and a lookup by order number alone now needs an index or has to ask all 40.</li>
+<li><b>Or send a second copy, late.</b> If a shard hasn't answered in 30 ms, ask its replica too, and use whichever answers first. About 1% of calls are copied. If the two are slow for unrelated reasons, a call is still slow with chance 0.01 × 0.01 = 0.01%, so 0.4% of pages are slow, and the rest finish within about 50 ms.</li>
 <li><b>Check the assumption in step 4.</b> If half of a shard's slow spells also hit its replica, a call stays slow with chance 0.01 × (0.5 + 0.5 × 0.01) = 0.505%, and 18% of pages are slow. The benefit of the copy depends on what causes the slowness.</li>
 </ol>
 <p>A third way is to not wait. Show the page when 39 of 40 have answered, and say that one part is still loading. That's a product decision: an order history with a gap may be fine for browsing and wrong for a refund.</p>
@@ -249,7 +249,8 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <h2>The formula, and what it assumes</h2>
 <p class="eq">average time in system = service time ÷ (1 − utilization)</p>
 <p>At 60%: 100 ÷ 0.4 = 250 ms. At 90%: 100 ÷ 0.1 = 1,000 ms.</p>
-<p>This is the simplest queueing model, called M/M/1. It assumes one server, arrivals that are random and unrelated to each other at a steady average rate (a Poisson process), service times with an exponential distribution, first come first served, no limit on the queue, and enough time to settle. Real services break most of these. The shape survives: the 1 ÷ (1 − utilization) is there whatever the service times look like. What changes is the multiplier.</p>
+<p>This is the simplest queueing model, called M/M/1. It assumes one server, arrivals that are random and unrelated to each other at a steady average rate (a Poisson process), service times with an exponential distribution, first come first served, no limit on the queue, and enough time to settle. Real services break most of these. For one server with random arrivals the shape survives: the 1 ÷ (1 − utilization) is there whatever the service times look like. What changes is the multiplier.</p>
+<p>It's also an average, and lesson 1 set targets at a percentile. In M/M/1 the time in the system is itself exponential, so p99 is ln 100 = 4.6 times the average. At 90% busy that's 4.6 seconds.</p>
 <p>When service times have any distribution, the average wait before service starts is given by the Pollaczek-Khinchine formula. It still needs random arrivals and one server.<sup data-s="calgary"></sup></p>
 <p class="eq">average wait = service time × utilization ÷ (1 − utilization) × (1 + CV²) ÷ 2</p>
 <p>CV is the standard deviation of the service time divided by its average. Every claim the same gives 0, and half the wait of M/M/1, where it's 1.</p>
@@ -265,12 +266,13 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <li><b>Average service time.</b> 0.95 × 60 + 0.05 × 860 = 57 + 43 = 100 ms. So it's 90% busy, as before.</li>
 <li><b>Variability.</b> The average of the squares is 0.95 × 3,600 + 0.05 × 739,600 = 40,400. Subtract 100² to get the variance, 30,400. CV² = 30,400 ÷ 10,000 = 3.04.</li>
 <li><b>Wait.</b> 100 × (0.9 ÷ 0.1) × (4.04 ÷ 2) = 1,818 ms. A 60 ms claim now spends 1.9 seconds in the system. The same average service time, twice the wait.</li>
-<li><b>Add a second worker, and choose how.</b> If long and short claims share a queue, two long scans can still block everybody. Give the long ones a worker of their own. Short claims: 8.55 a second × 60 ms = 51% busy, every one alike, so the wait is 60 × (0.513 ÷ 0.487) ÷ 2 = 32 ms.</li>
-<li><b>Check the other side.</b> Long scans: 0.45 a second × 860 ms = 39% busy, wait 860 × (0.387 ÷ 0.613) ÷ 2 = 271 ms. 95% of the claims went from 1.9 seconds to 92 ms, and the rest from 2.7 seconds to 1.1.</li>
+<li><b>Add a second worker, and choose how.</b> With two workers on one queue, each is 45% busy. There's no exact formula this simple for that case, so we simulated it. The average wait falls to 44 ms. But when two long scans coincide they still block everybody, so p99 for a short claim is 750 ms.</li>
+<li><b>Try a worker for each kind instead.</b> That needs the length known on arrival, for example from the page count. Short claims: 8.55 a second × 60 ms = 51% busy, every one alike, so the wait is 60 × (0.513 ÷ 0.487) ÷ 2 = 32 ms. Long scans: 0.45 a second × 860 ms = 39% busy, wait 860 × (0.387 ÷ 0.613) ÷ 2 = 271 ms.</li>
+<li><b>Compare the two.</b> Over all claims the average wait is the same: 0.95 × 32 + 0.05 × 271 = 44 ms. The second worker earned that, however it's used. Separating moved the waiting onto the long scans, whose average time is 1.13 seconds instead of 0.90. In return, p99 for a short claim drops from 750 to 267 ms.</li>
 </ol>
 
 <h2>One queue or several</h2>
-<p>Separating helped there because the work was unlike. When it's alike, separating hurts. Two identical M/M/1 servers, each 80% busy with its own queue and a 100 ms service time, give 100 ÷ 0.2 = 500 ms. Put one queue in front of both, and it's 100 ÷ (1 − 0.8²) = 278 ms. With two queues, one server can sit idle while work waits at the other.</p>
+<p>Separating cost nothing on average there, and it protected the short claims, because the work was unlike. When it's alike, separating only hurts. Two identical M/M/1 servers, each 80% busy with its own queue and a 100 ms service time, give 100 ÷ 0.2 = 500 ms. Put one queue in front of both, and it's 100 ÷ (1 − 0.8²) = 278 ms. With two queues, one server can sit idle while work waits at the other.</p>
 <p>So shared queues are faster, and a shared queue is also how one caller's trouble reaches all the others. Lesson 5 picks that up.</p>
 
 <h2>Adding machines</h2>
@@ -283,7 +285,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <p>That's 44 times the bill for under 14 times the work. Past it, each machine you add lowers the total.</p>
 
 <h2>The evidence, and the case against it</h2>
-<p>The formulas are theorems, so the question is whether your traffic fits the assumptions. An analysis of 24 traces of wide-area network traffic found that when people start a session, such as a remote login, the arrivals look Poisson with a steady rate by the hour. Most of the connections that follow don't.<sup data-s="poisson"></sup> Machine traffic bunches: retries, scheduled jobs, a page that makes 20 calls at once. Bunched arrivals wait longer than these formulas say, so treat them as a floor.</p>
+<p>The formulas are theorems, so the question is whether your traffic fits the assumptions. An analysis of 24 traces of wide-area network traffic found that when people start a session, such as a remote login, the arrivals look Poisson with a steady rate by the hour. Most of the connections that follow don't.<sup data-s="poisson"></sup> Machine traffic bunches: retries, scheduled jobs, a page that makes 20 calls at once. Bunched arrivals wait longer than these formulas say. A fixed set of callers who each wait for an answer, such as 60 agents on an internal tool, wait less, because a slow system also slows their next request.</p>
 <p>The scalability law fits many measured curves. But two free numbers will fit most curves that rise and bend, so a good fit over 1 to 12 instances is weak evidence about 40. Use it to ask what σ and κ are made of in your system.</p>
 
 <h2>Where it stops working</h2>
@@ -306,12 +308,12 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <section id="v-lesson-4">
 <h1>Lesson 4: Availability arithmetic</h1>
 <p>Billing runs on one application server that's up 99.5% of the time, which is 44 hours down a year. Someone proposes a second server behind a load balancer, with this sum: both are down together only 0.5% × 0.5% of the time, so the pair is up 99.9975%, or 13 minutes down a year.</p>
-<p>A year later the service has been down for more than 20 hours. The second server did its job in only some of the failures it was bought for. The sum was done correctly, and two things are wrong with it.</p>
+<p>A year later the service has been down for more than 20 hours. The second server did its job in only some of the failures it was bought for. The arithmetic was right. It left out most of the chain, and it assumed something about the two servers.</p>
 
 <h2>What the service needs is a chain</h2>
 <p>An invoice also needs the load balancer (99.99%), the database (99.9%) and the tax service of an outside supplier (99.9%). If any one is down, there's no invoice. So multiply:</p>
 <p class="eq">0.999975 × 0.9999 × 0.999 × 0.999 = 0.99788, or 18.6 hours down a year</p>
-<p>With one server it would have been 62 hours, so the second server was worth buying. A third would save 13 minutes a year at most. What's left sits in the database and the supplier, at almost nine hours each.</p>
+<p>Multiplying assumes that the four fail independently. If their outages overlap the total is a little better, and it's never worse than the sum of the four. With one server it would have been 62 hours, so the second server was worth buying. A third would save 13 minutes a year at most. What's left sits in the database and the supplier, at almost nine hours each.</p>
 
 <h2>What the two servers share</h2>
 <div class="two"><div>
@@ -325,7 +327,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <div id="fig-red"></div><p id="red-say" aria-live="polite"></p></div></div>
 <p class="small">Computed as βu + ((1 − β)u)<sup>n</sup>, where u is one copy's down time, β the shared share and n the number of copies, any one of which can carry the load. It assumes that the unshared part is independent, and that switching between copies is instant and never fails.</p>
 <div class="def">
-<p><b>Availability:</b> the share of time, or better of requests, for which the system does what it should. For one part that fails and gets repaired, it's the average time between repairs and failures divided by that time plus the average time to repair.</p>
+<p><b>Availability:</b> the share of time, or better of requests, for which the system does what it should. For one part that fails and gets repaired, it's the average time it runs before failing, divided by that time plus the average time to repair.</p>
 <p><b>Common-cause failure:</b> one event that takes down several copies which were counted as independent. The share of failures like that is called β, or the beta factor, in reliability engineering.<sup data-s="sintef"></sup></p>
 </div>
 
@@ -367,7 +369,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <h1>Lesson 5: Containing failure</h1>
 <p>The product page shows related items, from a service that nobody would miss. One afternoon that service doesn't fail. It gets slow, and answers in 30 seconds instead of 50 ms. Six seconds later, customers can't check out.</p>
 <p>The two features share a web application that handles up to 200 requests at once. It normally gets 100 requests a second at 200 ms each, so by Little's law 20 are inside. But 30 of those 100 ask for related items. Each now stays 30 seconds, so 30 × 30 = 900 want to be inside. At 30 more every second, the other 180 places are gone in about six seconds.</p>
-<p>Had the service been switched off, the calls would have failed at once and checkout would have been fine. A slow dependency does more harm than a dead one, because it keeps what it was given.</p>
+<p>Had the service been down and refusing connections, the calls would have failed at once and checkout would have been fine. A slow dependency does more harm than a dead one, because it keeps what it was given.</p>
 
 <h2>Worked example: four limits, each for what the last one leaves</h2>
 <div class="two"><div>
@@ -377,6 +379,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <li><b>Stop asking.</b> Every visitor still waits 300 ms for nothing, and the slow service gets no rest. After, say, half of the last 20 calls failed, don't call for 30 seconds, then let one through to see. This is a <b>circuit breaker</b>.</li>
 <li><b>Decide what the page does without it.</b> Here it shows no related items. For a price or a stock level there may be no honest answer, and then the page has to say so. This is <b>graceful degradation</b>, and it's a product decision that somebody has to make before the day.</li>
 </ol></div><div id="fig-pool"></div></div>
+<p>Limits 1, 2 and 4 in C#:</p>
 <pre>static readonly SemaphoreSlim Places = new(20);
 
 async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
@@ -408,7 +411,7 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 <p id="meta-say" aria-live="polite"></p>
 </div><div id="fig-meta"></div></div>
 <p class="small">A simple model, run on this page second by second. Callers give up after 1 second and send the next attempt. In the queue, a request whose caller gave up is still worked on. Refusing is assumed to cost nothing. Real refusals cost something, so keep them cheap and early.</p>
-<p>With a queue, the backup pushes the wait past one second. From then on the service spends all its capacity on requests whose callers have left, and each caller sends up to four. That's 2,800 a second against a capacity of 1,000. The cause is gone and the overload feeds itself. Only cutting the load ends it, here to below 1,000 ÷ 4 = 250 a second.</p>
+<p>With a queue, the backup pushes the wait past one second. From then on the service spends all its capacity on requests whose callers have left, and each caller sends up to four. That's 2,800 a second against a capacity of 1,000. The cause is gone and the overload feeds itself. It ends when the load is cut, here to below 1,000 ÷ 4 = 250 a second until the queue has drained, or when the excess is refused, or when there's capacity for all 2,800.</p>
 <p>Between 250 and 1,000 the service looks healthy, and one push that's big enough tips it over. Refusing the excess at the door changes that. Whoever gets in is served in time, so retries die out and the service recovers by itself.</p>
 <div class="def">
 <p><b>Metastable failure:</b> an overload that continues after its trigger is gone, because something the overload causes, such as retries, keeps it going.<sup data-s="huang"></sup></p>
@@ -417,7 +420,7 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 
 <h2>The evidence, and the case against it</h2>
 <p>A study of 22 such failures at 11 organizations found that retries kept more than half of them going. About 45% were triggered by engineers' own changes and about 35% by load spikes. Outages lasted from 1.5 to 73.5 hours, and shedding load was the most common way out, used in more than half.<sup data-s="huang"></sup> These are public reports that could be recognized as metastable, so they can't tell you how common such failures are.</p>
-<p>Each limit has critics. Amazon's guidance holds that circuit breakers give a system a second mode that's hard to test and can lengthen recovery, and it prefers capping retries.<sup data-s="aws"></sup> Google's book on reliability says of degraded modes that the code path you never use is the one that often doesn't work.<sup data-s="cascade"></sup> Both are experience, not measurement. We found no study that compares systems with and without these limits.</p>
+<p>Each limit has critics. Amazon's guidance holds that circuit breakers give a system a second mode that's hard to test and can lengthen recovery, and it prefers capping retries.<sup data-s="aws"></sup> Google's book on reliability says of degraded modes that the code path you never use is the one that often doesn't work.<sup data-s="cascade"></sup> Both are experience. In a large test on one sample shop application, more retry attempts raised response times and brought few extra successes, and how well a circuit breaker did depended on the queue length it was set to.<sup data-s="mesh"></sup> We found no field study that compares live systems with and without these limits.</p>
 
 <h2>Where it stops working</h2>
 <ul><li>A timeout set from a quiet week fires in a busy one and turns slowness into failure. Set it from a high percentile of the dependency's time under load, and look again when the load changes.</li>
@@ -433,11 +436,11 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 
 <section id="v-lesson-6">
 <h1>Lesson 6: Security as structure</h1>
-<p>A support agent opens a convincing attachment, and someone else now has the agent's session on the support console. The agent looks up about 40 customers a day. The console's database account can read every table. It does, so the intruder can page through 2.1 million customers, and nothing in the design treats that as different from a normal day.</p>
+<p>A support agent opens a convincing attachment, and someone else now has the agent's session on the support console. The agent looks up about 40 customers a day. The console has a customer list, and its database account can read every table. So the intruder can page through 2.1 million customers, and nothing in the design treats that as different from a normal day.</p>
 <p>Preventing the attachment matters, and some day it will fail. What happened next was decided earlier, by the structure: who could reach what, and where it was checked. The architect's question is what one stolen session, key or server can reach before anyone notices.</p>
 
 <h2>Worked example: the refund flow</h2>
-<p>An agent refunds part of an order. Follow the data, and mark every place where it passes from something you trust less to something you trust more.</p>
+<p>An agent refunds part of an order. Follow the data, and mark every place where it passes between things you trust differently.</p>
 <div class="two"><div id="fig-dfd"></div><div>
 <ol class="work">
 <li><b>Draw the flow.</b> The agent's browser sends a refund to the console. The console calls the Refund service. That reads the order, tells the payment gateway to pay back, and writes an audit record.</li>
@@ -446,22 +449,22 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 <li><b>Put each answer in a place,</b> not in a list of good intentions. Every one in the last column sits at the Refund service, because that's what guards the money.</li>
 </ol></div></div>
 <div class="scroll"><table><thead><tr><th>What could go wrong</th><th>At this crossing</th><th>Where the structure answers</th></tr></thead><tbody>
-<tr><td><b>S</b>poofing: posing as another</td><td>Something other than the console sends the request, or it names another agent</td><td>The request carries a signed token for the agent, and Refunds verifies it</td></tr>
-<tr><td><b>T</b>ampering: changing data</td><td>The amount is more than was paid</td><td>Refunds works out the most it may pay back from the order, and ignores what the screen says</td></tr>
+<tr><td><b>S</b>poofing: posing as another</td><td>Something other than the console sends the request, or it names another agent</td><td>Refunds authenticates the calling service, and verifies a signed token for the agent that was issued for Refunds</td></tr>
+<tr><td><b>T</b>ampering: changing data</td><td>The amount or the order number is changed on the way, or by a console that's been taken over</td><td>An encrypted, authenticated connection. Refunds works out the most it may pay back from the order itself</td></tr>
 <tr><td><b>R</b>epudiation: denying it later</td><td>Agent 9 says they never did it</td><td>Refunds writes the audit record, in a store that neither the console nor an agent can edit</td></tr>
 <tr><td><b>I</b>nformation disclosure</td><td>The reply contains the whole customer record</td><td>Refunds returns the amount and a status</td></tr>
 <tr><td><b>D</b>enial of service</td><td>One session sends 10,000 requests</td><td>A limit per agent, and a share of capacity per caller, as in lesson 5</td></tr>
 <tr><td><b>E</b>levation of privilege: gaining rights</td><td>An agent sends an amount that needs a supervisor</td><td>Refunds checks the role and the amount. Above $500 it waits for a second person</td></tr></tbody></table></div>
 <div class="def">
 <p><b>Trust boundary:</b> a place where data or control passes between parts that are trusted differently. Whatever crosses has to be checked on the more trusted side.</p>
-<p><b>STRIDE:</b> the six kinds of threat in the table, by first letter. Microsoft's method goes through them for each part or flow in a data flow diagram.<sup data-s="stride"></sup></p>
+<p><b>STRIDE:</b> the six kinds of threat in the table, by first letter. Microsoft's method goes through them over a data flow diagram.<sup data-s="stride"></sup> In the per-element variant, each kind of element gets only the letters that fit it: an outside party gets S and R, a data flow T, I and D.<sup data-s="scandariato"></sup> Here the crossing is taken together with the service that receives it, so all six apply.</p>
 </div>
 
 <h2>Cutting the reach of one stolen session</h2>
 <p>Now return to the 2.1 million. Three changes, each to structure.</p>
 <ol class="work">
 <li><b>Take the database away from the console.</b> It asks a Customer service for one customer at a time, by order number or email. There is no call that returns a list.</li>
-<li><b>Limit the rate by person.</b> Agents open about 40 records a day. Allow 100 an hour, and alert at 100 in a day.</li>
+<li><b>Limit the rate by person.</b> Agents open about 40 records a day. Allow 100 an hour, and alert at 100 in a day. The Customer service does the counting, from the agent's signed identity, because a console that's been taken over won't count.</li>
 <li><b>Work out the new reach.</b> Suppose nobody reacts for 12 hours: at most 1,200 customers. Before, it was everyone. If the alert is acted on within the hour, it's about 200.</li>
 </ol>
 <p>None of this makes the theft less likely. It makes the theft smaller by a factor of 1,750, and visible. The amount within reach of one compromised part is often called its <b>blast radius</b>.</p>
@@ -480,7 +483,7 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 
 <h2>The evidence, and the case against it</h2>
 <p>How well does working through STRIDE find threats? In one study, student teams analyzed the same system. Of the threats they reported, 81% were right. But they found only 36% of the ones in the experts' reference list, at a rate of 1.8 an hour, and denial of service was the category most often missed.<sup data-s="scandariato"></sup> In a later experiment with 22 student teams, only about 40% of the reported threats were right.<sup data-s="replication"></sup></p>
-<p>These were students, new to the method and to the system. Practitioners are harder to measure. New York City's cyber defense staff were trained in a different method, and 25 of them wrote plans that the organization then put in place. Over 120 days it logged results such as five privileged accounts that held because of the new sign-in step.<sup data-s="newyork"></sup> There was no comparison group. We found no study that shows systems modeled in advance get breached less. So use the table to find structural gaps, and don't take a finished one as proof that the list is complete.</p>
+<p>These were students, new to the method and to the system. Practitioners are harder to measure. New York City's cyber defense staff were trained in a different method, and 25 of them wrote plans. The organization put eight kinds of control from those plans in place. Over 120 days it logged results such as five privileged accounts that held because of the new sign-in step.<sup data-s="newyork"></sup> There was no comparison group. We found no study that shows systems modeled in advance get breached less. So use the table to find structural gaps, and don't take a finished one as proof that the list is complete.</p>
 
 <h2>Where it stops working</h2>
 <ul><li>The diagram shows intended flows. A forgotten admin page, a log full of personal data or a shared test account isn't on it.</li>
@@ -559,7 +562,7 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 <ol class="work">
 <li><b>What the tool saw.</b> During the stall it waited for one answer. So it has about 5,400 results of 5 ms and one of 6 seconds. One in 5,401 is far beyond p99, so p99 is 5 ms.</li>
 <li><b>What customers would have seen.</b> They don't wait for each other. In those 6 seconds 600 more requests arrive. The first waits 6 seconds, the last almost none.</li>
-<li><b>The right p99.</b> The worst 1% of 6,000 requests is 60. The waits fall evenly from 6 seconds to zero over 600 requests, so the 60th worst is 6 − 0.6 = 5.4 seconds.</li>
+<li><b>The right p99.</b> The worst 1% of 6,000 requests is 60. The waits fall evenly from 6 seconds to zero over 600 requests, so the 60th worst is 6 − 0.6 = 5.4 seconds. That assumes the service clears the backlog as soon as the stall ends. If it can't, the waits are longer.</li>
 <li><b>The repair.</b> Send on schedule whether or not answers have come back, and measure each time from the moment the request was due.</li>
 </ol>
 </div><div id="fig-co"></div></div>
@@ -849,7 +852,7 @@ strategic:[
 
 exercises('x-3',{tactical:[
 ['Apply',`A renewals service handles 40 renewals a second. Each holds a connection to the payment gateway for 0.75 seconds, and the pool has 32 connections. How many are in use on average? Is the pool big enough?`,
-`<p>Little's law: 40 × 0.75 = 30 in use, so the pool is 94% busy. That's enough on average and not in practice, because arrivals vary and waiting for a connection will take longer than the gateway does. If the gateway slows from 0.75 to 0.8 seconds, all 32 are needed and the queue grows without limit.</p>`],
+`<p>Little's law: 40 × 0.75 = 30 in use, so the pool is 94% busy. That's enough on average and not in practice, because arrivals vary. Even with random arrivals and call times as in M/M/1 but 32 servers, about 6 renewals in 10 wait for a connection, a quarter of a second on average and over 1.5 seconds at p99. If the gateway slows from 0.75 to 0.8 seconds, all 32 are needed and the queue grows without limit.</p>`],
 ['Apply',`An invoice generator takes 50 ms on average and behaves like M/M/1. (a) At what rate does the average time reach 200 ms? (b) Somebody wants a p99 of 200 ms. In this model the time in the system is exponential, so p99 is about 4.6 times the average. What rate allows that?`,
 `<p>(a) 200 = 50 ÷ (1 − utilization), so utilization is 75% and the rate is 15 a second. Full capacity is 20.</p><p>(b) None. The average would have to be 200 ÷ 4.6 = 43 ms, which is less than the service time. Even with no queue, the slowest 1% of invoices take 50 × 4.6 = 230 ms. Fewer arrivals or more servers can't fix that. Only shorter or more even work can.</p>`],
 ['Analyze',`The pricing service in the lesson runs 20 instances for a speedup of 11.4. Traffic will grow by half, and a manager proposes 60 instances. Use the formula with σ = 0.03 and κ = 0.0005. What do you say?`,
@@ -858,11 +861,11 @@ exercises('x-3',{tactical:[
 `<p><b>Done when:</b> the product is within about 10% of the measured number in progress, or you've found why it isn't. Common reasons: time is measured after the request left the accept queue, retries are counted once, or rejected requests are counted on one side only. Each of these is a wait your users have and your dashboard doesn't.</p>`,GOOD]],
 strategic:[
 ['Judge',`<p>Finance sees servers that are 45% busy on average and asks for 40% off a $600,000 yearly bill. What you know: at month end the load is 1.7 times the average. 30% of the work is batch jobs that could run at night. Response time targets apply in working hours only. Instances can be added in two-hour steps, and the team has one engineer free for a quarter.</p><p>What do you commit to for the year, in which order, and what do you refuse?</p>`,
-`<p>Month-end load is 1.7 × 45% = 76.5% today. Cut capacity by 40% and it needs 127% of what's left, so that can't be done as it stands.</p>
+`<p>Month-end load is 1.7 × 45% = 76.5% today. Cut capacity by 40% and it needs 127.5% of what's left, so that can't be done as it stands.</p>
 <p>Move the batch work first. Daytime load becomes 31.5% on average and 53.6% at month end. If you hold the peak at 70%, you need 76.5% of today's capacity, which saves 23.5%, or about $141,000.</p>
-<p>Going all the way to 40% would put the month-end peak at 89%. In the simplest model that means times of about 9 times the service time, against 2.2 at 53.6%. That's the part to refuse, in those terms.</p>
+<p>Going all the way to 40% would put the month-end peak at 89%. Don't argue that with M/M/1, which says 9 times the service time. It's for one server, and many servers behind one shared queue wait far less: with 20, about a quarter of a service time. Argue from what the spare room is for. Lose 1 server in 10 at 89% and the rest are at 99%. Last year's 1.7 only has to become 1.9 for the work not to fit. That's the part to refuse.</p>
 <p><b>A defensible position:</b> commit to $141,000. Quarter one moves the batch work and changes nothing else. Cut in two steps, with a month end observed after each. Offer more only from adding capacity for month end alone, once that has been shown to work.</p>
-<p><b>Second effects:</b> batch jobs now have a deadline, so a failed night run meets the morning. The night has to have room as well: 13.5% of the day's capacity squeezed into 8 hours is 40% of today's servers, or 53% of the smaller set. Check what else runs then. And the spare room you sell was also covering for failed instances.</p>
+<p><b>Second effects:</b> batch jobs now have a deadline, so a failed night run meets the morning. The night has to have room as well: 13.5% of the day's capacity squeezed into 8 hours is 40% of today's servers, or 53% of the smaller set. If the batch grows 1.7 times at month end as well, it's 90% of the smaller set, before anything else that runs at night. </p>
 <p><b>What would change it:</b> month-end times that hardly move at 70%, which would say the work is more even than assumed.</p>
 <p><b>Usual miss:</b> arguing about the average. Nobody's invoice is late on an average day.</p>`,COMPARE]]});
 
@@ -870,7 +873,7 @@ exercises('x-r1',{tactical:[
 ['Apply',`The portal's start page makes three calls in a row. Each meets 200 ms for 99.5% of requests. What can you promise for 600 ms?`,`<p>98.5%. Misses add up: 3 × 0.5%. The measured figure will probably be better. (Lesson 1)</p>`],
 ['Apply',`The page "all my subscriptions" asks 30 account shards side by side. Each is slow once in 1,000 calls. What share of pages meets a slow shard?`,`<p>1 − 0.999<sup>30</sup> = 3.0%. (Lesson 2)</p>`],
 ['Apply',`One worker sends renewal notices at 80 ms each. Ten arrive a second. Assume M/M/1. What's the average time, and how many notices are in the system? What changes with a second worker that shares the queue? For two servers, the time is the service time ÷ (1 − utilization²).`,`<p>It's 80% busy: 80 ÷ 0.2 = 400 ms, and 10 × 0.4 = 4 in the system. With two workers each is 40% busy: 80 ÷ (1 − 0.16) = 95 ms, so about one in the system. Twice the capacity, a quarter of the time. (Lesson 3)</p>`],
-['Analyze',`Billing queries average 200 ms on a server that's 80% busy, and the time in the database itself is a steady 40 ms. Traffic grows 12%, and the average goes to 1,200 ms. The team blames the growth. Does the growth explain it?`,`<p>Not alone. 12% more makes it 89.6% busy, and 40 ÷ 0.104 = 385 ms. To reach 1,200 ms by load alone, it would have to be 96.7% busy, which takes 21% more traffic.</p><p>So look for something else that changed: a few much longer queries (the same average hides them), arrivals in bursts from a new job, or a lock that isn't part of the 40 ms. (Lesson 3)</p>`]],
+['Analyze',`Billing queries average 200 ms on a server that's 80% busy and behaves like M/M/1. The work itself averages 40 ms, and that hasn't changed. Traffic grows 12%, and the average goes to 1,200 ms. The team blames the growth. Does the growth explain it?`,`<p>Not alone. 12% more makes it 89.6% busy, and 40 ÷ 0.104 = 385 ms. To reach 1,200 ms by load alone, it would have to be 96.7% busy, which takes 21% more traffic.</p><p>So look for something else that changed: a few much longer queries (the same average hides them), arrivals in bursts from a new job, or a lock that isn't part of the 40 ms. (Lesson 3)</p>`]],
 strategic:[
 ['Judge',`<p>Subscriptions will double in a year, and at most 3% of "all my subscriptions" pages may meet a slow shard. Today there are 30 shards, each slow once in 1,000 calls. (a) Keep 30 on machines twice the size: $9,000 more a month. (b) Go to 60 shards: $6,000 more a month, plus three weeks to build hedged reads. Nobody knows why shards are slow when they are. Which way do you go, and what do you find out first?</p>`,
 `<p>With 60 shards and no hedge, 1 − 0.999<sup>60</sup> = 5.8% of pages are slow, which fails. With hedging, and slow spells unrelated between replicas, it's 0.006%. If half of them hit both replicas, it's 3.0%, right on the limit. So (b) depends on a fact that nobody has. (a) holds at 3.0%, if the bigger machines are no slower, and it has no room either.</p>
@@ -885,7 +888,7 @@ strategic:[
 <p><b>Usual miss:</b> treating a peak as a given and sizing for it, when the peak is a business rule somebody once chose. (Lesson 3)</p>`,COMPARE]]});
 
 exercises('x-4',{tactical:[
-['Apply',`Claims intake needs four things: a web tier (99.9%), a rules engine (99.9%), a document store (99.95%) and an outside identity check (99.5%). What's the best availability it can have, in hours down a year? The identity check could be done later, from a queue. What does that change?`,
+['Apply',`Claims intake needs four things: a web tier (99.9%), a rules engine (99.9%), a document store (99.95%) and an outside identity check (99.5%). If they fail independently, how many hours down a year is that? The identity check could be done later, from a queue. What does that change?`,
 `<p>0.999 × 0.999 × 0.9995 × 0.995 = 99.25%, or 66 hours a year. Without the identity check in the chain it's 99.75%, or 22 hours.</p><p>Nothing else you could do to the other three comes close. But intake now accepts claims before the identity is known, so somebody has to decide what may happen to a claim that fails the check a day later.</p>`],
 ['Apply',`A queue server fails 6 times a year. Its failure is noticed after 1 minute and the switch takes 3. It works 9 times in 10, and otherwise repair by hand takes 2 hours. How many hours down a year? Compare two improvements: noticing in 30 seconds, and working 98 times in 100.`,
 `<p>6 × (0.9 × 4 minutes + 0.1 × 120 minutes) = 93.6 minutes, or 1.56 hours.</p><p>Noticing sooner: 6 × (0.9 × 3.5 + 12) = 90.9 minutes. It saves under three minutes a year. Working more often: 6 × (0.98 × 4 + 0.02 × 120) = 37.9 minutes. It saves almost an hour.</p>`],
@@ -894,7 +897,7 @@ exercises('x-4',{tactical:[
 ['This week',`List your service's last five outages. For each, write whether a redundant part was supposed to cover it, whether it did, and what the copies shared.`,
 `<p><b>Done when:</b> each outage has one line with a cause that a colleague could check, and you can say which single shared thing (a deployment, a certificate, a configuration store, a network path) appears most often. That's your next piece of availability work, and it's rarely another copy.</p>`,GOOD]],
 strategic:[
-['Judge',`<p>Sales wants to promise 99.99% a month to win a billing contract worth $1.2 million a year. Your record for the last 12 months is three outages: 2.9 hours when a database failover failed, 1.6 hours after a configuration push, and 1.6 hours at the tax supplier. The customer's draft takes 10% off the month's fee for each month below the promised level, and allows them to leave after three such months in a year. You have two engineers for the next half year. What level do you sign, and on what terms?</p>`,
+['Judge',`<p>Sales wants to promise 99.99% a month to win a billing contract worth $1.2 million a year. Your record for the last 12 months is three outages, in three different months: 2.9 hours when a database failover failed, 1.6 hours after a configuration push, and 1.6 hours at the tax supplier. The customer's draft takes 10% off the month's fee for each month below the promised level, and allows them to leave after three such months in a year. You have two engineers for the next half year. What level do you sign, and on what terms?</p>`,
 `<p>The record is 6.1 hours, or 99.93% for the year. What matters is the month. 99.99% allows 4.3 minutes a month, less than it takes a person to open a laptop. 99.95% allows 21.6 minutes, and 99.9% allows 43. Each of the three outages would have broken all three levels.</p>
 <p>So with last year's record you'd miss three months whatever you sign. The credits are small: $10,000 each, $30,000 a year, 2.5% of the contract. The right to leave after three misses is the real exposure, since that's exactly your record.</p>
 <p><b>A defensible position:</b> sign 99.9%, accept the credits, and negotiate the exit clause instead, for example four misses, or only outages over two hours. Put the two engineers on monthly failover drills and on gradual configuration changes, which covers two of the three causes. Then let invoices be issued without the tax supplier and corrected later, if the law allows it, which covers the third. Offer to discuss 99.95% after a year with at most one miss.</p>
@@ -912,8 +915,8 @@ exercises('x-5',{tactical:[
 ['This week',`For one service, list every outgoing call: its timeout, its attempts, the most it can hold at once, and what the user sees when it's slow. Look up the library's defaults where nobody set a value.`,
 `<p><b>Done when:</b> no cell says "default" without the number beside it, and you've compared each timeout with the caller's. A call allowed 100 seconds, under a page that gives up after 10, does 90 seconds of work for nobody. Fix the longest one now, and turn the rest into tickets with the number in the title.</p>`,GOOD]],
 strategic:[
-['Judge',`<p>An order platform can serve 400 requests a second. For the sale next month the forecast at peak is 620: 90 checkout, 300 browsing, 130 from partner systems under a contract with a 99.9% target, 60 reports, 40 support. The peak lasts about 6 hours, and sales are normally $50,000 an hour in it. Extra capacity for 300 more a second costs $14,000 for the month. The forecast was 35% too low last year. Each of these sales happens twice a year.</p><p>Do you buy, build a way to shed load, or both? What goes first when there isn't room, and who agrees to that?</p>`,
-`<p>Buy. Six hours at $50,000 is $300,000, and dropping 220 of 620 requests would cost far more than $14,000. But last year's error, repeated, makes 620 into about 950 (620 ÷ 0.65), and the bought capacity ends at 700. So you need the order in which things go as well, and it's worth more than the capacity, because it covers the forecast you get wrong every time.</p>
+['Judge',`<p>An order platform can serve 400 requests a second. For the sale next month the forecast at peak is 620: 90 checkout, 300 browsing, 130 from partner systems under a contract with a 99.9% target, 60 reports, 40 support. The peak lasts about 6 hours, and sales are normally $50,000 an hour in it. Extra capacity for 300 more a second costs $14,000 for the month. Last year's forecast came to only 65% of the actual peak. The sale runs twice a year.</p><p>Do you buy, build a way to shed load, or both? What goes first when there isn't room, and who agrees to that?</p>`,
+`<p>Buy. Six hours at $50,000 is $300,000, so the capacity pays if it saves 5% of sales. Without it, 220 of 620 requests are dropped, and turning off reports covers only 60 of them. But last year's error, repeated, makes 620 into about 950 (620 ÷ 0.65), and the bought capacity ends at 700. So you need the order in which things go as well, and it's worth more than the capacity, because it works whatever the forecast turns out to be.</p>
 <p><b>A defensible order:</b> reports go first, off for those hours, agreed in advance with finance. Then browsing gets cheaper before it gets refused: cached pages, no related items. Then new visitors wait, while those with a cart go on. Partners keep their contract rate and no more. Checkout and support go last.</p>
 <p>At 950, the same mix is 138 checkout, 460 browsing, 199 partners, 92 reports and 61 support. Without reports it's 858, and holding partners to the forecast 130 gives about 789. So roughly 90 a second of browsing has to be cached or made to wait. That's about a fifth of it.</p>
 <p><b>Second effect:</b> today's browsing is the next hour's checkout. Refusing browsers at random protects the checkout of people already in, and empties it an hour later. That's why it pays to decide per visitor, not per request.</p>
@@ -960,7 +963,7 @@ strategic:[
 
 exercises('x-8',{tactical:[
 ['Apply',`A test plans 50 requests a second for 100 seconds over one connection that waits for each answer. Answers take 10 ms, except for one stall of 4 seconds. What p99 does the tool report, and what would customers arriving on that schedule have seen?`,
-`<p>The tool has about 4,800 results of 10 ms and one of 4 seconds, so it reports 10 ms.</p><p>On schedule, 4 × 50 = 200 of the 5,000 requests fall into the stall, with waits from 4 seconds down to zero. The worst 1% is 50 requests, so p99 is 4 − 50 ÷ 50 = 3 seconds.</p>`],
+`<p>The tool has about 4,800 results of 10 ms and one of 4 seconds, so it reports 10 ms.</p><p>On schedule, 4 × 50 = 200 of the 5,000 requests fall into the stall, with waits from 4 seconds down to zero, if the backlog clears at once. The worst 1% is 50 requests, so p99 is 4 − 50 ÷ 50 = 3 seconds.</p>`],
 ['Apply',`A team reports 30 clean failover drills and writes "failover success: 100%" in the contract annex. What does the record support at 95% confidence? How many clean drills would support "fails less than 1% of the time"?`,
 `<p>A failure rate p would pass 30 drills with chance (1 − p)<sup>30</sup>. That drops to 5% at p = 9.5%. So the record supports "fails less than about 1 time in 10". (The quick rule, 3 ÷ 30, says 10%.)</p><p>For 1% it takes 299 clean ones. Nobody will run that many, so report the count and the date, and argue from how the drills resembled a real failure.</p>`],
 ['Analyze',`A load test report says: "The system supports 300 concurrent users." Each virtual user thinks for 2 seconds between requests. The average answer took 0.5 seconds for most of the test and 4 seconds in the last ten minutes. What load was applied in each part? What would you ask before signing?`,
@@ -970,23 +973,23 @@ exercises('x-8',{tactical:[
 strategic:[
 ['Plan',`<p>You have 60 engineer-days and $50,000 this year to show that an order platform will hold. Known facts: last year's four outages were a slow supplier call, a bad configuration push, a full disk and a failover that hung. Traffic doubles in November. The product team adds about one new outside dependency a month.</p><p>The options: (a) a full-size copy of production for load tests, 15 days and $180,000 a year; (b) open-load tests against production at night, 12 days to build and 1 day a month; (c) a monthly fault drill, 10 days to set up and 2 a month; (d) build checks for timeouts, attempts and disk alerts, 8 days; (e) a vendor's certificate that the platform passed, $45,000. Set the programme for the year, and say what you'll still not know in December.</p>`,
 `<p>(a) is out on money, and (e) certifies a day. What's left: (d) 8 days, (c) 10 + 24 = 34, (b) 12 + 12 = 24. That's 66, over by 6.</p>
-<p><b>A defensible programme:</b> (d) first. It takes 8 days, catches the kind of thing that caused two of the four outages, and it's the only one that keeps up with a new dependency every month. Then (c), starting with a slow supplier and the failover, every month until November and then every second month. Run (b) only from August to November, 12 + 4 = 16 days. With (c) at about 8 drills, 10 + 16 = 26, that's 8 + 26 + 16 = 50, and 10 days are left to fix what's found. A programme with no days for fixing only produces a list.</p>
+<p><b>A defensible programme:</b> (d) first. It takes 8 days, catches the kind of thing that caused two of the four outages, and it's the only one that keeps up with a new dependency every month. Then (c), starting with a slow supplier and the failover, once a month from March to October: 8 drills, 10 + 16 = 26 days. Run (b) only from August to November, 12 + 4 = 16 days. That's 8 + 26 + 16 = 50, and 10 days are left to fix what's found. A programme with no days for fixing only produces a list.</p>
 <p><b>Still unknown in December:</b> two faults at once, data at twice the size, and how partners behave under your load. Say so in the report, in those words.</p>
 <p><b>What would change it:</b> if the first two drills find nothing, make them harder or move the days to (b). If they find something serious each time, hold off the tests in production until it's fixed.</p>
 <p><b>Who bears it:</b> night tests in production fall on whoever is on call, and suppliers whose systems get the traffic. Ask both first.</p>
 <p><b>Usual miss:</b> spending it all on the load test, because November has a date. Last year, load caused none of the four outages.</p>`,COMPARE]]});
 
 exercises('x-r2',{tactical:[
-['Apply',`A reservation needs the gateway (99.99%), the stock service (99.97%), the database (99.95%) and a live call to the supplier (99.0%). How many hours down a year at best? The team could use the supplier's last known stock instead of the live call. What's the new figure, and what did it cost?`,
+['Apply',`A reservation needs the gateway (99.99%), the stock service (99.97%), the database (99.95%) and a live call to the supplier (99.0%). If they fail independently, how many hours down a year is that? The team could use the supplier's last known stock instead of the live call. What's the new figure, and what did it cost?`,
 `<p>0.9999 × 0.9997 × 0.9995 × 0.99 = 98.91%, or 95 hours. Without the live call it's 99.91%, or about 8 hours.</p><p>It costs correctness: some reservations will be for items that are gone. Somebody has to decide how the buyer is told, and how old the last known figure may be. (Lessons 4 and 7)</p>`],
 ['Apply',`A buyer's search asks 12 warehouses side by side, each fast at p99. What share of searches meets a slow warehouse? Name two ways to lower it that don't make any warehouse faster.`,
 `<p>1 − 0.99<sup>12</sup> = 11%. Ask fewer, for example only those near the buyer or known to stock the item. Or show what has arrived and fill in the rest. Or hedge, if each has a replica that's slow for unrelated reasons. (Lesson 2)</p>`],
 ['Analyze',`The stock service has room for 120 requests. It gets 60 a second at 150 ms. Of these, 20 a second call suppliers, and that call has no timeout. It slows to 15 seconds. When is the service full? Choose a timeout and a cap, and check them against normal traffic.`,
-`<p>The other 40 a second use 40 × 0.15 = 6 places. The supplier calls take the remaining 114 in 114 ÷ 20 = 5.7 seconds.</p><p>For example a timeout of 400 ms and a cap of 15 places. At 20 a second and at most about 0.4 seconds each, they need 8, so the cap is never reached on a normal day, and at worst 21 of 120 places are in use. Check the 400 ms against the supplier's normal p99. If that's 600, the limit creates failures every day. (Lesson 5)</p>`],
+`<p>The other 40 a second use 40 × 0.15 = 6 places. The supplier calls take the remaining 114 in 114 ÷ 20 = 5.7 seconds.</p><p>For example a timeout of 400 ms and a cap of 15 places. If such a request stays at most 0.15 + 0.4 = 0.55 seconds, 20 a second need 11 places. So the cap isn't reached on average even while suppliers are slow, and at worst 21 of 120 places are in use. Check the 400 ms against the supplier's normal p99. If that's 600, the limit creates failures every day. (Lesson 5)</p>`],
 ['Analyze',`The stock service can do 800 a second and gets 300. Handhelds send each request up to 3 times, and the gateway sends each of those up to 2 times. Is it safe after a short outage? What's the largest number of attempts per request that is?`,
 `<p>No. 3 × 2 = 6 attempts, 1,800 a second against 800, so it can stay down after the cause is gone. 800 ÷ 300 = 2.7, so at most 2 in all. Take the retries out of the gateway and let the handheld try twice. Or keep more, and have the service refuse early. (Lesson 5)</p>`],
 ['Analyze',`All 400 suppliers use the same kind of key, and the service trusts the supplier number in each message. Which two STRIDE letters come first to mind? Put the answer in a place, and give the reach of one stolen key before and after.`,
-`<p>Spoofing, since any key can name any supplier. And tampering, since it can then change anyone's stock. The answer sits in the stock service: take the supplier from the verified key, and ignore the number in the message, or refuse when they differ.</p><p>Before: the stock of 400 suppliers. After: one. A limit on how far one message may move a stock level, without a person confirming, reduces what's left. (Lesson 6)</p>`],
+`<p>Spoofing, since any key can name any supplier. And tampering, since it can then change anyone's stock. Elevation of privilege is a fair answer too. The answer sits in the stock service: take the supplier from the verified key, and ignore the number in the message, or refuse when they differ.</p><p>Before: the stock of 400 suppliers. After: one. A limit on how far one message may move a stock level, without a person confirming, reduces what's left. (Lesson 6)</p>`],
 ['Analyze',`Operations has done 12 clean failover drills and a load test with 200 virtual users. The status report says "99.99% assured". Take the sentence apart.`,
 `<p>12 clean drills rule out only failure rates above 22%, at 95% confidence: 0.78<sup>12</sup> = 5%. Virtual users slow down with the system, so the test never showed what a steady stream of arrivals does. And 99.99% is a statement about a year of everything that can go wrong, including releases and suppliers. No test of two things supports it.</p><p>A sentence that holds: "Failover worked in 12 of 12 drills, last on this date. At this arrival rate, p99 was this." (Lesson 8)</p>`]],
 strategic:[
@@ -1035,6 +1038,7 @@ sources([
 ['Ford and others, "Availability in Globally Distributed Storage Systems", 2010. Excerpts read.','https://www.cs.princeton.edu/courses/archive/spring13/cos598C/Ford.pdf','ford'],
 ['SINTEF, "Common Cause Failures in Safety Instrumented Systems", report A26922, 2015. Excerpts read. Valves, dampers, detectors and transmitters, not software.','https://www.sintef.no/globalassets/project/pds/reports/sintef-a26922-common-cause-failures-in-safety-instrumented-systems-beta....pdf','sintef'],
 ['Brooker, "Timeouts, Retries, and Backoff with Jitter", Amazon Builders\' Library. Practice, not a study.','https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter','aws'],
+['Saleh Sedghpour, Klein and Tordsson, "An Empirical Study of Service Mesh Traffic Management Policies for Microservices", 2022. One application and one endpoint. Excerpts read.','https://research.spec.org/icpe_proceedings/2022/proceedings/p17.pdf','mesh'],
 ['Huang and others, "Metastable Failures in the Wild", 2022. The abstract counts 22 failures, a later section 21.','https://www.usenix.org/system/files/osdi22-huang-lexiang.pdf','huang'],
 ['Google, "Site Reliability Engineering", 2016, chapter 22, "Addressing Cascading Failures".','https://sre.google/sre-book/addressing-cascading-failures/','cascade'],
 ['Saltzer and Schroeder, "The Protection of Information in Computer Systems", 1975, section on basic principles.','https://web.mit.edu/Saltzer/www/publications/protection/Basic.html','saltzer'],

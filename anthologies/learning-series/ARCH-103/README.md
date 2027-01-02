@@ -28,7 +28,7 @@ part fails or is attacked? (4 to 6) What do you give up for it, and how do you k
 | --- | --- | --- |
 | 1 | Latency budgets | Time and misses per step, why percentiles don't add |
 | 2 | The tail | Fan-out arithmetic, hedged requests and their cost, partial answers |
-| 3 | Load and queues | Utilization and waiting, variability, Little's law, pooling, the universal scalability law |
+| 3 | Load and queues | Utilization and waiting, variability, Little's law, averages and percentiles, pooling, the universal scalability law |
 |   | Review 1 | Lessons 1 to 3, mixed |
 | 4 | Availability arithmetic | Series and redundant parts, common-cause failure, failover that fails |
 | 5 | Containing failure | Timeouts, bulkheads, circuit breakers, load shedding, metastable failure |

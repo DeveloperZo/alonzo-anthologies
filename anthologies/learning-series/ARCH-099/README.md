@@ -65,6 +65,6 @@ how people understand programs.
 | [index.html](index.html) | The course page. One file, opens from disk. The shared parts are written in by `../sync.mjs` |
 
 The four interactives compute their results on the page. Lesson 4 uses the published COCOMO II
-ratings. Lessons 2, 5 and 6 use the invented order platform's figures, so a change to one of those (9 weeks, 75
+ratings, with a 60% staffing level that is the course's own example. Lessons 2, 5 and 6 use the invented order platform's figures, so a change to one of those (9 weeks, 75
 engineer-days, the estimates of 97, 74, 51 and 23) has to be made in lessons 5 to 8 together.
 The Sources view says which works were read only in part, or through a summary.
