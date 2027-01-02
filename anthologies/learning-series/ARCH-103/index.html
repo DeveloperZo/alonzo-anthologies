@@ -115,7 +115,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <div class="two"><div>
 <p>Picture a company that sells workshop and office supplies to other businesses. Customers order through the company's own platform, either online or by calling an agent. About thirty engineers in four teams look after it, and you lead them.</p>
 <p>The platform has a few main parts. Orders takes and cancels orders. Inventory keeps track of the stock in the warehouses. Billing handles invoices and payments, and it asks an outside payment provider to approve each charge. Agents work in a Support console, and the finance department reads a Revenue report.</p>
-<p>A national chain with 600 stores now wants to buy its supplies this way. It would be the largest customer by far, and would bring roughly half as much traffic again as the platform has today. Some of its orders would be typed in online. Most would arrive as files from the chain's own purchasing system, and a small program called the order reader turns such files into orders.</p>
+<p>A national chain with 600 stores now wants to buy its supplies this way. It would be the largest customer by far, and would bring roughly half as much traffic again as the platform has today. In its busiest hour the platform now takes about 3,600 orders, and with the chain it would be about 5,400. Some of its orders would be typed in online. Most would arrive as files from the chain's own purchasing system, and a small program called the order reader turns such files into orders.</p>
 </div><div id="hero"></div></div>
 <p>The chain has sent a draft contract. Apart from prices, it asks for commitments: how quickly an order is confirmed, how much of the year ordering has to work, how the data of its staff is protected. Sales would like to sign next quarter.</p>
 <p>So the sales director asks you three things. Which of these can we promise? What would it take to keep them? And what would we have to give up? You may put three engineers on it for the quarter, which is 39 weeks of work in all.</p>
@@ -142,7 +142,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <tr><td>Approve the payment</td><td>720 ms</td></tr>
 <tr><td>Save the order</td><td>75 ms</td></tr>
 <tr><td><b>Added up</b></td><td><b>1,050 ms</b></td></tr></tbody></table></div>
-<p>The five add up to 1,050 ms, and yet you measured 780 for the whole. Nobody made a mistake. The sum would be right only if the same order were unlucky in all five steps. Usually the order that waits long for its payment goes through the other four at an ordinary speed.</p>
+<p>The five add up to 1,050 ms, and yet you measured 780 for the whole. Nobody made a mistake. The sum assumes that the same order is unlucky in all five steps. Usually the order that waits long for its payment goes through the other four at an ordinary speed.</p>
 <p>So you can't add these figures up, and you can't split 800 ms into five of them either. To divide the limit fairly among the teams, you need something that does add up.</p>
 
 <h2>Counting the slow ones</h2>
@@ -214,7 +214,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <p>The platform has such a page already, and customers are happy with it. They have one or two delivery addresses each. The chain has 600, and that turns out to matter because of how the orders are stored.</p>
 
 <h2>Where the orders are kept</h2>
-<p>There are too many orders for one database table to handle comfortably, so Orders spreads them over 40 partitions. Each partition holds the orders of some of the delivery addresses. To show a customer's orders, the page asks the partitions that hold the customer's addresses, all at the same time, and waits until the last one has answered.</p>
+<p>There are many years of orders, too many for one database table to handle comfortably, so Orders spreads them over 40 partitions. Each partition holds the orders of some of the delivery addresses. To show a customer's orders, the page asks the partitions that hold the customer's addresses, all at the same time, and waits until the last one has answered.</p>
 <p>For a customer with one address, that's one question. For the chain, with stores in every partition, it's 40.</p>
 <p>Each partition is quick. It answers in about 20 ms, except that roughly once in 100 times it's busy with something else, such as tidying up its storage, and takes a full second. So a small customer has a slow page one time in 100. What should the chain expect?</p>
 
@@ -222,11 +222,10 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <p>The chain's page is quick only if all 40 answers are quick. Each one is, 99 times in 100. If the partitions are slow for unrelated reasons, you can multiply: the chance that two are both quick is 0.99 × 0.99, and for all 40 it's 0.99 multiplied by itself 40 times.</p>
 <p class="eq">0.99<sup>40</sup> = 0.67</p>
 <p>So 67% of the pages are quick and 33% are slow. One page in three would miss the clause, on a platform where nothing is broken and every partition is as fast as its owner says.</p>
-<p>You can try other numbers of calls here. Leave the last choice on "none sent" for now.</p>
+<p>You can try other numbers of calls here.</p>
 <div class="two"><div>
 <label style="flex-wrap:wrap">Calls made side by side: <b id="tail-nv"></b><input type="range" style="flex:1 1 200px;width:auto" id="tail-n" min="1" max="100" value="40"></label>
 <label>Each call is slow <select id="tail-p"><option value="0.01">1 time in 100</option><option value="0.001">1 time in 1,000</option></select></label>
-<label>Second copy of a slow call <select id="tail-h"><option value="1">none sent</option><option value="0">sent, slow for unrelated reasons</option><option value="0.5">sent, half of slow spells hit both</option></select></label>
 <p id="tail-say" aria-live="polite"></p>
 </div><div id="fig-tail"></div></div>
 <p>The number of calls that one request makes side by side is its <b>fan-out</b>. The slowest few requests are called the <b>tail</b>, because that's where they sit in a chart of response times. With a fan-out of one, hardly anybody meets a partition's tail. With 40, every third page does.</p>
@@ -241,15 +240,21 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <ol class="work">
 <li><p><b>Make every partition better.</b> Work backwards from the page. For all 40 to be quick 99% of the time, each may be slow only about once in 4,000 calls, and today it's once in 100. That means finding and removing nearly every cause of slowness, which is a long job with no clear end.</p></li>
 <li><p><b>Ask fewer partitions.</b> You could keep each customer's orders together in one partition. The chain's page would then ask one question and be slow 1% of the time, which just meets the clause. But the chain will be about a third of all your traffic, and all of it would land on one partition out of 40.</p></li>
+<li><p><b>Keep a second list, by customer.</b> The orders stay where they are, and a separate list holds each customer's recent ones together. The page reads that list and asks once. But now every order is written in two places, the list runs slightly behind, and somebody has to notice when the two disagree.</p></li>
 <li><p><b>Ask a second copy when the first is late.</b> Each partition has a copy on another machine, kept in case the first is lost. If a partition hasn't answered after 50 ms, ask its copy as well. About 1 call in 100 is sent twice.</p><p>A call is now slow only if both are slow. If that happens for unrelated reasons, it's 0.01 × 0.01, or once in 10,000 calls. Over 40 calls that makes 0.4% of pages, well inside the 1%.</p></li>
-<li><p><b>Check what step 3 took for granted.</b> Suppose half of the slow spells hit a partition and its copy together, because both are tidied up at the same hour. Then a call stays slow about once in 200 times, and 18% of pages are slow. The same fix either solves the problem or barely helps, depending on a fact that you don't have yet.</p></li>
+<li><p><b>Check what step 4 took for granted.</b> Suppose half of the slow spells hit a partition and its copy together, because both are tidied up at the same hour. Then a call stays slow about once in 200 times, and 18% of pages are slow. The same fix either solves the problem or barely helps, depending on a fact that you don't have yet.</p></li>
 </ol>
-<p>You can see both cases in the drawing above, by changing the last choice.</p>
-<p>So before you build the second copy, you measure. For two weeks, record when each partition and its copy are slow, and count how often it's in the same second. If they share a cause, such as the tidying, move it to different hours first.</p>
+<div class="two"><div>
+<p>The drawing shows both cases, with each partition slow once in 100 times. The dashed line is the page as it is now.</p>
+<label>When a partition is slow, its copy is <select id="hedge-h"><option value="0">slow for unrelated reasons</option><option value="0.5">slow at the same time, half the time</option></select></label>
+<p id="hedge-say" aria-live="polite"></p>
+</div><div id="fig-hedge"></div></div>
+<p>So before you build step 4, you measure. For two weeks, record when each partition and its copy are slow, and count how often it's in the same second. If they share a cause, such as the tidying, move it to different hours first. If they still turn out to be slow together, the second list of step 3 is what you fall back on.</p>
 
 <h2>What the second copy costs</h2>
 <p>On an ordinary day it's 1% more calls, which nobody will notice. But think of a bad day, when all the partitions are slow because there's too much work. Now every call passes 50 ms, so every call is sent twice. The platform gets twice the work at the moment when it can least do it.</p>
 <p>So the second copies need a limit, for example at most 5 in 100 calls. When that's used up, no more are sent, and the page is slow until the trouble is over. Lesson 6 shows what can happen without such a limit.</p>
+<p>The copy also runs a little behind the partition it's made from. So now and then, a page that had to ask it may miss an order placed a moment ago. <a href="../ARCH-102/">ARCH-102</a> covers what readers of a late copy can see.</p>
 
 <div class="def">
 <p><b>Fan-out:</b> the number of calls that one request makes side by side.</p>
@@ -258,7 +263,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 </div>
 
 <h2>What you can answer on clause 2</h2>
-<div class="change"><b>Yes, once one thing has been measured</b>We can open the page within half a second in 99% of cases, if our partitions and their copies are rarely slow together. We'll know in two weeks. With the measuring, it takes about four weeks of work. We give up a little capacity, and the page still can't be promised for a day when everything is slow.</div>
+<div class="change"><b>Yes, once one thing has been measured</b>We can open the page within half a second in 99% of cases, if our partitions and their copies are rarely slow together. We'll know in two weeks. With the measuring, it takes about four weeks of work. We give up a little capacity, and the newest order may now and then be missing. The page still can't be promised for a day when everything is slow.</div>
 
 <h2>Going deeper</h2>
 <details class="fold"><summary>Could the page just show what it has?</summary><div>
@@ -283,41 +288,41 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <section id="v-lesson-3">
 <h1>Lesson 3: Room for half as much traffic again</h1>
 <p>Both answers so far used measurements from today. The chain would add half as much traffic again, so now you need to know what that does. Its third clause is a good place to start, because it's about the part that will feel it most.</p>
-<div class="change"><b>Clause 3</b>Purchase orders that the Customer sends as files are entered within two seconds in 99% of cases, at the Customer's full volume.</div>
-<p>The part in question is the order reader. Large customers don't type their orders in. Their purchasing systems send a file, and the order reader turns it into an order. It takes one file at a time, and a file takes 100 ms on average, so it can do ten a second.</p>
-<p>In the busiest hour of the day, six files arrive each second. The average file is entered 250 ms after it arrives. With the chain it would be nine a second. Ten are possible and nine are needed, so the planning sheet says there's room.</p>
+<div class="change"><b>Clause 3</b>Purchase orders that the Customer sends as files are entered within 20 seconds in 99% of cases, at the Customer's full volume.</div>
+<p>The part in question is the order reader. Large customers don't type their orders in. Their purchasing systems send a file, and the order reader turns it into an order. It takes one file at a time, and checks every line against the prices agreed with that customer. A file takes one second on average, so the reader can do 60 a minute.</p>
+<p>In the busiest hour of the day, 36 files arrive each minute, and the average file is entered 2.5 seconds after it arrives. The chain would send another 18 a minute, which is just under two in that hour from each of its stores. That makes 54. Sixty are possible and 54 are needed, so the planning sheet says there's room.</p>
 
-<h2>What nine a second would feel like</h2>
+<h2>What 54 files a minute would do</h2>
 <p>Before you accept that, make a guess. Then move the load yourself.</p>
 <div class="two"><div>
-<label>At nine a second, the average file is entered after <select id="q-guess"><option value="">your guess...</option><option value="1">about the same, 250 ms</option><option value="1.5">half as long again, 375 ms</option><option value="4">four times as long, 1,000 ms</option><option value="10">ten times as long, 2,500 ms</option></select></label>
+<label>At 54 a minute, the average file is entered after <select id="q-guess"><option value="">your guess...</option><option value="1">about the same, 2.5 seconds</option><option value="1.5">half as long again, 3.75 seconds</option><option value="4">four times as long, 10 seconds</option><option value="10">ten times as long, 25 seconds</option></select></label>
 <label style="flex-wrap:wrap">Busy: <b id="q-rv"></b><input type="range" style="flex:1 1 200px;width:auto" id="q-r" min="10" max="97" value="60" disabled></label>
 <label>Time per file <select id="q-cv" disabled><option value="0">every file the same</option><option value="1" selected>short and long, as in the usual model</option><option value="3.04">mostly short, a few very long</option></select></label>
 <p id="q-say" aria-live="polite">Choose a guess to unlock the controls.</p>
 </div><div id="fig-q"></div></div>
-<p>The reader hasn't become slower. Each file still takes 100 ms. What grew is the wait before its turn.</p>
-<p>Files don't arrive evenly. Sometimes three come at once, and sometimes one of them is long. At six a second, the reader is idle 40% of the time, so it soon catches up. At nine it's idle only 10% of the time. It's often still working off one bunch when the next arrives, and the files queue.</p>
+<p>The reader hasn't become slower. Each file still takes one second. What grew is the wait before its turn.</p>
+<p>Files don't arrive evenly. Sometimes three come at once, and sometimes one of them is long. At 36 a minute, the reader is idle 40% of the time, so it soon catches up. At 54 it's idle only 10% of the time. It's often still working off one bunch when the next arrives, and the files queue.</p>
 
 <h2>Working it out</h2>
 <p>You'd like to know the average time without having to try it. What matters is how much of the reader's time is free. The simplest model of a queue says: take the time for one file, and divide it by the free share.</p>
-<ul><li>At six a second the reader is busy 60% of the time and 40% is free. 100 ms ÷ 0.4 = 250 ms, which is what you measured.</li>
-<li>At nine a second it's busy 90% of the time and 10% is free. 100 ms ÷ 0.1 = 1,000 ms.</li></ul>
+<ul><li>At 36 a minute the reader is busy 60% of the time and 40% is free. 1 second ÷ 0.4 = 2.5 seconds, which is what you measured.</li>
+<li>At 54 a minute it's busy 90% of the time and 10% is free. 1 second ÷ 0.1 = 10 seconds.</li></ul>
 <p>The share of time that a server is busy is called its <b>utilization</b>, so the rule can be written like this:</p>
 <p class="eq">average time = time for one ÷ (1 − utilization)</p>
 <p>Traffic grows by half, and the free share falls from 40% to 10%. That's a quarter of what it was, so the time is four times as long.</p>
-<p>The clause isn't about the average, though. It's about 99% of the files. In this model, one file in 100 takes longer than 4.6 times the average. Today that's about 1.2 seconds, inside the two that the chain asks for. At nine a second it's 4.6 seconds, and the clause would be broken every day in the busiest hour.</p>
+<p>The clause isn't about the average, though. It's about 99% of the files. In this model, one file in 100 takes longer than 4.6 times the average. Today that's about 12 seconds, inside the 20 that the chain asks for. At 54 a minute it's 46 seconds, and the clause would be broken every day in the busiest hour.</p>
 
 <h2>A second reader</h2>
-<p>The obvious step is to run two readers that take files from the same queue. Nine files a second now keep each of them busy 45% of the time. For two on one queue, the model gives a slightly different rule: divide by 1 minus the utilization squared.</p>
-<p class="eq">100 ms ÷ (1 − 0.45<sup>2</sup>) = 125 ms</p>
-<p>That's half of today's 250 ms, with half as much traffic again. Ninety-nine files in 100 are entered in just over half a second. (There's no formula as short for that one, so we simulated it.) The clause allows two seconds, so there's room for the days that are worse than the model.</p>
+<p>The obvious step is to run two readers that take files from the same queue. The 54 files a minute now keep each of them busy 45% of the time. A file has to wait only when both readers are busy, which is rarer than one being busy. So the rule changes a little. For two on one queue, you divide by 1 minus the utilization squared.</p>
+<p class="eq">1 second ÷ (1 − 0.45<sup>2</sup>) = 1.25 seconds</p>
+<p>That's half of today's 2.5 seconds, with half as much traffic again. Ninety-nine files in 100 are entered in a little over five seconds. (There's no formula as short for that one, so we simulated it.) The clause allows 20 seconds, so there's room for the days that are worse than the model.</p>
 <p>A second reader does change something. Until now files were entered in the order they came. With two readers, a corrected purchase order can overtake the original. So each reader has to check whether an earlier file for the same purchase order is still waiting. That check is most of the work.</p>
 
 <h2>Checking the model against what you can count</h2>
 <p>All this rests on a simple model, so you want a way to test it on the real reader. There's a rule that helps, and it needs no model at all.</p>
 <p>Think of a shop. If six people come in every minute and each stays two minutes, there are about 12 people inside. It works the same way for files in the order reader:</p>
-<p class="eq">average number inside = arrivals per second × average time inside</p>
-<p>At six a second and 250 ms, there should be 6 × 0.25 = 1.5 files in the reader on average, counting those that wait. Your monitoring shows how many are waiting or being read at any moment. If the average over the busy hour is about 1.5, the 250 ms is right. If it's 5, some files are waiting where nobody measures the time.</p>
+<p class="eq">average number inside = arrivals per second × average time inside, in seconds</p>
+<p>Thirty-six a minute is 0.6 a second. With 2.5 seconds each, there should be 0.6 × 2.5 = 1.5 files in the reader on average, counting those that wait. Your monitoring shows how many are waiting or being read at any moment. If the average over the busy hour is about 1.5, the 2.5 seconds are right. If it's 5, some files are waiting where nobody measures the time.</p>
 <p>This is <b>Little's law</b>. It holds for almost anything with an inside and an outside, and it'll come back in lesson 5.</p>
 
 <div class="def">
@@ -326,19 +331,19 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 </div>
 
 <h2>What you can answer on clause 3</h2>
-<div class="change"><b>Yes, with a second reader</b>We can enter 99% of files within two seconds at the chain's full volume. It takes about two weeks of work. We give up the simple rule that files are entered in the order they arrive.</div>
-<p>The same question goes to every other part that's now more than about half busy: what happens to it at one and a half times the traffic? You'll try the steps of lesson 1 on a test system at that load, and lesson 8 uses the result.</p>
+<div class="change"><b>Yes, with a second reader</b>We can enter 99% of files within 20 seconds at the chain's full volume. It takes about two weeks of work. We give up the simple rule that files are entered in the order they arrive.</div>
+<p>The same question goes to every other part that's now more than about half busy: what happens to it at one and a half times the traffic? For the steps of lesson 1, one engineer starts building a rough version on a test system, to measure it at that load. Lesson 8 uses the result.</p>
 
 <h2>Going deeper</h2>
 <details class="fold"><summary>What does the simple model assume?</summary><div>
 <p>The model is called M/M/1. It assumes one server, arrivals that are random and unrelated at a steady average rate (a Poisson process), times that follow an exponential distribution, first come first served, no limit on the queue, and enough time to settle. Real services break most of these. For one server with random arrivals the shape survives: the 1 ÷ (1 − utilization) is there whatever the times look like, and what changes is the multiplier.</p>
 <p>In this model the time in the system is itself exponential, so p99 is ln 100 = 4.6 times the average.</p></div></details>
 <details class="fold"><summary>What if a few files are very long?</summary><div>
-<p>The chain's weekly restocking files may be much longer than the rest. Say 95% of files take 60 ms and 5% take 860 ms. The average is still 0.95 × 60 + 0.05 × 860 = 100 ms, and at nine a second one reader is still 90% busy. For any mix of times, the average wait comes from the Pollaczek-Khinchine formula. It needs random arrivals and one server.<sup data-s="calgary"></sup></p>
+<p>The chain's weekly restocking files may be much longer than the rest. Say 95% of files take 0.6 seconds and 5% take 8.6. The average is still 0.95 × 0.6 + 0.05 × 8.6 = 1 second, and at 54 a minute one reader is still 90% busy. For any mix of times, the average wait comes from the Pollaczek-Khinchine formula. It needs random arrivals and one server.<sup data-s="calgary"></sup></p>
 <p class="eq">average wait = time for one × utilization ÷ (1 − utilization) × (1 + CV²) ÷ 2</p>
-<p>CV is the standard deviation of the times divided by their average. Here the average of the squares is 0.95 × 3,600 + 0.05 × 739,600 = 40,400. Subtract 100² to get the variance, 30,400, so CV² = 3.04. The wait is 100 × 9 × 4.04 ÷ 2 = 1,818 ms, twice what the simple model says.</p>
-<p>With two readers on one queue, simulated, the average wait falls to 44 ms, and 99% of all files are entered within about 0.9 seconds. So the clause still holds. But when two long files coincide they block everybody, and p99 for a short file is 750 ms.</p>
-<p>You could give the long files a reader of their own, if the length is known on arrival. Short files: 8.55 a second × 60 ms = 51% busy, so the wait is 60 × (0.513 ÷ 0.487) ÷ 2 = 32 ms. Long files: 0.45 a second × 860 ms = 39% busy, and the wait is 860 × (0.387 ÷ 0.613) ÷ 2 = 271 ms. Over all files the average wait is the same 44 ms. What changed is who waits: p99 for a short file drops from 750 to 267 ms, and the average long file takes 1.13 seconds instead of 0.90.</p></div></details>
+<p>CV is the standard deviation of the times divided by their average. Here the average of the squares is 0.95 × 0.36 + 0.05 × 73.96 = 4.04. Subtract 1² to get the variance, 3.04, which here is also CV². The wait is 1 × 9 × 4.04 ÷ 2 = 18.2 seconds, twice what the simple model says.</p>
+<p>With two readers on one queue, simulated, the average wait falls to about 0.45 seconds, and 99% of all files are entered within about 9 seconds. So the clause still holds. But when two long files coincide they block everybody, and p99 for a short file is about 7.5 seconds.</p>
+<p>You could give the long files a reader of their own, if the length is known on arrival. Short files: 0.855 a second × 0.6 seconds = 51% busy, so the wait is 0.6 × (0.513 ÷ 0.487) ÷ 2 = 0.32 seconds. Long files: 0.045 a second × 8.6 seconds = 39% busy, and the wait is 8.6 × (0.387 ÷ 0.613) ÷ 2 = 2.7 seconds. Over all files the average wait is about the same as before. What changed is who waits: p99 for a short file drops from about 7.5 to 2.7 seconds (simulated again), and the average long file takes 11.3 seconds instead of about 9.</p></div></details>
 <details class="fold"><summary>One queue for both readers, or one each?</summary><div>
 <p>When the work is alike, one shared queue is better. Two identical servers, each 80% busy with its own queue and a 100 ms time, give 100 ÷ 0.2 = 500 ms. With one queue in front of both, it's 100 ÷ (1 − 0.8²) = 278 ms. With two queues, one server can sit idle while work waits at the other.</p>
 <p>A shared queue is also how one caller's trouble reaches all the others. Lesson 5 picks that up.</p></div></details>
@@ -384,7 +389,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 </ul>
 <p>If any one of them is down, no order goes through. So the hours add up: 44 + 8.8 + 8.8 is about 61 hours a year. Adding counts an hour twice if two were down in it, so the true figure can only be a little better. The chain asks for 4.4.</p>
 <p>The same thing in percentages is a multiplication. If the three fail for unrelated reasons, ordering works 0.995 × 0.999 × 0.999 = 99.3% of the time.</p>
-<p>The share of time that a system does what it should is called its <b>availability</b>. When a system needs several parts at once, its availability is always below that of its weakest part.</p>
+<p>The share of time that a system does what it should is called its <b>availability</b>. When a system needs several parts at once, its availability is never above that of its weakest part.</p>
 
 <h2>Adding a second server</h2>
 <p>Most of the 61 hours come from the one server, so the natural proposal is a second one. If one fails, the other carries on. The proposal on your desk comes with a sum: each is down 0.5% of the time, so both are down together 0.5% of 0.5% of the time. That's 13 minutes a year, where it was 44 hours.</p>
@@ -399,7 +404,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 
 <h2>What happened at three internet services</h2>
 <p>Shared causes aren't a rare exception. Around 2000, David Oppenheimer and two colleagues went through the failure records of three large internet services. All three were built with redundant machines. In two of them, the largest single cause of failures that reached users was the people operating the service, mostly through configuration errors.<sup data-s="oppenheimer"></sup></p>
-<p>Spare machines absorbed many of the hardware and software faults, and far fewer of those errors. For one service the authors asked what would have helped. They judged that testing in the live system would have helped with 26 of the failures, and more spare machines with 9.<sup data-s="oppenheimer"></sup></p>
+<p>Spare machines absorbed many of the hardware and software faults, and far fewer of those errors. For one service the authors took 40 failures and asked what would have helped. They judged that testing in the live system would have helped with 26 of them, and more spare machines with 9.<sup data-s="oppenheimer"></sup></p>
 
 <h2>Worked example: where the other hours go</h2>
 <p>With two servers, something has to send each request to one that works. That's a load balancer, and it's one more part that can fail. Yours is up 99.99% of the time, so add 0.9 hours. Now take the remaining parts in turn.</p>
@@ -411,10 +416,17 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <li><p><b>Add it up.</b> 4.6 + 0.9 + 0.5 = 6.0 hours a year, or 99.93%.</p></li>
 </ol>
 <div class="two"><div>
-<p>You've gone from 61 hours to 6, and the chain asks for 4.4. What's left is nearly all the servers' shared tenth. Releasing to one server at a time should cut it, because a bad release would then be caught on the first one. But you don't know yet by how much.</p>
-<p>A promise of 99.9%, or 8.8 hours, fits with nearly 3 hours to spare. You need those. If the switch worked only half the time, the database alone would take 4.4 hours, and the total would be 9.9.</p>
+<p>You've gone from 61 hours to 6, and the chain asks for 4.4. What's left is nearly all the servers' shared tenth. Releasing to one server at a time should cut it, because a bad release would then be caught on the first one. But you don't know yet by how much, and lesson 9 comes back to it.</p>
+<p>A promise of 99.9%, or 8.8 hours, leaves nearly 3 hours to spare. You need those. If the switch worked only half the time, the database alone would take 4.4 hours, and the total would be 9.9.</p>
 <p>So the switch has to be tried regularly, on purpose. Here's a piece of practice advice: run on the standby for a day every month. Common reasons for a switch to fail are ordinary ones. The standby has fallen behind, or its password has expired, or it's too small for the load. Each stays hidden until somebody tries.</p>
 </div><div id="fig-hours"></div></div>
+
+<h2>An average, and a promise for one year</h2>
+<p>The 6.0 hours are an average over many years. The clause is judged on a single year, and outages don't arrive in even portions. One switch that fails costs 4.4 hours by itself. So some years will go over 8.8 even if every figure in your sum is right. When we simulated it, that was roughly one year in six.</p>
+<p>So before you sign, ask what a missed year costs. If the chain gets part of its fees back, you can plan for that. If one missed year lets it cancel the contract, the same promise is a much bigger risk. That belongs in the answer too.</p>
+
+<h2>What it costs</h2>
+<p>The second server is $18,000 a year and the load balancer $6,000. The standby has to be as large as the main database before it can take over, which is another $6,000. Together that's $30,000 a year. Setting up the two servers takes three weeks, the automatic switch three, and the first drills one.</p>
 
 <div class="def">
 <p><b>Availability:</b> the share of time, or better of requests, for which the system does what it should. For one part that fails and gets repaired, it's the average time it runs before failing, divided by that time plus the average time to repair.</p>
@@ -423,13 +435,16 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 </div>
 
 <h2>What you can answer on clause 4</h2>
-<div class="change"><b>Not as written. Offer 99.9%</b>We can promise 99.9% over a year, which is 8.8 hours. It takes a second server, an automatic switch to the standby, and a drill every month: about $30,000 a year and seven weeks of work. We could look at 99.95% after a year with the new setup. We give up half a day a month for the drill.</div>
+<div class="change"><b>Not as written. Offer 99.9%</b>We can promise 99.9% over a year, which is 8.8 hours. It takes a second server, an automatic switch to the standby, and a drill every month: about $30,000 a year and seven weeks of work. If we miss it in one year, the chain gets part of its fees back, and can't cancel for that alone. We could look at 99.95% after a year with the new setup. We give up half a day a month for the drill.</div>
 
 <h2>Going deeper</h2>
 <details class="fold"><summary>The sum for shared causes, as a formula</summary><div>
 <p>The drawing computes βu + ((1 − β)u)<sup>n</sup>. Here u is one copy's down time, n the number of copies, and β the shared part, called the <b>beta factor</b> in reliability engineering.<sup data-s="sintef"></sup> For two servers it's 0.1 × 0.005 + (0.9 × 0.005)² = 0.00052, or 4.6 hours a year.</p>
 <p>It assumes that the rest is independent, that any one copy can carry the load, and that switching between copies is instant and never fails.</p>
 <p>You rarely know β. Estimate it from your own record, by comparing how long both copies were down together with how long independence predicts. Exercise 3 does this.</p></div></details>
+<details class="fold"><summary>How did you get one year in six?</summary><div>
+<p>By simulating 200,000 years of the plan. The switch and its failures are as in the worked example, with two database failures a year on average. The load balancer and the servers' separate failures are spread evenly. The shared failures come at random, and their lengths vary widely around their average.</p>
+<p>The records don't say how many shared failures to expect, and the answer depends on that. With two long ones a year, 23% of years went over 8.8 hours. With six shorter ones it was 16%, and with twelve 11%. So take it as somewhere between one year in four and one in nine.</p></div></details>
 <details class="fold"><summary>How large is the shared part in practice?</summary><div>
 <ul>
 <li>In safety equipment on six offshore installations, engineers went through about 12,000 maintenance reports. By type of equipment, they put the shared part of failures at 11% to 20%. The handbook they were checking had said 5% to 7%.<sup data-s="sintef"></sup></li>
@@ -506,7 +521,7 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 <p>Asynchronous code doesn't remove the need. A waiting request no longer holds a thread, but it still holds a connection, memory and a place in somebody's pool.</p></div></details>
 <details class="fold"><summary>Should you stop asking a slow service altogether?</summary><div>
 <p>With the two limits, every visitor still waits 300 ms for nothing, and the slow service gets no rest. A <b>circuit breaker</b> goes further. After, say, half of the last 20 calls have failed, it stops calling for 30 seconds, and then lets one call through to see.</p>
-<p>Opinions differ on it. Amazon's guidance holds that circuit breakers give a system a second mode that's hard to test and can lengthen recovery, and it prefers capping retries.<sup data-s="aws"></sup> In a large test on one sample shop application, more retry attempts raised response times and brought few extra successes, and how well a circuit breaker did depended on the queue length it was set to.<sup data-s="mesh"></sup></p></div></details>
+<p>Opinions differ on it. Amazon's guidance holds that circuit breakers give a system a second mode that's hard to test and can lengthen recovery, and it prefers capping retries.<sup data-s="aws"></sup> In a large test on one sample shop application, one retry left fewer failed requests than none. More than one raised response times slightly and brought few extra successes. And how well a circuit breaker did depended on the queue length it was set to.<sup data-s="mesh"></sup></p></div></details>
 <details class="fold"><summary>Where this stops working</summary><div>
 <ul><li>A time limit set from a quiet week fires in a busy one, and turns slowness into failure. Set it from a high percentile of the part's time under load, and look again when the load changes.</li>
 <li>After a call has timed out, you don't know whether the work was done. For a payment, asking again is a risk, and so is not asking.</li>
@@ -520,7 +535,7 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 
 <section id="v-lesson-6">
 <h1>Lesson 6: An overload that outlasts its cause</h1>
-<p>Lesson 5 was about parts that an order doesn't need. This one is about a part that every order needs. Inventory answers the platform's questions about stock, for each product page and each order, and nothing can be sold without it.</p>
+<p>Lesson 5 was about parts that an order doesn't need. This one is about a part that every order needs. Inventory answers the platform's questions about stock, for every product on a page and every line of an order, and nothing can be sold without it.</p>
 <p>No clause names Inventory. But your answer on clause 4 was a sum of hours, and it counted failures that are over once something has been repaired. Before you rely on it, you want to know whether the chain's traffic could cause a failure that goes on after that.</p>
 
 <h2>Inventory in the busy hour</h2>
@@ -528,11 +543,12 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 <p>Every day, toward the end of the busy hour, a backup runs for 20 seconds. While it runs, Inventory can handle only 500 a second. Today nobody notices, because 470 fits.</p>
 <p>One more thing matters here, and it's how the callers behave. They don't wait for long. If Inventory hasn't answered in one second, they give up and ask again, up to four times in all.</p>
 <h2>The same backup, with the chain's traffic</h2>
-<p>The drawing runs this second by second. It starts with today's 470, where the backup does nothing. Before you set the load to 700, make a guess: for how long after the backup ends will people still go without an answer?</p>
+<p>The drawing runs this second by second. It starts with today's 470, where the backup does nothing. The next step is 700. Make a guess first: for how long after the backup ends will people still go without an answer?</p>
 <div class="two"><div>
-<label style="flex-wrap:wrap">Normal load: <b id="meta-lv"></b><input type="range" style="flex:1 1 200px;width:auto" id="meta-l" min="200" max="950" step="10" value="470"></label>
-<label>Attempts per request <select id="meta-k"><option>1</option><option>2</option><option>3</option><option selected>4</option></select></label>
-<label>Requests it has no room for <select id="meta-m"><option value="queue">wait in the queue</option><option value="shed">are refused at once</option></select></label>
+<label>Once the backup is over, people go without an answer <select id="meta-guess"><option value="">your guess...</option><option value="0">not at all</option><option value="20">for about 20 seconds</option><option value="60">for about a minute</option><option value="inf">until the load drops</option></select></label>
+<label style="flex-wrap:wrap">Normal load: <b id="meta-lv"></b><input type="range" style="flex:1 1 200px;width:auto" id="meta-l" min="200" max="950" step="10" value="470" disabled></label>
+<label>Attempts per request <select id="meta-k" disabled><option>1</option><option>2</option><option>3</option><option selected>4</option></select></label>
+<label>Requests it has no room for <select id="meta-m" disabled><option value="queue">wait in the queue</option><option value="shed">are refused at once</option></select></label>
 <p id="meta-say" aria-live="polite"></p>
 </div><div id="fig-meta"></div></div>
 <p>At 700 the backup is over after 20 seconds as before, and Inventory doesn't recover at all. Here's why, one step at a time.</p>
@@ -610,8 +626,10 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 <h2>Six ways to go wrong at one crossing</h2>
 <p>Take the message that crosses the second boundary. The console tells Contacts: "the record of person 1702, asked for by agent 9". What could be wrong with it?</p>
 <p>You could try to think of everything, and you'd forget something. Microsoft's method uses a list of six kinds of threat, known by its first letters as <b>STRIDE</b>.<sup data-s="stride"></sup> You go through the six and ask, for each, where the platform answers it.</p>
+<p>Take the first one, spoofing, which means posing as somebody else. It could happen here in two ways. Something other than the console could send the message, so Contacts checks which program is calling. Or the console could name the wrong agent. So when an agent signs in, they get a token: a signed note that says who they are and what their role is, and that nobody can alter unnoticed. The console passes the token on, and Contacts believes the token and not the console.</p>
+<p>The other five go the same way.</p>
 <div class="scroll"><table><thead><tr><th>What could go wrong</th><th>At this crossing</th><th>What Contacts does about it</th></tr></thead><tbody>
-<tr><td><b>S</b>poofing: posing as another</td><td>Something other than the console sends the message, or it names another agent</td><td>Checks which program is calling, and checks a signed token that proves who the agent is</td></tr>
+<tr><td><b>S</b>poofing: posing as another</td><td>Something other than the console sends the message, or it names another agent</td><td>Checks which program is calling, and checks the agent's token</td></tr>
 <tr><td><b>T</b>ampering: changing data</td><td>Somebody on the network changes the message on its way, or the record on its way back</td><td>Takes only encrypted connections, on which a change is noticed</td></tr>
 <tr><td><b>R</b>epudiation: denying it later</td><td>Agent 9 says they never opened that record</td><td>Writes down every lookup itself, in a log that neither the console nor an agent can change</td></tr>
 <tr><td><b>I</b>nformation disclosure</td><td>The answer contains more than the agent needs, or a list of everybody</td><td>Returns one person at a time, and only the fields that an agent works with</td></tr>
@@ -620,16 +638,17 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 <p>Every answer in the last column is in Contacts. That's the point of working it through for one crossing. If the console did the checking, whoever took over the console would have switched the checks off.</p>
 <p>The list helps you look, but it doesn't find everything. In one study, student teams used it on a system that experts had analyzed too, and they found only 36% of the threats on the experts' list.<sup data-s="scandariato"></sup> So a finished table doesn't prove that the crossing is safe.</p>
 
-<h2>Worked example: from 4,000 people to 200</h2>
-<p>The table says what Contacts has to do. Clause 6 also asks for a number, so now work out how far a stolen session still gets.</p>
+<h2>Worked example: from 4,000 people to fewer than 200</h2>
+<p>The table says what Contacts has to do. Clause 6 also asks for a number, so now work out how far a stolen account still gets.</p>
 <ol class="work">
 <li><p><b>One person at a time.</b> An agent finds a person by order number or email address, and there's no request that returns a list. So a thief has to ask for each record separately, and that can be counted.</p></li>
-<li><p><b>Limit each agent.</b> Agents look up about 40 people a day. Allow 100 an hour, and raise an alarm when somebody reaches 100 within 24 hours. Contacts does the counting, from the agent's signed token.</p></li>
+<li><p><b>Set a limit and an alarm.</b> Agents look up about 40 people a day. The limit is hard: no agent can open more than 100 records in an hour. The alarm is a warning: somebody is called when an agent reaches 100 in any 24 hours. Contacts does the counting, by the name in the token.</p></li>
 <li><p><b>Work out what a thief could still take.</b> At full speed the alarm goes off after an hour, with 100 records gone. If somebody reacts within the next hour and blocks the account, it's 200 at most. That's the 5% in the clause.</p></li>
-<li><p><b>Look at what that depends on.</b> If the alarm goes off at night and nobody sees it for 12 hours, the thief takes up to 1,200 more. With the first 100 that's 1,300 records, or about a third.</p></li>
-<li><p><b>Think of a patient thief.</b> Ninety records a day never set off the alarm, and after three days that's more than 200. So a login has to end after a day, and a new one needs the agent's own phone or key. Then a stolen session is worth one day at most.</p></li>
+<li><p><b>Look for a thief who gets past that.</b> One comes at night. If nobody sees the alarm for 12 hours, up to 1,200 more records go, and with the first 100 that's 1,300, about a third. Another is patient. Ninety records a day never set off the alarm, and after three days that's 270.</p></li>
+<li><p><b>Add a limit that needs nobody to be awake.</b> The chain's 4,000 are about 4% of all the people in the records, so an agent who looks up 40 a day meets fewer than 40 of them in a month. Let Contacts count how many different people of one customer an account has opened in the last 30 days. At 150 it gives that account no more of that customer's people, until a supervisor has looked into it.</p><p>Now it's 150 at most, by day or night, in one hour or spread over a month.</p></li>
+<li><p><b>Say what's left.</b> A thief who stays under 150 could pass 200 in the second month. So each week a supervisor sees the accounts that have opened more than 75 in 30 days, twice what's normal. Somebody who takes no more than an agent would can't be told from an agent, but then 200 records take many months.</p></li>
 </ol>
-<p>So the clause can be kept only if somebody answers that alarm at any hour. That's a duty for people, and it costs money every month. Or you could lower the limit at night, when few agents work.</p>
+<p>Shouldn't a stolen login simply expire? Ending each login after a day, and asking for the agent's own phone or key at the next one, does help if the thief has only copied the session. It doesn't help if the laptop itself is taken over, as in our story, because the agent signs in on it again the next morning. That's why the counting follows the account and not the login.</p>
 <p>The amount that one compromised part can reach is often called its <b>blast radius</b>. None of these steps makes a theft less likely. They make it smaller, and they make somebody notice.</p>
 
 <div class="def">
@@ -639,7 +658,7 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 </div>
 
 <h2>What you can answer on clause 6</h2>
-<div class="change"><b>Yes for the agents' accounts, if somebody answers the alarm</b>One agent's stolen session can copy at most 200 of the chain's 4,000 records before we stop it. It takes about eight weeks, and somebody on call at all hours. We give up the customer list in the console. The few system administrators can still reach more, and the clause has to name them separately.</div>
+<div class="change"><b>Yes for the agents' accounts</b>One agent's stolen account can open at most 150 of the chain's 4,000 records in a month before we stop it. It takes about eight weeks. We give up the customer list in the console, and a supervisor has to check accounts that reach a limit. The few system administrators can still reach more, and the clause has to name them separately.</div>
 
 <h2>Going deeper</h2>
 <details class="fold"><summary>The principles behind these moves</summary><div>
@@ -659,7 +678,9 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 <p>In the study of student teams, 81% of the threats they reported were right. They found 36% of the reference list, at a rate of 1.8 an hour, and denial of service was the category most often missed.<sup data-s="scandariato"></sup> In a later experiment with 22 student teams, only about 40% of the reported threats were right.<sup data-s="replication"></sup> These were students, new to the method and to the system.</p>
 <p>Practitioners are harder to measure. New York City's cyber defense staff were trained in a different method, and 25 of them wrote plans. The organization put eight kinds of control from those plans in place. Over 120 days it logged results such as five privileged accounts that held because of the new sign-in step.<sup data-s="newyork"></sup> There was no comparison group. We found no study that shows systems analyzed in advance get breached less.</p></div></details>
 <details class="fold"><summary>Where this stops working</summary><div>
-<ul><li>The drawing shows the flows you intended. A forgotten admin page, a log full of personal data or a shared test account isn't on it.</li>
+<ul><li>The limits are for each agent. Somebody who takes over the console itself can use the token of every agent who's signed in, and each token has its own 150. Contacts should also have an alarm on what the console asks for as a whole.</li>
+<li>The 150 fits agents who serve all customers. If a few agents worked for the chain alone, they'd reach it in ordinary work, and the limit would have to come from their own figures, or each lookup be tied to an open call.</li>
+<li>The drawing shows the flows you intended. A forgotten admin page, a log full of personal data or a shared test account isn't on it.</li>
 <li>Narrow rights decay. Every urgent fix adds a permission, and nobody removes one. Compare what's granted with what's used, on a schedule.</li>
 <li>Structure limits what a stolen identity can do. It doesn't help when the flaw is in the one place that checks.</li></ul></div></details>
 
@@ -675,10 +696,13 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 <div class="change"><b>Clause 7</b>Every order is recorded in an audit trail before it is confirmed. No confirmed order is lost, even if the Supplier loses a whole site.</div>
 <p>Two of your teams have already sketched how to do it, and each sketch is reasonable. This lesson looks at what the two do to the promises you've already worked out.</p>
 
+<h2>Where clause 1 stands</h2>
+<p>To check the sums, one engineer has put rough versions of the earlier changes on a test system. They're good enough to measure, and not fit for customers. The weeks in your answers are for the finished work.</p>
+<p>A test tool sent orders at the rate that you expect with the chain, and 99% of them were confirmed within 740 ms. That's only 40 better than today's 780. The time limit on the payment step won much more than that, but the other steps are slower with half as many orders again, and took most of it back. Clause 1 still holds, with 60 ms to spare.</p>
+
 <h2>What each request adds</h2>
-<p>You've tried the changes from the earlier lessons on a test system. A test tool sent orders at the rate that you expect with the chain, and 99% of them were confirmed within 740 ms, so clause 1 holds with 60 ms to spare.</p>
 <p><b>The audit trail.</b> The company has an audit service that keeps records nobody can change. The first team wants to send it every order, and confirm the order when the record is in. That takes 15 ms.</p>
-<p><b>The second site.</b> The second team wants a copy of every order at another site, far enough away that one flood or power cut can't reach both. A message takes 22 ms to get there and back. Saving an order writes to the database four times, and each write would wait for the other site to confirm. Four times 22 is 88 ms.</p>
+<p><b>The second site.</b> The second team wants a copy of every order at another site, far enough away that one flood or power cut can't reach both. A message takes 22 ms to get there and back. Orders saves an order in four separate transactions, and each would wait until the other site has confirmed it. Four times 22 is 88 ms.</p>
 <p>These delays hardly vary, so they move every order by about the same amount:</p>
 <p class="eq">740 + 15 + 88 = 843 ms</p>
 <p>Clause 1 is now broken. And look at clause 4. The audit service is up 99.9% of the time, which is 8.8 hours down a year, and now no order goes through without it. Your 6 hours have become nearly 15, where you wanted to promise 8.8.</p>
@@ -686,30 +710,24 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 
 <h2>Worked example: making room again</h2>
 <div class="two"><div><ol class="work">
-<li><p><b>Look for waste first.</b> The four database writes belong to one order. They can go to the other site together and be confirmed once. That's 22 ms where it was 88, so the total is 740 + 15 + 22 = 777 ms. Nobody gave anything up, except some work on the code.</p></li>
+<li><p><b>Look for waste first.</b> The four transactions belong to one order, and can become a single one. Then the order waits for the other site once. That's 22 ms where it was 88, so the total is 740 + 15 + 22 = 777 ms. Nobody gave anything up, except some work on the code.</p></li>
 <li><p><b>Ask what the auditors need.</b> They need a record of every order that can't be lost. They don't need it in the audit service within 15 ms. So write the record into your own database in the same transaction as the order, and let a small program send it on a moment later.</p><p>The 15 ms are gone. And if the audit service is down for an hour, orders go on and the records wait.</p></li>
 <li><p><b>Say what that costs.</b> Until it's sent on, the record sits in a database that your own people administer, and one of them could alter it. The chain's auditors have to accept that, or ask for a signature on each record.</p></li>
-<li><p><b>Price what's left.</b> The second site still costs 22 ms on every order. And if the line to it is down, orders stop. The line is up 99.99% of the time, which adds 0.9 hours a year.</p></li>
+<li><p><b>Count the second site's own hours.</b> Every order now waits for the other site, so when that can't be reached, orders stop. One database there, as reliable as yours, would be down 8.8 hours a year and break clause 4, just as the audit service did. So the other site keeps two copies, and either one may confirm. The line and the pair together can be reached 99.99% of the time, which adds 0.9 hours.</p></li>
 </ol></div><div id="fig-fit"></div></div>
-<p>So you end up at 762 ms and about 6.9 hours a year. Both promises hold, with less to spare than before.</p>
-<p>There's one real choice here, and it's in step 4. You could confirm the order at once and copy it to the other site a little later. Then nobody waits 22 ms, and nothing stops when the line is down. But the copy would run about two seconds behind. At 15 orders a second in the busy hour, losing the first site would lose about 30 confirmed orders.</p>
-<p>The clause says none, so you wait for the other site. But it's worth asking the chain. They may not have known that they were choosing between 30 orders once in many years and a little time on every order.</p>
-<p>Most collisions can be settled as in steps 1 and 2, because requests usually arrive as solutions, and there's another solution that costs less. What remains is a <b>trade-off</b>: more of one quality for less of another, with no way around it. It belongs to whoever can say what each side is worth. How to run that conversation is in <a href="../ARCH-100/#lesson-10">ARCH-100, lesson 10</a>.</p>
+<p>So you end up at 762 ms and about 6.9 hours in an average year. Both offers stand, with less to spare than before.</p>
 
-<h2>What the next step up would cost</h2>
-<p>That leaves clause 4, where you wanted to offer 99.9% and the chain had asked for 99.95%. Sales asks whether you couldn't simply spend more. You can, so the question becomes what each step buys.</p>
-<p>The finance director puts an hour without orders at about $8,000, counting lost sales and people who can't work. And you've asked for prices. The second site of clause 7 doesn't help here, because it only keeps a copy of the orders. To reach 99.95%, you'd run the platform itself in a second building nearby, with its own power and network. To reach 99.99%, you'd run it live in another part of the country as well.</p>
-<div class="two"><div class="scroll"><table><thead><tr><th>Step</th><th>Down a year</th><th>Added cost a year</th><th>Cost per hour avoided</th></tr></thead><tbody>
-<tr><td>Today</td><td>61.3 h</td><td></td><td></td></tr>
-<tr><td>The plan so far, 99.9%</td><td>6.9 h</td><td>$30,000</td><td>$551</td></tr>
-<tr><td>Second building, 99.95%</td><td>4.4 h</td><td>$40,000</td><td>$16,000</td></tr>
-<tr><td>Second region, 99.99%</td><td>0.9 h</td><td>$220,000</td><td>$62,857</td></tr></tbody></table></div><div id="fig-nines"></div></div>
-<p>The last column is the added cost divided by the hours that this step removes. The plan so far removes 54.4 hours for $30,000, which is $551 for each. The second building removes only 2.5 more, and costs $40,000, so each of those hours costs $16,000.</p>
-<p>An hour is worth $8,000. So the plan so far is a bargain, and the next step costs twice what it saves. That's the reason to give Sales for offering 99.9%.</p>
-<p>It also tells them what would change your mind. If the chain won't sign without 99.95%, then those 2.5 hours are worth the whole contract, and $40,000 a year may be cheap.</p>
+<h2>The choice that's left</h2>
+<p>The 22 ms and the 0.9 hours are still there, and there's one way to avoid them. You could confirm the order at once and copy it to the other site a little later. Then nobody waits, and nothing stops when the other site can't be reached. But the copy would run about two seconds behind. In the busy hour, with 1.5 orders a second, losing the first site would lose about three confirmed orders.</p>
+<p>The clause says none, so you wait for the other site. But it's worth asking the chain. They may not have known that they were choosing between three orders once in many years and a little time on every order.</p>
+<p>Most collisions can be settled as in steps 1 and 2, because requests usually arrive as solutions, and there's another solution that costs less. What remains is a <b>trade-off</b>: more of one quality for less of another, with no way around it. It belongs to whoever can say what each side is worth. How to run that conversation is in <a href="../ARCH-100/#lesson-12">ARCH-100, lesson 12</a>.</p>
+
+<div class="def">
+<p><b>Trade-off:</b> a choice in which one quality can be had only by giving up some of another. Before you call it that, check that no other solution avoids the loss.</p>
+</div>
 
 <h2>What you can answer on clause 7</h2>
-<div class="change"><b>Yes, with one point to agree</b>Every order is recorded with the order itself, and reaches the audit service shortly afterwards. No confirmed order is lost with a site. It takes about four weeks, and $12,000 a year for the line and the copy. We give up 22 ms on every order, and ordering stops when the line to the second site is down.</div>
+<div class="change"><b>Yes, with one point to agree</b>Every order is recorded with the order itself, and reaches the audit service shortly afterwards. No confirmed order is lost with a site. It takes about four weeks, and $12,000 a year for the line and the two copies. We give up 22 ms on every order, and ordering stops when the second site can't be reached.</div>
 
 <h2>Going deeper</h2>
 <details class="fold"><summary>Which decisions usually cost another quality?</summary><div>
@@ -723,28 +741,83 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 <tr><td>Split a service to isolate failures</td><td>Containment, smaller reach</td><td>Latency, and a change that used to be one release</td></tr></tbody></table></div></div></details>
 <details class="fold"><summary>When a check can't be made, do you let people in?</summary><div>
 <p>Say the service that holds permissions doesn't answer. To <b>fail open</b> and let people in protects availability. To <b>fail closed</b> and keep them out protects security. Choose for each operation, and not for the system as a whole. An agent who looks up an order's status may go on with permissions that are ten minutes old. A large refund waits.</p></div></details>
+<details class="fold"><summary>What can go wrong with a second copy?</summary><div>
+<p>That keeping copies can cost correctness is well documented. A study of 136 failures caused by network splits in 25 distributed systems found that 80% were catastrophic, such as lost data or stale reads, and 90% were silent. 21% left damage that stayed after the network healed.<sup data-s="partition"></sup> These are widely used systems, and many were designed with such splits in mind. But the sample is of reported failures, so it doesn't say how often splits are survived. What late copies do to readers is in <a href="../ARCH-102/">ARCH-102</a>.</p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul><li>You could add 22 ms to a p99 only because that delay is nearly the same for every order. A step whose time varies needs a row in the budget of lesson 1.</li>
+<li>Here two requests met two promises. With more of each, keep a table: a row for each request, a column for each promise, and a number in every cell that changes.</li></ul></div></details>
+
+<h2>Exercises</h2>
+<div id="x-8"></div>
+<h2>Reading</h2>
+<p>Alquraan and others, 2018.<sup data-s="partition"></sup> Read the findings on choosing a new leader, and ask which of them your own failover relies on not happening.</p>
+</section>
+
+<section id="v-lesson-9">
+<h1>Lesson 9: When the next step up isn't worth its price</h1>
+<p>Seven clauses now have an answer, and one of those answers was "not as written". In lesson 4, the chain asked for ordering to work 99.95% of the year, and you offered 99.9%. Sales took that to the chain, and has come back with a fair question: couldn't you simply spend more?</p>
+<p>You could. So you'd like to know what more money buys, one step at a time, and where it stops being worth it.</p>
+
+<h2>What an hour is worth</h2>
+<p>To judge a price, you need something to set it against. The finance director puts an hour without orders at about $8,000. Most customers order again later, so this counts only the margin on orders that go elsewhere, and the people who can't work.</p>
+<p>And this is how far the plan has come. Ordering was down 61.3 hours last year. With the changes of lesson 4, and the second site of lesson 8, the average would be 6.9. To keep 99.95%, it would have to be 4.4 or less.</p>
+
+<h2>First, a step that needs no new machines</h2>
+<p>Of the 6.9 hours, 4.4 come from causes that hit both servers together. You go back to your records, and about half of those hours followed a release that went wrong. As planned, both servers get a release within a minute of each other.</p>
+<p>So release to one server first, and watch it for an hour before the other gets the same. A bad release then stops one server, and orders go on through the other. If that catches nearly all of them, it takes away 2.2 hours:</p>
+<p class="eq">6.9 − 2.2 = 4.7 hours</p>
+<p>It takes two weeks of work, and no yearly cost. An engineer's week costs about $3,500, so that's $7,000 once. You do give something up. For an hour, the old version and the new one run side by side, so every release has to work next to the one before it.</p>
+<p>It still isn't 4.4. And the 2.2 is a hope until you've done it for a while, because some faults don't show in the first hour.</p>
+
+<h2>Worked example: the price of each step</h2>
+<p>For anything beyond that, you've asked for prices. The second site of clause 7 doesn't help, because it only keeps a copy of the orders.</p>
+<ol class="work">
+<li><p><b>A second building nearby.</b> The platform itself would run there as well, with its own power, network and load balancer. That takes away about 1.2 of the 4.7 hours, and costs $40,000 a year. At 3.5 hours you'd be inside 99.95%.</p></li>
+<li><p><b>A second region.</b> The platform would run live in another part of the country too. That could bring it to 99.99%, or 0.9 hours, for $220,000 a year more.</p></li>
+<li><p><b>Divide each price by what that step adds.</b> The second building is $40,000 for 1.2 hours, which makes $33,333 for each. Don't divide by all the hours saved since today. Those you get without the building.</p></li>
+</ol>
+<div class="two"><div class="scroll"><table><thead><tr><th>Step</th><th>Down a year</th><th>Added cost</th><th>Cost per hour avoided</th></tr></thead><tbody>
+<tr><td>Today</td><td>61.3 h</td><td></td><td></td></tr>
+<tr><td>The plan so far</td><td>6.9 h</td><td>$30,000 a year</td><td>$551</td></tr>
+<tr><td>Releases to one server first</td><td>4.7 h</td><td>$7,000 once</td><td>$3,182 in the first year</td></tr>
+<tr><td>Second building</td><td>3.5 h</td><td>$40,000 a year</td><td>$33,333</td></tr>
+<tr><td>Second region</td><td>0.9 h</td><td>$220,000 a year</td><td>$84,615</td></tr></tbody></table></div><div id="fig-nines"></div></div>
+<p>The plan so far removes 54.4 hours for $30,000, which is $551 for each. The seven weeks of work from lesson 4 aren't in that. They'd bring the first year to about $1,000 an hour, which is still a bargain.</p>
+<p>An hour is worth $8,000. So the first two steps are well worth doing, and a second building costs four times what it saves. That's the reason to give Sales for offering 99.9%.</p>
+
+<h2>What would change the answer</h2>
+<p>The sum rests on the $8,000, and the chain may see it differently. If it won't sign without 99.95%, then the building buys the whole contract and not 1.2 hours, and $40,000 a year may be cheap.</p>
+<p>Even then, be careful what you sign. The 3.5 hours are an average again. One failed switch to the standby takes 4.4, which is all that 99.95% allows in a year. So the building would have to come with the same terms for a missed year as in lesson 4.</p>
+
+<div class="def">
+<p><b>Cost per hour avoided:</b> what a step adds to the cost, divided by the hours of down time that it removes beyond the step before it. Compare it with what an hour is worth.</p>
+</div>
+
+<h2>What this adds to your answer on clause 4</h2>
+<div class="change"><b>The offer stays at 99.9%</b>We'll also release to one server first, which takes two weeks. After a year of measuring that, we'll look at 99.95% again. We won't buy a second building unless the chain makes 99.95% a condition. That would cost $40,000 a year. We give up releasing everywhere at once.</div>
+
+<h2>Going deeper</h2>
 <details class="fold"><summary>Is every hour worth the same?</summary><div>
-<p>Probably not. Suppose an hour down in the last days of the month costs $40,000, because that's when customers use up their budgets. If 30% of the down time falls there, the average is 0.3 × 40,000 + 0.7 × 8,000 = $17,600 an hour. Then the second building pays, just. So look at when your outages happened. Load and releases often peak together.</p>
+<p>Probably not. Suppose an hour down in the last days of the month costs $40,000, because that's when customers use up their budgets. If 30% of the down time falls there, the average is 0.3 × 40,000 + 0.7 × 8,000 = $17,600 an hour. That's twice as much as before, and still about half the price of an hour with the second building.</p>
+<p>But it points to something cheaper: make no releases in those days. So look at when your outages happened. Load and releases often peak together.</p>
 <p>Revenue divided by hours overstates the loss when customers come back later, and understates it when they don't.</p></div></details>
 <details class="fold"><summary>What's known about the price of reliability?</summary><div>
-<p>Google's reliability book says that one more increment of reliability may cost 100 times the one before. That's a remark from experience, with no data given. The same chapter does the sum above for a service with $1 million in revenue: going from 99.9% to 99.99% is worth $900.<sup data-s="risk"></sup> In this lesson's example the factors were 29 and 4. Use your own.</p>
-<p>That keeping copies can cost correctness is better documented. A study of 136 failures caused by network splits in 25 distributed systems found that 80% were catastrophic, such as lost data or stale reads, and 90% were silent. 21% left damage that stayed after the network healed.<sup data-s="partition"></sup> These are widely used systems, and many were designed with such splits in mind. But the sample is of reported failures, so it doesn't say how often splits are survived. What late copies do to readers is in <a href="../ARCH-102/">ARCH-102</a>.</p></div></details>
+<p>Google's reliability book says that one more increment of reliability may cost 100 times the one before. That's a remark from experience, with no data given. The same chapter does the sum above for a service with $1 million in revenue: going from 99.9% to 99.99% is worth $900.<sup data-s="risk"></sup> In this lesson's example, each step cost between about 2.5 and 10 times as much per hour as the one before. Use your own.</p></div></details>
 <details class="fold"><summary>Where this stops working</summary><div>
 <ul><li>Cost per hour needs outages you can imagine. It says nothing about the loss of all data, or a theft that ends the business. Handle those as limits that every design must meet, and not as prices.</li>
 <li>Some levels aren't yours to choose. Regulation and contracts set floors, and the sum only tells you what the floor costs.</li></ul></div></details>
 
 <h2>Exercises</h2>
-<div id="x-8"></div>
+<div id="x-9"></div>
 <h2>Reading</h2>
-<ul><li>"Embracing Risk", in Google's reliability book.<sup data-s="risk"></sup> Read how it treats being more reliable than the target as a cost.</li>
-<li>Alquraan and others, 2018.<sup data-s="partition"></sup> Read the findings on choosing a new leader, and ask which of them your own failover relies on not happening.</li></ul>
+<p>"Embracing Risk", in Google's reliability book.<sup data-s="risk"></sup> Read how it treats being more reliable than the target as a cost.</p>
 </section>
 
-<section id="v-lesson-9">
-<h1>Lesson 9: Testing at the chain's full volume</h1>
-<p>You now have an answer for each of the seven clauses so far. Most of them rest on sums, and only a few on measurements. The last clause asks for more than that.</p>
+<section id="v-lesson-10">
+<h1>Lesson 10: Testing at the chain's full volume</h1>
+<p>You now have an answer for each of the first seven clauses. Most of them rest on sums, and only a few on measurements. The last clause asks for more than that.</p>
 <div class="change"><b>Clause 8</b>Before the service begins, the Supplier shows by test that these commitments hold at the Customer's full volume.</div>
-<p>It's a fair thing to ask. It also has two halves. This lesson takes the full volume: how to test the speed promises so that the result means what the chain thinks it means. Lesson 10 takes the other promises, and then you answer Sales.</p>
+<p>It's a fair thing to ask. It also has two halves. This lesson takes the full volume: how to test the speed promises so that the result means what the chain thinks it means. Lesson 11 takes the other promises, and then you answer Sales.</p>
 
 <h2>A test that missed a six-second stall</h2>
 <p>One engineer has already tried out a load test, a program that sends the platform many requests and measures the answers. It was a small trial on one part of Inventory, the stock lookup. The plan was 100 lookups a second for one minute. The report said that 99% were answered within 5 ms.</p>
@@ -764,7 +837,7 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 <p>A test that sends on schedule is said to apply <b>open load</b>. A test with a fixed number of users, each waiting for an answer before sending the next request, applies <b>closed load</b>.</p>
 <p>Many test plans are closed without saying so. "500 virtual users" is an example. If each thinks for a second between requests and answers come in 180 ms, they send 500 ÷ 1.18 = 424 requests a second. When the answers slow down to two seconds, the same users send 500 ÷ 3 = 167. The system struggles, and the test goes easier on it.</p>
 <p>The chain's purchasing system won't do that. Its files arrive when they're sent. So the test for the chain has to use open load. (For an internal tool with 60 agents, closed load would be right, because agents do wait.)</p>
-<p>That's also how you got the 740 ms in lesson 8. The tool sent orders on schedule, so the figure can go into the contract's test report.</p>
+<p>That's also how you got the 740 ms in lesson 8. The tool sent orders on schedule, so the same method will do for the contract's test, once the finished work is in place.</p>
 <p>The difference is large in practice. Bianca Schroeder and two colleagues measured real servers both ways. At the same level of use, the average answer took longer under open load, in some cases ten times as long or more. Most of the test tools they looked at, in 2006, were closed.<sup data-s="open"></sup></p>
 
 <div class="def">
@@ -773,7 +846,7 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 </div>
 
 <h2>What you can answer on the first half of clause 8</h2>
-<div class="change"><b>Yes, for the three speed promises</b>We can show clauses 1 to 3 at the chain's full volume. The test sends orders, files and page requests on schedule, and measures each from the moment it was due. It takes about two weeks. What it can't show is a mix of requests that nobody thought of.</div>
+<div class="change"><b>Yes, for the three speed promises</b>We can show clauses 1 to 3 at the chain's full volume. The test sends orders, files and page requests on schedule, and measures each from the moment it was due. It takes about two weeks, on the finished system. What it can't show is a mix of requests that nobody thought of.</div>
 
 <h2>Going deeper</h2>
 <details class="fold"><summary>The name for the polite test tool's mistake</summary><div>
@@ -784,51 +857,55 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 <li>The tool can run out of room before the system does. If it can't send on time, its own delay ends up in the results.</li></ul></div></details>
 
 <h2>Exercises</h2>
-<div id="x-9"></div>
+<div id="x-10"></div>
 <h2>Reading</h2>
 <p>Schroeder, Wierman and Harchol-Balter, 2006.<sup data-s="open"></sup> Read the eight principles, and then find out which model your own load tool uses.</p>
 </section>
 
-<section id="v-lesson-10">
-<h1>Lesson 10: What a passed test lets you promise</h1>
-<p>With the load test of lesson 9 you can show that the platform is fast enough. But clause 8 says "these commitments", and most of them aren't about speed: how much of the year ordering works, what a stolen account can reach, whether an order can get lost.</p>
+<section id="v-lesson-11">
+<h1>Lesson 11: What a passed test lets you promise</h1>
+<p>With the load test of lesson 10 you can show that the platform is fast enough. But clause 8 says "these commitments", and most of them aren't about speed: how much of the year ordering works, what a stolen account can reach, whether an order can get lost.</p>
 <p>This lesson looks for a check for each of those, and asks how much you may conclude when it passes. Then you have all you need for Sales.</p>
 
 <h2>Worked example: a check for each promise</h2>
 <p>A test that can't fail tells you nothing. So for each promise, ask what you could do that would prove it false if it were.</p>
-<p>The first two rows are the load test from lesson 9. The others need something else.</p>
+<p>The first two rows are the load test from lesson 10. The others need something else.</p>
 <div class="scroll"><table><thead><tr><th>The promise</th><th>A check that could prove it false</th><th>What passing leaves open</th></tr></thead><tbody>
-<tr><td>Orders within 800 ms, files within 2 s, at full volume</td><td>Open load at the chain's volume, then higher until something breaks, with data of real size</td><td>A mix of orders that you didn't think of</td></tr>
+<tr><td>Orders within 800 ms, files within 20 s, at full volume</td><td>Open load at the chain's volume, then higher until something breaks, with data of real size</td><td>A mix of orders that you didn't think of</td></tr>
 <tr><td>The chain's page within half a second</td><td>The same test, with 600 stores spread over all 40 partitions</td><td>A day when the partitions are slow together</td></tr>
 <tr><td>Ordering works 99.9% of the year</td><td>Switch to the standby on purpose, in office hours, and run on it for a day</td><td>The next switch. And everything else that can happen in a year</td></tr>
 <tr><td>A slow part doesn't stop ordering</td><td>Make related items take 30 seconds while the load test runs</td><td>Two parts slow at once</td></tr>
-<tr><td>One agent's account reaches 200 people</td><td>Use a test agent's account to copy as many records as it can, at night, without telling whoever is on call</td><td>Another way to the same records</td></tr>
+<tr><td>One agent's account opens at most 150 of the chain's people</td><td>Use a test agent's account to copy as many records as it can, at night, without telling the supervisors</td><td>Another way to the same records</td></tr>
 <tr><td>No order is lost with a site</td><td>Cut off the first site during the test, and compare the orders at the second with the confirmations sent</td><td>A site that fails slowly</td></tr></tbody></table></div>
 <p>Three of these break something on purpose to see whether the rest behaves as you said. That's called <b>fault injection</b>. For the fourth row, note that the part is made slow, and not switched off. Lesson 5 showed why that's the harder case.</p>
 
 <h2>How much twenty good drills prove</h2>
-<p>On the test system you've switched to the standby 20 times by now, and it worked every time. In lesson 4 you assumed that it works 95% of the time. Do 20 good drills show that?</p>
+<p>The rough version on the test system has switched to the standby 20 times by now, and it worked every time. In lesson 4 you assumed that it works 95% of the time. Do 20 good drills show that?</p>
 <p>Turn the question around. Suppose the switch in truth failed 14% of the time. How likely would 20 good ones in a row be? Each works with a chance of 0.86, so all 20 do with a chance of 0.86<sup>20</sup>, which is 5%. That's unlikely, but it could happen. So the 20 drills make a failure rate above 14% implausible, and they don't tell you much below that.</p>
-<p>So you go back to your sum with 14% in place of 5%. The database would then cost 1.3 hours a year where you had 0.5, and the total, which was 6.9 after lesson 8, would be about 7.7. That's still inside the 8.8 that you want to promise. Your offer holds even if the switch is as poor as the drills allow.</p>
+<p>We chose 14% because it's the rate at which 20 good runs have a 5% chance. The usual way to say this is that the drills rule out more than 14% with 95% <b>confidence</b>.</p>
+<p>So you go back to your sum with 14% in place of 5%. The database would then cost 1.3 hours a year where you had 0.5, and the total, which was 6.9 after lesson 8, would be about 7.7. That's still inside the 8.8 that you want to promise. So the average still fits, even if the switch is as poor as the drills allow. A single bad year can still go over, and more often than in lesson 4, because there's less to spare. That's why your answer on clause 4 says what happens after a missed year.</p>
+<p>The finished switch will need its own drills. Twenty good runs of a rough version are a promising start, and no more.</p>
 <p>To show that fewer than 1% fail, you'd need 299 good drills in a row, and nobody does that. A quick rule is 3 ÷ n: after n good trials, the failure rate could still be about that high. So nobody demonstrates 99.99% by testing. What tests do is find faults. Each one found and repaired is worth more than the number of passes.</p>
 
 <div class="def">
 <p><b>Fault injection:</b> making a part fail or slow down on purpose, to see whether the rest behaves as claimed.</p>
+<p><b>Confidence:</b> 95% confidence that a rate is below some value means that, if it were higher, results as good as yours would turn up less than 5% of the time.</p>
 </div>
 
 <h2>What you tell Sales</h2>
-<p>Clause 8 takes four weeks in all: two for the load test, and two for the other checks. That was the last answer, and the eight of them fit on one page.</p>
+<p>Clause 8 takes four weeks in all, once the rest is finished: two for the load test, and two for the other checks. That was the last answer, and the eight of them fit on one page.</p>
 <div class="scroll"><table><thead><tr><th>Clause</th><th>Answer</th><th>What it takes</th><th>What we give up</th></tr></thead><tbody>
 <tr><td>1. Orders in 800 ms</td><td>Yes, if payment may be pending</td><td>3 weeks</td><td>Knowing at once, for 3 orders in 100, that they're paid</td></tr>
 <tr><td>2. The chain's page</td><td>Yes, once measured</td><td>4 weeks</td><td>A little capacity</td></tr>
-<tr><td>3. Files in 2 s</td><td>Yes</td><td>2 weeks</td><td>Entering files strictly in order</td></tr>
-<tr><td>4. Uptime</td><td>99.9%, not 99.95%</td><td>7 weeks, $30,000 a year</td><td>Half a day a month for a drill</td></tr>
+<tr><td>3. Files in 20 s</td><td>Yes</td><td>2 weeks</td><td>Entering files strictly in order</td></tr>
+<tr><td>4. Uptime</td><td>99.9%, not 99.95%, and part of the fees back for a missed year</td><td>7 weeks, $30,000 a year</td><td>Half a day a month for a drill</td></tr>
 <tr><td>5. Faults elsewhere</td><td>Yes, for parts an order doesn't need</td><td>5 weeks</td><td>Some features on bad days, and some requests when there's too much to do</td></tr>
-<tr><td>6. One stolen account</td><td>Yes, for agents</td><td>8 weeks, and somebody on call</td><td>The customer list in the console</td></tr>
-<tr><td>7. Audit and no lost orders</td><td>Yes, recorded with the order and sent on</td><td>4 weeks, $12,000 a year</td><td>22 ms on every order, and ordering while the line is down</td></tr>
+<tr><td>6. One stolen account</td><td>Yes, for agents</td><td>8 weeks</td><td>The customer list in the console, and a supervisor's time</td></tr>
+<tr><td>7. Audit and no lost orders</td><td>Yes, recorded with the order and sent on</td><td>4 weeks, $12,000 a year</td><td>22 ms on every order, and ordering while the second site can't be reached</td></tr>
 <tr><td>8. Shown by test</td><td>Yes, with a list of what the tests leave open</td><td>4 weeks</td><td></td></tr></tbody></table></div>
 <p>The work comes to 37 weeks. You have three engineers for a quarter, which is 39, so two weeks are left for everything that goes wrong. That isn't enough.</p>
-<p>So you recommend this: sign next quarter, with these answers in the contract. The service begins once the tests have passed, at the earliest a quarter after signing. The chain's overview page follows six weeks later, because it's the clause they can best wait for, and it still needs a measurement.</p>
+<p>One of the eight can wait. The chain's overview page still needs a measurement, and the chain can do without it for longer than any other. Leave its four weeks out of the quarter, and six are spare.</p>
+<p>So you recommend this: sign next quarter, with these answers in the contract. The service begins once the tests have passed, at the earliest a quarter after signing. Six weeks later the overview page follows, and with it the releases to one server first from lesson 9.</p>
 <p>Sales may push for an earlier start, and that's a fair discussion. You can now say which promise would be made without knowing whether you can keep it.</p>
 
 <h2>Going deeper</h2>
@@ -836,7 +913,7 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 <p>At Netflix, a method that chose which failures to try covered one kind of request in under 200 experiments, and found 11 new critical failures.<sup data-s="ldfi"></sup> Cheaper tests find a lot too: of the production failures in five distributed data systems, 77% could be reproduced by a unit test.<sup data-s="yuan"></sup> Much of the value is in running the error handlers at all.</p>
 <p>Against that, these are reports by the tools' authors, or studies that look back at known failures. A failure that's easy to reproduce once it's understood isn't the same as one that a test would have caught before. We found no controlled study showing that teams who inject faults have fewer outages.</p></div></details>
 <details class="fold"><summary>Can a promise be checked on every build?</summary><div>
-<p>Some can. "Every outgoing call has a time limit" can be a check in the build that lists the clients and fails on any without one. It doesn't show that the limit is a good one. But it's cheap, and it notices when somebody adds another client next spring. <a href="../ARCH-100/#lesson-9">ARCH-100, lesson 9</a> is about that kind of slow decay.</p></div></details>
+<p>Some can. "Every outgoing call has a time limit" can be a check in the build that lists the clients and fails on any without one. It doesn't show that the limit is a good one. But it's cheap, and it notices when somebody adds another client next spring. <a href="../ARCH-100/#lesson-11">ARCH-100, lesson 11</a> is about that kind of slow decay.</p></div></details>
 <details class="fold"><summary>Where tests mislead</summary><div>
 <ul><li>Breaking things in the live system uses up availability to learn about it. Start with one machine and a way to stop. Don't start while you already know of a fault that it would expose.</li>
 <li>The sum for the 20 drills assumes that they resemble a real failure and don't influence each other.</li>
@@ -844,14 +921,14 @@ async Task&lt;Item[]&gt; RelatedAsync(string sku, CancellationToken ct)
 <p>Watching the service once it's live, and how testing fits into delivery, is in the <a href="../SENG-105/">SENG</a> courses.</p></div></details>
 
 <h2>Exercises</h2>
-<div id="x-10"></div>
+<div id="x-11"></div>
 <h2>Reading</h2>
 <p>Yuan and others, 2014.<sup data-s="yuan"></sup> Read what it took to reproduce the failures they studied, and ask which of your own last outages you could have reproduced as cheaply.</p>
 </section>
 
 <section id="v-review-2">
 <h1>Review 2: the whole course</h1>
-<p>These questions mix all ten lessons, with more from the second half. They're about another system. A wholesaler runs a stock platform, and 400 suppliers send it updates on what they have. Buyers search it and reserve items. Staff in the warehouses use it through handheld devices.</p>
+<p>These questions mix all eleven lessons, with more from the second half. They're about another system. A wholesaler runs a stock platform, and 400 suppliers send it updates on what they have. Buyers search it and reserve items. Staff in the warehouses use it through handheld devices.</p>
 <div id="x-r2"></div>
 </section>
 
@@ -961,7 +1038,7 @@ const outline=parts=>{let n=0;const seq=['start'],menu=[],html=[],name=i=>$('v-'
 {
 const C=(x,y,c,r=6)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`,bar=(x,y,w,h,c,o=1)=>`<rect x="${x}" y="${y}" width="${Math.max(w,0)}" height="${Math.max(h,0)}" fill="${c}" opacity="${o}"/>`,
  poly=(p,c,w=3,x='')=>`<path d="M${p.map(a=>a.map(v=>v.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="${c}" stroke-width="${w*.6}" ${x}/>`,
- DASH='stroke-dasharray="6 6"',ms=v=>Math.round(v).toLocaleString('en-US')+' ms',pc=v=>{const p=v*100;return(p<1?p.toPrecision(2):p<10?p.toFixed(1):Math.round(p))+'%'};
+ DASH='stroke-dasharray="6 6"',sec=v=>v.toFixed(1)+' s',pc=v=>{const p=v*100;return(p<1?p.toPrecision(2):p<10?p.toFixed(1):Math.round(p))+'%'};
 
 /* ---------- start ---------- */
 $('hero').innerHTML=svg(440,480,'The parts of the platform. Customers order online. Agents use the Support console. The chain sends files, which the order reader turns into orders. All three lead to Orders. Orders uses Inventory and Billing. Billing asks an outside payment provider, and the Revenue report reads from Billing.',
@@ -971,7 +1048,7 @@ $('hero').innerHTML=svg(440,480,'The parts of the platform. Customers order onli
  +box(70,190,300,60,'Orders','takes and cancels orders',B,5)
  +ar(110,254,80,296)+ar(220,254,220,296)
  +box(8,300,126,60,'Inventory','stock')+box(157,300,126,60,'Billing','invoices')+box(306,300,126,60,'Revenue','report')
- +ar(286,330,304,330)
+ +ar(302,330,286,330)
  +ar(220,364,220,410)+box(130,414,180,54,'Payment provider','another company',S));
 
 /* ---------- lesson 1 ---------- */
@@ -987,26 +1064,30 @@ $('fig-budget').innerHTML=svg(440,350,'Two bars split among the steps. Payment t
   return bar(50,a,80,h-2,c,.75)+bar(290,b,80,k-2,c,.75)+tx(210,(a+h/2+b+k/2)/2+5,t,i===3?'':'s')+ln(132,a+h/2,164,(a+h/2+b+k/2)/2,S,1.5)+ln(256,(a+h/2+b+k/2)/2,288,b+k/2,S,1.5)}).join(''))}
 
 /* ---------- lesson 2 ---------- */
-const tail=()=>{const n=+$('tail-n').value,p=+$('tail-p').value,h=+$('tail-h').value,q=h===1?p:p*(h+(1-h)*p),f=(k,z=q)=>1-(1-z)**k,X=k=>50+k*3.6,Y=v=>270-v*230,pts=z=>Array.from({length:100},(_,i)=>[X(i+1),Y(f(i+1,z))]);
- $('tail-nv').textContent=n;
- $('fig-tail').innerHTML=svg(440,330,`With ${n} calls, ${pc(f(n))} of pages wait for a slow one.`,
+const tailFig=(n,p,q)=>{const f=(k,z=q)=>1-(1-z)**k,X=k=>50+k*3.6,Y=v=>270-v*230,pts=z=>Array.from({length:100},(_,i)=>[X(i+1),Y(f(i+1,z))]);
+ return svg(440,330,`With ${n} calls, ${pc(f(n))} of pages wait for a slow one.`+(q===p?'':` Without a second copy it's ${pc(f(n,p))}.`),
   ar(50,270,50,22)+ar(50,270,432,270)+tx(62,28,'pages that wait for a slow call','s','','start')+[['50%',.5],['100%',1]].map(([t,v])=>tx(44,Y(v)+5,t,'s','','end')+ln(50,Y(v),410,Y(v),S,1,DASH)).join('')
   +[1,50,100].map(k=>tx(X(k),292,k,'s')).join('')+tx(230,318,'calls side by side','s')
-  +(h===1?'':poly(pts(p),S,2,DASH))+poly(pts(q),O,4)+C(X(n),Y(f(n)),P,8));
- $('tail-say').innerHTML=`<b>${pc(f(n))}</b> of pages wait for a slow call. `+(h===1?`For 1%, each call may be slow only ${pc(1-.99**(1/n))} of the time.`:`Without a second copy it's ${pc(f(n,p))}. About ${pc(p)} more calls are sent.`)};
-['tail-n','tail-p','tail-h'].forEach(i=>$(i).addEventListener('input',tail));tail();
+  +(q===p?'':poly(pts(p),S,2,DASH))+poly(pts(q),O,4)+C(X(n),Y(f(n)),P,8))};
+const tail=()=>{const n=+$('tail-n').value,p=+$('tail-p').value,f=k=>1-(1-p)**k;
+ $('tail-nv').textContent=n;$('fig-tail').innerHTML=tailFig(n,p,p);
+ $('tail-say').innerHTML=`<b>${pc(f(n))}</b> of pages wait for a slow call. For 1%, each call may be slow only ${pc(1-.99**(1/n))} of the time.`};
+['tail-n','tail-p'].forEach(i=>$(i).addEventListener('input',tail));tail();
+const hedge=()=>{const p=.01,h=+$('hedge-h').value,q=p*(h+(1-h)*p),f=z=>1-(1-z)**40;$('fig-hedge').innerHTML=tailFig(40,p,q);
+ $('hedge-say').innerHTML=`With a second copy, <b>${pc(f(q))}</b> of the chain's pages are slow. Without it, ${pc(f(p))}.`};
+$('hedge-h').addEventListener('input',hedge);hedge();
 
 /* ---------- lesson 3 ---------- */
-const queue=()=>{const r=+$('q-r').value/100,cv=+$('q-cv').value,T=u=>100+100*u/(1-u)*(1+cv)/2,X=u=>56+u*360,Y=t=>280-Math.min(t,2000)/2000*240,pts=[];for(let u=0;u<=.99;u+=.005)if(T(u)<=2000)pts.push([X(u),Y(T(u))]);
- $('q-rv').textContent=Math.round(r*100)+'%';const t=T(r),off=t>2000;
- $('fig-q').innerHTML=svg(440,340,`At ${Math.round(r*100)} percent busy, the average file is entered after ${ms(t)}.`,
-  ar(56,280,56,22)+ar(56,280,434,280)+tx(68,28,'average time','s','','start')+[500,1000,2000].map(v=>tx(50,Y(v)+5,v===2000?'2 s':v===1000?'1 s':'0.5 s','s','','end')+ln(56,Y(v),416,Y(v),S,1,DASH)).join('')
+const queue=()=>{const r=+$('q-r').value/100,cv=+$('q-cv').value,T=u=>1+u/(1-u)*(1+cv)/2,X=u=>56+u*360,Y=t=>280-Math.min(t,20)/20*240,pts=[];for(let u=0;u<=.99;u+=.005)if(T(u)<=20)pts.push([X(u),Y(T(u))]);
+ $('q-rv').textContent=Math.round(r*100)+'%';const t=T(r),off=t>20;
+ $('fig-q').innerHTML=svg(440,340,`At ${Math.round(r*100)} percent busy, the average file is entered after ${sec(t)}.`,
+  ar(56,280,56,22)+ar(56,280,434,280)+tx(68,28,'average time','s','','start')+[5,10,20].map(v=>tx(50,Y(v)+5,v+' s','s','','end')+ln(56,Y(v),416,Y(v),S,1,DASH)).join('')
   +[0,.3,.6,.9].map(u=>tx(X(u),302,u*100+'%','s')).join('')+tx(236,328,'how busy the reader is','s')+poly(pts,O,4)
-  +(off?ar(X(r),80,X(r),44,P)+tx(X(r)-10,74,ms(t),'',P,'end'):C(X(r),Y(t),P,8)+tx(X(r)+(r<.3?0:-14),Y(t)-14,ms(t),'',P,r<.3?'start':'end')));
+  +(off?ar(X(r),80,X(r),44,P)+tx(X(r)-10,74,sec(t),'',P,'end'):C(X(r),Y(t),P,8)+tx(X(r)+(r<.3?0:-14),Y(t)-14,sec(t),'',P,r<.3?'start':'end')));
  return t};
-const qsay=()=>{const r=+$('q-r').value/100,t=queue();if(!$('q-r').disabled)$('q-say').innerHTML=`${(r*10).toFixed(1)} files a second. Average time <b>${ms(t)}</b>, of which ${ms(t-100)} is waiting. By Little's law, ${(r*10*t/1000).toFixed(1)} files are in the reader.`};
+const qsay=()=>{const r=+$('q-r').value/100,t=queue();if(!$('q-r').disabled)$('q-say').innerHTML=`${Math.round(r*60)} files a minute. Average time <b>${sec(t)}</b>, of which ${sec(t-1)} is waiting. By Little's law, ${(r*t).toFixed(1)} files are in the reader.`};
 $('q-guess').addEventListener('change',e=>{if(!e.target.value)return;['q-r','q-cv'].forEach(i=>$(i).disabled=false);$('q-r').value=90;$('q-cv').value='1';queue();
- $('q-say').innerHTML=`It takes <b>1,000 ms</b>, four times as long, with half as much traffic again. ${e.target.value==='4'?'As you guessed.':''} Now move the load, and change how much the files vary.`});
+ $('q-say').innerHTML=`It takes <b>10 seconds</b>, four times as long, with half as much traffic again. ${e.target.value==='4'?'As you guessed.':''} Now move the load, and change how much the files vary.`});
 ['q-r','q-cv'].forEach(i=>$(i).addEventListener('input',qsay));queue();
 {const U=(N,k=.0005)=>N/(1+.03*(N-1)+k*N*(N-1)),X=n=>50+n*4.5,Y=v=>270-v*9.2,pts=k=>Array.from({length:80},(_,i)=>[X(i+1),Y(U(i+1,k))]);
 $('fig-usl').innerHTML=svg(440,330,'Speedup against number of instances. In proportion, it would be a straight line. With queueing for shared work it levels off. With the cost of staying in step as well, it peaks at 44 instances and falls.',
@@ -1047,7 +1128,8 @@ const meta=()=>{const L=+$('meta-l').value,K=+$('meta-k').value,shed=$('meta-m')
   +ln(60,312,86,312,P,4)+tx(94,317,'attempts sent','s','','start')+ln(222,312,248,312,G,5)+tx(256,317,'answered in time','s','','start'));
  const hit=good.some((g,t)=>t>=20&&g<L*.99);
  $('meta-say').innerHTML=!hit?`The backup leaves room for ${L} a second, so nothing happens.`:ok?(shed?`During the backup some are refused. Then it <b>recovers by itself</b>.`:L*K<1000?`The queue builds, then drains. It <b>recovers</b>, because ${L} × ${K} = ${(L*K).toLocaleString('en-US')} is under 1,000.`:`The queue builds, but nobody waits longer than a second, so nobody asks again. It <b>recovers</b>.`):L*K<1000?`The queue is draining, but only at ${1000-L*K} a second, so it's <b>still behind</b> at two minutes.`:`The backup ended at 40 seconds. Two minutes in, the service is <b>still down</b>: ${L} × ${K} = ${(L*K).toLocaleString('en-US')} attempts a second against a capacity of 1,000.`};
-['meta-l','meta-k','meta-m'].forEach(i=>$(i).addEventListener('input',meta));meta();
+['meta-l','meta-k','meta-m'].forEach(i=>$(i).addEventListener('input',meta));meta();$('meta-say').textContent='Choose a guess to unlock the controls.';
+$('meta-guess').addEventListener('change',e=>{if(!e.target.value)return;['meta-l','meta-k','meta-m'].forEach(i=>$(i).disabled=false);$('meta-l').value=700;$('meta-k').selectedIndex=3;$('meta-m').value='queue';meta();if(e.target.value==='inf')$('meta-say').innerHTML+=' As you guessed.'});
 
 /* ---------- lesson 7 ---------- */
 $('fig-dfd').innerHTML=svg(440,410,'The path of one request. The agent browser sends it to the console, across trust boundary 1. The console asks Contacts, across boundary 2. Only Contacts reads the records, and it writes each lookup to a log that can only be added to.',
@@ -1058,18 +1140,19 @@ $('fig-dfd').innerHTML=svg(440,410,'The path of one request. The agent browser s
  +ln(10,252,200,252,P,3,DASH)+tx(208,236,'2 the console','',P,'start')+tx(208,256,'can be taken over','',P,'start'));
 
 /* ---------- lesson 8 ---------- */
-{const X=v=>110+(v-700)*1.95,R=[['before clause 7',740,0,0,''],['as the two teams sketched it',740,15,88,'843'],['the four writes confirmed once',740,15,22,'777'],['and the record saved with the order',740,0,22,'762']];
-$('fig-fit').innerHTML=svg(440,384,'Time at the 99th percentile against the 800 millisecond limit. Before clause 7 it is 740. As sketched 843. With the writes confirmed once 777. With the record saved with the order 762.',
+{const X=v=>10+v*.45,R=[['before clause 7',740,0,0,''],['as the two teams sketched it',740,15,88,'843'],['the four transactions made one',740,15,22,'777'],['and the record saved with the order',740,0,22,'762']];
+$('fig-fit').innerHTML=svg(440,360,'Time at the 99th percentile against the 800 millisecond limit. Before clause 7 it is 740. As sketched 843. With one transaction in place of four 777. With the record saved with the order 762.',
  ln(X(800),30,X(800),316,P,3,DASH)+tx(X(800),20,'limit 800 ms','',P)
- +R.map(([t,a,b,c,s],i)=>{const y=44+i*70;return tx(10,y+16,t,i?'s':'s','','start')+bar(10,y+24,X(a)-10,24,B,.7)+bar(X(a),y+24,b*1.95,24,O,.9)+bar(X(a+b),y+24,c*1.95,24,S,.8)+tx(X(a+b+c)+8,y+42,a+b+c,'',a+b+c>800?P:G,'start')}).join('')
- +bar(10,336,13,13,B,.7)+tx(30,348,'service','s','','start')+bar(110,336,13,13,O,.9)+tx(130,348,'audit','s','','start')+bar(200,336,13,13,S,.8)+tx(220,348,'second site','s','','start')+tx(10,374,'The bars start at 649 ms, not at zero.','s','','start'))}
-{const Y=v=>270-Math.log10(v/100)*78,V=[['Plan so far',30000/54.4],['2nd building',40000/2.5],['2nd region',220000/3.5]];
-$('fig-nines').innerHTML=svg(440,330,'Cost per hour avoided, on a scale where each line is ten times the last. The plan so far 551 dollars, second building 16,000, second region 62,857. An hour down costs 8,000.',
+ +R.map(([t,a,b,c,s],i)=>{const y=44+i*70;return tx(10,y+16,t,i?'s':'s','','start')+bar(10,y+24,X(a)-10,24,B,.7)+bar(X(a),y+24,b*.45,24,O,.9)+bar(X(a+b),y+24,c*.45,24,S,.8)+tx(434,y+42,a+b+c,'',a+b+c>800?P:G,'end')}).join('')
+ +bar(10,336,13,13,B,.7)+tx(30,348,'service','s','','start')+bar(110,336,13,13,O,.9)+tx(130,348,'audit','s','','start')+bar(200,336,13,13,S,.8)+tx(220,348,'second site','s','','start'))}
+/* ---------- lesson 9 ---------- */
+{const Y=v=>270-Math.log10(v/100)*78,V=[['Plan so far',30000/54.4],['Releases',7000/2.2],['2nd building',40000/1.2],['2nd region',220000/2.6]];
+$('fig-nines').innerHTML=svg(440,330,'Cost per hour avoided, on a scale where each line is ten times the last. The plan so far 551 dollars, releases to one server first 3,182, second building 33,333, second region 84,615. An hour down costs 8,000.',
  [100,1000,10000,100000].map(v=>tx(62,Y(v)+5,v<1000?'$100':'$'+v/1000+'k','s','','end')+ln(68,Y(v),430,Y(v),S,1)).join('')
- +V.map(([t,v],i)=>{const x=82+i*118;return bar(x,Y(v),84,270-Y(v),i?S:G,.75)+tx(x+42,260,'$'+Math.round(v).toLocaleString('en-US'),'','var(--bg)')+tx(x+42,292,t,'s')}).join('')
+ +V.map(([t,v],i)=>{const x=76+i*90;return bar(x,Y(v),80,270-Y(v),v>8000?S:G,.75)+tx(x+40,260,'$'+Math.round(v).toLocaleString('en-US'),'','var(--bg)')+tx(x+40,292,t,'s')}).join('')
  +ln(68,Y(8000),430,Y(8000),P,3,DASH)+tx(72,Y(8000)+20,'worth: $8,000','',P,'start')+tx(250,320,'each line is ten times the one below','s'))}
 
-/* ---------- lesson 9 ---------- */
+/* ---------- lesson 10 ---------- */
 {const X=t=>50+t*26,Y=w=>240-w*30;
 $('fig-co').innerHTML=svg(440,330,'Waiting time of each request by when it was due. During a 6 second stall, the tool records one wait of 6 seconds. The other 599 requests due in that time would have waited from 6 seconds down to nothing, and are missing.',
  ar(50,240,50,24)+ar(50,240,434,240)+tx(62,30,'time to answer','s','','start')+[3,6].map(v=>tx(44,Y(v)+5,v+' s','s','','end')).join('')
@@ -1123,7 +1206,7 @@ exercises('x-3',{tactical:[
 ['This week',`<p>Pick one of your own services. For the same busy hour, read three numbers from the monitoring: requests arriving per second, average time in the service, and average requests in progress. Check them against Little's law.</p>`,
 `<p><b>Done when:</b> the arrivals times the average time come within about 10% of the number in progress, or you've found out why they don't.</p><p>There are three common reasons. The time is measured only after the request has left a first queue. Or retries are counted once. Or rejected requests are counted in one number and not in the other. Each of these can hide a wait that your users have and your dashboard doesn't show.</p>`,GOOD]],
 strategic:[
-['Judge',`<p>The finance department of an insurance company has noticed that its servers are only 45% busy on average. It asks you to take 40% off the yearly bill of $600,000.</p><p>Here's what you know. At month end the load is 1.7 times the average. Batch jobs make up 30% of the work, and they could run at night. Customers are promised response times in working hours only. Servers can be added in about two hours. You have one free engineer for a quarter.</p><p>What do you commit to for the year, in which order, and what do you refuse?</p>`,
+['Judge',`<p>The finance department of an insurance company has noticed that its servers are only 45% busy on average. It asks you to take 40% off the yearly bill of $600,000.</p><p>Here's what you know. At month end the load is 1.7 times the average. Batch jobs make up 30% of the work, and they could run at night. Customers are promised response times in working hours only, but at present the load is about even through the day and night. Servers can be added in about two hours. You have one free engineer for a quarter.</p><p>What do you commit to for the year, in which order, and what do you refuse?</p>`,
 `<p>Look at month end first, since that's when the room is needed. The load is then 1.7 × 45% = 76.5% of today's capacity. If you cut 40%, only 60% is left, and it would have to carry 127.5% of what it can. So it can't be done as things stand.</p>
 <p>Now move the batch jobs to the night. In the daytime that leaves 31.5% on average, and 53.6% at month end. If you want month end to stay at 70% busy, you need 76.5% of today's servers. That saves 23.5%, or about $141,000.</p>
 <p>Could you still go to 40%? Month end would be at 89%. Many servers that share one queue wait far less than a single one does at that level, so the formula for one server isn't the argument. The argument is what the spare room is for. If one server in ten fails at 89%, the rest are at 99%. And last year's factor of 1.7 only has to become 1.9 for the work not to fit. That's the part to refuse.</p>
@@ -1189,7 +1272,7 @@ exercises('x-6',{tactical:[
 ['Apply',`<p>When a customer presses "Order", the request passes through three layers, and each tries again when something fails. The browser sends it up to 3 times, the application up to 3 times, and the database driver up to 2 times.</p><p>How many queries can one click cause? If only one layer may keep its retries, which should it be?</p>`,
 `<p>Each layer repeats everything below it, so they multiply: 3 × 3 × 2 = 18.</p><p>Keep the retries in the application, for calls that are safe to repeat. It's close enough to the database to try again within the time limit, and it knows what the work is. The driver can't tell a harmless read from a charge. The browser can't tell whether the first try took effect. So give the browser a clear error, and let the person decide.</p>`]],
 strategic:[
-['Judge',`<p>A garden retailer holds a big sale twice a year, and the next one is a month away. Its platform can serve 400 requests a second. The forecast for the peak is 620: 90 from people paying, 300 from people browsing, 130 from partner companies with a contract that promises 99.9%, 60 for internal reports, and 40 from the support team.</p><p>The peak lasts about 6 hours, and sales are then $50,000 an hour. Room for 300 more requests a second would cost $14,000 for the month. Last year's forecast came to only 65% of the real peak.</p><p>Do you buy the room, build a way to refuse requests, or both? Who has to wait when there isn't room, and who has to agree to that?</p>`,
+['Judge',`<p>A garden retailer holds a big sale twice a year, and the next one is a month away. Its platform can serve 400 requests a second. The forecast for the peak is 620: 90 from people paying, 300 from people browsing, 130 from partner companies with a contract that promises 99.9% for up to 130 requests a second, 60 for internal reports, and 40 from the support team.</p><p>The peak lasts about 6 hours, and sales are then $50,000 an hour. Room for 300 more requests a second would cost $14,000 for the month. Last year's forecast came to only 65% of the real peak.</p><p>Do you buy the room, build a way to refuse requests, or both? Who has to wait when there isn't room, and who has to agree to that?</p>`,
 `<p>Buy it. Six hours at $50,000 is $300,000, so the room pays for itself if it saves 5% of sales. Without it, 220 of 620 requests are turned away, and switching off the reports covers only 60 of them.</p>
 <p>But if the forecast is as wrong as last year's, the peak is 620 ÷ 0.65, or about 950. The room you bought ends at 700. So you also have to decide who waits. That decision is worth more than the extra room, because it works whatever the forecast turns out to be.</p>
 <p><b>A defensible order:</b> reports go first. They're off for those hours, agreed in advance with finance. Then browsing is made cheaper, with stored pages and no related items. Then new visitors wait, while those with something in their basket go on. Partners get the rate in their contract and no more. Paying and support go last.</p>
@@ -1219,12 +1302,28 @@ strategic:[
 <p><b>Usual miss:</b> buying the test first because it feels like progress, or the encryption because it's easy to explain.</p>`,COMPARE]]});
 
 exercises('x-8',{tactical:[
-['Apply',`<p>An online magazine sells subscriptions worth $4 million a year, spread evenly over the year. A sale that's missed during an outage is lost, and half of each sale is profit. The website works 99.9% of the time. For $15,000 a year it could work 99.95%.</p><p>Is that worth it? What's the most you'd pay?</p>`,
-`<p>The step wins back 0.05% of the year. That's 4,000,000 × 0.0005 = $2,000 in sales, of which $1,000 is profit. So $15,000 is far too much, and about $1,000 is the most you'd pay. It's less still if some people come back later and subscribe anyway.</p><p>If somebody wants it all the same, they value something that isn't in the sum, such as the magazine's reputation. Ask them to name it.</p>`],
 ['Analyze',`<p>A service for medical records encrypts each record with a key that it fetches from a key service. That takes 12 ms. Both services work 99.95% of the time. Somebody proposes to keep each key in memory for 5 minutes after it's been fetched.</p><p>What does that gain, and what does it cost?</p>`,
 `<p>It gains about 12 ms on most requests. It also helps availability. While every request needs both services, they work together 0.9995² = 99.9% of the time, which is 8.8 hours down a year where one service alone has 4.4. With keys in memory, short outages of the key service no longer matter. Five minutes covers only the short ones, so how much you win back depends on how long its outages last.</p><p>It costs security. A key that's been withdrawn still works for up to 5 minutes, and keys now sit in the memory of every server. Whoever is responsible for the keys has to accept those 5 minutes.</p>`],
 ['Apply',`<p>Before doing anything for a user, the platform asks a permission service what that user may do. One morning the permission service stops answering. The platform still has the last known permissions, up to ten minutes old.</p><p>For each of these, decide whether to go on with the old permissions or to refuse:</p><ul><li>An agent looks up where an order is.</li><li>A supervisor approves a refund of $18,000.</li><li>An administrator gives somebody a new role.</li><li>A nightly job reads the stock levels.</li></ul>`,
 `<p><b>The agent goes on.</b> Ten minutes of old rights can do little harm here, and otherwise all agents are stopped.</p><p><b>The refund waits.</b> If the supervisor was dismissed five minutes ago, this is exactly the case that the check exists for. You could hold it for approval later.</p><p><b>The new role is refused.</b> It would change the very thing that you can't see at the moment.</p><p><b>The nightly job goes on,</b> and tries again later if the ten minutes have passed.</p><p>Each time, you weigh what one wrong "yes" costs against what an hour of "no" costs. Write the choices down. If you don't, whoever writes the code will make them.</p>`]],
+strategic:[
+['Judge',`<p>A bank lets small businesses send payments through its website. It promises them that 99% of payments are accepted within one second, and that the service works 99.9% of the time. Today p99 is 860 ms, and the service is down about 5 hours a year.</p><p>Two requests arrive in the same month. The fraud team wants every payment scored by its new service before it's accepted. That adds 120 ms, and the service is up 99.9% of the time. The legal department wants every recipient checked against a list of banned persons by an outside company. That adds 90 ms, and the company is up 99.8%. Neither time varies much.</p><p>Accepted payments don't leave the bank at once. They go out together, once an hour. In 18 months the bank would like to offer payments that arrive within seconds.</p><p>What do you agree with the two departments now, and what do you tell them about the 18 months?</p>`,
+`<p>First add up the requests as they stand. 860 + 120 + 90 = 1,070 ms, so the first promise breaks. The down time becomes 5 + 8.8 + 17.5 = 31 hours, where 99.9% allows 8.8. So the second breaks too.</p>
+<p>Then ask what each department needs. Neither needs an answer before the payment is accepted. They need one before the money leaves, and there's up to an hour for that.</p>
+<p><b>A defensible position:</b> accept the payment as today and record it. Run both checks afterwards, and let only checked payments into the hourly run. Customers wait no longer than now, and an outage at either service delays money without stopping the website.</p>
+<p><b>What it costs:</b> a customer may hear up to an hour later that a payment was refused, so "accepted" has to be worded with care. If a check is down when the run starts, somebody has to have decided what happens. A payment that hasn't been checked against the list has to wait. For small payments without a fraud score, the bank might take the risk.</p>
+<p><b>About the 18 months:</b> this solution lives on the hour, and instant payments take the hour away. Then both checks come before the answer, and the outside company's 17.5 hours count in full. So tell legal now that it needs a second provider or a list kept in the bank, and tell the business that a new promise will have to be worked out.</p>
+<p><b>Also right:</b> both checks at once for payments above some amount, if the customers want to know right away. Count them first. If they're 1 payment in 100 and all take over a second, they use up the whole 1% that may be slow.</p>
+<p><b>What would change it:</b> a rule that a banned recipient may not even be accepted.</p>
+<p><b>Usual miss:</b> making the two checks faster. That could save the first promise, and does nothing for the second.</p>`,COMPARE],
+['Your system',`<p>Take one system that you run, and the next 12 months. Put performance, availability, security and ease of change in order of importance, with no ties. Then find a decision from last year that followed a different order.</p>`,
+`<p><b>A good answer</b> gives each place a reason from the business, such as a contract, an audit or a launch. It also says at which level each one is good enough to stop. The last place is the hard one. Say what you'd let get worse, by how much, and who told you that was acceptable.</p><p>The decision that followed another order is the useful part. Either your order is wrong, or nobody knew it. If you can't find one, ask two people outside the team to make their own list before you show them yours.</p>`,GOOD]]});
+
+exercises('x-9',{tactical:[
+['Apply',`<p>An online magazine sells subscriptions worth $4 million a year, spread evenly over the year. A sale that's missed during an outage is lost, and half of each sale is profit. The website works 99.9% of the time. For $15,000 a year it could work 99.95%.</p><p>Is that worth it? What's the most you'd pay?</p>`,
+`<p>The step wins back 0.05% of the year. That's 4,000,000 × 0.0005 = $2,000 in sales, of which $1,000 is profit. So $15,000 is far too much, and about $1,000 is the most you'd pay. It's less still if some people come back later and subscribe anyway.</p><p>If somebody wants it all the same, they value something that isn't in the sum, such as the magazine's reputation. Ask them to name it.</p>`],
+['Analyze',`<p>A company rents out building machines. Its booking site was down for 20 hours last year, and an hour costs about $3,000. Three proposals have come in:</p><ul><li><b>An automatic switch to the standby database:</b> $12,000 a year. It would have prevented 9 of the 20 hours.</li><li><b>A second web server:</b> $18,000 a year. It would have prevented 8 others.</li><li><b>Moving everything to a managed platform:</b> $50,000 a year. It would have prevented 18 hours, including all those of the other two.</li></ul><p>The platform's sales representative points out that $50,000 for 18 hours is under $2,800 an hour, which is less than an hour costs. Which of the three do you buy?</p>`,
+`<p>The sum is right, and it compares the platform with doing nothing. Price the cheaper steps first. The switch costs 12,000 ÷ 9 = $1,333 an hour, and the server 18,000 ÷ 8 = $2,250. Both are under $3,000, so both pay.</p><p>Together they prevent 17 hours for $30,000. The platform would prevent one more, for $20,000 more. That hour costs $20,000 and is worth $3,000. So buy the first two.</p><p>The platform may still be right for a reason that isn't in the sum, such as the work of looking after servers that it takes off the team. Then put a price on that, and add it.</p>`]],
 strategic:[
 ['Judge',`<p>An insurance company runs its claims platform in one region of a cloud provider. In six years it has lost that region once, for 7 hours. The board now wants a second region within the year. It would cost $260,000 a year, and 10 of the 30 engineer-months that the team has.</p><p>An hour without the platform costs about $9,000. Last year's other outages came to 11 hours: 6 from releases, 3 from a slow document store, and 2 from an expired certificate. Revenue is $6 million a year, and one client brings 20% of it. At every review, that client asks what happens if the region is lost.</p><p>Write the recommendation that you'd defend for the next 18 months.</p>`,
 `<p>First the average. Seven hours in six years is 1.2 hours a year, or about $10,500. At $260,000 a year, that's over $220,000 for each hour avoided. The other 11 hours cost $99,000 last year, and a second region would hardly have helped. The releases, the document store and the certificate would probably have hit both regions.</p>
@@ -1233,11 +1332,9 @@ strategic:[
 <p><b>Also right:</b> building it, if the client makes it a condition for renewing. Then the case is $1.2 million a year, and not $10,500, and it should be written that way.</p>
 <p><b>What it rules out:</b> little. The copied data and the rebuild scripts are the first part of a second region in any case. Running live in two regions first would rule out more, since every change to the data then has to work in both.</p>
 <p><b>What would change it:</b> losing the region again, a practice run that takes more than a day, or a regulator who sets a recovery time.</p>
-<p><b>Usual miss:</b> answering the board's fear with an average. One loss in six years is a thin basis for "1.2 hours a year". So show them the cost of a loss of 48 hours as well: $432,000, once. The rebuild plan is what limits that.</p>`,COMPARE],
-['Your system',`<p>Take one system that you run, and the next 12 months. Put performance, availability, security and ease of change in order of importance, with no ties. Then find a decision from last year that followed a different order.</p>`,
-`<p><b>A good answer</b> gives each place a reason from the business, such as a contract, an audit or a launch. It also says at which level each one is good enough to stop. The last place is the hard one. Say what you'd let get worse, by how much, and who told you that was acceptable.</p><p>The decision that followed another order is the useful part. Either your order is wrong, or nobody knew it. If you can't find one, ask two people outside the team to make their own list before you show them yours.</p>`,GOOD]]});
+<p><b>Usual miss:</b> answering the board's fear with an average. One loss in six years is a thin basis for "1.2 hours a year". So show them the cost of a loss of 48 hours as well: $432,000, once. The rebuild plan is what limits that.</p>`,COMPARE]]});
 
-exercises('x-9',{tactical:[
+exercises('x-10',{tactical:[
 ['Apply',`<p>A bank tests the service that shows account balances. The plan is 50 requests a second for 100 seconds. The tool uses one connection and waits for each answer before sending the next request. An answer takes 10 ms, except that the service once stands still for 4 seconds.</p><p>What p99 does the tool report? What p99 would customers have met, if they'd arrived on that schedule? Assume the service catches up as soon as the stall ends.</p>`,
 `<p>During the stall the tool sends one request where it should have sent 200. So it has about 4,800 answers of 10 ms and one of 4 seconds, and it reports 10 ms.</p><p>Customers don't wait for each other. Of the 5,000 due in the test, 200 fall into the stall, and their waits run evenly from 4 seconds down to zero. The worst 1% of 5,000 is 50 requests. The 50th from the top waited 4 − 50 ÷ 50 = 3 seconds, so p99 is 3 seconds.</p>`],
 ['Analyze',`<p>You're asked to approve a load test report. It says: "The system supports 300 concurrent users." In the test, each simulated user waited 2 seconds after an answer before sending the next request. Answers took 0.5 seconds on average for most of the test, and 4 seconds in the last ten minutes.</p><p>How many requests a second did the system get in each part? What would you ask before you sign?</p>`,
@@ -1252,7 +1349,7 @@ strategic:[
 <p><b>Also right:</b> changing the nightly test and giving up the comparison, if nobody can name a decision that was ever based on it. One test is less to look after than two.</p>
 <p><b>Usual miss:</b> raising the 400 users to 600. That sends more while all is well. With answers of 3 seconds it's 150 a second, and the test still backs off when it matters.</p>`,COMPARE]]});
 
-exercises('x-10',{tactical:[
+exercises('x-11',{tactical:[
 ['Apply',`<p>A hosting company has practised the switch to its standby 30 times, without a failure. It wants to write "failover success: 100%" into the annex of a contract.</p><p>What failure rate can it rule out with 95% confidence? How many clean runs would it need to support "fails less than 1% of the time"?</p>`,
 `<p>Suppose the switch failed with some chance p. Then 30 good runs in a row have a chance of (1 − p)<sup>30</sup>. At p = 9.5% that's 5%. So the runs support "fails less than about 1 time in 10". The quick rule, 3 ÷ 30, gives 10%.</p><p>For 1% it takes 299 clean runs, and nobody will do that many. So the annex should give the number of runs and the date of the last one, and describe how closely they resembled a real failure.</p>`],
 ['This week',`<p>Find the code in one of your services that runs when its most important dependency doesn't answer in time. In a test environment, make that dependency take 30 seconds. Before you do, write down what you expect the user to see, what the log will say, and what the other features will do.</p>`,
@@ -1273,13 +1370,13 @@ exercises('x-r2',{tactical:[
 ['Apply',`<p>A buyer's search asks 12 warehouses side by side. Each is slow 1% of the time. What share of searches meets a slow warehouse? Name two ways to lower it that don't make any warehouse faster.</p>`,
 `<p>1 − 0.99<sup>12</sup> = 11%.</p><p>You could ask fewer warehouses, for example only those near the buyer. You could show what has arrived and fill in the rest. Or you could send a second copy of a late call, if each warehouse's data has a replica that's slow for unrelated reasons. (Lesson 2)</p>`],
 ['Analyze',`<p>The stock service can work on 120 requests at once. It gets 300 a second, and each takes 150 ms. For 20 of those 300, it also calls a supplier, and that call has no time limit. One day the suppliers' answers take 15 seconds.</p><p>When is the service full? Choose a time limit for the call and a limit on how many may wait at once, and check them against a normal day.</p>`,
-`<p>The other 280 a second use 280 × 0.15 = 42 places. That leaves 78 for the requests that call suppliers. At 20 a second, they're gone in 78 ÷ 20, or about 4 seconds.</p><p>You could allow 400 ms, and at most 15 waiting at once. A request then stays at most 0.15 + 0.4 = 0.55 seconds, so 20 a second need 11 places. That's under 15, even while the suppliers are slow. At worst, 42 + 15 = 57 of the 120 places are in use.</p><p>Then compare the 400 ms with what suppliers normally need at p99. If that's 600 ms, your limit creates failures every day. (Lesson 5)</p>`],
+`<p>The other 280 a second use 280 × 0.15 = 42 places. That leaves 78 for the requests that call suppliers. At 20 a second, they're gone in 78 ÷ 20, or about 4 seconds.</p><p>You could allow 400 ms, and at most 15 waiting at once. A request then stays at most 0.15 + 0.4 = 0.55 seconds, so 20 a second need 11 places. That's under 15, even while the suppliers are slow. At worst, the 15 waiting, the 42, and 3 for the same requests' own work (20 × 0.15) make 60 of the 120 places.</p><p>Then compare the 400 ms with what suppliers normally need at p99. If that's 600 ms, your limit creates failures every day. (Lesson 5)</p>`],
 ['Analyze',`<p>The stock service can answer 800 requests a second and gets 300. The handheld devices send each request up to 3 times if there's no answer. The gateway sends each of those up to 2 times.</p><p>Is the service safe after a short outage? How many tries in all could you allow for one request?</p>`,
 `<p>It isn't. One request can become 3 × 2 = 6, so 1,800 a second against 800. The service could stay down after the cause has gone.</p><p>800 ÷ 300 = 2.7, so two tries in all would fit. Take the retries out of the gateway, and let the handheld try twice. Or keep more of them, and have the stock service refuse early what it has no room for. (Lesson 6)</p>`],
 ['Analyze',`<p>All 400 suppliers send their stock updates in the same way. Each has a key. Each message also contains a supplier number, and the stock service believes it.</p><p>Which two of the STRIDE threats come to mind first? Which part should answer them, and how? How many suppliers' stock could one stolen key change, before and after?</p>`,
 `<p>Spoofing comes first, since any key can name any supplier. Tampering follows, since it can then change anybody's stock. Elevation of privilege is a fair answer too.</p><p>The stock service should answer both. It takes the supplier from the key that it has checked, and refuses the message if the number in it is a different one.</p><p>Before, one stolen key could change the stock of 400 suppliers. Afterwards it's one. You could reduce that further with a limit on how far one message may move a stock level before a person confirms it. (Lesson 7)</p>`],
 ['Analyze',`<p>The operations team has practised the switch to the standby 12 times without a failure. It has also run a load test with 200 simulated users. Its status report says: "99.99% assured". What do those two checks really support? Write a sentence that could replace it.</p>`,
-`<p>Twelve good runs rule out only failure rates above 22%, at 95% confidence, because 0.78<sup>12</sup> = 5%. Simulated users slow down together with the system, so the load test never showed what a steady stream of requests does. And 99.99% is a statement about a year of everything that can go wrong, releases and suppliers included. Two checks can't support it.</p><p>A sentence that holds: "The switch worked in 12 of 12 runs, the last one on this date. With 200 simulated users the system handled this many requests a second, and p99 was this." (Lessons 9 and 10)</p>`]],
+`<p>Twelve good runs rule out only failure rates above 22%, at 95% confidence, because 0.78<sup>12</sup> = 5%. Simulated users slow down together with the system, so the load test never showed what a steady stream of requests does. And 99.99% is a statement about a year of everything that can go wrong, releases and suppliers included. Two checks can't support it.</p><p>A sentence that holds: "The switch worked in 12 of 12 runs, the last one on this date. With 200 simulated users the system handled this many requests a second, and p99 was this." (Lessons 10 and 11)</p>`]],
 strategic:[
 ['Judge',`<p>You have 14 engineer-months for the next 12 months. Last year the live connection to the suppliers failed twice, for 6 hours each time. A change to the configuration cost 3 hours, and an expired certificate 2. An hour down costs $9,000. Your largest buyer brings 30% of revenue and renews in 8 months. They'll ask how the suppliers are kept apart from each other.</p><p>These requests are waiting:</p><ul><li><b>A second region:</b> 8 months of work, and $180,000 a year.</li><li><b>A separate key and limits for each supplier:</b> 3 months.</li><li><b>Reservations without the live call to suppliers:</b> 2 months.</li><li><b>Drills, time limits and gradual configuration changes:</b> 3 months.</li><li><b>Search in half the time:</b> 5 months.</li></ul><p>Choose, put them in order, and write the sentence that turns down the rest.</p>`,
 `<p>Last year's 17 hours cost $153,000. Twelve of them came from the live connection. So dropping it from reservations removes up to $108,000 a year, for 2 months of work. Gradual changes would help with the 3 hours from the configuration. A warning before a certificate expires takes a day or two and covers the last 2. A second region would have helped with none of the four, and it costs more each year than all of them did.</p>
@@ -1287,7 +1384,7 @@ strategic:[
 <p><b>Turning down the second region:</b> "None of last year's four outages would have been shorter with a second region. We'll look again if a region fails, or if a contract requires it."</p>
 <p><b>What follows from it:</b> without the live call, you'll sometimes sell stock that's gone. Agree on a limit with sales before it's built, such as 1 reservation in 200.</p>
 <p><b>What would change it:</b> the buyer asking about the loss of a region as well. Ask them now, and not in month 8.</p>
-<p><b>Usual miss:</b> treating the suppliers' keys as security work that competes with availability work. The renewal depends on them. (Lessons 4, 7 and 8)</p>`,COMPARE],
+<p><b>Usual miss:</b> treating the suppliers' keys as security work that competes with availability work. The renewal depends on them. (Lessons 4, 7 and 9)</p>`,COMPARE],
 ['Judge',`<p>The platform has a reporting portal that has always had a target of 99.95%. Keeping it costs $6,000 a month, for a second set of servers and a share of the people on call. 40 staff use the portal, on weekdays from 9 to 5. If it's lost, it can be rebuilt from a backup in 3 hours. Nobody remembers who asked for 99.95%.</p><p>Do you lower the target? Write down what changes and for whom, and how you'd find out within a quarter that you were wrong.</p>`,
 `<p><b>A defensible position:</b> lower it. Office hours are 40 of the 168 hours in a week. So about three quarters of the money protects hours when nobody is there. Promise "available 9 to 5 on weekdays, and back within 4 working hours". Drop the second set of servers and the night calls, and save most of $72,000 a year.</p>
 <p>Before you change it, try the 3-hour rebuild twice, because the new promise rests on it. Ask the 40 which days matter to them. If the quarter closes on three known dates, keep the second set for those days only.</p>
@@ -1295,7 +1392,7 @@ strategic:[
 <p><b>You were wrong if</b>, within the quarter, an outage delays something that has a date outside the company, or people start keeping their own copies of reports. The second is easy to miss, and costs more.</p>
 <p><b>What it rules out:</b> a little. Bringing the second set back takes weeks, so don't do this just before year end.</p>
 <p><b>Also right:</b> keeping it, if the same servers feed other systems at night. Check what reads from them besides people.</p>
-<p><b>Usual miss:</b> treating a target as something that only goes up. (Lessons 4 and 8)</p>`,COMPARE]]});
+<p><b>Usual miss:</b> treating a target as something that only goes up. (Lessons 4 and 9)</p>`,COMPARE]]});
 
 const menu=outline([
 {q:'How fast, and with how much traffic?',lessons:[
@@ -1309,7 +1406,8 @@ after:[['review-1','Lessons 1 to 3, mixed, on another system.']]},
 ['An overload that outlasts its cause','Why can a service stay down after the trouble has passed?','Work out whether repeated requests could keep a service overloaded, and decide what it should refuse.'],
 ['What one stolen login can reach','If somebody gets hold of one account, how much can they take?','Find where a request crosses between parts that shouldn\'t trust each other, and limit what one account can reach.']]},
 {q:'What do you give up, and how do you show it works?',lessons:[
-['When one promise breaks another','How do you notice that improving one thing has made another worse?','Show what a request costs the other qualities, and where the next step stops being worth its price.'],
+['When one promise breaks another','How do you notice that improving one thing has made another worse?','Show what a request costs the other qualities, and find the solution that costs them least.'],
+['When the next step up isn\'t worth its price','How do you tell when more uptime stops being worth the money?','Price each step by the hours that it adds, and say what would change the answer.'],
 ['Testing at the chain\'s full volume','When does a load test show what customers would meet?','Tell whether a load test waits for the system it\'s testing, and work out what it missed.'],
 ['What a passed test lets you promise','How much may you conclude when a check passes?','Choose checks that could prove a promise false, say what passing leaves open, and give Sales an answer.']],
 after:[['review-2','The whole course, mixed, on another system.'],['project','The same question for a service that you run: what can it promise today, and what should it promise in a year?']]}]);

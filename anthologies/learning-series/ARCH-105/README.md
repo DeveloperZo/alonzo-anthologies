@@ -10,12 +10,12 @@ Last updated: 2027-01-02
 -->
 
 The code is modular. How many pieces should ship, where should they run, and who pays for that?
-For engineers and engineering managers with about ten years of practice. Nine lessons, two reviews and a project.
+For engineers and engineering managers with about ten years of practice. Eleven lessons, a closing page, two reviews and a project.
 
 One project runs through the lessons. A company that sells workshop and office supplies has an order platform: one
 application, six modules, one release every two weeks. You have to propose how many pieces to ship, where they run and
-what it costs. Four requests arrive one at a time: separate releases (lessons 1 to 3), a customer's own copy (5),
-a second country (6 and 7) and a hosting bill to explain (9).
+what it costs. Four requests arrive one at a time: separate releases (lessons 1 to 3), a customer's own copy (5 and 6),
+a second country (7 and 8) and a hosting bill to explain (11). The closing page puts the whole proposal and all its costs together.
 
 - **Take it:** [the course](https://alonzo-anthologies.pages.dev/learning-series/ARCH-105/)
 
@@ -24,24 +24,27 @@ The approach and look are shared with every course: see the [course guide](../CO
 ## Lessons
 
 Three questions hold the course together: How many pieces? (1 to 3) Where do they run, and who
-shares them? (4 to 7) What does it cost to keep? (8 and 9)
+shares them? (4 to 8) What does it cost to keep? (9 to 11)
 
 | # | Lesson | Core concept |
 | --- | --- | --- |
 | 1 | Three ways to divide an application | Process, build and data lines; the modular monolith; six reasons to divide |
-| 2 | What a separate release costs | Istio's return to one program, partial failure, hours for and against, smaller releases |
+| 2 | What a separate release costs | Istio's return to one program, partial failure, hours for and against, smaller releases and what they cost |
 | 3 | Choosing which part to split off | Change coupling, transactions, small samples, the distributed monolith |
 |   | Review 1 | Lessons 1 to 3, mixed |
 | 4 | Servers, containers or functions | Break-even volume, peaks, cold starts, the work that stays with you |
-| 5 | A customer who wants its own copy | Silo, pool and bridge; limits, blast radius, cells. Shuffle sharding is in a fold |
-| 6 | Opening in a second country | Data location, RPO and RTO on a clock, a standby |
-| 7 | What a standby doesn't protect | Damaged data and point-in-time recovery, waiting for a second copy, distance |
-| 8 | Building, renting and leaving a supplier | Platform break-even by teams, exit cost, lock-in |
-| 9 | Explaining the hosting bill | Unit cost, fixed and marginal cost, commitments, people's time, the whole proposal priced |
-|   | Review 2 | All nine, mixed |
+| 5 | One customer slows everybody | The noisy neighbor, limits on requests and on database time, what a limit leaves alone |
+| 6 | A customer who wants its own copy | What to share, blast radius, cells, pricing a copy. Shuffle sharding is in a fold |
+| 7 | Opening in a second country | Data location, RPO and RTO on a clock, when a standby is needed |
+| 8 | What a standby doesn't protect | Damaged data and point-in-time recovery, waiting for a second copy, distance |
+| 9 | Does a platform team pay? | Break-even by teams and by hours, renting one part, a trial that counts |
+| 10 | What it costs to leave a supplier | Exit cost, lock-in, which preparation pays, what to ask for in the contract |
+| 11 | Explaining the hosting bill | Unit cost, fixed and marginal cost, commitments, people's time |
+|   | The whole proposal | Monthly and one-time costs, savings, what was decided against |
+|   | Review 2 | All eleven, mixed |
 |   | Project: Deployment review | The facts about a system you run, and a position for 18 months |
 
-Lessons 3, 4, 5 and 7 each have something to operate: a split tested on twelve changes, a cost break-even, a
+Lessons 3, 4, 6 and 8 each have something to operate: a split tested on twelve changes, a cost break-even, a
 shuffle sharding calculator, and the delay that distance sets. The page computes the results from the formulas in the lesson.
 
 ## Checked against university courses

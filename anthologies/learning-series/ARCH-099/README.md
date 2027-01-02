@@ -34,7 +34,7 @@ The approach, look and length are shared with every course: see the [course guid
 | | 5 | Let it emerge | Product manager. Snowbird, 2001 |
 | | 6 | Design just enough | Operations engineer. Fairbanks and the mailbox |
 | 3. What drives it, and who decides? | 7 | Qualities, and what words mean | Operations and finance. Boehm's one-second contract, Evans's Charge object |
-| | 8 | Teams and money | Billing lead and chief technology officer. Conway's two compilers, NASA's ECS |
+| | 8 | Teams and money | Billing lead and chief technology officer. Conway's two compilers, NASA's ECS in a fold |
 | | 9 | Who decides | Billing lead and developer. Harmel-Law's advice process |
 | Putting it together | 10 | Answering the memo | Everybody |
 
@@ -67,9 +67,13 @@ how people understand programs.
 | --- | --- |
 | [index.html](index.html) | The course page. One file, opens from disk. The shared parts are written in by `../sync.mjs` |
 
-The four interactives (lessons 2, 4, 5 and 8) compute their results on the page. Lesson 4's, in a fold, uses the
+The four interactives (lessons 2, 4, 5 and 8) compute their results on the page. In 2, 5 and 8 the explanation of the
+result sits in a closed fold below the tool, so that it doesn't answer the guess. Lesson 4's, in a fold, uses the
 published COCOMO II ratings, with a 60% staffing level that is the course's own example. The company's figures
 run through the course, so a change to one of them (9 weeks, 75 engineer-days, the estimates of 97, 74, 51 and 23,
-the 23 places where Billing reads the order tables) has to be made in lessons 2 to 10 together.
+the 31 places where Billing reads the order tables) has to be made in lessons 2 to 10 together.
+The 23 is always engineer-days and the 31 is always places. The Orders team's 6 days for the partner feed and the
+rules for order lines are outside the 74. Lesson 6 says why a night run, a slower run and a read-only copy don't
+protect checkout, and lessons 7 to 10 rest on that.
 Weeks are counted from the Monday after the memo, so the launch is at the end of week 9 and the building has to end with week 5.
 The Sources view says which works were read only in part, or through a summary.
