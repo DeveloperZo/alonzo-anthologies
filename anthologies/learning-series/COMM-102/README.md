@@ -6,7 +6,7 @@ Status: draft
 Owner: zo
 Human id: comm-102-readme
 Update trigger: when a lesson, an interactive or a source changes
-Last updated: 2027-01-01
+Last updated: 2027-01-02
 -->
 
 How do you find out what the other person knows, wants or means, and say what that person needs to hear?
@@ -15,8 +15,7 @@ How do you find out what the other person knows, wants or means, and say what th
 tired of the on-call stuff." Three questions follow: What are they telling you? What do you ask? What
 do you say back? Lesson 6 gives the full answer to the engineer.
 
-It has no boards, checks or locks. Every lesson ends with problems (answers on the page), one tactical
-exercise and one strategic exercise, each with a "What good looks like" fold.
+Every lesson has four tactical and two strategic exercises with closed answers. Two mixed reviews, after lessons 3 and 6, use new cases and name the lesson to reread.
 
 ## Lessons
 
@@ -51,16 +50,14 @@ and [Nebraska COMM 283 Interpersonal Communication](https://comm.unl.edu/documen
 | Influencing others | COMM-103 |
 | Feedback, coaching, upward conversations | Lessons 4 and 6. Neither syllabus lists them as a topic |
 
-**Left out:** romantic, family and friend relationships, how relationships form and end, culture and
-gender as subjects of their own, and identity theory. They fill much of both syllabi and don't serve the course
+**Left out:** the reluctance to pass on bad news (the "MUM effect"), because no primary source could be opened; romantic, family and friend relationships, how relationships form and end, culture and
+gender as subjects of their own, and identity theory. The relationship topics fill much of both syllabi and don't serve the course
 question. Nonverbal communication appears only where it bears on listening.
 
 ## Files and sources
 
 [index.html](index.html) is the whole course. Its shared blocks come from `../shared` through `node sync.mjs`.
-Each entry in the Sources view says if only an abstract, a part or a secondary account was read. Before the page is called
-final, read these in the original: Weger 2014 (lesson 2), Schaerer 2015 and the *Management Science* advice study
-(lesson 4), and Sackett 2022 (lesson 3).
+**Limits:** most papers were read in part. Weger 2014, Sackett 2022, *Difficult Conversations*, and Edmondson and Detert
+are secondhand, and six more were read only as abstracts. The Sources view says which, entry by entry.
 
-The HR table in lesson 5 is a working rule and cites no law. The EEOC's 2024 harassment guidance was
-rescinded in January 2026, so don't cite it.
+The HR table in lesson 5 defers to company policy and cites no law.

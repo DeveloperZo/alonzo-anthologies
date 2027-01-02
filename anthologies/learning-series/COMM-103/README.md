@@ -15,8 +15,8 @@ What would it take for this person to change their mind, and is it right to try?
 scheduling tool, made to a finance lead who has seen two such proposals fail. The lead asks three
 questions: Why should I believe you? What moves me? Is it fair?
 
-It differs from the [course guide](../COURSE-GUIDE.md) on purpose: no boards, checks or locks. Every
-lesson ends with one tactical and one strategic exercise, each with criteria for marking it alone.
+Every lesson has tactical and strategic exercises with closed answers. Two reviews mix the lessons on new cases,
+and a project closes the course. Nothing is locked or timed.
 
 ## Lessons
 
@@ -25,9 +25,12 @@ lesson ends with one tactical and one strategic exercise, each with criteria for
 | | 1 | What persuasion is | Name the one act you want, and say whether persuading is the right means |
 | 1. Why should they believe you? | 2 | Being believed | Tell which part of your credibility is in doubt, and answer your own weak point |
 | | 3 | Reasons and evidence | Cut a list of reasons to the ones that count for this reader |
+| | | Review 1 | Lessons 1 to 3, on new cases |
 | 2. What moves them? | 4 | What they stand to gain or lose | Price doing nothing, and improve the deal for whoever pays |
 | | 5 | When the answer is no | Tell three kinds of no apart, and respond to the right one |
-| 3. Is it fair? | 6 | Fair influence, over time | Test a move for manipulation, and plan the order of a quarter's conversations |
+| 3. Is it fair? | 6 | Fair influence | Test a move for trickery and for pressure, and rewrite one that fails |
+| | 7 | A case takes a quarter | Order the conversations, decide what you'd concede, and answer a final no |
+| | | Review 2 | All lessons, on new cases |
 | | | Project | One page, a three-minute pitch, and a 12-week plan |
 
 ## Against college courses
@@ -43,8 +46,8 @@ MIT Sloan's 15.721 was also opened, but its syllabus is about data slides and gi
 | Source and message factors | Lessons 2 and 3 |
 | Dual processing (ELM) | Lesson 3, with its replication record. The heuristic-systematic model is left out |
 | Social proof, commitment | Lesson 4, with field results and failed repeats |
-| Reactance, inoculation | Lesson 5 |
-| Ethics | Lesson 6, and it has equal weight with the other two questions |
+| Reactance, inoculation, self-persuasion | Lesson 5 |
+| Ethics | Lessons 6 and 7 |
 
 **Left out:** cognitive dissonance, balance and social judgment theory, fear appeals (EPPM), liking,
 authority, scarcity and reciprocity as separate levers, attitude measurement, and political, health and
@@ -57,5 +60,4 @@ Validity of arguments is in [LOGIC-100](../LOGIC-100/), and stakeholder maps are
 The averages and ranges in lesson 3's chart are typed in from Table 1 of O'Keefe and Hoeken (2021). The
 payback chart in lesson 4 is computed by the page.
 
-Each entry in the Sources view says when only an abstract or summary was read. The ones most worth
-opening in full next are O'Keefe (1999), Pornpitakpan (2004), and Kalla and Broockman (2020).
+About half of the sources were read only as an abstract or a report by others. Each entry in the Sources view says which.

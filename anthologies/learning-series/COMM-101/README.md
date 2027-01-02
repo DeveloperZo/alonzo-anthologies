@@ -13,8 +13,8 @@ The effective-speaking course of the COMM series. Its question: how do you get a
 remember one thing, when nobody in it can turn back a page?
 
 One case runs through it: a ten-minute talk asking 40 engineers and managers to freeze features for three
-weeks. There are no boards, tests, locks or time limits. Every lesson ends with a tactical exercise
-(mostly a recording) and a strategic one.
+weeks. Every lesson ends with three or four tactical exercises, one of them on the reader's own talk with a
+"Done when" test, and two strategic ones, each a decision with facts to argue from.
 
 ## Lessons
 
@@ -28,7 +28,8 @@ weeks. There are no boards, tests, locks or time limits. Every lesson ends with 
 | 3. What do you do when it's live? | 6 | Nerves | Prepare the last ten minutes, build a ladder of talks, and know when to get help |
 | | 7 | Questions, trouble and rehearsal | Handle four kinds of question, recover from failures, rehearse with a check each time |
 
-Then the whole talk as a marked script, and a project: one real talk given and revised, and a year's choice of rooms.
+Review 1 follows Lesson 4, and Review 2 follows Lesson 7. Then the whole talk as a marked script, and a project:
+one real talk given and revised, and a year's choice of rooms.
 
 ## Against college courses
 
@@ -54,12 +55,14 @@ or two listeners, because the reader works alone.
 
 ## Evidence
 
-The Sources view says which works were read only as an abstract or a secondary report. The thin places:
-the three-claims finding, rehearsal before an audience and seductive details rest on abstracts or reports.
-Advice on eye contact and the handling of questions is practice, and the page says so.
+Sources limits: these rest on an abstract or a secondary account, as their entries say: the reading and listening
+meta-analysis, note-taking, spoken headings, number of claims, story against statistic, seductive details, disfluency and memory, Mehrabian,
+the power-pose replication, Savitsky and Gilovich, the 2025 "I am excited" replication, the fear-of-death survey,
+stutter disclosure, and rehearsal before an audience. Advice on eye contact, pitch and hostile rooms is marked as practice.
 
 ## Files
 
 [index.html](index.html) is the whole course. Its shared blocks come from `../shared` through `node sync.mjs`.
 The script lives once, as `TALK` in the page's own code. Its word count and running time are computed from it,
-so if the script changes, check the minutes quoted in lessons 2, 5 and 7.
+so if the script changes, check the minutes quoted in lessons 2 and 7, the Part 2 figure and the script view.
+Each wide figure has a stacked version for phones, drawn by `tall` further down the same code. Change both.

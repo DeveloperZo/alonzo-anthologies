@@ -14,10 +14,9 @@ The course before COMM-100. Its question: what has to happen for one person to u
 **One frame holds it together.** A manager writes "Can you look at the login issue when you get a chance?"
 and nothing happens for a week. Three questions take that apart: Did it arrive? Was it understood as
 meant? What did it do? They follow Warren Weaver's three levels of 1949. The schools of communication
-theory come last, placed on the same three questions.
+theory come last, as eight accounts of one failure.
 
-There are no boards, checks or locks. Every lesson ends with problems and two exercises, one tactical and
-one strategic, each with a closed "What good looks like".
+Every lesson ends with tactical and strategic exercises. There are two reviews and, as in every 099, no project.
 
 - **Take it:** [the course](https://alonzo-anthologies.pages.dev/learning-series/COMM-099/)
 
@@ -30,9 +29,10 @@ one strategic, each with a closed "What good looks like".
 | 2. Was it understood as meant? | 3 | What is said and what is meant | Separate stated from suggested, and soften a request without hiding the deadline |
 | | 4 | Common ground | Check understanding at a cost that fits the stakes |
 | 3. What did it do? | 5 | What words do | Tell report, request and promise apart, and close the loop |
-| | 6 | Words in a setting | Read the setting before speaking, and place the main schools |
+| | 6 | Words in a setting | Read the setting before speaking, and put three audiences in the right order |
+| All three | 7 | The schools, side by side | Get several explanations of a failure, and check which one fits |
 
-The look-up page describes the schools. The project repairs one recurring exchange and plans its next three months.
+Review 1 comes after lesson 4 and mixes lessons 1 to 4. Review 2 comes last and mixes all seven. Its final exercise plans three months for one recurring exchange.
 
 ## Against college courses
 
@@ -43,8 +43,9 @@ Compared on 2027-01-01 with [USC COM 200 Communication and Social Science](https
 | Topic | Here |
 | --- | --- |
 | Models and definitions of communication (USC) | Lessons 1 and 2 |
+| The traditions of communication theory (USC and UVU, as separate theories) | Lesson 7, through Craig's seven |
 | Implicature (MIT) | Lesson 3, without the formal semantics |
-| Semiotics (UVU) | One row of the look-up page |
+| Semiotics (UVU) | One row in lesson 7 |
 | Face and politeness (USC and UVU, as face-negotiation) | Lesson 3, through Brown and Levinson |
 | Cultural variability (USC) | Lesson 6, as a critique of high- and low-context country labels |
 | Persuasion theories: elaboration likelihood, social judgment, dissonance (USC) | Left to COMM-103 |
@@ -55,15 +56,14 @@ Compared on 2027-01-01 with [USC COM 200 Communication and Social Science](https
 | How to evaluate a theory; research methods (USC, UVU) | Left out as a topic. Each lesson gives the evidence and the case against it |
 
 Neither general survey lists Grice, speech acts or grounding. They're central here because they explain
-most failures of ordinary working messages.
+many failures of ordinary working messages.
 
-**Also left out:** sign languages and how speech is perceived, standpoint theory and most of critical theory (one fold), and organizational communication as a field.
+**Also left out:** sign languages and how speech is perceived, standpoint theory and most of critical theory (one row and one fold in lesson 7), and organizational communication as a field.
 
 ## Files and sources
 
 [index.html](index.html) is the whole course. Its shared blocks come from `../shared` through `node sync.mjs`.
-The Sources view says which works were read only as an abstract, in part, or through a secondary report.
-Worth replacing with the originals when there's access: Reddy, Brown and Levinson, Goffman, Weick, Cardon, Craig,
-Vatz, and the two Mehrabian studies.
+The Sources view says which works were read only as an abstract, in part, or through another author.
+Still secondhand: Reddy, the two Mehrabian studies, Brown and Levinson, Goffman, Weick and Cardon. Weick and Cardon rest on unsigned summaries.
 
 The noise slider in lesson 2 removes characters in a fixed scattered order, with no weighting toward the numbers.

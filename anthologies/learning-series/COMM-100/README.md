@@ -15,7 +15,8 @@ The core course of the COMM set, for writing and speech alike. It can be taken w
 A 381-word update to a director has its request at word 285. The same facts are rebuilt over the
 course, in writing (lesson 4) and as a minute of speech (lesson 7).
 
-There are no boards, checks or locks. Every lesson ends with a tactical and a strategic exercise.
+Every lesson ends with three or four tactical exercises and two strategic ones. The second strategic one is
+always a decision in the learner's own work.
 
 - **Take it:** [the course](https://alonzo-anthologies.pages.dev/learning-series/COMM-100/)
 
@@ -28,39 +29,43 @@ There are no boards, checks or locks. Every lesson ends with a tactical and a st
 | | 3 | Who's receiving it | Find out what the reader knows, wants, could lose and can decide, and order several audiences |
 | 2. What's the point? | 4 | The main point first | Put the point in the first 30 words, and say when something should come before it |
 | | 5 | Support and structure | Group facts under the reader's questions, and cut what answers none |
+| Together | | Review 1 | Choose which idea a new case needs, from Lessons 1 to 5 |
 | 3. Will they get it? | 6 | Sentences people can use | Repair a paragraph in three passes, and distrust a readability score |
 | | 7 | Saying it aloud and checking it landed | Say a message in a minute, and get back proof of what was heard |
-| Together | | Project | Send one message that matters, and plan the sequence around it |
+| Together | | Review 2 | The same, across all seven lessons |
+| | | Project | Send one message that matters, and plan the sequence around it |
 
 Interactives: find the first useful paragraph (1), five readers and six facts (3), stop after N words (4),
 a readability score for shuffled words (6), and card sorts in lessons 1, 2, 5, 6 and 7.
 
 ## Against college courses
 
-**Not done yet.** The syllabi couldn't be opened on 2027-01-01, because the limit on web reading was
-used up. Compare with two or three published syllabi for business or technical communication before
-this leaves draft.
+Compared with three syllabi, opened on 2027-01-02. The third, NYU Stern's sample for
+[Management Communication](https://www.stern.nyu.edu/sites/default/files/2024-10/Sample%20Management%20Communication%20SYLLABUS%20and%20OUTLINE.pdf),
+is mostly presenting (COMM-101) and listening (COMM-102). What it shares with this course is planning a message around
+an audience and its intent, and an email drafted and then revised.
 
-**Left out on purpose:** speaking to a room (COMM-101), listening and feedback (COMM-102), persuasion
-(COMM-103), numbers, visuals and slides (COMM-104), meetings, bad news and crisis (COMM-105), validity of
-arguments (LOGIC-100), stakeholder maps and status reports (PMO-104), and grammar, citation and long reports.
+| | [MIT 15.280, Communication for Managers](https://ocw.mit.edu/courses/15-280-communication-for-managers-fall-2016/pages/calendar) (Fall 2016) | [Purdue ENGL 420, Business Writing](https://www.cla.purdue.edu/English/pw/courses/engl-420dist-spr2024.pdf) (Spring 2024) |
+| --- | --- | --- |
+| **Also here** | Communication strategy (purpose and audience), persuasive writing (point and support, not persuasion itself), a two-minute pitch | What a professional document is for, adapting to an audience, style and revision, responding to drafts |
+| **In another COMM course** | Presenting, presence, questions, impromptu speaking (101). Listening and feedback (102). Persuasion (103). Visuals (104) | Persuasive messages (103). Data and visuals (104). Presenting (101) |
+| **Left out of this course** | Social media brand, getting hired, communicating across cultures | Proposals, research methods, document design, team writing, digital channels, job documents |
 
-## Evidence still to add
+This course spends more time than either on finding out about the reader, on the evidence behind the advice, and on
+checking what arrived. It has no graded feedback from a teacher, so each weekly exercise and the project are tested on a colleague.
 
-There are ten sources, fewer than intended, for the same reason. These topics were cut, because no source
-had been opened for them. Each would strengthen the lesson named:
+**Left out on purpose as well:** meetings, bad news and crisis (COMM-105), validity of arguments (LOGIC-100),
+stakeholder maps and status reports (PMO-104), and grammar, citation and long reports.
 
-- Previews, headings and advance organizers (lesson 4).
-- Order of recall in a list (lesson 5).
-- Jargon, long words and the limits of readability formulas (lesson 6).
-- How spoken and written syntax differ, and pilots' readbacks (lesson 7).
+## Limits of the evidence
 
-Three findings rest on a report or an abstract alone: Locker, Legg and Sweeny, and Keysar and Henly.
-For closed-loop communication only a summary's conclusion was read.
+Of 21 sources, two were read only as somebody else's report (Locker; El-Shafy on closed loops) and five only as an abstract or
+abstract with a news report (Keysar and Henly; Legg and Sweeny; Limaye; both Lorch papers). Each entry on the page says so.
 
 ## Files
 
 [index.html](index.html) is the whole course. Its shared blocks come from `../shared` through `node sync.mjs`.
 The word counts in the lesson 4 interactive are computed from the texts. If a message changes, check that
 the phrases it looks for are still there: the browser console reports any that aren't.
-Lesson 1's figure and the prose state 381, 285 and 185 by hand.
+Start's figure and the prose state 381, 285 and 185 by hand, and Lesson 7 states 142 for the script.
+Each wide figure has a second drawing, stacked, for phones: change both.
