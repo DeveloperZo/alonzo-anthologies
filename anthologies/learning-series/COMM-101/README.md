@@ -6,29 +6,31 @@ Status: draft
 Owner: zo
 Human id: comm-101-readme
 Update trigger: when a lesson, an interactive or a source changes
-Last updated: 2027-01-01
+Last updated: 2027-01-02
 -->
 
-The effective-speaking course of the COMM series. Its question: how do you get a room to understand and
-remember one thing, when nobody in it can turn back a page?
+The effective-speaking course of the COMM series. Its question: how do you get a room to understand, remember
+and act on what you ask, when nobody in it can turn back a page?
 
-One case runs through it: a ten-minute talk asking 40 engineers and managers to freeze features for three
-weeks. Every lesson ends with three or four tactical exercises, one of them on the reader's own talk with a
-"Done when" test, and two strategic ones, each a decision with facts to argue from.
+One situation runs through it. You lead the platform team at a company that sells supplies online. Nine of last
+quarter's 14 outages came from two faults, and you have ten minutes at the all-hands, in front of 40 engineers and
+managers, to ask for a three-week feature freeze. The lessons follow the eight days before the talk, and build its script.
 
 ## Lessons
 
 | Part | # | Lesson | You can then |
 | --- | --- | --- | --- |
-| 1. What will they leave with? | 1 | What a talk can and can't do | Split content between a talk and a document |
-| | 2 | One claim and its path | Write the claim sentence, order the blocks and say the joins |
-| 2. How do you hold them? | 3 | Examples, stories and plain things | Tell a story that carries the claim from one that decorates |
-| | 4 | Voice and pace | Mark a script for stress and pauses, and plan its length |
-| | 5 | Body, eyes and room | Use gesture, gaze and video on purpose, and drop two myths |
-| 3. What do you do when it's live? | 6 | Nerves | Prepare the last ten minutes, build a ladder of talks, and know when to get help |
-| | 7 | Questions, trouble and rehearsal | Handle four kinds of question, recover from failures, rehearse with a check each time |
+| 1. What will they take away? | 1 | What to say, and what to write down | Divide content between a talk and a document |
+| | 2 | One sentence for the room to remember | Write the claim sentence and the first minute around it |
+| | 3 | An order people can follow by ear | Order the parts, and say how they connect |
+| 2. How do you get it across? | 4 | Giving people something to picture | Tell a story that carries the claim from one that decorates |
+| | 5 | Using your voice to mark what matters | Mark a script for stress and pauses, and plan its length |
+| | 6 | Hands, eyes and where you stand | Choose gestures and looks that help the listener |
+| 3. How do you get ready for the day? | 7 | Answering questions from the room | Answer hard questions in a sentence, and handle the four kinds |
+| | 8 | Rehearsing, and planning for what might break | Set up runs that find different faults, and carry a four-minute version |
+| | 9 | Nerves | Prepare the last ten minutes, plan easier steps, and know when to get help |
 
-Review 1 follows Lesson 4, and Review 2 follows Lesson 7. Then the whole talk as a marked script, and a project:
+Review 1 follows Lesson 6, and Review 2 follows Lesson 9. Then the whole talk as a marked script, and a project:
 one real talk given and revised, and a year's choice of rooms.
 
 ## Against college courses
@@ -38,11 +40,11 @@ and [Stanford Oral Comm 118 Public Speaking, summer 2024](https://edit-summer.st
 
 | Topic in those courses | Here |
 | --- | --- |
-| Purpose, organization, beginning and ending | Lesson 2 |
-| Supporting ideas, storytelling | Lesson 3 |
-| Language and delivery, presenting online | Lessons 3, 4 and 5 |
-| Speech anxiety | Lesson 6, with treatment evidence |
-| Answering questions, impromptu speaking | Lesson 7. Impromptu only as answers and the cut-down version |
+| Purpose, organization, beginning and ending | Lessons 2 and 3 |
+| Supporting ideas, storytelling | Lesson 4 |
+| Language and delivery, presenting online | Lessons 4, 5 and 6 |
+| Speech anxiety | Lesson 9, with treatment evidence |
+| Answering questions, impromptu speaking | Lessons 7 and 8. Impromptu only as answers and the four-minute version |
 | Audience analysis | The strategic exercises. Fuller in COMM-100 |
 | Persuasion, rhetorical devices, sales pitches | COMM-103 |
 | Visual aids and slides | COMM-104 |
@@ -64,5 +66,5 @@ stutter disclosure, and rehearsal before an audience. Advice on eye contact, pit
 
 [index.html](index.html) is the whole course. Its shared blocks come from `../shared` through `node sync.mjs`.
 The script lives once, as `TALK` in the page's own code. Its word count and running time are computed from it,
-so if the script changes, check the minutes quoted in lessons 2 and 7, the Part 2 figure and the script view.
+so if the script changes, check the minutes quoted in lessons 2 and 8 and the script view, and the lines quoted in every lesson.
 Each wide figure has a stacked version for phones, drawn by `tall` further down the same code. Change both.

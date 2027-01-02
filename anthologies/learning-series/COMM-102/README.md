@@ -11,27 +11,34 @@ Last updated: 2027-01-02
 
 How do you find out what the other person knows, wants or means, and say what that person needs to hear?
 
-**One case holds it together.** In a one-to-one, a strong engineer says: "It's fine, I'm just a bit
-tired of the on-call stuff." Three questions follow: What are they telling you? What do you ask? What
-do you say back? Lesson 6 gives the full answer to the engineer.
+**One situation carries it.** The reader manages eight engineers at a company that sells hotel rooms online. They take turns
+being on call, a week at a time. In a one-to-one on September 9, one of the strongest says: "It's fine, I'm just a bit tired of the
+on-call stuff." The lessons follow that conversation and the ones after it until December. The reviews use other cases.
 
-Every lesson has four tactical and two strategic exercises with closed answers. Two mixed reviews, after lessons 3 and 6, use new cases and name the lesson to reread.
+Every lesson has three or four tactical exercises and one or two strategic ones, with closed answers. Two mixed reviews, after
+lessons 3 and 7, name the lesson to reread. The evidence in numbers, and the case against it, sits mostly in the folds under "Going deeper".
 
 ## Lessons
 
-| Part | # | Lesson | You can then |
-| --- | --- | --- | --- |
-| | 1 | What listening does | Give replies that show what you took in, and ask where you would have guessed |
-| 1. What are they telling you? | 2 | Hearing the whole message | Separate content, feeling and request, and check one of them aloud |
-| 2. What do you ask? | 3 | Questions | Plan open, follow-up and closed questions, and avoid wording that asks for a "no" |
-| 3. What do you say back? | 4 | Feedback | Write feedback that stays on the work, and ask for advice on your own |
-| | 5 | Difficult conversations between two people | Open on what can be checked, handle anger, stop well, and know what goes to HR |
-| | 6 | Coaching or telling, and trust over time | Choose between telling, advising and helping somebody think, and follow through |
+| Part | # | Lesson | Where the story is | You can then |
+| --- | --- | --- | --- | --- |
+| 1. What are they telling you? | 1 | Showing that you've listened | Tuesday, September 9 | Give replies that depend on what was said and could be corrected |
+| | 2 | Hearing what somebody only hints at | The same half hour, and Wednesday | Separate what's reported, felt and wanted, and check a guess aloud |
+| 2. What do you ask? | 3 | Choosing what to ask | Thursday | Plan open, follow-up and closed questions, and avoid asking for a "no" |
+| 3. What do you say back? | 4 | Deciding, advising, or helping somebody think | Friday, and the Thursday after | Choose the kind of answer that fits whose decision it is |
+| | 5 | Giving feedback that helps | The engineer's plan, September 29 | Write feedback that stays on the work, and ask for advice on your own |
+| | 6 | Holding a conversation you've been putting off | The senior reviewer, November | Open on what can be checked, handle anger, and know what goes to HR |
+| | 7 | Keeping people willing to tell you things | December, and the director | Follow through, and bring a problem to your own boss |
 
 The project is three real conversations, prepared and reviewed, and a three-month plan for one working relationship.
 
-**Interactives:** guess-first sliders on real data (lessons 1, 3 and 4), two branching conversations
-(lessons 3 and 5), and card sorts (lessons 1, 2, 4, 5 and 6). The replies in the branching
+**Facts of the case, to keep the same everywhere:** the on-call week of September 1 and again of October 27; nine calls in that first week,
+four from the export alert, against two or three in an ordinary week; reported in March; the alert rings at 3:00 and the old export ends
+about 3:30; finance starts at 6:00 on the first two working days of a month; a rerun of the old export takes six hours; section 4 of the
+plan lacks a way back; a new hotel chain joins January 12.
+
+**Interactives:** guess-first sliders on real data (lessons 1, 3 and 5), two branching conversations
+(lessons 3 and 6), and card sorts (lessons 1, 2, 4, 5 and 6). The replies in the branching
 conversations were written for the course and aren't data.
 
 ## Against college courses
@@ -43,12 +50,12 @@ and [Nebraska COMM 283 Interpersonal Communication](https://comm.unl.edu/documen
 | --- | --- |
 | Listening | Lessons 1 and 2, in more depth than one week of a survey course |
 | Making and managing conversation | Lesson 3 |
-| Perceiving others, perspective taking | Lesson 1: asking compared with imagining |
-| Expressing and managing emotion | Lessons 2 and 5, as far as work needs it |
-| Self-disclosure | Lesson 6, in a fold, for managers only |
-| Managing conflict between two people | Lesson 5. Groups and negotiation are in COMM-105 |
+| Perceiving others, perspective taking | Lesson 2: asking compared with imagining |
+| Expressing and managing emotion | Lessons 2 and 6, as far as work needs it |
+| Self-disclosure | Lesson 7, in a fold, for managers only |
+| Managing conflict between two people | Lesson 6. Groups and negotiation are in COMM-105 |
 | Influencing others | COMM-103 |
-| Feedback, coaching, upward conversations | Lessons 4 and 6. Neither syllabus lists them as a topic |
+| Feedback, coaching, upward conversations | Lessons 4, 5 and 7. Neither syllabus lists them as a topic |
 
 **Left out:** the reluctance to pass on bad news (the "MUM effect"), because no primary source could be opened; romantic, family and friend relationships, how relationships form and end, culture and
 gender as subjects of their own, and identity theory. The relationship topics fill much of both syllabi and don't serve the course
@@ -60,4 +67,4 @@ question. Nonverbal communication appears only where it bears on listening.
 **Limits:** most papers were read in part. Weger 2014, Sackett 2022, *Difficult Conversations*, and Edmondson and Detert
 are secondhand, and six more were read only as abstracts. The Sources view says which, entry by entry.
 
-The HR table in lesson 5 defers to company policy and cites no law.
+The HR table in lesson 6 defers to company policy and cites no law.
