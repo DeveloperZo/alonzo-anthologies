@@ -25,18 +25,18 @@ The approach and look are shared with every course: see the [course guide](../CO
 | # | Lesson | Main line | In folds | To operate |
 | --- | --- | --- | --- | --- |
 |   | **What should we test?** | | | |
-| 1 | What a passing test shows | Fault, failure, test oracle | Sources of an answer, why not test everything | How far does a fault get? |
+| 1 | What a passing test shows | Fault, failure, test oracle, regression tests | Sources of an answer, why not test everything | How far does a fault get? |
 | 2 | Choosing cases from the rule | Partitions, boundaries, decision table | States and moves, pairwise | Which days catch which faulty checks? |
 |   | **Would the tests notice?** | | | |
 | 3 | What coverage tells you | Statement and branch coverage, reading unmarked lines | MC/DC | Full coverage, and what gets through |
 | 4 | Testing the tests | Mutants and survivors | Cost | Ten mutants, run in the page |
 |   | Review 1 | Lessons 1 to 4 | | |
-| 5 | Finding cases nobody listed | Properties, shrinking | Metamorphic relations, fuzzing | A property runner with shrinking |
+| 5 | Finding cases nobody listed | Round trip, properties, shrinking | Metamorphic relations, fuzzing | A property runner with shrinking |
 |   | **How much is enough?** | | | |
-| 6 | How much of the system to run | Test doubles, integration and contract tests | Mocks, tests between teams | What a stand-in hides |
+| 6 | How much of the system to run | Test doubles, integration and contract tests, Ariane 5 | Mocks, tests between teams | What a stand-in hides |
 | 7 | Flaky and slow tests | What a red build is worth, waiting properly, quarantine | Slow suites | Base rates and retries |
-| 8 | Two jobs at once | Trying every order of steps (model checking) | How an explorer works | A small model checker |
-| 9 | Deciding when it's enough | Harms, monitoring, the rule of three | Static analysis, security, load and usability tests | |
+| 8 | When two programs run at once | The nightly job and a card payment on one invoice: trying every order of steps, transactions, isolation and locks | How an explorer works, stricter isolation levels | A small model checker |
+| 9 | Deciding when it's enough | Harms, monitoring, the rule of three, how independent a second calculation is | Static analysis, security, load and usability tests | |
 |   | Review 2 | The whole course | | |
 |   | Project: a test strategy for one system | Tactical: what would be noticed today. Strategic: a one-page proposal | | |
 

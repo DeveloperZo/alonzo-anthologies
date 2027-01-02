@@ -27,13 +27,13 @@ The voice, look and standard are shared with every course: see the [course guide
 | 1 | Reading unfamiliar code | Where the fee would go, and whom it would charge | Searches eight files for what ends a dispute |
 |   | **How do I change it safely?** | | |
 | 2 | Pinning down behavior | The job is recorded before anybody touches it | Compares two versions on 9,000 made-up invoices |
-| 3 | Refactoring in steps | Room is made, and the fee goes in | Judges five "cleanups", each run on 2,000 random invoices |
+| 3 | Refactoring in steps | Room is made, lost disputes are put back, and the fee goes in | Judges five "cleanups", each run on 2,000 random invoices |
 |   | **Which old code is worth improving?** | | |
 | 4 | Finding where the trouble is | Twelve days to spend on Billing | Picks a ranking, checked on two real repositories |
-| 5 | Technical debt as a decision | The balance, worked out in three places | A payback model |
+| 5 | Technical debt as a decision | The balance, right today and written in three places | A payback model |
 |   | Review 1 | Lessons 1 to 5 | |
 |   | **When should old code be replaced?** | | |
-| 6 | Changing what others rely on | A small function, and the old statement | Changes a function and runs its six callers |
+| 6 | Changing what others rely on | The old layout of the statement file | Changes a line of the file and runs the six programs that read it |
 | 7 | Repair, replace or leave it | A proposal to rewrite Billing | A rewrite chasing a growing system |
 |   | Review 2 | The whole course | |
 |   | Project | One safe change and one proposal | |
@@ -55,7 +55,8 @@ Left out on purpose:
 - **Design patterns and SOLID.** Design material, and ARCH's.
 - **Triage, duplicate detection and automated repair.** Research topics for tool builders. Debugging is in [SENG-100](../SENG-100/).
 - **A catalog of refactorings.** The reader's IDE has one. The lesson teaches how to tell whether a step changed anything.
-- **Trust in dependencies.** [SENG-104](../SENG-104/) has the supply chain.
+- **Trust in dependencies.** [SENG-104](../SENG-104/) has the supply chain. Version numbers and an upgrade policy are in folds in lesson 6.
+- **Who knows the code.** [SENG-099, lesson 5](../SENG-099/#lesson-5) teaches it. Lesson 7 links there and keeps the truck factor in a fold.
 
 ## Files
 

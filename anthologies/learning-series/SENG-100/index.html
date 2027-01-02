@@ -137,14 +137,14 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <p>Billing sends about 9,000 invoices a month, for about $1,000 on average. Each has a due date, and most customers pay by then. About 400 of each month's invoices are still unpaid more than 30 days after it. Some of those customers pay late because nothing happens when they do. Meanwhile, two people in Finance spend much of their week chasing them.</p>
 <p>It's Tuesday, November 10, and the head of Finance has written to you:</p>
 <div class="change"><b>From the head of Finance</b>Charge a 2% late fee on invoices more than 30 days past due.</div>
-<p>You've asked one of the developers on your team to make this change with you. The course covers the work the two of you do over the following weeks. You'll look at what Billing does today, write down the rule, build it in steps, and check it. Near the end, somebody brings you a second change, written by a coding assistant, and you have to judge that too.</p>
+<p>It's the first time that Billing will charge customers for something they didn't order, so you've decided to go through this change yourself, together with one of the developers on your team. The course covers the work the two of you do over the following weeks. You'll look at what Billing does today, write down the rule, build it in steps, and check it. Near the end, somebody brings you a second change, written by a coding assistant, and you have to judge that too.</p>
 <p>It helps to have one invoice in mind. Number 1042 went to a joinery workshop for $1,000. The joiner has paid $400, so the statement says that $600 is owed. If nothing more is paid, the fee will be 2% of that $600, which is $12, and the statement will have to say $612.</p>
 <div id="fig-hero"></div>
-<p>The two statements differ by one line. Getting from the first to the second raises three questions, and the course takes them in order. What exactly must change? How do you build it so that it holds? And how do you know that it's right?</p>
+<p>The two statements differ by one line. Getting from the first to the second raises three questions, and the course takes them in order. What exactly must change? How do you build it without breaking anything? And how do you know that it's right?</p>
 <p>The company is made up and so are its figures. The research and the named cases are real, and the numbered notes say where each comes from.</p>
 <h2>The lessons</h2>
 <div id="lessons"></div>
-<p>The code is short JavaScript that reads much like C#, and amounts in it are whole cents. You need to be able to follow a function, and nothing else. <a href="../SENG-099/">SENG-099</a> gives an overview of software engineering, if you'd like that first. <a href="../ARCH-100/">ARCH-100</a> is about changes that travel through a whole system.</p>
+<p>The code is short JavaScript that reads much like C#, and amounts in it are whole cents. You need to be able to follow a function, and nothing else. <a href="../SENG-099/">SENG-099</a> gives an overview of software engineering, if you'd like that first. <a href="../ARCH-100/">ARCH-100</a> is about changes that travel through a whole system. <a href="../SENG-102/">SENG-102</a> and <a href="../SENG-103/">SENG-103</a> look at this same late fee from other sides: how far to trust it, and the old code it goes into.</p>
 </section>
 
 <section id="v-lesson-1">
@@ -163,9 +163,9 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <p>Next to it you write what you want to see for the same invoice on the same night. The statement gets a line, "Late fee $12.00", and a total of $612.</p>
 <p>That sounds complete until you follow the new amount around. From now on Billing records something it never recorded before, a fee, so ask who else reads what a customer owes. You've just seen the list. If the payment screen still stops at $600, the joiner can't pay the $612 we ask for. And if the reminder still compares payments with the original $1,000, a joiner who pays $600 and ignores the fee will never hear about the missing $12.</p>
 <div id="fig-1a"></div>
-<p>So the change is larger than "add a fee to the nightly job". The statement, the payment screen and the reminder all have to know about it. The head of Finance confirms that they do want unpaid fees chased.</p>
+<p>So the change is larger than "add a fee to the nightly job". The statement, the payment screen and the reminder all have to know about it. The head of Finance confirms that they do want unpaid fees chased. You also ask how the fee should appear in the Revenue report, which managers read. Finance will take it from a separate list for now, so the report stays out of this change.</p>
 <h2>What has to stay the same</h2>
-<p>There's a third thing to write down, and a complaint that arrives the same week shows why. A support agent forwards it: "This customer paid us, and we still sent a reminder."</p>
+<p>You also need to write down what must not change. A complaint that arrives the same week shows why. A support agent forwards it: "This customer paid us, and we still sent a reminder."</p>
 <p>The developer finds the lines that decide who gets one (shortened here). The first works out what's unpaid on an invoice. The second says that a reminder is needed when the due date has passed and the unpaid amount isn't zero. (<code>days</code> counts the days from one date to another.)</p>
 <pre><code>const unpaid = inv =&gt; inv.amount - sum(inv.payments);
 
@@ -174,7 +174,7 @@ const needsReminder = (inv, today) =&gt;
 <p>On the copy, the developer pays a $1,000 invoice in full and runs the job. No reminder goes out, and the complaint looks mistaken. Then they open the customer's own record and see that the payment was $1,005. Perhaps the customer rounded up. The unpaid amount is now -$5, which isn't zero, so the reminder goes out. Anybody who enters that payment will see it happen.</p>
 <p>There are two quick ways to stop it. You could keep <code>unpaid</code> from ever going below zero, or you could send a reminder only when <code>unpaid(inv) &gt; 0</code>. Both would end the complaint. But the statement uses <code>unpaid</code> as well, and shows a negative amount as a credit. With the first repair, the customer's $5 would vanish from their statement. The second leaves the credit alone, so that's the one you make.</p>
 <p>You only see the difference between the two repairs if you ask what else depends on the behavior you're about to touch. That's the third thing to write down for the late fee too. The $1,000 on the invoice mustn't move, because it's a document the customer already has. Customers who aren't late must get the same statement as before. And customers who overpaid must keep their credit.</p>
-<h2>The frame</h2>
+<h2>Now, wanted, must stay: the frame of a change</h2>
 <p>Together, those notes describe the change completely enough for somebody else to judge it. We'll call them its <b>frame</b>, and they fit in the ticket.</p>
 <div class="def">
 <p><b>Now:</b> what happens today, as you saw it, with a real record.</p>
@@ -192,7 +192,8 @@ const needsReminder = (inv, today) =&gt;
 </ol>
 <div class="lab" id="lab-1"></div>
 <p>With the first choice, customers would find fees on invoices they'd forgotten, some almost a year old. With the second, one invoice in the sample is charged, and it happens to be the joiner's. The code for the two differs by one line, but the choice affects customers, so it isn't yours to make alone.</p>
-<p>You send both results to the head of Finance, who answers the same day: start with invoices due from November 1, and leave the older ones alone for now. The company's terms of sale already allow a late fee. You add that to the frame. It also gives you a date, because the first fees will be charged on the night of December 2.</p>
+<p>You send both results to the head of Finance, who answers the same day: charge only invoices due on or after November 1, and leave the older ones alone for now. That's part of the rule from here on. It also gives you a date, because the first fees will be charged on the night of December 2.</p>
+<p>The head of Finance has one more thing to tell you. Most customers are on the company's standard terms, and Legal has confirmed in writing that those allow a late fee. About 300 customers have contracts of their own, which nobody has checked yet. They're to be left out. So the job will have a list of the customers for whom the fee is switched on, and those 300 won't be on it. You add both points to the frame.</p>
 <h2>The evidence, and the case against it</h2>
 <p>How much does a good description matter? One team of researchers asked developers and the people who report bugs on three large open source projects, Apache, Eclipse and Mozilla. They got 466 answers. The most serious problems with bug reports, people said, were mistakes in the steps to reproduce and missing information.<sup data-s="bugreport"></sup> That's what people say they need. The survey didn't measure how much faster a well-described bug gets fixed.</p>
 <p>Another group looked at repairs that had already been released, in Linux, OpenSolaris, FreeBSD and a commercial operating system. Of the fixes they sampled, between about 15% and 24% turned out to be wrong, and users were affected.<sup data-s="badfix"></sup> An operating system is harder to repair than Billing, so the share may not carry over. It does show that experienced people release fixes that don't hold.</p>
@@ -222,16 +223,17 @@ const needsReminder = (inv, today) =&gt;
 </div></details></li>
 <li><span class="kind">This week</span>
 <p>Take one change that your team is about to start, and write its frame: now, wanted, must stay. Use one real record, and see "now" for yourself on a copy or a test system.</p>
+<p><b>Done when</b> a colleague can follow your steps and see the same "now", and your "must stay" names at least one person or system that reads what you're changing.</p>
 <details><summary>What good looks like</summary><div>
-<p>Done when a colleague can follow your steps and see the same "now", and your "must stay" names at least one person or system that reads what you're changing.</p>
+<p>"Now" is something you saw, with a date, a record and an amount, and not what you remember. "Wanted" is about the same record. The reader in "must stay" is one you'd have to warn: a report, another team, a customer with a credit.</p>
 </div></details></li>
 </ol>
 <h3 class="sort-of strategic">Strategic</h3>
 <ol class="problems strategic">
 <li><span class="kind">Judge</span>
-<p>The head of Finance has started the late fee with invoices due from November 1. That leaves about 1,900 older invoices that are more than 30 days past due, with about $1,000 unpaid on each. At 2% they'd bring in about $38,000. About 700 of them belong to customers who still order every month. The terms of sale allow the fee, but no customer has ever been charged one. In January the head of Finance wants to decide what happens to the 1,900, and how later changes to the rules will treat invoices that are already late. They ask what you'd recommend.</p>
+<p>The head of Finance has started the late fee with invoices due from November 1. That leaves about 1,900 older invoices that are more than 30 days past due, with about $1,000 unpaid on each. At 2% they'd bring in about $38,000. About 700 of them belong to customers who still order every month. The standard terms allow the fee, but no customer has ever been charged one. In January the head of Finance wants to decide what happens to the 1,900, and how later changes to the rules will treat invoices that are already late. They ask what you'd recommend.</p>
 <details><summary>Compare your answer</summary><div>
-<p><b>A model choice:</b> don't charge the 1,900 yet. Write to those customers first: the company now charges for late payment, and this invoice is exempt if it's paid by the end of February. After that, the fee applies to whatever is still unpaid. That uses the fee for its purpose, which is getting paid, and it warns the customers who order every month. The $38,000 matters less than the $1.9 million that they owe. For later changes, make it the standing rule that a new charge applies to invoices that fall due after customers have been told.</p><p><b>What would change it:</b> most of the 1,900 turn out to be old disagreements that Finance has stopped pursuing. Then a fee would only reopen them. Settle or write off those invoices, and never charge them.</p><p><b>Also defensible:</b> never charge any of them, and say so. It's simple and causes no complaints, but it gives those customers no new reason to pay.</p>
+<p><b>A model choice:</b> don't charge the 1,900 yet. Write to those customers first: the company now charges for late payment, and this invoice is exempt if it's paid by the end of April. After that, the fee applies to whatever is still unpaid. That uses the fee for its purpose, which is getting paid, and it warns the customers who order every month. The $38,000 matters less than the $1.9 million that they owe. For later changes, make it the standing rule that a new charge applies to invoices that fall due after customers have been told.</p><p><b>What would change it:</b> most of the 1,900 turn out to be old disagreements that Finance has stopped pursuing. Then a fee would only reopen them. Settle or write off those invoices, and never charge them.</p><p><b>Also defensible:</b> never charge any of them, and say so. It's simple and causes no complaints, but it gives those customers no new reason to pay.</p>
 </div></details></li>
 <li><span class="kind">Your system</span>
 <p>Choose one fact that several parts of your own system read, such as a price, a status or an address. Suppose its meaning will change at some point in the next two years. Decide who should be responsible for knowing every reader of it, how they'd keep that knowledge up to date, and what it would be worth spending on.</p>
@@ -247,14 +249,15 @@ const needsReminder = (inv, today) =&gt;
 <h1>Lesson 2: Writing the rule down</h1>
 <p>You have a frame for the change. Before the developer writes the calculation, you need the rule itself in a form that leaves nothing to guess. The sentence from Finance isn't there yet. It doesn't say whether the 2% is on the original amount or on what's unpaid, for example, or whether the fee comes back every month.</p>
 <h2>What Finance has agreed</h2>
-<p>You've settled those points by asking about amounts. You took a handful of invoices, chose each so that two readings of the sentence would give different fees, and asked the head of Finance which fee was right. (<a href="../SENG-101/#lesson-4">SENG-101, lesson 4</a> is about finding those cases.) These are the answers.</p>
+<p>You've settled those points by asking about amounts. You took a handful of invoices, chose each so that two readings of the sentence would give different fees, and asked the head of Finance which fee was right. (<a href="../SENG-101/#lesson-4">SENG-101, lesson 4</a> is about finding those cases.) These are the answers. Unless the table says otherwise, the invoices fell due on or after November 1.</p>
 <div class="scroll"><table><thead><tr><th>Invoice</th><th>Fee</th><th>What it settles</th></tr></thead><tbody>
 <tr><td>$1,000, $400 paid, 31 days past due</td><td>$12.00</td><td>2% of what's unpaid, not of the original amount</td></tr>
 <tr><td>$1,000, nothing paid, 30 days past due</td><td>none</td><td>The fee starts on day 31</td></tr>
 <tr><td>The first invoice again, on day 95</td><td>nothing more</td><td>Once per invoice</td></tr>
 <tr><td>$1,000, nothing paid, day 40, disputed</td><td>none for now</td><td>Disputed invoices wait until they're settled</td></tr>
-<tr><td>$6.25, nothing paid, day 31</td><td>$0.13</td><td>2% is 12.5 cents, and half a cent goes up</td></tr></tbody></table></div>
-<p>The examples are good for talking with Finance. They're less good as the only thing the developer has, because they cover five invoices and Billing will meet thousands. What you need beside them is a general statement that gives the same five answers.</p>
+<tr><td>$6.25, nothing paid, day 31</td><td>$0.13</td><td>2% is 12.5 cents, and half a cent goes up</td></tr>
+<tr><td>$1,000, nothing paid, due on October 31, 32 days past due</td><td>none</td><td>Only invoices due on or after November 1</td></tr></tbody></table></div>
+<p>The examples are good for talking with Finance. They're less good as the only thing the developer has, because they cover a handful of invoices and Billing will meet thousands. What you need beside them is a general statement that gives the same six answers.</p>
 <h2>The rule as an agreement</h2>
 <p>The calculation will be a function called <code>lateFee</code>. Other code will call it with an invoice and a date, and get back a fee. So there are two sides, and each has to know what it can count on from the other. The developer writes both down above the function.</p>
 <pre><code>// lateFee(inv, today) -&gt; fee in whole cents
@@ -263,16 +266,18 @@ const needsReminder = (inv, today) =&gt;
 //           inv.amount is whole cents, above 0.
 // Returns:  2% of the unpaid amount, half a cent rounded
 //           up, when all of these hold:
+//             inv.due is FEE_START (November 1, 2026)
+//               or later
 //             today is 31 or more days after inv.due
 //             inv isn't disputed
 //             inv has no late fee yet
 //             something is unpaid
 //           Otherwise 0.
 // Changes:  nothing.</code></pre>
-<p>"Requires" is what the caller has to make sure of. "Returns" is what the function promises if the caller did. "Changes: nothing" is a promise too. It tells the caller that asking for the fee doesn't charge it.</p>
+<p><code>FEE_START</code> is a setting that holds the date, so that the function doesn't have it written into the middle of its code. "Requires" is what the caller has to make sure of. "Returns" is what the function promises if the caller did. "Changes: nothing" is a promise too. It tells the caller that asking for the fee doesn't charge it.</p>
 <div id="fig-2a"></div>
 <p>The idea is called <b>design by contract</b>. Bertrand Meyer, who gave it that name, pointed out a practical use for it. If what the function requires wasn't true, the mistake is in the calling code. If it was true and the result is still wrong, the mistake is in the function.<sup data-s="meyer"></sup> When a wrong fee turns up, that tells you which of the two to open first.</p>
-<p>One sentence belongs to no single function, and the developer writes it at the top of the file: an invoice has at most one late fee, and what's owed is its amount, plus any fee, minus the payments. That has to be true before and after everything Billing does.</p>
+<p>Two facts have to be true everywhere in Billing, and not just in this function. An invoice has at most one late fee. And what's owed is the amount, plus any fee, minus the payments. The developer writes both at the top of the file.</p>
 <div class="def">
 <p><b>Precondition:</b> what must be true when a function is called. The caller's side.</p>
 <p><b>Postcondition:</b> what the function promises when it finishes, if the precondition held.</p>
@@ -280,7 +285,7 @@ const needsReminder = (inv, today) =&gt;
 </div>
 <p>Notice that Billing now has two amounts that sound alike. What's <i>unpaid</i> is the invoice minus the payments, and the fee is 2% of it. What's <i>owed</i> includes the fee. The joiner has $600 unpaid, and from December 2 owes $612. The statement, the payment screen and the reminder should all use the second.</p>
 <h2>When the agreement changes</h2>
-<p>Three pieces of code are going to call <code>lateFee</code>. The nightly job will ask for the fee on each invoice and save every fee that isn't 0. A report for Finance will add up the fees that are due to be charged tonight. And the Support console, the screen that support agents use when a customer calls, will show what tonight's fee is going to be, or "none".</p>
+<p>Three pieces of code are going to call <code>lateFee</code>. The nightly job will ask for the fee on each invoice and save every fee that isn't 0. A report for Finance will add up the fees that are due to be charged tonight. And the Support console, the screen that support agents use when a customer calls, will get a line that shows what tonight's fee is going to be, or "none".</p>
 <p>Suppose that all three are finished, and then colleagues suggest improvements to the function. Each sounds harmless. But the three callers stay as they are, so you want to know whether they'd still be right.</p>
 <p>Below, the three callers run on three invoices: the joiner's, one that's only 12 days late, and one that's disputed. Choose a suggestion, guess how many of the three callers still give the right result, and run them.</p>
 <div class="lab" id="lab-2"></div>
@@ -288,7 +293,7 @@ const needsReminder = (inv, today) =&gt;
 <ol class="work">
 <li><b>"Accept invoices that haven't been sent yet."</b> The function now requires less than before. Everything the callers already do is still allowed, so all three stay right.</li>
 <li><b>"Return nothing (<code>null</code>) when there's no fee."</b> The function used to promise a number, and the job relied on it. The job saves everything that isn't 0, and <code>null</code> isn't 0. So it saves an empty fee on the invoice that's 12 days late. No error appears. When that invoice reaches day 31 it already "has a fee", and the real one is never charged.</li>
-<li><b>Look at what separates them.</b> The first asks for less. The second promises less. Callers can live with a function that asks for the same or less and promises the same or more, and they never have to be looked at. Any other change means visiting every caller.</li>
+<li><b>Look at what separates them.</b> The first asks for less. The second promises less. A change is safe for every caller if the function asks for no more than before and promises no less. Then you don't have to look at the callers at all. For any other change, you have to check each one.</li>
 </ol>
 <p>In C# the compiler would catch the second suggestion, because a number that may be missing has a different type. It wouldn't catch the one that returns dollars where it used to return cents.</p>
 <h2>The evidence, and the case against it</h2>
@@ -307,14 +312,14 @@ const needsReminder = (inv, today) =&gt;
 <h3 class="sort-of tactical">Tactical</h3>
 <ol class="problems tactical">
 <li><span class="kind">Apply</span>
-<p>Use the contract above to work out the fee for each of these invoices. None is disputed.</p><ul><li>(a) $2,450, nothing paid, day 31</li><li>(b) 24 cents left unpaid, day 50</li><li>(c) 25 cents left unpaid, day 50</li><li>(d) $800, $300 paid, day 200, a $10 fee was charged on day 31</li></ul>
+<p>Use the contract above to work out the fee for each of these invoices. None is disputed, and all of them fell due after November 1.</p><ul><li>(a) $2,450, nothing paid, day 31</li><li>(b) 24 cents left unpaid, day 50</li><li>(c) 25 cents left unpaid, day 50</li><li>(d) $800, $300 paid, day 200, a $10 fee was charged on day 31</li></ul>
 <details><summary>Answer</summary><div>
 <p>(a) 2% of $2,450 is $49.00. (b) 2% of 24 cents is 0.48 cents, which rounds to nothing. (c) Exactly half a cent, which goes up to $0.01. (d) Nothing, because there's a fee already.</p><p>Case (b) leaves a small question. No fee is saved, so the job will look at that invoice again every night. That does no harm.</p>
 </div></details></li>
 <li><span class="kind">Analyze</span>
 <p>Three people report problems with <code>lateFee</code>. Using the contract, say for each whether the mistake is in the calling code, in the function, or in neither yet.</p><ul><li>(a) It was given an amount of 99.5 and returned something odd.</li><li>(b) It was given a sent invoice, unpaid and undisputed, on day 45, and returned 0.</li><li>(c) It took four seconds.</li></ul>
 <details><summary>Answer</summary><div>
-<p>(a) The calling code. The contract requires whole cents. (b) Probably the function, since the requirement was met and the promise wasn't kept. First check whether the invoice had a fee already, because then 0 is right. (c) Neither yet. The contract says nothing about time. If four seconds matters to a caller, that has to be added, and from then on it's the function's job.</p>
+<p>(a) The calling code. The contract requires whole cents. (b) Probably the function, since the requirement was met and the promise wasn't kept. First check whether the invoice had a fee already or fell due before November 1, because then 0 is right. (c) Neither yet. The contract says nothing about time. If four seconds matters to a caller, that has to be added, and from then on it's the function's job.</p>
 </div></details></li>
 <li><span class="kind">Apply</span>
 <p>A warehouse company charges for storing pallets. A function <code>storageCost(pallets, days)</code> is used by its invoicing and by a price calculator on its website. This is its contract: "Requires: both are whole numbers, at least 1. Returns: $3 per pallet per day, in cents." Four changes are suggested. Which can be made without looking at the two callers?</p><ul><li>(a) Accept 0 days, and return 0.</li><li>(b) Refuse more than 365 days, with an error.</li><li>(c) Give 10% off above 100 pallets.</li><li>(d) Keep the result as it is, and also promise that it's never negative.</li></ul>
@@ -341,10 +346,11 @@ const needsReminder = (inv, today) =&gt;
 
 <section id="v-lesson-3">
 <h1>Lesson 3: Releasing in small steps</h1>
-<p>The rule is written down, and the developer starts building. By the end of the first week most of the pieces exist on their machine. You could wait until everything is finished and release it all in one evening. The developer suggests something else: release each piece as soon as it's ready, a few days apart. (We assume here that Billing can be released by itself. <a href="../SENG-104/#lesson-1">SENG-104</a> starts from a company where it can't yet.) That means Billing will run for two weeks with only part of the change in it, so you want to know whether every one of those days will be right.</p>
+<p>The rule is written down, and the developer starts building. By the end of the first week most of the pieces exist on their machine. You could wait until everything is finished and release it all in one evening. The developer suggests something else: release each piece as soon as it's ready, a few days apart. Billing would then run for two weeks with only part of the change in it. You want to know whether it will be right on every one of those days.</p>
 <h2>The six pieces</h2>
-<p>You list what has to change, and it comes to six pieces. Three of them you met in lesson 1, because they read what a customer owes: the statement, the payment screen and the reminder. The others are new. Billing's database needs somewhere to keep a fee. There's the function with the rule in it. And there's the nightly job, which has to call that function and save the result.</p>
+<p>You list what has to change, and it comes to six pieces. Three of them you met in lesson 1, because they read what a customer owes: the statement, the payment screen and the reminder. The others are new. Billing's database needs somewhere to keep a fee. There's the function with the rule in it. And there's the nightly job, which has to call that function for the customers on the list, save the fee and email the customer.</p>
 <p>Suppose the job went first, since it's the most interesting piece. On its first night it would save a $12 fee on the joiner's invoice. The statement, which hasn't been changed yet, would still say $600. The joiner would pay $600, believe that the matter was settled, and owe $12 that nobody had told them about. Every line of the new code would be correct, and the joiner would still have been misled.</p>
+<p>(We assume here that Billing can be released by itself. <a href="../SENG-104/#lesson-1">SENG-104</a> starts from a point where it can't yet.)</p>
 <h2>Looking for an order that works</h2>
 <p>So the order matters. Here you can try one. Choose a piece to release, and say whether Billing will still be right that evening. The page then does what Billing would do with invoice 1042: it runs the job, works out the statement and the payment limit, and checks whether a reminder would go out if the joiner paid only the $600. If anything is wrong, it takes that piece back, and you can try another.</p>
 <div class="lab" id="lab-3"></div>
@@ -369,16 +375,16 @@ const needsReminder = (inv, today) =&gt;
 <li><b>Make room.</b> An invoice can now hold a fee. All of them are empty.</li>
 <li><b>Teach the readers.</b> The statement, the payment screen and the reminder now include fees in what's owed. Each is a release of its own.</li>
 <li><b>Add the rule</b>, and have the job print a list of the fees it <i>would</i> charge, without saving any. Ask it for the night of December 2. Finance reads the list and recognizes the customers.</li>
-<li><b>Let the job save.</b> On December 2 it covers only invoices that fell due on November 1. That's about 13, few enough that Finance can look at every one the next morning.</li>
+<li><b>Let the job save</b>, for the customers on the list. On December 2 the only invoices on their 31st day are those that fell due on November 1, and older ones aren't covered. That's about 13, few enough that Finance can look at every one the next morning.</li>
 </ol>
-<p>If the list in step 4 is wrong, you've learned it from a piece of paper. <a href="../SENG-104/#lesson-4">SENG-104, lesson 4</a> covers other ways to turn a change on for a few customers first.</p>
+<p>If the list in step 4 is wrong, you've learned it from a piece of paper. <a href="../SENG-104/#lesson-5">SENG-104, lesson 5</a> covers other ways to turn a change on for a few customers first.</p>
 <h2>The evidence, and the case against it</h2>
 <p>Small changes are ordinary in at least one very large company. Researchers at Google studied 9 million reviewed changes there. The median change modified 24 lines, and the median review was finished in under 4 hours.<sup data-s="google"></sup> So it can be done at scale. It doesn't follow that the size caused the speed.</p>
 <p>Another study suggests caution about exactly that. Gunnar Kudrjavets and colleagues collected about 826,000 pull requests from 100 popular GitHub projects. (A pull request is a change offered for review before it goes in.) They compared the size of each with the time until it was accepted, and found only a weak link: a correlation of 0.26, where 1 would be a perfect match and 0 none.<sup data-s="prsize"></sup> If your changes wait three days for somebody to look at them, cutting one in half may give you two waits.</p>
 <p>So the case for small steps rests mostly on reasoning. There's less to search through when something breaks and less to take back. What they cost is fixed work, since each release needs a build, a review and somebody's attention. If releasing takes your team a whole day, five releases are too many, and making releases cheaper comes first. <a href="../SENG-104/#lesson-1">SENG-104, lesson 1</a> works that out.</p>
 <h2>Going deeper</h2>
 <details class="fold"><summary>Changing something that's already stored</summary><div>
-<p>The late fee adds a new kind of data. It's harder to change the form of data you already have, such as moving every amount from decimal dollars to whole cents. The same order still works: add the new form beside the old, write both, fill in the old records, move the readers one at a time, and only then stop writing the old form. The pattern is called <b>expand and contract</b>. <a href="../SENG-104/#lesson-5">SENG-104, lesson 5</a> works through it.</p>
+<p>The late fee adds a new kind of data. It's harder to change the form of data you already have, such as moving every amount from decimal dollars to whole cents. The same order still works: add the new form beside the old, write both, fill in the old records, move the readers one at a time, and only then stop writing the old form. The pattern is called <b>expand and contract</b>. <a href="../SENG-104/#lesson-6">SENG-104, lesson 6</a> works through it.</p>
 <p>Take care with the step that stops writing the old form. From then on the old data falls behind, so going back means filling it in again. Deleting it is the first step that loses anything.</p></div></details>
 <details class="fold"><summary>How often unrelated changes get mixed together</summary><div>
 <p>In five open source Java projects, researchers found that up to 15% of bug fixes contained unrelated changes as well.<sup data-s="tangled"></sup> That matters to whoever reads the history later to find out why a line is there.</p></div></details>
@@ -402,8 +408,9 @@ const needsReminder = (inv, today) =&gt;
 </div></details></li>
 <li><span class="kind">This week</span>
 <p>Take the next change your team plans that touches more than one place. Write down the releases it could be divided into, in order, and mark the first one that putting the old code back wouldn't undo.</p>
+<p><b>Done when</b> you could stop after any release on the list for a month without anything being wrong, and the marked release has a sentence beside it that says what undoing it would take.</p>
 <details><summary>What good looks like</summary><div>
-<p>Done when you could stop after any release on the list for a month without anything being wrong, and the marked release has a sentence beside it that says what undoing it would take.</p>
+<p>Whatever reads the new data comes before whatever writes it. The marked release is late in the list and small. If it's the first one, look for a way to release the readers ahead of it.</p>
 </div></details></li>
 </ol>
 <h3 class="sort-of strategic">Strategic</h3>
@@ -436,7 +443,7 @@ const needsReminder = (inv, today) =&gt;
 <span class="small" aria-hidden="true"> 4</span>      const n = days(i.due, t);
 <span class="small" aria-hidden="true"> 5</span>      let b = i.amount;
 <span class="small" aria-hidden="true"> 6</span>      for (const q of i.payments) b -= q.amount;
-<span class="small" aria-hidden="true"> 7</span>      if (n &gt; 30 &amp;&amp; !i.disputed) {
+<span class="small" aria-hidden="true"> 7</span>      if (n &gt; 30 &amp;&amp; !i.disputed &amp;&amp; i.due &gt;= FEE_START) {
 <span class="small" aria-hidden="true"> 8</span>        if (i.fees.length === 0) {
 <span class="small" aria-hidden="true"> 9</span>          const f = Math.floor((b * 2 + 50) / 100);
 <span class="small" aria-hidden="true">10</span>          if (f &gt; 0) {
@@ -461,14 +468,15 @@ const needsReminder = (inv, today) =&gt;
 }
 
 function lateFee(invoice, today) {
+  if (invoice.due &lt; FEE_START) return 0;
   if (invoice.disputed) return 0;
   if (invoice.fees.length &gt; 0) return 0;
   if (days(invoice.due, today) &lt;= 30) return 0;
   if (unpaid(invoice) &lt;= 0) return 0;
   return twoPercent(unpaid(invoice));
 }</code></pre>
-<p>In the first version the answer is on line 8: the fee is added only if the list of fees is empty. To be sure of that, you had to work out that <code>i</code> is an invoice and that <code>d</code> is a list of them, and keep track of two conditions you were already inside.</p>
-<p>In the second version the answer has a line to itself, in a function that does nothing except decide. You can hold the contract from <a href="#lesson-2">lesson 2</a> beside it and tick off the conditions one by one. (<code>twoPercent</code> holds the rounding, so that it's done in one place.)</p>
+<p>In the first version the answer is on line 8: the fee is added only if the list of fees is empty. To be sure, you had to work out that <code>i</code> is an invoice and <code>d</code> a list of them. You also had to remember that line 8 runs only when the three conditions on line 7 are true.</p>
+<p>In the second version the answer has a line to itself, in a function that does nothing except decide. You can hold the contract from <a href="#lesson-2">lesson 2</a> beside it and tick off the conditions one by one. (<code>twoPercent</code> holds the rounding, so that it's done in one place. Which customers the fee is switched on for isn't decided here: the job passes in only the invoices of customers on the list.)</p>
 <p>Two things changed between the versions. We'll take them in turn.</p>
 <h2>Names that say what a value is</h2>
 <p>The <code>t</code> in version 1 could be a time, a total or a tax. You read on until something gives it away, and then you have to remember it. <code>today</code> needs neither.</p>
@@ -485,10 +493,10 @@ function lateFee(invoice, today) {
 <pre><code>const ok = check(inv, 30, true);</code></pre>
 <ol class="work">
 <li><b>List what you can't know from here.</b> What's being checked, what the 30 counts, and what <code>true</code> turns on.</li>
-<li><b>Open <code>check</code> and find out.</b> It answers whether an invoice is more than that many days past due. The last value means "leave out disputed invoices".</li>
-<li><b>Name it after the question it answers.</b> <code>check</code> becomes <code>isOverdueBy</code>, and <code>ok</code> becomes <code>chargeable</code>. The 30 gets a name too, <code>GRACE_DAYS</code>.</li>
+<li><b>Open <code>check</code> and find out.</b> It answers whether an invoice is more than that many days past due. The last value means "leave out disputed invoices". Further down, <code>ok</code> decides whether the invoice goes on the list that Finance calls about.</li>
+<li><b>Name it after the question it answers.</b> <code>check</code> becomes <code>isOverdueBy</code>, and <code>ok</code> becomes <code>needsCall</code>. The 30 gets a name too, <code>GRACE_DAYS</code>.</li>
 <li><b>Get rid of the bare <code>true</code>.</b> You search and find two callers, and both pass <code>true</code>. No caller needs the choice, so it goes. But disputed invoices are now always left out, and the name has to admit it: <code>isUndisputedAndOverdueBy</code>.</li>
-<li><b>Read the result.</b> <code>const chargeable = isUndisputedAndOverdueBy(inv, GRACE_DAYS);</code> The next person can read past this line without opening the function.</li>
+<li><b>Read the result.</b> <code>const needsCall = isUndisputedAndOverdueBy(inv, GRACE_DAYS);</code> The next person can read past this line without opening the function.</li>
 </ol>
 <h2>The evidence, and the case against it</h2>
 <p>Johannes Hofmeister and colleagues tested names on 72 professional C# developers, who looked for mistakes in short functions. When the names were whole words, people were on average 19% faster than with single letters or abbreviations.<sup data-s="names"></sup> The functions were only 15 lines long, so nobody knows how large the effect is in a system like Billing. Names made no detectable difference when the mistakes were errors of syntax, such as a missing bracket.</p>
@@ -590,7 +598,7 @@ function notify(pet, today) {
 <p><b>Partial failure:</b> some of the work is done and some isn't, and the program that knew which has ended.</p>
 <p><b>Idempotent:</b> doing it twice has the same effect as doing it once. "Set the status to paid" is idempotent. "Add $12" isn't.</p>
 </div>
-<h2>It happens to large companies too</h2>
+<h2>A bank that made 75,000 payments twice</h2>
 <p>On Christmas Day 2021 the bank Santander made some 75,000 payments in the United Kingdom twice. They were payments by about 2,000 of its business customers, and the second set added up to £130 million. The bank put it down to "a scheduling issue". The extra money came from its own reserves, and it had to ask other banks to help get it back.<sup data-s="santander"></sup></p>
 <p>The report says no more about the cause, so we can't tell which safeguard was missing. But it's the outcome that a check on the second run is there to prevent.</p>
 <h2>Worked example: making the second run harmless</h2>
@@ -599,11 +607,11 @@ function notify(pet, today) {
 <li><b>Decide what makes the work unique.</b> The rule says one fee per invoice. So the invoice number and the words "late fee" together identify it.</li>
 <li><b>Have the database refuse a second one.</b> The job does look first, but that isn't enough. If two copies of it run at the same moment, both can look, both see no fee, and both save one. A uniqueness rule in the database stops the second.</li>
 <li><b>Save the fee together with a note to send the email.</b> Both go into the database in one transaction, which means that either both are saved or neither is.</li>
-<li><b>Send from the notes, then mark each as sent.</b> If the job stops before sending, the note is still there and the next run sends it.</li>
+<li><b>Send from the notes, then mark each as sent.</b> If the job stops before sending, the note is still there and the next run sends it. Only one copy of the job may send at a time, so a note is claimed before it's sent.</li>
 <li><b>Accept the one gap that's left.</b> If the job stops after sending and before marking, the next run sends that email again. The mail server and the database can't be changed in a single step, so one risk or the other has to remain. A second copy of an email is a nuisance. A fee that arrives without a word leads to a complaint. So the nuisance is the better of the two.</li>
 </ol>
 <div id="fig-5a"></div>
-<p>This list of messages waiting to be sent is usually called an <b>outbox</b>. It's the last design in the lab, if you'd like to go back and stop it in each of its three places.</p>
+<p>This list of messages waiting to be sent is usually called an <b>outbox</b>. It's the last design in the lab, if you'd like to go back and stop it in each of its three places. It adds two releases to the list in <a href="#lesson-3">lesson 3</a>, the uniqueness rule and a place for the notes. Both go in before the job.</p>
 <h2>Errors that the program catches</h2>
 <p>A dropped connection doesn't have to end the program. The code can catch the error and decide what to do. That decision deserves as much care as the rule, and it often gets less. Here's what the developer had in an early draft:</p>
 <pre><code>try { saveFee(inv, fee); }
@@ -612,8 +620,7 @@ sendEmail(inv.customer, 'You have been charged');</code></pre>
 <p>If saving fails, this writes a line in a log that nobody reads at night, and then tells the customer about a fee that doesn't exist.</p>
 <p>For the late fee there are two situations, and they need different answers. If one invoice has bad data, skip it, carry on with the others, and report it in the morning. If the database can't be reached, stop, since everything after it will fail as well. Because the job can safely run again, stopping costs nothing but time.</p>
 <h2>The evidence, and the case against it</h2>
-<p>Ding Yuan and colleagues studied 198 failures that users had reported in five systems for storing and processing data across many machines: Cassandra, HBase, HDFS, MapReduce and Redis. In 48 of them, all or most users lost normal access. The researchers traced those 48 back. In 92%, the software had been told about an error that wasn't fatal, and had then handled it wrongly. About a third (35%) came down to simple mistakes in the handling, such as doing nothing except write to a log, or a note that still said "TODO".<sup data-s="yuan"></sup></p>
-<p>They also judged that simple tests of the error handling would have exposed 58% of those 48.<sup data-s="yuan"></sup></p>
+<p>Ding Yuan and colleagues studied 198 failures that users had reported in five systems for storing and processing data across many machines: Cassandra, HBase, HDFS, MapReduce and Redis. In 48 of them, all or most users lost normal access. The researchers traced those 48 back. In 92% of them, the software had been told about an error that wasn't fatal, and had handled it wrongly. In about a third of the 48, the mistake was as simple as a handler that only wrote to a log, or a note that still said "TODO". Simple tests of the error handling, they judged, would have exposed more than half.<sup data-s="yuan"></sup></p>
 <p>These systems have been in heavy use for years, so most ordinary mistakes had probably been found long before. Billing may well fail more often from a misread rule. What does carry over is that the code for handling an error is the least likely to have been run before the night when it's needed.</p>
 <p>Nor does every possible failure deserve code. If something happens once in ten years and a person can put it right in five minutes, a clear error message is enough.</p>
 <h2>Going deeper</h2>
@@ -661,12 +668,13 @@ for (const r of results) {
     failed.push({ id: r.id, why: e.message });
   }
 }
-if (failed.length) reportAndExitWithError(failed);</code></pre><p>It catches the one kind of error it knows how to deal with. Anything else stops the program and gets noticed.</p>
+if (failed.length) reportAndExitWithError(failed);</code></pre><p>It catches the one kind of error it knows how to deal with. Anything else stops the program and gets noticed. Before anybody runs it again, it also needs to remember which results were sent.</p>
 </div></details></li>
 <li><span class="kind">This week</span>
 <p>Find one scheduled job or import that your team runs. For each line of it that saves or sends something, write down what would be true if the program stopped right after that line, and what a second run would then do.</p>
+<p><b>Done when</b> every such line has both answers, you've marked the ones where a second run does harm, and the person on call knows whether it's safe to run that job again.</p>
 <details><summary>What good looks like</summary><div>
-<p>Done when every such line has both answers, you've marked the ones where a second run does harm, and the person on call knows whether it's safe to run that job again.</p>
+<p>The answers name what a customer or colleague would have: two emails, a payment without an invoice. "It would be inconsistent" isn't an answer yet. Most jobs turn out to have one or two lines that do harm, and those are where a repair belongs.</p>
 </div></details></li>
 </ol>
 <h3 class="sort-of strategic">Strategic</h3>
@@ -743,10 +751,10 @@ function getCreditLimit(customer) {
 <p>The picture shows why. It follows one invoice from day 27 to day 35. The green line is the agreed rule, and the dashed one starts a day early.</p>
 <div id="fig-6a"></div>
 <p>The two differ on day 30 and nowhere else. A test for day 30 would catch the mistake, and a thousand tests for other days wouldn't. So a test is worth as much as the mistakes it would notice. That gives you a way to choose: think of a mistake you might really make, and look for an invoice on which it would change the fee.</p>
-<h2>Trying it on four mistakes</h2>
-<p>Here are four mistakes that somebody could make in <code>lateFee</code>, and five tests. Choose a mistake and a test, and say whether that test would notice. The page then puts the mistake into the function and runs the test against it.</p>
+<h2>Which test notices which mistake</h2>
+<p>Here are five mistakes that somebody could make in <code>lateFee</code>, and six tests. Choose a mistake and a test, and say whether that test would notice. The page then puts the mistake into the function and runs the test against it.</p>
 <div class="lab" id="lab-6"></div>
-<p>Each of the four mistakes is noticed by exactly one of the five tests. The test at day 60 notices none of them. It was also the first one that came to mind, which is common, because it describes the ordinary case. <a href="../SENG-102/#lesson-2">SENG-102, lesson 2</a> has a method for finding the other cases.</p>
+<p>Each of the five mistakes is noticed by exactly one of the six tests. The test at day 60 notices none of them. It was also the first one that came to mind, which is common, because it describes the ordinary case. <a href="../SENG-102/#lesson-2">SENG-102, lesson 2</a> has a method for finding the other cases.</p>
 <h2>What a good test looks like</h2>
 <p>This is the test that the developer adds for the joiner's invoice. Read it as you would a sentence about the rule.</p>
 <pre><code>test('fee is 2% of the unpaid part, not of the original', () =&gt; {
@@ -775,11 +783,9 @@ function getCreditLimit(customer) {
 <h2>The evidence, and the case against it</h2>
 <p>One study looked at three teams at Microsoft and one at IBM that worked this way on real products. Their software had between 40% and 90% fewer defects before release, for its size, than that of similar projects. The teams themselves estimated that the first version had taken 15% to 35% longer to develop.<sup data-s="tddms"></sup> Nobody assigned the teams at random, though, so they may have differed from the others in more than their habits.</p>
 <p>Experiments can avoid that problem, at the price of shorter and smaller tasks. Adrian Santos and colleagues combined 12 of them, run in companies and at universities. People who were new to test-driven development produced slightly worse code with it than when they wrote a little code first and tested it straight after. Professionals lost more than students did.<sup data-s="tddfam"></sup> The authors point out that this may say as much about learning a new habit in a few days as about the habit.</p>
-<p>So you have good results from teams who chose it and kept at it, and slightly poor ones from people who had just been taught it. That's no basis for requiring it of everyone. Seeing a test fail once is worth doing in either case, and it doesn't depend on any study. Until you've seen that, you don't know that the test can fail.</p>
+<p>That's no basis for requiring it of everyone. Seeing each new test fail once is worth doing either way.</p>
 <p>Tests have a limit of their own. If you misunderstand the rule, you'll make the same mistake in the code and in the test, and the two will agree. Only an example from Finance can show you that.</p>
 <h2>Going deeper</h2>
-<details class="fold"><summary>What recorded work sessions show about test-first</summary><div>
-<p>In another study, a tool recorded how 39 professionals worked on small tasks. Whether the test or the code came first "had no important influence" on the results. Shorter cycles went with better quality. Cycles of even length pointed the same way, without reaching statistical significance. Time spent tidying up went with worse results. Most of the variation, over 85%, was left unexplained.<sup data-s="tdddis"></sup> Working in short steps is sensible advice, and this is weak support for it.</p></div></details>
 <details class="fold"><summary>Tests that break when nothing is wrong</summary><div>
 <p>A test can check how the code works inside, for instance that one function calls another exactly once. Then every rewrite breaks it, even when customers see no difference. After a while people stop reading the failures. Test what comes out. How much to replace with stand-ins is the subject of <a href="../SENG-102/#lesson-6">SENG-102, lesson 6</a>.</p></div></details>
 <h2>Exercises</h2>
@@ -791,7 +797,7 @@ function getCreditLimit(customer) {
 <p>Three are enough. 500 cards, not trade: 10% off. That notices "more than 500". 499 cards, not trade: nothing off. That notices both the discount for everybody and the limit of 499. 10 cards, trade: 10% off. That notices that trade customers were forgotten.</p><p>Tests with 1,000 cards and with 50 feel thorough. For a customer who isn't trade, those two would notice only the discount for everybody.</p>
 </div></details></li>
 <li><span class="kind">Analyze</span>
-<p>A colleague wrote this test for the late fee. Invoice 7, in the test database, has been overdue for months and has no fee yet. The test has passed every day for a week. Find four things wrong with it, and write a better one that checks the rounding of half a cent.</p><pre><code>test('lateFee works', () =&gt; {
+<p>By the middle of December the fee is live, and a colleague has written this test for it. Invoice 7, in the test database, fell due on November 1 and has no fee yet. The test has passed every day for a week. Find four things wrong with it, and write a better one that checks the rounding of half a cent.</p><pre><code>test('lateFee works', () =&gt; {
   const inv = loadFromDatabase(7);
   const expected = Math.floor((unpaid(inv) * 2 + 50) / 100);
   assert.equal(lateFee(inv, new Date()), expected);
@@ -809,8 +815,9 @@ function getCreditLimit(customer) {
 </div></details></li>
 <li><span class="kind">This week</span>
 <p>Choose a function in your own system that has tests and that people rely on. On a copy, put in two mistakes that a developer could plausibly make, one at a time, and run the tests after each.</p>
+<p><b>Done when</b> you've written down both mistakes and which test noticed each. If no test noticed either, you've added one that notices one of them, and seen it fail before you took the mistake out.</p>
 <details><summary>What good looks like</summary><div>
-<p>Done when you've written down both mistakes and which test noticed each. If neither was noticed by any test, add a test that notices one of them, and see it fail before you take the mistake out.</p>
+<p>The mistakes are ones a tired colleague could make: a limit off by one, a condition left out. Two that no test noticed tell you more than two that were caught, because they show which part of the rule nobody has tested.</p>
 </div></details></li>
 </ol>
 <h3 class="sort-of strategic">Strategic</h3>
@@ -834,10 +841,10 @@ function getCreditLimit(customer) {
 <h1>Lesson 7: Finding the cause of a fault</h1>
 <p>There's a week to go. Before the job charges real customers, the developer wants to see it run over a whole winter. On a copy, they make one unpaid test invoice due on each day from November 1 to March 31, which is 151 invoices. Then they set the date forward one night at a time, from December 2 to the beginning of May, and let the job run each night. A colleague in Finance has used a calendar to work out the date on which each invoice should be charged.</p>
 <h2>What the winter run shows</h2>
-<p>For invoices due from November 1 through February 11, every fee arrives on the right night. From February 12 on, the fees arrive one night late. That goes on for every invoice due up to March 14, and from March 15 they're right again.</p>
+<p>Invoices due from November 1 to February 11 are all charged on the right night. Those due from February 12 to March 14 are all charged one night late. Those due from March 15 on are right again.</p>
 <p>So 31 of the 151 are wrong, and each is wrong in the same way. An invoice due on February 12 should be charged on March 15, its 31st day, and the job charged it on March 16.</p>
 <p>One day late isn't a disaster. But you don't know yet what causes it, and until you do, you can't say what else it affects.</p>
-<h2>A guess that could turn out wrong</h2>
+<h2>Writing down a cause before you look</h2>
 <p>It's tempting to open the code and change whatever looks suspicious. If the fault then goes away you still won't know why, and if it doesn't, you've changed something that may have been right. The developer does something slower at first. They write down a possible cause, then what they'd see if it were the cause, and only then do they look.</p>
 <div class="def">
 <p><b>Hypothesis:</b> a possible cause, specific enough to be wrong. "Something with dates" can't be wrong, so it isn't much use. "The day count is off when the clocks change" can be.</p>
@@ -848,9 +855,9 @@ function getCreditLimit(customer) {
 <li><b>Start from the most precise thing you know.</b> An invoice due on February 11 is charged on time, and one due on February 12 isn't. Whatever the cause is, it has to explain that one day.</li>
 <li><b>First guess: the job didn't run on the night of March 15.</b> Then no reminders would have gone out that night either. They look at the log, and there are reminders. This guess is wrong, and it took a minute to find out.</li>
 <li><b>Second guess: the day count goes wrong over the end of February.</b> Then an invoice due on February 11 should be late too, since its 31 days also run across the end of February. It was on time. This one is wrong as well.</li>
-<li><b>Look closer at the day.</b> Day 31 for February 11 is March 14. For February 12 it's March 15. What happens between those two midnights? In most of the United States, the clocks go forward at 2 a.m. on March 14, so that day has only 23 hours. And the company's servers run on New York time.</li>
+<li><b>Look closer at the day.</b> Day 31 for February 11 is March 14. For February 12 it's March 15. What happens between those two midnights? In most of the United States, the clocks go forward at 2 a.m. on March 14, so that day has only 23 hours. And the company's servers run on New York time. (The job is planned for 2 a.m., an hour that didn't exist that night. The log shows that it ran at 3.)</li>
 <li><b>Third guess: the day count loses an hour when the clocks change.</b> Billing has an old helper, <code>days</code>, that takes two midnights, subtracts one from the other, divides by the length of a day, and rounds down. With an hour missing, 31 days become 30.958, and rounding down makes that 30. The prediction: on a machine set to New York, February 12 to March 15 counts as 30 days, and on one set to a clock that never changes, the same code gives 31.</li>
-<li><b>Try it.</b> They get 30 and 31. Had both been 30, this guess would have gone the way of the others.</li>
+<li><b>Try it.</b> They get 30 and 31. If both had been 30, this guess would have been wrong too.</li>
 <li><b>Repair the cause.</b> The helper now counts calendar days and ignores the time of day. Adding an hour before rounding would also give the right answer, and would leave the next reader wondering why.</li>
 <li><b>Ask where else it matters.</b> The reminder uses the same helper, so some reminders have been a day late every spring. The repair fixes those too. Then the developer adds a test with an invoice that crosses the clock change, because none of the existing tests did.</li>
 </ol>
@@ -862,7 +869,7 @@ function getCreditLimit(customer) {
 <p>In the lab, the bar stands for the 128 commits. Version 0 is October's, and it's right. Version 128 is today's, and it's wrong. Somewhere between them, one commit caused the fault, and every version from that one on is wrong. Say how many versions you expect to have to test. Then move the slider to a version and test it.</p>
 <div class="lab" id="lab-7"></div>
 <p>If you test the version in the middle, half of the commits are cleared whichever way it turns out. Do that again with what's left, and 128 become 64, then 32, and after seven tests there's one. This is <b>bisection</b>. The version control tool Git has a command for it, <code>git bisect</code>, which picks the versions for you. Given a script that does the check, it runs the whole search by itself.<sup data-s="bisect"></sup></p>
-<p>In Billing's case, the commit it names had changed how a discount is rounded: on each line of an invoice, where October's version rounded the total once. Its author puts that right the same day.</p>
+<p>In Billing's case, the commit it names had changed how the statement rounds a discount: on each line, where October's version rounded the total once. Its author puts that right the same day. You also ask whether any customer has seen it. The commit was released on November 12, after that month's statements had gone out, and the next ones go out on December 1. So nobody has.</p>
 <p>Bisection rests on three conditions. The fault must stay once it has appeared. If it came, was repaired, and came back, halving may name the wrong commit without any warning. Your check must tell right from wrong every time. And the versions in between must build and run, which is one more benefit of the small complete steps in <a href="#lesson-3">lesson 3</a>.</p>
 <p>You've now searched for two causes, and both searches worked in the same way. You chose a look at the system whose result, whatever it was, would leave you with fewer places to search.</p>
 <h2>The evidence, and the case against it</h2>
@@ -916,51 +923,72 @@ function getCreditLimit(customer) {
 
 <section id="v-lesson-8">
 <h1>Lesson 8: Reviewing a change, including one a tool wrote</h1>
-<p>Your change is ready, with a few days to spare, and a second one lands on your desk. Support agents often have a late customer on the phone who wants to settle everything at once, including the fee. So the team that looks after the Support console has added a button, "Add late fee now". A developer there asked a coding assistant to write the function behind it. What they gave it was the original sentence: "Charge a 2% late fee on invoices more than 30 days past due."</p>
-<p>It charges Billing's customers, so they've asked you to review it before it's released. Reviewing means reading somebody else's change and saying whether it should go in.</p>
+<p>Your own change is ready, with a few days to spare. Customers on the standard terms have been told that a late fee is coming, and some of them have begun to call Support. Many want to clear everything at once, and they ask the same thing: "If I pay it all on December 10, how much do I send?"</p>
+<p>The agents can't easily say. The Support console shows each invoice and whether it gets a fee tonight. For a date next week, an agent has to count the days on every invoice and add up by hand, and last week two customers were given a wrong total. So the team that looks after the console wants a field for it. The agent enters a date, and the screen shows the amount.</p>
+<p>A developer on that team described this to a coding assistant, which wrote the change. Because it uses Billing's rule, they've asked you to <b>review</b> it, which means reading somebody else's change and saying whether it should go in.</p>
 <h2>The change on your desk</h2>
-<p>There's one function, and one test that goes with it. The test passes, the names are sensible, and the whole thing is 17 lines long. <code>saveFee</code>, on line 7, is Billing's own function for storing a fee.</p>
-<p>Read it below as if it had been sent to you, and tick the lines that you'd object to. Then recall the rule in <a href="#lesson-2">lesson 2</a>, and say how many parts of it don't appear here at all. When you're done, the page runs this code on six cases and compares the results with the agreed rule.</p>
+<p>This is what the developer asked for: "Add a field to the Support console where an agent enters a date and sees what the customer has to pay to settle everything on that day, late fees included." The assistant searched the platform's code, found the functions it needed, and sent back the field, its tests and a description:</p>
+<div class="change"><b>Description, written by the assistant</b>Adds <code>amountDueOn(customer, payDate)</code> and a date field that shows the result. Reuses Billing's <code>owed</code> and <code>lateFee</code>, so the rule stays in one place. Reads data and saves nothing. All 7 new tests pass, and so do all the existing ones.</div>
+<p>Most of the change is about the screen. The amount comes from this function. For each open invoice it takes what's owed now, adds the fee that <code>lateFee</code> gives for the chosen date, and sums the results.</p>
+<pre><code>function amountDueOn(customer, payDate) {
+  const lines = openInvoices(customer).map(inv =&gt; ({
+    number: inv.number,
+    owed: owed(inv),               // includes a fee already charged
+    newFee: lateFee(inv, payDate), // Billing's own rule
+  }));
+  const total = lines.reduce((sum, l) =&gt; sum + l.owed + l.newFee, 0);
+  return { lines, total };
+}</code></pre>
+<p>And these are the names of its tests:</p>
+<ul>
+<li>adds 2% to an invoice that will be 31 days past due</li>
+<li>adds no fee on day 30</li>
+<li>takes the fee from the unpaid part</li>
+<li>adds no fee to a disputed invoice</li>
+<li>adds no second fee</li>
+<li>adds no fee to an invoice due before November 1</li>
+<li>adds up several open invoices</li>
+</ul>
+<p>It's good work. It calls <code>lateFee</code> and doesn't make up a rule of its own, and it tests the cases that you would have thought of first.</p>
+<h2>Six phone calls</h2>
+<p>To see whether the amounts are right, follow them to the customer. An agent reads out an amount, and the customer pays it. The amount was right if nothing is left open afterward and nothing was paid too much.</p>
+<p>Below are six calls, all taken on November 27. For each you see who's calling, what's unpaid, and how and when they'll pay. The page runs the function above for each, and then does what Billing will do: it runs the nightly job from that day on, until the money arrives. Say first where you expect the two to differ.</p>
 <div class="lab" id="lab-8"></div>
-<p>The two kinds of fault are found in different ways. You can find a wrong line by reading it with care. The parts that are missing have no line, so however carefully you read the code, nothing in it will remind you of them. You have to bring the rule with you.</p>
-<h2>Worked example: reading from the rule</h2>
-<p>That suggests an order for reading a change, and it starts outside the code.</p>
+<p>The school would be told to pay $40 that nobody will charge. It has a contract of its own, so it isn't on the list of customers for whom the fee is switched on. The bakery would pay exactly what it was told, and still owe $20. Its transfer leaves on day 30 and arrives on day 32, and the job runs on the night in between.</p>
+<p>No line of the function is wrong by itself. The first fault is something it leaves out. The second is something it takes for granted: that money paid on a day is in Billing on that day. Reading the lines more carefully wouldn't have shown you either.</p>
+<h2>Worked example: reading from what has to be true</h2>
+<p>So it helps to begin a review outside the code.</p>
 <ol class="work">
-<li><b>Ask what it's for.</b> An agent wants to add the fee while the customer is on the phone. If the description hadn't said so, you'd ask before reading on.</li>
-<li><b>List the parts of the rule,</b> from the contract and not from the code. There are seven: from day 31, 2%, of what's unpaid, half a cent rounded up, not while disputed, once per invoice, and only if something is unpaid.</li>
-<li><b>Look for each part in the tests.</b> There's one test. It touches the 2% and the starting day, and has the starting day wrong.</li>
-<li><b>Look for each part in the code.</b> The picture shows what you find.</li>
-<li><b>Ask what happens at each line that saves or sends.</b> If saving fails on line 7, line 9 writes a note in a log, and line 11 reports a $20 fee to the agent, who tells the customer. There's no such fee.</li>
-<li><b>Ask what should have been there.</b> Billing already has <code>lateFee</code>, which is tested and agreed with Finance. The button should call it. Then there'd be one rule in the company and not two.</li>
+<li><b>Ask what it's for.</b> An agent tells a customer an amount. It's right if it's the amount that Billing will ask for when the money arrives.</li>
+<li><b>List what has to be true for that, before you open the code.</b> The contract from <a href="#lesson-2">lesson 2</a> gives eight parts: from day 31, due on or after November 1, 2%, of what's unpaid, half a cent rounded up, not while disputed, once per invoice, and only if something is unpaid. Then follow the amount through a real call, from the agent to the bank to the nightly job. That adds two: the fee is switched on for this customer, and the money has arrived on that day.</li>
+<li><b>Look for each in the tests.</b> Six of the eight parts of the rule are there. The other two have tests beside <code>lateFee</code> itself. The last two on your list have none.</li>
+<li><b>Look for each in the code.</b> The call to <code>lateFee</code> covers all eight parts at once. That's the benefit of having the rule in one place. For the last two, you find nothing.</li>
+<li><b>Ask why they're missing.</b> The list of customers is checked in the nightly job, just before it calls <code>lateFee</code>. The contract of <code>lateFee</code> doesn't mention it. So the assistant couldn't learn it from the function, and neither could the developer. That gap is yours, and you add a line: "Requires: the fee is switched on for this customer."</li>
 </ol>
 <div id="fig-8a"></div>
-<p>The last point matters most, and it's what you write first when you send the review back. You might put it like this:</p>
-<div class="change"><b>To the developer on the Support console team</b>"Please call Billing's lateFee(invoice, today) here and remove this calculation. This version charges on day 30, charges disputed invoices, and charges again if there's a fee already, so a customer could pay twice. Also, if saving fails, the agent is still told that it worked. Let the error through, so the console can show it. I can help with both this afternoon."</div>
-<p>It says what goes wrong and for whom, and it offers a way out. The developer can act on it without guessing what you meant.</p>
-<h2>What reviews usually find</h2>
-<p>You found serious faults in this change, which is what most people expect of a review. Alberto Bacchelli and Christian Bird looked at what reviewers at Microsoft really write. They sorted 570 comments. 29% were about improving the code, for example making it easier to read, and 14% were about defects. Yet finding defects was the reason people gave most often for reviewing.<sup data-s="microsoft"></sup></p>
-<p>Reviews are still worth the time. They keep code readable, and they make sure that at least two people know about every change. But since they aren't dependable at finding wrong behavior, they shouldn't be the only thing that looks for it. Two cautions: the study counted the comments people wrote, and can't tell us how many defects they missed. And careful reading against a written specification can do much better, as <a href="../SENG-099/#lesson-4">SENG-099, lesson 4</a> describes.</p>
+<p>That new line asks more of the callers, so by lesson 2 you have to look at each of them. The job already checks the list. The report for Finance and the line in the console that shows tonight's fee don't, and you repair both. Then you answer the developer:</p>
+<div class="change"><b>To the developer on the Support console team</b>"Two things before this goes out. About 300 customers aren't charged the fee, and the screen would quote it to them. Please check first that the customer is on the list (<code>flags.lateFee.has(customer.id)</code>), as the nightly job does. That was missing from our contract, and I've added it. Second, Billing goes by the day the money arrives, and a transfer can take two days. Please call the field 'Money arrives on', so that the agent asks. Could you add a test for a customer who isn't on the list? The rest is good, and I'm glad it uses lateFee."</div>
+<p>It says what goes wrong, for whom, and what would put it right.</p>
 <h2>What's different when a tool wrote it</h2>
-<p>You'd have read this change in the same order if a person had written it. Two circumstances do differ.</p>
+<p>You'd read a change by a person in the same order. But two things are different here.</p>
 <p>First, maybe nobody has understood it yet. Someone who writes code by hand has usually thought about each line. Here, the first person to do so may be you. It's fair to ask that whoever submits a generated change can explain it.</p>
-<p>Second, the test doesn't tell you much. The same tool wrote the code and the test from the same sentence, and both say day 30. In a study of 24 Java projects with an older model, GPT-3.5, researchers found that the tests it wrote tended to describe what the code did, more than what it ought to do.<sup data-s="oracle"></sup></p>
-<p>Both point to the same remedy, which comes before the review. Give the tool the contract and Finance's five examples, and not the sentence. Write the examples yourself or check them one by one. Then the test carries something that the tool didn't make up.</p>
-<h2>The evidence on generated code, and how it conflicts</h2>
-<p>Is code written with an assistant harder to live with later? Markus Borg and colleagues tested that with 151 people, nearly all of them professional developers. First, some added a feature to a program with an assistant and some without. Then other developers, assigned at random and working without AI, had to change the result. It made no significant difference to their speed or to the quality of their work whether an assistant had been used before them.<sup data-s="echoes"></sup></p>
-<p>Hao He and colleagues looked at whole projects over a longer time. They compared 806 open source projects that had taken up the editor Cursor, which has an assistant built in, with 1,380 similar projects that hadn't. In the first month, the number of lines added rose to between three and five times what it had been. After two months that gain was gone. The warnings that checking tools give about the code rose by about 30%, and stayed up.<sup data-s="cursor"></sup></p>
-<p>The two results don't have to contradict each other. One looked at a single change to one small program, and the other at months of work in projects that had chosen to adopt the tool. They measured different things, so they can't be averaged, and nobody can yet say with confidence what explains the gap. <a href="../SENG-099/#lesson-6">SENG-099, lesson 6</a> looks at a third result, a trial in which 16 experienced developers took 19% longer with AI tools while believing that they'd been faster.<sup data-s="metr"></sup></p>
+<p>Second, the tests and the code come from the same request. What the request didn't say is missing from both, so they agree. The remedy comes before the review: give the tool the list from step 2 along with the request, and an example or two that you've worked out yourself. Then the tests check the tool's code against something the tool didn't write.</p>
+<p>How often do tests pass on a change that shouldn't go in? The research group METR asked four people who maintain three well-known open source projects to review 296 changes written by AI tools. Of those that passed the automatic tests, they wouldn't have accepted roughly half. Reviewers are strict with people too. Given changes by humans that had once been accepted, they took only 68% of them again. And the tools had one attempt, with no chance to respond to a comment.<sup data-s="merge"></sup></p>
+<h2>What reviews usually find</h2>
+<p>You found two faults that customers would have met, which is what most people expect of a review. Alberto Bacchelli and Christian Bird looked at what reviewers at Microsoft really write. They sorted 570 comments. 29% were about improving the code, for example making it easier to read, and 14% were about defects. Yet finding defects was the reason people gave most often for reviewing.<sup data-s="microsoft"></sup></p>
+<p>Reviews are still worth the time, because they keep code readable and make sure that two people know about every change. They just shouldn't be the only thing that looks for wrong behavior. The study counted comments, so it can't tell us how many defects were missed. Careful reading against a written specification can do much better, as <a href="../SENG-099/#lesson-4">SENG-099, lesson 4</a> describes.</p>
 <h2>Going deeper</h2>
+<details class="fold"><summary>Two studies of living with generated code</summary><div>
+<p>Is code written with an assistant harder to change later? Markus Borg and colleagues tested that with 151 people, nearly all of them professional developers. First, some added a feature to a program with an assistant and some without. Then other developers, assigned at random and working without AI, had to change the result. It made no significant difference to their speed or to the quality of their work whether an assistant had been used before them.<sup data-s="echoes"></sup></p>
+<p>Hao He and colleagues looked at whole projects over a longer time. They compared 806 open source projects that had taken up the editor Cursor, which has an assistant built in, with 1,380 similar projects that hadn't. In the first month, the number of lines added rose to between three and five times what it had been. After two months that gain was gone. The warnings that checking tools give about the code rose by about 30%, and stayed up.<sup data-s="cursor"></sup></p>
+<p>One study looked at a single change to one small program, and the other at months of work in projects that had chosen the tool. They measured different things, so they can't be averaged. <a href="../SENG-099/#lesson-6">SENG-099, lesson 6</a> asks whether the tools save time.</p></div></details>
 <details class="fold"><summary>Reading a change for security</summary><div>
-<p>Three questions cover much of it, and none needs special tools. They apply to the button too.</p>
+<p>Three questions cover much of it, and none needs special tools. They apply to the new field too.</p>
 <ul>
-<li><b>Who may do this, and where is that checked?</b> Hiding a button from people who shouldn't use it isn't a check, because a request can be sent without the button. The function that saves the fee has to ask whether this agent may charge this customer.</li>
-<li><b>Which values came from outside?</b> An invoice number typed by a user can contain anything. If it's pasted into the text of a database query, it can change the query, which is called <b>injection</b>. Pass it as a separate value (a parameter), which every common database library supports.</li>
+<li><b>Who may do this, and where is that checked?</b> Hiding a screen from people who shouldn't use it isn't a check, because a request can be sent without the screen. The code that returns the amount has to ask whether this agent may see this customer's invoices.</li>
+<li><b>Which values came from outside?</b> A date or an invoice number typed by a user can contain anything. If it's pasted into the text of a database query, it can change the query, which is called <b>injection</b>. Pass it as a separate value (a parameter), which every common database library supports.</li>
 <li><b>What would somebody learn from this?</b> Error messages and logs shouldn't carry card numbers, passwords or another customer's details.</li>
 </ul></div></details>
-<details class="fold"><summary>More on what reviews find, and how they're done</summary><div>
-<p>In nine industrial reviews of C and C++ code and 23 student reviews of Java, 75% of the defects found didn't change what the software visibly did. They affected how easily it could be understood or changed.<sup data-s="mantyla"></sup> At Google, where review was introduced mainly to keep code understandable, fewer than a quarter of changes have more than one reviewer.<sup data-s="google"></sup></p></div></details>
-<details class="fold"><summary>A study of everyday work in companies</summary><div>
-<p>Three field experiments with 4,867 developers, taken together, found that those with a coding assistant completed 26% more tasks. The standard error is 10 percentage points, so the true figure could be much smaller or larger.<sup data-s="field"></sup> A completed task isn't necessarily a correct one.</p></div></details>
 <details class="fold"><summary>When a change is too large to review</summary><div>
 <p>Nobody can hold 2,000 lines against a rule. Ask for the change in pieces. If that's impossible, read the parts that save data and send things, and say plainly that those are the only parts you read.</p></div></details>
 <h2>Exercises</h2>
@@ -978,7 +1006,7 @@ function getCreditLimit(customer) {
 <li><span class="kind">Apply</span>
 <p>Here are three review comments that colleagues have written. Rewrite each so that its author can act on it, and say whether it has to be dealt with before release.</p><ul><li>(a) "Why not use a map here?" It's about a loop that searches a list of about 50 invoices.</li><li>(b) "Confusing." It's about a variable named <code>flag</code>, which means that the customer has agreed to receive emails.</li><li>(c) "Race condition???" Two payments arriving together can both read a balance of $600, and each can then save $500.</li></ul>
 <details><summary>Answer</summary><div>
-<p>(a) "Optional: a map would save searching the list each time. With 50 invoices you won't notice, so leave it if you prefer." (b) "Please rename <code>flag</code> to <code>agreedToEmails</code>. I first read it as an error flag." It should be done, and takes a minute. (c) "This has to be fixed before release. If two payments of $100 arrive together, both read $600 and both save $500, so one is lost. Could the database do the subtraction in one step?"</p>
+<p>(a) "Optional: a map would save searching the list each time. With 50 invoices you won't notice, so leave it if you prefer." (b) "Please rename <code>flag</code> to <code>agreedToEmails</code>. I first read it as an error flag." It should be done, and takes a minute. (c) "This has to be fixed before release. If two payments of $100 arrive together, both read $600 and both save $500, so one is lost. Could the database do the subtraction in one step?" This is a race condition: the result depends on which payment is saved first.</p>
 </div></details></li>
 <li><span class="kind">Analyze</span>
 <p>A housing association lets tenants change their email address online. A generated change comes with the test below. The association sends password resets to that address. What does this test show? Which two tests would you ask for?</p><pre><code>test('changes email', () =&gt; {
@@ -991,8 +1019,9 @@ function getCreditLimit(customer) {
 </div></details></li>
 <li><span class="kind">This week</span>
 <p>Take a change that's waiting for your review, or one that was approved last week. Before you look at the code, write down the parts of the rule it should follow. Then find each part in the tests and in the code.</p>
+<p><b>Done when</b> every part is marked as tested, present but untested, wrong or missing, and you've told the author about at least one of them, or written that there's nothing to report.</p>
 <details><summary>What good looks like</summary><div>
-<p>Done when every part is marked as tested, present but untested, wrong or missing, and you've told the author about at least one of them, or written that there's nothing to report.</p>
+<p>Some parts of your list aren't in the ticket, because you got them by following one real case from start to finish. Your message to the author names a case, who would be affected, and what would put it right.</p>
 </div></details></li>
 </ol>
 <h3 class="sort-of strategic">Strategic</h3>
@@ -1179,15 +1208,16 @@ const rc=(x,y,w,h,c,f='none',lw=2)=>`<rect x="${x}" y="${y}" width="${w}" height
 const radios=(name,a,sel=0)=>a.map((t,i)=>`<label><input type="radio" name="${name}" value="${i}"${i===sel?' checked':''}>${t}</label>`).join('');
 const picked=n=>+document.querySelector(`input[name="${n}"]:checked`).value;
 const num=(id,l,w=120)=>`<label style="display:block;max-width:360px">${l}<br><input id="${id}" type="text" inputmode="decimal" autocomplete="off" style="width:${w}px;height:44px;font:inherit;padding:0 10px;border:2px solid var(--ink);border-radius:6px;background:var(--bg);color:inherit"></label>`;
-const val=id=>{const s=$(id).value.replace(/[$,\s]/g,'');return s===''||isNaN(s)?null:+s};
+/* every guess on the page is a count, so only whole numbers are taken */
+const val=id=>{const s=$(id).value.replace(/[$,\s]/g,'');return s===''||!Number.isInteger(+s)?null:+s};
 
 /* ---------- start ---------- */
 const stmt=(x,rows,t,c)=>{let y=86;return rc(x,44,222,178,c)+tx(x+111,30,t,'',c)+rows.map(([a,b,k])=>{const s=(k==='sum'?ln(x+14,y-10,x+208,y-10,'var(--ink)',2):'');y+=k==='sum'?12:0;const r=s+tx(x+14,y,a,'',k==='new'?O:'','start')+tx(x+208,y,b,'',k==='new'?O:'','end');y+=32;return r}).join('')};
-$('fig-hero').innerHTML=svg(560,336,'The joiner\'s statement today and after the change. Today: invoice 1,000 dollars, paid 400, owed 600. After: the same, with a late fee of 12 dollars added and 612 owed. Under the two statements stand the three questions: what exactly must change, how to build it so it holds, and how you know it is right.',
+$('fig-hero').innerHTML=svg(560,336,'The joiner\'s statement today and after the change. Today: invoice 1,000 dollars, paid 400, owed 600. After: the same, with a late fee of 12 dollars added and 612 owed. Under the two statements stand the three questions: what exactly must change, how you build it without breaking anything, and how you know it is right.',
  stmt(4,[['Invoice','$1,000.00'],['Paid','-$400.00'],['Owed','$600.00','sum']],'Statement today',B)
  +ar(234,133,326,133,O)+[254,274,294].map(x=>dot(x,133,6,O,'var(--bg)')).join('')
  +stmt(334,[['Invoice','$1,000.00'],['Paid','-$400.00'],['Late fee','$12.00','new'],['Owed','$612.00','sum']],'After the change',O)
- +['What exactly must change?','How do I build it so that it holds?','How do I know that it\'s right?'].map((q,i)=>dot(20,256+i*32,12,S)+tx(20,261+i*32,i+1,'s')+tx(44,262+i*32,q,'','','start')+tx(345,262+i*32,['the line in orange','the steps on the arrow','before customers see it'][i],'s','','start')).join(''));
+ +['What exactly must change?','How do you build it without breaking anything?','How do you know that it\'s right?'].map((q,i)=>dot(20,256+i*32,12,S)+tx(20,261+i*32,i+1,'s')+tx(44,262+i*32,q,'','','start')).join(''));
 
 /* ---------- lesson 1 ---------- */
 $('fig-1a').innerHTML=svg(560,262,'Billing today and after the change, for invoice 1042. The statement shows 600 dollars now and should show 612. The payment screen accepts up to 600 now and should accept up to 612. The reminder now stops once 600 is paid and should stop once 612 is paid. All three read what the customer owes, and the nightly job will start adding the fee to it.',
@@ -1196,19 +1226,19 @@ $('fig-1a').innerHTML=svg(560,262,'Billing today and after the change, for invoi
  +tx(300,20,'Now','s')+tx(456,20,'Wanted','s','','start'));
 /* 24 invented invoices: days past due on the first night, cents unpaid, disputed */
 const night=[[-20,45000],[-12,120000],[-5,30000],[-2,98000],[3,60000],[8,15000],[12,210000],[19,42000],[26,75000],[30,88000],[31,60000],[38,125000],[47,9900],[58,340000],[66,52000,1],[81,18050],[95,77000],[120,260000],[149,41000],[178,99000,1],[215,15000],[262,187500],[318,64000],[355,23000]];
-const scopes=[['Every open invoice',()=>true],['Only invoices that fall due from November 1 on',d=>d<=31]];
+const scopes=[['Every open invoice',()=>true],['Only invoices due on or after November 1',d=>d<=31]];
 {const el=$('lab-1');el.innerHTML=`<fieldset><legend>The fee covers</legend>${radios('scope',scopes.map(s=>s[0]))}</fieldset>${num('n1','Your guess: fees charged on the first night')}<button type="button" id="b1">Run the night of December 2</button><div id="p1" style="margin-top:14px"></div><p id="s1" aria-live="polite" style="min-height:4.6em;margin-top:8px"></p>`;
  const W=innerWidth<500?360:560,X=d=>W<500?22+(d+20)*.87:36+(d+20)*1.34,draw=f=>{$('p1').innerHTML=svg(W,184,'24 open invoices placed by days past due on December 2, from 20 days before the due date to 355 days after. '+(f?f.filter(Boolean).length+' of them are charged a fee.':'Day 31 is marked.'),
   ln(8,112,W-8,112,'var(--ink)',2)+ln(X(30.5),40,X(30.5),126,S,2,'stroke-dasharray="4 4"')+tx(X(30.5)+6,32,'day 31 and later','s','','start')+ln(X(0),106,X(0),120,'var(--ink)',3)+tx(X(0),142,'due','s')+[100,200,300].map(d=>ln(X(d),108,X(d),118,'var(--ink)',2)+tx(X(d),142,W<500?d:d+' days late','s')).join('')
   +night.map(([d,u,x],i)=>{const c=f&&f[i]?O:S,y=90-(i%3)*18;return x?`<path d="M${X(d)-6} ${y-6}l12 12m0 -12l-12 12" stroke="${S}" stroke-width="2.5"/>`:dot(X(d),y,7,f&&f[i]?O:B,f&&f[i]?O:'none')}).join('')
   +`<path d="M24 165l10 10m0 -10l-10 10" stroke="${S}" stroke-width="2.5"/>`+tx(42,175,'disputed','s','','start')+dot(150,170,6,B)+tx(162,175,'open','s','','start')+dot(230,170,6,O,O)+tx(242,175,'charged a fee','s','','start'))};draw();
  document.querySelectorAll('input[name=scope]').forEach(r=>r.addEventListener('change',()=>{draw();$('s1').textContent='';$('n1').value=''}));
- $('b1').addEventListener('click',()=>{const g=val('n1');if(g===null||g<0){$('s1').textContent='Put in a number first, from 0 up. A rough one will do.';return}
+ $('b1').addEventListener('click',()=>{const g=val('n1');if(g===null||g<0){$('s1').textContent='Put in a whole number first, from 0 up. A rough one will do.';return}
   const s=picked('scope'),f=night.map(([d,u,x])=>!x&&d>=31&&scopes[s][1](d)),n=f.filter(Boolean).length,t=night.reduce((a,[,u],i)=>a+(f[i]?twoPct(u):0),0);draw(f);
   $('s1').innerHTML=`<b class="${g===n?'ok':'bad'}">${n} fee${n===1?'':'s'}, ${usd(t)} in all. You guessed ${g}.</b> `+(s?'The one that is charged fell due on November 1, so tonight is its 31st day. The older invoices are left alone, and tomorrow it will be the turn of those due on November 2.':'Half of the sample is charged on the same night. One of these invoices has been overdue for almost a year, and nobody has said whether that\'s intended.')})}
 
 /* ---------- lesson 2: change what lateFee promises, and run its three callers ---------- */
-const sample=[{id:1042,u:60000,d:31},{id:1043,u:25000,d:12},{id:1044,u:80000,d:40,x:1}];
+const sample=[{id:1042,u:60000,d:31},{id:1043,u:25000,d:12},{id:1044,u:80000,d:31,x:1}];
 const fee0=i=>i.x||i.d<31||i.u<=0?0:twoPct(i.u);
 const variants=[['Accept invoices that haven\'t been sent yet',fee0],['Return nothing (null) when there is no fee',i=>fee0(i)||null],['Refuse a disputed invoice with an error',i=>{if(i.x)throw new Error('disputed');return fee0(i)}],['Return the fee in dollars, not cents',i=>fee0(i)/100]];
 const callers=[['Nightly job',f=>{const saved=[];try{for(const i of sample){const fee=f(i);if(fee===0)continue;saved.push(i.id+': '+(fee===null?'an empty fee':usd(fee)))}}catch(e){saved.push('then it stops with an error')}return'saves '+saved.join(', ')}],
@@ -1217,7 +1247,7 @@ const callers=[['Nightly job',f=>{const saved=[];try{for(const i of sample){cons
 const callersUnder=k=>callers.map(([n,run])=>[n,run(fee0),run(variants[k][1])]);
 {const el=$('lab-2');el.innerHTML=`<div class="scroll"><table><thead><tr><th>Invoice</th><th>Unpaid</th><th>Days past due</th><th>Disputed</th></tr></thead><tbody>${sample.map(i=>`<tr><td>${i.id}</td><td>${usd(i.u)}</td><td>${i.d}</td><td>${i.x?'yes':'no'}</td></tr>`).join('')}</tbody></table></div><fieldset><legend>The suggestion</legend>${radios('vr',variants.map(v=>v[0]))}</fieldset>${num('n2','Your guess: how many of the three callers are still right')}<button type="button" id="b2">Run the three callers</button><div id="s2" aria-live="polite" style="min-height:3.2em;margin-top:12px"></div>`;
  el.querySelectorAll('input[type=radio]').forEach(r=>r.addEventListener('change',()=>{$('s2').innerHTML='';$('n2').value=''}));
- $('b2').addEventListener('click',()=>{const g=val('n2');if(g===null||g<0||g>3){$('s2').textContent='Put in a number from 0 to 3 first.';return}
+ $('b2').addEventListener('click',()=>{const g=val('n2');if(g===null||g<0||g>3){$('s2').textContent='Put in a whole number from 0 to 3 first.';return}
   const r=callersUnder(picked('vr')),n=r.filter(([,a,b])=>a===b).length,err=r.some(x=>/error/.test(x[2]));
   $('s2').innerHTML=`<p><b class="${g===n?'ok':'bad'}">${n===0?'None of the three is':n===1?'One of the three is':n===3?'All three are':n+' of the three are'} still right. You guessed ${g}.</b> ${n===3?'':err?'At least these failures are loud: somebody will see an error.':'Nothing reports an error, so nobody would know.'}</p><div class="scroll"><table><thead><tr><th>Caller</th><th>Before</th><th>With the suggestion</th></tr></thead><tbody>${r.map(([c,a,b])=>`<tr><td><b>${c}</b></td><td>${a}</td><td class="${a===b?'ok':'bad'}">${b}</td></tr>`).join('')}</tbody></table></div>`})}
 $('fig-2a').innerHTML=svg(560,226,'The contract as two sides. The caller supplies a sent invoice and a date. The function gives back the fee that the rule asks for. If what the caller supplied was wrong, the mistake is in the calling code. If that was right and the fee is wrong, the mistake is in the function.',
@@ -1226,7 +1256,7 @@ $('fig-2a').innerHTML=svg(560,226,'The contract as two sides. The caller supplie
  +ar(85,182,85,140,P)+ar(475,182,475,140,P)+tx(10,204,'if this wasn\'t true, look here','s',P,'start')+tx(550,204,'if it was, and the fee is wrong, here','s',P,'end'));
 
 /* ---------- lesson 3: release six pieces in any order; the small system really runs ---------- */
-const pieces=[['A','Database: an invoice can hold a fee (empty to begin with)'],['B','Statement: include fees in what is owed'],['E','Payment screen: accept up to what is owed, fees included'],['F','Reminder: chase what is owed, fees included'],['C','Rule: the lateFee function, which nothing calls yet'],['D','Nightly job: call the rule and save the fee']];
+const pieces=[['A','Database: an invoice can hold a fee (empty to begin with)'],['B','Statement: include fees in what is owed'],['E','Payment screen: accept up to what is owed, fees included'],['F','Reminder: chase what is owed, fees included'],['C','Rule: the lateFee function, which nothing calls yet'],['D','Nightly job: call the rule, save the fee and email the customer']];
 const tryOut=R=>{const inv={amount:100000,payments:[{amount:40000}]},sum=a=>a.reduce((s,p)=>s+p.amount,0),unpaid=()=>inv.amount-sum(inv.payments),out=[];
  if(R.has('A'))inv.fees=[];
  const lateFee=R.has('C')?()=>twoPct(unpaid()):undefined,owed=()=>unpaid()+sum(inv.fees);
@@ -1250,16 +1280,16 @@ $('fig-3a').innerHTML=svg(560,372,'Six releases from top to bottom: the database
  +[['Database','makes room for a fee'],['Statement','can read a fee'],['Payment screen','can read a fee'],['Reminder','can read a fee'],['Rule','nothing calls it yet'],['Nightly job','starts writing fees']].map(([t,s],i)=>{const y=36+i*56,c=i===5?O:'var(--ink)';return box(30,y,240,46,t,s,c)+ln(276,y+23,374,y+23,S,2,'stroke-dasharray="3 5"')+tx(430,y+28,i===5?'$612':'$600','',i===5?O:B)}).join(''));
 
 /* ---------- lesson 4: live names, counted from the code itself ---------- */
-const v1=["function proc(d, t) {","  let r = 0;","  for (const i of d) {","    const n = days(i.due, t);","    let b = i.amount;","    for (const q of i.payments) b -= q.amount;","    if (n > 30 && !i.disputed) {","      if (i.fees.length === 0) {","        const f = Math.floor((b * 2 + 50) / 100);","        if (f > 0) {","          i.fees.push({ amount: f, date: t });","          r += f;","        }","      }","    }","  }","  return r;","}"];
+const v1=["function proc(d, t) {","  let r = 0;","  for (const i of d) {","    const n = days(i.due, t);","    let b = i.amount;","    for (const q of i.payments) b -= q.amount;","    if (n > 30 && !i.disputed && i.due >= FEE_START) {","      if (i.fees.length === 0) {","        const f = Math.floor((b * 2 + 50) / 100);","        if (f > 0) {","          i.fees.push({ amount: f, date: t });","          r += f;","        }","      }","    }","  }","  return r;","}"];
 const v2=["function chargeLateFees(invoices, today) {","  let total = 0;","  for (const invoice of invoices) {","    const fee = lateFee(invoice, today);","    if (fee === 0) continue;","    invoice.fees.push({ amount: fee, date: today });","    total += fee;","  }","  return total;","}"];
-const v3=["function lateFee(invoice, today) {","  if (invoice.disputed) return 0;","  if (invoice.fees.length > 0) return 0;","  if (days(invoice.due, today) <= 30) return 0;","  if (unpaid(invoice) <= 0) return 0;","  return twoPercent(unpaid(invoice));","}"];
+const v3=["function lateFee(invoice, today) {","  if (invoice.due < FEE_START) return 0;","  if (invoice.disputed) return 0;","  if (invoice.fees.length > 0) return 0;","  if (days(invoice.due, today) <= 30) return 0;","  if (unpaid(invoice) <= 0) return 0;","  return twoPercent(unpaid(invoice));","}"];
 /* names declared by the function or its variables; a use is the name not after a dot and not a label before a colon */
 const live=code=>{const all=code.join('\n'),names=[...new Set([...all.match(/\(([^)]*)\) \{/)[1].split(', '),...[...all.matchAll(/(?:let|const) (\w+)/g)].map(m=>m[1])])];
  const at=names.map(n=>code.map((l,i)=>new RegExp(`(?<![.\\w])${n}(?!\\w|:)`).test(l)?i:-1).filter(i=>i>=0));
  return code.map((_,i)=>names.filter((n,k)=>at[k][0]<=i&&at[k].at(-1)>=i))};
 {const el=$('lab-4'),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');el.innerHTML=`${num('n4','Your guess: most live names on one line of version 1')}<button type="button" id="b4">Count them</button><div id="s4" aria-live="polite" style="margin-top:12px"></div>`;
  const tab=(t,c)=>{const L=live(c);return`<h3>${t}: at most ${Math.max(...L.map(x=>x.length))}</h3><div class="scroll"><table style="font-size:14.5px"><thead><tr><th>Names to hold</th><th>Line</th></tr></thead><tbody>${c.map((l,i)=>`<tr><td style="white-space:nowrap;padding-block:3px"><span style="display:inline-block;width:${L[i].length*13}px;height:12px;background:${L[i].length>4?'var(--pink)':'var(--blue)'};vertical-align:-1px"></span> ${L[i].length||''} <span class="small">${L[i].join(' ')}</span></td><td style="white-space:pre;padding-block:3px"><code>${esc(l)}</code></td></tr>`).join('')}</tbody></table></div>`};
- $('b4').addEventListener('click',()=>{const g=val('n4');if(g===null||g<0){$('s4').textContent='Put a number in first.';return}const m=Math.max(...live(v1).map(x=>x.length));
+ $('b4').addEventListener('click',()=>{const g=val('n4');if(g===null||g<0){$('s4').textContent='Put a whole number in first.';return}const m=Math.max(...live(v1).map(x=>x.length));
   $('s4').innerHTML=`<p><b class="${g===m?'ok':'bad'}">${m}, on line ${live(v1).findIndex(x=>x.length===m)+1}. You guessed ${g}.</b> Version 2 never goes above ${Math.max(...live(v2).map(x=>x.length))}, and its rule needs only ${Math.max(...live(v3).map(x=>x.length))}.</p>`+tab('Version 1',v1)+tab('Version 2, the part that acts',v2)+tab('Version 2, the part that decides',v3)})}
 
 /* ---------- lesson 5: a job that stops, then runs again ---------- */
@@ -1273,7 +1303,7 @@ const runJob=(design,stopAfter)=>{const st=[1,2,3,4,5].map(id=>({id,fees:0,mails
 {const el=$('lab-5');el.innerHTML=`<fieldset><legend>The job's design</legend>${radios('ds',designs.map(d=>d[0]))}</fieldset><label for="st" class="small" style="display:block">On invoice 3 it stops right after</label><select id="st"></select><div class="two" style="gap:0 24px;max-width:520px">${num('n5','Fees in the end')}${num('m5','Emails in the end')}</div><button type="button" id="b5">Stop it, then run it again</button><div id="s5" aria-live="polite" style="min-height:13em;margin-top:12px"></div>`;
  const fill=()=>{$('st').innerHTML=designs[picked('ds')][1].map((t,i)=>`<option value="${i}">${t}</option>`).join('');clear()},clear=()=>{$('s5').innerHTML='';$('n5').value=$('m5').value=''};
  el.querySelectorAll('input[type=radio]').forEach(r=>r.addEventListener('change',fill));$('st').addEventListener('change',clear);fill();
- $('b5').addEventListener('click',()=>{const a=val('n5'),b=val('m5');if(a===null||b===null||a<0||b<0){$('s5').textContent='Put both guesses in first.';return}
+ $('b5').addEventListener('click',()=>{const a=val('n5'),b=val('m5');if(a===null||b===null||a<0||b<0){$('s5').textContent='Put both guesses in first, as whole numbers.';return}
   const st=runJob(picked('ds'),+$('st').value),f=st.reduce((s,i)=>s+i.fees,0),m=st.reduce((s,i)=>s+i.mails,0),c=n=>n===1?'ok':'bad';
   $('s5').innerHTML=`<p><b class="${a===f&&b===m?'ok':'bad'}">${f} fees and ${m} emails. You guessed ${a} and ${b}.</b> ${f>5?'Some customers were charged twice.':m<5?'One customer has a fee and was never told.':m>5?'The fees are right. One customer got the same email twice.':'Everybody has one of each.'}</p><div class="scroll"><table><thead><tr><th>Invoice</th>${st.map(i=>`<th>${i.id}</th>`).join('')}</tr></thead><tbody><tr><td>Fees</td>${st.map(i=>`<td class="${c(i.fees)}">${i.fees}</td>`).join('')}</tr><tr><td>Emails</td>${st.map(i=>`<td class="${c(i.mails)}">${i.mails}</td>`).join('')}</tr></tbody></table></div>`})}
 $('fig-5a').innerHTML=svg(560,330,'Three actions from top to bottom: save the fee and the note together, send the email, mark the note as sent. If the job stops before the first, nothing has happened and the next run does everything. If it stops between the first and the second, the note is waiting and the next run sends it. If it stops between the second and the third, the next run sends the email a second time.',
@@ -1285,9 +1315,9 @@ $('fig-6a').innerHTML=(()=>{const X=d=>62+(d-27)*57,f=(from,c,w,x)=>`<path d="M$
  return svg(560,226,'The fee on one invoice from day 27 to day 35. Under the agreed rule it goes from nothing to a fee between day 30 and day 31. Under the mistaken rule it does so a day earlier, between day 29 and day 30. The two rules differ only on day 30, which is shaded.',
   rc(X(30)-28.5,48,57,132,'none','var(--strip)',0)+f(30,P,3,'stroke-dasharray="7 5" transform="translate(0,-6)"')+f(31,G,4,'')
   +[...Array(9)].map((_,i)=>tx(X(27+i),200,27+i,i===3?'':'s')).join('')+tx(300,221,'days past due','s')+tx(X(33.3),102,'the agreed rule','',G)+tx(X(29.3),62,'starts a day early','s',P,'end')+tx(X(30),38,'differ here','s')+tx(8,155,'none','s','','start')+tx(8,79,'fee','s','','start'))})();
-const ruleWith=m=>i=>{if(!(m===0?i.d>=30:m===1?i.d>31:i.d>30))return 0;if(i.x&&m!==4)return 0;if(i.f&&m!==5)return 0;const u=i.a-i.p;if(u<=0&&m!==6)return 0;const b=m===2?i.a:u;return m===3?Math.floor(b*2/100):twoPct(b)};
-const breaks=[[0,'The fee starts on day 30, a day early'],[2,'The 2% is taken of the original amount'],[5,'Nobody checks whether there\'s a fee already'],[6,'Nobody checks that something is unpaid']];
-const tests=[['$1,000, nothing paid, day 60. Expect $20.00',{a:100000,p:0,d:60},2000],['$1,000, $400 paid, day 31. Expect $12.00',{a:100000,p:40000,d:31},1200],['$1,000, nothing paid, day 30. Expect no fee',{a:100000,p:0,d:30},0],['$1,000, has a fee already, day 62. Expect no fee',{a:100000,p:0,d:62,f:1},0],['$1,000, $1,005 paid, day 40. Expect no fee',{a:100000,p:100500,d:40},0]];
+const ruleWith=m=>i=>{if(i.old&&m!==7)return 0;if(!(m===0?i.d>=30:m===1?i.d>31:i.d>30))return 0;if(i.x&&m!==4)return 0;if(i.f&&m!==5)return 0;const u=i.a-i.p;if(u<=0&&m!==6)return 0;const b=m===2?i.a:u;return m===3?Math.floor(b*2/100):twoPct(b)};
+const breaks=[[0,'The fee starts on day 30, a day early'],[2,'The 2% is taken of the original amount'],[5,'Nobody checks whether there\'s a fee already'],[6,'Nobody checks that something is unpaid'],[7,'Nobody checks that the invoice fell due on or after November 1']];
+const tests=[['$1,000, nothing paid, day 60. Expect $20.00',{a:100000,p:0,d:60},2000],['$1,000, $400 paid, day 31. Expect $12.00',{a:100000,p:40000,d:31},1200],['$1,000, nothing paid, day 30. Expect no fee',{a:100000,p:0,d:30},0],['$1,000, has a fee already, day 62. Expect no fee',{a:100000,p:0,d:62,f:1},0],['$1,000, $1,005 paid, day 40. Expect no fee',{a:100000,p:100500,d:40},0],['$1,000, nothing paid, due October 31, day 32. Expect no fee',{a:100000,p:0,d:32,old:1},0]];
 const notices=(t,m)=>ruleWith(m)(t[1])!==t[2];
 {const el=$('lab-6');el.innerHTML=`<fieldset><legend>The mistake</legend>${radios('mk',breaks.map(b=>b[1]))}</fieldset><fieldset><legend>The test</legend>${radios('tt',tests.map(t=>t[0]))}</fieldset><p class="small" style="margin:0">This test</p><button type="button" data-n="1">Will notice</button><button type="button" class="plain" data-n="0">Won't notice</button><div id="s6" aria-live="polite" style="min-height:8em;margin-top:14px"></div>`;
  el.querySelectorAll('input').forEach(r=>r.addEventListener('change',()=>$('s6').innerHTML=''));
@@ -1308,7 +1338,7 @@ $('fig-7a').innerHTML=svg(560,214,'The midnights of March 13 to 16 in New York. 
  el.innerHTML=`${num('n7','Your guess: tests you will need')}<div id="p7" style="margin-top:12px"></div><label for="v7" style="display:block">Version to test: <b id="vv"></b></label><input type="range" id="v7" value="20"><div><button type="button" id="b7"></button></div><p id="s7" aria-live="polite" style="min-height:4.6em;margin-top:8px"></p>`;
  start();draw('The cause is somewhere in the shaded part.');$('v7').addEventListener('input',()=>$('vv').textContent=$('v7').value);
  $('b7').addEventListener('click',()=>{if(hi-lo===1){start();$('n7').value='';draw('A new cause is hidden. Guess again.');return}
-  const g=val('n7');if(g===null||g<1){$('s7').textContent='Say first how many tests you expect to need.';return}
+  const g=val('n7');if(g===null||g<1){$('s7').textContent='Say first how many tests you expect to need, as a whole number.';return}
   const v=+$('v7').value,was=hi-lo,isBad=v>=bad;log.push(v);if(isBad)hi=v;else lo=v;
   const n=log.length;draw(hi-lo===1?`<b class="ok">Commit ${hi} is the cause.</b> ${n} test${n>1?'s':''}. You guessed ${g}. Halving every time never takes more than 7.`:`Version ${v} is <b class="${isBad?'bad':'ok'}">${isBad?'wrong':'right'}</b>. ${was} commits became ${hi-lo}. From here, halving needs at most ${need()} more.`)})}
 {const lines8=['A17','B02','C55','D31','E08','C55','F90','G44'],all=[0,1,2,3,4,5,6,7],fails=s=>new Set(s.map(i=>lines8[i])).size<s.length,log=[],seen={};
@@ -1319,32 +1349,40 @@ $('fig-7a').innerHTML=svg(560,214,'The midnights of March 13 to 16 in New York. 
   lines8.map((r,i)=>tx(150+i*38,18,i+1,'s')+tx(150+i*38,38,r,'s',r==='C55'?P:'')).join('')+tx(20,18,'line','s','','start')+tx(20,38,'reference','s','','start')
   +log.map(([s,f],k)=>{const y=50+k*H;return tx(20,y+13,'test '+(k+1),'s','','start')+all.map(i=>rc(137+i*38,y,26,15,s.includes(i)?(f?P:G):'var(--line)',s.includes(i)?(f?P:G):'none',1)).join('')+tx(450,y+13,f?'import fails':'import works','s',f?P:G,'start')}).join(''))}
 
-/* ---------- lesson 8: review a change, then run it ---------- */
-const diff=["function assessLateFee(inv, today) {","  const late = days(inv.due, today);","  if (late < 30) return 0;","  const paid = sum(inv.payments);","  const fee = (inv.amount - paid) * 0.02;","  try {","    saveFee(inv.id, fee);","  } catch (e) {","    console.log(e);","  }","  return fee;","}","","test('charges invoices that are 30 days late', () => {","  const inv = invoice({ amount: 100000, due: '2026-11-01' });","  assert.equal(assessLateFee(inv, '2026-12-01'), 2000);","});"];
-const theirs=(i,down)=>{if(i.d<30)return 0;const fee=(i.a-i.p)*0.02;try{if(down)throw new Error('no connection')}catch(e){}return fee};
-{const el=$('lab-8'),wrong=[3,5,9,16],esc=s=>s.replace(/</g,'&lt;');el.innerHTML=`<fieldset><legend>Tick the lines you'd object to</legend>${diff.map((l,i)=>l?`<label style="min-height:30px;gap:8px"><input type="checkbox" data-l="${i+1}" aria-label="Line ${i+1}"><code style="white-space:pre-wrap;overflow-wrap:anywhere"><span class="small">${String(i+1).padStart(2,' ')}</span> ${esc(l)}</code></label>`:'').join('')}</fieldset>${num('n8','Your guess: parts of the agreed rule that are missing altogether')}<button type="button" id="b8">Run it against the rule</button><div id="s8" aria-live="polite" style="margin-top:12px"></div>`;
- $('b8').addEventListener('click',()=>{const g=val('n8');if(g===null||g<0){$('s8').textContent='Put a number in first. Compare the code with the contract in lesson 2.';return}
-  const t=[...el.querySelectorAll('[data-l]:checked')].map(x=>+x.dataset.l).map(x=>x===8||x===10||x===11?9:x===14?16:x).filter((x,i,a)=>a.indexOf(x)===i),hit=wrong.filter(w=>t.includes(w)),extra=t.filter(x=>!wrong.includes(x));
-  const cs=[['$1,000 unpaid, day 30','line 3',{a:100000,p:0,d:30}],['$123.45 unpaid, day 31','line 5',{a:12345,p:0,d:31}],['$1,000 unpaid, day 40, disputed','missing',{a:100000,p:0,d:40,x:1}],['$1,000 unpaid, day 62, has a fee','missing',{a:100000,p:0,d:62,f:1}],['$1,000 invoice, $1,005 paid, day 40','missing',{a:100000,p:100500,d:40}]];
-  $('s8').innerHTML=`<p><b class="${hit.length===4&&!extra.length?'ok':'bad'}">You ticked ${hit.length} of the 4 places that are wrong${extra.length?`, and ${extra.length} that ${extra.length>1?'are':'is'} fine as far as ${extra.length>1?'they go':'it goes'}`:''}.</b> <b class="${g===3?'ok':'bad'}">Three parts of the rule are missing. You guessed ${g}.</b></p><div class="scroll"><table><thead><tr><th>Case</th><th>Agreed, cents</th><th>This code, cents</th><th>Where</th></tr></thead><tbody>${cs.map(([n,w,i])=>`<tr><td>${n}</td><td>${ruleWith(-1)(i)}</td><td class="bad">${+theirs(i).toFixed(4)}</td><td>${w}</td></tr>`).join('')}<tr><td>$1,000 unpaid, day 31, database down</td><td>an error</td><td class="bad">${theirs({a:100000,p:0,d:31},true)}, and nothing is saved</td><td>line 9</td></tr></tbody></table></div><p>Line 16 is the test's expected result. December 1 is day 30, so no fee was due, and the test agrees with the code's mistake. Lines 8 to 11 count as one place: the error is caught, and the fee is returned all the same.</p>${t.includes(7)?'<p>Line 7 is right about how to save a fee. What should come before it is missing: a check for disputes, for an earlier fee, and for something unpaid.</p>':''}`})}
+/* ---------- lesson 8: the generated change, run on six phone calls, against what Billing will really ask for ---------- */
+const dayNo=s=>Date.parse(s)/864e5,FEE_START='2026-11-01',lateFeeOf=(inv,today)=>inv.due<FEE_START||inv.disputed||inv.fee||dayNo(today)-dayNo(inv.due)<=30||inv.a-inv.p<=0?0:twoPct(inv.a-inv.p);
+const owedOn=inv=>inv.a+(inv.fee||0)-inv.p,quoted=(c)=>c.inv.reduce((t,i)=>t+owedOn(i)+lateFeeOf(i,c.pays),0);
+/* the nightly job runs at 2 a.m., so on the day the money arrives it has already run; only customers on the list are charged */
+const asked=c=>{const inv=c.inv.map(i=>({...i}));for(let d=dayNo('2026-11-27');d<=dayNo(c.arrives||c.pays);d++)for(const i of inv)if(!c.off)i.fee=(i.fee||0)+lateFeeOf(i,new Date(d*864e5).toISOString().slice(0,10));return inv.reduce((t,i)=>t+owedOn(i),0)};
+const calls=[
+ {who:'The joiner: $600 unpaid, due November 1. Will pay by card on November 30.',pays:'2026-11-30',inv:[{a:100000,p:40000,due:'2026-11-01'}]},
+ {who:'The joiner again, who would rather pay on December 10, by card.',pays:'2026-12-10',inv:[{a:100000,p:40000,due:'2026-11-01'}]},
+ {who:'A print shop: $1,000 due November 5, and a disputed $800 due November 2. Will pay by card on December 10.',pays:'2026-12-10',inv:[{a:100000,p:0,due:'2026-11-05'},{a:80000,p:0,due:'2026-11-02',disputed:true}]},
+ {who:'A garage: $500, due September 20. Will pay by card on December 10.',pays:'2026-12-10',inv:[{a:50000,p:0,due:'2026-09-20'}]},
+ {who:'A school, which has a contract of its own: $2,000, due November 3. Will pay by card on December 10.',pays:'2026-12-10',off:1,inv:[{a:200000,p:0,due:'2026-11-03'}],why:'The fee isn\'t switched on for this customer.'},
+ {who:'A bakery: $1,000, due November 1. Will send a bank transfer on December 1. It arrives on December 3.',pays:'2026-12-01',arrives:'2026-12-03',inv:[{a:100000,p:0,due:'2026-11-01'}],why:'The fee is charged on December 2, while the money is on its way.'}];
+{const el=$('lab-8');el.innerHTML=`<fieldset><legend>Tick the calls where you expect the screen to give the wrong amount</legend>${calls.map((c,i)=>`<label><input type="checkbox" data-c="${i}">${c.who}</label>`).join('')}</fieldset><button type="button" id="b8">Run the six calls</button><div id="s8" aria-live="polite" style="margin-top:12px"></div>`;
+ el.querySelectorAll('[data-c]').forEach(x=>x.addEventListener('change',()=>{$('s8').innerHTML=''}));
+ $('b8').addEventListener('click',()=>{const r=calls.map(c=>[quoted(c),asked(c)]),bad=r.map(([a,b])=>a!==b),t=[...el.querySelectorAll('[data-c]')].map(x=>x.checked),n=bad.filter(Boolean).length,hit=t.filter((x,i)=>x&&bad[i]).length,extra=t.filter((x,i)=>x&&!bad[i]).length;
+  $('s8').innerHTML=`<p><b class="${hit===n&&!extra?'ok':'bad'}">${n} of the 6 amounts are wrong. You ticked ${hit} of those${extra?`, and ${extra} that ${extra>1?'are':'is'} right`:''}.</b></p><div class="scroll"><table><thead><tr><th>Call</th><th>The screen says</th><th>Billing will ask for</th></tr></thead><tbody>${r.map(([a,b],i)=>`<tr><td>${calls[i].who.split(/[:,]/)[0]}${calls[i].why?`<br><span class="small">${calls[i].why}</span>`:''}</td><td class="${a===b?'ok':'bad'}">${usd(a)}</td><td>${usd(b)}</td></tr>`).join('')}</tbody></table></div>`})}
 
-/* the seven parts of the rule, and where each shows up in the change under review */
-$('fig-8a').innerHTML=svg(560,324,'The seven parts of the agreed rule, each looked for in the test and in the code. From day 31: wrong in both. 2 percent: right in both. Of what is unpaid: not tested, right in the code. Half a cent rounded up: not tested, wrong in the code. Not while disputed, once per invoice, and only if something is unpaid: in neither.',
- tx(4,20,'Part of the rule','s','','start')+tx(276,20,'In the test','s','','start')+tx(422,20,'In the code','s','','start')
- +[['From day 31',['wrong',P],['wrong',P]],['2%',['right',G],['right',G]],['Of what is unpaid',0,['right',G]],['Half a cent rounded up',0,['wrong',P]],['Not while disputed',0,0],['Once per invoice',0,0],['Only if something is unpaid',0,0]].map(([t,a,b],i)=>{const y=58+i*41,m=(x,v)=>v?dot(x,y-5,8,v[1],v[1])+tx(x+18,y,v[0],'',v[1],'start'):dot(x,y-5,8,P)+tx(x+18,y,'nothing','s',P,'start');return ln(4,y-26,556,y-26,'var(--line)',2)+tx(4,y,t,'',B,'start')+m(284,a)+m(430,b)}).join(''));
+/* what has to be true of a right answer, and where each part shows up in the change under review */
+$('fig-8a').innerHTML=svg(560,424,'Ten things that have to be true of a right amount, each looked for in the tests and in the code. The eight parts of the late fee rule are all in the code, through lateFee: from day 31, only if due on or after November 1, 2 percent, of what is unpaid, half a cent rounded up, not while disputed, once per invoice, and only if something is unpaid. Six of them are tested. The last two, that the fee is switched on for this customer and that the money has arrived on that day, are in neither.',
+ tx(4,20,'What has to be true','s','','start')+tx(310,20,'In the tests','s','','start')+tx(430,20,'In the code','s','','start')
+ +[['From day 31',1,1],['Only if due on or after November 1',1,1],['2%',1,1],['Of what\'s unpaid',1,1],['Half a cent rounded up',0,1],['Not while disputed',1,1],['Once per invoice',1,1],['Only if something is unpaid',0,1],['Fee switched on for the customer',0,0],['Money has arrived on that day',0,0]].map(([t,a,b],i)=>{const y=54+i*39,gone=i>7,m=(x,v,w)=>v?dot(x,y-5,7,G,G)+tx(x+16,y,w,'s',G,'start'):dot(x,y-5,7,gone?P:S)+tx(x+16,y,'nothing','s',gone?P:'','start');return ln(4,y-25,556,y-25,'var(--line)',2)+tx(4,y,t,'',gone?P:B,'start')+m(318,a,'yes')+m(438,b,'by lateFee')}).join(''));
 const menu=outline([
 {q:'What exactly must change?',lessons:[
  ['Describing the change','What does Billing do with a late invoice now, what should it do, and what has to stay as it is?','Describe a change so that somebody else can judge it: what happens now, what should happen, and what must stay.'],
  ['Writing the rule down','How do you state a rule so that two people would write the same code for it?','Write a contract for a function, and tell which changes to it are safe for the code that calls it.']]},
-{q:'How do I build it so that it holds?',lessons:[
+{q:'How do you build it without breaking anything?',lessons:[
  ['Releasing in small steps','In what order can the pieces go in, so that Billing is right on every day in between?','Divide a change into releases that each leave the system right, and say which one can\'t be taken back.'],
  ['Code another person can read','What makes one version of a correct function easier to check than another?','Name things for what they mean, and keep the code that decides apart from the code that acts.'],
  ['When the job stops halfway','What have customers received if the nightly job stops in the middle and is run again?','Make a job safe to run twice, and decide what it does about each kind of error.']],
  after:[['review-1','Cases from the first five lessons, mixed.']]},
-{q:'How do I know that it\'s right?',lessons:[
+{q:'How do you know that it\'s right?',lessons:[
  ['Tests as you build','Which tests would notice if the rule were wrong?','Choose tests by the mistakes they\'d notice, and write one that keeps a repaired fault from coming back.'],
  ['Finding the cause of a fault','How do you get from a wrong result to the line that causes it?','Write a guess that could be wrong and what would show it, and search a long history in a few tests.'],
- ['Reviewing a change, including one a tool wrote','How do you read somebody else\'s change so that you see what\'s missing?','Review a change from the rule and not from the code, whoever or whatever wrote it.']],
+ ['Reviewing a change, including one a tool wrote','How do you read somebody else\'s change so that you see what it leaves out?','Review a change from the rule and not from the code, whoever or whatever wrote it.']],
  after:[['review-2','Cases from the whole course, mixed.'],['project','A change of your own, from the request to the decision about its release.']]}]);
 sources([
 [
@@ -1428,11 +1466,6 @@ sources([
 "tddfam"
 ],
 [
-"Davide Fucci and others, \"A dissection of the test-driven development process\", IEEE Transactions on Software Engineering, 2017. Method, results and limits read.",
-"https://arxiv.org/pdf/1611.05994",
-"tdddis"
-],
-[
 "Git project, \"git-bisect\", reference manual.",
 "https://git-scm.com/docs/git-bisect",
 "bisect"
@@ -1453,14 +1486,14 @@ sources([
 "watchdog"
 ],
 [
+"METR, \"Many SWE-bench-passing PRs would not be merged into main\", March 10, 2026. Results and limits read.",
+"https://metr.org/notes/2026-03-10-many-swe-bench-passing-prs-would-not-be-merged-into-main/",
+"merge"
+],
+[
 "Alberto Bacchelli and Christian Bird, \"Expectations, outcomes, and challenges of modern code review\", ICSE 2013. Method and results read.",
 "https://web.eecs.umich.edu/~weimerw/2018-481/readings/codereview.pdf",
 "microsoft"
-],
-[
-"Michael Konstantinou and others, \"Do LLMs generate test oracles that capture the actual or the expected program behaviour?\", 2024. Results read.",
-"https://arxiv.org/html/2410.21136v1",
-"oracle"
 ],
 [
 "Markus Borg and others, \"Echoes of AI: investigating the downstream effects of AI assistants on software maintainability\", 2025, later in Empirical Software Engineering, 2026. Abstract and method read.",
@@ -1471,21 +1504,6 @@ sources([
 "Hao He and others, \"Speed at the cost of quality: how Cursor AI increases short-term velocity and long-term complexity in open-source projects\", MSR 2026. Read except the section on limits.",
 "https://arxiv.org/html/2511.04427v3",
 "cursor"
-],
-[
-"Joel Becker and others, \"Measuring the impact of early-2025 AI on experienced open-source developer productivity\", METR, 2025. Abstract, design and limits read.",
-"https://arxiv.org/pdf/2507.09089",
-"metr"
-],
-[
-"Mika Mäntylä and Casper Lassenius, \"What types of defects are really discovered in code reviews?\", IEEE Transactions on Software Engineering, 2009. Abstract read.",
-"https://mmantyla.github.io/wiki/What+Types+of+Defects+Are+Really+Discovered+in+Code+Reviews%253F.html",
-"mantyla"
-],
-[
-"Zheyuan Cui and others, \"The effects of generative AI on high-skilled work: evidence from three field experiments with software developers\", 2024, later in Management Science. Abstract read.",
-"https://www.microsoft.com/en-us/research/?p=1148213",
-"field"
 ]
 ],"The company, its figures, the small programs and the exercises are this course's own, and every program was run. Advice without a note is the course's own judgment. Numbered notes mark what comes from the works below. Each entry says how much of it was read.");
 views([['start','Start'],['Lessons',menu],['Reviews',['review-1','review-2']],['project','Project'],['sources','Sources']]);

@@ -10,10 +10,10 @@ Last updated: 2027-01-02
 -->
 
 How a finished change reaches customers safely, and how to tell whether delivery is getting better.
-It follows one change, a 2% late fee on overdue invoices, from a developer's laptop to every customer of an
+It follows one change, a 2% late fee on overdue invoices, from a developer's branch to the customers of an
 invented company's order platform, and then the next changes after it.
 
-Seven lessons, two mixed reviews and a project.
+Eight lessons, two mixed reviews and a project.
 
 - **Take it:** [the course](https://alonzo-anthologies.pages.dev/learning-series/SENG-104/)
 
@@ -26,14 +26,15 @@ The look and the writing rules are in the [course guide](../COURSE-GUIDE.md).
 | | **How does a change get in?** | | |
 | 1 | Why a finished change waits | The fee waits three weeks for a release | Little's law, release size against fixed cost |
 | 2 | Merging two people's work | The fee meets a colleague's change | Three-way merge, conflict and semantic conflict |
-| 3 | Building and checking a release | The main line becomes a program | Continuous integration, build once, order of checks |
+| 3 | Building and checking a release | The main line becomes a program | Continuous integration, build once, which checks come before a merge, continuous delivery and deployment |
 | | **How does it reach customers safely?** | | |
-| 4 | Installing a change and switching it on | The fee goes onto the servers, switched off | Deploy and release, flags, what a trial can show, Knight Capital |
-| | Review 1 | | Lessons 1 to 4 |
-| 5 | Changing stored data | Three months on: the invoice table moves to cents | Expand and contract, backfill, going back |
-| 6 | The libraries you depend on | A customer asks about a flawed library | Lock files, SBOM, provenance, Log4j and xz |
+| 4 | Installing a change and switching it on | A week before launch, the fee goes onto the servers with nobody on its list | Deploy and release, feature flags, Knight Capital |
+| 5 | Starting with a few customers | December 2: who is charged first, and what the first mornings show | Canary, what a trial can show, control group, shadow run |
+| | Review 1 | | Lessons 1 to 5 |
+| 6 | Changing stored data | Three months on: the invoice table moves to cents | Expand and contract, backfill, going back |
+| 7 | The libraries you depend on | A customer asks about a flawed library | Lock files, SBOM, provenance, Log4j and xz |
 | | **Is delivery getting better?** | | |
-| 7 | Measuring delivery | A year on: 4 failures in 20, then 2 in 20 | DORA's measures, chance, recounting |
+| 8 | Measuring delivery | A year on: 4 failures in 20, then 2 in 20 | DORA's measures, chance, recounting |
 | | Review 2 | | The whole course |
 | | Project | | A release plan for a real change, and a proposal to a named person |
 

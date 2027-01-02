@@ -59,7 +59,7 @@ All seven follow one change, a late fee, through one company's billing system.
 | [SENG-101](SENG-101/README.md) | Finding out what a change should do: what people need, a rule with one meaning, and whether it's worth building | Eight lessons, two reviews and a project |
 | [SENG-102](SENG-102/README.md) | How far to trust passing tests: choosing cases, checking that tests would notice a mistake, and deciding when it's enough | Nine lessons, two reviews and a project |
 | [SENG-103](SENG-103/README.md) | Reading code you didn't write, recording what it does, changing it in safe steps, and deciding what to repair, replace or leave | Seven lessons, two reviews and a project |
-| [SENG-104](SENG-104/README.md) | Getting a finished change to users safely: small releases, merging, builds, gradual release, data changes, the supply chain and what to measure | Seven lessons, two reviews and a project |
+| [SENG-104](SENG-104/README.md) | Getting a finished change to users safely: small releases, merging, builds, gradual release, data changes, the supply chain and what to measure | Eight lessons, two reviews and a project |
 | [SENG-105](SENG-105/README.md) | Answering for a service: what working means, alerts, overload, incidents, learning from them, security, on-call work and capacity | Ten lessons, two reviews and a project |
 
 <!-- end SENG -->

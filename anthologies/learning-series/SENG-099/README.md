@@ -33,7 +33,7 @@ The same company and the same late fee run through SENG-100 to SENG-105.
 |   | Review 1 | Lessons 1 to 4, mixed |
 |   | **How should we work over the years?** | |
 | 5 | What the code doesn't say | The theory of a program; where knowledge is thin |
-| 6 | What counts as evidence | A famous ratio traced; intervals and selection |
+| 6 | What counts as evidence | Two studies of AI assistants compared; ranges, selection, and what they mean for one's own team |
 | 7 | How much care, and who to tell | Care fitted to harm; the Post Office Horizon case; reporting a known risk |
 |   | Review 2 | The whole course, mixed, with two exercises on the reader's own system |
 
@@ -49,8 +49,9 @@ Left out on purpose:
 
 - **Requirements, testing, debugging, version control, delivery and operations.** SENG-100 to SENG-105 teach them.
 - **Architecture and design.** See [ARCH-100](../ARCH-100/).
-- **Kept in closed folds.** Lehman's laws, technical debt, the spiral and the names of agile methods, and the cost of late defects. The lessons don't depend on them.
+- **Kept in closed folds.** Lehman's laws, how much work follows a release, the 28 to 1 ratio between programmers, technical debt, the spiral and the names of agile methods, and the cost of late defects. The lessons don't depend on them.
 - **Estimation and planning.** They belong to the PMO courses.
+- **Security.** One sentence in lesson 4 points to SENG-100, lesson 8.
 - **Team projects, intellectual property and machine learning systems.** The first doesn't suit solo study. The others are subjects of their own.
 
 ## Files
