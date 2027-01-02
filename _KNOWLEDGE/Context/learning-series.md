@@ -3,6 +3,11 @@
 Courses in `anthologies/learning-series/`, one self-contained page each, in seven subjects:
 LOGIC, ARCH, SENG, COMM, PMO, UXDES and LEARN, numbered 099 to 105. The rules are in its `COURSE-GUIDE.md`. This file holds decisions the files don't explain.
 
+- **2027-01-02:** Readability pass over all 49 courses, split between the home model (25) and frontier
+  subagents (24). The home model (Qwen3.6-35B) is a weak copy editor: 70 of its 926 suggestions were kept, nearly
+  all of them sentence or paragraph splits, and some others reversed the meaning. Never apply its rewording unread.
+  Zo approved direct signed calls (`home-llm.js`, Research lane) for this pass only. `ask-local.ps1` was refused
+  (405: inference needs Factory admission), so the `local-models` skill is out of date on that.
 - **2027-01-02:** Zo asked for LEARN-099 to 105, "meta", with Veritasium's learning equation, other ways to
   learn that work, and countering misinformation. Derek Muller's article states four conditions and no
   equation. LEARN-100 writes them as a product and says that this is the course's own shorthand.
