@@ -73,5 +73,5 @@ rehearsal) or February 15 (three); finance closes January 27 to February 3; supp
 shortest term; the nightly jobs (31, with 12 owners) and the nine teams' reports move by February 21; the old database goes off February 28.
 The director hears the minute on Wednesday and approves on Thursday.
 
-Start's figure and the prose state 381, 285 and 185 by hand, and Lesson 7 states 142 for the script.
+Start's figure and the prose state 381, 285 (where the $48,000 first comes up) and 185 by hand, and Lesson 7 states 142 for the script.
 Each wide figure has a second drawing, stacked, for phones: change both.

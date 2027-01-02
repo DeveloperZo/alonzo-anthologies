@@ -47,11 +47,11 @@ The case is invented, and its numbers are used in several lessons. Change them t
 | Outage by cause: 14 + 3 + 2.5 + 1.5 hours | 21, and the database is 67% |
 | 1 in 50 a year is about 1 in 10 over five years | 1 - 0.98^5 = 9.6% |
 | 1 in 1,000 a year is about 1 in 200 over five years | 1 - 0.999^5 = 0.5% |
-| The separate copies alone: $60,000, then $20,000 a year | Part of the $240,000 and the $90,000. Used in the lesson 9 script |
-| 7 hours of outage left once the database cause is gone | 21 - 14, inside the 8.76 promised |
+| The separate copies alone: $60,000, then $20,000 a year | Part of the $240,000 and the $90,000. Used in the lesson 9 script, which says that nobody has estimated how much risk they'd remove alone |
+| 7 hours of outage left once the database cause is gone | 21 - 14, inside the 8.76 promised. The other three causes were mistakes that would reach both cities |
 | 1 in 50 is 20 in 1,000, and 1 in 1,000 needs both changes | The separate copies and the second live service. Lesson 4 |
 | The assessor's range is 1 in 200 to 1 in 20 a year | Four times lower, two and a half times higher. Lessons 6 and 9 |
-| The login monitor: 1,000 logins a month, 10 hostile, 59 alerts | 90% of 10 is 9, 5% of 990 is about 50. 9 / 59 = 15%. Lesson 5 |
+| The login monitor: 1,000 logins a month, 10 hostile, 59 alerts | A login is an attempt with the right password, and a phone code stops most hostile ones. 90% of 10 is 9, 5% of 990 is about 50. 9 / 59 = 15%. Lesson 5 |
 | $240,000 in year one, then $90,000 a year | $150,000 to build + $90,000 to run. Five years: $600,000 |
 | Average loss avoided, $114,000 a year | $6 million x (1/50 - 1/1,000). Five years: $570,000 |
 

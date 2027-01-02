@@ -66,5 +66,5 @@ stutter disclosure, and rehearsal before an audience. Advice on eye contact, pit
 
 [index.html](index.html) is the whole course. Its shared blocks come from `../shared` through `node sync.mjs`.
 The script lives once, as `TALK` in the page's own code. Its word count and running time are computed from it,
-so if the script changes, check the minutes quoted in lessons 2 and 8 and the script view, and the lines quoted in every lesson.
+and so is the time of the four-minute version, `SHORT`, in lesson 8. If the script changes, check the minutes quoted in lessons 2 and 8 and the script view, and the lines quoted in every lesson.
 Each wide figure has a stacked version for phones, drawn by `tall` further down the same code. Change both.

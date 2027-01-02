@@ -30,7 +30,7 @@ Every lesson ends with tactical and strategic exercises. There are two reviews a
 | 2. Was it understood as meant? | 3 | What you wrote and what was understood | Grice | Separate stated from suggested, and soften a request without hiding the deadline |
 | | 4 | What the two of you both know | Newton, Clark | Check that you were understood, as far as the purpose needs |
 | 3. What did it do? | 5 | Requests, promises and who owes what | Austin, Winograd | Tell request and promise apart, and close what you opened |
-| | 6 | The same news for three groups of people | Bitzer, Goffman | Decide who has to hear, in what order, and supply the frame |
+| | 6 | The same news for three groups of people | Goffman (Bitzer and Vatz in a fold) | Decide who has to hear, in what order, and supply the frame |
 | All three | 7 | Four schools of thought, one busy channel | Craig | Get several explanations of a failure, and check which one fits |
 
 Review 1 comes after lesson 4 and mixes lessons 1 to 4. Review 2 comes last and mixes all seven. Its final exercise plans three months for one recurring exchange.
