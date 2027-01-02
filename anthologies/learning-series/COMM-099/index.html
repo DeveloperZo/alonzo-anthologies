@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COMM-099: How communication works</title>
+<meta name="description" content="Follow one request at work that nobody answered, and meet the main schools of thought about communication on the way. With exercises and sources.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600&display=swap">
+<style>
+/* shared/course.css: start */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17201d);--ink:light-dark(#20262b,#eef3ef);--soft:light-dark(#56616b,#aebbb4);--line:light-dark(#cfd6db,#41504a);--wash:light-dark(#f3f6f7,#1f2b27);
+--blue:light-dark(#1c5db8,#8dbdf7);--green:light-dark(#1d7440,#86d6a1);--orange:light-dark(#b85300,#ffb266);--pink:light-dark(#bd2058,#ff94b5);--strip:light-dark(#ffe8cf,#4a3015)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+/* blue: given or recorded. orange: moving or connecting. green: holds. pink: goes wrong or unknown. */
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+nav{border-bottom:1px solid var(--line);background:var(--bg);position:relative;z-index:5}
+nav>div{max-width:1080px;margin:auto;padding:0 16px;display:flex;flex-wrap:wrap;gap:0 4px;position:relative}
+nav a,nav button{font:500 15.5px/1.3 Inter,system-ui,"Segoe UI",sans-serif;color:var(--soft);background:none;text-decoration:none;border:0;border-radius:0;margin:0;min-height:46px;padding:12px 11px 10px;border-bottom:3px solid transparent;cursor:pointer}
+nav a:hover,nav button:hover{color:var(--ink)}
+nav [aria-current]{color:var(--ink);font-weight:600;border-color:var(--orange)}
+nav button::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 3px 8px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
+nav button[aria-expanded=true]::after{transform:rotate(225deg);margin-bottom:0}
+.menu{position:absolute;top:100%;left:0;width:min(400px,calc(100vw - 32px));max-height:min(70vh,560px);overflow-y:auto;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:0 0 6px 6px;box-shadow:0 12px 28px rgb(0 0 0/.18)}
+.menu[hidden]{display:none}
+.menu a{display:flex;align-items:center;min-height:44px;padding:8px 12px;border:0;border-radius:4px;color:var(--ink);font-weight:400}
+.menu a:hover,.menu a[aria-current]{background:var(--wash)}
+.menu h2{font:600 14px/1.3 Inter,system-ui,"Segoe UI",sans-serif;color:var(--soft);margin:0;padding:12px 12px 4px}
+.menu p{margin:0;padding:8px 12px;font-size:14.5px;color:var(--soft)}
+main{max-width:1080px;margin:auto;padding:clamp(20px,4vw,44px) 16px 72px}
+section[hidden]{display:none}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-weight:600;line-height:1.18;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,42px);margin:0 0 14px}
+h2{font-size:25px;margin:44px 0 10px}
+h3{font-size:18.5px;margin:0 0 6px}
+p{margin:0 0 14px;max-width:66ch}
+ol,ul{margin:0 0 14px;padding-left:1.4em;max-width:66ch}li{margin:0 0 8px}
+a{color:var(--blue)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 44px;align-items:start}
+svg{display:block;width:100%;max-width:560px;margin:0 auto;height:auto}
+svg text{font-family:Inter,system-ui,"Segoe UI",sans-serif;fill:var(--ink);font-size:16px;font-weight:500}
+svg .s{font-size:14px;fill:var(--soft);font-weight:400}
+.change{background:var(--strip);padding:14px 18px;margin:0 0 20px;font-size:18px;border-radius:4px}
+.change b{font:600 18.5px/1.2 "Source Serif 4",Georgia,"Times New Roman",serif;display:block;margin-bottom:4px}
+.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;margin:0 0 20px}
+.parts div{border-top:1px solid var(--line);padding:10px 0 12px}
+.parts p{margin:0}
+.btn,button{display:inline-block;font:600 16px Inter,system-ui,"Segoe UI",sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:11px 20px;min-height:46px;text-decoration:none;cursor:pointer;margin:6px 10px 0 0}
+.plain{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+input{width:21px;height:21px;margin:0;flex:none;accent-color:var(--orange)}input[type=range]{width:100%;flex:1 1 auto}
+fieldset{border:0;margin:0 0 10px;padding:0}legend{font-weight:700;padding:0}
+select{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--ink);border-radius:6px;min-height:46px;padding:0 10px;width:100%}
+button:disabled{opacity:.45;cursor:default}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;border-top:1px solid var(--line);padding-top:12px}
+.out strong{font:600 25px/1.2 "Source Serif 4",Georgia,"Times New Roman",serif;display:block}
+.out p{margin:0 0 8px}
+.bad{color:var(--pink)}.ok{color:var(--green)}
+#say{min-height:5em;margin-top:8px}
+.steps>div{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr);gap:4px 28px;border-top:1px solid var(--line);padding:14px 0}
+.steps p{margin:0}
+.steps>.now{background:var(--strip);padding-inline:12px;margin-inline:-12px;border-radius:4px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px;margin:0 0 24px}
+.small{font-size:15px;color:var(--soft)}
+.stairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;margin:0 0 20px}
+.stairs div{border:1px solid var(--line);border-bottom:0;padding:12px 12px 16px;border-radius:6px 6px 0 0}
+.stairs div:first-child{border-color:var(--orange)}
+.stairs p{margin:0;font-size:16px}
+sup a{text-decoration:none;padding:0 2px}
+#notes li{font-size:15px;overflow-wrap:anywhere}
+.lead{font-size:18.5px;line-height:1.55}
+/* the course's main questions, on top of each lesson, the current one marked */
+.where{list-style:none;display:flex;flex-wrap:wrap;gap:6px 0;padding:0;margin:0 0 26px;max-width:none;font-size:14.5px;color:var(--soft)}
+.where li{margin:0;border-top:3px solid var(--line);padding:7px 18px 0 0;flex:1 1 90px}
+.where .on{border-color:var(--orange);color:var(--ink);font-weight:600}
+/* definition, worked steps, proof, table, problems, readings, back and next */
+.def{border:1px solid var(--blue);border-radius:4px;padding:12px 18px;margin:0 0 20px;max-width:calc(66ch + 40px)}
+.def p{margin:0 0 6px}.def p:last-child{margin:0}
+.work{list-style:none;counter-reset:w;padding:0;max-width:none}
+.work>li{counter-increment:w;position:relative;padding:2px 0 2px 46px;margin:0 0 12px}
+.work>li::before{content:counter(w);position:absolute;left:0;top:0;font:600 21px/1.25 "Source Serif 4",Georgia,"Times New Roman",serif;color:var(--orange)}
+.eq{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-size:19px;line-height:1.45;margin:0 0 16px;padding-left:22px}
+.scroll{overflow-x:auto;margin:0 0 20px}
+table{border-collapse:collapse;font-size:16px;line-height:1.4;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:9px 18px 9px 0;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--soft)}
+.proof td:first-child{color:var(--soft);width:2.5em}.proof td:last-child{color:var(--orange)}
+.problems{padding-left:1.6em;max-width:calc(66ch + 1.6em)}.problems>li{padding:14px 0 6px;margin:0;border-top:1px solid var(--line)}
+.kind{color:var(--soft);font-size:15px}
+summary{cursor:pointer;color:var(--blue);min-height:44px;display:flex;align-items:center}
+details>div{background:var(--wash);padding:12px 16px;margin:0 0 12px;border-radius:4px}details>div>:last-child{margin-bottom:0}
+/* an exercise is tactical (use it now) or strategic (judgment, over a longer horizon) */
+.sort-of{margin:26px 0 10px;padding-left:12px;border-left:4px solid var(--blue)}.sort-of.strategic{border-color:var(--orange)}
+.part{margin:22px 0 8px;font-size:21px}
+/* one closed answer under a whole case, in a review or a project */
+.mark{border-top:3px solid var(--green);margin:30px 0 0;padding-top:4px;max-width:calc(66ch + 40px)}.mark>summary{font-weight:600;font-size:17.5px;color:var(--ink)}
+.mark li{margin-bottom:12px}
+.crumb{font-size:15px;color:var(--soft)}
+.pager{margin-top:36px;border-top:1px solid var(--line);padding-top:12px}
+pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;font-size:15px;line-height:1.5;margin:0 0 18px;max-width:calc(66ch + 32px)}
+@media(max-width:760px){nav>div{padding:0 8px;gap:0}nav a,nav button{padding-inline:8px;font-size:14.5px}nav button::after{margin-left:5px}.where li{flex:1 1 45%}.two,.parts,.steps>div{grid-template-columns:minmax(0,1fr)}.stairs{grid-template-columns:minmax(0,1fr);gap:0}.stairs div{padding-top:12px!important;border-bottom:0;border-radius:0}.out{gap:12px}.out strong{font-size:22px}}
+/* shared/course.css: end */
+/* every COMM page */
+.sort,.lab{border:1px solid var(--line);border-radius:4px;padding:16px 18px;margin:0 0 24px}
+.sort .q{font-size:18.5px;font-weight:600;margin:4px 0 10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{margin:0;background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);font-size:15.5px;padding:9px 14px;text-align:left}
+.opts button:hover{box-shadow:inset 0 0 0 2px var(--ink)}.opts button:disabled{opacity:1}
+.opts .yes{color:var(--green);box-shadow:inset 0 0 0 3px var(--green)}
+.opts .no{color:var(--pink);box-shadow:inset 0 0 0 3px var(--pink)}
+.sort .why{min-height:6.2em;margin:12px 0 0}.next[hidden]{display:none}
+.lab select{max-width:440px;margin:0 0 12px}.lab table{width:100%}input[type=range]{width:100%;max-width:440px;height:32px}
+.wide{overflow-x:auto;margin:0 0 24px}.wide svg{max-width:1000px;min-width:720px}
+.where li{flex:1 1 150px}.where a{color:var(--soft);text-decoration:none}.where a:hover{text-decoration:underline}.where .on a{color:var(--ink);font-weight:600}
+.name{border-left:3px solid var(--blue);padding-left:12px}
+.short{border-left:4px solid var(--green);background:var(--wash);padding:14px 20px;margin:38px 0 0}.short h2{margin:0 0 6px;font-size:20px}.short p{margin:0}
+.fold{border-top:1px solid var(--line)}.fold>summary{font-weight:600;color:var(--ink)}.fold>div{background:none;padding:4px 0 12px}
+@media(max-width:760px){.where li{flex:1 1 90px;padding-right:10px}}
+/* this course only */
+.fig2 svg{max-width:1000px}.fig2 svg+svg{display:none}.fig2{margin:0 0 24px}
+.fig{margin:0 0 24px}
+.msg{border-left:3px solid var(--blue);background:var(--wash);padding:12px 18px;margin:0 0 18px;max-width:calc(66ch + 40px);border-radius:0 4px 4px 0}.msg p{margin:0 0 8px}.msg p:last-child{margin:0}.msg>b:first-child{display:block;font-size:14.5px;color:var(--soft);font-weight:600;margin-bottom:4px}
+.msg.fix{border-color:var(--green)}.msg.was{border-color:var(--pink)}
+.talk{margin:0 0 18px;max-width:calc(66ch + 40px)}.talk div{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:4px 14px;padding:8px 0;border-top:1px solid var(--line)}.talk b{color:var(--soft);font-weight:600}.talk p{margin:0}
+.garble{font-size:20px;line-height:1.7;margin:10px 0;overflow-wrap:break-word}.garble i{font-style:normal;color:var(--pink)}
+.lab .opts{margin-bottom:10px}
+@media(max-width:760px){.stack thead{display:none}.stack table,.stack tbody,.stack tr,.stack td{display:block;min-width:0;width:auto}.stack tr{border-top:1px solid var(--line);padding:10px 0}.stack td{border:0;padding:3px 0}.stack td[data-l]::before{content:attr(data-l) ": ";color:var(--soft);font-weight:600}.fig2 svg{display:none}.fig2 svg+svg{display:block}.talk div{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<nav aria-label="Course"><div id="nav"></div></nav>
+<main>
+
+<section id="v-start">
+<p class="crumb"><a href="../">Learning series</a> / COMM-099</p>
+<h1>How communication works</h1>
+<p class="lead">Most work passes through messages. Somebody asks, somebody answers, and things get done or they don't. This course follows one short request at work, from the moment it was written, to find out what has to happen for one person to understand another and act on it. Along the way you'll meet the main schools of thought about communication, each at the point where it helps.</p>
+<h2>The request we'll follow</h2>
+<p>Picture a company that runs a web service for planning shifts. Shops and care homes use it to decide who works when. Their staff log in on a laptop, a phone, or a tablet fixed to the stockroom wall.</p>
+<p>You lead the platform team there: five engineers who look after the parts that everything else depends on, such as the servers and the login page. One of the five knows the login better than anybody. This week the whole team is also finishing a new feature that lets employees swap shifts with each other. It's due to go out on the evening of Wednesday, March 12.</p>
+<p>On Thursday, March 13, an account manager from sales will show the service to a possible customer, a chain of 40 garden centers. The contract would be worth about $60,000 a year. Garden center staff would use tablets, so the demonstration will be on a tablet.</p>
+<p>The account manager practiced it on Tuesday, March 4, and couldn't log in. Phones and laptops worked. The tablet turned away anyone whose password was new, and the account made for the demonstration was new. The account manager came to you, and you said you'd get it fixed.</p>
+<p>That afternoon you wrote a line in your team's chat channel, which about 70 people around the company read:</p>
+<div class="msg"><b>You, in the platform channel, Tuesday, March 4, 4:40 pm</b><p>Can you look at the login issue when you get a chance?</p></div>
+<p>It's now Tuesday, March 11. Nobody has replied, and the login still fails on tablets. You thought that your request was clear.</p>
+<div id="fig-start" class="fig2"></div>
+<p>Two days are left. In the lessons you'll find out what happened to that line, get the login fixed, and see what to do differently with the next request.</p>
+<p class="small">The company and its people are made up. The thinkers and the studies are real, and the numbered notes say where each finding comes from.</p>
+<h2>The course, in three parts</h2>
+<p>Lesson 1 finds out where the request went wrong, and arrives at three questions that you can ask about any message. The three parts take them one at a time.</p>
+<div class="steps">
+<div><h3>1. Did it arrive?</h3><p>What travels between two people, and which channel to send it on. <a href="#lesson-2">Lesson 2</a>.</p></div>
+<div><h3>2. Was it understood as meant?</h3><p>How a reader gets from your words to your meaning. <a href="#lesson-3">Lessons 3</a> and <a href="#lesson-4">4</a>.</p></div>
+<div><h3>3. What did it do?</h3><p>Who has promised what afterward, and what the same news does to different people. <a href="#lesson-5">Lessons 5</a> and <a href="#lesson-6">6</a>.</p></div>
+</div>
+<p>Lesson 7 puts the schools of thought side by side. Each lesson ends with exercises: tactical ones that have a definite answer or that you do on your own messages this week, and strategic ones that ask for a decision. There are two reviews.</p>
+<a class="btn" href="#lesson-1">Lesson 1</a>
+</section>
+
+<section id="v-lesson-1">
+<h1>Lesson 1: Finding where a request went wrong</h1>
+<p>It's Tuesday morning. A week ago you asked for the tablet login to be fixed, and nothing has happened. Before you ask again, it's worth finding out what became of the first request, because the cause decides what you should do next.</p>
+<h2>Three things that could have happened</h2>
+<p>From where you sit there's one fact: a week of silence. Several quite different stories would produce it.</p>
+<p>The engineer who knows the login may never have seen your line. About 60 messages a day go through that channel, and yours could have scrolled past.</p>
+<p>Or the engineer saw it and took it to mean something milder than you did. You wrote "when you get a chance", and perhaps there hasn't been one.</p>
+<p>Or the engineer saw it, understood exactly what you wanted, and decided that finishing the shift-swap feature mattered more.</p>
+<p>The picture puts the three side by side. Follow each line from the left to the cross, which marks the place where that story went wrong. Then compare the repairs.</p>
+<div id="fig-breaks" class="fig2"></div>
+<p>Posting the line again would help in the first story. In the second it would be misread a second time, and in the third it would only annoy somebody who has already understood. So you need to know which story is the true one.</p>
+<h2>Asking the engineer</h2>
+<p>You could ask, "Did you see my message about the login?" A yes would tell you little. So you ask something more useful:</p>
+<div class="talk">
+<div><b>You</b><p>"When you read my note about the login last week, what did you take it to be asking for?"</p></div>
+<div><b>Engineer</b><p>"I saw it on Wednesday. I thought you meant the lockout ticket from January, and that it could wait. I've been finishing shift swaps."</p></div>
+</div>
+<p>Your team keeps its work as a list of entries called tickets, and the lockout ticket is one of them. It's about an older problem. People who type a wrong password five times are shut out for an hour, and some customers have complained. It's a login issue too, and nobody is in a hurry about it.</p>
+<p>So the second story is the true one. Your line arrived, a day late. The engineer read it sensibly, with what they knew, and it came out as a different request from yours.</p>
+<div id="fig-mind" class="fig2"></div>
+<p>Everything that would have prevented this is in the first box. You had it in mind when you wrote, and none of it reached the page.</p>
+<h2>Three questions for any message</h2>
+<p>The three stories went wrong at three different points, and each point gives you a question to ask. <b>Did it arrive?</b> <b>Was it understood as meant?</b> <b>What did it do?</b></p>
+<p>You can't see into another person's head, so each question has to be settled by something you can observe. A reply shows that a message arrived. Somebody telling you in their own words what you want, as the engineer just did, shows how it was understood. And what a message did shows up as something that's different afterward: a job finished, a date agreed, a decision made.</p>
+<p>It helps to ask them in order. Somebody who never saw a request can't misread it, and somebody who misread it will carry it out only by luck. So look for the first question that gets a no, and make your repair there. Reminders and capital letters are aimed at the third question. They're wasted if the trouble was at the first or second.</p>
+<p>The order isn't a law. The engineer might have fixed the tablets without ever seeing your line, because somebody else complained. And a person can understand you perfectly and still say no. That's a disagreement, and a clearer message won't settle it.</p>
+<h2>Where the questions come from</h2>
+<p>These questions are older than chat channels. In 1948 an engineer named Claude Shannon published a mathematical theory of how messages travel over wires. Lesson 2 comes to it. It was written for specialists, and the next year Warren Weaver explained it to general readers in the magazine <i>Scientific American</i>.</p>
+<p>Weaver pointed out that getting a signal down a wire is only the first of three problems. The second is whether the meaning that's received is the one that was sent. The third is whether the message affects what people do in the way that was wanted.<sup data-s="weaver"></sup> Shannon's theory dealt with the first, though Weaver thought that it would throw light on the other two as well. Your request got past the first and failed at the second.</p>
+<div class="def">
+<p>Weaver's names for the three levels:</p>
+<p><b>Technical problem:</b> how accurately do the signals get across? <i>Did it arrive?</i></p>
+<p><b>Semantic problem:</b> how closely does the meaning taken match the meaning intended? <i>Was it understood as meant?</i></p>
+<p><b>Effectiveness problem:</b> does the message affect conduct in the way intended? <i>What did it do?</i></p>
+</div>
+<h2>Try it</h2>
+<p>Here are six other moments from a working month. In each, a message didn't do what its sender hoped. Which question is the first to get a no?</p>
+<div class="sort" id="sort-1"></div>
+<h2>Worked example: an email to 40 people</h2>
+<p>Your team has been on the other side of this too. Every month the service sends a file of hours worked to the company's finance team, and finance loads it into the payroll system. In January one of your engineers planned to rearrange the columns in that file. The engineer put it in the monthly email:</p>
+<div class="msg was"><b>To 40 people. Subject: "Platform updates, January"</b><p>Hi all, a few updates this month. We've moved the build servers, and thanks to everyone who helped. FYI, the hours export format is changing on February 10. Let me know if there are any concerns. Also, the style guide has a new home.</p></div>
+<p>On February 11 finance couldn't load the file. The engineer was puzzled, because nobody had raised any concerns. Take the three questions in order.</p>
+<ol class="work">
+<li><p><b>Did it arrive?</b> It reached 40 inboxes. But the subject says "updates", and the sentence that matters to finance sits in the middle of a paragraph about build servers. You ask the two people who load the file. Both remember the email, and neither remembers that sentence. So for them it didn't arrive in any useful sense.</p></li>
+<li><p><b>Would it have been understood?</b> Suppose one of them had noticed it. "The format is changing" doesn't say that loading the file will stop working. The engineer knew that, and finance would have had to work it out.</p></li>
+<li><p><b>What could it have done?</b> Nobody was asked to do anything. "Let me know if there are any concerns" treats silence as agreement, so the engineer took silence for a yes.</p></li>
+<li><p><b>Repair from the first no.</b> The first thing to change is who gets it and what they see first. So it becomes a separate message to those two people, with the consequence in the subject line. Then it says what will break, and asks for one thing by a date.</p>
+<div class="msg fix"><b>To the two people who load the file. Subject: "Your payroll file will fail from February 10 unless we test it"</b><p>The hours file gets a new column order on Monday, February 10. Your system reads the columns by position, so it will reject the file.</p><p>Could one of you test the attached sample by Wednesday, February 5? If that week is bad, I can hold the change until March.</p><p>Please reply by this Friday, January 31, with who's taking it, or that you need the delay.</p></div></li>
+</ol>
+<p>The last line matters as much as the first. If nobody replies by January 31, the engineer knows to phone, ten days before anything breaks.</p>
+<div class="short"><h2>In short</h2>
+<p>Your request arrived and was understood as a different one. Three questions show where a message went wrong: did it arrive, was it understood as meant, and what did it do? Repair the first one that gets a no. The next lesson starts at the beginning, with how the line traveled from you to the engineer.</p></div>
+<h2>Going deeper</h2>
+<details class="fold"><summary>Where the three questions stop working</summary><div>
+<ul>
+<li><b>Meaning isn't always settled in advance.</b> The questions assume a sender who knew what they meant. In a design discussion people often find out what they think by talking.</li>
+<li><b>Some messages are vague on purpose.</b> Two sides may agree on a statement because each can read it in its own way. Clarity would break the agreement.</li>
+<li><b>Working isn't the same as being right.</b> A misleading message that misleads has passed all three questions.</li>
+</ul></div></details>
+<details class="fold"><summary>Reading</summary><div>
+<p>Warren Weaver, <a href="https://monoskop.org/images/b/b3/Weaver_Warren_1949_1973_The_Mathematics_of_Communication.pdf">"The Mathematics of Communication"</a>, 1949. Written for general readers. Look for the three levels near the start.</p></div></details>
+<h2>Exercises</h2>
+<div id="x-1"></div>
+</section>
+
+<section id="v-lesson-2">
+<h1>Lesson 2: How a message travels</h1>
+<p>The engineer did see your line, but not until Wednesday, while scrolling back through a day of other people's messages. It could easily have been missed. This lesson looks at the journey: what leaves you when you send a message, what can happen to it on the way, and how to choose the route for the next one.</p>
+<h2>What left your desk</h2>
+<p>We talk about messages as if they were parcels. We "get an idea across", or "put it into words". If that were how it worked, the demonstration and the tablet would have arrived with your request, since you were thinking of them as you typed.</p>
+<p>What left your desk was 54 characters. They reached the engineer's screen exactly as you typed them. The rest stayed with you.</p>
+<p>The person who made this distinction precise was Claude Shannon, the engineer from the last lesson. He worked at Bell Labs, the research arm of the American telephone company, where the practical question was how to get a call or a telegram down a wire undamaged. To work on that, Shannon drew the path that any message takes.<sup data-s="shannon"></sup> Here it is, with your request written underneath. Look for where the trouble gets in.</p>
+<div id="fig-shannon" class="fig2"></div>
+<p>You had something to say. Typing turned it into characters. The chat tool carried them, a screen showed them, and the engineer read them. What travels is called the <b>signal</b>, and what carries it is the <b>channel</b>.</p>
+<p>The trouble gets in at the channel, and Shannon called it <b>noise</b>. On a phone line it's hiss. In your case the characters were intact, but 60 other messages came through that day and pushed them off the screen. Strictly, Shannon's noise is whatever changes the signal. Stretching the word to cover what buries it is common at work, and useful.</p>
+<p>Shannon was open about what he'd left out. Messages often have meaning, he wrote, but that is "irrelevant to the engineering problem".<sup data-s="shannon"></sup> A phone line has to carry an apology and a wrong number equally well. So the drawing helps with the first question, whether a message arrived, and it has nothing to say about the other two.</p>
+<h2>Which parts of a message can be lost</h2>
+<p>Noise doesn't harm every part of a message equally. To see that, take a message that the account manager left you last month by phone, on a bad line. It was about sending a new version of the service to one customer. Written down it says: "Please move the release of version 4.2 to Thursday the 20th at 6 pm and do not tell the client until I confirm."</p>
+<p>The slider below removes characters from it, anywhere in the sentence and with no preference. Say first what you think will go.</p>
+<div class="lab" id="lab-noise">
+<p><b>As the damage grows, which part will you lose first?</b></p>
+<div class="opts" id="n-guess"><button type="button">The general topic</button><button type="button">What's being asked</button><button type="button">The date, time and version</button></div>
+<div id="n-body" hidden><label for="n-range">Characters lost: <output id="n-pct">0%</output></label><input type="range" id="n-range" min="0" max="60" step="5" value="0" aria-label="Percent of characters lost"><p class="garble" id="n-text"></p><p id="n-say" aria-live="polite"></p></div>
+</div>
+<p>You can lose a surprising share of ordinary words and still read them. "Plea_e m_ve the r_l_ase" has only one sensible reading, because English repeats itself: once you have some of the letters, the rest are nearly fixed. Shannon worked out that roughly half of what we write in ordinary English is fixed in this way by the language.<sup data-s="shannon"></sup></p>
+<p>A date has no such protection. If "20" turns into "2_", no rule of English brings the 0 back. The same goes for version numbers, amounts and names. The word "not" has a weakness of its own: if it drops out altogether, the sentence reads perfectly and says the opposite.</p>
+<p>So those parts need help from you. "Thursday, March 13" is safer than "the 13th", because the weekday and the date check each other. Repeating the number in the subject line does the same. So does writing "hold the release, and do not ship" in place of "do not ship".</p>
+<div class="def">
+<p><b>Noise:</b> anything that changes the signal, or buries it, between sending and receiving.</p>
+<p><b>Redundancy:</b> the part of a message that could be guessed from the rest. It takes up space and protects against loss.</p>
+</div>
+<h2>Choosing the route for the next message</h2>
+<p>You posted in the channel because it was open in front of you. This morning you have a harder message to send. The account manager still believes that the login is being fixed, and has to hear that it isn't. Should you write or call?</p>
+<p>It depends on what the two of you need to be able to do. The psychologist Herbert Clark and his colleague Susan Brennan studied how people make themselves understood, and they listed what different channels allow. On the phone you hear each other's tone. In an email you can change a sentence before it goes, and the other person can read it again tomorrow.<sup data-s="clarkbrennan"></sup> The chart uses five features adapted from their list. Look for a column that has everything.</p>
+<div id="fig-media" class="fig2"></div>
+<p>No column does. A call lets you correct each other within seconds, and leaves nothing to look at afterward. An email can be read twice, and you can't see the other person frown.</p>
+<p>Most real messages need some of both, because they have two jobs: to pass on facts, and to agree on what the facts mean. Facts travel best in writing, where they can be read again. Agreement comes faster when both people are there. That gives a pattern that will serve in many cases: <b>write the facts, talk about what they mean, then write down what you agreed.</b> It's advice from practice. The folds at the end say what research there is behind it.</p>
+<div class="sort" id="sort-2"></div>
+<h2>Worked example: telling the account manager</h2>
+<p>You need the account manager to know how things stand, and the two of you have to decide what to do about Thursday. Use the pattern.</p>
+<ol class="work">
+<li><p><b>Separate the two jobs.</b> The facts to pass on are that the login still fails, on which devices, and why it's late. What you have to agree is what the account manager can live with on Thursday.</p></li>
+<li><p><b>Write the facts first,</b> so that the talk isn't spent on them.</p>
+<div class="msg fix"><b>Direct message to the account manager, Tuesday, March 11, 9:30 am</b><p>The tablet login still fails for new passwords, so the demonstration account can't get in yet. Phones and laptops work. My request for the fix last week was unclear, and nobody has started on it.</p><p>I can have somebody on it today. Could we talk for ten minutes before 10:30? I need to know what Thursday depends on.</p></div></li>
+<li><p><b>Talk about what they mean.</b> You begin with what you can't see from your side: "What happens on Thursday if we show it on a laptop?" The account manager says: "Their store managers will be in the room, and tablets are all they use. They've asked to try it themselves. And I want to rehearse on Wednesday evening."</p></li>
+<li><p><b>Write down what you agreed,</b> in the same place.</p>
+<div class="msg fix"><b>Same conversation, 10:25 am</b><p>Agreed: we aim to have the tablet login working on the test site by Wednesday, March 12, at 5 pm, so you can rehearse that evening. If it looks doubtful I'll tell you by 6 pm today, and you'll prepare a laptop version in case.</p></div></li>
+</ol>
+<p>The <b>test site</b> is a separate copy of the service, used for demonstrations and for trying out changes, so a mistake there doesn't touch real customers.</p>
+<p>Look at what each step contributed. The first message could be read again, so its facts were safe. The talk brought out two things that you didn't know to ask about, the store managers and the rehearsal. And now you have a real deadline, Wednesday at 5 pm, in writing. You didn't have one a week ago.</p>
+<div class="short"><h2>In short</h2>
+<p>Only a signal travels. Noise can damage it or bury it, and dates, numbers, names and "not" are the parts that can't be guessed back, so give each one a partner. Choose a channel by what it lets you both do. Your line did reach the engineer, though, and it still went wrong. Lesson 3 looks at what the engineer did with the words.</p></div>
+<h2>Going deeper</h2>
+<details class="fold"><summary>What research says about choosing a channel</summary><div>
+<p>An older rule, <b>media richness theory</b>, ranks channels from rich (face to face) to lean (a written note), and says that ambiguous matters need rich ones. A direct test in 1998 went against it. Pairs of people worked on tasks by video or by text. Giving the more ambiguous task the richer channel didn't improve the decisions, the time taken, the agreement reached or people's satisfaction.<sup data-s="denniskinney"></sup> It was a laboratory study, so it can't tell you how a channel works between colleagues of five years.</p>
+<p>A later theory, <b>media synchronicity</b>, separates passing information on from arriving at a shared reading of it. It suggests that the first goes better when people can read at their own pace, and the second when they work on it at the same moment.<sup data-s="mst"></sup> The pattern in this lesson follows it. It's a theory, so treat the pattern as a sensible default.</p></div></details>
+<details class="fold"><summary>Is communication 7% words and 93% tone and body language?</summary><div>
+<p>No. The numbers come from two small laboratory studies published in 1967 by Albert Mehrabian and colleagues. One set the meaning of single words against the tone in which they were said. The other set recordings of one word, "maybe", against faces, with 37 women who were studying psychology. Neither compared words, voice and face at once. The percentages were put together afterward from both.</p>
+<p>Mehrabian has written that the findings concern "communications of feelings and attitudes", and that applying the 7% to all communication is "absurd".<sup data-s="lapakko"></sup> What they suggest is narrower. When somebody's words and tone disagree about how they feel, listeners tend to go by the tone.</p></div></details>
+<details class="fold"><summary>The parcel picture of communication</summary><div>
+<p>The linguist Michael Reddy called it the <b>conduit metaphor</b>: words are containers that carry thoughts from one head to another. His objection was practical. It puts too much of the responsibility on the speaker and too little on the listener, who seems only to have to open the package.<sup data-s="grady"></sup> In fact the listener has to build the meaning again.</p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>Redundancy has a price.</b> Say everything twice and readers start to skim, and then they skip the line that mattered. Keep it for the few facts that can't be guessed.</li>
+<li><b>People go where the team already is.</b> A perfect channel that nobody checks fails the first question.</li>
+<li><b>Access.</b> Live audio shuts out some deaf colleagues, and anyone asleep in another time zone. Writing only is harder for some dyslexic colleagues. Ask, and keep a second route open.</li>
+</ul></div></details>
+<details class="fold"><summary>Reading</summary><div>
+<p>Claude Shannon, <a href="https://www.cs.yale.edu/homes/yry/readings/general/shannon1948.pdf">"A Mathematical Theory of Communication"</a>, 1948. The first two pages need no mathematics. Look for the sentence that sets meaning aside.</p></div></details>
+<h2>Exercises</h2>
+<div id="x-2"></div>
+</section>
+
+<section id="v-lesson-3">
+<h1>Lesson 3: What you wrote and what was understood</h1>
+<p>You now have a deadline, Wednesday at 5 pm, and you're about to ask the engineer again. Before you do, go back to the answer you got this morning: the engineer thought that the login "could wait". You never wrote that. This lesson finds out where it came from, so that the second request doesn't send the same message.</p>
+<h2>What the words say</h2>
+<p>Take the line literally for a moment. "Can you look at the login issue when you get a chance?" asks whether the engineer is <i>able</i> to look at something. The literal answer is yes, and then back to work.</p>
+<p>Nobody would read it that way. The engineer knew at once that it was a request. So readers routinely get from the words to something that the words don't say. They do it quickly, and they're usually right. To see how it went wrong, we need to know how it works when it goes right.</p>
+<h2>An everyday case where it works</h2>
+<p>Yesterday you asked another of your engineers about the shift-swap feature. It has two parts, a web page and a screen in the phone app. You asked whether the feature was finished. The answer was, "The web page is done."</p>
+<p>You understood that the phone app wasn't. Nobody said so. The picture shows the steps you took without noticing.</p>
+<div id="fig-gap" class="fig2"></div>
+<p>You assumed that your colleague was trying to answer your question. If everything had been finished, "yes" would have been shorter and better. So there had to be a reason for mentioning only the web page, and the obvious reason was that the app wasn't done.</p>
+<h2>Paul Grice's explanation</h2>
+<p>The philosopher Paul Grice set this out in lectures in 1967. Grice was interested in the distance between what a sentence means and what a person means by saying it. His explanation rests on one assumption that people make about each other in conversation: that the other person is cooperating, and is making the contribution that the conversation calls for at that point.<sup data-s="grice"></sup></p>
+<p>When the words alone seem to fall short of that, the listener doesn't conclude that the speaker is being foolish. The listener looks for a meaning that would make the words a sensible thing to say. Among other things, people expect you to say as much as is needed. So when you leave something out, they take it that there was nothing more to say, or that you had a reason.</p>
+<p>Now read your request as the engineer did, expecting you to cooperate. If there had been a deadline, you'd have given it. If a customer had been waiting, you'd have mentioned one. You said "when you get a chance". So there was no deadline, and no customer. That's good reasoning, and the conclusion was wrong only because you had left out something that was needed.</p>
+<div class="def">
+<p><b>Implicature:</b> what a speaker conveys without saying it. The listener works it out from the words, the situation, and the assumption that the speaker is cooperating.<sup data-s="grice"></sup></p>
+</div>
+<h2>Telling the two apart</h2>
+<p>At work it often matters whether something was stated or only suggested. Somebody may rely on it, or sign something because of it. Grice noticed a difference that gives you a test.</p>
+<p>What's suggested can be taken back without contradiction. "The web page is done, and so is the app" is perfectly good sense. What's stated can't be taken back. "The web page is done, and the web page isn't done" is nonsense. So add a few words that deny the thing. If the result makes sense, treat it as only suggested.</p>
+<p>Try that on six remarks. Each card tells you who said it, and asks about one conclusion that a listener might draw.</p>
+<div class="sort" id="sort-3"></div>
+<h2>Why we soften requests at all</h2>
+<p>You could decide from this to be blunt in future. But "when you get a chance" was there for a reason. You were making a claim on somebody's time in a busy week, and you didn't want to sound as if you owned it. Softening does real work between people who have to go on working together.</p>
+<p>The trouble is that your line had two kinds of softening in it. "Can you" softens the <i>asking</i>. "When you get a chance" softens a <i>fact</i>, which is when the work is needed. You can build other versions of the request below and see what the engineer is left with each time.</p>
+<div class="lab" id="lab-soft">
+<p><b>Which phrase in "Can you look at the login issue when you get a chance?" did harm?</b></p>
+<div class="opts" id="s-guess"><button type="button">"Can you"</button><button type="button">"look at"</button><button type="button">"when you get a chance"</button></div>
+<div id="s-body" hidden>
+<p id="s-first"></p>
+<div class="two"><div>
+<label for="s-open">The opening</label><select id="s-open"></select>
+<label for="s-job">The job</label><select id="s-job"></select>
+<label for="s-when">The time</label><select id="s-when"></select></div>
+<div id="s-out" aria-live="polite"></div></div></div>
+</div>
+<p>You can be as polite as you like in the opening, and the engineer still learns what's wanted and by when. So you can keep the courtesy, as long as it stays out of the facts. Say "I know this is a bad week" freely. Don't write "look at" when you mean "fix", or "at some point" when you mean "by Wednesday".</p>
+<h2>Worked example: a comment from a reviewer</h2>
+<p>The same thing happens in your team's code reviews. Before a change goes into the service, a second engineer reads it, comments, and either approves it or holds it back. Last week one engineer was reviewing another's work on shift swaps. They left this comment:</p>
+<div class="msg was"><b>Reviewer's comment on the shift-swap code</b><p>Might be worth considering a test for a swap where the other person has left the company?</p></div>
+<p>The author read it, thought it was a fair idea for later, and carried on. The reviewer was waiting for the test.</p>
+<ol class="work">
+<li><p><b>What does the comment say?</b> That a test might be worth considering. An author who considers it and writes none has done what was asked.</p></li>
+<li><p><b>What could it suggest?</b> At least three things: "I won't approve this without it", "I'd add one, and it's up to you", and "I'm thinking aloud". A reviewer who meant any of the three could have typed the same words.</p></li>
+<li><p><b>What did the reviewer mean?</b> The first. In November that case had crashed the service. The reviewer knew it, and left it out, because a flat instruction felt rude.</p></li>
+<li><p><b>Rewrite it,</b> with the courtesy in the asking and the facts in plain view.</p>
+<div class="msg fix"><b>The same comment, repaired</b><p>Needed before I approve: a test for a swap where the other person has left the company. That case crashed the service in November, and nothing here would catch it. Happy to work on it together if it's awkward to set up.</p></div></li>
+</ol>
+<p>A comment that really is optional can say so in the same way: "Optional: I'd give this a clearer name. Your call." A team can settle this once by starting every review comment with "needed" or "optional".</p>
+<div class="short"><h2>In short</h2>
+<p>Readers assume that you're cooperating, and work out why you said what you said. The engineer concluded that there was no hurry, because you'd have mentioned one. Soften the asking and state the facts. That explains "it could wait". It doesn't explain the lockout ticket, and that's Lesson 4.</p></div>
+<h2>Going deeper</h2>
+<details class="fold"><summary>Grice's four expectations</summary><div>
+<p>Grice sorted what listeners expect under four headings: <b>quantity, quality, relation</b> and <b>manner</b>.<sup data-s="grice"></sup> Each shows when a speaker openly departs from it.</p>
+<div class="scroll"><table><thead><tr><th>People expect you to</th><th>So when you say</th><th>They conclude</th></tr></thead><tbody>
+<tr><td><b>Say as much as is needed,</b> and no more</td><td>"The web page is done."</td><td>The app isn't</td></tr>
+<tr><td><b>Say what you have grounds to believe</b></td><td>"Another reorganization. Just what we needed."</td><td>You mean the opposite</td></tr>
+<tr><td><b>Be relevant</b></td><td>"How was the candidate?" "Very punctual."</td><td>There was nothing better to say</td></tr>
+<tr><td><b>Be clear and orderly</b></td><td>"We were shown a series of slides corresponding closely to a presentation."</td><td>It wasn't a good one</td></tr>
+</tbody></table></div></div></details>
+<details class="fold"><summary>Critics of Grice, and relevance theory</summary><div>
+<p>Grice described how listeners <i>could</i> work out a meaning. The same reasoning can also "work out" meanings that nobody takes from a remark, so it explains a reading better than it predicts one.<sup data-s="impl"></sup> The test of taking something back isn't a proof either. One sense of an ambiguous word can be taken back too, though it was part of what was said.</p>
+<p>Dan Sperber and Deirdre Wilson proposed one idea in place of the four headings. A message claims to be worth the effort of reading it, so a reader takes the first meaning that gives a good enough return, and stops there. Critics object that nobody can measure relevance in this sense.<sup data-s="impl"></sup></p>
+<p>What readers infer also depends on the word. One study tested 43 pairs of a weaker and a stronger word, such as "some" and "all". The share of people who took the weaker to rule out the stronger ran from 4% to 100%.<sup data-s="scalar"></sup> So if it matters that a fix is only partial, write "partial".</p></div></details>
+<details class="fold"><summary>Politeness, and how kindness bends facts</summary><div>
+<p>Penelope Brown and Stephen Levinson built the best-known account of why we soften. People want to be approved of, and they want to be left free to act. Requests and criticism can threaten either. How much we soften depends on how large the favor is, how much power the other person has, and how close the two are.<sup data-s="politeness"></sup> They meant it to hold for every culture. Critics, among them scholars of Japanese, find it biased toward Western ideas of the individual.<sup data-s="politeness"></sup></p>
+<p>In an online study, American adults had to tell a friend about a 50% chance that an investment would lose its value. They chose one of seven phrases, from "a very small probability" to "quite probable". Of the 71 who said they only meant to inform, 6% chose a phrase below 50%. Of the 34 who said they wanted to protect the friend, 27% did. Of the 17 who wanted to protect themselves, 47% did.<sup data-s="sirota"></sup> The groups are small, and people gave their reasons after they'd chosen. In a second case, about a used car, those protecting the friend bent the number most.</p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>When people aren't cooperating.</b> In a dispute they may say as little as they can. Then silence about the phone app means only silence.</li>
+<li><b>When customs differ.</b> How much softening is normal varies between teams, professions and countries. Somebody used to blunt reviews may read a gentle one as praise.</li>
+<li><b>In texts that are read to the letter.</b> A contract or a policy may be read by someone who's entitled to hold you to the words. <a href="../LOGIC-099/#lesson-7">LOGIC-099</a> covers the exact readings of "must" and "may".</li>
+</ul></div></details>
+<details class="fold"><summary>Reading</summary><div>
+<p>Paul Grice, <a href="https://projects.illc.uva.nl/inquisitivesemantics/assets/files/papers/Grice1975.pdf">"Logic and Conversation"</a>, 1975, from the lectures of 1967. About 15 pages. Look for the sentence about Miss X and "Home sweet home", and ask what the long version tells you about the singing.</p></div></details>
+<h2>Exercises</h2>
+<div id="x-3"></div>
+</section>
+
+<section id="v-lesson-4">
+<h1>Lesson 4: What the two of you both know</h1>
+<p>One part of the engineer's answer is still unexplained. You wrote "the login issue", and the engineer thought of the lockout ticket from January. To you it was obvious which issue you meant. This lesson is about why it seemed obvious, and how to find out, next time, whether the other person has the same thing in mind. Then you'll have the conversation you should have had a week ago.</p>
+<h2>Tapping a tune</h2>
+<p>In 1990 Elizabeth Newton, a doctoral student at Stanford, ran an experiment that has become famous. One person picked a well-known song and tapped out its rhythm on a table. Another person listened and tried to name it. Before the listener answered, the tapper said how likely the listener was to get it right. On average the tappers said 50%.<sup data-s="newton"></sup></p>
+<p>They tapped 120 songs. Put in your own guess before you look.</p>
+<div class="lab" id="lab-tap">
+<p><b>Of the 120 songs, how many did the listeners name?</b></p>
+<label for="t-range">Your guess: <output id="t-val">30</output> of 120</label><input type="range" id="t-range" min="0" max="120" value="30" aria-label="Your guess out of 120">
+<button type="button" id="t-go">Show the result</button><div id="t-out" aria-live="polite"></div></div>
+<p>The tappers could hear the tune in their heads and couldn't stop hearing it. The listeners heard a string of knocks. When you typed "the login issue", you were the tapper. You heard the tablet, the new passwords and Thursday's demonstration in those three words.</p>
+<h2>What each of you had</h2>
+<p>Here's what you and the engineer each knew on March 4. In the middle is what you both knew and could count on each other knowing.</p>
+<div id="fig-ground" class="fig2"></div>
+<p>The middle is thin. "The login issue" assumes that there's only one, and that you'd both pick the same one. The engineer knew of two.</p>
+<p>The middle needs more than a fact that both people happen to know. Suppose that the engineer had heard about the demonstration in the corridor. Unless you knew that, and the engineer knew that you knew, neither of you could rely on it. The engineer might still wonder whether you realized how little time was left.</p>
+<p>The psychologist Herbert Clark, whom you met when choosing a channel, calls that middle part <b>common ground</b>. In the account Clark wrote with Susan Brennan, a conversation is largely the work of building it. One person offers something, the other gives a sign that it's been taken in, and only then do both treat it as settled.<sup data-s="clarkbrennan"></sup></p>
+<h2>The conversation you have now</h2>
+<p>It's 11 o'clock on Tuesday. You walk over to the engineer's desk with the deadline that you agreed with the account manager. Here's the whole conversation. As you read, look for the places where one of you finds out that the other had something different in mind.</p>
+<div class="talk">
+<div><b>You</b><p>"The tablet login fails for anyone with a new password. I need it working for Thursday's customer demonstration."</p></div>
+<div><b>Engineer</b><p>"So that isn't the lockout ticket?"</p></div>
+<div><b>You</b><p>"No, this one's new. It started last week, on Monday. Phones and laptops are fine. And it has to work by five tomorrow, so that sales can rehearse."</p></div>
+<div><b>Engineer</b><p>"Okay."</p></div>
+<div><b>You</b><p>"I've thrown a lot at you. What are you taking away, so I can hear what I left out?"</p></div>
+<div><b>Engineer</b><p>"Tablets only, new passwords only, since Monday of last week. You want it fixed on the live service by five tomorrow."</p></div>
+<div><b>You</b><p>"The demonstration runs on the test site. Customers can get in with a phone or a laptop for now, so the live service can wait for the next release."</p></div>
+<div><b>Engineer</b><p>"Oh, then tomorrow is easy. I'd been planning a night release."</p></div>
+</div>
+<p>The engineer's first question clears up which login issue this is. A week ago the engineer had only your line to go on, and nobody in front of them to ask.</p>
+<p>Then comes "Okay", and it sounded like the end. At that moment the engineer was planning to stay late and change the live service overnight, which nobody needed. You had never mentioned the test site, and you didn't know that you hadn't.</p>
+<p>What brought it out was your next question. You didn't ask, "Do you understand?" The engineer would have said yes, and believed it. You asked to hear it back, and you put the burden on yourself: "so I can hear what I left out". The answer had one thing wrong in it. It took about 20 seconds, and it saved somebody an evening.</p>
+<div class="def">
+<p><b>Common ground:</b> what the people in a conversation know, and take each other to know.<sup data-s="clarkbrennan"></sup></p>
+<p><b>Grounding:</b> the steps by which something said becomes part of it.</p>
+</div>
+<h2>Which signs to trust</h2>
+<p>In that conversation "Okay" told you nothing, and the engineer's summary told you what you needed. You can judge any sign of understanding by asking whether it would look different if the person had it wrong. The chart does that for four common signs. In each row, compare what you'd see if the engineer had it right (the test site) with what you'd see if the engineer had it wrong (the live service).</p>
+<div id="fig-evidence" class="fig2"></div>
+<p>You won't want a full summary of everything you say. People check until they've understood each other well enough for the purpose at hand.<sup data-s="clarkbrennan"></sup> Moving a meeting needs a nod. Deleting a customer's data needs the customer's name said back.</p>
+<h2>Does saying it back catch real mistakes?</h2>
+<p>Hospitals have tested it. When a laboratory finds a dangerous result, somebody phones the ward with it, and a number that's heard wrong can hurt a patient. At three health care organizations, the callers asked whoever answered to repeat the message. In 822 calls that turned up 29 errors, which is 3.5%. It took 13 seconds a call on average.<sup data-s="barenfanger"></sup></p>
+<p>Those were professionals writing down short facts. A conversation about what to fix, where and by when gives more room for error, though the study can't say how much more.</p>
+<div class="short"><h2>In short</h2>
+<p>You can't easily judge your own clarity, because you can't stop hearing the tune. What counts as shared has to be built and checked, and the useful check is hearing it back. The engineer now understands the request as you meant it. Part 3 of the course asks what follows from that.</p></div>
+<h2>Going deeper</h2>
+<details class="fold"><summary>How far people overrate being understood</summary><div>
+<p>The difficulty of setting aside what you know is often called the <b>curse of knowledge</b>. It has been measured in writing and in speech.</p>
+<p>In five experiments with US students, people tried to convey tones such as sarcasm by email, by voice or in person. In the largest, with 154 pairs, senders predicted that 89% of their tones would be recognized, and 70% were. By email alone it was 63%. Guessing would score 25%. Friends did no better than strangers.<sup data-s="kruger"></sup></p>
+<p>In a 2022 study, 240 speakers of Mandarin worked in pairs. One said an ambiguous phrase aloud, and the other picked one of four meanings. Listeners got 44% right. The speakers thought they'd been understood 70% of the time, and the listeners thought they'd understood 85%.<sup data-s="lau"></sup></p></div></details>
+<details class="fold"><summary>The case against, and what was unusual about these studies</summary><div>
+<p>The tasks were built to be hard, and most of them took away the thing that makes conversation work, which is a partner who can ask. In a 1986 study one person described 12 odd abstract figures, and a partner arranged a jumbled set to match. They could talk freely, and they went wrong on only 2% of placements. The descriptions also got shorter, from about 41 words a figure in the first round to about 8 in the sixth.<sup data-s="cwg"></sup> That's how a team's shorthand grows. It works for the people who were there.</p>
+<p>That study had eight pairs of students. Newton's was a dissertation, and its own text gives the count of correct songs differently in different places, as 2 or 3, of 120 or 150. None of the versions changes the direction of the result.</p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>Saying it back can turn into a ritual.</b> People who repeat your words have shown that they heard them. Ask for the next step: "What will you do first?"</li>
+<li><b>Status gets in the way.</b> A junior who is asked "What are you taking away?" by a director may hear a test. Explain why you ask, or offer your own summary and invite corrections.</li>
+<li><b>Understood isn't agreed.</b> Somebody can say your position back perfectly and think it's wrong.</li>
+</ul></div></details>
+<details class="fold"><summary>Reading</summary><div>
+<p>Herbert Clark and Susan Brennan, <a href="https://collablab.northwestern.edu//CollabolabDistro/nucmc/ClarkAndBrennan-GroundingInCommunication-1991.pdf">"Grounding in Communication"</a>, 1991. Look for the signs people give that they've understood, and the section on media.</p>
+<p>Elizabeth Newton, <a href="https://www.gwern.net/doc/psychology/cognitive-bias/illusion-of-depth/1990-newton.pdf">"The Rocky Road from Actions to Intentions"</a>, 1990, Study 1. Look for the onlookers who had been told the tune, tapped nothing, and made the same mistake.</p></div></details>
+<h2>Exercises</h2>
+<div id="x-4"></div>
+</section>
+
+<section id="v-review-1">
+<h1>Review 1: lessons 1 to 4</h1>
+<p class="lead">So far your request has arrived, been misread, and finally been understood. These are new cases, from other workplaces, and they mix the four lessons. Each answer ends with the lesson to reread.</p>
+<div id="x-r1"></div>
+</section>
+
+<section id="v-lesson-5">
+<h1>Lesson 5: Requests, promises and who owes what</h1>
+<p>You leave the engineer's desk at a quarter past eleven feeling that the matter is settled. The engineer knows what's needed, where and by when, and said, "Oh, then tomorrow is easy." This lesson looks at whether you now have a promise, and follows the request through to the end.</p>
+<h2>Was that a promise?</h2>
+<p>Set the engineer's sentence beside another one that they might have said:</p>
+<div class="two">
+<div class="msg was"><b>What the engineer said</b><p>"Oh, then tomorrow is easy."</p></div>
+<div class="msg fix"><b>What the engineer might have said</b><p>"I'll have it working by five tomorrow."</p></div>
+</div>
+<p>The first is a remark about how hard the job is. It may well be true, and if five o'clock passes with nothing done, the engineer has broken no agreement. After the second sentence, things are different between you. The engineer owes you a working login, you can tell the account manager to plan on it, and silence at five o'clock would mean that something has gone wrong.</p>
+<p>Both sentences are clear, and you'd understand both. The second one changed something, and the change came about by saying it.</p>
+<h2>Austin: saying something can be doing something</h2>
+<p>The philosopher J. L. Austin drew attention to sentences of this kind. Philosophers had mostly studied sentences that describe the world and are true or false, such as "The login is broken". Austin pointed out that many sentences do another job. When you say "I promise", "I apologize" or "I bet you ten dollars", you aren't describing a promise, an apology or a bet. You're making one.<sup data-s="sep"></sup></p>
+<p>This gives you a useful question to ask after anything is said at work: who owes what to whom now? After "The login is broken", nobody owes anything. After "Could you fix it by five tomorrow?", the engineer owes you an answer. After "Yes, I will", the engineer owes you the fix.</p>
+<p>The wording alone won't always tell you. "I need this by Friday" looks like a remark about the speaker, and is usually a request. That's one more reason to ask the question.</p>
+<div class="def">
+<p><b>Speech act:</b> something done by saying something. The ones that matter most in daily work are these.</p>
+<p><b>Request:</b> asks somebody to do something, and leaves them owing an answer.</p>
+<p><b>Promise:</b> commits the speaker, who now owes the thing promised.</p>
+<p><b>Declaration:</b> makes something so, if the speaker has the authority: "The release is approved."</p>
+</div>
+<h2>Four moves, from asking to closed</h2>
+<p>In the 1980s the computer scientist Terry Winograd and his colleagues used Austin's idea to design office software. They drew what happens to a request that goes well, and found a regular shape.<sup data-s="winograd"></sup> Somebody asks. Somebody agrees. The one who agreed says that it's done. And the one who asked accepts it. After each of the first three moves, something is still owed.</p>
+<div id="fig-loop" class="fig2"></div>
+<p>The two dashed moves are the ones that go missing in practice. The second is missing when a request gets a thumbs-up, and one side counts that as a promise. The fourth is missing when the work is done and nobody says whether it was what they wanted. The person who did it never finds out, and the one who asked may quietly fix it.</p>
+<p>At the second move, yes isn't the only useful answer. The engineer can decline, or offer something else: "Not by five, but I could have it by eight." You can plan around either of those. What you can't plan around is a yes that the speaker doesn't believe. If you want honest dates, you have to make it easy to say no.</p>
+<p>Now try it on an exchange. Suppose that you and the engineer had done the whole thing by message. Here it is a line at a time. After each line, decide who owes something.</p>
+<div class="sort" id="sort-5"></div>
+<h2>When nobody in particular is asked</h2>
+<p>There's one thing left to explain about the original line. About 70 people read that channel, and two of your other engineers had seen your request on the first evening. Neither mentioned it to anybody. "Can you" had no name on it, so each of them could suppose that it was meant for somebody else. In the terms of this lesson, nobody owed you an answer.</p>
+<p>A team of psychologists in the United States tested how much this matters. They wrote to 400 graduate students as a stranger who needed help finding a web address. The students were split into four groups. The address line and a phrase in the text led each one to think that the email had gone to them alone, or to 2, 15 or 50 people in all.<sup data-s="blair"></sup></p>
+<div id="fig-blair" class="fig"></div>
+<p>Students who thought that they alone had been asked replied most often. With 15 or 50 apparent readers, the replies fell to 14%. The usual explanation is that each reader can assume somebody else will do it. The authors' request was a small favor for a stranger, so the numbers won't carry over to your colleagues. Putting one name on a request costs nothing, though, and it tells you who owes you the answer.</p>
+<h2>Worked example: the login request, done properly</h2>
+<p>Back at your desk, you want more than "tomorrow is easy". You write to the engineer directly, and this time all four moves are made.</p>
+<ol class="work">
+<li><p><b>You ask.</b></p><div class="msg fix"><b>You to the engineer, Tuesday, 11:20 am, direct message</b><p>To confirm what we said: could you have the tablet login working on the test site by Wednesday at 5 pm? It fails for new passwords, and sales rehearses tomorrow evening for Thursday's customer. Yes, no, or a different time?</p></div><p>It goes to one person, and it has a job that can be finished, a time and the reason for the time. The last sentence makes "no" as easy to send as "yes".</p></li>
+<li><p><b>The engineer answers with an offer.</b></p><div class="msg"><b>Engineer, 11:35</b><p>Yes for new passwords. People whose password has expired hit the same fault, and I can't get to those before the 20th. If I haven't found the cause by 6 tonight I'll tell you, so that sales can switch to a laptop. I'll have to stop work on shift swaps.</p></div><p>It says what's promised, what isn't, when bad news would come, and what it costs.</p></li>
+<li><p><b>You agree.</b></p><div class="msg fix"><b>You, 11:38</b><p>Agreed. New passwords are all I need this week. Leave shift swaps. I'll move that release.</p></div><p>Until this line the engineer's offer was only an offer. Now you both owe something. You've just promised to move a release, and Lesson 6 follows that up.</p></li>
+<li><p><b>The engineer reports that it's done.</b></p><div class="msg"><b>Engineer, Wednesday, 3:30 pm</b><p>The tablet login works on the test site for new passwords. I tried it on two tablets. Could you check it with the demo account?</p></div></li>
+<li><p><b>You accept it.</b></p><div class="msg fix"><b>You, 3:50 pm</b><p>It works with the demo account. That's what I needed, so this one's closed. Expired passwords stay with you for the 20th.</p></div><p>"This one's closed" is a small declaration. You asked for the work, so you're the one who can make it.</p></li>
+</ol>
+<p>Five messages would be too many for a typo. They're about right when a customer meeting depends on the result. The request that had waited a week was finished in little more than a day.</p>
+<div class="short"><h2>In short</h2>
+<p>After anything important is said, ask who owes what now. A request needs one person's name on it, and a yes, a no or another offer in reply. It ends when the person who asked says that it's done. You still owe something yourself: the release has to move, and people have to hear about it.</p></div>
+<h2>Going deeper</h2>
+<details class="fold"><summary>Promises that don't come off</summary><div>
+<p>A salesperson tells a customer, "You'll have single sign-on by June", and the engineers hear about it in May. Was it a promise? Austin studied how an act of this kind can fail, and called what it needs <b>felicity conditions</b>.<sup data-s="sep"></sup> Three are worth checking before you promise anything.</p>
+<ul>
+<li><b>Standing.</b> Can you commit the people who'd do the work? If not, they aren't bound by what you said. In the same way, "You're hired" from somebody who can't hire does nothing.</li>
+<li><b>Ability.</b> Could it be done by then, as far as you know?</li>
+<li><b>Sincerity.</b> Do you intend to see it through? If you don't, it still counts as a promise, and an abuse of one.</li>
+</ul></div></details>
+<details class="fold"><summary>More kinds of speech act</summary><div>
+<p>The philosopher John Searle, who developed Austin's work, sorted speech acts into five kinds.<sup data-s="sep winograd"></sup> Besides requests (<b>directives</b>), promises (<b>commissives</b>) and <b>declarations</b>, there are reports (<b>assertives</b>) and acts that express a feeling, such as thanks (<b>expressives</b>).</p>
+<p>Austin also separated what you do <i>in</i> saying something, such as warning somebody, from what happens <i>by</i> your saying it, such as alarming them. The first is the <b>illocutionary</b> act, and the second the <b>perlocutionary</b>.<sup data-s="sep"></sup> The second depends partly on the listener.</p></div></details>
+<details class="fold"><summary>Does one name always beat many? And does a dated plan help?</summary><div>
+<p>In the email study, 38% replied when asked alone and 33% when two seemed to be asked. That difference wasn't reliable, and neither was the one between 15 and 50.<sup data-s="blair"></sup> A later study, in which students asked 471 Facebook friends to fill in a survey, found no clear effect of group size. It did find that 23% responded when the message opened with their name, against 12% without it.<sup data-s="fatkin"></sup></p>
+<p>There's strong evidence about the form of the engineer's "If I haven't found the cause by 6 tonight I'll tell you". Across 642 tests, plans that tie an action to a moment were carried out more often than bare intentions, with effects between d = 0.27 and d = 0.66.<sup data-s="sheeran"></sup> Those were plans that people made for themselves. They don't show that telling a manager adds anything.</p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>Not every conversation is about action.</b> Exploring a design or being good company leaves nothing to close. Winograd's software made people label their messages, and Winograd was frank that rigid forms cope badly with the unexpected.<sup data-s="winograd"></sup></li>
+<li><b>Power blurs the acts.</b> When a director says "I wonder whether we should look at Brazil", three people may start work. If you have rank, say which it is: "I'm thinking aloud. Nobody needs to do anything."</li>
+<li><b>A promise can't remove uncertainty.</b> Pressing for a firm date on unknown work gets you a date and no more knowledge. Ask for a promise about the next checkpoint.</li>
+</ul></div></details>
+<details class="fold"><summary>Reading</summary><div>
+<p>Terry Winograd, <a href="https://www.lri.fr/~mbl/ENS/CSCW/2018/papers/Winograd-HCI87.pdf">"A Language/Action Perspective on the Design of Cooperative Work"</a>, 1987. Look for the diagram of a conversation for action, and count the ways out of it.</p></div></details>
+<h2>Exercises</h2>
+<div id="x-5"></div>
+</section>
+
+<section id="v-lesson-6">
+<h1>Lesson 6: The same news for three groups of people</h1>
+<p>It's noon on Tuesday. To let the engineer work on the login, you've promised to move the shift-swap release from Wednesday evening to the following Tuesday, March 18. Now you have to tell people. This lesson is about why one sentence can do three different things to three groups, and how to plan for that before you send it.</p>
+<h2>Who will hear it</h2>
+<p>The news fits in one line: "We're moving the shift-swap release from Wednesday to next Tuesday." Three groups will be affected by it.</p>
+<p>The rest of your own team has been getting the release ready, and two of them stayed late last week to make the Wednesday date. The account manager has told an existing customer, a chain of bakeries, that they'd have shift swaps this week. And the customer support team, who answer customers' questions, have a help page ready to publish on Wednesday evening. Nobody has told them that anything might change.</p>
+<div id="fig-setting" class="fig2"></div>
+<p>All three will understand the sentence. What each takes it to mean for them, in quotation marks beside each group, comes from things that aren't in it. So the words are only part of what you have to plan. The other part is the setting they land in.</p>
+<h2>Who can do something about it?</h2>
+<p>Begin with the problem that the message has to solve. Here, people are about to act on the wrong date. Then ask who could do something about that if they knew.</p>
+<p>Your first thought was to post the news in the platform channel. Of the 70 people there, most can do nothing with it. The ones who can are your engineers, who can stop preparing; the account manager, who can phone the bakeries; and support, who can hold back the help page.</p>
+<p>Last, ask what limits you. Here it's time. An email announcing shift swaps is set to go to all customers at nine tomorrow morning, and support is the team that can stop it. So now you know whom to write to, and that each of them has to hear today.</p>
+<h2>What will they think is going on?</h2>
+<p>There's something else to settle before you write. Suppose you send one of the two engineers who stayed late a message: "Have you got ten minutes at one?" In an ordinary week that would be about some detail. But they've worked two evenings for a date, and they may have heard that you've been at a colleague's desk about something urgent. They may spend the next hour wondering what they've done.</p>
+<p>The sociologist Erving Goffman studied how people make sense of everyday situations like this one. In any situation, Goffman held, people have an answer to the question "What is it that's going on here?", usually without noticing it. That answer is called a <b>frame</b>, and it shapes how they take everything that's said.<sup data-s="goffman"></sup> A short message from a manager can be read inside the frame "a small question" or the frame "I'm in trouble". The words are the same.</p>
+<p>If you don't supply a frame, people use the one they have. So say early what it's about: "Have you got ten minutes at one? I'm moving the release, and I want to explain why. It isn't about your work." Only say such a thing if it's true. If the news is bad, say that it's bad, and make the wait short.</p>
+<div class="def">
+<p><b>Frame:</b> a person's answer to "What's going on here?", through which they read what's said.<sup data-s="goffman"></sup></p>
+</div>
+<h2>Worked example: one decision, three messages</h2>
+<p>You had begun to write one announcement for everybody:</p>
+<div class="msg was"><b>First draft, for the platform channel</b><p>Following a review of priorities, the shift-swap release has been moved to March 18 in order to ensure a quality outcome. Thank you for your continued hard work.</p></div>
+<p>Before sending it, go through it with the two questions from this lesson.</p>
+<ol class="work">
+<li><p><b>What frame does it supply?</b> "Following a review" and "ensure a quality outcome" are what companies often write when they'd rather not say what happened. Your team could easily conclude that their work wasn't good enough.</p></li>
+<li><p><b>Who hears first?</b> Your team. They'd mind most if they heard it from somebody else. Then the account manager, who has a customer to phone. Then support, still this afternoon, because of tomorrow's email.</p></li>
+<li><p><b>Tell your team, in person.</b> It takes under a minute:</p>
+<div class="msg fix"><b>Spoken, 1:00 pm</b><p>"We're moving the shift-swap release to next Tuesday. I decided that this morning, and I wanted you to hear it from me first. It isn't about your work. The tablet login is broken, a customer is seeing it on Thursday, and I asked for the fix badly a week ago. So it's landing on us late, and that's my doing. Two of you stayed late last week to make Wednesday. Take that time back. One thing I don't know yet is whether Tuesday holds, because the phone app isn't finished. I'll tell you on Friday at two. What have I missed?"</p></div></li>
+<li><p><b>Write to the account manager.</b></p>
+<div class="msg fix"><b>Direct message, 1:20 pm</b><p>Shift swaps will go out on Tuesday, March 18, and not tomorrow. The login fix for Thursday needs the same person. I know you told the bakeries this week. Could you let them know today? Please don't give them the 18th as certain. I'll confirm it on Friday at two.</p></div></li>
+<li><p><b>Write to support.</b></p>
+<div class="msg fix"><b>Direct message to the head of support, 1:30 pm</b><p>Please stop tomorrow's 9 am email about shift swaps, and hold the help page. The release moves from Wednesday to March 18 at the earliest. If a customer asks: "Shift swaps are coming soon, and we'll email you on the day." Could you reply here once the email is stopped?</p></div></li>
+<li><p><b>Check what you left out.</b> The account manager and support weren't told about the two late evenings. That's between you and your team. Nothing in any message contradicts another, and you could show each of them to the other groups without embarrassment.</p></li>
+</ol>
+<p>The decision and the dates agree in all three. What differs is which facts come first, what each group is asked to do, and how it's told. The message to support goes to one person and ends with a request, so you know who owes you an answer.</p>
+<p>You also told people what you don't know yet, and when you'll know it. An early message with a marked gap usually serves better than a complete one that comes late, because people fill a silence with their own explanation. That's advice from practice. The idea of a frame is of a similar kind: it helps you to see a situation, and it doesn't predict what a given message will do.</p>
+<div class="short"><h2>In short</h2>
+<p>Before you draft, ask who can do something about the problem and what limits you have. Then ask what those people will think is going on. The login is being fixed and the release has moved. What's left is the channel itself, where the trouble began, and that's Lesson 7.</p></div>
+<h2>Going deeper</h2>
+<details class="fold"><summary>Who can act on it: where the question comes from, and an objection</summary><div>
+<p>The study of public speaking, called rhetoric, has always asked who's listening. In 1968 Lloyd Bitzer argued that a speech or a message is called for by a situation, which has three parts: a problem that words could help to mend, an audience that can be moved by them and can do something about it, and the limits on what can be said and done. Bitzer called this the <b>rhetorical situation</b>.<sup data-s="bitzer"></sup></p>
+<p>Richard Vatz replied in 1973 that no situation has a nature "independent of the perception of its interpreter". Speakers pick out what matters, and so a speaker "is responsible for what he chooses to make salient".<sup data-s="vatz"></sup> If Vatz is right, a leader who says "We face a crisis" has done something, and can be asked why.</p></div></details>
+<details class="fold"><summary>Do some countries communicate more indirectly than others?</summary><div>
+<p>The setting includes habits that people bring with them. You may have met a chart that sorts countries into "high-context", where much is left unsaid, and "low-context", where things are spelled out. The idea comes from the anthropologist Edward Hall. It's useful for <i>situations</i>: an old team leaves more unsaid than a new one.</p>
+<p>As a ranking of <i>countries</i> it has little behind it. A review of 224 articles, from 1990 to 2006, found the model widely used and without empirical support.<sup data-s="cardon"></sup> A later review found that most studies had taken over country labels that rested on weak evidence.<sup data-s="kittler"></sup> What you need to know is what this person means by "we'll look into it", and you can ask: "When you say that a date is difficult, should I hear a no?"</p></div></details>
+<details class="fold"><summary>What the speaker brings: Aristotle</summary><div>
+<p>More than 2,300 years ago Aristotle sorted the means of persuasion in a speech into three: the speaker's character as it comes across (<b>ethos</b>), the state the listener is brought into (<b>pathos</b>), and the argument itself (<b>logos</b>).<sup data-s="aristotle"></sup> In what you said to the team, "that's my doing" works on the first, "two of you stayed late" on the second, and the reason for the move on the third. <a href="../COMM-103/">COMM-103</a> takes this further.</p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>Messages get forwarded.</b> You can't plan for every reader. Make sure that the others would at least not be misled.</li>
+<li><b>Fitting the message to the audience has a limit.</b> Once the versions contradict each other, it's deceit, and people compare notes.</li>
+<li><b>Early isn't always right.</b> Some news is restricted by law or contract, or would harm a person who hasn't been told. Then say that there's something you can't discuss, if you may.</li>
+</ul></div></details>
+<details class="fold"><summary>Reading</summary><div>
+<p>Lloyd Bitzer, <a href="https://wac.gmu.edu/wp-content/uploads/bitzer.pdf">"The Rhetorical Situation"</a>, 1968, and Richard Vatz, <a href="https://people.uncw.edu/atkinsa/388/VatzonRhetoricalSituation.pdf">"The Myth of the Rhetorical Situation"</a>, 1973. Read Vatz second. Look for what each says comes first, the situation or the speech.</p></div></details>
+<h2>Exercises</h2>
+<div id="x-6"></div>
+</section>
+
+<section id="v-lesson-7">
+<h1>Lesson 7: Four schools of thought, one busy channel</h1>
+<p>A month has passed. The demonstration went ahead on tablets, and the garden centers have asked for a trial in one store. Shift swaps went out on the 18th. But you've noticed other people's requests sitting in the platform channel with no reply, as yours did. This time you aren't repairing one message. You want to know why it keeps happening, and for that it helps to have more than one way of looking.</p>
+<h2>Four explanations</h2>
+<p>You go back through the last month and count 32 requests. Twenty-one were done within a week, and 11 were still open after a week. You ask four colleagues why they think that is.</p>
+<p>One of your engineers says, "I don't see half of what's posted there. It goes by too fast."</p>
+<p>The account manager says, "I never know whether I've got a yes. Somebody puts a thumbs-up on it and that's the last I hear."</p>
+<p>The head of support says, "People say what they need. They never say why your team should care, so your team doesn't."</p>
+<p>And the engineer who's been there longest says, "Everybody knows the channel is for things that can wait. If it's real work, it has a ticket." That's the team's list again, the one that the lockout problem was on.</p>
+<p>All four could be right. Each would have you do something different. They also come from different schools of thought, and you've met three of the four already.</p>
+<h2>Where the schools come from</h2>
+<p>People have studied communication as engineers, philosophers, public speakers, psychologists and sociologists, mostly without reading each other. In 1999 the American scholar Robert Craig tried to draw a map of the whole field. Craig's verdict on the theorists was that "for the most part, they simply ignore each other". Craig sorted them into seven <b>traditions</b>, each with its own idea of what communication is and so of what goes wrong.<sup data-s="craig"></sup></p>
+<p>Your engineer's explanation belongs to the <b>cybernetic</b> tradition. It sees communication as signals moving through a system, with noise on the way and feedback coming back. Shannon and Weaver stand here. When something fails, it looks for a signal that was lost.</p>
+<p>The account manager speaks for <b>pragmatics</b>, the study of what people mean and do with words. Grice and Austin stand here. It isn't one of Craig's seven, since it grew up in philosophy and linguistics, but for daily work it's hard to do without. It asks what was meant, and who has promised what.</p>
+<p>The head of support speaks for the <b>rhetorical</b> tradition, which grew out of the study of public speaking. It sees communication as a practical art of speaking to an audience. Like you in Lesson 6, it asks who's listening and what they can do, and also what would move them.</p>
+<p>The longest-serving engineer speaks for the one you haven't met, the <b>sociocultural</b> tradition. It starts from the group. People who work together build up shared habits and rules, mostly unwritten, and every message is read through them. It asks what everybody here knows that an outsider wouldn't.</p>
+<div class="def">
+<p><b>Tradition:</b> a line of scholars who share an idea of what communication is, a set of problems, and a vocabulary. Each is good at seeing one kind of failure, and tends to miss others.</p>
+</div>
+<h2>Try it</h2>
+<p>Here are five remarks about messages that went wrong in other companies. Which of the four traditions does each speaker sound like?</p>
+<div class="sort" id="sort-6"></div>
+<h2>Worked example: finding out which explanation fits</h2>
+<p>You could argue about the four explanations all afternoon. It's quicker to ask what you'd see in the 32 requests if each one were the main cause, and then to look.</p>
+<ol class="work">
+<li><p><b>Say what each explanation predicts.</b></p>
+<div class="scroll stack"><table><thead><tr><th>If the cause is</th><th>then, in the 11 open requests</th></tr></thead><tbody>
+<tr><td><b>Lost signals</b> (cybernetic)</td><td data-l="You'd find">the right engineer never saw them</td></tr>
+<tr><td><b>No clear yes</b> (pragmatic)</td><td data-l="You'd find">there's a thumbs-up, or no name on the request</td></tr>
+<tr><td><b>No reason given</b> (rhetorical)</td><td data-l="You'd find">the reason is missing, and the 21 finished ones have it</td></tr>
+<tr><td><b>An unwritten rule</b> (sociocultural)</td><td data-l="You'd find">there's no ticket, and the 21 finished ones have one</td></tr>
+</tbody></table></div></li>
+<li><p><b>Look.</b> It takes an hour. Your engineers had seen nine of the 11, so most weren't lost. Only two had a thumbs-up, and nearly all 32 had a name on them. About half gave a reason, among the open ones and the finished ones alike. Then you check for tickets.</p>
+<div id="fig-tick" class="fig"></div></li>
+<li><p><b>Read the result.</b> With a ticket, 17 of 18 requests were done in a week. Without one, it was 4 of 14. The longest-serving engineer's explanation fits best. And of the ten that were open with no ticket, nine came from people outside your team. Nobody had ever told them about the rule.</p></li>
+<li><p><b>Be careful about what it proves.</b> People may write tickets for the requests that matter more, and those might have been done anyway. So treat it as a good guess, and try a change that would show whether it's right.</p></li>
+<li><p><b>Act on it.</b> You pin one line to the top of the channel: "Need something done? Open a ticket and post its link here. Anything without a ticket is treated as a question." You'll count again in a month. If requests with tickets start to go unanswered too, the explanation was wrong.</p></li>
+</ol>
+<p>Your own request on March 4 had no ticket. By the custom of your own team, you had marked it as something that could wait, and you hadn't noticed the custom any more than the newcomers had. That doesn't replace the earlier explanations. The line gave no date, it meant a different issue to the engineer, and it was also in a place that said "not urgent". A failure can have several causes, and each school was good at showing you one of them.</p>
+<h2>What to take from the schools</h2>
+<p>None of the four is the right one, and Craig offered no ranking. When one message fails and you're in a hurry, the three questions from Lesson 1 are enough. When the same failure keeps coming back, get explanations from two or three schools, ask what each would lead you to expect, and run the cheapest check that tells them apart. That procedure is this course's advice, and nobody has tested it as a whole.</p>
+<div class="short"><h2>In short</h2>
+<p>Your next request will go to one person, with the job, the date and the reason in it, and with room for a no. You'll hear it back if it matters, and close it when it's done. And it will have a ticket, because that's how your team reads what's urgent.</p></div>
+<h2>Going deeper</h2>
+<details class="fold"><summary>Craig's other four traditions, applied to the channel</summary><div>
+<div class="scroll stack"><table><thead><tr><th>Tradition</th><th>Communication is</th><th>It would say about the channel</th></tr></thead><tbody>
+<tr><td><b>Semiotic</b></td><td data-l="Communication is">Sharing meaning through signs</td><td data-l="It would say">To some a thumbs-up means "I'll do it", and to others "I've seen it"</td></tr>
+<tr><td><b>Phenomenological</b></td><td data-l="Communication is">Experience of another person, in dialogue</td><td data-l="It would say">Nobody has asked what it's like to post there and hear nothing</td></tr>
+<tr><td><b>Sociopsychological</b></td><td data-l="Communication is">Expression, interaction and influence, with causes that can be tested</td><td data-l="It would say">Ask half the posters to use one name and half to use none, and compare</td></tr>
+<tr><td><b>Critical</b></td><td data-l="Communication is">Reflection that questions what's taken for granted</td><td data-l="It would say">The ticket rule suits your team and puts the work on everybody else. Who decided that?</td></tr>
+</tbody></table></div>
+<p>The ideas of communication follow Craig, who says that the list of seven isn't complete.<sup data-s="craig"></sup> The remarks about the channel are this course's.</p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>When something is on fire.</b> In an outage, use the three questions and repair the first thing that failed.</li>
+<li><b>When an explanation can't be checked.</b> "It's the culture" explains anything. Ask what you'd see if it were wrong.</li>
+</ul></div></details>
+<details class="fold"><summary>Reading</summary><div>
+<p>Robert Craig, <a href="https://web.unica.it/unica/protected/407509/0/def/ref/MAT264368/">"Communication Theory as a Field"</a>, 1999. Look for the two tables: what each tradition takes communication to be, and how each would argue against the others.</p></div></details>
+<h2>Exercises</h2>
+<div id="x-7"></div>
+</section>
+
+<section id="v-review-2">
+<h1>Review 2: the whole course</h1>
+<p class="lead">New cases from other workplaces, in no particular order, drawing on all seven lessons. Each answer ends with the lesson to reread.</p>
+<div id="x-r2"></div>
+</section>
+
+<section id="v-sources"></section>
+</main>
+<script>
+/* shared/course.js: start */
+const $=i=>document.getElementById(i);
+/* ---------- drawing. Weights run from 2 (quiet) to 5 (marked). ---------- */
+const ln=(x1,y1,x2,y2,c='var(--ink)',w=3,x='')=>`<path d="M${x1} ${y1}L${x2} ${y2}" fill="none" stroke="${c}" stroke-width="${w*.6}" ${x}/>`;
+const box=(x,y,w,h,t,s='',c='var(--ink)',lw=3,x2='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="none" stroke="${c}" stroke-width="${lw*.6}" ${x2}/>`+tx(x+w/2,y+h/2+(s?-4:6),t)+(s?tx(x+w/2,y+h/2+16,s,'s'):'');
+const tx=(x,y,t,k='',c='',a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${k}" ${c?`style="fill:${c}"`:''}>${t}</text>`;
+const ar=(x1,y1,x2,y2,c='var(--ink)',x='')=>{const a=Math.atan2(y2-y1,x2-x1),h=d=>x2-11*Math.cos(a+d)+' '+(y2-11*Math.sin(a+d));return ln(x1,y1,x2-8*Math.cos(a),y2-8*Math.sin(a),c,3,x)+`<path d="M${x2} ${y2}L${h(.4)}L${h(-.4)}Z" fill="${c}"/>`};
+const svg=(w,h,label,b)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${b}</svg>`;
+/* colour roles, see COURSE-GUIDE.md */
+const O='var(--orange)',P='var(--pink)',G='var(--green)',B='var(--blue)',S='var(--soft)';
+
+/* ---------- lists and sources ---------- */
+const rows=a=>a.map(([h,p,k],i)=>`<div${k==='now'?' class="now"':''}><h3>${h}</h3><p>${p}</p></div>`).join('');
+/* own: the course's sources, [text, link, key] each. In a page, <sup data-s="key key"></sup> becomes
+   the numbered notes for those keys. Call sources last. about: how far to trust them, shown above the list. */
+const sources=(own,about='')=>{$('v-sources').innerHTML=`<h1>Sources</h1>${about&&`<p>${about}</p>`}<ol id="notes">`+own.map(([a,b])=>`<li>${a} <a href="${b}">${b.replace('https://','')}</a></li>`).join('')+'</ol>';
+document.querySelectorAll('[data-s]').forEach(e=>e.innerHTML=e.dataset.s.split(' ').map(k=>{const i=own.findIndex(o=>o[2]===k)+1;if(!i)console.error('no source',k);return`<a href="#sources" aria-label="Source ${i}">${i}</a>`}).join(' '));
+own.forEach(o=>{if(!document.querySelector(`[data-s~="${o[2]}"]`))console.error('source never cited',o[2])})};
+
+/* ---------- views: each view is a <section id="v-id">, and #id opens it.
+   ['start','Start'] is a plain tab. ['Lessons',['lesson-1','lesson-2']] is a menu, and each entry
+   is named by its section's h1. {head:'Part 1'} among them is a heading. ['id',null,'tab'] puts a view in that tab's menu. ---------- */
+const views=V=>{number();const T=[];V.forEach(([a,b,c])=>Array.isArray(b)?T.push([a,b.filter(i=>!i.head),b]):b?T.push([b,[a]]):T.find(t=>t[1].includes(c))[1].push(a));
+ const nav=$('nav'),ids=T.flatMap(t=>t[1]),name=i=>$('v-'+i).querySelector('h1').textContent,panel=document.createElement('div');
+ panel.className='menu';panel.id='menu';panel.hidden=true;
+ nav.innerHTML=T.map(([t,v],i)=>v.length>1?`<button data-t="${i}" aria-expanded="false" aria-controls="menu">${t}</button>`:`<a data-t="${i}" href="#${v[0]}">${t}</a>`).join('');nav.append(panel);
+ const tabs=[...nav.querySelectorAll('[data-t]')],here=()=>ids.includes(location.hash.slice(1))?location.hash.slice(1):ids[0];
+ const close=()=>{panel.hidden=true;tabs.forEach(t=>t.ariaExpanded&&t.setAttribute('aria-expanded','false'))};
+ const go=()=>{const k=here();close();ids.forEach(v=>$('v-'+v).hidden=v!==k);
+  tabs.forEach((t,i)=>T[i][1].includes(k)?t.setAttribute('aria-current',T[i][1].length>1?'true':'page'):t.removeAttribute('aria-current'));scrollTo(0,0)};
+ nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.closest('a'))close();return}
+  const was=b.getAttribute('aria-expanded')==='true';close();if(was)return;
+  const[,v,all=v]=T[b.dataset.t];
+  panel.innerHTML=all.map(i=>i.head?`<h2>${i.head}</h2>`:`<a href="#${i}" ${i===here()?'aria-current="page"':''}>${name(i)}</a>`).join('');
+  b.after(panel);panel.hidden=false;b.setAttribute('aria-expanded','true');panel.style.left=Math.max(16,Math.min(b.offsetLeft,nav.clientWidth-panel.offsetWidth-16))+'px'});
+ document.addEventListener('click',e=>{if(!nav.contains(e.target))close()});
+ nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget))close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){const b=nav.querySelector('[aria-expanded=true]');close();b.focus()}});
+ addEventListener('hashchange',go);go()};
+
+/* ---------- exercises. Tactical first, then strategic, numbered as one list. See COURSE-GUIDE.md.
+   exercises('x-1',{tactical:[[kind,question,answer,label]],strategic:[...]}) fills <div id="x-1">. The label of the
+   closed answer is "Answer" unless given. Pages that write the same markup by hand look the same. ---------- */
+const exercises=(id,{tactical=[],strategic=[]})=>{const list=(k,t,a)=>a.length?`<h3 class="sort-of ${k}">${t}</h3><ol class="problems ${k}">`+a.map(([kind,q,ans,l='Answer'])=>`<li><span class="kind">${kind}</span>${/^\s*</.test(q)?q:`<p>${q}</p>`}<details><summary>${l}</summary><div>${/^\s*</.test(ans)?ans:`<p>${ans}</p>`}</div></details></li>`).join('')+'</ol>':'';
+ $(id).innerHTML=list('tactical','Tactical',tactical)+list('strategic','Strategic',strategic)};
+const number=()=>document.querySelectorAll('main>section').forEach(s=>{let n=1;s.querySelectorAll('.problems').forEach(o=>{o.start=n;n+=o.children.length})});
+
+/* ---------- the course map. parts: [{q:'What will it cost?',lessons:[[title,question,can]],after:[[view id,what it is]]}].
+   Fills <div id="lessons"> on Start, puts the strip of questions and the lesson's own question on each lesson, adds
+   back and next to every view, and returns the entries for the Lessons menu. Call it before views. ---------- */
+const outline=parts=>{let n=0;const seq=['start'],menu=[],html=[],name=i=>$('v-'+i).querySelector('h1').textContent,
+  strip=p=>`<ol class="where" aria-label="The questions of the course">${parts.map(({q},i)=>`<li${i===p?' class="on"':''}>${i+1}. ${q}</li>`).join('')}</ol>`;
+ parts.forEach(({q,lessons,after=[]},p)=>{menu.push({head:q});
+  html.push(`<h3 class="part">${p+1}. ${q}</h3><div class="steps">`+lessons.map(([t,ask,can])=>{const id='lesson-'+(++n),v=$('v-'+id);seq.push(id);menu.push(id);
+   v.insertAdjacentHTML('afterbegin',strip(p));v.querySelector('h1').insertAdjacentHTML('afterend',`<p class="lead">${ask}</p>`);
+   return`<div><h3><a href="#${id}">${n}. ${t}</a></h3><p>${can}</p></div>`}).join('')
+   +after.map(([id,d])=>{seq.push(id);return`<div><h3><a href="#${id}">${name(id)}</a></h3><p>${d}</p></div>`}).join('')+'</div>')});
+ $('lessons').innerHTML=html.join('');
+ seq.forEach((id,i)=>{const a=seq[i+1],b=seq[i-1];$('v-'+id).insertAdjacentHTML('beforeend',`<div class="pager">${a?`<a class="btn" href="#${a}">${name(a)}</a>`:''}${b?`<a class="btn plain" href="#${b}">${b==='start'?'Start':name(b)}</a>`:''}</div>`)});
+ return menu};
+/* shared/course.js: end */
+</script>
+<script>
+{
+
+/* every COMM page */
+const lines=(x,y,a,k='',c='',an='middle',h=21)=>a.map((t,i)=>tx(x,y+i*h,t,k,c,an)).join('');
+const sorter=(id,opts,items)=>{const el=$(id);let i=0,right=0;
+ const show=()=>{const[t,k,why]=items[i],ok=[].concat(k);
+  el.innerHTML=`<p class="small">${i+1} of ${items.length}</p><p class="q">${t}</p><div class="opts">${opts.map((o,j)=>`<button type="button" data-j="${j}">${o}</button>`).join('')}</div><p class="why" aria-live="polite"></p><button type="button" class="next plain" hidden>${i<items.length-1?'Next':'Start again'}</button>`;
+  const b=[...el.querySelectorAll('.opts button')],n=el.querySelector('.next');
+  b.forEach((x,j)=>x.addEventListener('click',()=>{const y=ok.includes(j);if(y)right++;b.forEach((z,m)=>{z.disabled=true;if(ok.includes(m))z.classList.add('yes');else if(m===j)z.classList.add('no')});
+   el.querySelector('.why').innerHTML=`<b class="${y?'ok">Correct.':'bad">Not correct.'}</b> ${why}${i===items.length-1?` <br>${right} of ${items.length} on the first try.`:''}`;n.hidden=false;n.focus({preventScroll:true})}));
+  n.addEventListener('click',()=>{if(i<items.length-1)i++;else{i=0;right=0}show()})};show()};
+
+/* frame: W=[[part view id,'1. Question?',[lesson numbers]],...] draws the question strip; SEQ is the reading order; next=[href,label] or null */
+const frame=(W,SEQ,next)=>{const all=W.flatMap(p=>p[2]);
+ SEQ.filter(v=>/^(part|lesson)/.test(v)).forEach(v=>{const n=+v.split('-')[1],L=v[0]==='l',on=p=>L?p[2].includes(n)||!all.includes(n):p[0]===v;
+  $('v-'+v).insertAdjacentHTML('afterbegin','<ol class="where" aria-label="The course questions">'+W.map(p=>`<li${on(p)?' class="on"':''}><a href="#${p[0]}">${p[1]}</a></li>`).join('')+'</ol>')});
+ const T=v=>v.replace(/^(.)(.*?)(?:-(\d+))?$/,(_,a,b,n)=>a.toUpperCase()+b+(n?' '+n:'')),bt=(h,t,k='')=>`<a class="btn ${k}" href="${h}">${t}</a>`;
+ SEQ.forEach((v,i)=>{if(!i)return;const x=SEQ[i+1];$('v-'+v).insertAdjacentHTML('beforeend',`<p class="pager">${x?bt('#'+x,'Next: '+T(x)):next?bt(next[0],next[1]):''}${bt('#'+SEQ[i-1],'Back','plain')}</p>`)})};
+/* this course */
+const badge=(x,y,n,c=O)=>`<circle cx="${x}" cy="${y}" r="14" fill="${c}"/><text x="${x}" y="${y+5.5}" text-anchor="middle" style="fill:var(--bg);font-weight:600">${n}</text>`;
+const L=(x,y,a,k='',c='',h=23)=>lines(x,y,a,k,c,'start',h);
+/* ---------- start ---------- */
+const TL=[['Tue 4',0],['Wed 5',0],['Thu 6',0],['Fri 7',0],['Mon 10',0],['Tue 11',1],['Wed 12',0],['Thu 13',0]],tla='The days from March 4 to March 13. Tuesday 4: you post the request. No reply until today, Tuesday 11. Wednesday 12, evening: shift swaps go out. Thursday 13: the demonstration.';
+$('fig-start').innerHTML=svg(1000,190,tla,ln(60,90,690,90,P,5,'stroke-dasharray="4 6"')+ln(690,90,940,90,S,3)+TL.map(([d,now],i)=>{const x=60+i*126;return `<circle cx="${x}" cy="90" r="${i===0||now||i===7?9:5}" fill="${i===0?B:now?O:i===7?G:S}"/>`+tx(x,124,d,i===0||i>4?'':'s')}).join('')+tx(20,40,'You post the request','',B,'start')+tx(375,66,'no reply','',P)+tx(690,40,'Today','',O)+tx(816,152,'Shift swaps','s')+tx(816,170,'due out, evening','s')+tx(942,40,'Demonstration','',G)+tx(942,62,'on a tablet','s'))
+ +svg(360,372,tla,ln(70,30,70,230,P,5,'stroke-dasharray="4 6"')+ln(70,230,70,330,S,3)+TL.map(([d,now],i)=>{const y=i<5?30+i*40:230+(i-5)*50;return `<circle cx="70" cy="${y}" r="${i===0||now||i===7?9:5}" fill="${i===0?B:now?O:i===7?G:S}"/>`+tx(52,y+5,d,'s','','end')}).join('')+tx(92,35,'You post the request','',B,'start')+tx(92,135,'no reply','',P,'start')+tx(92,235,'Today','',O,'start')+tx(92,285,'Shift swaps due out, evening','s','','start')+tx(92,335,'Demonstration on a tablet','',G,'start'));
+/* ---------- lesson 1 ---------- */
+const meant=['Thursday\'s demo needs it.','Only tablets fail.','It has to work, and soon.'],read=['The lockout ticket, again.','There\'s no date on it.','Shift swaps come first.'],said=['"Can you look at','the login issue when','you get a chance?"'];
+const alt='What you had in mind: Thursday\'s demo needs it, only tablets fail, it has to work and soon. What you wrote: can you look at the login issue when you get a chance. What the engineer understood: the lockout ticket again, no date on it, shift swaps come first.';
+$('fig-mind').innerHTML=svg(1000,166,alt,tx(10,22,'What you had in mind','s','','start')+box(10,34,280,118,'')+L(28,70,meant)+ar(296,93,352,93,O)+tx(360,22,'What you wrote','s','','start')+box(360,34,220,118,'','',B,4)+L(380,70,said)+ar(586,93,712,93,O)+tx(720,22,'What the engineer understood','s','','start')+box(720,34,270,118,'','',P,3)+L(738,70,read))
+ +svg(360,512,alt,tx(10,20,'What you had in mind','s','','start')+box(10,30,340,106,'')+L(28,62,meant)+ar(180,142,180,176,O)+tx(10,196,'What you wrote','s','','start')+box(10,206,340,106,'','',B,4)+L(28,238,said)+ar(180,318,180,366,O)+tx(10,386,'What the engineer understood','s','','start')+box(10,396,340,106,'','',P,3)+L(28,428,read));
+const X_=(x,y)=>ln(x-9,y-9,x+9,y+9,P,6)+ln(x-9,y+9,x+9,y-9,P,6),dot=(x,y,c,f=c)=>`<circle cx="${x}" cy="${y}" r="8" fill="${f}" stroke="${c}" stroke-width="2"/>`;
+const BR=[[1,'It was posted in a busy channel and scrolled past.','Send it to the person.'],[2,'It was read as "optional, no date".','State the date and why it matters.'],[3,'It was understood, and judged less urgent than other work.','Agree what gives way.']];
+const chain=(xs,y,k)=>xs.slice(1).map((x,i)=>ln(xs[i]+10,y,x-(i+1===k?14:10),y,i+1<k?G:i+1===k?P:S,i+1<=k?4:2,i+1>k?'stroke-dasharray="3 7"':'')).join('')+xs.map((x,i)=>i===k?X_(x,y):dot(x,y,i<k?G:S,i<k?G:'var(--bg)')).join('');
+const H=['Sent','Arrived','Understood','Acted on'],bl='One silence, three possible breaks. First: the message was sent and never noticed; send it to the person. Second: it arrived and was read as optional; state the date and the reason. Third: it was understood and judged less urgent than other work; agree what gives way.';
+$('fig-breaks').innerHTML=svg(1000,290,bl,H.map((h,i)=>tx(50+i*130,22,h,'s')).join('')+tx(510,22,'What happened, and what repairs it','s','','start')+BR.map(([k,w,r],i)=>{const y=70+i*84;return chain([50,180,310,440],y,k)+tx(510,y-4,w,'','','start')+tx(510,y+19,'Repair: '+r,'',G,'start')}).join('')+ln(10,112,990,112,'var(--line)',2)+ln(10,196,990,196,'var(--line)',2))
+ +svg(360,436,bl,H.map((h,i)=>tx(38+i*96,18,h,'s')).join('')+[['Scrolled past in a busy channel.','Send it to the person.'],['Read as "optional, no date".','State the date, and why.'],['Judged less urgent than other work.','Agree what gives way.']].map((w,i)=>{const y=52+i*136;return chain([38,134,230,326],y,i+1)+tx(10,y+40,w[0],'','','start')+tx(10,y+64,'Repair: '+w[1],'',G,'start')+(i<2?ln(10,y+92,350,y+92,'var(--line)',2):'')}).join(''));
+sorter('sort-1',['Did it arrive?','Was it understood as meant?','What did it do?'],[
+['You\'re about to present a design, and you ask a colleague for "a quick look" at it first. The night before, you get four pages of detailed comments.',1,'It arrived, and something was done. "A quick look" meant ten minutes to you, and something else to your colleague.'],
+['Your engineers take turns being on call at night. You post the new rota in the channel while two of them are on vacation, and one of the two misses a night.',0,'For those two it was never seen. Rewording the rota won\'t help.'],
+['You ask the head of another team to move their release by a week. They say back exactly what you need, and why, and they decline.',2,'Their words show that the request arrived and was understood. What\'s left is a disagreement about priorities, and no rewording will settle it.'],
+['A director writes to all the teams: "We should avoid shipping on Fridays." One team stops all Friday work. Another releases software on Fridays as before.',1,'Two readings of one sentence. It doesn\'t say what counts as shipping, or whether "should" is a rule or a preference.'],
+['The service is down for an hour. Your team posts updates on its public status page. Meanwhile support takes 30 calls from customers asking whether something is wrong.',0,'The update exists, and the people who needed it were looking somewhere else.'],
+['Finance needs everybody\'s timesheet by Friday to run the payroll. Everyone in your team can tell you that. Half the timesheets are late.',2,'They know it and can explain it. Another explanation would repair the wrong thing.']]);
+$('fig-blair').innerHTML=svg(480,210,'Share who replied, by how many people each thought had been asked. One, 38 percent. Two, 33 percent. Fifteen, 14 percent. Fifty, 14 percent.',tx(0,16,'Replied, by how many people seemed to have been asked','s','','start')+[['just me',38],['2 people',33],['15 people',14],['50 people',14]].map(([n,v],i)=>{const y=34+i*36;return tx(84,y+18,n,'','','end')+`<rect x="96" y="${y}" width="${v*8}" height="26" fill="${B}" fill-opacity=".8"/>`+tx(104+v*8,y+18,v+'%','','','start')}).join('')+tx(0,200,'400 graduate students, in four groups of 100','s','','start'));
+
+/* ---------- lesson 2 ---------- */
+const SH=[['Source','has something','to send'],['Transmitter','turns it into','a signal'],['Channel','carries','the signal'],['Receiver','turns it back','into a message'],['Destination','the person it','was meant for']],SW=['"the login','issue..."'];
+$('fig-shannon').innerHTML=svg(1000,270,'Shannon\'s path. Source, transmitter, channel, receiver, destination, joined by arrows. Noise enters at the channel. In your case: you, your typing, the chat tool, the engineer\'s screen, the engineer.',
+ SH.map(([t,a,b],i)=>{const x=10+i*205;return `<rect x="${x}" y="20" width="160" height="92" rx="3" fill="none" stroke="${i===2?O:B}" stroke-width="2"/>`+tx(x+80,50,t)+lines(x+80,74,[a,b],'s','','middle',18)+(i<4?ar(x+164,66,x+201,66,O):'')+tx(x+80,150,['You','Your typing','The chat tool','Their screen','The engineer'][i],'s')}).join('')
+ +ar(500,214,500,164,P)+tx(500,238,'Noise: 60 other messages on the same day','',P)+tx(500,260,'changes or buries the signal on the way','s'))
+ +svg(360,500,'Shannon\'s path, stacked: source, transmitter, channel with noise entering, receiver, destination.',
+ SH.map(([t,a,b],i)=>{const y=6+i*98;return `<rect x="10" y="${y}" width="200" height="68" rx="3" fill="none" stroke="${i===2?O:B}" stroke-width="2"/>`+tx(110,y+28,t)+tx(110,y+50,a+' '+b,'s')+(i<4?ar(110,y+72,110,y+94,O):'')}).join('')+ar(262,236,216,236,P)+tx(270,230,'Noise','',P,'start')+tx(270,250,'60 others','s','','start'));
+const ME=['Face to face','Call','Chat','Email'],MF=[['Each hears the other\'s tone',[1,1,0,0]],['Each sees the other\'s face',[1,0,0,0]],['Answers come within seconds',[1,1,.5,0]],['Can be reread later',[0,0,1,1]],['Can be revised before sending',[0,0,1,1]]];
+const mk=(x,y,v,w=1)=>v===1?`<circle cx="${x}" cy="${y}" r="9" fill="${G}"/>`+(w?tx(x+18,y+5,'yes','s','','start'):''):v===0?`<circle cx="${x}" cy="${y}" r="8" fill="none" stroke="${P}" stroke-width="2"/>`+(w?tx(x+18,y+5,'no','s','','start'):''):`<circle cx="${x}" cy="${y}" r="8" fill="none" stroke="${O}" stroke-width="2"/><path d="M${x} ${y-8}A8 8 0 0 0 ${x} ${y+8}Z" fill="${O}"/>`+(w?tx(x+18,y+5,'sometimes','s','','start'):'');
+const ml='What four channels allow. Face to face: tone, faces and quick answers, and nothing to reread or revise. A call: tone and quick answers. Chat: sometimes quick answers, can be reread and revised. Email: can be reread and revised.';
+$('fig-media').innerHTML=svg(1000,262,ml,ME.map((m,i)=>tx(400+i*160,24,m,'','','start')).join('')+MF.map(([t,v],j)=>{const y=62+j*42;return ln(10,y-22,990,y-22,'var(--line)',2)+tx(10,y+5,t,'','','start')+v.map((q,i)=>mk(410+i*160,y,q)).join('')}).join(''))
+ +svg(360,372,ml,['Face','Call','Chat','Email'].map((m,i)=>tx(50+i*86,18,m,'s')).join('')+MF.map(([t,v],j)=>{const y=52+j*60;return ln(4,y-22,356,y-22,'var(--line)',2)+tx(4,y+2,t,'s','','start')+v.map((q,i)=>mk(50+i*86,y+20,q,0)).join('')}).join('')+mk(14,358,1,0)+tx(28,363,'yes','s','','start')+mk(84,358,.5,0)+tx(98,363,'sometimes','s','','start')+mk(190,358,0,0)+tx(204,363,'no','s','','start'));
+/* noise: characters vanish in a fixed scattered order, so the same setting always looks the same */
+{const T='Please move the release of version 4.2 to Thursday the 20th at 6 pm and do not tell the client until I confirm.',key=/4\.2|20th|6 pm|not/g,K=new Set();let m;while(m=key.exec(T))for(let i=m.index;i<m.index+m[0].length;i++)if(/\w/.test(T[i]))K.add(i);
+ const idx=[...T].map((c,i)=>i).filter(i=>/\w/.test(T[i])),ord=idx.map(i=>[(i*7919+13)%1009,i]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);
+ const draw=()=>{const p=+$('n-range').value,n=Math.round(idx.length*p/100),g=new Set(ord.slice(0,n));$('n-pct').textContent=p+'%';
+  $('n-text').innerHTML=[...T].map((c,i)=>g.has(i)?'<i>_</i>':c).join('');const k=[...K].filter(i=>g.has(i)).length;
+  $('n-say').innerHTML=p===0?'Move the slider.':`${k} of the ${K.size} characters that carry the version, date, time and "not" ${k===1?'is':'are'} gone. ${p<25?'The sentence still reads.':p<45?'Most of the words can still be worked out. The missing digits can\'t be worked out at any setting.':'The words are going as well now.'}`};
+ const b=[...$('n-guess').children];b.forEach((x,i)=>x.addEventListener('click',()=>{b.forEach((z,j)=>{z.disabled=true;if(j===2)z.classList.add('yes');else if(j===i)z.classList.add('no')});$('n-body').hidden=false;draw()}));$('n-range').addEventListener('input',draw)}
+sorter('sort-2',['Write it','Talk live','Write, talk, then write'],[
+['You\'ve worked out who\'s on call for the next three months, and your five engineers need to know.',0,'It only has to be passed on, and people will look at it again and again. A meeting would give them nothing to look at.'],
+['Two of your senior engineers disagree about a design. Each has rejected the other\'s version in written comments, four rounds so far.',1,'The facts are on the page already. What\'s missing is an understanding of what the other is worried about. Write a short note of the result afterward.'],
+['A major customer has moved a deadline, so you have to rearrange the quarter\'s plan. Three teams are affected.',2,'There are facts to take in at their own pace, and a shared view to reach. If you start with the meeting, you read dates aloud to people who can\'t yet react to them.'],
+['Your team has finished a routine change of the database passwords. Another team asked to be told.',0,'One fact, and nothing to agree on.'],
+['You asked a colleague for a favor, and the one-line reply reads as angry. You aren\'t sure that it is.',1,'Text has dropped the tone that would settle it. Another text will have the same gap.'],
+['You want to split your team into two. Nobody in the team has heard about it yet.',2,'People need the proposal in writing to think about it, a conversation to find out what it means for them, and a record. Who hears first matters too. Lesson 6 covers that.']]);
+
+/* ---------- lesson 3 ---------- */
+const ga='Question: is the shift-swap feature finished? Said: the web page is done. The listener reasons: if all of it were done, yes would be shorter, so something is left out for a reason. Understood: the phone app is not done.';
+$('fig-gap').innerHTML=svg(1000,190,ga,tx(10,20,'Said','s','','start')+box(10,32,250,76,'"The web page is done."','',B,4)+ar(266,70,332,70,O)+tx(340,20,'Worked out by the listener','s','','start')+`<rect x="340" y="32" width="350" height="100" rx="3" fill="none" stroke="${O}" stroke-width="2" stroke-dasharray="6 5"/>`+L(358,62,['I asked about all of it.','If all of it were done, "yes" was shorter.','So something was left out for a reason.'],'','',25)+ar(696,70,752,70,O)+tx(760,20,'Understood','s','','start')+box(760,32,230,76,'The app isn\'t done','',G,4)+tx(10,160,'Can\'t be taken back','s','','start')+tx(760,160,'Can be: "...and so is the app"','s','','start'))
+ +svg(360,380,ga,tx(10,16,'Said','s','','start')+box(10,26,340,48,'"The web page is done."','',B,4)+ar(180,80,180,112,O)+tx(10,132,'Worked out by the listener','s','','start')+`<rect x="10" y="142" width="340" height="96" rx="3" fill="none" stroke="${O}" stroke-width="2" stroke-dasharray="6 5"/>`+L(22,170,['I asked about all of it.','If all were done, "yes" was shorter.','So something was left out for a reason.'],'','',25)+ar(180,244,180,276,O)+tx(10,296,'Understood','s','','start')+box(10,306,340,48,'The app isn\'t done','',G,4)+tx(10,374,'Can be canceled: "...and so is the app"','s','','start'));
+sorter('sort-3',['Stated','Only suggested'],[
+['The engineer testing shift swaps says, "Most of the tests pass." Was it stated that <i>some tests fail</i>?',1,'Cancel it: "Most of the tests pass. In fact, all of them do." Odd, and no contradiction. So it was suggested.'],
+['Finance tells you, "We finished the payroll check on Tuesday." Was it stated that <i>the check is finished</i>?',0,'"We finished the check on Tuesday, and it isn\'t finished" contradicts itself.'],
+['A colleague reports on a supplier whose service had been down: "They apologized and we renewed the contract." Was it stated that <i>we renewed because of the apology</i>?',1,'"...though the apology had nothing to do with it" can be added without contradiction. The order suggests the cause.'],
+['During a fault, an engineer writes to support, "Only the admin page is affected." Was it stated that <i>the customer pages are fine</i>?',0,'"Only" does state it. "Only the admin page is affected, and the customer pages are too" can\'t stand.'],
+['Last week a colleague sent you a proposal. Today they ask, "Have you had a chance to look at my proposal?" Was it stated that <i>a reply is late</i>?',1,'It\'s a question about the past. The reader will hear a reminder, and would be right to.'],
+['You ask a director about launching a feature to all customers. The answer is, "I\'d be comfortable with a pilot." Was it stated that <i>the director opposes a full launch</i>?',1,'A listener will conclude it, because the director stopped at a pilot. If a launch depends on this, ask: "And a full launch?"']]);
+const SO=[['Fix this.',0,'an order'],['Can you',1,'an ordinary request'],['I know you\'re busy. Would you be able to',1,'a careful request'],['No worries at all if not, but could you possibly',2,'a request that\'s easy to ignore']],SJ=[['look at the login issue',0,'To look. Looking and reporting nothing would satisfy it.'],['fix the login failure on tablets',1,'To fix one named failure.']],SW2=[['when you get a chance',0,'None. This competes with everything that has a date.'],['as soon as you can',.5,'Soon, by the engineer\'s own idea of soon.'],['by Wednesday at 5 pm',.8,'Wednesday, 5 pm. Nothing says what happens if it slips.'],['by Wednesday at 5 pm? Sales rehearses that evening for a customer',1,'Wednesday, 5 pm, and what it\'s for. If something has to give, the engineer can judge.']];
+{const fill=(i,a,v)=>{$(i).innerHTML=a.map((x,j)=>`<option value="${j}">${x[0]}</option>`).join('');$(i).value=v};fill('s-open',SO,1);fill('s-job',SJ,0);fill('s-when',SW2,0);
+ const go=()=>{const a=SO[$('s-open').value],b=SJ[$('s-job').value],c=SW2[$('s-when').value],q=a[1]>0;const txt=q?`${a[0]} ${b[0]} ${c[0]}${/\?/.test(c[0])?'.':'?'}`:`${b[0][0].toUpperCase()+b[0].slice(1)} ${c[0].replace('? ','. ')}.`;
+  $('s-out').innerHTML=`<div class="msg"><p>${txt}</p></div><table><tbody><tr><th>Sounds like</th><td>${a[2]}</td></tr><tr><th>The job</th><td class="${b[1]?'ok':'bad'}">${b[2]}</td></tr><tr><th>The deadline</th><td class="${c[1]>=.8?'ok':'bad'}">${c[2]}</td></tr></tbody></table><p class="small">${b[1]&&c[1]===1?(a[1]===2?'The facts survive. The opening still tells the reader that no is fine. Use it only when that\'s true.':q?'Polite, and nothing is hidden.':'Complete, and curt. The opening can be softened at no cost to the facts.'):'Change the opening and watch these two rows. They stay the same. Courtesy costs no facts.'}</p>`};
+ ['s-open','s-job','s-when'].forEach(i=>$(i).addEventListener('change',go));
+ const b=[...$('s-guess').children];b.forEach((x,i)=>x.addEventListener('click',()=>{b.forEach((z,j)=>{z.disabled=true;if(j)z.classList.add('yes');else if(j===i)z.classList.add('no')});$('s-first').innerHTML=(i?'<b class="ok">Yes, and the other one did too.</b> ':'<b class="bad">That one is harmless.</b> ')+'"Look at" hid the job and "when you get a chance" hid that there was a deadline. "Can you" only made it polite. Now change one part at a time.';$('s-body').hidden=false;go()}))}
+/* ---------- lesson 4 ---------- */
+{const r=$('t-range');r.addEventListener('input',()=>{$('t-val').textContent=r.value});
+ $('t-go').addEventListener('click',()=>{const g=+r.value,bar=(y,n,v,c)=>tx(146,y+19,n,'','','end')+`<rect x="158" y="${y}" width="${Math.max(3,v*2.3)}" height="28" fill="${c}" fill-opacity=".8"/>`+tx(168+v*2.3,y+19,v,'','','start');
+  $('t-out').innerHTML=svg(480,130,`Out of 120 songs: the tappers expected 60, you guessed ${g}, and 3 were named.`,bar(6,'tappers expected',60,P)+bar(46,'you guessed',g,S)+bar(86,'actually named',3,G))+`<p>Three. That's 2.5%, where the tappers expected half. ${g>12?'Your guess was high too.':'You were close, perhaps because nobody had put the tune in your head.'} People who were told the tune and only watched also expected about 50%. Knowing the answer was enough.</p>`})}
+const gl='What each person knew. Only you: the demo is on March 13, only tablets fail, it is for the test site. Shared: there is a login issue somewhere in the service. Only the engineer: a lockout ticket from January, so there are two login issues, and how much is left to do on shift swaps.';
+const GM=['The demo is on March 13','Only tablets fail','It\'s for the test site'],GS=['There\'s "a login','issue" somewhere','in the service'],GE=['A lockout ticket from January','So: two login issues','Shift swaps need all week'];
+$('fig-ground').innerHTML=svg(1000,250,gl,`<rect x="10" y="40" width="620" height="150" rx="60" fill="none" stroke="${B}" stroke-width="2"/><rect x="370" y="40" width="620" height="150" rx="60" fill="none" stroke="${O}" stroke-width="2"/>`+tx(190,24,'You','',B)+tx(810,24,'The engineer','',O)+tx(500,24,'Both','',G)+lines(195,92,GM,'','','middle',28)+lines(500,92,GS,'',G,'middle',28)+lines(805,92,GE,'','','middle',28)+tx(195,222,'never written down','',P)+tx(805,222,'never mentioned','',P))
+ +svg(360,410,gl,`<rect x="10" y="8" width="340" height="230" rx="34" fill="none" stroke="${B}" stroke-width="2"/><rect x="10" y="146" width="340" height="230" rx="34" fill="none" stroke="${O}" stroke-width="2"/>`+tx(180,34,'Only you','s',B)+lines(180,62,GM,'','','middle',26)+tx(180,168,'Both','s',G)+lines(180,192,['There\'s "a login issue"','somewhere in the service'],'',G,'middle',24)+tx(180,264,'Only the engineer','s',O)+lines(180,292,GE,'','','middle',26)+tx(180,400,'Neither side said its part aloud','',P));
+const EV=[['Says "Okay"','"Okay."','"Okay."',0],['Gives a reply that fits','"Is the demo account ready?"','"Can I take the site down?"',1],['Says it back in their own words','"Fixed on the test site."','"Fixed on the live service."',1],['Starts where you can see it','Opens the test site','Plans a night release',1]],el='Four signs, and how each looks when the engineer has it right and when the engineer has it wrong. Okay looks the same in both cases. A reply that fits, saying it back and starting the work all look different, so each would show the mistake.';
+$('fig-evidence').innerHTML=svg(1000,300,el,tx(10,22,'The engineer...','s','','start')+tx(290,22,'if they have it right','s',G,'start')+tx(545,22,'if they have it wrong','s',P,'start')+tx(800,22,'Would you notice?','s','','start')+EV.map(([a,b,c,d],i)=>{const y=40+i*64;return `<rect x="280" y="${y}" width="240" height="46" rx="3" fill="none" stroke="${G}" stroke-width="2"/><rect x="535" y="${y}" width="240" height="46" rx="3" fill="none" stroke="${P}" stroke-width="2"/>`+tx(10,y+29,a,'','','start')+tx(400,y+29,b,'s')+tx(655,y+29,c,'s')+tx(800,y+29,d?'Yes, they differ':'No, they\'re the same','',d?G:P,'start')}).join(''))
+ +svg(360,540,el,EV.map(([a,b,c,d],i)=>{const y=20+i*136;return tx(4,y,a,'','','start')+`<rect x="4" y="${y+12}" width="352" height="30" rx="3" fill="none" stroke="${G}" stroke-width="2"/><rect x="4" y="${y+48}" width="352" height="30" rx="3" fill="none" stroke="${P}" stroke-width="2"/>`+tx(12,y+32,'right: '+b,'s','','start')+tx(12,y+68,'wrong: '+c,'s','','start')+tx(4,y+98,d?'They differ, so you\'d notice':'The same, so you\'d never know','s',d?G:P,'start')}).join(''));
+/* ---------- lesson 5 ---------- */
+sorter('sort-5',['Nobody owes anything','The engineer owes something','You owe something'],[
+['<b>You:</b> "The tablet login is failing."',0,'A report. It may be meant as a request, and the engineer may hear one. Nothing has been asked, though, and nobody could be blamed for treating it as news.'],
+['<b>You:</b> "Could you fix it by Wednesday at 5?"',1,'The engineer now owes an <i>answer</i>. The engineer doesn\'t owe the fix yet.'],
+['<b>Engineer:</b> "I could do Thursday at 9."',2,'A counteroffer. The engineer has put something on the table, and you have to take it or leave it. Until then neither date is agreed.'],
+['<b>You:</b> "Too late. Sales has to rehearse on Wednesday night. Could you do Wednesday at 8 pm?" <b>Engineer:</b> "Yes."',1,'A promise. The engineer owes a working login by 8 pm on Wednesday.'],
+['<b>Engineer,</b> Wednesday at 7 pm: "It\'s on the test site. Can you check it?"',2,'The engineer has reported that it\'s done. You owe a check, and a yes or no. This is where many exchanges stop, with each side thinking that the other has it.'],
+['<b>You:</b> "Checked, it works. Thanks."',0,'Closed. The thanks matters less than "it works", which ends the engineer\'s obligation.']]);
+const LP=[['Ask','"Could you, by Wednesday?"','owed: an answer'],['Agree','"Yes." or "Thursday." or "No."','owed: the work'],['Report done','"It\'s on the test site."','owed: a check'],['Accept','"It works. Closed."','nothing owed']],la='Four moves of a request. Ask, leaving an answer owed. Agree, leaving the work owed. Report done, leaving a check owed. Accept, leaving nothing owed. The second and fourth moves are the ones that often go missing.';
+$('fig-loop').innerHTML=svg(1000,220,la,LP.map(([a,b,c],i)=>{const x=10+i*252,m=i%2;return `<rect x="${x}" y="30" width="222" height="84" rx="3" fill="none" stroke="${m?P:B}" stroke-width="${m?3:2}" ${m?'stroke-dasharray="8 5"':''}/>`+tx(x+111,62,(i+1)+'. '+a)+tx(x+111,90,b,'s')+tx(x+111,142,c,'',i===3?G:O)+(i<3?ar(x+226,72,x+248,72,O):'')}).join('')+tx(373,188,'often skipped','',P)+ar(373,170,373,154,P)+tx(877,188,'often skipped','',P)+ar(877,170,877,154,P)+tx(121,188,'your moves: 1 and 4','s')+tx(625,188,'the engineer\'s moves: 2 and 3','s'))
+ +svg(360,480,la,LP.map(([a,b,c],i)=>{const y=6+i*120,m=i%2;return `<rect x="10" y="${y}" width="250" height="70" rx="3" fill="none" stroke="${m?P:B}" stroke-width="${m?3:2}" ${m?'stroke-dasharray="8 5"':''}/>`+tx(135,y+28,(i+1)+'. '+a)+tx(135,y+52,b,'s')+tx(50,y+96,c,'',i===3?G:O,'start')+(i<3?ar(30,y+74,30,y+114,O):'')+(m?tx(270,y+32,'often','s',P,'start')+tx(270,y+50,'skipped','s',P,'start'):'')}).join(''));
+
+/* ---------- lessons 6 and 7 ---------- */
+const ST=[['Your team','Two stayed late to make Wednesday','"Wasn\'t our work good enough?"'],['The account manager','Has told the bakeries "this week"','"What do I tell my customer?"'],['Customer support','Has a help page ready for Wednesday','"What goes out tomorrow?"']],sl='One sentence, we\'re moving the shift-swap release from Wednesday to next Tuesday, reaches three groups. Your team, two of whom stayed late to make Wednesday, hears: wasn\'t our work good enough? The account manager, who has told the bakeries this week, asks: what do I tell my customer? Customer support, with a help page ready for Wednesday, asks: what goes out tomorrow?';
+$('fig-setting').innerHTML=svg(1000,290,sl,`<rect x="10" y="100" width="240" height="86" rx="3" fill="none" stroke="${B}" stroke-width="2.4"/>`+lines(130,137,['"We\'re moving the release','to next Tuesday."'],'','','middle',25)+ST.map(([a,b,c],i)=>{const y=14+i*94;return ar(256,143,318,y+38,O)+`<rect x="326" y="${y}" width="320" height="76" rx="3" fill="none" stroke="${S}" stroke-width="1.8"/>`+tx(342,y+32,a,'','','start')+tx(342,y+56,b,'s','','start')+ar(652,y+38,694,y+38,O)+tx(706,y+43,c,'',P,'start')}).join(''))
+ +svg(360,436,sl,`<rect x="10" y="6" width="340" height="66" rx="3" fill="none" stroke="${B}" stroke-width="2.4"/>`+lines(180,34,['"We\'re moving the release','to next Tuesday."'],'','','middle',24)+ST.map(([a,b,c],i)=>{const y=100+i*114;return (i===2?ln(24,76,24,y+48,O):'')+ar(24,y+48,39,y+48,O)+`<rect x="40" y="${y}" width="310" height="96" rx="3" fill="none" stroke="${S}" stroke-width="1.8"/>`+tx(52,y+26,a,'','','start')+tx(52,y+50,b,'s','','start')+tx(52,y+78,c,'',P,'start')}).join(''));
+const k2=(d,t)=>d/t>.5?G:P;
+$('fig-tick').innerHTML=svg(520,172,'Requests done within a week. With a ticket, 17 of 18. Without a ticket, 4 of 14.',tx(0,16,'Each square is one request. Filled: done within a week','s','','start')+[['With a ticket',17,18],['Without a ticket',4,14]].map(([n,d,t],i)=>{const y=46+i*66;return tx(0,y,n,'','','start')+Array.from({length:t},(_,k)=>`<rect x="${1+k*23}" y="${y+10}" width="18" height="18" rx="2" fill="${k<d?G:'none'}" stroke="${k<d?G:P}" stroke-width="2"/>`).join('')+tx(430,y+25,d+' of '+t,'',k2(d,t),'start')}).join(''));
+sorter('sort-6',['Cybernetic','Pragmatic','Rhetorical','Sociocultural'],[
+['A bank\'s computers sent out a warning by email, and it bounced. The head of operations says, "Nothing told the sender that it had failed, so nobody sent it again."',0,'A signal was lost and no feedback came back. This is the cybernetic view: a system that can\'t see its own errors can\'t correct them.'],
+['A team wrote a strong case for a bigger budget. Their director says, "It was perfectly clear, and you sent it to somebody who can\'t approve it."',2,'The audience had no power to act. The rhetorical tradition starts from who\'s listening and what they can do.'],
+['A new engineer left a request until the next day and was told off for it. A colleague explains, "In this team \'when you get a chance\' means today. The new one wasn\'t to know."',3,'The meaning lives in the group\'s habits, and the newcomer hasn\'t picked them up yet.'],
+['A report came in late. The analyst\'s lead says, "The analyst said \'I\'ll try\', and the client heard a promise."',1,'The question is which act was performed, and what "try" suggested. Those are Lessons 3 and 5.'],
+['A company announces changes at its Friday meeting. Once, a small change was announced on a Monday, and people panicked. "Monday told them it was an emergency," says the office manager.',3,'A shared routine gives the exception its meaning. The rhetorical tradition could claim this one too, as a matter of timing.']]);
+
+const W=[['lesson-2','1. Did it arrive?',[2]],['lesson-3','2. Was it understood as meant?',[3,4]],['lesson-5','3. What did it do?',[5,6]]];
+const SEQ=['start','lesson-1','lesson-2','lesson-3','lesson-4','review-1','lesson-5','lesson-6','lesson-7','review-2'];
+/* ---------- exercises ---------- */
+exercises('x-1',{tactical:[
+  ['Apply','Two teams at a software company share a spare server, where they try out changes before customers see them. You run the servers, and you\'d like to switch this one off to save money. You message a colleague in the other team: "Do we still need the spare server?" The answer is "No", so you shut it down. That afternoon two people in the other team can\'t test their work. Which of the three questions was the first to get a no, and what would have caught it?','The second, whether it was understood as meant. It arrived and was answered. By "we" you meant everyone who might use it, and your colleague took "we" to mean your team. An answer of "no" can\'t reveal that. Saying what you\'d do with the answer would have: "I\'ll shut it down at noon today if nobody in either team uses it. Is anyone using it?"'],
+  ['Analyze','A company wants staff to hand in expense claims within 30 days. The finance director sends everybody a clear, well-written memo about it, and then three reminders. Only 60% of claims come in on time, as before. The director asks you to help with a fourth reminder. What do you need to know before you write anything?','Which of the three questions is failing for the people who are late. Ask five of them what the rule is. If they can\'t say, it\'s the first or the second, and another message may help. If they can state the rule and its reason, the message has worked as far as messages can, and the cause is elsewhere: the form is slow, or nobody minds. More reminders also have a cost: they teach people that messages on this subject can be ignored.'],
+  ['Analyze','You lead a project that will change how three departments order supplies. You email the plan to the department heads and finish with: "If there are any objections, speak up by Friday. Otherwise we go ahead." On Friday you\'ve heard nothing. What does that tell you?','Very little. It fits "I agree", "I didn\'t see it", "I saw it and didn\'t realize it affects me" and "I object and don\'t think it\'s worth the fight". The sentence settles who carries the blame, and it doesn\'t tell the four apart. It\'s fair when the stakes are low and the change is easy to undo. When either is untrue, get a yes from the people affected.'],
+  ['This week','<p><b>Find out where one message of yours went wrong.</b></p><p>Open your sent messages from the past two weeks. Pick one that needed a result and got silence, a wrong result, or a slow one.</p><ol><li>Write down what you wanted to be different in the world because of it, in one sentence.</li><li>Ask the three questions in order. For each, write what you <i>observed</i>, as opposed to what you assume. Where you\'ve observed nothing, write "unknown".</li><li>Find the first question you can\'t answer with a yes. If it\'s unknown, ask the person: "When you read my note about X, what did you take it to be asking for?"</li><li>Rewrite the message to repair that point, and send it if it\'s still live.</li></ol><p><b>Done when:</b> you have both versions side by side, and a colleague who reads only the new one can say what\'s asked, of whom and by when.</p>','<ul><li>The result you wanted is something a third person could check. "The engineer knows it\'s important" can\'t be checked. "The tablet login works before Thursday" can.</li><li>At least one answer is "unknown". If all three came easily, you\'ve probably written down assumptions.</li><li>The rewrite changes what that point calls for and leaves the rest alone. If it didn\'t arrive, that means another channel, person or subject line. If it was misunderstood, a fact that was missing. If it did nothing, an agreement about what gives way.</li><li><b>The usual mistake</b> is a rewrite that only says the same thing more urgently. Compare the two versions. If the reader learns no new fact from the second, the trouble is still there.</li></ul>','What good looks like']],
+ strategic:[
+  ['Judge','<p>A team of eight runs a company\'s internal systems. Its members send each other, and other teams, about 120 requests a week. Some get misread, and a new lead wants to put a stop to that. The lead proposes that every request be checked: the receiver says it back, 3 minutes for each of two people. In the last 13 weeks, without checks, nine requests were misread. Seven came to light the same day and cost an hour each. Two came to light after three weeks and cost 30 hours each. Do you adopt the rule for the next 13 weeks, change it, or refuse it? Say what result would make you switch.</p>','<p>Change it. The full rule costs 120 × 6 minutes = 12 hours a week, or 156 hours over the 13 weeks. All nine misreadings together cost 7 + 60 = 67 hours, so the rule loses even if it catches everything.</p><p>The 60 hours came from two requests whose errors stayed hidden. Check the requests where a mistake would be found late or is hard to undo. Ten of those a week is one hour a week, or 13 hours in all.</p><p>Refusing is right if nobody can say in advance which requests those are. The full rule is right where a misreading can hurt somebody, because then hours are the wrong measure. Switch if the next costly misreading was on a request that you had chosen not to check.</p><p><b>The usual miss</b> is to argue about diligence and trust, and never do the sum.</p>','Compare your answer']]});
+exercises('x-2',{tactical:[
+  ['Apply','A software company runs its service separately in Europe and in the United States. A new version, 3.1, is ready, but a European customer needs the old one, 3.0, for a few more days. You have to tell the engineers who put new versions live, and your draft says: "Don\'t deploy 3.1 to the EU region before the 5th." Rewrite it so that every fact that could be lost has something to back it up.','Each fact that can\'t be guessed gets a partner. For example: "Hold version 3.1 in the EU region until Wednesday, March 5. Version 3.0 stays live there until then. All other regions can deploy today." "Hold" backs up "don\'t". The weekday backs up the date. Saying what stays live backs up the version number. Extra politeness or capital letters would protect none of it.'],
+  ['Apply','A manager is reorganizing a department of 30 people. The manager posts the plan, one page long, in the department\'s chat channel, and answers questions in writing under it for two days. Lesson 2 gave messages two jobs: passing on facts, and agreeing on what they mean. Which was done well here, and which wasn\'t?','Passing on was done well: the plan can be read at each person\'s pace and reread. Agreeing what it means was done badly. In a thread the questions come one at a time, out of order, and only from people willing to ask in public. A live conversation in small groups, after people have read the page, would do that job better.'],
+  ['This week','<p><b>Test one message on the channel it will travel on.</b></p><p>Take a message you\'re about to send that holds at least two facts that somebody will act on, such as a date, an amount, a version or a name.</p><ol><li>Send it to yourself first. Read only what the phone\'s notification shows. Write down what a busy person would know from that alone.</li><li>Mark every fact that the reader couldn\'t guess if it were damaged. Give each one a partner: a weekday for a date, a total for a list, a positive form for a "not".</li><li>Record yourself on your phone giving the same message as a 30-second voicemail. Play it back once, without stopping, and write down the facts you hear.</li><li>Compare your list with the original, fix what was lost, and send it.</li></ol><p><b>Done when:</b> every date, number and name in the sent message has a partner, and a colleague who hears the recording once writes all of them down correctly.</p>','<ul><li>The notification shows what\'s needed and by when. If it shows "Hi, hope you\'re well, just a quick", move the request up.</li><li>After one hearing, every date, number and name on your list is right, and you could say which one was the deadline.</li><li>The partners are facts. "URGENT" and bold type protect nothing.</li><li><b>The usual mistake</b> in the recording is to rush the numbers, because you know them. Slow down for each, and say the important one twice, in two forms: "Thursday, the 14th. That\'s this Thursday."</li></ul>','What good looks like']],
+ strategic:[
+  ['Judge','<p>Eleven people build one product. Seven share an office. Four are nine hours away, with one working hour a day in common. Six months ago you ruled that all design discussion happens in writing, because the four kept hearing of decisions afterward. Now they don\'t. But a design question takes six days to settle, where it used to take two, and two threads ran to ten rounds. The seven want the rule gone. What do you decide for the next six months, and what would make you reverse it?</p>','<p>A strong answer keeps what the rule was for, which is that nobody finds out afterward, and repairs the part that fails. For example: every design question starts and ends in writing. A thread that reaches three rounds goes to a call in the shared hour, and the result is written in the thread the same day.</p><p>It names the cost: the shared hour is now spoken for, and the four take most of their calls at the edge of their day, so the slot should move. It says what would reverse it, such as another decision that the four learn of late, or a median still above four days.</p><p>Keeping the strict rule is defensible if the slow questions are rare and nothing waits for them. Dropping it is the weak choice, because the harm that it stopped comes back. <b>The usual miss</b> is to argue that one channel is better.</p>','Compare your answer'],
+  ['Your work','<p><b>Write a one-page channel agreement for your team.</b></p><p>Choose the four or five kinds of traffic that take up most of your team\'s attention, such as incidents, decisions, questions, status and design disagreements. For each, decide:</p><ol><li>Where it starts, when it must move to a live conversation, and where the result is written down.</li><li>How fast a reply can be expected. Put a number on it.</li><li>What it costs: who gets interrupted, who\'s left out by time zone or access, what becomes hard to find later.</li></ol><p>Then name one channel you\'d close, and what would be lost. Take the page to the team as a proposal, with the one rule you most expect them to argue with at the top. Say what you\'d need to see after three months to drop it.</p>','<ul><li>Each rule can be broken, so that you\'d know. "Use chat sensibly" can\'t be broken. "A design thread that reaches three rounds moves to a call the same day" can.</li><li>Every live conversation ends in writing, in a place that has a name.</li><li>Every choice has a cost beside it. Fast replies to incidents cost somebody\'s focus, so you\'ve said whose, and on which days.</li><li>You\'ve left something unsettled on purpose, and can say why it isn\'t worth a rule.</li><li><b>The usual mistake</b> is a list of tools with a purpose beside each. People already know what the tools are for. They don\'t know when to leave one for another, and how long silence is allowed to last.</li></ul>','What good looks like']]});
+exercises('x-3',{tactical:[
+  ['Apply','You\'re choosing a software supplier. Your staff need to get into the product with their normal company password, which is called single sign-on. You ask: "Does your product support single sign-on?" The supplier replies: "Single sign-on is on our roadmap, and several customers have built it themselves with our tools." What was said, what was suggested, and what do you write back?','Said: it\'s planned, and some customers have built something of their own. Suggested: you could have it working soon. "Yes" would have been shorter, so the answer today is no. Write back with a question that only a fact can answer: "So that I report this correctly: is single sign-on available in the product today? If not, will you commit to a date in the contract?"'],
+  ['Apply','Auditors arrive on Monday the 27th. They\'ll want the list of who has access to the payroll system, and a colleague in another department has to check that list first. You\'ve written to the colleague: "Hey, no rush, but it\'d be great if the access review could get some attention at some point this month." Rewrite it so that the asking stays soft and the facts are plain.','For example: "I know it\'s a heavy month. Could you finish the access review by Friday the 24th? The auditors pull the records on Monday the 27th. If the 24th won\'t work, tell me this week and I\'ll find someone to help." The softening is in the first sentence and in the offer. The courtesy can stay, because it wasn\'t what hid the deadline.'],
+  ['Analyze','Sam, an engineer in your team, is up for promotion. A committee that doesn\'t know Sam will decide, and it has only your written review to go on. You write: "Sam\'s documentation is excellent." Sam\'s design work is also strong, and you left that out to keep the review short. What will the committee conclude?','That something is missing. The committee expects as much as is needed about an engineer, and finds praise for documentation only. Readers will conclude that you had nothing good to say about the design work. You can\'t be quoted as saying so, and it has the effect of a criticism anyway. Add the sentence.'],
+  ['This week','<p><b>Find the facts that you softened.</b></p><p>Take your last ten requests to other people, from chat or email.</p><ol><li>Underline each softening phrase. Mark it <b>A</b> if it softens the asking ("would you be able to"), or <b>F</b> if it softens a fact: the job, the deadline, the reason, or whether it\'s optional.</li><li>For each F, write the fact that you had in your head.</li><li>Pick one that\'s still open and send a repaired version. Keep the courtesy.</li><li>Then do it aloud. Record yourself making the same request, as if on a call, in under 20 seconds. Play it back and write down the job, the date and the reason, from the recording only.</li></ol><p><b>Done when:</b> the repaired request is sent, and a colleague can find the job, the date and the reason for the date in it.</p>','<ul><li>You can point to at least two F phrases in ten messages. "Quick", "just", "at some point" and "look at" are the usual ones. If you found none, check the requests that you sent to people senior to you.</li><li>The repaired message has a verb that can be finished, a date, and the reason for the date. It\'s still polite when read aloud.</li><li>In the recording, the date comes out at normal volume, and the sentence ends after it. Listen for a trailing "...but, you know, whenever works".</li><li><b>The usual mistake</b> is adding "no pressure" to a request that does carry pressure. The reader has to choose which half to believe, and may choose the comfortable one.</li></ul>','What good looks like']],
+ strategic:[
+  ['Judge','<p>You lead 14 engineers, who review each other\'s code before it goes live. Reviews were slow, and the comments were often too polite to be clear. So six months ago you set a norm: "Say exactly what you mean." Median review time fell from three days to two. Comments written by the four newest people fell by half. Twice, one of them told you privately about a risk that they hadn\'t raised in the review. Do you keep the norm, change it or drop it for the next two quarters? What would you watch?</p>','<p>The norm may have done two things at once: made the facts plain, which would help the speed, and removed the courtesy that lets junior people disagree. Those can be separated.</p><p>For example: each comment is marked "needed" or "optional" with its reason, and the asking may be as soft as people like. Add a question to each review: "What worries you that isn\'t written here?" Watch the number of risks raised in the review, and by whom. If the four still write half as much after a quarter, the norm wasn\'t the cause, or not the only one.</p><p>Keeping it unchanged is defensible only if you find another way to hear about risks. Six months and four people don\'t prove what caused what, and a good answer says so. <b>The usual miss</b> is to defend directness as a value. Nobody can say everything that they mean, so people will go on inferring from what was left out.</p>','Compare your answer'],
+  ['Your work','<p><b>Decide what to state and what to leave unsaid.</b></p><p>Choose a delicate message that you\'ll have to give in the next month or two: a project won\'t continue, a candidate was passed over, a date you gave can\'t be kept. Write three lists before you draft anything.</p><ol><li><b>State:</b> what people must be able to quote back. Include the fact you\'d most like to avoid.</li><li><b>Leave to be inferred:</b> what readers will work out from what you\'ve said. Write down what you expect them to conclude, and check that you\'re content for it to be repeated.</li><li><b>Decline to say:</b> what you know and won\'t share, and the exact sentence you\'ll use if somebody asks.</li></ol><p>Then decide who hears it first, what it will cost you with each group, and what would make you move something from the third list to the first.</p>','<ul><li>The uncomfortable fact is in the first list. If it\'s in the second, readers will reach it anyway, and will also learn that you avoided it.</li><li>Nothing in the second list is something you\'d deny if it were said aloud. If you would, move it to the third.</li><li>The sentence for the third list is true and says that something is being withheld. For example: "There\'s a personnel side to this that I can\'t discuss. What I can tell you is that the team stays together."</li><li>You\'ve named a cost. Stating a passed-over candidate\'s reason plainly may bring a hard conversation this week, and the alternative is a worse one in six months.</li><li><b>The usual mistake</b> is to treat hints as kindness. A hint hands the unpleasant work to the other person, and you don\'t find out what they concluded.</li></ul>','What good looks like']]});
+exercises('x-4',{tactical:[
+  ['Apply','Your team looks after a booking system for hotels. While you move offices, a team in another city will run it for two weeks. You\'ve written a handover document, and you have half an hour with them on a call. Which three things do you ask them to say back, and which do you leave to the document?','Say back what would be costly to get wrong and hard to notice: for example, when to wake somebody up, which customer must never see a maintenance page, and what the team may change without asking you. Leave addresses, commands and schedules to the document, because those need to be exact and can be looked up. The mistake is asking for a recap of everything, which tests memory.'],
+  ['Analyze','The founder of a company of 200 presents a new strategy to the whole staff, and gets warm applause. The next week three departments act on three different ideas of what the strategy is, and the founder is astonished. Use the chart of four signs in Lesson 4 to explain why.','Applause is like "Okay". It shows attention and goodwill. In a hall the founder received no relevant replies, no one said the strategy back, and nobody was seen acting on it. The founder, who knew what was meant, took applause for understanding. A cheap repair is to ask each department head that day to write two sentences on what will change in their department.'],
+  ['This week','<p><b>One handover, said back.</b></p><p>Choose a task that you\'ll hand to somebody this week.</p><ol><li>Record yourself explaining it on your phone, in 90 seconds or less, as if to that person.</li><li>Play it back. Write down every name, abbreviation, "the X thing" and "as usual". Mark the ones that you couldn\'t swear the person would read as you do.</li><li>Explain it to the person, with those replaced. Then ask, in your own words: "What are you going to do first, and what would make you stop and call me?"</li><li>Write down each difference between the answer and what you had in mind.</li></ol><p><b>Done when:</b> you have the other person\'s first step and stop point in their own words, and a list of the differences, even if it\'s empty.</p>','<ul><li>The recording gives up at least three marked terms. If there are none, play it to somebody outside the team.</li><li>Your question can\'t be answered with yes. You waited for the whole answer without helping.</li><li>You found at least one difference, and you can say whether it was in what you said or in what you left out. In most cases it will be what you left out. That\'s an estimate from practice.</li><li><b>The usual mistake</b> is to finish the other person\'s sentence, or to nod at the first right word. You\'d be hearing your own explanation in their words.</li></ul>','What good looks like']],
+ strategic:[
+  ['Judge','<p>A warehouse runs three shifts a day, every day. Last year five costly mistakes were traced to shift handovers, at about $9,000 each. Four of the five concerned something that had changed during the shift. The operations director wants the incoming lead to say back the whole handover, which adds 10 minutes for both leads. The leads call it patronizing. What do you recommend for the next six months?</p>','<p>Say back only what changed during the shift, and what would make the incoming lead call the outgoing one.</p><p>Three handovers a day is 1,095 a year. Ten minutes for two people makes 365 hours. Three minutes makes about 110 hours, and aims at the kind of item behind four of the five mistakes. If a lead\'s time costs $50 an hour, the full version costs $18,250 a year and the short one about $5,500. The mistakes cost $45,000, so even the full version could pay. The short one gets most of the benefit for under a third of the cost, and the leads are likelier to do it properly.</p><p>Take the objection seriously. Have the outgoing lead ask for it: "What have you got, so I can hear what I left out?" The full version is right if the handover is short, or if a miss can injure somebody. Change your mind if the next mistake comes from an item that nobody thought had changed.</p><p><b>The usual miss</b> is to choose a side between safety and respect. The form of the check can be changed to fit both.</p>','Compare your answer']]});
+exercises('x-5',{tactical:[
+  ['Apply','A team keeps a written guide to dealing with breakdowns, and last night it turned out to be badly out of date. In the next morning\'s meeting somebody says, "Someone should really update the guide." Everybody nods. Who owes what after that, and what one sentence would have changed it?','Nobody owes anything. It sounds like a request and is addressed to no one, so the nods commit nobody. "Priya, could you update the guide by the 18th, or tell us who could?" has a person, a job, a date and an easy way to decline. Volunteering is as good: "I\'ll do it by the 18th."'],
+  ['Analyze','You ask a colleague in the legal department to read a contract that you need to sign next Monday. The reply is: "I\'ll try to get to it this week." Is that a promise, and what do you write back?','It commits the speaker to an attempt, which nobody can check. Listeners often keep "this week" and drop "try". In Lesson 3\'s terms the word "try" suggests doubt, because "I\'ll do it this week" was available and wasn\'t used. Treat it as an honest sign of doubt and respond to that: "What could stop it?" Then ask for a promise that can be kept, such as an update on Thursday.'],
+  ['This week','<p><b>Close one open request.</b></p><p>Look back at your last ten exchanges that involved work, in messages or your notes from calls.</p><ol><li>Label each line of two of them: report, request, promise, declaration, or none. Write down who owes what at the end.</li><li>List the requests, yours and other people\'s, in which the second or the fourth move is missing.</li><li>Choose one of your own and send the missing move. Either ask for a yes, a no or another date, or tell somebody that their work was accepted and it\'s closed.</li><li>Choose one where you\'re the one who gave a thumbs-up. Turn it into a promise with a date, or decline it today.</li></ol><p><b>Done when:</b> two messages are sent, and each of the two requests shows a yes with a date, a no, or "closed" in writing.</p>','<ul><li>You found more missing second moves than you expected, and at least one of them is yours.</li><li>Your message has room for a no. "Can you still do this by Friday? If not, tell me today and I\'ll drop the export from the demo" works, because it says what you\'ll do with the no.</li><li>If you declined, you did it in two sentences: the no, and what you can offer or who might help. An explanation of a paragraph invites negotiation.</li><li><b>The usual mistake</b> is "Just checking in on this!" It asks for nothing, and it\'s answered with "Still on my list." Ask for an act.</li></ul>','What good looks like']],
+ strategic:[
+  ['Judge','<p>You run the office of a department of 120 people that holds 30 regular meetings a week. People complain that what\'s agreed there doesn\'t get done. You sampled 40 meetings and found 62 actions in the notes. Of those, 24 were done by their date. In 21 cases the person named had never agreed aloud. The head of the department wants every agenda item to end with "who does what by when". The weekly design discussion already tried it, and its attendance has dropped. Decide for the next quarter: which meetings, what rule, and what you\'d measure.</p>','<p>The gap is in the second move. A third of the actions (21 of 62) were assigned to someone who never said yes, and only 24 of 62, or 39%, were done on time. So the useful rule is about agreeing: an action counts only when the person named has said yes, no or another date.</p><p>Apply it in meetings that exist to decide or to assign. For the design discussion, end with one question: "Did we ask anything of anyone?" If not, write "no action" and leave it there. Forced into every item, the rule makes people offer small, safe promises.</p><p>Measure the share done by the date, and count declined actions as a good result, since somebody can plan around them. A single rule for every meeting is defensible if you need it to be simple for one month. You\'d change course if agreed actions are done no more often than the others, because then the cause is workload.</p><p><b>The usual miss</b> is to blame the meetings and add a template.</p>','Compare your answer'],
+  ['Your work','<p><b>Review your standing promises.</b></p><p>List everything that you or your team are on the hook for with others: dates, support hours, "we\'ll always answer the same day", a favor that became a duty. Include what people <i>believe</i> you\'ve promised, even if you never said it. Aim for eight to twelve lines.</p><ol><li>Beside each: who holds it, what it costs you a month in hours, and whether you had the right to make the promise, could have kept it, and meant to.</li><li>Choose two to withdraw or renegotiate. Write the message for each: what you said, what changes, from when, what you offer instead.</li><li>Decide the order and the channel. Who would be angry to hear of it from somebody else?</li><li>Choose one to keep even though it\'s a bad bargain, what it buys, and what would end it.</li></ol>','<ul><li>At least two lines are promises that nobody remembers making. They came from a habit, and somebody now depends on them.</li><li>Each withdrawal says plainly that there was a commitment. "We\'ve never officially supported weekends" will be read as a dodge by the people you\'ve been answering on Saturdays.</li><li>The change has a date far enough ahead for people to adapt, and an offer that costs you less than the promise did.</li><li>The order puts the person with the most to lose first, in a conversation, with the written version the same day.</li><li><b>The usual mistake</b> is to let a promise lapse silently in the hope that nobody notices. You save one awkward conversation, and your other promises lose value.</li></ul>','What good looks like']]});
+exercises('x-6',{tactical:[
+  ['Apply','You manage the team that runs a company\'s invoicing. On Tuesday some customers were billed twice, and you need to go through it with the engineer who ran the job. It isn\'t a disciplinary matter. Two people were dismissed last month. Write the message that sets up the talk.','For example: "Can we go through Tuesday\'s invoice run together at 11? I want to understand how the duplicate got past the check, so that we can fix the check. You\'re not in trouble over this." It names the topic, the purpose and the frame, and keeps the wait short. The last sentence is there because of last month, and may only be written if it\'s true. "Nothing to worry about!" wouldn\'t do the same job, because it doesn\'t say what the talk is for.'],
+  ['Analyze','A department of 50 gets a new director. At the first meeting the director says, "I\'m here to listen." Afterward the talk in the corridor is about who\'s going to lose their job. Explain that with the idea of a frame. What should the director have said?','Some new directors begin by listening and end with a reorganization. Staff remember that, so they have a frame ready: "this is how it starts". If the last director left suddenly, it fits even better. And there\'s no record yet that would make the sentence believable. Better wording can\'t supply one, so the director needs something that staff can check, such as "No changes to teams before June, and I\'ll publish what I hear."'],
+  ['This week','<p><b>Set the frame for one message or conversation.</b></p><p>Pick something that you have to announce or raise in the next few days and that could be taken badly.</p><ol><li>Write down what the reader will think is going on when they see the sender and the first line. Be pessimistic.</li><li>Write the opening sentence that puts the right frame in place: what this is about, what it isn\'t, and what happens next. Only include what\'s true.</li><li>Say the first 30 seconds aloud and record it. Listen for the moment when the listener would first know what the conversation is about.</li><li>Send it or say it. Afterwards, ask one person: "When you saw that, what did you think it was going to be about?"</li></ol><p><b>Done when:</b> the message is sent or said, and you\'ve written down one reader\'s answer to step 4 beside your guess from step 1.</p>','<ul><li>The topic and the purpose are clear within the first 10 seconds of the recording. Count them.</li><li>The opening names what the person is likely to be worried about, without naming a worry that they didn\'t have.</li><li>It contains no false comfort. If the news is bad, the opening says so: "I\'ve got difficult news about the project."</li><li>You learned something from the last question, even if only that your guess in step 1 was wrong.</li><li><b>The usual mistake</b> is a warm-up: thanks, context, the history of the project. Listeners spend it guessing, and they guess the worst.</li></ul>','What good looks like']],
+ strategic:[
+  ['Judge','<p>Your company is about to start a nine-month, $400,000 project. Half of the work will be done by six people at a supplier in another country, and you\'re responsible for the result. On the last project with them, "we\'ll try" was taken as a yes, and the date slipped by six weeks. The new project starts in three weeks, and you have four hours of joint time with them before that. A consultant offers to fill them with training for your side on a chart that ranks 20 countries from direct to indirect, for $6,000. What do you do with the four hours?</p>','<p>Spend them with the supplier, on signals that both sides will use. For example: how each of you will say that a date is at risk, who may say it, and how soon. Work through the last slip together as the example: "When you wrote \'we\'ll try\', what did you expect us to hear?"</p><p>The chart has little measurement behind it, and even a sound average for a country wouldn\'t tell you about six people in one company. It can also do harm. Once you expect indirectness, you may read a plain yes as a hidden no.</p><p>Paying for help can still be right, if it\'s somebody who knows this supplier or this language, and can sit in the joint session. Change the plan if the first month shows dates still slipping without warning. Then the signals aren\'t safe to use, and the contract or the seniority of the contact needs to change.</p><p><b>The usual miss</b> is to treat the slip as a fact about a country. Your side heard what it hoped to hear.</p>','Compare your answer'],
+  ['Your work','<p><b>Plan an announcement to three audiences.</b></p><p>Take a change that you expect to announce this quarter. Choose the three groups it touches most. On one page:</p><ol><li>For each group: what they\'ll think is going on, the fact that matters most to them, and whether you\'re the right person to say it.</li><li>Fix the order, the channel and the hours between each. Say what you\'d do if it leaks after the first.</li><li>Write the core in three sentences that are identical in every version. Then write what differs for each group.</li><li>List what each group will <i>not</i> be told, and why. Mark what you\'d admit to withholding if asked.</li><li>Choose: speak now with a gap in the facts, or wait. Give the date, what the wait or the gap will cost, and what news would change the date.</li></ol>','<ul><li>The order follows who loses most by hearing it secondhand. Seniority is a different order, and often the wrong one.</li><li>The three versions could be laid side by side on a table with all three groups in the room.</li><li>In at least one case the best messenger is somebody else, and you\'ve said who. Staff may believe their own lead before they believe you.</li><li>You\'ve taken a position on timing and can say what it costs. "As soon as possible, once everything is confirmed" is two positions.</li><li><b>The usual mistake</b> is to plan the sending and leave out the day after. Put in who answers questions, where, and until when.</li></ul>','What good looks like']]});
+
+exercises('x-7',{tactical:[
+  ['Apply','<p>At an engineering company, every new design is supposed to start from a standard template, so that reviewers can find what they need. Most don\'t. Two team leads disagree about why. One says: "Half of them don\'t know it exists." The other says: "They know. The senior people skip it, so everybody does." Which tradition does each speak for, and what would you look at to decide?</p>','<p>The first is cybernetic: the signal didn\'t get through. The second is sociocultural: people learn what counts as normal from what others do. Ask five engineers where the template is, and look at the last ten designs by senior people. Both can be true, and the repairs differ: a link in the tool where designs start, or two seniors who use it in public. Announcing the template again would only help with the first.</p>'],
+  ['Analyze','<p>Your company is offered a product that gives each team a "communication score". The score is built from how many messages people open and how fast they reply. Your director likes it and asks what you think. What can it show, what can\'t it, and what would you use it for?</p>','<p>It measures the cybernetic side: whether messages were opened, and how fast something came back. It can\'t show whether anybody understood, what was promised, or whether people were afraid to object. A team that answers "Okay" within a minute and misreads everything would score well. Use it to find messages that nobody opens. Don\'t rank teams with it, because quick replies are easy to produce.</p>'],
+  ['This week','<p><b>Get three accounts of one failure.</b></p><p>Choose a failure of communication that has happened at least twice at your work.</p><ol><li>Write your own explanation in one sentence, and name the tradition that it belongs to.</li><li>Write two more, from traditions that you wouldn\'t normally use.</li><li>For each of the three, write what you\'d see if it were true and the others weren\'t.</li><li>Do the cheapest check this week.</li></ol><p><b>Done when:</b> you have three explanations, a prediction for each, and one result from a check that somebody else could repeat.</p>','<ul><li>The predictions differ. If all three predict "people ignore it", they can\'t be told apart yet.</li><li>The check is a count, a phone call or a look at old messages, and it took less than an hour.</li><li>At least one explanation lost ground. It may be yours.</li><li><b>The usual mistake</b> is to write the same explanation in three vocabularies.</li></ul>','What good looks like'],
+ ],strategic:[
+  ['Judge','<p>You\'re responsible for 40 engineers. You hire 12 new ones a year, and it takes each about five months to release a piece of work without help. You\'d like that to be shorter. You have seven senior engineers and three proposals:</p><ol><li>A searchable knowledge base, for $40,000.</li><li>Pairing each new engineer with a senior, one day a week for eight weeks.</li><li>Rewriting the guides and adding a glossary, for $15,000.</li></ol><p>You asked the last 12. All of them found the guides in the first week. Nine said that they\'d got something wrong because of a rule that nobody had written down. Two seniors left last year, and both named workload. Which proposal do you back for the coming year, and what would change your mind by June?</p>','<p>Each proposal assumes a different failure. The knowledge base assumes that information doesn\'t reach people, and all 12 found it. The rewrite assumes that the words weren\'t understood, and nobody said so. Pairing assumes that the rules live in the group\'s habits, and nine of 12 point that way.</p><p>So back pairing, and count its cost: 12 × 8 = 96 senior days a year, or about 14 for each of the seven, when two have just left over workload. A strong answer cuts that, for example to four weeks, with the new engineer writing down each unwritten rule as it turns up. That gives you the rewrite as a by-product.</p><p>The rewrite first is defensible, if the nine can name the rules and there are only a dozen. Change your mind if the first paired engineers are no faster, or if another senior names the workload. The knowledge base is tempting because buying it is quick, and nothing in the 12 answers points to it.</p>','Compare your answer'],
+ ]});
+exercises('x-r1',{tactical:[
+  ['Apply','A payment company\'s systems are slow this morning. Its public status page says: "Some users may experience delays with payments." Support gets 50 messages asking whether money has been lost. In fact card payments take up to 20 minutes to show, none are lost, and nobody is charged twice. Which question was the first to get a no? Rewrite the line.','<p>The second. It arrived, since 50 people read it. They then inferred something that it didn\'t say. Readers ask why you\'d write "may experience delays" and stop there, and some conclude that you\'re hiding a loss.</p><p>For example: "Card payments are taking up to 20 minutes to show. None have been lost, and nobody has been charged twice. Please don\'t pay again. Next update at 3:00 pm." An apology can follow, but it doesn\'t answer what people are asking.</p><p>Reread <a href="#lesson-3">lesson 3</a>.</p>'],
+  ['Apply','Before a system opens to customers, its 15 test accounts have to go. On a poor phone line you ask a contractor to delete "fifteen" accounts. The contractor hears "fifty", and deletes 50. Name one fix on your side and one on the contractor\'s, and say why each would have worked.','<p>Yours: add redundancy, because nothing in the language protects a number. "Fifteen, one five, and the list I\'m sending has 15 names." The list and the count check each other.</p><p>Theirs: say it back. "Fifty accounts, starting now" would have shown the error while it cost nothing. "Okay" would have sounded the same for 15 and 50.</p><p>Reread <a href="#lesson-2">lesson 2</a> and <a href="#lesson-4">lesson 4</a>.</p>'],
+  ['Apply','You\'re about to sign a contract with a software supplier. You\'d asked how they did in their last security review, and they write: "The security review raised no critical issues." What was stated, what does it suggest, and what do you ask?','<p>Stated: there was a review, and it raised no issue that they class as critical. Suggested: it raised others, since "no issues" was available and shorter. That could be canceled ("in fact, none at all"), so you don\'t know it yet.</p><p>Ask for the fact: "How many issues did it raise at each level, which are still open, and may we see the summary?" "Anything we should worry about?" would only get you another suggestion.</p><p>Reread <a href="#lesson-3">lesson 3</a>.</p>'],
+  ['Analyze','A factory has a new safety rule, and its 300 staff have to do a short online training about it by Friday. You\'re responsible for getting that done. So far 210 have finished. You phone six of the other 90, and all six can tell you the deadline, the link and the reason. What\'s your next move, and what isn\'t?','<p>For those six, the first two questions are settled: it arrived, and it was understood. A clearer reminder would repair nothing. Ask what\'s in the way: no time on shift, no login, or nobody minds if it\'s late. Then remove that, for example with 30 paid minutes on Thursday.</p><p>Six people aren\'t 90. If you can, phone a few more in another department before you act on it.</p><p>Reread <a href="#lesson-1">lesson 1</a>.</p>'],
+  ['Analyze','Your company is moving to a new customer database. A partner team, whom you\'ve worked with for six years, is copying the records over. You ask, "Is the customer data moved?" They answer, "Yes, all done." Two weeks later you find that they moved the companies that buy from you, and not the people who work there. What sign of understanding did you accept, and what should you have asked?','<p>You accepted "done", which shows that they were sure. They\'d have been as sure with your meaning of "customer" as with theirs. Ask for something that would differ between the two: "How many records did you move, and can you send me one?" Six years of working together made it easier to skip this.</p><p>Reread <a href="#lesson-4">lesson 4</a>.</p>'],
+ ],strategic:[
+  ['Judge','<p>You set the priorities for five teams, 45 people in all. Each quarter you present them in a one-hour talk with 30 slides. Last quarter three teams built against different readings of "priority one". It cost about six weeks of work. Next quarter you can spend ten hours in total, counting your own time and the five team leads\'. Design it: what\'s written, what\'s said, to whom, and how you\'d know within a week that it worked. What would make you go back to the talk?</p>','<p>One sound plan: two pages sent ahead, which define "priority one" by what gives way to it (3 hours to write). Then 30 minutes with each team lead alone (5 meetings of two people, 5 hours). Each lead says what the team will now stop doing. Then one page with the five answers, sent to everybody (1 hour). That\'s nine hours.</p><p>The five answers are the test. If two leads name different work for the same priority, you\'ve found the gap in the first week. The old talk doesn\'t fit beside it: an hour with you and the five leads present is six hours of the ten.</p><p>Go back to the talk if the leads had read "priority one" alike and chosen differently. Then it\'s a disagreement, and it needs an argument in one room. <b>The usual miss</b> is better slides.</p><p>Reread <a href="#lesson-2">lesson 2</a> and <a href="#lesson-4">lesson 4</a>.</p>','Compare your answer'],
+  ['Judge','<p>Your company sells software, and a new customer is about to sign a 12-month contract for help with it. The contract promises "reasonable support". You take that as business hours. You suspect that the customer takes it as day and night, which would cost you $18,000 a month. Signing is on Friday. Raising it could delay the start by two weeks, and each week is worth $30,000 to you. Do you raise it? Commit, and write the sentence you\'d send.</p>','<p>Raise it. The delay costs up to $60,000. The other reading costs up to 12 × $18,000 = $216,000, so raising it pays if you think the chance of that reading coming back on you is above about 28% (60 ÷ 216). A dispute with a new customer would come on top.</p><p>For example: "Before Friday I want to check one word. We\'ve priced \'reasonable support\' as weekdays, 8 to 6. If you need nights, we can add them for $18,000 a month. Which do you want?"</p><p>Signing is defensible if both sides know that the phrase is vague and have left it so on purpose, with a cheap way out. It would also change your answer if nights cost you little. <b>The usual miss</b> is to sign and hope, or to sign and mention it afterward, when the same sentence reads as a retreat.</p><p>Reread <a href="#lesson-3">lesson 3</a>.</p>','Compare your answer'],
+ ]});
+exercises('x-r2',{tactical:[
+  ['Apply','Your team uses a software service whose contract is up for renewal. The purchasing department sends you the new terms and asks, "Are you OK with these?" You answer "Looks fine", meaning that you\'ve skimmed them. They sign a three-year, $90,000 contract. What act did you think you were performing, and what act did they take it for? Write what each side should have said.','<p>You gave a first impression. They took a declaration: approved, by the person with the authority to approve. The question allowed both.</p><p>They should have named the act: "I\'ll sign for three years and $90,000 on your approval. Do you approve, yes or no?" You should have marked yours: "I\'ve skimmed it and nothing jumped out. That isn\'t an approval. I\'ll read it by Thursday."</p><p>Reread <a href="#lesson-5">lesson 5</a>.</p>'],
+  ['Apply','At 8:00 on Monday an engineer receives a calendar invitation from HR for Friday at 4:00 pm, with the title "Quick chat". It\'s about a change to the pension plan. What will the week be like, and what should the invitation say?','<p>HR, Friday afternoon and no topic fit a frame that most people know: a dismissal. The engineer has five days to worry about it.</p><p>"Your pension options (15 minutes). You have a choice to make by the 30th. Nothing else about your job is changing." Or hold it on Monday.</p><p>Reread <a href="#lesson-6">lesson 6</a>.</p>'],
+  ['Analyze','Your company surveys its staff once a year. This year\'s report says that 82% "feel well informed about our priorities". Somebody then asks 20 people to name the top three, and four can. Which figure do you put in the report, and how can both be true?','<p>Both can be true. The survey asks people for their opinion of their own understanding, and someone with the wrong list feels as informed as someone with the right one. Report the 4 of 20, and say how the 20 were chosen, because a sample that small is only a warning. Ask more people before you put a percentage on it.</p><p>Reread <a href="#lesson-4">lesson 4</a>.</p>'],
+  ['Analyze','You\'re preparing a report for Thursday and want a second pair of eyes on the figures. You write to 12 colleagues: "Could somebody check the numbers before Thursday?" Nobody does. A friend says: "Research shows you\'d have tripled your chances by writing to one person." What do you change, and is your friend right?','<p>Change it: one name, one job, a date, and room for a no. It costs nothing, and you\'ll know whom to ask on Wednesday.</p><p>Your friend claims too much. In one experiment a stranger\'s request got 38% replies when it seemed to go to one person, and 14% when it seemed to go to 15. That was a favor asked of students by email. A later study with Facebook friends found no clear effect of group size. It did find that opening with the person\'s name went with about twice the response, 23% against 12%. So the change is a sensible bet, and the size of the gain among your colleagues is unknown.</p><p>Reread <a href="#lesson-5">lesson 5</a>.</p>'],
+  ['Analyze','Whenever a company\'s systems break down, its executives get a written update. Lately they seem to ignore them. One manager says: "They\'re buried under 50 other emails." Another says: "They read them. The updates tell them what broke, and they want to know what to decide." Which tradition does each speak for, and what one check would separate them?','<p>The first is cybernetic: the signal is lost in noise. The second is rhetorical: the message gives this audience nothing that it can act on. Ask three executives what the last update said. If they can\'t tell you, the first account gains. If they can, and did nothing with it, the second does, and the repair is an opening line such as "No decision needed" or "We need your approval by noon to shut off payments."</p><p>Reread <a href="#lesson-7">lesson 7</a>.</p>'],
+ ],strategic:[
+  ['Judge','<p>You run a department of 80 people. On Monday you learn that the company will stop all hiring. Legal will clear the announcement on Thursday. By Tuesday noon there\'s a rumor in the staff chat. Three candidates hold offers from you, and two have said that they\'ll answer on Wednesday. One of them would have to give notice at their present job. Legal says that you may not confirm a freeze before Thursday. What do you say on Tuesday, to whom, in what order, and what do you leave for Thursday?</p>','<p>Candidates first, by phone. They can lose the most, and they\'ll act before Thursday. You can\'t give the reason. You can say: "Please don\'t give notice or answer us before we\'ve spoken on Thursday at 3. I can\'t tell you why yet." Clear that sentence with legal on Tuesday, and ask whether the offers stand.</p><p>Then the department, the same afternoon: "I\'ve seen the messages about hiring. There\'s something that I can\'t discuss until Thursday. I\'ll tell you all of it then, at 2." That confirms that there is something. Saying "There\'s no news" would be false, and people would remember it on Thursday.</p><p>Staying silent toward staff until Thursday is defensible if legal forbids even that sentence. It isn\'t defensible toward the candidates, so press legal on that one point. It changes if the offers are to be honored: then tell the candidates so, and the order matters less.</p><p><b>The usual miss</b> is to plan for the 80 and forget the three.</p><p>Reread <a href="#lesson-6">lesson 6</a>.</p>','Compare your answer'],
+  ['Your work','<p><b>Plan how one recurring exchange should work.</b></p><p>Choose an exchange that you\'re responsible for and that keeps going wrong: a handover, requests from another team, estimates to a sponsor, the update that always brings the same three questions. Collect three real cases. Then put a three-month plan on one page:</p><ol><li><b>The first question that got a no</b> in each case, from what somebody on the other side told you.</li><li><b>The new exchange:</b> what each message must contain, which channel does which job, and who owes what after each move.</li><li><b>Order:</b> who has to hear about the change first, and what you\'ll leave unsaid.</li><li><b>Cost:</b> hours a month on each side, and what you\'ll drop to pay for it.</li><li><b>Measure and stop rule:</b> today\'s number, the number you want, and the date and result at which you\'d give it up.</li></ol>','<p>An example, in short. <b>Exchange:</b> design questions from the mobile team to ours. <b>First no:</b> the third question. They were understood, and nobody owed an answer. <b>Today:</b> 14 questions last month, 6 answered after more than three days. <b>Change:</b> each question names one of us, a date, and what they\'ll do if they hear nothing. The one named answers within a working day, or gives a date. Three rounds means a call. <b>Order:</b> our two seniors first, because they\'ll pay for it. <b>Cost:</b> about six hours a month, paid for by dropping the weekly sync. <b>Stop:</b> if more than 4 a month still wait over three days on April 1, we go back to a shared weekly hour.</p><ul><li>Your answer to step 1 rests on something that a person on the other side said. "They don\'t read carefully" is no diagnosis.</li><li>The plan gives something up, and names who bears the cost.</li><li>The measure can be counted without asking how people feel.</li><li>A plan to stop the exchange altogether can be right, if nobody can name what it\'s for.</li><li><b>The usual miss</b> is a longer message with the same gap in it.</li></ul><p>Reread <a href="#lesson-1">lesson 1</a> for the three questions, <a href="#lesson-5">lesson 5</a> for who owes what, and <a href="#lesson-6">lesson 6</a> for the order.</p>','What good looks like'],
+ ]});
+
+frame(W,SEQ,['../COMM-100/','Next course: COMM-100']);
+views([['start','Start'],['Lessons',['lesson-1',{head:'1. Did it arrive?'},'lesson-2',{head:'2. Was it understood as meant?'},'lesson-3','lesson-4',{head:'3. What did it do?'},'lesson-5','lesson-6',{head:'All three questions'},'lesson-7']],['Reviews',['review-1','review-2']],['sources','Sources']]);
+sources([
+['Warren Weaver, "The Mathematics of Communication", <i>Scientific American</i>, 1949. Read in part: the three levels.','https://monoskop.org/images/b/b3/Weaver_Warren_1949_1973_The_Mathematics_of_Communication.pdf','weaver'],
+['Carrie Blair, Lori Foster Thompson and Karl Wuensch, "Electronic Helping Behavior: The Virtual Presence of Others Makes a Difference", <i>Basic and Applied Social Psychology</i>, 2005.','https://psychology.ecu.edu/wp-content/pv-uploads/sites/216/2019/03/Blair-Thompson-Wuensch-2005.pdf','blair'],
+['Jane-Marie Fatkin and Terry Lansdown, "[Insert name here]: Group size and personalization\'s effect on Facebook message response rates", <i>Information Technology & People</i>, 2017.','https://core.ac.uk/download/287497097.pdf','fatkin'],
+['Claude Shannon, "A Mathematical Theory of Communication", <i>Bell System Technical Journal</i>, 1948. Read in part: the introduction and the section on redundancy.','https://www.cs.yale.edu/homes/yry/readings/general/shannon1948.pdf','shannon'],
+['Joe Grady, "The \'Conduit Metaphor\' Revisited: A Reassessment of Metaphors for Communication". Used for its account of Michael Reddy, "The Conduit Metaphor", 1979. Of Reddy\'s chapter only the opening was read.','https://www.grace.umd.edu/~israel/Grady_Conduits.pdf','grady'],
+['Alan Dennis and Susan Kinney, "Testing Media Richness Theory in the New Media", <i>Information Systems Research</i>, 1998. Abstract only.','https://ideas.repec.org/a/inm/orisre/v9y1998i3p256-274.html','denniskinney'],
+['Alan Dennis, Robert Fuller and Joseph Valacich, "Media, Tasks, and Communication Processes: A Theory of Media Synchronicity", <i>MIS Quarterly</i>, 2008. Abstract only.','https://experts.arizona.edu/en/publications/media-tasks-and-communication-processes-a-theory-of-media-synchro/','mst'],
+['Herbert Clark and Susan Brennan, "Grounding in Communication", 1991. The chart of channels in lesson 2 applies their definitions. It isn\'t their table.','https://collablab.northwestern.edu//CollabolabDistro/nucmc/ClarkAndBrennan-GroundingInCommunication-1991.pdf','clarkbrennan'],
+['David Lapakko, "Communication is 93% Nonverbal: An Urban Legend Proliferates", <i>Communication and Theater Association of Minnesota Journal</i>, 2007. Used for the two studies of 1967, by Mehrabian and Wiener and by Mehrabian and Ferris, and for Mehrabian\'s own statements. The studies weren\'t read.','https://core.ac.uk/download/214121529.pdf','lapakko'],
+['Paul Grice, "Logic and Conversation", 1975.','https://projects.illc.uva.nl/inquisitivesemantics/assets/files/papers/Grice1975.pdf','grice'],
+['"Implicature", Stanford Encyclopedia of Philosophy. Read in part. Used for relevance theory and for criticism of Grice.','https://plato.stanford.edu/entries/implicature/','impl'],
+['Geoffrey Leech and Tatiana Larina, "Politeness: West and East", <i>Bulletin of RUDN University, Linguistics Series</i>, 2014. Used for Penelope Brown and Stephen Levinson\'s account of 1987 and its critics, whose works weren\'t read.','https://core.ac.uk/download/201588883.pdf','politeness'],
+['Miroslav Sirota and Marie Juanchich, "A direct and comprehensive test of two postulates of politeness theory applied to uncertainty communication", <i>Judgment and Decision Making</i>, 2015.','https://dlab.sauder.ubc.ca/sjdm/journal/14/14220/jdm14220.html','sirota'],
+['Chao Sun, Ye Tian and Richard Breheny, "A Link Between Local Enrichment and Scalar Diversity", <i>Frontiers in Psychology</i>, 2018. Used for its report of "Scalar Diversity" by Bob van Tiel and colleagues, 2016. Of that paper only the abstract was read.','https://pmc.ncbi.nlm.nih.gov/articles/PMC6221952','scalar'],
+['Elizabeth Newton, "The Rocky Road from Actions to Intentions", doctoral dissertation, Stanford University, 1990. Study 1 read.','https://www.gwern.net/doc/psychology/cognitive-bias/illusion-of-depth/1990-newton.pdf','newton'],
+['Herbert Clark and Deanna Wilkes-Gibbs, "Referring as a Collaborative Process", <i>Cognition</i>, 1986.','https://web.stanford.edu/~clark/1980s/Clark.Wilkes-Gibbs.86.pdf','cwg'],
+['Justin Kruger, Nicholas Epley, Jason Parker and Zhi-Wen Ng, "Egocentrism Over E-Mail: Can We Communicate as Well as We Think?", <i>Journal of Personality and Social Psychology</i>, 2005.','https://scispace.com/pdf/egocentrism-over-e-mail-can-we-communicate-as-well-as-we-48pyfu8jzs.pdf','kruger'],
+['Becky Lau, Janet Geipel, Yanting Wu and Boaz Keysar, "The Extreme Illusion of Understanding", <i>Journal of Experimental Psychology: General</i>, 2022. Also used for its report of Savitsky and colleagues, 2011, on close friends.','https://www.gwern.net/doc/psychology/cognitive-bias/illusion-of-depth/2022-lau.pdf','lau'],
+['Barenfanger, Sautter, Lang and colleagues, "Improving Patient Safety by Repeating (Read-back) Telephone Reports of Critical Information", <i>American Journal of Clinical Pathology</i>, 2004. Abstract only.','https://bvbvf1.bib-bvb.de/vufind/PrimoRecord/cdi_proquest_miscellaneous_72026675','barenfanger'],
+['"Speech Acts", Stanford Encyclopedia of Philosophy. Read in part. Used for Austin, and for misfires and abuses.','https://plato.stanford.edu/entries/speech-acts/','sep'],
+['Terry Winograd, "A Language/Action Perspective on the Design of Cooperative Work", 1987. Used for the loop, and for Searle\'s five kinds.','https://www.lri.fr/~mbl/ENS/CSCW/2018/papers/Winograd-HCI87.pdf','winograd'],
+['Paschal Sheeran, Olivia Listrom and Peter Gollwitzer, "The When and How of Planning: Meta-analysis of the Scope and Components of Implementation Intentions in 642 Tests", <i>European Review of Social Psychology</i>, 2025. Abstract only.','https://kops.uni-konstanz.de/handle/123456789/69905','sheeran'],
+['Anders Persson, <i>Framing Social Interaction: Continuities and Cracks in Goffman\'s Frame Analysis</i>, 2019. The opening chapters were read. Used for Erving Goffman\'s <i>Frame Analysis</i> of 1974, which wasn\'t read.','https://library.oapen.org/bitstream/20.500.12657/23350/1/9781472482587_text.pdf','goffman'],
+['"Aristotle\'s Rhetoric", Stanford Encyclopedia of Philosophy. Read in part.','https://plato.stanford.edu/entries/aristotle-rhetoric/','aristotle'],
+['Lloyd Bitzer, "The Rhetorical Situation", <i>Philosophy and Rhetoric</i>, 1968.','https://wac.gmu.edu/wp-content/uploads/bitzer.pdf','bitzer'],
+['Richard Vatz, "The Myth of the Rhetorical Situation", <i>Philosophy and Rhetoric</i>, 1973.','https://people.uncw.edu/atkinsa/388/VatzonRhetoricalSituation.pdf','vatz'],
+['Unsigned blog summary of Peter Cardon, "A Critique of Hall\'s Contexting Model", <i>Journal of Business and Technical Communication</i>, 2008. The paper itself wasn\'t read.','https://cultureinwebdesign.blogspot.com/2010/11/bib11-cardon-p-w-2008-critique-of-halls.html','cardon'],
+['Markus Kittler, David Rygl and Alex Mackinnon, "Beyond culture or beyond control? Reviewing the use of Hall\'s high-/low-context concept", 2011. Abstract only.','https://open.fau.de/handle/openfau/2667','kittler'],
+['Robert Craig, "Communication Theory as a Field", <i>Communication Theory</i>, 1999.','https://web.unica.it/unica/protected/407509/0/def/ref/MAT264368/','craig']
+],'Each entry says what was read where it wasn\'t the whole work. The workplace cases, the messages and the exercises are this course\'s own, and so is the use of three questions to hold the schools together. Advice that carries no number is practice, not a finding.');
+}
+</script>
+</body>
+</html>

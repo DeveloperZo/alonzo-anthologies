@@ -52,6 +52,18 @@ to use now, and strategic ones, for judgment over a longer horizon.
 
 <!-- COMM courses -->
 
+## COMM: Communication and effective speaking
+
+| Course | What it teaches | What's in it |
+| --- | --- | --- |
+| [COMM-099](COMM-099/README.md) | How communication works. One request, followed from sending to its effect: did it arrive, was it understood, what did it do. Schools of thought come in as each answers a step | Seven lessons and two reviews |
+| [COMM-100](COMM-100/README.md) | Getting one message across. One message in writing and speech: purpose, reader, main point, order, sentences, saying it aloud | Seven lessons, two reviews and a project |
+| [COMM-101](COMM-101/README.md) | Speaking to a room. A ten-minute talk, built from a report to the day itself: claim, order, voice, hands and eyes, questions, rehearsal, nerves | Nine lessons, a full script, two reviews and a project |
+| [COMM-102](COMM-102/README.md) | Listening and one-to-one conversation. Hearing hints, asking, advising or not, feedback, a conversation put off, keeping trust | Seven lessons, two reviews and a project |
+| [COMM-103](COMM-103/README.md) | Persuasion. One proposal and a skeptical finance lead: credibility, reasons, interests, wording, resistance, fairness, timing | Nine lessons, two reviews and a project |
+| [COMM-104](COMM-104/README.md) | Explaining complex things. Five minutes with a board of non-engineers: explanations, comparisons, risk, uncertainty, charts, slides | Nine lessons, two reviews and a project |
+| [COMM-105](COMM-105/README.md) | Groups and high stakes. One late delivery: who hears first, meetings, dissent, anger, negotiation, bad news, a first statement, announcing change | Nine lessons, two reviews and a project |
+
 <!-- end COMM -->
 
 <!-- PMO courses -->
