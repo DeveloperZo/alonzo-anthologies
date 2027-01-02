@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PMO-103: Delivery and control</title>
+<meta name="description" content="Where a project really stands, what's slowing it, and what to do now: progress you can trust, earned value, flow, queues, reporting, scope change, recovery and stopping.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600&display=swap">
+<style>
+/* shared/course.css: start */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17201d);--ink:light-dark(#20262b,#eef3ef);--soft:light-dark(#56616b,#aebbb4);--line:light-dark(#cfd6db,#41504a);--wash:light-dark(#f3f6f7,#1f2b27);
+--blue:light-dark(#1c5db8,#8dbdf7);--green:light-dark(#1d7440,#86d6a1);--orange:light-dark(#b85300,#ffb266);--pink:light-dark(#bd2058,#ff94b5);--strip:light-dark(#ffe8cf,#4a3015)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+/* blue: given or recorded. orange: moving or connecting. green: holds. pink: goes wrong or unknown. */
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+nav{border-bottom:1px solid var(--line);background:var(--bg);position:relative;z-index:5}
+nav>div{max-width:1080px;margin:auto;padding:0 16px;display:flex;flex-wrap:wrap;gap:0 4px;position:relative}
+nav a,nav button{font:500 15.5px/1.3 Inter,system-ui,"Segoe UI",sans-serif;color:var(--soft);background:none;text-decoration:none;border:0;border-radius:0;margin:0;min-height:46px;padding:12px 11px 10px;border-bottom:3px solid transparent;cursor:pointer}
+nav a:hover,nav button:hover{color:var(--ink)}
+nav [aria-current]{color:var(--ink);font-weight:600;border-color:var(--orange)}
+nav button::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 3px 8px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
+nav button[aria-expanded=true]::after{transform:rotate(225deg);margin-bottom:0}
+.menu{position:absolute;top:100%;left:0;width:min(400px,calc(100vw - 32px));max-height:min(70vh,560px);overflow-y:auto;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:0 0 6px 6px;box-shadow:0 12px 28px rgb(0 0 0/.18)}
+.menu[hidden]{display:none}
+.menu a{display:flex;align-items:center;min-height:44px;padding:8px 12px;border:0;border-radius:4px;color:var(--ink);font-weight:400}
+.menu a:hover,.menu a[aria-current]{background:var(--wash)}
+.menu h2{font:600 14px/1.3 Inter,system-ui,"Segoe UI",sans-serif;color:var(--soft);margin:0;padding:12px 12px 4px}
+.menu p{margin:0;padding:8px 12px;font-size:14.5px;color:var(--soft)}
+main{max-width:1080px;margin:auto;padding:clamp(20px,4vw,44px) 16px 72px}
+section[hidden]{display:none}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-weight:600;line-height:1.18;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,42px);margin:0 0 14px}
+h2{font-size:25px;margin:44px 0 10px}
+h3{font-size:18.5px;margin:0 0 6px}
+p{margin:0 0 14px;max-width:66ch}
+ol,ul{margin:0 0 14px;padding-left:1.4em;max-width:66ch}li{margin:0 0 8px}
+a{color:var(--blue)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 44px;align-items:start}
+svg{display:block;width:100%;max-width:560px;margin:0 auto;height:auto}
+svg text{font-family:Inter,system-ui,"Segoe UI",sans-serif;fill:var(--ink);font-size:16px;font-weight:500}
+svg .s{font-size:14px;fill:var(--soft);font-weight:400}
+.change{background:var(--strip);padding:14px 18px;margin:0 0 20px;font-size:18px;border-radius:4px}
+.change b{font:600 18.5px/1.2 "Source Serif 4",Georgia,"Times New Roman",serif;display:block;margin-bottom:4px}
+.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;margin:0 0 20px}
+.parts div{border-top:1px solid var(--line);padding:10px 0 12px}
+.parts p{margin:0}
+.btn,button{display:inline-block;font:600 16px Inter,system-ui,"Segoe UI",sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:11px 20px;min-height:46px;text-decoration:none;cursor:pointer;margin:6px 10px 0 0}
+.plain{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+input{width:21px;height:21px;margin:0;flex:none;accent-color:var(--orange)}input[type=range]{width:100%;flex:1 1 auto}
+fieldset{border:0;margin:0 0 10px;padding:0}legend{font-weight:700;padding:0}
+select{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--ink);border-radius:6px;min-height:46px;padding:0 10px;width:100%}
+button:disabled{opacity:.45;cursor:default}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;border-top:1px solid var(--line);padding-top:12px}
+.out strong{font:600 25px/1.2 "Source Serif 4",Georgia,"Times New Roman",serif;display:block}
+.out p{margin:0 0 8px}
+.bad{color:var(--pink)}.ok{color:var(--green)}
+#say{min-height:5em;margin-top:8px}
+.steps>div{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr);gap:4px 28px;border-top:1px solid var(--line);padding:14px 0}
+.steps p{margin:0}
+.steps>.now{background:var(--strip);padding-inline:12px;margin-inline:-12px;border-radius:4px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px;margin:0 0 24px}
+.small{font-size:15px;color:var(--soft)}
+.stairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;margin:0 0 20px}
+.stairs div{border:1px solid var(--line);border-bottom:0;padding:12px 12px 16px;border-radius:6px 6px 0 0}
+.stairs div:first-child{border-color:var(--orange)}
+.stairs p{margin:0;font-size:16px}
+sup a{text-decoration:none;padding:0 2px}
+#notes li{font-size:15px;overflow-wrap:anywhere}
+.lead{font-size:18.5px;line-height:1.55}
+/* the course's main questions, on top of each lesson, the current one marked */
+.where{list-style:none;display:flex;flex-wrap:wrap;gap:6px 0;padding:0;margin:0 0 26px;max-width:none;font-size:14.5px;color:var(--soft)}
+.where li{margin:0;border-top:3px solid var(--line);padding:7px 18px 0 0;flex:1 1 90px}
+.where .on{border-color:var(--orange);color:var(--ink);font-weight:600}
+/* definition, worked steps, proof, table, problems, readings, back and next */
+.def{border:1px solid var(--blue);border-radius:4px;padding:12px 18px;margin:0 0 20px;max-width:calc(66ch + 40px)}
+.def p{margin:0 0 6px}.def p:last-child{margin:0}
+.work{list-style:none;counter-reset:w;padding:0;max-width:none}
+.work>li{counter-increment:w;position:relative;padding:2px 0 2px 46px;margin:0 0 12px}
+.work>li::before{content:counter(w);position:absolute;left:0;top:0;font:600 21px/1.25 "Source Serif 4",Georgia,"Times New Roman",serif;color:var(--orange)}
+.eq{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-size:19px;line-height:1.45;margin:0 0 16px;padding-left:22px}
+.scroll{overflow-x:auto;margin:0 0 20px}
+table{border-collapse:collapse;font-size:16px;line-height:1.4;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:9px 18px 9px 0;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--soft)}
+.proof td:first-child{color:var(--soft);width:2.5em}.proof td:last-child{color:var(--orange)}
+.problems{padding-left:1.6em;max-width:calc(66ch + 1.6em)}.problems>li{padding:14px 0 6px;margin:0;border-top:1px solid var(--line)}
+.kind{color:var(--soft);font-size:15px}
+summary{cursor:pointer;color:var(--blue);min-height:44px;display:flex;align-items:center}
+details>div{background:var(--wash);padding:12px 16px;margin:0 0 12px;border-radius:4px}details>div>:last-child{margin-bottom:0}
+/* an exercise is tactical (use it now) or strategic (judgment, over a longer horizon) */
+.sort-of{margin:26px 0 10px;padding-left:12px;border-left:4px solid var(--blue)}.sort-of.strategic{border-color:var(--orange)}
+.part{margin:22px 0 8px;font-size:21px}
+/* one closed answer under a whole case, in a review or a project */
+.mark{border-top:3px solid var(--green);margin:30px 0 0;padding-top:4px;max-width:calc(66ch + 40px)}.mark>summary{font-weight:600;font-size:17.5px;color:var(--ink)}
+.mark li{margin-bottom:12px}
+.crumb{font-size:15px;color:var(--soft)}
+.pager{margin-top:36px;border-top:1px solid var(--line);padding-top:12px}
+pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;font-size:15px;line-height:1.5;margin:0 0 18px;max-width:calc(66ch + 32px)}
+@media(max-width:760px){nav>div{padding:0 8px;gap:0}nav a,nav button{padding-inline:8px;font-size:14.5px}nav button::after{margin-left:5px}.where li{flex:1 1 45%}.two,.parts,.steps>div{grid-template-columns:minmax(0,1fr)}.stairs{grid-template-columns:minmax(0,1fr);gap:0}.stairs div{padding-top:12px!important;border-bottom:0;border-radius:0}.out{gap:12px}.out strong{font-size:22px}}
+/* shared/course.css: end */
+/* this course only */
+.sort,.lab{border:1px solid var(--line);border-radius:4px;padding:16px 18px;margin:0 0 24px}
+.sort .q{font-size:18.5px;font-weight:600;margin:4px 0 10px}
+.sort .opts{display:flex;flex-wrap:wrap;gap:8px}
+.sort .opts button{margin:0;background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);font-size:15.5px;padding:9px 14px}
+.sort .opts button:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.sort .opts button:disabled{opacity:1}
+.sort .opts .yes{color:var(--green);box-shadow:inset 0 0 0 3px var(--green)}
+.sort .opts .no{color:var(--pink);box-shadow:inset 0 0 0 3px var(--pink)}
+.sort .why{min-height:6.2em;margin:12px 0 0}
+.next[hidden]{display:none}
+.lab label{display:block;min-height:0;margin:8px 0 2px}.lab select{max-width:440px}.lab [aria-live]{min-height:4.5em;margin:10px 0 0}
+input[type=range]{width:100%;max-width:440px;height:32px}
+input[type=number]{width:7em;height:44px;font:inherit;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:6px;padding:0 10px}
+.wide{overflow-x:auto;margin:0 0 24px}.wide svg{max-width:1000px;min-width:720px}
+.fig{margin:0 0 24px}
+.where a{color:var(--soft);text-decoration:none}.where a:hover{text-decoration:underline}.where .on a{color:var(--ink);font-weight:600}
+.short{border-left:4px solid var(--green);background:var(--wash);padding:14px 20px;margin:38px 0 0;max-width:calc(66ch + 40px)}
+.short h2{margin:0 0 6px;font-size:20px}.short p{margin:0}
+.fold{border-top:1px solid var(--line);max-width:calc(66ch + 40px)}.fold>summary{font-weight:600;color:var(--ink)}.fold>div{background:none;padding:4px 0 12px}
+.ex h3{margin:26px 0 4px;font-size:20px}.ex>p{color:var(--soft);font-size:15.5px;margin:0 0 10px}
+.lab label:has(>input[type=checkbox]){display:flex;gap:10px;align-items:center;min-height:36px}
+</style>
+</head>
+<body>
+<nav aria-label="Course"><div id="nav"></div></nav>
+<main>
+
+<section id="v-start">
+<p class="crumb"><a href="../">Learning series</a> / PMO-103</p>
+<h1>Delivery and control</h1>
+<p class="lead">Once a project is under way, the people paying for it want to know two things: where it stands, and whether anything has to be done. Both are harder to answer than they look, because most of what you hear about a project is somebody's opinion of their own part. This course is about finding out for yourself, and then doing something useful with what you find.</p>
+<h2>The project we'll follow</h2>
+<p>Picture a company with offices in several countries. Its staff travel for work, pay for things, and claim the money back. The system they claim through is old. Claims are typed in by hand, and finance has to check them against the card statements. So the company is replacing it. The new system will take card payments straight from the bank and apply the company's own rules about what may be claimed. The work was planned to take twelve months.</p>
+<p>Six months have gone by. The person who was running the project has moved to another job, and you've been asked to take over. The finance director is paying for it, which makes them its <b>sponsor</b>: the one who can give it more money, change what it delivers, or stop it.</p>
+<p>The last status report is on your desk. It's green, and it says the project is 75% complete. At half time, that sounds very good. The sponsor would like to believe it, and has asked you to spend your first weeks finding out whether they can.</p>
+<p>So you go and look. The plan divided the work into 40 pieces, called work packages, and gave each one a budget. You ask the people who will use each piece whether they've checked it and accepted it. Then you put your answer beside the other things you know. In the picture, each bar is a share of the whole project.</p>
+<div id="fig-start" class="fig"></div>
+<p>The accepted work comes to 40%, and more than half of the money has been spent on it. So the report and your count are a long way apart. Nobody has lied to the sponsor, as far as you can tell. What's going on, and what should you tell them?</p>
+<p>The course takes that up in the order you'd meet it: first where the project stands, then what's holding it up, then what to do. The company and its figures are made up, so that the sums stay simple. (It isn't the company in PMO-099.) The research and the people named in it are real, and the numbered notes say where each finding comes from.</p>
+<h2>The course</h2>
+<div class="steps">
+<div><h3>1. Where are we?</h3><div><p><a href="#lesson-1"><b>1. What counts as progress.</b></a> You find out where the 75% came from. Then you can choose a rule for credit, and rework a status list so it rests on accepted work.</p><p><a href="#lesson-2"><b>2. Earned value.</b></a> The sponsor asks what it will cost and when it will end. You can compare work, money and time in one unit, and forecast both.</p></div></div>
+<div><h3>2. What's slowing us?</h3><div><p><a href="#lesson-3"><b>3. Flow.</b></a> Departments are waiting for the team. You can read from two counts a week whether the waiting is growing, and bring it down.</p><p><a href="#lesson-4"><b>4. Queues and full calendars.</b></a> The team is waiting for somebody else. You can explain why a busy step makes everything late, and find the step that sets the pace.</p><p><a href="#review-1"><b>Review 1</b></a></p></div></div>
+<div><h3>3. What do we do about it?</h3><div><p><a href="#lesson-5"><b>5. A status report somebody can act on.</b></a> Your first report is due. You can write one that ends in a decision, with colors set by rule.</p><p><a href="#lesson-6"><b>6. Scope growth and change control.</b></a> People keep asking for small additions. You can add them up, and set who decides.</p><p><a href="#lesson-7"><b>7. Recovering a late project.</b></a> The sponsor wants to see the ways out. You can cost them and compare them.</p><p><a href="#lesson-8"><b>8. Stopping.</b></a> The sponsor asks about a project that may not be worth finishing. You can say when to stop, before you're asked.</p></div></div>
+<div><h3>Together</h3><div><p><a href="#review-2"><b>Review 2</b></a></p><p><a href="#project"><b>Project.</b></a> A control review of work you're responsible for.</p></div></div>
+</div>
+<p>It helps to have met a work breakdown, a budget and the critical path, which are in <a href="../PMO-100/">PMO-100</a>. Estimates are in <a href="../PMO-101/">PMO-101</a> and risk is in <a href="../PMO-102/">PMO-102</a>.</p>
+<a class="btn" href="#lesson-1">Lesson 1</a>
+</section>
+
+<section id="v-lesson-1">
+<h1>Lesson 1: What counts as progress</h1>
+<p>You've just taken over a company's twelve-month project to replace its expense system. It's month 6, and the last report says 75% complete. You counted the work that its users have accepted, and it came to 40%. Before you tell the sponsor that the report is wrong, you need to know where the 75% came from.</p>
+<h2>How a figure like 75% gets made</h2>
+<p>You ask the people who lead each part of the project. Their method is the one most of us would use. Each of them took the hours spent so far and divided by the hours they now think the job will need. The report then averaged their answers.</p>
+<p>That's a reasonable thing to do. Nobody knows the work better than the person leading it. But look at the two halves of the sum. The hours spent are known. The hours needed are a forecast, and a forecast can include only the work that somebody has noticed. If part of the job hasn't been noticed yet, the percentage comes out too high, and the lead has no way to tell.</p>
+<h2>Two projects that stood still near the end</h2>
+<p>David Ford and John Sterman studied two projects that were developing computer chips. The first was planned to end in week 34. When week 34 came, it was 79% complete, so it looked as if the last fifth would take a few weeks more. It took until week 81.<sup data-s="ford"></sup></p>
+<p>The second was 73% complete in week 39. From there its pace halved, and it finished in week 69.<sup data-s="ford"></sup></p>
+<p>The pattern has a name, the <b>90% syndrome</b>. A project gets to about 90% on schedule, and then it seems to stop. People are working as hard as before, but the work left hardly shrinks, because finished pieces turn out to need doing again and new ones keep appearing.</p>
+<h2>See it happen</h2>
+<p>You can watch this in a small model. A team has a list of 100 tasks and finishes 10 a week. There are also some tasks that aren't on anybody's list. They turn up near the end, when the pieces are put together and tested for the first time.</p>
+<p>In the chart, the pink line is what the team reports each week, working from its list. The green line is the share of all the work that's really done, including the part nobody has found. The slider sets how many tasks are missing from the list. It starts at 60. Look at week 9 on both lines, and then try fewer missing tasks.</p>
+<div class="two"><div class="lab"><label for="h-in">Tasks missing from the list: <b id="h-v">60</b></label><input type="range" id="h-in" min="0" max="80" step="10" value="60"><p id="h-say" aria-live="polite"></p><p class="small">A simple model, not data. Once 10 tasks are left on the list, new ones appear as fast as old ones are finished.</p></div><div id="fig-hid" class="fig"></div></div>
+<p>Up to week 9, the pink line looks the same however many tasks are missing. The report can't warn you, because it's measured against the list that has the gap in it.</p>
+<h2>Asking a different question</h2>
+<p>You can't count work that nobody has noticed. What you can do is stop asking how far along a piece of work is, and ask whether it has passed a check. The check has to be applied by somebody other than its author, preferably the person who'll depend on it. Unfinished work and hidden faults tend to come out at that moment.</p>
+<p>That leaves the question of what to do with a piece that's begun and hasn't passed. Does it count for nothing, for half, or for something in between? Three rules are in common use. Any of them can work, as long as you choose before the work starts and keep to it.</p>
+<div class="def">
+<p><b>Accepted work:</b> a deliverable that has met criteria written beforehand, as judged by whoever will rely on it.</p>
+<p><b>0/100 rule:</b> no credit until accepted, then all of it.</p>
+<p><b>50/50 rule:</b> half at the start, half on acceptance.</p>
+<p><b>Weighted milestones:</b> agreed credit at checkable points, such as 40% built, 80% tested, 100% accepted.</p>
+</div>
+<p>The 0/100 rule is the hardest to fool. It suits small packages, of two weeks or so, because something gets accepted often enough to show movement. If a package takes three months, 0/100 shows nothing for a quarter, and weighted milestones serve better.</p>
+<h2>Worked example: one part of the project</h2>
+<p>Your project moves staff onto the new system in groups, and head office goes first. That part has eight of the 40 packages and a budget of $50,000. You sit down with its leads and go through it package by package. For each one you write down what they'd claimed, and then what you can actually be shown.</p>
+<div class="scroll"><table><thead><tr><th>Package</th><th>Budget, $k</th><th>Claimed</th><th>What exists</th></tr></thead><tbody>
+<tr><td>Setup for head office</td><td>4</td><td>100%</td><td>Accepted</td></tr>
+<tr><td>Staff records cleaned</td><td>6</td><td>100%</td><td>Accepted</td></tr>
+<tr><td>Tax rules configured</td><td>8</td><td>90%</td><td>Built and tested, waiting for finance</td></tr>
+<tr><td>Card feed from the bank</td><td>7</td><td>80%</td><td>Built, hasn't passed its test</td></tr>
+<tr><td>First trial run</td><td>9</td><td>20%</td><td>Started</td></tr>
+<tr><td>Second trial run</td><td>6</td><td>0%</td><td>Not started</td></tr>
+<tr><td>Training</td><td>5</td><td>30%</td><td>Started, draft slides</td></tr>
+<tr><td>Switch-over</td><td>5</td><td>0%</td><td>Not started</td></tr></tbody></table></div>
+<p>Now work out how complete this part is. Each package counts in proportion to its budget, so that a large one weighs more than a small one.</p>
+<ol class="work">
+<li><p><b>As the leads claimed it.</b> Multiply each claim by its budget and add up: 4 + 6 + 7.2 + 5.6 + 1.8 + 1.5 = $26.1k. Out of 50, that's 52%.</p></li>
+<li><p><b>By 0/100.</b> Only the first two are accepted: 4 + 6 = $10k, or 20%.</p></li>
+<li><p><b>By 50/50.</b> Four more have started, and each earns half its budget: 10 + (8 + 7 + 9 + 5) / 2 = $24.5k, or 49%. That's close to what the leads claimed, because this rule gives a lot of credit just for starting.</p></li>
+<li><p><b>By milestones (40, 80, 100).</b> The tax rules are tested, so they earn 80% of 8, which is 6.4. The card feed is built and not yet tested successfully, so it earns 40% of 7, which is 2.8. The trial run and the training have built nothing yet. 10 + 6.4 + 2.8 = $19.2k, or 38%.</p></li>
+<li><p><b>Look at what the gap is made of.</b> The leads' figure is $6.9k above the milestone figure. The card feed accounts for 2.8 of it. Another 3.3 is the two packages that have started and have nothing finished to show. The tax rules are only 0.8. So the card feed is the place to look first. The tax rules need one signature from finance to earn full credit.</p></li>
+</ol>
+<p>For talking with these leads, 38% is the useful figure, because each step in it can be checked and it shows what to do next. For the whole project you'll use 0/100. It's simpler to explain, most packages are small, and it gives the 40% you found at the start: 16 of the 40 packages, budgeted at $240,000 out of $600,000. Only these four packages are open anywhere in the project, so milestone credit would add just $9,200 to that.</p>
+<h2>An earlier warning</h2>
+<p>Counting accepted work has one drawback. It tells you about the past few weeks, so by the time the count falls behind, whatever caused it is already old. Measures like this, and money spent is another, are called <b>lagging signs</b>.</p>
+<p>Some things change sooner: how many new tasks are discovered each week, how much work is sent back, how long the oldest open item has been open. These are <b>leading signs</b>. Each can mislead, but they give you time. Start with discovery. If tasks are being found as fast as they're finished, the end isn't getting closer, whatever the percentage says. In the model above, that count would have shown the trouble by week 10.</p>
+<h2>Going deeper</h2>
+<details class="fold"><summary>What the chip study found, and how far it goes</summary><div>
+<p>Ford and Sterman built a simulation of the second project. It reproduced the stall without any shortage of people. Rework that was found late was enough to cause it, and the total work came to 1.55 times the original scope.<sup data-s="ford"></sup> They call the syndrome common in several industries, and cite an earlier simulation study of software projects by Abdel-Hamid.</p>
+<p>Two projects and a model show how a stall can happen. They don't show how often it does.</p></div></details>
+<details class="fold"><summary>The case against counting only accepted work</summary><div>
+<p>It says nothing about worth. Forty accepted packages can add up to a system nobody wants. Acceptance tells you about the <b>output</b>. Whether anybody uses it (the outcome) and whether it saves money (the benefit) need measures of their own.</p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul><li><b>Exploratory work.</b> If nobody can say yet what "accepted" means, count the questions answered, and keep the stage short.</li><li><b>A rule with a reward on it.</b> If bonuses depend on packages accepted, packages get smaller and acceptance gets easier.</li><li><b>Rework after acceptance.</b> If a package comes back, take its credit away. Otherwise the count can only go up.</li></ul></div></details>
+<div class="short"><h2>In short</h2><p>A percentage can only be as good as the list it's measured against, and the list leaves out whatever nobody has noticed. So agree in advance what earns credit, count what has been accepted, and watch how fast new work is being discovered.</p></div>
+<h2>Exercises</h2>
+<div class="ex">
+<h3 class="sort-of tactical">Tactical</h3>
+<ol class="problems tactical">
+<li><span class="kind">Apply</span><p>The same company is moving one of its offices, and its project manager asks you to help with the status. The move has six packages, budgeted in $k at 30, 50, 20, 40, 35 and 25. The first and third are accepted, and the second and fourth have started. What's the percent complete by 0/100, and by 50/50?</p><details><summary>Answer</summary><div><p>The total is 200. By 0/100: 30 + 20 = 50, so 25%. By 50/50: 50 + half of (50 + 40) = 95, so 47.5%. The same facts give nearly twice the figure, so a percentage needs its rule beside it.</p></div></details></li>
+<li><span class="kind">Analyze</span><p>On the expense project, the team that links the new system to the accounts works from a task list. Over the last four weeks it finished 9, 10, 9 and 10 tasks. In the same weeks it discovered 7, 9, 10 and 11 new ones. There are 40 left, and the lead says it needs four more weeks. Do the counts support that?</p><details><summary>Answer</summary><div><p>No. Forty tasks at about 9.5 a week would take 4.2 weeks, but only if no more were discovered. The team finished 38 and found 37, so the number left fell by one in a month, and discovery is rising.</p><p>On these numbers there's no finish date to give. Find out where the new tasks come from, such as one untested area, and look at all of it now.</p></div></details></li>
+<li><span class="kind">This week</span><p>Take the last item somebody on your project called "nearly done". Write one line for it: what has to be true for its user to accept it, who decides, and the day they'll look. Done when the person who decides has read the line and agreed to the day.</p><details><summary>What good looks like</summary><div><p>"The corrections module is accepted when the payroll supervisor has processed five real corrections with it, without help. They'll do that on Thursday." It has a test, a judge who isn't the author, and a date. If you learn that nobody is the judge, settling that is the week's result.</p></div></details></li>
+</ol>
+<h3 class="sort-of strategic">Strategic</h3>
+<ol class="problems strategic">
+<li><span class="kind">Judge</span><p>A retail bank has hired a vendor to refit the computers in its 12 branches over 18 months, and you're setting the payment terms. You'll pay $200,000 a branch. A branch takes the vendor about four months and costs it about $160,000, and it works on three at a time. The vendor is small and good, and it says it can't have more than $300,000 of its own money tied up.</p><p>You can pay monthly by percent complete, pay each branch on acceptance, or pay 40% when a branch is built, 40% when it's tested and 20% on acceptance. Which do you choose?</p><details><summary>What a strong answer does</summary><div><p>I'd choose the third. If it's paid only on acceptance, the vendor has three branches open at different stages. If they're a third, two thirds and nearly done, that's about 53 + 107 + 160 = $320,000 out of its own pocket, and more if one acceptance is late. That breaks its limit, so the strictest rule could cost you the vendor in month 5.</p><p>Monthly percentages keep it alive and give away the one check you have for 18 months.</p><p>With milestones you pay $80,000 on "built". So "built" and "tested" need tests that your side applies, or you're back to opinions with more paperwork. Keep the last 20% large enough to make the vendor care about the end.</p><p>A defensible other choice is acceptance only, with a deposit, for the first two branches, and a move to milestones once you know how it works. The choice flips to acceptance only if the vendor can borrow cheaply, or if branches turn out to take six weeks.</p></div></details></li>
+<li><span class="kind">Your work</span><p>Think of the work your own team will do over the next year. Choose the credit rule it will live with, and the one count you'll publish beside it. What will the rule make people do by month 6 that you don't want?</p><details><summary>What a strong answer does</summary><div><p>0/100 leads people to split work into easy pieces. 50/50 leads them to open everything at once. Milestones lead to arguments about what "tested" means. A good choice fits the size of your packages, names who accepts, and adds a count that would show its own side effect, such as items open or items sent back. Strict rules on packages that take three months show nothing for a quarter, and that's the commonest miss.</p><p>If your packages are already under two weeks and accepted by their users, leave the rule alone. What should make you change it within the year: the count beside it moving for two months in a row.</p></div></details></li>
+</ol></div>
+<h2>Reading</h2>
+<p>Ford and Sterman, "Overcoming the 90% Syndrome".<sup data-s="ford"></sup> Look at what happened in their simulation when more work was done in parallel: 22% less time, and 34% more errors left at the end.</p>
+</section>
+
+<section id="v-lesson-2">
+<h1>Lesson 2: Earned value</h1>
+<p>You're six months into a twelve-month project to replace a company's expense system, and you've been running it for a couple of weeks. You've told the sponsor that 40% of the work is accepted, and not the 75% that was reported. The sponsor takes that calmly and asks what anybody paying for it would ask: what will it cost in the end, and when will it be finished?</p>
+<h2>What the spending alone can tell you</h2>
+<p>You start with the accounts, since those are the figures everybody trusts. The whole project has a budget of $600,000. The plan says how much should have been spent by the end of each month, and for month 6 it says $300,000. You've spent $320,000.</p>
+<p>That's 7% over, and by itself it wouldn't worry many people. But it compares money with money. It doesn't say what the money bought. If $320,000 worth of work were finished, you'd be ahead. To find out, you need to put the work in dollars as well.</p>
+<h2>Putting the work in dollars</h2>
+<p>There's a simple way to do it. Every work package was given a budget before it started. When a package is accepted, you say that the project has <b>earned</b> that budget, whatever the package really cost. Your 16 accepted packages were budgeted at $240,000 together, so that's what the project has earned.</p>
+<p>Now you have three amounts in the same unit: what you planned to have done by now, what you have done, and what you've paid. The chart shows how each one has grown from the start to month 6, where the dotted line is.</p>
+<div class="two"><div id="fig-evm" class="fig"></div><div>
+<div class="def">
+<p><b>Planned value, PV:</b> the budget of the work that should be done by now. $300k.</p>
+<p><b>Earned value, EV:</b> the budget of the work that is done. $240k.</p>
+<p><b>Actual cost, AC:</b> everything spent on the work so far, finished or not. $320k.</p>
+<p><b>Budget at completion, BAC:</b> the budget for all of it. $600k.</p>
+</div></div></div>
+<p>The gap between earned and spent tells you about cost. The gap between earned and planned tells you about pace. Both start from the earned line, which is why lesson 1 took trouble over what may be counted.</p>
+<h2>Worked example: answering the sponsor on cost</h2>
+<p>First you describe where the project is, and then you use that to look ahead.</p>
+<ol class="work">
+<li><p><b>Compare earned with spent.</b> This is the cost variance: CV = EV − AC = 240 − 320 = −$80k. Before you call it overspending, ask what's in the 320 (<a href="../PMO-100/#lesson-8">PMO-100, lesson 8</a>). About $20k went into the four packages that are open. They count as cost, and they don't count as value yet.</p></li>
+<li><p><b>Compare earned with planned.</b> This is the schedule variance: SV = EV − PV = 240 − 300 = −$60k. The project is $60k of work behind its plan.</p></li>
+<li><p><b>Turn both into ratios,</b> so that they can be used on the work still to come. The cost performance index is CPI = EV / AC = 0.75, which means each dollar spent has bought 75 cents of accepted work. The schedule performance index is SPI = EV / PV = 0.80.</p></li>
+<li><p><b>Forecast the total cost.</b> There's $360k of work left. What it will cost depends on why the first part cost more than planned, so each belief about that gives its own forecast.</p></li>
+</ol>
+<div class="scroll"><table><thead><tr><th>If you believe</th><th>Estimate at completion, EAC</th><th>Result</th></tr></thead><tbody>
+<tr><td>The overrun had one cause, now gone</td><td>AC + (BAC − EV) = 320 + 360</td><td>$680k</td></tr>
+<tr><td>The rest will cost the way the first part did</td><td>BAC / CPI = 600 / 0.75</td><td>$800k</td></tr>
+<tr><td>Cost will also suffer from being late</td><td>AC + (BAC − EV) / (CPI × SPI) = 320 + 360 / 0.60</td><td>$920k</td></tr></tbody></table></div>
+<ol class="work" style="counter-reset:w 4">
+<li><p><b>Test the original budget.</b> The sponsor may hope for $600k all the same. The to-complete performance index says how well the rest would have to go: TCPI = (BAC − EV) / (BAC − AC) = 360 / 280 = 1.29. Each remaining dollar would have to buy $1.29 of work, in a project where it has bought 75 cents. If somebody promises that, it's fair to ask what will be different from tomorrow.</p></li>
+</ol>
+<p>You haven't found a single cause that has gone away, so you tell the sponsor: "About $800,000, if the rest goes like the first half." The belief is part of the answer, because it's the part they can question.</p>
+<h2>Answering on time</h2>
+<p>The sponsor also asked when. SPI looks like the figure to use, and while a project is young it does show whether you're behind. But something odd happens to it near the end.</p>
+<p>SPI divides earned by planned. Once the planned finish has passed, the planned amount stops growing, because the whole budget was due by then. Earned goes on climbing toward the same total. On the day the last package is accepted, the two are equal. So every project that delivers its full scope on or after the planned date ends with an SPI of 1.00, even one that's three months late.<sup data-s="lipke"></sup></p>
+<p>The chart follows a project that was planned for 12 months and took 15. The pink line is SPI. Watch it turn upward while the project is still late.</p>
+<div id="fig-spi" class="fig"></div>
+<p>The green line comes from asking the question in months. You've earned $240k. In which month did the plan expect you to have that much? It had $220k at month 5 and $300k at month 6, so the answer is a quarter of the way between them: 5 + 20/80 = 5.25. After six months you've done what the plan had done in 5.25.</p>
+<div class="def"><p><b>Earned schedule, ES:</b> the point on the plan at which today's earned value was due. Here 5.25 months.</p><p><b>SPI(t)</b> = ES / time elapsed = 5.25 / 6 = 0.875. A rough finish is the planned length divided by it: 12 / 0.875 = 13.7 months.</p></div>
+<p>So the second half of your answer is "toward the end of month 14, at the pace we've had". Lesson 5 turns that into a range.</p>
+<h2>Try it on your project</h2>
+<p>The chart below opens on the expense project as it stands at month 6, with the three lines you've met. The sliders change the month, how fast work gets done, and how much each dollar buys. Set the pace to 80%, so that each month does 0.8 of a planned month's work. Then move the month to 12 and on to 15, and compare SPI with SPI(t) in the table as you go.</p>
+<div class="two"><div class="lab">
+<label for="e-m">Month: <b id="e-mv">6</b></label><input type="range" id="e-m" min="1" max="16" value="6">
+<label for="e-s">Pace, as planned work done each month: <b id="e-sv">87.5%</b> of a month</label><input type="range" id="e-s" min="60" max="120" step="2.5" value="87.5">
+<label for="e-c">Planned work bought per dollar: <b id="e-cv">$0.75</b></label><input type="range" id="e-c" min="60" max="120" step="5" value="75">
+<div id="e-out" aria-live="polite"></div></div><div id="fig-lab" class="fig"></div></div>
+<p>At month 12 SPI has risen to about 0.9, though the pace hasn't changed at all. SPI(t) stays at 0.80 throughout, which is what the project is really doing.</p>
+<h2>Going deeper</h2>
+<details class="fold"><summary>Should the money in open packages count against you?</summary><div>
+<p>About $20k of the $320k went into the four open packages, which have earned nothing yet. If you leave it out, CPI is 240 / 300 = 0.80, and the forecast is 600 / 0.80 = $750k.</p>
+<p>That would be fairer if those packages were nearly through. But two have nothing to show yet and the card feed hasn't passed its test, so you use 0.75 until they're accepted.</p></div></details>
+<details class="fold"><summary>How far can you trust a forecast made from CPI?</summary><div>
+<p>A well-known rule says that CPI hardly moves after a project is 20% complete, so the forecast can be trusted from then on. It comes from defense contracts. Christensen and Heise examined 155 of them, and in 86% the cumulative CPI stayed within a range of 0.2 from the 20% point onward.<sup data-s="christensen"></sup></p>
+<p>A range of 0.2 is wide, though. A CPI that slides from 0.80 to just over 0.60 counts as stable, and on your project that's the difference between $750k and nearly $1,000k. A slide is also the likelier direction, since in those contracts CPI mostly got worse. So treat BAC / CPI as nearer a floor than a middle estimate. The contracts were picked by judgment and not at random.</p>
+<p>A later study used a similar test, though not the same one: is the index at 20% within 0.10 of its final value? Of 26 commercial projects (10 in construction, 12 in high tech, 4 in IT), 3 passed, and stability often came after 80%.<sup data-s="henderson"></sup> So an early CPI is a good reason to look closer, and "the research says it won't change" isn't a good defense of a number.</p></div></details>
+<details class="fold"><summary>And earned schedule?</summary><div>
+<p>Its record is thinner than its tidy picture suggests. Its originator reports that it beat the other methods on 16 real projects.<sup data-s="lipke"></sup> That's a small set, tested by the method's author.</p></div></details>
+<details class="fold"><summary>What earned value can't see</summary><div>
+<ul>
+<li><b>The critical path.</b> A project can have an SPI above 1 and still be late, because plenty of work that could wait was done early while one critical task slipped. Always read SPI beside the schedule from <a href="../PMO-101/">PMO-101</a>.</li>
+<li><b>Open work.</b> With credit only on acceptance, money in open packages pulls CPI down and the forecast up. The more is open, the less CPI means.</li>
+<li><b>Quality.</b> Work accepted carelessly earns full value, and costs again later.</li>
+<li><b>Worth.</b> Every package earns its budget, useful or not.</li>
+<li><b>Changing scope.</b> If the list changes each month, the baseline does too. Fixed teams that reorder their work often get more from lesson 3.</li>
+</ul></div></details>
+<div class="short"><h2>In short</h2><p>If you price finished work at its original budget, you can compare it with what was planned and with what was spent. Any forecast of the total rests on a belief about the remaining work, so say which one. For time, use earned schedule and the critical path, because SPI in dollars drifts back to 1.</p></div>
+<h2>Exercises</h2>
+<div class="ex">
+<h3 class="sort-of tactical">Tactical</h3>
+<ol class="problems tactical">
+<li><span class="kind">Apply</span><p>A colleague is opening a second site for the company, on a budget of $400k. So far $200k of work was planned, $180k worth has been accepted, and $150k has been spent, with nothing open. Find CV, SV, CPI, SPI and two forecasts of the total cost. Then say in a sentence what's going on.</p><details><summary>Answer</summary><div><p>CV = +30. SV = −20. CPI = 1.20. SPI = 0.90. EAC is 400 / 1.2 = $333k if it goes on like this, or 150 + 220 = $370k if the saving was a one-off. It's cheap and behind, which often means it's understaffed.</p></div></details></li>
+<li><span class="kind">Apply</span><p>Another project was planned to take 8 months. In $k, the work due by the end of each month was 20, 60, 120, 200, 280, 340, 380 and 400. It's now the end of month 5, and $160k of work has been accepted. When is it likely to finish? Find SPI, ES and SPI(t) on the way.</p><details><summary>Answer</summary><div><p>SPI = 160 / 280 = 0.57. ES: 120 was due at month 3 and 200 at month 4, so 3 + 40/80 = 3.5. SPI(t) = 3.5 / 5 = 0.70. Finish: 8 / 0.70 = 11.4 months. The two indexes differ because the plan is at its steepest here, so a month and a half of delay is a lot of dollars.</p></div></details></li>
+<li><span class="kind">Analyze</span><p>A project manager brings you two facts about the same project. Its SPI is 1.05, and its schedule says it will be four weeks late. Is one of them wrong? What do you ask for?</p><details><summary>Answer</summary><div><p>Not necessarily. Work with slack was done early and earned its value, while something on the critical path slipped. Ask which critical task is late, by how much, and whether the people who did the early work could help with it. Report four weeks late.</p></div></details></li>
+<li><span class="kind">This week</span><p>Find what your project has spent and the original budget of the work accepted so far, and divide the second by the first. Done when somebody from finance agrees with the first number and the person who accepts the work agrees with the second.</p><details><summary>What good looks like</summary><div><p>Two numbers, their dates, and one line on what's open: "0.82 on 3 March, with about $30k in two packages not yet accepted." Without that line the ratio reads too low. If nobody can supply the second number, write down which packages lack a budget or a judge. That list is the result.</p></div></details></li>
+</ol>
+<h3 class="sort-of strategic">Strategic</h3>
+<ol class="problems strategic">
+<li><span class="kind">Judge</span><p>You advise the sponsor of a project to replace a hospital's booking system. It has a budget of $900k. It has earned $380k and spent $500k, with nothing open. The project manager says the overrun was a data problem, now solved, and forecasts $1,020k. Finance divides by CPI and forecasts $1,184k. The sponsor can request money once, on Friday, and the next chance is in six months. Two other projects are competing for the same fund. What do you tell the sponsor to ask for?</p><details><summary>What a strong answer does</summary><div><p>Check both figures first: 500 + 520 = 1,020, and 900 / 0.76 = 1,184. They differ only in what they believe about the cause, so look for evidence of it in the past. What was CPI on packages the data problem never touched? Near 1.0, the lower figure has support. Near 0.8, it doesn't.</p><p>With no time to find out, one sound answer is $1,020k for the project and $160k held by the sponsor, released only if CPI stays under 0.9 for two months. The other projects can see the condition, and the money comes back if it isn't needed. Asking for the full $1,184k outright is also right if running dry in month four would stop the work.</p><p>Averaging the two figures isn't an answer, because nobody holds the assumption behind the average. Two months of finished work at a CPI near 1 would settle it in the manager's favor.</p></div></details></li>
+<li><span class="kind">Judge</span><p>Your organization has decided that for the next three years every project will report earned value. The aim is to get early warnings about cost and to compare projects. One of the teams has five people and changes its priorities every two weeks. Should the rule apply to that team? Argue for or against, and say what you'd offer.</p><details><summary>What a strong answer does</summary><div><p><b>Against, for this team:</b> five people cost the same every month, so a cost warning tells management nothing new. What's unknown is what gets done. Offer accepted items a week, a forecast range for the next release and the monthly cost, and keep earned value for fixed scope with varying spend.</p><p><b>For, in a light form:</b> if leaders will compare 20 projects for three years, one odd project out will be left out of decisions. Treat each quarter's budget as the baseline and report two numbers.</p><p>Either can win. "It's heavy" or "it isn't agile" can't, since neither speaks to what management needs. A contract that requires earned value ends the argument.</p></div></details></li>
+</ol></div>
+<h2>Reading</h2>
+<p>Henderson and Zwikael, "Does Project Performance Stability Exist?"<sup data-s="henderson"></sup> Read how they define stability, and then decide how much of a swing you'd accept on your own budget.</p>
+</section>
+
+<section id="v-lesson-3">
+<h1>Lesson 3: Flow: work in progress, throughput, cycle time</h1>
+<p>You're running a project to replace a company's expense system. You know by now that it's behind and costing more than planned, and you've told the sponsor so. The next thing is to find out what's slowing it. The first clue comes from the departments, who have begun to complain about how long they wait for your team.</p>
+<h2>What the departments are waiting for</h2>
+<p>Every department has to be set up in the new system before its people can use it. It has its own approvers, its own spending limits and its own cost codes. Each of these reaches your team as a small request, and the team handles them one after another.</p>
+<p>A department head asks you how long theirs will take. You look in the team's records. They finish five requests a week, and the last ones finished took about four and a half weeks each. So "four and a half weeks" seems the natural answer, and it's the one your team has been giving. Yet somebody who asks today will wait more than seven.</p>
+<h2>Why the records mislead</h2>
+<p>The records are right about the past. But the requests that finished this week were started weeks ago, when less was waiting. Since then more has come in than has gone out: the team has been starting eight a week and finishing five. So each new request joins a longer line than the one before it.</p>
+<p>The chart shows this. Both lines count requests since the team began taking them twelve weeks ago. The blue line is how many have been started, and the green line is how many are finished. Between them is the work that's open. The upright orange line measures how much is open today. The level pink line goes from today back to when the request now finishing was started, so its length is how long that request took.</p>
+<div class="two"><div class="lab">
+<label for="f-s">Started each week: <b id="f-sv">8</b></label><input type="range" id="f-s" min="3" max="10" value="8">
+<label for="f-f">Finished each week: <b id="f-fv">5</b></label><input type="range" id="f-f" min="2" max="10" value="5">
+<p id="f-say" aria-live="polite"></p></div><div id="fig-flow" class="fig"></div></div>
+<p>It opens on your team's own figures. Try bringing the starts down to six, then five, and see what happens to the gap. As long as the lines spread apart, the wait grows every week, and the figure from the records falls further behind.</p>
+<p>This kind of chart is called a <b>cumulative flow diagram</b>. You only need two counts a week to draw one.</p>
+<h2>The rule that ties them together</h2>
+<p>There are 36 requests open, and five are finished a week. Divide one by the other and you get 7.2 weeks, which is how long the next one will take if requests are handled in order. So that's the honest answer for the department head.</p>
+<p>The quantities have names. What's open is <b>work in progress</b>, or WIP. What's finished each week is <b>throughput</b>. How long an item takes from start to finish is its <b>cycle time</b>. The rule that connects their averages is over sixty years old.</p>
+<div class="def"><p><b>Little's law:</b> average work in progress = average rate × average time in the system.</p></div>
+<p>When things are steady, that means less open work gives less waiting (<a href="../PMO-099/#lesson-6">PMO-099, lesson 6</a> has that case). Yours aren't steady. Then open work divided by throughput still tells you about the next request, and tells you nothing about the last one.</p>
+<h2>Worked example: bringing the wait down</h2>
+<p>The departments say they can live with about three weeks. How do you get there from seven?</p>
+<ol class="work">
+<li><p><b>See what happens if the team starts only as many as it finishes.</b> With five in and five out, the gap stays where it is: 36 / 5 = 7.2 weeks, for as long as that goes on. So matching the two stops the growth and doesn't shorten the wait.</p></li>
+<li><p><b>Work out how much may be open.</b> Three weeks at five a week is 15. You have 36, so 21 have to go.</p></li>
+<li><p><b>Choose how fast.</b> If the team starts nothing new, 21 are finished in 4.2 weeks, and everybody waiting to start hears "not now". If it starts two a week, the gap closes by three a week and it takes 7 weeks. You choose the second, because it leaves room for what can't wait.</p></li>
+<li><p><b>Choose what to finish first.</b> Take the oldest, and those closest to being accepted. If nobody will speak up for an item, close it for good.</p></li>
+<li><p><b>Decide about the other three.</b> Eight a week still arrive. Even when the team is steady at five, three a week have no place. Somebody with the authority has to refuse them or pay for more people, and that somebody is probably the sponsor.</p></li>
+<li><p><b>Check that the team still finishes five.</b> If the number drops once less is open, people are running out of things to do, and the limit is too tight.</p></li>
+</ol>
+<h2>Going deeper</h2>
+<details class="fold"><summary>When exactly does Little's law hold?</summary><div>
+<p>It's exact for a period that starts and ends with nothing open, such as a whole project. It also holds for long-run averages that settle down.<sup data-s="little"></sup></p>
+<p>For last month alone it isn't exact with the counts you have, since some items were open before the month began and some still are. While the lines spread, the averages never settle.</p></div></details>
+<details class="fold"><summary>Does less open work also mean more gets done?</summary><div>
+<p>That's often claimed. Sjøberg looked into it with more than 8,000 work items from five teams at one software company, over four years. Less open work went with shorter lead times, as you'd expect. But more open work went with higher productivity, which runs against the claim. The author lists threats to that second measure, couldn't measure quality, and found no best limit.<sup data-s="sjoberg"></sup> So limit WIP to get things sooner, and don't promise that it gets you more of them.</p>
+<p>Other studies seem to disagree, and they count different things. One company's developers got more done on fewer projects (<a href="../PMO-101/#lesson-6">PMO-101</a>), and a recruiting firm found a peak past which more tasks meant less finished (<a href="../PMO-105/#lesson-4">PMO-105</a>). The first counts projects per person, the second tasks at once, and Sjøberg items open in a team. None of them can give you your number.</p>
+<p>Little's law can't either. It relates three averages and says nothing about cause. If you cut the open work, either the time or the throughput must fall. Which one depends on whether people were switching between half-done things, or will now wait for each other.</p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>Items of very different sizes.</b> The averages still hold, but an average of a two-day form and a three-month integration helps nobody. Track them separately.</li>
+<li><b>One-time work with a fixed order.</b> On a building or a cutover weekend, the critical path decides the finish. Flow measures suit a steady stream of similar items inside a project.</li>
+<li><b>Waiting for outsiders.</b> If eight open items sit with a vendor, a limit on starts makes your own people idle. Count them separately and chase the vendor.</li>
+</ul></div></details>
+<div class="short"><h2>In short</h2><p>If you start more than you finish, the wait grows every week, and the items finishing now won't show it. Starting only what you finish stops the growth. To shorten the wait, you have to start less than you finish for a while, and somebody has to settle what gets refused.</p></div>
+<h2>Exercises</h2>
+<div class="ex">
+<h3 class="sort-of tactical">Tactical</h3>
+<ol class="problems tactical">
+<li><span class="kind">Apply</span><p>The company's legal team checks contracts in the order they come in. It has 45 open. Each week 12 arrive and are started, and 9 are finished. About how long will a contract that arrives today take, and one that arrives in five weeks? And how many a week may the team start, if it wants to be down to 18 open in nine weeks?</p><details><summary>Answer</summary><div><p>Today: 45 / 9 = 5 weeks. In five weeks 45 + 5 × 3 = 60 are open, so a contract takes 6.7 weeks.</p><p>To fall by 27 in nine weeks, finishes must beat starts by 3 a week, so they start 6. Then the wait is 18 / 9 = 2 weeks, if the pace holds. The other 6 a week need an answer from somebody.</p></div></details></li>
+<li><span class="kind">Apply</span><p>The team that fixes laptops starts 6 and finishes 6 a week, with 18 open. Then a director hands it 12 urgent ones at once. If the pace stays the same and everything is worked on together, what happens to the average time? What if the 12 go ahead of everything else?</p><details><summary>Answer</summary><div><p>It had been 18 / 6 = 3 weeks. Now 30 are open, so it settles at 30 / 6 = 5 weeks for as long as starts match finishes. If the 12 go first, they take the whole capacity for 2 weeks, and everything already open gets 2 weeks later. Tell the people waiting for those 18.</p></div></details></li>
+<li><span class="kind">Analyze</span><p>You draw a cumulative flow diagram for the expense rules your team is building, with one line for "built" and one for "tested". The built line keeps climbing. The tested line has been flat for three weeks. What's going on, and what should the builders do on Monday?</p><details><summary>Answer</summary><div><p>Nothing has passed testing in three weeks, and the pile in front of it grows by everything that gets built. Builders should stop building and find out why: a broken test environment, an absent tester, or work that fails on arrival. Each item added to the pile waits longer than the last.</p></div></details></li>
+<li><span class="kind">This week</span><p>Count what your team started and what it finished in each of the last six weeks. Draw the two running totals. Done when a colleague can read from the drawing whether the lines are spreading and how many items are open.</p><details><summary>What good looks like</summary><div><p>Twelve counts taken from dates, with work that sits in inboxes included. A good one ends in a sentence: "We start 7 and finish 5, so the wait grows by 0.4 of a week each week." That's 2 more open, over 5.</p></div></details></li>
+</ol>
+<h3 class="sort-of strategic">Strategic</h3>
+<ol class="problems strategic">
+<li><span class="kind">Judge</span><p>You run a team that prepares data for five departments. It has 30 items open, six for each department, and finishes five a week. You'd like to cut that to 15 open and hold it there for the coming year. Every department head agrees with the principle, and says that their own items are all essential. You have no authority over them. How do you get to 15, and what do you accept in return?</p><details><summary>What a strong answer does</summary><div><p>Show them what they'd gain: six weeks an item now, and three weeks at 15. Then set a rule that doesn't make you rank the departments. Each gets three places and chooses what fills them. That leaves the choice with them. It treats them equally, though their needs aren't equal, so ask their shared boss to set unequal shares once a quarter.</p><p>You accept that some items stop, and that in month 3 somebody will go around the limit. Decide now who hears that appeal. Cutting quietly and letting each head discover it loses the year.</p><p>Starting with one department for six weeks is just as sound if you have a willing one. If most items are blocked by an outside party, a limit won't speed anything up. Spend the effort there.</p></div></details></li>
+<li><span class="kind">Plan</span><p>You run a team that builds reports for the whole company. For a year, requests have arrived at 8 a week and the team has finished 5, so about 150 are waiting. You have three offers on the table. You could hire two people, for $260,000 a year. They'd be useful after five months and finish about one item a week each. You could stop taking one department's requests, which are 2 a week, and it would buy its own tool. Or you could let the line grow. What's your plan for the next two years?</p><details><summary>What a strong answer does</summary><div><p>Start with the arithmetic. With two hires, 8 come in and 7 go out, so the line still grows by 52 a year. If you drop the department, 6 come in and 5 go out, which is the same. With both, 6 come in and 7 go out, so the line shrinks by one a week, and the 150 take about three years. None of the offers solves it alone.</p><p>So the plan has to do something about the 150 as well. One that holds: both measures, plus closing everything older than six months unless its requester asks again. Say what the department loses, and what its separate tool will cost others in two years, when data has to match.</p><p>Letting it grow is the real policy of many teams, and it's defensible only if it's said: "we take the most valuable 5 and refuse 3 each week." What would change the plan is why 8 arrive. If a third are corrections of earlier work, fix that first.</p></div></details></li>
+</ol></div>
+<h2>Reading</h2>
+<p>Little, "Little's Law as Viewed on Its 50th Anniversary".<sup data-s="little"></sup> Read the version for a fixed period. A whole project starts and ends with nothing open, so it's the one that applies.</p>
+</section>
+
+<section id="v-lesson-4">
+<h1>Lesson 4: Queues and full calendars</h1>
+<p>In the last lesson, departments were waiting for your team as it replaces the company's expense system. Now your team is waiting too. Nothing that handles staff bank details may go live until it has had a security review, and one person does those reviews for every project in the company.</p>
+<h2>The reviewer with time to spare</h2>
+<p>A review takes this person two days on average. Your team waits nearly four weeks to get one. So you go to the reviewer's manager, who opens the calendar and is puzzled. It's 90% full. "There's 10% left," they say. "How can anybody be waiting four weeks?"</p>
+<p>It's a fair question. If one person can do the work and has some time left over, you'd expect at most a short wait.</p>
+<p>And you'd be right if reviews came at regular intervals and each took exactly two days. But they don't. Three may arrive on Monday and none until the following Thursday. Some take half a day, and some take four. In the quiet days the reviewer has nothing to do, and that time can't be saved for the rush. So a line forms whenever several come together. The busier the reviewer is overall, the fewer quiet days there are for clearing it.</p>
+<h2>How the wait grows</h2>
+<p>The chart puts numbers on this, using a standard model of a line with one person serving it. Along the bottom is how busy the reviewer is. Up the side is the average wait, counted in jobs, so 4 means waiting as long as four reviews take.</p>
+<p>The slider starts at 80%, a little below where your reviewer is. There, a two-day review waits eight days. Before you move the slider to 90%, think what you'd expect: a little more, or a lot?</p>
+<div class="two"><div class="lab">
+<label for="q-u">How busy the reviewer is: <b id="q-uv">80%</b></label><input type="range" id="q-u" min="30" max="97" value="80">
+<label for="q-v">How uneven the arrivals and the reviews are</label><select id="q-v"><option value="0.5">Fairly even</option><option value="1" selected>Uneven, as in the standard model</option><option value="2">Very uneven</option></select>
+<p id="q-say" aria-live="polite"></p></div><div id="fig-q" class="fig"></div></div>
+<p>From 80% to 90% the wait more than doubles, and from 90% to 95% it doubles again. So the manager's last 10% is doing something: it keeps the line from growing longer still. The menu shows the other thing that matters: the more uneven the work, the longer the wait at the same level of busyness.</p>
+<p>These are the formulas behind the chart.</p>
+<div class="def">
+<p><b>Utilization, ρ:</b> the share of available time a person or step is busy.</p>
+<p><b>The one-server model (M/M/1):</b> average wait = ρ / (1 − ρ) × average job length.<sup data-s="mm1"></sup></p>
+<p><b>Kingman's approximation:</b> the same wait, multiplied by an unevenness factor, (c<sub>a</sub>² + c<sub>s</sub>²) / 2. The first c measures how uneven the gaps between arrivals are, and the second how uneven the job lengths are. Each is a standard deviation divided by its mean, so 0 is perfectly regular. When both are 1, the factor is 1 and you have the model above.<sup data-s="kingman"></sup></p>
+</div>
+<p>A real office only roughly fits either one. Use them to see the shape and to compare options, and don't promise anybody an exact number of days. What each one assumes is under "Going deeper".</p>
+<h2>Worked example: what would shorten the wait?</h2>
+<p>You and the reviewer's manager sit down to compare what could be done. In ten working days 4.5 reviews arrive, at two days each, so the reviewer is busy 9 days in 10. Take both unevenness figures, c<sub>a</sub> and c<sub>s</sub>, as 1, which is what the standard model does.</p>
+<ol class="work">
+<li><p><b>The wait now.</b> 0.9 / 0.1 × 2 = 18 working days, plus 2 for the review itself. That's the four weeks your team has been complaining about.</p></li>
+<li><p><b>Send fewer.</b> Suppose low-risk changes go through a checklist, and only 3.5 arrive. If those take as long as the rest, the reviewer is 70% busy: 0.7 / 0.3 × 2 = 4.7 days.</p><p>But the low-risk reviews were probably the short ones. If the ones left average 2.3 days, the reviewer is 80.5% busy and the wait is 9.5 days. So time the two kinds before you promise either figure.</p></li>
+<li><p><b>Make the reviews more alike.</b> A standard submission form cuts the spread of review times in half, so c<sub>s</sub>² goes from 1 to 0.25. The factor is (1 + 0.25) / 2 = 0.625, and 18 becomes 11.3 days.</p></li>
+<li><p><b>Add a second reviewer.</b> Two people sharing one line are each 45% busy. The two-server version of the model gives 2 × 0.45² / (1 − 0.45²) = 0.5 days. It's by far the fastest, and it costs a salary.</p></li>
+<li><p><b>Compare with what waiting costs.</b> If four projects stand still for three weeks each quarter, put that beside the salary. If nobody is waiting for anything important, 90% busy is a fine place to be.</p></li>
+</ol>
+<p>The checklist costs least, so you propose that first.</p>
+<h2>Which step is holding up your project?</h2>
+<p>The reviewer was easy to find, because your team was complaining. Often it's less obvious. Take the expense rules, which say what staff may claim. (These are separate from the setup requests in lesson 3.) Each rule is written up, built, checked by legal, tested and released. About six a week arrive, shown by the dashed line. Each bar is the most that step can handle in a week.</p>
+<div id="fig-chain" class="fig"></div>
+<p>Legal review can do four, so four a week come out at the end, whatever the other steps can do. If you made the build step faster, the pile in front of legal would just get taller. The step with the least capacity for what's asked of it is called the <b>constraint</b>.</p>
+<p>When you can't measure every step, three questions usually find it. Where does work pile up? Who is always being chased? Which step, if it were away for a week, would cost the whole project a week?</p>
+<p>Once you've found it, there's a sensible order to act in, adapted from the focusing steps of Eliyahu Goldratt's theory of constraints.<sup data-s="toc"></sup> Make sure the constraint always has work that's ready for it. Take away anything that somebody else could do. Start new work only as fast as the constraint can take it. Add capacity last, because it costs the most. And then look again, because once legal can handle more than 6, something else becomes the limit. Here it would be testing, which has nothing to spare either.</p>
+<h2>Going deeper</h2>
+<details class="fold"><summary>What do the two formulas assume?</summary><div>
+<p>The one-server model assumes random arrivals, job lengths that vary in a particular way (exponentially), one server, no limit on the line, utilization below 100% and averages over the long run.<sup data-s="mm1"></sup></p>
+<p>Kingman's also needs one server, below 100%, in the long run. The gaps and job lengths have to be independent of each other and of the ones before. Three reviews arriving together on Mondays strain that last condition. It's known to be most accurate close to full use, which is where you need it.<sup data-s="kingman"></sup></p>
+<p>PMO-101 uses the letter ρ for something else, correlation.</p></div></details>
+<details class="fold"><summary>What happens if everybody is planned at 100%?</summary><div>
+<p>Some organizations do plan every specialist that way. In the model, the formula then has nothing to divide by, and the line grows without end. In a real office it stops growing because people give up, go around the process, cut corners, or work evenings. The plan still says everybody is fully used.</p></div></details>
+<details class="fold"><summary>The case against leaving room</summary><div>
+<p>Spare time costs money every day, while waiting costs money only when somebody needs the thing. A help desk where waiting is cheap should run close to full. A single approver ahead of a $600,000 project shouldn't. The formulas let you compare the two costs. They don't tell you to leave everyone at 70%.</p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>People respond.</b> A reviewer with a long line may work faster, skim, or group similar items. The model's reviewer does none of this.</li>
+<li><b>Priorities.</b> If urgent items jump ahead, their wait falls and everybody else's rises. The formula gives only an average.</li>
+<li><b>Busy isn't the same as busy with your work.</b> Count the meetings and the support calls. A person "50% on the project" may be at 95%.</li>
+<li><b>Short projects.</b> The formulas describe the long run. A line that's empty at the start takes time to build, so a few weeks can look fine.</li>
+</ul></div></details>
+<div class="short"><h2>In short</h2><p>Waiting rises slowly at first and then steeply as a step nears full use, and uneven work makes it worse. Find the step that sets the pace, take work off it, and leave some room there on purpose.</p></div>
+<h2>Exercises</h2>
+<div class="ex">
+<h3 class="sort-of tactical">Tactical</h3>
+<ol class="problems tactical">
+<li><span class="kind">Apply</span><p>One buyer handles all the company's purchase requests. A request takes them 3 days, and they're 80% busy. Use the one-server model. How long does a request wait? How long would it wait if the buyer were 90% busy? And at 90%, if a standard form brought the unevenness factor down to 0.55?</p><details><summary>Answer</summary><div><p>0.8 / 0.2 × 3 = 12 days. At 90%: 9 × 3 = 27 days. With the factor: 27 × 0.55 = 14.9 days. More even work nearly pays for the extra ten points.</p></div></details></li>
+<li><span class="kind">Apply</span><p>Insurance claims pass through four steps: intake, assessment, approval and payment. The steps can handle 12, 8, 5 and 9 claims a week, and 7 arrive. How many come out? A manager offers to raise assessment to 11, or approval to 7. What would each do?</p><details><summary>Answer</summary><div><p>Five a week come out, and two a week pile up in front of approval. Raising assessment to 11 changes nothing. Raising approval to 7 makes it 100% busy with uneven work, so the line before it stays long and keeps growing. It needs something above 7.</p></div></details></li>
+<li><span class="kind">Analyze</span><p>You decide that nobody should wait longer for the security reviewer than two reviews take. By the one-server model, how busy can the reviewer be? A colleague says that the rest of the time is wasted. Reply in a sentence.</p><details><summary>Answer</summary><div><p>ρ / (1 − ρ) = 2, so ρ = 2/3, about 67%. "The free third is what keeps the wait down to two reviews. If the reviewer were 90% busy, it would be nine."</p></div></details></li>
+<li><span class="kind">This week</span><p>Name the one person or group your project waits for most. Ask them what arrives incomplete, and what arrives that doesn't need them. Done when one kind of request has been taken off their list, or given a form, and they've said that it helps.</p><details><summary>What good looks like</summary><div><p>It names a kind of request with a count: "Five of last month's 18 approvals were under $500, so those now go to the team lead." Usually this is the cheapest capacity you'll find. Don't announce a new process before the person has agreed that it takes away more than it adds.</p></div></details></li>
+</ol>
+<h3 class="sort-of strategic">Strategic</h3>
+<ol class="problems strategic">
+<li><span class="kind">Judge</span><p>Three projects in your company all depend on one database administrator. Each has its own sponsor, and each is planned to run another year. The administrator is 95% booked, and you've learned that they've begun to look for another job. Hiring somebody takes four months, and nobody else knows the systems. What do you do, and who has to agree?</p><details><summary>What a strong answer does</summary><div><p>The projects need an order, and you can't set it. So you go to whoever all three sponsors answer to: "By Friday I need to know which project goes first, second and third, and here is what each order costs." Splitting the administrator evenly makes all three late without anybody having decided it.</p><p>In the same week, routine requests move to a checklist or a supervised developer. That protects the person, whose leaving would turn a slow step into a closed one. Over the year the aim is that no single person is a closed step: a second person learns the two most frequent tasks before the hire, and the hire then learns from two.</p><p>Where this could be wrong: if one project has a legal date, it goes first and only the telling is left. If the work is standard, a contractor may be better than a hire, though a year later you're where you started.</p></div></details></li>
+<li><span class="kind">Judge</span><p>You run a department of 12. Finance proposes that for the next two years every specialist in the company be planned to 90% project time. Nine of your people do work that nobody is waiting for day to day. The other three approve other people's work. Write your counterproposal in three sentences, and say what you'd give finance in exchange.</p><details><summary>What a strong answer does</summary><div><p>For example: "Nine of my 12 can carry 90%, since nobody waits for their work. The other three approve for eight projects, and at 90% an approval waits nine times as long as it takes. For those three I'd rather be held to nine approvals in ten within three days, and I'll report it monthly with the cost of every miss."</p><p>Finance gets a number to check and a promise it can enforce. An argument from wellbeing or creativity gives it neither. If those three have no line in front of them, finance is right, and there's no exception to ask for.</p></div></details></li>
+</ol></div>
+<h2>Reading</h2>
+<p>The lecture notes on the one-server queue.<sup data-s="mm1"></sup> Check the list of assumptions against your own busiest colleague, and find the two that are most wrong.</p>
+</section>
+
+<section id="v-review-1">
+<h1>Review 1</h1>
+<p>These questions mix lessons 1 to 4, and most of them leave the expense project for a new situation. None says which idea it needs, so decide that first.</p>
+<div class="ex">
+<h3 class="sort-of tactical">Tactical</h3>
+<ol class="problems tactical">
+<li><span class="kind">Apply</span><p>A vendor is building part of a system for you, and its monthly report reads: "Hours used 1,800 of 2,000, project 90% complete." What has it measured, and what two things do you ask for?</p><details><summary>Answer</summary><div><p>It measured hours against the original estimate, which says nothing about what exists. Ask for a list of deliverables your side has accepted, with budgets, and for a fresh estimate of hours to go. <b>Lesson 1.</b></p></div></details></li>
+<li><span class="kind">Apply</span><p>A facilities department handles repair requests in the order they come in. It tells people two weeks, because that's how long the requests finished last month took. It has 40 open, finishes 8 a week, and has started 12 a week since spring. What should it promise somebody today, and somebody in four weeks?</p><details><summary>Answer</summary><div><p>Today: 40 / 8 = 5 weeks. Nothing started later changes that, as long as the order holds. In four weeks 56 are open, so 7 weeks. Each week of 12 in and 8 out adds half a week for the next person. <b>Lesson 3.</b></p></div></details></li>
+<li><span class="kind">Analyze</span><p>Two people approve purchase orders. Each takes half of them, each has their own line, and both are 85% busy. One suggests putting everything into a single line that they both take from. Neither would work any faster. Would it help?</p><details><summary>Answer</summary><div><p>Yes. With separate lines, one approver can have a pile while the other has none. By the formulas, separate lines wait 0.85 / 0.15 = 5.7 job lengths, and a shared one 0.85² / (1 − 0.85²) = 2.6. The price is that requesters no longer have "their" approver. <b>Lesson 4.</b></p></div></details></li>
+<li><span class="kind">Analyze</span><p>You're handed a project that was due to finish in month 10. It's now month 13 and it's still going. Its SPI is 0.97 and rising, and the sponsor is pleased with the trend. What do you show them?</p><details><summary>Answer</summary><div><p>Planned value has stopped growing, so any accepted work at all now pushes SPI up. Show the work left and the rate it's being accepted at, or SPI(t), which is at most 10 / 13 = 0.77 by now. Then give a date. <b>Lesson 2.</b></p></div></details></li>
+</ol>
+<h3 class="sort-of strategic">Strategic</h3>
+<ol class="problems strategic">
+<li><span class="kind">Judge</span><p>You run a software department and have $200,000 for one improvement this year. Work waits two weeks to be tested. Every year for the last two, the build team has asked for tools that would make it 30% faster, and it argues the case well. The testers say they need nothing. Where does the money go?</p><details><summary>What a strong answer does</summary><div><p>Not to faster building, for now: it would lengthen the line at testing. But "we need nothing" has to be looked into, since testers may be used to the line, or it may come from what reaches them. Follow a few items through before you spend.</p><p>If half of testing's time goes on work that's sent back, money for build quality does help testing, and the build team's tools may earn it after all. Hold the decision for that one fact. Tell the build team why, and what would change your mind, since a third refusal without a reason may cost you people. <b>Lesson 4, with lesson 3.</b></p></div></details></li>
+<li><span class="kind">Judge</span><p>From next year your project office will judge project managers by packages accepted each month. You think it's a better measure than percent complete. You also expect trouble. Do you support it, and with what conditions?</p><details><summary>What a strong answer does</summary><div><p>"Yes to counting, and for two quarters no consequences." Judging people on the count changes what gets accepted. So weight packages by budget, have the users accept and not the project, subtract work that comes back, and show open items beside it.</p><p>Rejecting the measure for its flaws leaves opinions in place, which is worse. If the office insists on consequences from day one, ask to judge on forecasts that came true. That's harder to bend. <b>Lesson 1, with lesson 3.</b></p></div></details></li>
+</ol></div>
+</section>
+
+<section id="v-lesson-5">
+<h1>Lesson 5: A status report somebody can act on</h1>
+<p>You took over the company's expense project at month 6. Since then you've counted what's been accepted, forecast the cost and the finish, and found where work is waiting. Now the monthly report is due, and it will be the first with your name on it. The last one was green. The one you're about to send will be red.</p>
+<h2>How a project goes from green to red in a month</h2>
+<p>The sponsor is going to ask when it went wrong, so you look back through the project's files. Your predecessor made a cost forecast every month, and they're all there, though none of them reached the sponsor. They had been rising since month 2. But every report said green, because each time the color was chosen by somebody who hoped to catch up before it mattered.</p>
+<p>Most people would understand that. Nobody wants to worry a sponsor about a problem that may be gone in two weeks. The trouble is that the sponsor didn't get the chance to help while helping was cheap.</p>
+<p>Suppose the color had followed a simple rule on forecast cost: green within 5% of the $600,000 budget, amber within 15%, and red beyond that. The picture shows the six reports as they were sent, and below them the colors the rule would have given, going by the forecast for each month. The last forecast, $800k, is the one you made yourself.</p>
+<div id="fig-melon" class="fig"></div>
+<p>With the rule, the sponsor would have heard about it in month 3, when the forecast was $50,000 over. As it is, they hear when it's $200,000 over. People call this a <b>watermelon project</b>: green on the outside and red on the inside.</p>
+<h2>Agree on the colors before you need them</h2>
+<p>When a person picks the color, it carries their mood, their workload and what they expect the reader to say. When the color follows from a number, anybody who dislikes it has to question the number, and that's a more useful conversation. So you agree on a rule with the sponsor now, for all the reports to come.</p>
+<div class="scroll"><table><thead><tr><th>Color</th><th>Forecast cost</th><th>Forecast finish</th><th>What has to happen</th></tr></thead><tbody>
+<tr><td class="ok">Green</td><td>Within 5%</td><td>Within 2 weeks</td><td>Nothing</td></tr>
+<tr><td>Amber</td><td>Within 15%</td><td>Within 6 weeks</td><td>The project shows its plan to return, with a date</td></tr>
+<tr><td class="bad">Red</td><td>Beyond that</td><td>Beyond that</td><td>The sponsor decides something at this meeting</td></tr></tbody></table></div>
+<p>Cost and finish may give different colors, and then the worse one counts. The last column matters most, because a color that leads to nothing tells the reader nothing. Notice what red means here: a decision is needed from above. If people come to think it means that somebody failed, they'll stop reporting it.</p>
+<h2>What the sponsor needs on the page</h2>
+<p>The sponsor has about ten minutes for your report. In that time they can do a few things: move money, people, scope or dates, or stop the work. So a useful report holds whatever those choices depend on, and can leave out the rest. That comes to five things.</p>
+<ol>
+<li><b>Position.</b> How much work is accepted against the plan, in counts.</li>
+<li><b>Forecast.</b> Finish and cost as ranges, each with the belief it rests on.</li>
+<li><b>Change.</b> What moved since the last report, and why.</li>
+<li><b>Issues and risks</b>, kept apart. An <b>issue</b> has happened. A <b>risk</b> may happen, and comes with its odds and its owner.</li>
+<li><b>Decision needed.</b> What, by whom, by when, the options and your recommendation. If there's none, say so.</li>
+</ol>
+<p>Here are six lines of the kind people write in reports, most of them about your project. (One way to save time and money on it is to leave two of the countries out of the launch, which is what the fourth line is about.) For each one, choose which of the five it gives the reader, or whether it's no use as it stands.</p>
+<div class="sort" id="sort-rep"></div>
+<p>The ones that help have something in common: they could turn out to be wrong. "Good progress" can't, so it gives the sponsor nothing to rely on.</p>
+<h2>Worked example: rewriting the month 6 report</h2>
+<p>This is what the sponsor received from your predecessor.</p>
+<div class="change"><b>As sent</b>Status: green. 75% complete. The team is working hard on integrations and made good progress with policy rules. Some challenges with the card feed are being addressed. Training preparation is under way.</div>
+<p>You write it again from what you now know, taking the five things in turn.</p>
+<ol class="work">
+<li><p><b>Position.</b> "16 of 40 packages accepted, $240k of planned work. The plan had $300k. Four more are open."</p></li>
+<li><p><b>Forecast.</b> "Finish between about month 14 and month 15, at $730k to $800k. The budget is month 12 and $600k."</p><p>It's a range because there are two fair ways to read the pace. Earned schedule gave 13.7 months. The plain average so far, $240k in six months or $40k a month, gives 9 more months for the $360k that's left, so month 15. The team costs $53k a month, so 7.7 to 9 more months add $411k to $480k to the 320 already spent.</p></li>
+<li><p><b>Change.</b> "The project's own forecast last month was $740k, which wasn't reported. Since then the card feed failed its third test, and the tax rules came back from finance once."</p></li>
+<li><p><b>Issue and risk.</b> "Issue: the card feed doesn't match the bank's file, which we expect to cost two weeks, inside the range above. Risk: if the bank can't change the file by month 8, about 40% likely, we add another three weeks. The integration lead is on it."</p></li>
+<li><p><b>Decision.</b> "By the 14th, the sponsor chooses: cut $120k of scope and hold month 12, or keep it all and move to month 15. We recommend the cut." (Lesson 7 shows how those options were worked out.)</p></li>
+<li><p><b>Color.</b> By the rule it's red at either end of the range. That goes first on the page, with the decision beside it.</p></li>
+</ol>
+<p>How to word it, and how to deliver bad news in the room, is the subject of the COMM courses.</p>
+<h2>Why people hold bad news back</h2>
+<p>Park, Im and Keil looked at this in a laboratory experiment. They found that people were readier to report a problem when an outside vendor was at fault, as long as the vendor couldn't fully hide it. Being short of time mattered only indirectly.<sup data-s="mum"></sup> The reluctance itself is called the <b>mum effect</b>.</p>
+<p>So silence seems to depend a good deal on whose fault the problem will seem to be. That suggests something you can do with your own team. When you ask for bad news, ask first what's needed, and leave the question of whose fault it was for later.</p>
+<h2>Going deeper</h2>
+<details class="fold"><summary>How common are biased reports?</summary><div>
+<p>One group of researchers, writing in <i>MIT Sloan Management Review</i>, reported that software project managers write biased reports 60% of the time, and that the bias is more than twice as likely to be optimistic as not. The figure probably comes from a 2007 study by Snow, Keil and Wallace. We couldn't open that, and have it through a practitioner's summary that doesn't say how it was measured.<sup data-s="kelly"></sup> Don't use it as a rate for your own office.</p>
+<p>A survey of 91 information systems professionals in government agencies found that they were more likely to bias reports on projects that were large, important and short of controls.<sup data-s="biased"></sup></p>
+<p>All of this is limited evidence. A laboratory asks people what they'd do in an invented case, and a survey relies on what they'll admit. None of it tells you which of your own reports are wrong.</p></div></details>
+<details class="fold"><summary>The case against rules for colors</summary><div>
+<p>A threshold invites people to sit just inside it, and a forecast is easier to bend than a date. An outside check helps with facts that can be counted. But the <i>MIT Sloan Management Review</i> article warns that an aggressive audit team can't undo misreporting, and that executives often ignore bad news when they do get it.<sup data-s="kelly"></sup> So the reader's first reaction to amber matters more than the form.</p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul><li><b>When the reader punishes red.</b> No format survives that.</li><li><b>When nobody reads it.</b> If three reports in a row ask for nothing and get no reply, send a shorter one, less often.</li><li><b>When something can't wait.</b> A serious issue goes to the sponsor the same day. The report is where it gets recorded.</li></ul></div></details>
+<div class="short"><h2>In short</h2><p>A useful report says where the work stands, where it's heading, what changed, and what has to be decided by whom. Agree on the color rules before they matter, and make red a request for a decision.</p></div>
+<h2>Exercises</h2>
+<div class="ex">
+<h3 class="sort-of tactical">Tactical</h3>
+<ol class="problems tactical">
+<li><span class="kind">Apply</span><p>The sponsor likes your table of colors and asks another project to use it. That project has a budget of $250k. It forecasts $270k and a finish three weeks late. What color is it, and what has to happen? A month later it forecasts $262k and a finish seven weeks late. What color is it now?</p><details><summary>Answer</summary><div><p>First: cost is 8% over, which is amber, and three weeks is amber. It shows a plan to return, with a date. Next month: cost is 4.8% over, which is green, and seven weeks is red. The worst column counts, so it's red and the sponsor decides something. Don't average the two to amber.</p></div></details></li>
+<li><span class="kind">Apply</span><p>A project's report has one list headed "Risks and issues", with three lines on it. Say which each one is, and rewrite the weakest: (a) "The vendor's lead developer has resigned." (b) "Resourcing." (c) "The data center may not be ready by May."</p><details><summary>Answer</summary><div><p>(a) is an issue: it has happened. Any delay that may follow is a risk. (c) is a risk, still missing its odds, its effect and its owner. (b) is a topic and neither of the two. Rewritten: "Our two testers are also on the payroll move. If it runs past March, about even odds, our testing starts four weeks late. The test manager will have an answer on the 10th."</p></div></details></li>
+<li><span class="kind">Apply</span><p>The company is opening a second site on 1 September, and furniture for it must be ordered by 20 June. The layout isn't approved yet, because two departments both want the third floor. The facilities director can settle it. Write the decision line for this month's report.</p><details><summary>Answer</summary><div><p>"Decision needed from the facilities director by 18 June: which department gets the third floor. We recommend A, because B's equipment would need new wiring. If it's later than the 20th, furniture arrives after opening." It needs the person, a date before the real limit, the options, a recommendation and the cost of no decision.</p></div></details></li>
+<li><span class="kind">This week</span><p>Cross out every sentence in your last report that couldn't turn out false. Rewrite it from what's left, with the decision first. Done when the sponsor can tell you, from the page alone, what you need from them and by when.</p><details><summary>What good looks like</summary><div><p>Half the original length or less, a forecast as a range with its basis, and either one decision line or "no decision needed". Ask the sponsor to read it back in their words. If they name a different decision, the page isn't finished.</p></div></details></li>
+</ol>
+<h3 class="sort-of strategic">Strategic</h3>
+<ol class="problems strategic">
+<li><span class="kind">Judge</span><p>You oversee eight projects. All eight reported green last month. You know from a hallway chat that one is in trouble, and its manager hasn't told you. Over the next year you want reports you can rely on from all eight. What do you do about the one, and what about the eight?</p><details><summary>What a strong answer does</summary><div><p>Keep the two apart. With the one, talk to the manager privately, ask for a forecast, and protect whoever mentioned it. The other seven are watching what red costs, so this project will teach them more than any rule.</p><p>For the eight, tie colors to forecasts, have somebody from outside each project look at one or two a month, and visibly help the first one that reports red, with money, a decision or cover. Expect more red for two quarters. Tell your own boss that before it happens, or the year's plan dies in month 2.</p><p>A stern message about honesty teaches people to hide better. Gentler routes work too, such as asking all eight for forecast numbers and letting the rule do the coloring. If the silence has put people or the law at risk, it goes up at once.</p></div></details></li>
+<li><span class="kind">Judge</span><p>You've been asked to decide how your organization's 30 projects will report for the next two years, and you have two people to run it. Executives like colors. Three of the 30 managers have got into trouble in the past for reporting red.</p><p>You could set a strict numerical color rule for all. You could leave colors to the managers' judgment, with an outside check of five projects a quarter. Or you could ask for forecasts only, with no colors. Which do you choose?</p><details><summary>What a strong answer does</summary><div><p><b>The case for the strict rule:</b> it's cheap, comparable, and takes the blame off the manager, which matters to those three. Its price comes in year two, when people have learned to keep forecasts just inside 15%.</p><p><b>The case for judgment with checks:</b> it catches what a number misses. But five a quarter means each project is seen about every 18 months, and two people can't do more.</p><p>Combining them is the strongest: the rule for all, and the checks aimed at projects that are large, important and short of controls, where one survey found most bias. Forecasts only is the purest, and executives will color them in themselves. Look again if three projects in a year go from green to red in a single month.</p></div></details></li>
+</ol></div>
+<h2>Reading</h2>
+<p>Park, Im and Keil, "Overcoming the Mum Effect in IT Project Reporting".<sup data-s="mum"></sup> The abstract is enough to start with. Ask what in your own reporting makes a problem look like somebody's fault.</p>
+</section>
+
+<section id="v-lesson-6">
+<h1>Lesson 6: Scope growth and change control</h1>
+<p>You're running a company's project to replace its expense system. You've just reported that it's late and over budget, and the sponsor wants to know how it got that way. Part of the answer turns up when you open the project's list of approved changes, which nobody has added up before.</p>
+<h2>A list of small favors</h2>
+<p>People have been asking for things, as they do on any project. One department wanted an extra field on a form. Another needed a second currency. Somebody asked for a report of their own. Your predecessor looked at each request, saw that it would take a few days, and said yes. You'd probably have done the same, since each one was sensible and helped somebody.</p>
+<p>In the last two months there were 14 of these. Written down in days of work, in the order they were approved, they are 3, 2, 4, 5, 1, 4, 3, 5, 2, 4, 3, 2, 4 and 2. Your predecessor was allowed to approve anything up to five days, so every one of them was within the rules.</p>
+<p>Together they come to 44 days. The four people who build things give 20 days a week between them, so that's 2.2 weeks of the whole building team. Nobody decided to spend that. It happened a few days at a time.</p>
+<h2>What it does to the finish</h2>
+<p>To see how this works over a whole project, leave yours for a moment and take one with round figures. It has 1,000 days of work, and its team does 100 days a month, so it should end in month 10. But each month another 20 days of work are added.</p>
+<p>The obvious way to work out the delay is 10 months times 20 days, which is 200 days, or two more months. The chart shows the work left, month by month. The dashed line is the plan, and the orange line is what happens when work keeps being added. Does it end in month 12?</p>
+<div class="two"><div class="lab"><label for="s-g">Days of work added each month: <b id="s-v">20</b></label><input type="range" id="s-g" min="0" max="40" step="5" value="20"><p id="s-say" aria-live="polite"></p></div><div id="fig-scope" class="fig"></div></div>
+<p>It ends half a month later than that, in month 12.5. Requests don't stop when the planned end passes, so the two extra months bring additions of their own. Each month the team does 100 days and gets 20 back, so it really gains only 80. That makes the finish 1,000 / (100 − added). At 50 a month the project would take twice as long as planned.</p>
+<h2>Some changes should be welcome</h2>
+<p>After seeing that, it's tempting to refuse everything. But changes come for different reasons, and the reason says a lot about how to answer.</p>
+<div class="steps">
+<div><h3>It was always needed</h3><p>A country your staff travel to has a tax rule that nobody mentioned. The work was always there, and now you know about it. Accept it, and correct the forecast.</p></div>
+<div><h3>We've learned something better</h3><p>After a trial, users turn out to need approval by phone more than they need the dashboard. Welcome it, and take out something worth less.</p></div>
+<div><h3>Somebody would like it</h3><p>A nicer layout, or one more export. Price it, put it on a list, and decide between releases.</p></div>
+</div>
+<p>The first two are how a project becomes right. The plan was drawn up before anyone had seen the system working, so what people learn from using it will sometimes be the better guide.</p>
+<h2>Who decides, and up to what size</h2>
+<p>Your predecessor's rule had a limit on each change and none on the total, which is how 44 days got through. You could send every request to the sponsor, but then a new field on a form would wait for the sponsor's diary. So you set two limits at each level: one for a single change, and one for everything approved since somebody last looked. Others can advise, and one person decides.</p>
+<div class="scroll"><table><thead><tr><th>Who decides</th><th>One change</th><th>All changes since the last review</th></tr></thead><tbody>
+<tr><td>Project manager</td><td>Up to 5 days</td><td>Up to 20 days</td></tr>
+<tr><td>Sponsor</td><td>Anything that moves the date or the budget, within the charter's limits</td><td>Up to the reserve the sponsor holds</td></tr>
+<tr><td>Whoever approved the charter</td><td>Anything past its limits, or that changes the benefit</td><td>Anything beyond that</td></tr></tbody></table></div>
+<p>Contingency isn't in the table, because it's held for named risks (<a href="../PMO-100/#lesson-9">PMO-100, lesson 9</a>).</p>
+<div class="def">
+<p><b>Baseline:</b> the approved scope, schedule and budget that results are compared with.</p>
+<p><b>Change control:</b> an agreed way to price a change, decide on it at the right level, and update the baseline.</p>
+<p><b>Scope creep:</b> growth in the work that nobody priced or decided on.</p>
+</div>
+<h2>Worked example: the old list and the next request</h2>
+<p>First you check whether the new rule would have helped. Then you use it on the request that has just come in, for one more level of approval on large claims.</p>
+<ol class="work">
+<li><p><b>Find where the second limit would have stopped the list.</b> Add the 14 changes one at a time: 3, 5, 9, 14, 15, 19, 22. At the seventh the total passes 20, so the sponsor would have looked at it then, halfway through.</p></li>
+<li><p><b>Price the new request in full.</b> The person asking says it's three days, and building it is. Testing, documents and a changed training slide add 3. It also touches the critical path, so the finish moves by about 2 days. The request now reads: 6 days, and 2 on the launch.</p></li>
+<li><p><b>Offer the trade.</b> "We can add it and launch two days later, drop the export, or put it in the next release. Which would you prefer?" They get a real choice, and they can see what it costs. At six days the decision is now the sponsor's, so their preference goes there.</p></li>
+<li><p><b>Write it down.</b> What, why, the cost, who decided, and the new baseline. Two lines are enough.</p></li>
+</ol>
+<h2>Going deeper</h2>
+<details class="fold"><summary>Where changes came from on one real project</summary><div>
+<p>McGee and Greer recorded the changes on one 16-month government software project. There were 282, and they took over half of the project's effort. You might expect most of that to be the repair of mistakes. But changes made to seize an opportunity cost about 1,677 days, and those that fixed defects cost about 559. Changes that came from the customer's organization, or from its vision of the product, cost more, were worth more and were harder to control.<sup data-s="mcgee"></sup></p>
+<p>So the largest share of the change on that project was people improving what they'd asked for. The authors make no claim beyond the one project.</p></div></details>
+<details class="fold"><summary>Do changes cause overruns?</summary><div>
+<p>A survey from 2002 found that volatile requirements go with schedule and cost overruns.<sup data-s="zowghi"></sup> That's an association in what people reported. Hard problems may produce both the changes and the overruns, and a survey can't separate the two.</p></div></details>
+<details class="fold"><summary>The case against heavy control</summary><div>
+<p>The risk is that it works. If a change is expensive enough to request, people may stop asking. Then the project can deliver, on time, something they no longer want. Count what you refused as well as what you accepted.</p></div></details>
+<details class="fold"><summary>Fixed date or fixed scope</summary><div>
+<p>A project can hold one of them firmly. If the date is fixed, such as the end of a lease or a change in the law, rank the scope in advance and agree on what drops first. If the scope is fixed, such as a safety certification, the date needs a range and a reserve. If you fix both, quality is often what gives way, and nobody reports that.</p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul><li><b>Where the product is being discovered.</b> A team that reorders its list every two weeks has change built in. Hold the date and cost steady, and let the sponsor watch what comes out.</li><li><b>Where the contract prices changes.</b> A vendor may bid low and earn on changes. See <a href="../PMO-102/">PMO-102</a>.</li><li><b>Where the change doesn't come in as a request.</b> A developer who adds a feature out of kindness has also changed the scope.</li></ul></div></details>
+<div class="short"><h2>In short</h2><p>Small additions add up, and they go on adding up through the delay they cause. Limit the sum as well as the size of each, price every change in time and money, and welcome the changes that come from having learned something.</p></div>
+<h2>Exercises</h2>
+<div class="ex">
+<h3 class="sort-of tactical">Tactical</h3>
+<ol class="problems tactical">
+<li><span class="kind">Apply</span><p>A team is building a stock system for a warehouse. It has 800 days of work and does 80 a month. People ask for additions at 16 days a month. When will it finish? If the sponsor had halved the additions from the start, how much would that have gained?</p><details><summary>Answer</summary><div><p>800 / (80 − 16) = 12.5 months, against 10 planned. At 8 a month: 800 / 72 = 11.1 months. Halving the additions gains 1.4 of the 2.5 months lost, a bit more than half.</p></div></details></li>
+<li><span class="kind">Analyze</span><p>Three requests reach the warehouse project in one week. For each, say whether it was always needed, learned, or something somebody would like, and what you'd do. (a) The auditor requires seven years of records, and the plan assumed three. (b) After the pilot, warehouse staff say that they need the form on a shared tablet. (c) The sales director wants the company's new colors before launch.</p><details><summary>Answer</summary><div><p>(a) Always needed: accept it, correct the forecast, and ask what else the auditor requires. (b) Learned: price it, and trade it against something nobody used in the pilot. Check how many people it affects first. (c) Liked: next release, unless it's an hour's work.</p></div></details></li>
+<li><span class="kind">Apply</span><p>A project you've joined has this rule for changes: "All changes must be approved by the steering committee, which meets monthly." What will go wrong with it, and how would you rewrite it?</p><details><summary>Answer</summary><div><p>On average a request waits two weeks for the meeting, so people will stop asking and just do it.</p><p>One way to rewrite it: the project manager decides up to 5 days each and 20 in total between reviews. The sponsor decides within three days on anything that moves the date or the budget within the charter's limits. Past those, it goes to whoever approved the charter. The committee sees the list and advises.</p><p>Your numbers can differ. It needs a limit on the sum, a fast route, and one person deciding at each level.</p></div></details></li>
+<li><span class="kind">This week</span><p>Take the last change you refused. Write down who asked, what they did instead, and whether you'd refuse it again. Done when the person who asked has read it and agrees that it's what happened.</p><details><summary>What good looks like</summary><div><p>Often they did something: a spreadsheet, a favor from a colleague, a workaround that now needs support. That has a cost your change log doesn't show. If you'd now accept it, reopen it with a price. If they did nothing and nobody suffered, the refusal was right.</p></div></details></li>
+</ol>
+<h3 class="sort-of strategic">Strategic</h3>
+<ol class="problems strategic">
+<li><span class="kind">Judge</span><p>Move ahead some months on the expense project. The launch is eight weeks away, and the finance director has announced the date. Call it week 8. The link to the bank is still to be finished, and it needs two people for four weeks. Meanwhile a pilot has shown that a third of staff give up on the approval screen. Fixing that takes the same two people nine weeks, after the link.</p><p>The old system's license ends in week 10, and an extension costs $60,000 for three months. Two sister companies will decide next spring whether to adopt the new system too. What do you propose?</p><details><summary>What a strong answer does</summary><div><p>Work out the calendar. Link by week 4, fix by week 13. Waiting for the fix means five weeks late and $60,000, because the license runs out three weeks before. Launching in week 8 without it keeps the date, saves the $60,000, and leaves a third of staff stuck for at least five weeks, in the months when the two sister companies are watching.</p><p>"Launch in week 8 to the one department that did well in the pilot. Buy the extension for everyone else, and move them in week 13." That keeps the announced date true for somebody, and it costs the $60,000. I'd defend it because of the sister companies: they'll judge by what staff say in spring, and a screen that a third abandon would cost more than the license.</p><p>Launching to all with people on hand to help is the serious rival. It wins if those who gave up are mostly staff who approve twice a year. So find out who they were before you choose. Calling the finding scope creep because it arrived late misses what the project is for.</p></div></details></li>
+<li><span class="kind">Judge</span><p>A new law will change what your company must report to the regulator, starting in 14 months. You're asked to build a reporting system for it. You estimate 11 to 17 months for the full scope. About 60% of that is needed by law, and the rest would save the operations team $200,000 a year. The board wants to announce both the date and the full scope. What do you fix, and what do you let move?</p><details><summary>What a strong answer does</summary><div><p>Fix the legal 60% and the date. Do that part first, as its own release with its own test. At the same pace it takes roughly 7 to 10 months, which leaves a margin. That assumes the 60% can stand alone, so check it this month. The other 40% gets a range, 11 to 17 months, and no announcement.</p><p>The board gives up a sentence in an announcement. Operations may wait up to three months past the date, worth about $50,000, and they should hear that from you now. Fixing both would put the legal part at risk for the sake of the part that isn't, and quality usually pays.</p><p>Building everything together is right if splitting costs more than a few months of rework. A delay in the law would change little. If the legal share turned out to be 90%, there's no room to trade, and the talk is about more capacity now.</p></div></details></li>
+</ol></div>
+<h2>Reading</h2>
+<p>McGee and Greer, "Towards an understanding of the causes and effects of software requirements change".<sup data-s="mcgee"></sup> Look at which sources of change cost the most, and compare them with the ones your change process was built to stop.</p>
+</section>
+
+<section id="v-lesson-7">
+<h1>Lesson 7: Recovering a late project</h1>
+<p>Your report on the expense project went out red. It was planned to take 12 months and cost $600,000, and you've forecast 14 to 15 months and up to $800,000. The sponsor has read it and wants to see the ways out, side by side, before choosing one.</p>
+<h2>The plan everybody reaches for</h2>
+<p>When a project turns out to be late, a plan to catch up usually appears within days. People will work longer hours. A few more will join. Testing and training will be squeezed a little. It comes from wanting to help, and it lets everybody keep the date they've promised.</p>
+<p>Such a plan often starts from the position in the old report. If you'd written one from "75% complete", you'd have planned for a quarter of the work, when there's really more than half to go. Two months later you'd have been late again. So two things come before any plan: where the work really stands, and what each way out costs.</p>
+<h2>Start from the real position</h2>
+<p>Give this about a week. You've already recounted the accepted work. Now ask the people doing what's left to estimate it afresh, without telling them the date you're hoping for. List whatever was never in the plan. And look for the cause, because a plan that leaves the cause in place will give the same result.</p>
+<p>For your project, the count leaves $360k of work to do. So far the team has earned $40k a month and cost $53k a month. At that pace it ends in month 15, at $800k. Earned schedule, from lesson 2, gave the quicker 13.7 months. That's a pace of $47k a month, and it ends at about $731k. You don't know which pace will hold, so every option below is worked out at both.</p>
+<p>The sponsor may still hope for the original $600k. To get there, each remaining dollar would have to buy $1.29 of work, from a team that has averaged 75 cents. It's kinder to say now that the original plan is gone, because then the talk can move on to the plans that are possible.</p>
+<h2>Four ways out</h2>
+<p>There are really only four things you can change. Each of them takes something from somebody.</p>
+<div class="steps">
+<div><h3>Cut scope</h3><p>This is fastest and cheapest, if you can name what goes. It takes away something a person was counting on, so that person has to be in the room.</p></div>
+<div><h3>Move the date</h3><p>This keeps everything. It costs the team's pay for the extra months, plus whatever was waiting for the finish.</p></div>
+<div><h3>Add people</h3><p>This helps only if there's enough work left to repay the time it takes to teach them.</p></div>
+<div><h3>Change the order</h3><p>Put first what somebody can already use, or overlap steps that were in line. If steps overlap, some work may have to be done twice.</p></div>
+</div>
+<p>Overtime can help for a few weeks. It isn't an option for nine months, since tired people make errors that come back as rework. Ford and Sterman, who studied the chip projects in lesson 1, warn that both overtime and hiring can make the stall near the end worse.<sup data-s="ford99"></sup></p>
+<p>Adding people is the one that most often surprises. Newcomers have to be taught, and the teaching is done by the people who were getting the work done. <b>Brooks' law</b> puts it strongly: adding people to a late software project makes it later.<sup data-s="mcconnell"></sup> Whether that's true for you depends on how much work is left, and <a href="../PMO-101/#lesson-6">PMO-101, lesson 6</a> does that sum.</p>
+<h2>Try the ways out on your project</h2>
+<p>In this chart, further right means later and higher up means more expensive. Each option is a short line with two ends, one for the quicker pace and one for the slower. The pink line is what happens if you do nothing and say nothing. The dashed line is the date you'd promise.</p>
+<p>Start with the scope. The sponsor would love to hear "month 12". How much has to be cut before month 12 holds even at the slower pace? When you've found it, put the scope back and see what three more people do instead.</p>
+<div class="two"><div class="lab">
+<label for="o-c">Scope cut: <b id="o-cv">$0k</b></label><input type="range" id="o-c" min="0" max="200" step="20" value="0">
+<label for="o-k">People added: <b id="o-kv">0</b></label><input type="range" id="o-k" min="0" max="3" value="0">
+<label for="o-d">Date you promise: <b id="o-dv">month 12</b></label><input type="range" id="o-d" min="10" max="16" value="12">
+<p id="o-say" aria-live="polite"></p><p class="small">Six people now, at $8.9k a month each. Assumed: a newcomer finishes nothing for two months and takes a third of a colleague's time, and each one costs the whole team 3% from the first day. Their mistakes aren't counted.</p></div><div id="fig-ways" class="fig"></div></div>
+<p>It takes a cut of $120k. Three more people do bring the finish forward, by a month or more, but the line also moves up: the project ends sooner and costs more.</p>
+<h2>Worked example: the options for the sponsor</h2>
+<p>Now you set them out for the sponsor. Each bar runs from the finish at the quicker pace to the finish at the slower one, with the cost under its name. The dotted line is the original date.</p>
+<div id="fig-opts" class="fig"></div>
+<ol class="work">
+<li><p><b>Say nothing.</b> Month 13.7 to 15, $731k to $800k. This is always an option, even when nobody lists it. It gives the same result as moving the date, except that the people who planned around month 12 find out in month 12.</p></li>
+<li><p><b>Cut $120k of scope.</b> What goes is the custom reports, worth $80k, and two of the countries, worth $40k. Those two would join in a later project, and until then their claims would go to head office on a form. $240k is left. At 47 to 40 a month that takes 5.1 to 6 months, so it ends in month 11.1 to 12, at $594k to $640k.</p></li>
+<li><p><b>Add three people.</b> At the slower pace, the team earns 30 a month for two months while it teaches them, and 55 after that. That takes 7.5 months, so it ends in month 13.5. Nine people cost $80k a month, so the total is 320 + 599 = $919k. At the quicker pace it's month 12.5 and $843k.</p></li>
+<li><p><b>Move the date.</b> The figures are the same as for saying nothing, and everybody hears them now. Ask what up to three months of delay costs the business: the old system's license, a team waiting to start, a promise to staff.</p></li>
+<li><p><b>Look for a mix.</b> If you cut only the reports and keep both countries, it ends in month 12 to 13, at $640k to $693k.</p></li>
+<li><p><b>Recommend one.</b> You recommend the cut of $120k, if the two countries can wait. It costs about $140k to $160k less than going on as you are.</p><p>But at the slower pace, month 12 has no margin at all. So promise month 12 only if the sponsor also names what would go next, or else promise month 13. The sponsor has to agree to the money, and the two country managers to the wait.</p></li>
+</ol>
+<h2>Setting the new baseline</h2>
+<p>The sponsor accepts the cut. Your reports still compare everything with the old plan, which includes work you've now agreed not to do. That comparison no longer tells anybody much, so you need a new baseline.</p>
+<p>There's a temptation here to be careful about. A new baseline also makes the old lateness disappear from the report. A project that resets twice a year is always on plan. So don't reset just because you're late. Reset when there's an approved new plan in which something has been given up, as there is here.</p>
+<div class="def"><p><b>An honest re-baseline</b> has four parts: an estimate made afresh, one approval by whoever owns the money, the original baseline kept and shown beside the new one, and a sentence on why this plan will hold when the last one didn't.</p></div>
+<h2>Going deeper</h2>
+<details class="fold"><summary>What a government auditor says about resetting the plan</summary><div>
+<p>The United States Government Accountability Office keeps two things apart. Replanning the remaining work is ordinary control. Resetting a contract's targets above its budget should rarely be necessary. It suggests considering that when growth of more than 15% is projected, expects little benefit with less than a year to go, and warns that frequent resets can look like hiding the real performance.<sup data-s="gao"></sup></p>
+<p>Your project has nine months left at most. So replan what remains, get it approved, and keep the original on the page.</p></div></details>
+<details class="fold"><summary>The evidence on ways out, and the dispute over Brooks' law</summary><div>
+<p>McConnell argues that the law applies mostly in the last phases, to work that's hard to divide and costly to learn.<sup data-s="mcconnell"></sup> Bertrand Meyer says that it describes bad management more than a law.<sup data-s="meyer"></sup> Neither gives measurements.</p>
+<p>We found no study that compares the ways out of a late project with one another, so the figures above are arithmetic on assumptions. Their use is to show which assumption you're betting on.</p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul><li><b>When the cause is outside.</b> If a vendor is late, none of the four options fixes that. Go to the contract.</li><li><b>When the work can't be divided.</b> A three-month trial run takes three months.</li><li><b>When the project shouldn't be saved.</b> Recovery assumes that finishing is worth it. That's the next lesson.</li></ul></div></details>
+<div class="short"><h2>In short</h2><p>Recount first. Then lay the options side by side, each with a finish, a cost and the name of who gives something up. Give each option as a range, and see what margin the promise leaves. Keep the old baseline in view when you set the new one.</p></div>
+<h2>Exercises</h2>
+<div class="ex">
+<h3 class="sort-of tactical">Tactical</h3>
+<ol class="problems tactical">
+<li><span class="kind">Apply</span><p>Another project in the company is moving old customer files to a new system, on a budget of $500k. In 8 months it has earned $200k and spent $260k. If nothing changes, when does it finish and what does it cost? And how well would the rest have to go to meet the original budget?</p><details><summary>Answer</summary><div><p>It earns 200 / 8 = $25k a month, with 300 to go. That's 12 more months, ending in month 20. CPI = 200 / 260 = 0.77, so EAC = 500 / 0.77 = $650k.</p><p>For the original budget, TCPI = 300 / 240 = 1.25.</p></div></details></li>
+<li><span class="kind">Apply</span><p>A team is moving a paper archive to a new building. It has $200k of work left and does $25k of it a month, and the team costs $30k a month. It could (a) go on as it is, (b) cut $50k of the work, or (c) pay a vendor $60k to do $75k of the work at the same time, in four months. For each, how many months are left and what will it cost from here?</p><details><summary>Answer</summary><div><p>(a) 200 / 25 = 8 months, $240k. (b) 150 / 25 = 6 months, $180k. (c) the team has 125 left: 5 months, 150 + 60 = $210k, and the vendor is done by then. (c) is a month faster than the cut, costs $30k more and keeps everything.</p><p>That leaves out the time your team spends helping the vendor. At one week a month, (c) becomes 125 / 18.75 = 6.7 months, and the cut wins on both counts.</p></div></details></li>
+<li><span class="kind">Apply</span><p>The team linking your new expense system to the bank and the accounts has fallen behind. It sends you this recovery plan: "We'll recover the five-week delay by working in parallel and reducing test time, and by everyone's extra effort." What's missing, and what would a plan you could approve say?</p><details><summary>Answer</summary><div><p>It lacks a position, a cause and a cost.</p><p>A better one names which two steps overlap, and what gets redone if the first one changes. It leaves test time alone or says which tests go and who accepts that risk. It puts a limit on the overtime, such as three weeks. Then it says how many weeks each part recovers and when you'll know: "By 12 March, both links accepted, or we move the launch."</p></div></details></li>
+<li><span class="kind">This week</span><p>For something you run that's late, work out the "say nothing" line: finish and cost at the pace so far, as a range. Done when somebody on the team has checked the pace and your sponsor has seen both ends of the range.</p><details><summary>What good looks like</summary><div><p>"At 6 to 8 packages a month, the 30 left take until somewhere between late July and September, at $45k a month." It's the option people leave out of the table, and it's what they're choosing by default.</p></div></details></li>
+</ol>
+<h3 class="sort-of strategic">Strategic</h3>
+<ol class="problems strategic">
+<li><span class="kind">Judge</span><p>A company is moving its payroll to a new vendor, and the move is eight weeks late. Payroll covers 2,400 people. The contract with the old vendor ends on 31 December. Extending it costs $90k and only comes in blocks of six months.</p><p>The plan was to run both payrolls side by side for two months and compare the results, before trusting the new one. The team could still make the date if it did that for one month only. What do you recommend, and what do you need to know first?</p><details><summary>What a strong answer does</summary><div><p>The harms aren't of one kind. $90k is known and limited. A failed January payroll hits 2,400 people, tax filings and trust in the next system you bring.</p><p>Then ask what the second month is for. If the first finds no differences of note, the second has less to add. So the decision can wait for the first month's results, if the last day to buy the extension comes after it. If that day comes before, buy the extension now. Two people who agree on the risk can still differ here, because one has checked that day.</p><p>The contract's end isn't fixed: it has a price, and many miss that. A manual fallback that's been tried, or moving the smallest group first, would change the answer.</p></div></details></li>
+<li><span class="kind">Judge</span><p>You run an 18-month program that gives a company's branches a new ordering system in three releases, planned for months 6, 12 and 18. The first is now expected four months late. Once it's out, release 1 saves the branches $40k a month, and release 2 saves $25k a month. Release 3 was promised to a customer, with a $150k penalty if it's late.</p><p>You could (a) move all three by four months. You could (b) drop the year-end reporting module and release in months 8, 12 and 18. Finance would then do year-end by hand for $60k a time, twice during the program. Or you could (c) merge releases 1 and 2 into month 12, and keep 18. Which do you choose?</p><details><summary>What a strong answer does</summary><div><p>Work out what each costs compared with the plan. (a) 4 × 40 + 4 × 25 + 150 = $410k. (b) 2 × 40 + 2 × 60 = $200k. (c) 6 × 40 = $240k.</p><p>(b) leads by only 40, so what the sums leave out decides. In (b) the module has to come back later, or finance pays $60k every year after. In (c) nobody sees anything before month 12, and the program loses its one early check on whether branches use it. I'd take (b) with a date for the module, and keep (c) for the case where the teams of 1 and 2 share most of the work.</p><p>(a) looks the most honest and is the dearest. It becomes right if the customer would accept month 22 for a small concession, so call them before you choose.</p></div></details></li>
+</ol></div>
+<h2>Reading</h2>
+<p>Steve McConnell, "Brooks' Law Repealed?"<sup data-s="mcconnell"></sup> It's a practitioner's argument and not a study. Write down the conditions he gives, and mark which ones hold on your project.</p>
+</section>
+
+<section id="v-lesson-8">
+<h1>Lesson 8: Stopping</h1>
+<p>The expense project has a new plan, and you've been running it for some months. The sponsor liked how you laid out the options, and now asks for help with another project in the same company. It's building a system where staff can store and search company documents. It's late and over budget, and the sponsor has been asked for more money.</p>
+<h2>"We can't stop now"</h2>
+<p>You go to the meeting where the request is discussed. So far $900,000 has been spent, and the team needs $300,000 more. Somebody asks whether it should go on at all. The answer comes quickly: "We've spent $900,000. We can't stop now."</p>
+<p>Most of us have felt the force of that. Stopping seems to throw the $900,000 away, while finishing seems to make it worth something. But look at what each choice does to that money. If the project goes on, it's gone. If the project stops, it's also gone. Since it's the same either way, it can't help you choose between them.</p>
+<p>What does differ is still ahead. If you go on, you pay $300,000 and get a finished system. If you stop, you keep that money, and you get a little back from canceled licenses and equipment.</p>
+<div class="def">
+<p><b>Sunk cost:</b> money spent that no choice can bring back.</p>
+<p><b>Go or stop:</b> continue when (value when finished − cost still to come) is greater than what stopping recovers.</p>
+<p><b>Abandonment value:</b> what you get by stopping: canceled licenses, a resold asset, people free for other work. It counts as part of every decision to go on.</p>
+</div>
+<h2>Worked example: the document system</h2>
+<p>So you ask the team for the three amounts that matter: what it still costs, what it'll be worth, and what stopping would bring. The worth is uncertain. If people can search the old archive with the new system, it's worth $450k to the company. If they can't, it's worth only $50k. The team thinks there's a 60% chance that the search will work. Stopping now recovers $80k.</p>
+<ol class="work">
+<li><p><b>Set the $900k aside.</b> It belongs in the report, and it appears nowhere below.</p></li>
+<li><p><b>Work out what continuing is worth.</b> On average the finished system is worth 0.6 × 450 + 0.4 × 50 = $290k. It costs 300 to get there: 290 − 300 = −$10k.</p></li>
+<li><p><b>Compare with stopping now.</b> That brings +$80k, so stopping wins by $90k.</p></li>
+<li><p><b>Look for a cheaper way to find out.</b> Everything depends on whether the search works. It turns out that $60k of the 300 would settle that. Then you'd pay the other $240k only if the answer was yes.</p><p>If the search works, you get 450 − 240 = $210k. If it doesn't, you stop and recover the $80k. On average that's 0.6 × 210 + 0.4 × 80 = $158k, less the 60 for the test: +$98k. That's a little better than stopping now. (<a href="../PMO-102/#lesson-4">PMO-102, lesson 4</a> has more on paying to find out.)</p></li>
+<li><p><b>Recommend.</b> Fund the test and nothing else, and write down today what result stops the project. The lead is thin. If the chance of success is under about 46%, stopping now is better, so ask where the 60% came from.</p></li>
+</ol>
+<p>That third choice exists only because the riskiest part can be done first. If the search were left until last, the same test would save nothing.</p>
+<h2>What moves the answer, and what doesn't</h2>
+<p>The sliders below hold the document system's figures. The bars show each amount, and the last two lines compare continuing with stopping. Move "already spent" through its whole range first, and see whether the answer changes. Then find the value at which continuing would win.</p>
+<div class="two"><div class="lab">
+<label for="k-s">Already spent: <b id="k-sv">$900k</b></label><input type="range" id="k-s" min="0" max="1000" step="50" value="900">
+<label for="k-g">Still to pay, if we finish: <b id="k-gv">$300k</b></label><input type="range" id="k-g" min="0" max="1000" step="20" value="300">
+<label for="k-v">Value when finished: <b id="k-vv">$290k</b></label><input type="range" id="k-v" min="0" max="1000" step="10" value="290">
+<label for="k-r">Recovered if we stop: <b id="k-rv">$80k</b></label><input type="range" id="k-r" min="0" max="300" step="10" value="80">
+<p id="k-say" aria-live="polite"></p></div><div id="fig-stop" class="fig"></div></div>
+<p>The first slider changes nothing. Continuing wins once the value passes $380k, which is the 300 still to pay plus the 80 you'd give up.</p>
+<p>The same rule can tell you to finish something you regret. Suppose a project has spent $900k, needs only $50k more, and would be worth $120k. As a whole it was a terrible investment. But $50k now buys $120k, so it should be finished, unless stopping would bring more than $70k.</p>
+<h2>Why it's hard to do in the meeting</h2>
+<p>The sum takes ten minutes. People still find it hard to act on, and an experiment that Barry Staw published in 1976 helps to show why. He asked 240 business students to play the part of somebody handing out research money. Half of them chose which of two divisions of a company should get $10 million. The rest were told that a predecessor had chosen. Then everybody saw how the divisions had done since, and had another $20 million to divide.<sup data-s="staw"></sup></p>
+<p>You might expect people to give less to a division that had done badly. But those who had chosen it themselves, and then saw it do badly, gave it the most: $13.07 million. The other three groups gave roughly $8.5 to $9.3 million, by our arithmetic from the averages reported.<sup data-s="staw"></sup> The pattern has been called <b>escalation of commitment</b>. When the news is bad, the person responsible tends to put in more.</p>
+<p>So the people in that meeting are in a poor position to judge, and it's no reflection on them. Their names are on the project.</p>
+<h2>Decide the stopping point in advance</h2>
+<p>What you can do is settle the terms while everyone is calm, before the work starts or before the next stage of it.</p>
+<div class="def"><p><b>Kill criteria:</b> conditions, set before the work starts, under which it stops unless somebody makes a fresh case for it. Each has a measure, a limit, a date and a person who calls it, who isn't the person running the work. Also called a stop rule. A <b>gate</b> is the meeting that applies it (<a href="../PMO-105/#lesson-5">PMO-105</a>).</p></div>
+<p>Take your own expense project, which will be tried by a pilot group before everybody gets it. You could write: "If fewer than 60% of pilot users file a claim without help by the end of the pilot month, the sponsor stops the rollout." Anybody can check that, and it says who acts. "We'll review if results disappoint" leaves the whole argument for later.</p>
+<p>It also matters who holds the rule. Boulding, Morgan and Staelin gave senior managers a product launch that was going badly, and tried five ways of helping them stop it.<sup data-s="boulding"></sup> In the chart, each bar is the share of a group that did stop. The first three groups hardly did. The green group at the bottom saw the same figures without having been part of the earlier decision.</p>
+<div id="fig-bould" class="fig"></div>
+<p>A limit that managers had set for themselves stopped nobody, though that group had only 13 people. A limit set for them stopped 43%, and handing the decision to a new person stopped 55%. So have somebody else agree to your criteria, and let somebody else call them.</p>
+<h2>Going deeper</h2>
+<details class="fold"><summary>More from the launch experiment</summary><div>
+<p>Seeing other uses of the money got 21% to stop, and a risk analysis about 3%. Managers who saw the same figures with no history stopped 66%. All 20 capital budgeting experts who were asked said stop.<sup data-s="boulding"></sup></p></div></details>
+<details class="fold"><summary>How strong is the pull to go on, and how common?</summary><div>
+<p>A 2012 review combined 166 samples. Escalation went with having made the first decision (a correlation of 0.26), with money already spent (0.24), and more strongly with being near completion (0.39). When people were shown what else the money could do, they escalated less (−0.38, though from only six samples).<sup data-s="sleesman"></sup> So it helps to put the alternative use of the money on the page, though the launch experiment suggests that it isn't enough.</p>
+<p>For real projects there's a survey of audit and control professionals. They put 30 to 40% of information systems projects in this category, and the escalated ones did worse on budget and schedule. Nearness to completion separated the two groups best.<sup data-s="keil"></sup> These are auditors' recollections, so take the percentage as rough.</p></div></details>
+<details class="fold"><summary>The case against calling it a bias</summary><div>
+<p>Most of the experiments use students and invented money, and the correlations are modest. Going on after bad news can also be right. The news may be temporary, the remaining cost small, or the information from continuing worth having. Before you call a colleague biased, run the calculation above with their numbers.</p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul><li><b>When the value can't be put in money.</b> A legal requirement isn't compared with $80k. Compare ways to meet it.</li><li><b>When stopping has costs of its own.</b> Broken contracts, data half moved, a supplier's trust. Put them in, with amounts, and check that they aren't just embarrassment.</li><li><b>When the numbers come from the project.</b> The cost to go and the value both come from people who want to continue. Have somebody else estimate at least one of them.</li></ul></div></details>
+<div class="short"><h2>In short</h2><p>Leave out what's been spent. Compare the value still to be had with the cost still to come, and with what stopping brings back. Set the stopping conditions before the work begins, have somebody else hold them, and do first the part most likely to end it early.</p></div>
+<h2>Exercises</h2>
+<div class="ex">
+<h3 class="sort-of tactical">Tactical</h3>
+<ol class="problems tactical">
+<li><span class="kind">Apply</span><p>A company is building its own system for planning deliveries. The budget was $600k, and $700k has been spent. It needs $180k more, and the finished system would be worth $500k. Stopping recovers $40k. Should it continue or stop? What if it needed $470k more?</p><details><summary>Answer</summary><div><p>Continue: 500 − 180 = 320, against 40. At 470 it's worth 30 against 40, so stop, narrowly. At that distance the estimates aren't good enough to decide, so get a better one for the cost to go. The 700 and the 600 play no part.</p></div></details></li>
+<li><span class="kind">Apply</span><p>The company is halfway through moving its stock to a new warehouse. Finishing takes $200k more, and the move would then be worth $150k. Stopping isn't free: it costs $60k to get out of the new lease and $30k to move goods back, though $20k would come in for the racks. Should it continue or stop?</p><details><summary>Answer</summary><div><p>Continuing is worth 150 − 200 = −$50k. Stopping is worth 20 − 60 − 30 = −$70k. So continue. Finishing loses money, and stopping loses more.</p><p>Before you settle for it, ask the landlord what they'd take: below $40k, stopping wins.</p></div></details></li>
+<li><span class="kind">Apply</span><p>The team that runs the company intranet is about to try out a new search page. Its plan says: "We'll stop the new search if people don't like it." Turn that into a kill criterion.</p><details><summary>Answer</summary><div><p>For example: "If by 31 May fewer than half of pilot searches end with a document opened, the head of operations stops the rollout, and the team goes to the intranet upgrade." It needs the measure, limit, date, person and what happens then. Check the limit against what the old search scores.</p></div></details></li>
+<li><span class="kind">This week</span><p>For the project you're most doubtful about, write one line: cost still to come, value still to be had, what stopping would bring or cost. Done when somebody with no stake in it has supplied or checked at least one of the three.</p><details><summary>What good looks like</summary><div><p>Then ask: if somebody offered it to us today for the cost still to come, would we buy it? A good result says who could decide and what they'd need to see. Money already spent isn't on the line.</p></div></details></li>
+</ol>
+<h3 class="sort-of strategic">Strategic</h3>
+<ol class="problems strategic">
+<li><span class="kind">Judge</span><p>Fourteen months ago you proposed a website where customers could manage their own accounts. Two of your peers were skeptical, and you argued them round and became its sponsor. It has cost $1.1 million so far. Finishing takes $350k more, and a fresh estimate puts its value at $300k to $600k. Stopping would free four good people for a project that's short of staff. What do you do, and how do you handle the fact that it was yours?</p><details><summary>What a strong answer does</summary><div><p>You're poorly placed to judge this one, so ask somebody else to. A person with no history in the project estimates the cost to go and the value, perhaps one of the skeptics. In the study above, a new person was far readier to stop.</p><p>Then put a figure on the four people too. 300 to 600 less 350 runs from −50 to +250. If the four would bring more than about $100k elsewhere, stopping is at least as good at the middle of the range. Look too for a smaller version that gets most of the value for part of the 350.</p><p>Two misses are about you and not the website: defending it, and killing it fast to look objective. If customers were promised it, price the promise, and finishing may win.</p></div></details></li>
+<li><span class="kind">Your work</span><p>Write kill criteria for something you're responsible for that runs at least six more months. Who will hold them? Who wouldn't want them written, and what do you say to that person?</p><details><summary>What a strong answer does</summary><div><p>Two or three at most, aimed at the assumption the whole case depends on, with the first date early enough to save most of the money. Somebody other than you holds them.</p><p>To the person who objects: "It stops unless somebody makes a fresh case. You'd be the one making it, and here's where the team goes if it fails." Their fear of a limit used without judgment is reasonable.</p><p>Criteria on budget and schedule alone miss a project that's on time and has lost its reason. Where the work has to be done by law, write them for the approach and not for the goal.</p></div></details></li>
+</ol></div>
+<h2>Reading</h2>
+<p>Staw, "Knee-Deep in the Big Muddy" (1976).<sup data-s="staw"></sup> It's short. Look at how the four groups were set up, and ask which one you were in the last time you argued for more money.</p>
+</section>
+
+<section id="v-review-2">
+<h1>Review 2</h1>
+<p>These questions mix the whole course. Some of them give you figures you don't need, as real situations do.</p>
+<div class="ex">
+<h3 class="sort-of tactical">Tactical</h3>
+<ol class="problems tactical">
+<li><span class="kind">Apply</span><p>A company is building a system to run its warehouse. It has spent $1.4 million, which is 20% over budget. Finishing costs $250k more, and an outside estimate says the finished system is worth $600k. Stopping recovers $150k. The head of operations says to stop, since "it's already 20% over". What do you answer?</p><details><summary>Answer</summary><div><p>Continuing is worth 600 − 250 = $350k, and stopping 150. Continue. The overrun matters in one way: it's a reason to doubt the 250. If that rose by 20% to 300, continuing would still be worth 300. It would have to pass 450 before stopping won. <b>Lesson 8.</b></p></div></details></li>
+<li><span class="kind">Apply</span><p>You manage a ten-month project with a budget of $480k. After five months, $180k of work has been accepted and $200k has been spent, with nothing open. The sponsor asks what it would take to finish on budget. Work it out, and answer in plain words.</p><details><summary>Answer</summary><div><p>TCPI = 300 / 280 = 1.07, against a CPI of 0.90. "We've been getting 90 cents of work for each dollar. We'd need $1.07 from now on, a fifth better than we've done so far. If nothing changes, it's 480 / 0.9 = $533k." <b>Lesson 2.</b></p></div></details></li>
+<li><span class="kind">Apply</span><p>You're fitting out a laboratory, and the monthly report is due. 22 of 50 packages are accepted, against 25 planned, and cost is on budget. The finish has moved from June to mid-July, because a supplier's certificate is late. The head of purchasing could switch suppliers for $15k, if it's decided by the 9th. Write the top three lines of the report.</p><details><summary>Answer</summary><div><p>"Decision needed from the head of purchasing by the 9th: switch suppliers for $15k, or accept a finish in mid-July. Position: 22 of 50 packages accepted, 25 planned, cost on budget. Issue: the supplier's certificate is late." What date the switch would give isn't in the facts. Ask before you send this. <b>Lesson 5.</b></p></div></details></li>
+<li><span class="kind">Analyze</span><p>A team writes product manuals. It has 20 open and finishes 5 a week. Management adds a second team to "double the output". Both teams send their manuals to the same approver, who can handle 6 a week. What happens to output and to waiting?</p><details><summary>Answer</summary><div><p>The teams can now send 10, and 6 come out. Output rises from 5 to 6, and a line grows at the approver by 4 a week. After ten weeks 40 more items wait there, nearly seven weeks of approvals. Raise the approval capacity or cut what needs approval first. <b>Lessons 3 and 4.</b></p></div></details></li>
+</ol>
+<h3 class="sort-of strategic">Strategic</h3>
+<ol class="problems strategic">
+<li><span class="kind">Judge</span><p>You sponsor a project that's two months late and has 14 months left. Its manager asks for a new baseline, "so the reports become meaningful again". It's their second request in a year. Do you approve it?</p><details><summary>What a strong answer does</summary><div><p><b>Yes, with terms:</b> a fresh estimate by the people doing the work, something given up that the sponsor has approved, and the original date kept on every report. Steering by a dead plan for 14 months is useless, and reports that are red for known reasons stop being read.</p><p><b>No, for now:</b> two resets with one cause mean that the estimate or the scope isn't under control, and a third will follow. Ask for the cause of each slip first.</p><p>Which is right turns on the cause. If the slips came from scope the sponsor added, the reset is overdue and belongs in the sponsor's name. <b>Lessons 7 and 6.</b></p></div></details></li>
+<li><span class="kind">Judge</span><p>Your organization runs 15 projects with the same 60 people. Most are late. For next year the executive team proposes weekly status reports, a stricter change process and a dashboard with colors. You have ten minutes with them. What do you argue for?</p><details><summary>What a strong answer does</summary><div><p>"These will measure the lateness. I think the cause is that 60 people on 15 projects means most of them are on several, and everything waits for three specialists. Here's how long items waited for those three last month. Let's finish five projects before we start or restart the others. Only you can choose which five."</p><p>Then take one part of their plan, such as forecasts set by rule, so they aren't refused outright. A trial in one department is as good if the evidence is thin.</p><p>It would be wrong if the lateness sits in projects that share nobody. Then look at estimates or at scope. <b>Lessons 3, 4 and 5.</b> <a href="../PMO-105/">PMO-105</a> takes this further.</p></div></details></li>
+<li><span class="kind">Judge</span><p>A company is introducing a new system for booking rooms and equipment. It was approved because it would save staff time worth $240,000 a year. The pilot shows that booking takes them longer than it did with the old one. The project itself is on budget and two weeks early, and the sponsor is delighted. The finding sits on page 9 of a report. Rollout to everyone starts in three weeks. What do you do?</p><details><summary>What a strong answer does</summary><div><p>Raise it with the sponsor first, and soon, because the benefit is in doubt for every year the system runs. Bring how much longer, for whom, and whether it falls with practice. Propose spending the two early weeks on finding out.</p><p>If the time shrinks with practice, roll out. If it doesn't, compare fixing it now with keeping the old system, and leave out what's been spent. Launching to the pilot group only, for a month, is a sound middle way.</p><p>Cost and schedule say nothing of worth, which is how this got to page 9. But check whose time was meant to be saved. If it was the finance team's, look at their figure before you sound the alarm. <b>Lessons 1, 6 and 8.</b></p></div></details></li>
+</ol></div>
+</section>
+
+<section id="v-project">
+<h1>Project: a control review</h1>
+<p class="lead">In this course you took over a project, found out where it really stood, and helped its sponsor choose what to do. Now do the same for real work that's under way. Find out where it stands without relying on its own reports, recommend whether to continue, change or stop, and then set its course for the next year.</p>
+<p>Carry on with the work you planned in <a href="../PMO-100/#project">PMO-100</a> or dated in <a href="../PMO-101/#project">PMO-101</a>, if it has started, or choose another. It should be something you're responsible for, or have permission to review, with at least a month of work behind it. If it isn't yours, ask its owner first and show them your findings before anyone else. Leave names, client details and confidential figures out of whatever you share. Ratios and rounded amounts are enough.</p>
+<h2>Tactical: two pages for a decision now</h2>
+<ol class="work">
+<li><b>The independent position.</b> List the deliverables. For each: its budget or size, what state it's in, and who accepted it. Look at the thing itself for at least three of them. Choose a credit rule and give the percentage, beside the one last reported.</li>
+<li><b>The forecast.</b> A finish and a cost, as ranges, by at least two methods. Use earned value if there's a budget for each package, and throughput if there's a steady stream of items. State the assumption behind each.</li>
+<li><b>What's slowing it.</b> Work in progress, finished per week, and the average time that follows. Name the constraint and your evidence for it.</li>
+<li><b>The scope account.</b> What's been added and removed since approval, with the total in days.</li>
+<li><b>The options.</b> At least four rows, one of them "say nothing" and one of them "stop". For each: finish, cost still to come, value still to be had, and who gives something up.</li>
+<li><b>The recommendation and the decision line.</b> Continue, change or stop, in one paragraph, with what would change your mind. Then who decides what, and by when.</li>
+</ol>
+<h2>Strategic: one page on the year ahead</h2>
+<ol class="work" style="counter-reset:w 6">
+<li><b>What's fixed and what may move.</b> Date or scope, for the next year, and why that one. Name who loses by it.</li>
+<li><b>What you'll do about the constraint.</b> Take work off it, add to it, or accept it, with the cost of each over a year. If nothing is scarce, say what will be once this succeeds.</li>
+<li><b>Two kill criteria, and who holds them.</b> One should test the benefit and not the budget. The holder isn't you.</li>
+<li><b>The bet.</b> The one assumption your position depends on, and the date by which you'll know.</li>
+</ol>
+<h2>Criteria</h2>
+<div class="scroll"><table><thead><tr><th>Criterion</th><th>Clear</th><th>Not there yet</th></tr></thead><tbody>
+<tr><td>Position</td><td>Rests on accepted work that you looked at, by a stated rule</td><td>Repeats the percentages you were given</td></tr>
+<tr><td>Forecast</td><td>Two methods, ranges, and a reason for believing one more</td><td>One date, or the original date with "at risk"</td></tr>
+<tr><td>Cause</td><td>Names a step or a source of work, with counts</td><td>"Resourcing" or "communication"</td></tr>
+<tr><td>Options</td><td>Money already spent is left out, and each option has a loser named</td><td>One plan and two straw options</td></tr>
+<tr><td>Recommendation</td><td>Somebody could disagree with it, and you say what would flip it</td><td>"Monitor closely"</td></tr>
+<tr><td>Year ahead</td><td>Gives something up, and says what would reverse it</td><td>A wish for more people and fewer changes</td></tr>
+<tr><td>Fairness</td><td>The project's own lead would call the facts right, even if they dislike the conclusion</td><td>The lead first sees it in the meeting</td></tr>
+</tbody></table></div>
+<h2>Have it challenged</h2>
+<ol>
+<li><b>The lead of the work</b> checks the facts. Ask: "What have I counted wrong?" Correct it, and note what you corrected.</li>
+<li><b>Somebody with no stake in it</b>, from finance or another project, spends 20 minutes attacking the forecast and the value. Ask them: "Which number would you not bet on?"</li>
+<li><b>Whoever can decide</b> gets all of it. The test is whether they can decide from your pages without asking you for anything that should have been there. Write down what they asked.</li>
+</ol>
+<p>In four to six weeks, compare your forecast with what happened. Note which assumption failed first. Question that one at the start of the next review.</p>
+</section>
+
+<section id="v-sources"></section>
+
+</main>
+<script>
+{
+/* shared/course.js: start */
+const $=i=>document.getElementById(i);
+/* ---------- drawing. Weights run from 2 (quiet) to 5 (marked). ---------- */
+const ln=(x1,y1,x2,y2,c='var(--ink)',w=3,x='')=>`<path d="M${x1} ${y1}L${x2} ${y2}" fill="none" stroke="${c}" stroke-width="${w*.6}" ${x}/>`;
+const box=(x,y,w,h,t,s='',c='var(--ink)',lw=3,x2='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="none" stroke="${c}" stroke-width="${lw*.6}" ${x2}/>`+tx(x+w/2,y+h/2+(s?-4:6),t)+(s?tx(x+w/2,y+h/2+16,s,'s'):'');
+const tx=(x,y,t,k='',c='',a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${k}" ${c?`style="fill:${c}"`:''}>${t}</text>`;
+const ar=(x1,y1,x2,y2,c='var(--ink)',x='')=>{const a=Math.atan2(y2-y1,x2-x1),h=d=>x2-11*Math.cos(a+d)+' '+(y2-11*Math.sin(a+d));return ln(x1,y1,x2-8*Math.cos(a),y2-8*Math.sin(a),c,3,x)+`<path d="M${x2} ${y2}L${h(.4)}L${h(-.4)}Z" fill="${c}"/>`};
+const svg=(w,h,label,b)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${b}</svg>`;
+/* colour roles, see COURSE-GUIDE.md */
+const O='var(--orange)',P='var(--pink)',G='var(--green)',B='var(--blue)',S='var(--soft)';
+
+/* ---------- lists and sources ---------- */
+const rows=a=>a.map(([h,p,k],i)=>`<div${k==='now'?' class="now"':''}><h3>${h}</h3><p>${p}</p></div>`).join('');
+/* own: the course's sources, [text, link, key] each. In a page, <sup data-s="key key"></sup> becomes
+   the numbered notes for those keys. Call sources last. about: how far to trust them, shown above the list. */
+const sources=(own,about='')=>{$('v-sources').innerHTML=`<h1>Sources</h1>${about&&`<p>${about}</p>`}<ol id="notes">`+own.map(([a,b])=>`<li>${a} <a href="${b}">${b.replace('https://','')}</a></li>`).join('')+'</ol>';
+document.querySelectorAll('[data-s]').forEach(e=>e.innerHTML=e.dataset.s.split(' ').map(k=>{const i=own.findIndex(o=>o[2]===k)+1;if(!i)console.error('no source',k);return`<a href="#sources" aria-label="Source ${i}">${i}</a>`}).join(' '));
+own.forEach(o=>{if(!document.querySelector(`[data-s~="${o[2]}"]`))console.error('source never cited',o[2])})};
+
+/* ---------- views: each view is a <section id="v-id">, and #id opens it.
+   ['start','Start'] is a plain tab. ['Lessons',['lesson-1','lesson-2']] is a menu, and each entry
+   is named by its section's h1. {head:'Part 1'} among them is a heading. ['id',null,'tab'] puts a view in that tab's menu. ---------- */
+const views=V=>{number();const T=[];V.forEach(([a,b,c])=>Array.isArray(b)?T.push([a,b.filter(i=>!i.head),b]):b?T.push([b,[a]]):T.find(t=>t[1].includes(c))[1].push(a));
+ const nav=$('nav'),ids=T.flatMap(t=>t[1]),name=i=>$('v-'+i).querySelector('h1').textContent,panel=document.createElement('div');
+ panel.className='menu';panel.id='menu';panel.hidden=true;
+ nav.innerHTML=T.map(([t,v],i)=>v.length>1?`<button data-t="${i}" aria-expanded="false" aria-controls="menu">${t}</button>`:`<a data-t="${i}" href="#${v[0]}">${t}</a>`).join('');nav.append(panel);
+ const tabs=[...nav.querySelectorAll('[data-t]')],here=()=>ids.includes(location.hash.slice(1))?location.hash.slice(1):ids[0];
+ const close=()=>{panel.hidden=true;tabs.forEach(t=>t.ariaExpanded&&t.setAttribute('aria-expanded','false'))};
+ const go=()=>{const k=here();close();ids.forEach(v=>$('v-'+v).hidden=v!==k);
+  tabs.forEach((t,i)=>T[i][1].includes(k)?t.setAttribute('aria-current',T[i][1].length>1?'true':'page'):t.removeAttribute('aria-current'));scrollTo(0,0)};
+ nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.closest('a'))close();return}
+  const was=b.getAttribute('aria-expanded')==='true';close();if(was)return;
+  const[,v,all=v]=T[b.dataset.t];
+  panel.innerHTML=all.map(i=>i.head?`<h2>${i.head}</h2>`:`<a href="#${i}" ${i===here()?'aria-current="page"':''}>${name(i)}</a>`).join('');
+  b.after(panel);panel.hidden=false;b.setAttribute('aria-expanded','true');panel.style.left=Math.max(16,Math.min(b.offsetLeft,nav.clientWidth-panel.offsetWidth-16))+'px'});
+ document.addEventListener('click',e=>{if(!nav.contains(e.target))close()});
+ nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget))close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){const b=nav.querySelector('[aria-expanded=true]');close();b.focus()}});
+ addEventListener('hashchange',go);go()};
+
+/* ---------- exercises. Tactical first, then strategic, numbered as one list. See COURSE-GUIDE.md.
+   exercises('x-1',{tactical:[[kind,question,answer,label]],strategic:[...]}) fills <div id="x-1">. The label of the
+   closed answer is "Answer" unless given. Pages that write the same markup by hand look the same. ---------- */
+const exercises=(id,{tactical=[],strategic=[]})=>{const list=(k,t,a)=>a.length?`<h3 class="sort-of ${k}">${t}</h3><ol class="problems ${k}">`+a.map(([kind,q,ans,l='Answer'])=>`<li><span class="kind">${kind}</span>${/^\s*</.test(q)?q:`<p>${q}</p>`}<details><summary>${l}</summary><div>${/^\s*</.test(ans)?ans:`<p>${ans}</p>`}</div></details></li>`).join('')+'</ol>':'';
+ $(id).innerHTML=list('tactical','Tactical',tactical)+list('strategic','Strategic',strategic)};
+const number=()=>document.querySelectorAll('main>section').forEach(s=>{let n=1;s.querySelectorAll('.problems').forEach(o=>{o.start=n;n+=o.children.length})});
+
+/* ---------- the course map. parts: [{q:'What will it cost?',lessons:[[title,question,can]],after:[[view id,what it is]]}].
+   Fills <div id="lessons"> on Start, puts the strip of questions and the lesson's own question on each lesson, adds
+   back and next to every view, and returns the entries for the Lessons menu. Call it before views. ---------- */
+const outline=parts=>{let n=0;const seq=['start'],menu=[],html=[],name=i=>$('v-'+i).querySelector('h1').textContent,
+  strip=p=>`<ol class="where" aria-label="The questions of the course">${parts.map(({q},i)=>`<li${i===p?' class="on"':''}>${i+1}. ${q}</li>`).join('')}</ol>`;
+ parts.forEach(({q,lessons,after=[]},p)=>{menu.push({head:q});
+  html.push(`<h3 class="part">${p+1}. ${q}</h3><div class="steps">`+lessons.map(([t,ask,can])=>{const id='lesson-'+(++n),v=$('v-'+id);seq.push(id);menu.push(id);
+   v.insertAdjacentHTML('afterbegin',strip(p));v.querySelector('h1').insertAdjacentHTML('afterend',`<p class="lead">${ask}</p>`);
+   return`<div><h3><a href="#${id}">${n}. ${t}</a></h3><p>${can}</p></div>`}).join('')
+   +after.map(([id,d])=>{seq.push(id);return`<div><h3><a href="#${id}">${name(id)}</a></h3><p>${d}</p></div>`}).join('')+'</div>')});
+ $('lessons').innerHTML=html.join('');
+ seq.forEach((id,i)=>{const a=seq[i+1],b=seq[i-1];$('v-'+id).insertAdjacentHTML('beforeend',`<div class="pager">${a?`<a class="btn" href="#${a}">${name(a)}</a>`:''}${b?`<a class="btn plain" href="#${b}">${b==='start'?'Start':name(b)}</a>`:''}</div>`)});
+ return menu};
+/* shared/course.js: end */
+/* ---------- helpers for this course ---------- */
+const lines=(x,y,a,k='',c='',an='middle',h=21)=>a.map((t,i)=>tx(x,y+i*h,t,k,c,an)).join('');
+const dot=(x,y,r,c,f='none')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${c}" stroke-width="1.8"/>`;
+const bar=(x,y,w,h,c,o=.85)=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${h}" fill="${c}" fill-opacity="${o}"/>`;
+const poly=(pts,c,w=3,x='')=>`<path d="M${pts.map(p=>p.join(' ')).join('L')}" fill="none" stroke="${c}" stroke-width="${w*.6}" ${x}/>`;
+/* one card at a time: choose, then see why. items: [text, index or [indexes] of right options, why] */
+const sorter=(id,opts,items)=>{const el=$(id);let i=0,right=0;
+ const show=()=>{const[t,k,why]=items[i],ok=[].concat(k);
+  el.innerHTML=`<p class="small">${i+1} of ${items.length}</p><p class="q">${t}</p><div class="opts">${opts.map((o,j)=>`<button type="button" data-j="${j}">${o}</button>`).join('')}</div><p class="why" aria-live="polite"></p><button type="button" class="next plain" hidden>${i<items.length-1?'Next':'Start again'}</button>`;
+  const b=[...el.querySelectorAll('.opts button')],n=el.querySelector('.next');
+  b.forEach((x,j)=>x.addEventListener('click',()=>{const y=ok.includes(j);if(y)right++;b.forEach((z,m)=>{z.disabled=true;if(ok.includes(m))z.classList.add('yes');else if(m===j)z.classList.add('no')});
+   el.querySelector('.why').innerHTML=`<b class="${y?'ok">Correct.':'bad">Not correct.'}</b> ${why}${i===items.length-1?` <br>${right} of ${items.length} on the first try.`:''}`;n.hidden=false;n.focus({preventScroll:true})}));
+  n.addEventListener('click',()=>{if(i<items.length-1)i++;else{i=0;right=0}show()})};show()};
+/* the strip of course questions, back and next, and the top menu, in the form outline() in shared/course.js gives.
+   parts: [name, [view ids], [first lesson, last lesson]]. extra: views outside the reading order. */
+const course=({parts,all=[],extra=[],next})=>{
+ const seq=['start',...parts.flatMap(p=>p[1])],q=parts.filter(p=>p[2]),name=v=>v==='start'?'Start':$('v-'+v).querySelector('h1').textContent,is=r=>v=>r.test(v);
+ const bt=(h,t,k='')=>`<a class="btn ${k}" href="#${h}">${t}</a>`;
+ seq.forEach((v,i)=>{const nx=seq[i+1];
+  if(/^lesson/.test(v)){const n=+v.split('-')[1];$('v-'+v).insertAdjacentHTML('afterbegin','<ol class="where" aria-label="The questions of the course">'+q.map(p=>`<li${n>=p[2][0]&&n<=p[2][1]||all.includes(n)?' class="on"':''}><a href="#lesson-${p[2][0]}">${p[0]}</a></li>`).join('')+'</ol>')}
+  if(i)$('v-'+v).insertAdjacentHTML('beforeend',`<div class="pager">${nx?bt(nx,name(nx)):next?`<a class="btn" href="../${next}/">Next course: ${next}</a>`:'<a class="btn" href="../">All courses</a>'}${bt(seq[i-1],name(seq[i-1]),'plain')}</div>`)});
+ const menu=parts.flatMap(([t,v])=>{const l=v.filter(is(/^lesson/));return l.length?[{head:t.replace(/^\d\. /,'')},...l]:[]}),rev=seq.filter(is(/^review/)),pro=seq.filter(is(/^project/));
+ views([['start','Start'],['Lessons',menu],rev.length>1?['Reviews',rev]:[rev[0],'Review'],...pro.map(p=>[p,'Project']),...extra,['sources','Sources']])};
+
+/* ---------- shared data: the expense system, $ thousands, cumulative plan by month ---------- */
+const PV=[0,15,45,90,150,220,300,380,450,510,555,585,600],BAC=600;
+const pv=t=>{if(t>=12)return BAC;const i=Math.floor(t);return PV[i]+(t-i)*(PV[i+1]-PV[i])};
+const esOf=e=>{if(e>=BAC)return 12;let i=0;while(PV[i+1]<=e)i++;return i+(e-PV[i])/(PV[i+1]-PV[i])};
+const r0=Math.round,f2=x=>x.toFixed(2),f1=x=>x.toFixed(1),plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+const on=(ids,f)=>{ids.forEach(i=>$(i).addEventListener('input',f));f()};
+/* axes: returns scales and the drawn frame */
+const axes=(x0,y0,w,h,xm,ym,xt,yt,xl,yl)=>{const X=v=>x0+v/xm*w,Y=v=>y0+h-v/ym*h;
+ return{X,Y,g:ln(x0,y0+h,x0+w,y0+h,S,2)+ln(x0,y0,x0,y0+h,S,2)+xt.map(v=>tx(X(v),y0+h+20,v,'s')).join('')+yt.map(v=>ln(x0,Y(v),x0+w,Y(v),'var(--line)',1.4)+tx(x0-8,Y(v)+5,v,'s','','end')).join('')+tx(x0+w/2,y0+h+42,xl,'s')+tx(x0-34,y0-14,yl,'s','','start')}};
+const range=(a,b,s=1)=>Array.from({length:Math.round((b-a)/s)+1},(_,i)=>a+i*s);
+
+/* start */
+{const R=[['Complete, per report',75,P],['Budget spent',53,B],['Calendar used',50,B],['Work accepted',40,G]];
+$('fig-start').innerHTML=svg(560,240,'Four measures of the same project at month 6. Reported complete 75 percent. Budget spent 53 percent. Calendar used 50 percent. Work accepted by users 40 percent.',
+ R.map(([t,v,c],i)=>{const y=14+i*54;return tx(190,y+26,t,'','','end')+`<rect x="202" y="${y}" width="345" height="38" fill="none" stroke="var(--line)"/>`+bar(202,y,3.45*v,38,c)+tx(202+3.45*v+10,y+26,v+'%','','','start')}).join(''))}
+
+/* lesson 1: hidden work. 100 tasks known, 10 a week. A model. */
+const hid=(H,t)=>{const T=100+H,d=Math.min(10*t,T),v=Math.max(100-d,Math.min(10,T-d));return[d/(d+v)*100,d/T*100]};
+const drawHid=()=>{const H=+$('h-in').value,a=axes(56,34,480,230,18,100,range(0,18,2),[0,25,50,75,100],'week','% complete');
+ const end=(100+H)/10,w=range(0,Math.ceil(end));const A=w.map(t=>[a.X(Math.min(t,end)),a.Y(hid(H,t)[0])]),T=w.map(t=>[a.X(Math.min(t,end)),a.Y(hid(H,t)[1])]);
+ $('fig-hid').innerHTML=svg(560,320,`Percent complete by week with ${H} tasks nobody knew about. The reported line reaches 90 percent at week 9. The true line reaches 100 percent at week ${end}.`,a.g+poly(T,G,5)+poly(A,P,5,H?'':'stroke-dasharray="7 7"')+tx(200,58,'reported','',P,'start')+tx(a.X(7.4),a.Y(7400/(100+H)-21),'share of all the work,','',G,'start')+tx(a.X(7.4),a.Y(7400/(100+H)-21)+20,'found or not','',G,'start'));
+ $('h-v').textContent=H;const at=r0(hid(H,9)[1]);
+ $('h-say').innerHTML=H?`Week 9 report: 90%. Of all the work, ${at}% is done. The report then stays in the 90s ${end-9===1?'until':`for ${f1(end-9).replace('.0','')} weeks, until`} the end in week ${f1(end).replace('.0','')}. The people reporting it read their list correctly all along.`:'Nothing was missed, so the report and the truth are the same line, and it ends in week 10.'};
+on(['h-in'],drawHid);
+
+/* lesson 2: curves */
+const evm=(o,el,M=12)=>{const{m,s,c}=o,ev=Math.min(BAC,pv(m*s)),ac=ev/c,a=axes(60,34,470,250,M,1000,range(0,M,2),[0,200,400,600,800,1000],'month','$ thousands');
+ const P0=range(0,M).map(t=>[a.X(t),a.Y(pv(t))]),q=range(0,m*4).map(i=>i/4),E=q.map(t=>[a.X(t),a.Y(Math.min(BAC,pv(t*s)))]),A=q.map(t=>[a.X(t),a.Y(Math.min(BAC,pv(t*s))/c)]);
+ $(el).innerHTML=svg(560,330,`Cumulative curves to month ${m}. Planned value ${r0(pv(m))}, earned value ${r0(ev)}, actual cost ${r0(ac)}, in thousands of dollars.`,a.g+ln(a.X(m),34,a.X(m),284,S,2,'stroke-dasharray="3 5"')+poly(P0,B,4)+poly(E,G,5)+poly(A,P,5)+
+ [[a.X(m),a.Y(pv(m)),B],[a.X(m),a.Y(ev),G],[a.X(m),a.Y(ac),P]].map(([x,y,k])=>dot(x,y,5,k,k)).join('')+
+ [['planned',B],['earned',G],['spent',P]].map(([t,k],i)=>bar(76,44+i*23,18,5,k,1)+tx(102,52+i*23,t,'',k,'start')).join(''));
+ return{ev,ac,p:pv(m)}};
+evm({m:6,s:.875,c:.75},'fig-evm');
+const drawLab=()=>{const m=+$('e-m').value,s=+$('e-s').value/100,c=+$('e-c').value/100;$('e-mv').textContent=m;$('e-sv').textContent=$('e-s').value+'%';$('e-cv').textContent='$'+f2(c);
+ const{ev,ac,p}=evm({m,s,c},'fig-lab',16),cpi=ev/ac,spi=ev/p,es=Math.min(12,m*s),done=ev>=BAC;
+ $('e-out').innerHTML=`<div class="scroll"><table><tbody><tr><td>CPI</td><td>${f2(cpi)}</td><td>SPI</td><td>${f2(spi)}</td><td>SPI(t)</td><td>${done?'finished':f2(es/m)}</td></tr><tr><td>EAC, typical</td><td>$${r0(BAC/cpi)}k</td><td>EAC, one-off</td><td>$${r0(ac+BAC-ev)}k</td><td>Finish</td><td>${done?'done':'month '+f1(12/s)}</td></tr></tbody></table></div>`};
+on(['e-m','e-s','e-c'],drawLab);
+/* SPI against SPI(t) on a project finishing at 15 months */
+{const a=axes(60,34,470,210,15,1.2,range(0,15,3),[0,.4,.8,1],'month','index'),t=range(1,15),L=t.map(m=>[a.X(m),a.Y(pv(.8*m)/pv(m))]),M=t.map(m=>[a.X(m),a.Y(.8)]);
+$('fig-spi').innerHTML=svg(560,300,'A project planned for 12 months that finishes in 15. SPI is 0.68 in month 4, climbs after month 6, and reaches 1.00 at month 15. SPI(t), from earned schedule, stays at 0.80.',a.g+ln(a.X(12),44,a.X(12),244,S,2,'stroke-dasharray="3 5"')+tx(a.X(12)-8,232,'planned finish','s','','end')+poly(M,G,5)+poly(L,P,5)+tx(a.X(4.4),a.Y(.55),'SPI','',P,'start')+tx(a.X(2),a.Y(.85),'SPI(t)','',G,'start')+dot(a.X(15),a.Y(1),6,P,P)+tx(a.X(15)-10,a.Y(1)-12,'1.00, and three months late','',P,'end'))}
+
+/* lesson 3: cumulative flow */
+const drawFlow=()=>{const s=+$('f-s').value,f=Math.min(s,+$('f-f').value),t=12,a=axes(56,34,480,250,14,140,range(0,14,2),[0,40,80,120],'week','items, cumulative');
+ $('f-sv').textContent=s;$('f-fv').textContent=$('f-f').value;const w=(s-f)*t,age=t-f*t/s,y=a.Y(f*t),x=a.X(f*t/s),X=a.X(t);
+ const area=`<path d="M${a.X(0)} ${a.Y(0)}L${X} ${a.Y(s*t)}L${X} ${y}Z" fill="${O}" fill-opacity=".18"/>`;
+ $('fig-flow').innerHTML=svg(560,330,`Cumulative flow after 12 weeks. ${s*t} items started, ${f*t} finished, ${w} open. The item finishing now waited ${f1(age)} weeks.`,a.g+area+poly([[a.X(0),a.Y(0)],[X,a.Y(s*t)]],B,5)+poly([[a.X(0),a.Y(0)],[X,y]],G,5)+(w?ln(X,a.Y(s*t),X,y,O,4)+ln(x,y,X,y,P,4)+tx(X+8,(a.Y(s*t)+y)/2+5,w+' open','',O,'start')+tx((x+X)/2,y-8,f1(age)+' wk','',P):'')+tx(70,60,'started','',B,'start')+tx(70,83,'finished','',G,'start'));
+ $('f-say').innerHTML=w?`After 12 weeks ${w} items are open. The one finishing today took <b>${f1(age)} weeks</b>. One that starts today has ${w} ahead of it. At ${f} a week, it will take about <b>${f1(w/f)} weeks</b>.`:(s<+$('f-f').value?'The team can finish more than it starts, so it finishes what it starts and nothing piles up. ':'Starts and finishes match, so the backlog doesn\'t grow. ')+'This drawing begins with nothing open. A real team would carry a steady number of items.'};
+on(['f-s','f-f'],drawFlow);
+/* lesson 4: waiting */
+const wq=(u,v)=>u/(1-u)*v;
+const drawQ=()=>{const u=+$('q-u').value/100,v=+$('q-v').value,a=axes(56,34,480,240,100,20,range(0,100,20),[0,5,10,15,20],'% busy','');
+ const c=(V,k,w)=>poly(range(0,97).filter(i=>wq(i/100,V)<=20).map(i=>[a.X(i),a.Y(wq(i/100,V))]),k,w);const W=wq(u,v);
+ $('q-uv').textContent=r0(u*100)+'%';
+ $('fig-q').innerHTML=svg(560,320,`Waiting time against how busy the reviewer is. At ${r0(u*100)} percent the wait is ${f1(W)} jobs.`,a.g+tx(22,14,'wait, in multiples of one job','s','','start')+[.5,1,2].filter(V=>V!==v).map(V=>c(V,S,2)).join('')+c(v,O,5)+(W<=20?dot(a.X(u*100),a.Y(W),7,P,P):tx(a.X(60),100,'your step: off the chart','',P))+tx(a.X(91),29,'very uneven','s','','end')+tx(a.X(93),29,'uneven','s','','start')+tx(a.X(99.5),a.Y(.35),'fairly even','s','','end'));
+ $('q-say').innerHTML=`A 2-day review waits about <b>${f1(2*W)} days</b> before anyone starts it. ${u<.95?`Five points busier, it would wait ${f1(2*wq(u+.05,v))}.`:'This close to full, one bad week takes months to clear.'}`};
+on(['q-u','q-v'],drawQ);
+{const C=[['Write up',9],['Build',7],['Legal review',4],['Test',6],['Release',10]],d=6;
+$('fig-chain').innerHTML=svg(560,310,'Capacity of five steps in items a week: write up 9, build 7, legal review 4, test 6, release 10. Six a week arrive. Only legal review is below six.',
+ ln(10,132,550,132,O,4,'stroke-dasharray="8 6"')+tx(10,26,'dashed line: 6 a week arrive','',O,'start')+ln(10,240,550,240,S,2)+C.map(([t,v],i)=>{const x=26+i*107,h=v*18;return bar(x,240-h,80,h,v<d?P:B,.8)+tx(x+40,240-h-9,v)+tx(x+40,264,t,'s')}).join(''))}
+
+/* lesson 5: reported colour against rule */
+{const E=[600,620,650,690,740,800],K=e=>e<=630?['G',G]:e<=690?['A',O]:['R',P],cell=(x,y,[t,c])=>`<rect x="${x}" y="${y}" width="66" height="44" fill="${c}" fill-opacity=".2" stroke="${c}" stroke-width="2"/>`+tx(x+33,y+28,{G:'green',A:'amber',R:'red'}[t],'',c);
+$('fig-melon').innerHTML=svg(560,230,'Six monthly reports. Reported colour was green every month. By the rule, from forecast cost, months 1 and 2 were green, months 3 and 4 amber, and months 5 and 6 red. Forecasts were 600, 620, 650, 690, 740 and 800 thousand dollars.',
+ tx(104,78,'Reported','','','end')+tx(104,138,'By the rule','','','end')+tx(104,194,'Forecast','','','end')+E.map((e,i)=>{const x=114+i*74;return tx(x+33,30,'month '+(i+1),'s')+cell(x,50,['G',G])+cell(x,110,K(e))+tx(x+33,194,'$'+e+'k')}).join(''))}
+sorter('sort-rep',['Position','Forecast','Issue or risk','Decision needed','No use as written'],[
+ ['"16 of 40 work packages accepted. The plan had 20 by now."',0,'It says what exists and what should exist by now, and anybody can check the count.'],
+ ['"The team is making good progress on the integrations."',4,'No event could show that this was wrong. It would help if it said how many integrations, and what they were tested against.'],
+ ['"At this rate we finish between month 14 and month 15, at about $800,000."',1,'A date, a cost and the basis for both. A reader can plan with it.'],
+ ['"By the 14th, the sponsor chooses between dropping two countries and moving the launch."',3,'It says who has to decide, by when, and between which options.'],
+ ['"Data quality is a risk."',4,'It names a topic and stops there. A risk is something that may happen, so the line should say what may happen, how likely it is, what it would cost and who is acting on it.'],
+ ['"The card feed has failed its last three tests, so it\'s now an issue. We expect it to add two weeks."',2,'It has happened, so it\'s an issue and no longer a risk. It also says what it does to the date, so the forecast has to change with it.']]);
+
+/* lesson 6: scope growth */
+const drawS=()=>{const g=+$('s-g').value,n=1000/(100-g),a=axes(60,34,470,240,18,1000,range(0,18,3),[0,250,500,750,1000],'month','days of work left');
+ $('s-v').textContent=g;
+ $('fig-scope').innerHTML=svg(560,320,`Work left by month. With nothing added it reaches zero at month 10. With ${g} days added each month it reaches zero at month ${f1(n)}.`,a.g+poly([[a.X(0),a.Y(1000)],[a.X(10),a.Y(0)]],B,4,'stroke-dasharray="7 6"')+poly([[a.X(0),a.Y(1000)],[a.X(Math.min(n,18)),a.Y(0)]],O,5)+tx(a.X(4.6),a.Y(340),'as planned','',B,'end')+dot(a.X(n),a.Y(0),6,P,P)+tx(Math.min(a.X(n)+14,530),a.Y(0)-16,f1(n),'',P,'end'));
+ $('s-say').innerHTML=g?`The finish moves to month <b>${f1(n)}</b>. In all, ${r0(g*n)} days get added: ${r0(10*g)} during the planned ten months, and ${r0(g*n-10*g)} during the delay those caused.`:'Nothing added, and it finishes in month 10.'};
+on(['s-g'],drawS);
+
+/* lesson 7: ways out. Two paces, $40k and $46.7k of work a month for six people. Costs are months times people. */
+const PACE=[360/(12/.875-6),40],ways=(cutk,k)=>PACE.map(r=>{const W=360-cutk,q=r/6,l=1-.03*k,a=q*(6-k/3)*l,b=q*(6+k)*l,t=!k?W/r:W<=2*a?W/a:2+(W-2*a)/b;return{m:6+t,c:320+t*(6+k)*80/9}});
+const drawW=()=>{const C=+$('o-c').value,k=+$('o-k').value,D=+$('o-d').value,X=m=>60+(m-6)*47,Y=c=>40+(1000-c)/600*250,[f,z]=ways(C,k),[f0,z0]=ways(0,0);
+ const g=ln(60,290,530,290,S,2)+ln(60,40,60,290,S,2)+range(6,16,2).map(m=>tx(X(m),310,m,'s')).join('')+[400,600,800,1000].map(c=>ln(60,Y(c),530,Y(c),'var(--line)',1.4)+tx(52,Y(c)+5,c,'s','','end')).join('')+tx(295,332,'month it ends (today is month 6)','s')+tx(26,22,'cost in all, $ thousands','s','','start');
+ const seg=(u,v,c,w)=>ln(X(u.m),Y(u.c),X(v.m),Y(v.c),c,w)+dot(X(u.m),Y(u.c),5,c,c)+dot(X(v.m),Y(v.c),5,c,c),same=!C&&!k;
+ $('o-cv').textContent='$'+C+'k';$('o-kv').textContent=k;$('o-dv').textContent='month '+D;
+ $('fig-ways').innerHTML=svg(560,340,`Finish and cost. Say nothing: month ${f1(f0.m)} to ${f1(z0.m)}, ${r0(f0.c)} to ${r0(z0.c)} thousand dollars. Your choice: month ${f1(f.m)} to ${f1(z.m)}, ${r0(f.c)} to ${r0(z.c)}. Promised: month ${D}.`,g+ln(X(D),40,X(D),290,B,3,'stroke-dasharray="6 6"')+(D>14?tx(X(D)-8,282,'promised','',B,'end'):tx(X(D)+8,282,'promised','',B,'start'))+seg(f0,z0,P,5)+(same?'':seg(f,z,G,6))+tx(76,262,'say nothing','',P,'start')+(same?'':tx(76,282,'your choice','',G,'start')));
+ const v=z.m<=D+.001?'holds at both paces':f.m<=D?'<b class="bad">holds only at the quicker pace</b>':'<b class="bad">fails at both paces</b>';
+ $('o-say').innerHTML=`Ends in month <b>${f1(f.m)} to ${f1(z.m)}</b>, at $${r0(f.c)}k to $${r0(z.c)}k. A promise of month ${D} ${v}${z.m<=D+.001&&D-z.m<.5?', with almost no margin at the slower one':''}.`};
+on(['o-c','o-k','o-d'],drawW);
+{const D=[['Say nothing',0,0,P],['Cut $120k of scope',120,0,G],['Add three people',0,3,O],['Move the date',0,0,B],['Cut $80k',80,0,G]],X=m=>190+(m-6)*40;
+$('fig-opts').innerHTML=svg(560,330,'Five options by finish and cost, each from a quicker to a slower pace. '+D.map(([t,c,k])=>{const[f,z]=ways(c,k);return`${t}: month ${f1(f.m)} to ${f1(z.m)}, ${r0(f.c)} to ${r0(z.c)} thousand.`}).join(' '),
+ ln(X(12),16,X(12),280,S,2,'stroke-dasharray="3 5"')+range(6,15).map(m=>tx(X(m),306,m,'s')).join('')+ln(X(6),284,X(15),284,S,2)+tx(X(10.5),326,'month it ends (today is month 6)','s')+D.map(([t,c,k,o],i)=>{const[f,z]=ways(c,k),y=40+i*52;return tx(176,y-3,t,'','','end')+tx(176,y+17,`$${r0(f.c)}k to $${r0(z.c)}k`,'s','','end')+ln(X(6),y,X(f.m),y,'var(--line)',2)+ln(X(f.m),y,X(z.m),y,o,12)}).join(''))}
+
+/* lesson 8: go or stop */
+const drawK=()=>{const s=+$('k-s').value,g=+$('k-g').value,v=+$('k-v').value,r=+$('k-r').value,go=v-g;
+ $('k-sv').textContent='$'+s+'k';$('k-gv').textContent='$'+g+'k';$('k-vv').textContent='$'+v+'k';$('k-rv').textContent='$'+r+'k';
+ const w=x=>x*.27,Z=180,row=(y,t,x,c)=>tx(168,y+21,t,'','','end')+(x>=0?bar(Z,y,w(x),30,c):bar(Z,y,w(-x),30,c));
+ $('fig-stop').innerHTML=svg(560,230,`Already spent ${s}, not counted. Value when finished ${v}. Cost still to come ${g}. Recovered by stopping ${r}. Continuing is worth ${go}.`,
+ `<g opacity=".4">${row(8,'already spent',s,S)}</g>`+tx(Z+w(s)+8,29,'not counted','s','','start')+row(64,'value when done',v,G)+row(108,'still to pay',g,P)+tx(168,170,'worth continuing','','','end')+tx(Z,170,(go<0?'−':'')+'$'+Math.abs(go)+'k','',go>=0?G:P,'start')+tx(168,208,'worth stopping','','','end')+tx(Z,208,'$'+r+'k','','','start'));
+ $('k-say').innerHTML=go===r?'The two come out equal, so something other than money will have to decide.':go>r?`<b class="ok">Continue.</b> It's ahead by $${go-r}k.`:`<b class="bad">Stop.</b> Stopping is ahead by $${r-go}k.`+(v-g-s<0&&go>0?'':'')};
+on(['k-s','k-g','k-v','k-r'],drawK);
+
+{const R=[['No help',0,'0 of 13',P],['Shown the risks',3,'',P],['Limit they set themselves',0,'0 of 13',P],['Shown other uses of money',21,'6 of 28',B],['Limit set for them',43,'13 of 30',B],['New person decides',55,'17 of 31',B],['No history, same figures',66,'27 of 41',G]];
+$('fig-bould').innerHTML=svg(560,358,'Share of managers who stopped a failing product. No help: 0 of 13. Shown the risks: about 3 percent. Shown other uses of the money: 6 of 28, 21 percent. Limit they set themselves: 0 of 13. Limit set for them: 13 of 30, 43 percent. New person decides: 17 of 31, 55 percent. No history, same figures: 27 of 41, 66 percent.',ln(232,8,232,350,S,2)+R.map(([t,v,n,c],i)=>{const y=10+i*49;return tx(222,y+25,t,'','','end')+bar(232,y,v*3.1,38,c)+tx(232+v*3.1+8,y+25,n?`${v}% <tspan class="s" font-size="14">(${n})</tspan>`:`about ${v}%`,'','','start')}).join(''))}
+
+course({parts:[['1. Where are we?',['lesson-1','lesson-2'],[1,2]],['2. What\'s slowing us?',['lesson-3','lesson-4','review-1'],[3,4]],['3. What do we do about it?',['lesson-5','lesson-6','lesson-7','lesson-8'],[5,8]],['Together',['review-2','project'],null,'Together']],all:[],next:'PMO-104'});
+
+sources([
+['Ford, D. N. and Sterman, J. D. "Overcoming the 90% Syndrome: Iteration Management in Concurrent Development Projects". <i>Concurrent Engineering</i> 11(3), 177 to 186, 2003. Summary of the full text read. It cites Abdel-Hamid\'s 1988 study, which we couldn\'t open.','https://www.mit.edu/~jsterman/90_Syndrom_CERA2003_1.pdf','ford'],
+['"Theory of Constraints (TOC)". EBSCO Research Starters, an encyclopedia entry. The five steps read in summary.','https://www.ebsco.com/research-starters/business-and-management/theory-constraints-toc','toc'],
+['Ford, D. N. and Sterman, J. D. The same title, MIT Sloan working paper 4081, 1999. Summary of the full text read.','https://dspace.mit.edu/bitstream/handle/1721.1/2753/SWP-4081-45184517.pdf','ford99'],
+['Lipke, W. Paper on earned schedule\'s contribution to project management, on the site he runs for the method. Summary of the full text read.','https://www.earnedschedule.com/Docs/Earned%20Schedule%20ContributiontoPM%20(Lipke).pdf','lipke'],
+['Christensen, D. S. and Heise, S. R. "Cost Performance Index Stability". <i>National Contract Management Journal</i> 25, 7 to 15, 1993. Summary of the full text and its tables read. The paper gives its sample as 155 contracts in one place and 153 in another.','https://www.humphreys-assoc.com/uploads/commerce/images/pdf/ChristensenHeise_CPI_Stability.pdf','christensen'],
+['Henderson, K. and Zwikael, O. "Does Project Performance Stability Exist? A Re-examination of CPI and Evaluation of SPI(t) Stability". Summary of the full text read. The labor-cost data cover 37 projects, 26 of them for CPI.','https://www.earnedschedule.com/Docs/Does%20Project%20Performance%20Stability%20Exist%20%20Henderson%20Zwikael.pdf','henderson'],
+['Little, J. D. C. "Little\'s Law as Viewed on Its 50th Anniversary". <i>Operations Research</i> 59(3), 536 to 549, 2011. Statement, conditions and the section on practice read in summary.','https://people.cs.umass.edu/~emery/classes/cmpsci691st/readings/OS/Littles-Law-50-Years-Later.pdf','little'],
+['Sjøberg, D. "An Empirical Study of WIP in Kanban Teams". International Symposium on Empirical Software Engineering and Measurement, 2018. Abstract read.','https://www.sintef.no/en/publications/publication/1637884/','sjoberg'],
+['"M/M/1 Queue". Course notes, MIT 2.854 Introduction to Manufacturing Systems, 2016. Assumptions and formulas read.','https://ocw.mit.edu/courses/2-854-introduction-to-manufacturing-systems-fall-2016/927056a1af54772a587fd84ad4951e71_MIT2_854F16_Mm1Queue.pdf','mm1'],
+['"Kingman\'s formula". Wikipedia. Read for its variables and accuracy. An encyclopedia page, used because we couldn\'t open the 1961 paper.','https://en.wikipedia.org/wiki/Kingman%27s_formula','kingman'],
+['Kelly, A. "Inconvenient truths of project status". A practitioner\'s blog summary of Keil and others, "The Pitfalls of Project Status Reporting", <i>MIT Sloan Management Review</i>, 2014. Blog read. The article itself opened only in part.','https://www.allankelly.net/archives/545/inconvient-truths-of-project-status/','kelly'],
+['"Biased project status reports: A survey of IS professionals". Abstract read on a page that names no authors.','https://core.ac.uk/works/17799082','biased'],
+['Park, C., Im, G. and Keil, M. "Overcoming the Mum Effect in IT Project Reporting: Impacts of Fault Responsibility and Time Urgency". <i>Journal of the Association for Information Systems</i> 9(7), 2008. Abstract read.','https://aisel.aisnet.org/jais/vol9/iss7/1','mum'],
+['McGee, S. and Greer, D. "Towards an understanding of the causes and effects of software requirements change: two case studies". <i>Requirements Engineering</i> 17, 133 to 155, 2012. Summary of the article and its figures read.','https://link.springer.com/article/10.1007/s00766-012-0149-0','mcgee'],
+['Zowghi, D. and Nurmuliani, N. "A Study of the Impact of Requirements Volatility on Software Project Performance". IEEE, 2002. Abstract read. It doesn\'t give the sample size.','https://opus.lib.uts.edu.au/handle/10453/2350','zowghi'],
+['McConnell, S. "Brooks\' Law Repealed?" <i>IEEE Software</i>, November/December 1999. Author\'s copy read in summary.','https://stevemcconnell.com/articles/brooks-law-repealed/','mcconnell'],
+['Meyer, B. Article on the shortest possible schedule, <i>Communications of the ACM</i> blog. Read in summary.','https://cacm.acm.org/?p=107710','meyer'],
+['United States Government Accountability Office. <i>Cost Estimating and Assessment Guide</i>, web edition, "Overtarget Baselines and Schedules". Page read in summary. It\'s written for government contracts.','https://gaoinnovations.gov/cost-guide/overtarget-baselines-and-schedules.html','gao'],
+['Staw, B. M. "Knee-Deep in the Big Muddy: A Study of Escalating Commitment to a Chosen Course of Action". <i>Organizational Behavior and Human Performance</i>, 1976. Method and results read in summary.','https://www.gwern.net/doc/psychology/cognitive-bias/sunk-cost/1976-staw.pdf','staw'],
+['Sleesman, D. J., Conlon, D. E., McNamara, G. and Miles, J. E. "Cleaning Up the Big Muddy: A Meta-analytic Review of the Determinants of Escalation of Commitment", 2012. Results read in summary, without the last part of the paper.','https://www.gwern.net/doc/psychology/cognitive-bias/sunk-cost/2012-sleesman.pdf','sleesman'],
+['Keil, M., Mann, J. and Rai, A. "Why Software Projects Escalate: An Empirical Analysis and Test of Four Theoretical Models". <i>MIS Quarterly</i>, December 2000. Abstract read.','https://scholarworks.gsu.edu/items/fe830b3b-e4cc-46ae-9320-f470053fb837','keil'],
+['Boulding, W., Morgan, R. and Staelin, R. "Pulling the Plug to Stop the New Product Drain". <i>Journal of Marketing Research</i> 34, 164 to 176, 1997. Method and results read in summary.','https://www.gwern.net/doc/psychology/cognitive-bias/sunk-cost/1997-boulding.pdf','boulding'],
+],'The notes say how much of each work we read. Where one says "in summary", we worked from a machine summary of the text, so check the original before you quote it. The projects, amounts and sliders in the lessons are invented, and the numbers follow from the assumptions stated beside them. Earned value terms are the standard ones. The color table, the change limits and the criteria for the project are this course\'s own suggestions.');
+}
+</script>
+</body>
+</html>
