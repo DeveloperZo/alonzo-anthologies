@@ -6,12 +6,17 @@ Status: draft
 Owner: zo
 Human id: arch-101-readme
 Update trigger: when a lesson, an exercise or a source changes
-Last updated: 2027-01-01
+Last updated: 2027-01-02
 -->
 
-Two systems agree today. Will they still agree when one fails or changes? For somebody with ten years
-of practice who designs, owns or depends on interfaces between systems. Eight lessons with tactical and
-strategic exercises, two reviews and a project on one real interface.
+How to make an exchange between two systems one you can trust: when no answer comes, when a request
+arrives twice, and when one side has to change. For somebody with ten years of practice who designs,
+owns or depends on interfaces between systems. Eight lessons with tactical and strategic exercises,
+two reviews and a project on one real interface.
+
+One project runs through all eight lessons. A company that sells workshop and office supplies has charged
+31 customers twice, because a reply from Billing to Orders got lost. The reader repairs the exchange,
+then takes the repair to the eleven other systems that call Billing.
 
 - **Take it:** [the course](https://alonzo-anthologies.pages.dev/learning-series/ARCH-101/)
 
@@ -19,22 +24,24 @@ The approach, look and standard are shared with every course: see the [course gu
 
 ## Lessons
 
-Three questions hold the course together: What exactly was promised? (1 and 2) What happens when a call
-goes wrong? (3 to 6) How does a promise change once others rely on it? (7 and 8)
+Three questions hold the course together: What do the two systems expect of each other? (1 and 2) What
+happens when an exchange goes wrong? (3 to 6) How do you change an interface others rely on? (7 and 8)
+Each lesson keeps one or two ideas in the main line. Evidence, limits and side topics are in closed
+folds under "Going deeper".
 
-| # | Lesson | Core concept | Something to operate |
-| --- | --- | --- | --- |
-| 1 | The contract is more than the schema | Shape, meaning, limits, time and failure. Hyrum's law | |
-| 2 | Choosing the shape of an exchange | Trips and distance. Query, command, event. Push or pull | Round trip and number of lines |
-| 3 | The outcome you can't know | Unknown outcomes, the two generals, timeout budgets | |
-| 4 | Retries and idempotency | Amplification, retry budgets, where a key is stored | Failure rate, tries and layers |
-| 5 | Messages that repeat, overtake and wait | Delivery guarantees, order per key, backlog, poison messages | Load and length of an outage |
-| 6 | Work that spans systems | Sagas, compensation, order of steps, semantic locks | |
-|   | Review 1 | Lessons 1 to 6, on license provisioning | |
-| 7 | Compatible changes | Backward and forward, release order, second versions | Old and new writers against old and new readers |
-| 8 | Governing interfaces over years | Consumer-driven contracts, deprecation, refusing a field | |
-|   | Review 2 | All eight, on payroll | |
-|   | Project: Interface dossier | What holds today, and a position for 12 to 18 months | |
+| # | Lesson | Main line | In the folds | Something to operate |
+| --- | --- | --- | --- | --- |
+| 1 | What Orders and Billing agreed | Shape, meaning, limits, time and failure. Hyrum's law | What not to promise | |
+| 2 | How Orders and Billing should talk | Query, command, event. Trips and distance | Push or pull, parallel calls, availability | Trip time and number of orders |
+| 3 | When no answer comes | Unknown outcomes, a record before the call, waiting times along a chain | Two generals, Little's law, deadlines | |
+| 4 | Asking again without charging again | Idempotency keys and where they're stored. Repeats that multiply, retry budgets | Code, backoff | Failure rate, tries and systems |
+| 5 | Sending work through a queue | At-least-once delivery, versions, backlog | Exactly once, partitions, poison messages | Load and length of an outage |
+| 6 | One order across several systems | Sagas, compensation, order of steps, semantic locks | Two-phase commit, the ordering rule, authorize and capture | |
+|   | Review 1 | Lessons 1 to 6, on a license vendor | | |
+| 7 | Changing an interface others use | Backward and forward, who goes first, two versions side by side | Old messages, translation, versioning studies | Old and new writers against old and new readers |
+| 8 | Running an interface for years | Finding callers, consumer-driven contracts, brownouts, an ending that finishes | Notice periods, refusing a field, headers | |
+|   | Review 2 | All eight, on payroll | | |
+|   | Project: One real interface | What holds today, and a position for 12 to 18 months | | |
 
 The sliders and the reader test compute their results on the page. Nothing in them is typed in.
 

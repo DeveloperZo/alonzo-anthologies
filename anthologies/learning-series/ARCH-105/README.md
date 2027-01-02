@@ -6,11 +6,16 @@ Status: draft
 Owner: zo
 Human id: arch-105-readme
 Update trigger: when a lesson is written or a source changes
-Last updated: 2027-01-01
+Last updated: 2027-01-02
 -->
 
 The code is modular. How many pieces should ship, where should they run, and who pays for that?
 For engineers and engineering managers with about ten years of practice. Eight lessons, two reviews and a project.
+
+One project runs through the lessons. A company that sells workshop and office supplies has an order platform: one
+application, six modules, one release every two weeks. You have to propose how many pieces to ship, where they run and
+what it costs. Four requests arrive one at a time: separate releases (lessons 1 to 3), a customer's own copy (5),
+a second country (6) and a hosting bill to explain (8).
 
 - **Take it:** [the course](https://alonzo-anthologies.pages.dev/learning-series/ARCH-105/)
 
@@ -23,19 +28,19 @@ shares them? (4 to 6) What does it cost to keep? (7 and 8)
 
 | # | Lesson | Core concept |
 | --- | --- | --- |
-| 1 | Modules are not deployment units | Process, build and data lines; the modular monolith; six reasons to split |
-| 2 | One service or many | Partial failure, versions and upkeep, set against held releases |
-| 3 | Finding the cut | Change coupling, transactions, small samples, the distributed monolith |
+| 1 | Three ways to divide an application | Process, build and data lines; the modular monolith; six reasons to divide |
+| 2 | What a separate release costs | Istio's return to one program, partial failure, hours for and against, smaller releases |
+| 3 | Choosing which part to split off | Change coupling, transactions, small samples, the distributed monolith |
 |   | Review 1 | Lessons 1 to 3, mixed |
-| 4 | What to run it on | Break-even of functions and containers, cold starts, the work that stays with you |
-| 5 | Tenancy and blast radius | Silo, pool and bridge; caps, cells, shuffle sharding |
-| 6 | Regions and recovery | RPO and RTO on a clock, distance, active-passive and active-active, residency |
-| 7 | Platforms, buying and lock-in | Platform break-even by teams, exit cost |
-| 8 | The bill as a design input | Unit cost, fixed and marginal cost, commitments, people's time |
+| 4 | Servers, containers or functions | Break-even volume, peaks, cold starts, the work that stays with you |
+| 5 | A customer who wants its own copy | Silo, pool and bridge; limits, blast radius, cells. Shuffle sharding is in a fold |
+| 6 | Opening in a second country | Data location, RPO and RTO on a clock, standby and backups, distance |
+| 7 | Building, renting and leaving a supplier | Platform break-even by teams, exit cost, lock-in |
+| 8 | Explaining the hosting bill | Unit cost, fixed and marginal cost, commitments, people's time, the whole proposal priced |
 |   | Review 2 | All eight, mixed |
 |   | Project: Deployment review | The facts about a system you run, and a position for 18 months |
 
-Lessons 3 to 6 each have something to operate: a cut tested on twelve changes, a cost break-even, a
+Lessons 3 to 6 each have something to operate: a split tested on twelve changes, a cost break-even, a
 shuffle sharding calculator, and the delay that distance sets. The page computes the results from the formulas in the lesson.
 
 ## Checked against university courses
