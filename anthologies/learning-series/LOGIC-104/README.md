@@ -63,7 +63,7 @@ Neither outline names groups, sources you can't check, or how to close a dispute
 
 **Left out, and why:** persuasion, framing and audience (the COMM courses), running meetings (a matter
 of practice more than of reasoning), formal models of dialogue and of burdens of proof (notation that the lessons
-don't need), a full catalog of schemes and of the ten rules (the reading has them), and statistical tests (LOGIC-102 and LOGIC-103).
+don't need), a full catalog of schemes and of the rules for discussion (lesson 7 gives five in our own words), and statistical tests (LOGIC-102 and LOGIC-103).
 
 ## Files
 
