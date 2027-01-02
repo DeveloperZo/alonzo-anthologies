@@ -178,7 +178,7 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <li><b>Compare it with what the change needs.</b> In a busy hour, two minutes is about 50 requests, which is more than the 40 you have. At night Billing gets about one request a minute, so the same two minutes would use 2.</li>
 </ol>
 <p>So you tell the developer to run it at night, or to wait eight days for the next period to start. Nobody had to argue about whether the team is being careless or the developer impatient.</p>
-<p>This only holds if people agreed to it beforehand. Write down what happens when the error budget runs out, usually that the next piece of work is on reliability, and who may make an exception.<sup data-s="wbslo"></sup></p>
+<p>This only holds if people agreed to it beforehand. Write down what happens when the error budget runs out, usually that the next piece of work is on reliability, and who decides when people disagree.<sup data-s="wbslo"></sup></p>
 <h2>Trying other outages</h2>
 <p>Here is the same service: 200,000 requests in four weeks. You can choose the target, how long an outage lasts, what share of requests it breaks, and the time of day. Watch how much the time of day matters. Guess how much of the error budget the outage uses, and then see.</p>
 <div class="lab" id="lab-budget"></div>
@@ -410,7 +410,7 @@ code{font:.92em/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wra
 <p>A share of requests says nothing about the nightly job, because the job runs once. What you'd want to hear about is something missing: the job usually finishes by about 04:00, and it hasn't reported that it did. An alert like that also catches the night when the job never started.</p>
 <p>You've had one since before the launch, and it rings at 06:00. That's when the statements leave, so you move it to 05:00. It looks at the report that the job's scheduler gives, which says either <i>succeeded</i> or nothing.</p>
 <h2>The harm that nobody was told about</h2>
-<p>Cutting alerts has a risk of its own, which is missing something real. In 2023, researchers at Microsoft looked back at incidents that had been noticed late or badly, in more than 300 services. They sorted 579 repairs that teams had made to their monitoring afterward, mostly with the help of a language model. In 40% of them, the gap had been that no alert existed at all. And incidents reported by customers took, on average, about ten times as long to notice as those reported by an alert.<sup data-s="ganatra"></sup></p>
+<p>Cutting alerts has a risk of its own, which is missing something real. In 2023, researchers at Microsoft looked back at incidents that had been noticed late or badly, in more than 300 services. They sorted 579 repairs that teams had made to their monitoring afterward. A language model sorted most of them first, and people checked its work. In 40% of them, the gap had been that no alert existed at all. And incidents reported by customers took, on average, about ten times as long to notice as those reported by an alert.<sup data-s="ganatra"></sup></p>
 <p>Problems that alerts miss may also be stranger ones, so the missing alert may explain only part of the gap. Even so, it points the same way as this lesson. Remove the alerts about machines, and then ask which harm to customers nobody would be told about.</p>
 <h2>Going deeper</h2>
 <details class="fold"><summary>The three rules as code</summary><div>
@@ -521,7 +521,7 @@ const note = burning(1, 4320, 360);</code></pre>
 <p>You also ask the Orders team whether they need a fresh answer every time. Orders could keep each answer for two minutes, and let customers look at prices while Billing is down. That would remove part of the load and much of that Monday's harm. They agree, and they have no time for it before the autumn. How much one part should depend on another is a question of architecture, which <a href="../ARCH-100/">ARCH-100</a> takes up.</p>
 <p>One condition comes with every retry. It's only safe if doing the work twice has the same effect as doing it once. Asking a question twice is harmless. Charging a fee twice isn't, and <a href="../SENG-100/#lesson-5">SENG-100, lesson 5</a> shows how to make a write safe to repeat.</p>
 <h2>How common is it?</h2>
-<p>In 2022, Lexiang Huang and colleagues published a study of 22 failures of this kind, collected from 11 organizations. Retries kept more than half of them going. They lasted from an hour and a half to three days, and about a third took 4 to 10 hours. In over half of the cases, people got the service back by turning requests away.<sup data-s="meta"></sup></p>
+<p>In 2022, Lexiang Huang and colleagues published a study of 22 failures of this kind, collected from 11 organizations. Retries kept more than half of them going. Where the length was reported, it ran from an hour and a half to three days, most often 4 to 10 hours. In over half of the cases, people got the service back by turning requests away.<sup data-s="meta"></sup></p>
 <p>Google had an outage in June 2025 that went on after its cause was gone. (<a href="../SENG-104/#lesson-5">SENG-104, lesson 5</a> mentions it too.) An error in a central service stopped many others worldwide. Within about 40 minutes, engineers had switched off the faulty part everywhere. But in one large region, all the copies of the service then restarted at the same moment and overwhelmed the database they depended on. That region took up to 2 hours and 40 minutes.<sup data-s="gcp"></sup></p>
 <p>These are failures that engineers found worth writing about, and the authors of the study chose the ones that fit the pattern. So they don't tell you how likely it is for Billing. And retries do earn their place: most failures are short and scattered, and one more try hides them completely. The advice is to limit them, and to keep them.</p>
 <h2>Going deeper</h2>
@@ -552,8 +552,8 @@ async function callWithRetry(call, deadline, sleep) {
     }
   }
 }</code></pre>
-<p>Each new request earns a tenth of a retry, and each retry spends a whole one. <code>call</code> gets a time limit of one second or whatever is left before the deadline, so one try that hangs can't use up all the time. In C#, the Polly library and the standard resilience handler for HttpClient offer most of this. Check which limits are switched on.</p>
-<p>They also offer a <b>circuit breaker</b>. After enough failures it stops calling for a while and fails at once, then lets a single call through to see whether the service is back. It protects a struggling service, and the caller has to have something sensible to do in the meantime.</p>
+<p>Each new request earns a tenth of a retry, and each retry spends a whole one. <code>call</code> gets a time limit of one second or whatever is left before the deadline, so one try that hangs can't use up all the time. In C#, the standard resilience handler for HttpClient, which is built on the Polly library, has an overall time limit, a limit for each try, and random waits. By default it tries again up to three times, and its documentation lists no retry budget.<sup data-s="nethttp"></sup> That part you add yourself.</p>
+<p>The handler also has a <b>circuit breaker</b>. After enough failures it stops calling for a while and fails at once, then lets a single call through to see whether the service is back. It protects a struggling service, and the caller has to have something sensible to do in the meantime.</p>
 </div></details>
 <details class="fold"><summary>A longer example: Amazon, October 2025</summary><div>
 <p>A fault in Amazon's system for network names made one of its databases, DynamoDB, unreachable in its Virginia region. The database was back by 2:25 in the morning. By then the system that manages the machines customers rent had so much work waiting that each piece timed out before it was finished. Amazon's report calls that state congestive collapse. Engineers limited the incoming work and restarted parts of the system, and renting machines worked normally again at 1:50 in the afternoon. Some other services took longer.<sup data-s="aws"></sup></p>
@@ -671,8 +671,8 @@ async function callWithRetry(call, deadline, sleep) {
 <div class="lab" id="lab-try"></div>
 <p>If two people are there, one can try while the other looks. And before you restart or go back, take a minute to save the logs. They may be the only trace of the cause, and you'll want them later.</p>
 <h2>How far to trust this advice</h2>
-<p>Researchers at Microsoft read the reviews of 152 serious incidents in Microsoft Teams, and published what they found in 2022. About 40% came from faults in code or configuration. Yet nearly 80% of the incidents were ended without repairing either. Teams went back to an earlier version, added machines or moved traffic elsewhere.<sup data-s="ghosh"></sup> So in that product, most incidents could be stopped without removing their cause. The study doesn't say whether people acted before they knew the cause or after.</p>
-<p>The advice on roles rests on less. We found no comparison of teams with and without them. Laura Maguire, who studies how engineers work together during outages, warns that in a fast incident the lead "tends to become a workload and activity bottleneck", because everybody waits for one person to be told and to decide. Maguire finds the arrangement better suited to slower events with few people.<sup data-s="maguire"></sup> So use the three roles to end confusion, and loosen them if people are waiting for you.</p>
+<p>Researchers at Microsoft read the reviews of 152 serious incidents in Microsoft Teams, and published what they found in 2022. About 40% came from faults in code or configuration. Yet nearly 80% of the incidents were ended without repairing either. In more than 40% of them, teams went back to an earlier version, added or restarted machines, or moved traffic elsewhere.<sup data-s="ghosh"></sup> So in that product, most incidents could be stopped without removing their cause. The study doesn't say whether people acted before they knew the cause or after.</p>
+<p>The advice on roles rests on less. We found no comparison of teams with and without them. Laura Maguire, who studies how engineers work together during outages, warns that as the demands of an incident grow, such a structure "tends to become a workload and activity bottleneck". Maguire finds the arrangement better suited to slower events with few people.<sup data-s="maguire"></sup> So use the three roles to end confusion, and loosen them if people are waiting for you.</p>
 <h2>Going deeper</h2>
 <details class="fold"><summary>If the data itself is lost</summary><div>
 <p>On May 1 the data was wrong, and a list of corrections could repair it. If Billing's database were destroyed, you'd need the last good copy. Agree on two numbers with Finance before that day. The <b>recovery time objective</b> is how long Billing may be away. The <b>recovery point objective</b> is how much of the latest work may be lost. If a copy is made every night, up to 24 hours of payments can be lost, and Finance would have to enter them again.</p>
@@ -769,11 +769,11 @@ async function callWithRetry(call, deadline, sleep) {
 <tr><td><b>Catch it before it does harm</b></td><td>Statements wait until the fees charged match the fees due</td><td>The check being right</td></tr>
 <tr><td><b>Tell somebody</b></td><td>An alert when a job has run twice</td><td>A person who's awake and knows what it means</td></tr>
 <tr><td><b>Ask people to be careful</b></td><td>A reminder, training, a line on a checklist</td><td>Memory</td></tr></tbody></table></div>
-<p>The actions at the top cost more now and keep working. Those at the bottom are cheap and fade. Hospitals have a long record with this. A study at one American medical center looked at 302 reviews of serious events over eight years. The most common answers were training, a change to a process, and repeating the policy, and the same kinds of events kept coming back.<sup data-s="kellogg"></sup></p>
+<p>The actions at the top cost more now and keep working. Those at the bottom are cheap and fade. Hospitals have a long record with this. A study at one American medical center looked at 302 reviews of serious events over eight years. The most common answers were training, a change to a process, and repeating the policy, and several kinds of event came back in spite of repeated reviews.<sup data-s="kellogg"></sup></p>
 <p>For May 1 you choose the first two, give each an owner and a date, and put them on the same list as the team's other work. Your check from March finally has a date. You add one for your own part: the tool that charges from a list now runs twenty invoices first and stops until Finance has looked at them. Two or three actions can be finished. A list of fifteen usually isn't.</p>
 <h2>Do reviews prevent anything?</h2>
-<p>It isn't known. We found no controlled study of reviews in software teams. The hospital study is a warning, since it shows years of reviews followed by the same events, when the actions were weak.</p>
-<p>There's some encouragement from a neighboring field. An analysis of 46 samples with 2,136 people found that groups who talked over a task afterward did about 25% better at it than groups who didn't.<sup data-s="debrief"></sup> Those were mostly tasks that the same people would do again. An outage rarely comes back in the same form, so don't expect that figure from your reviews.</p>
+<p>It isn't known. We found no controlled study of reviews in software teams. The hospital study is a warning, since it shows years of reviews, mostly with weak actions, and some of the same kinds of event again.</p>
+<p>There's some encouragement from a neighboring field. An analysis of 46 samples with 2,136 people found that teams and individuals who talked over their work afterward did about 25% better than those who didn't.<sup data-s="debrief"></sup> An outage rarely comes back in the same form, though, so don't expect that figure from your reviews.</p>
 <h2>Going deeper</h2>
 <details class="fold"><summary>Does a shorter repair time show that reviews work?</summary><div>
 <p>Teams often report the average time it took to repair incidents each quarter. Here every incident in the second quarter is made shorter by an amount that you choose, and nothing else changes. Guess how often the average goes up anyway.</p>
@@ -933,7 +933,7 @@ async function callWithRetry(call, deadline, sleep) {
 <p>The repair is small: look the invoice up by its number and the customer's number together. It takes two hours to write, test and release. Until then you switch the invoice pages off. That uses up the month's error budget, and it's still right. A page that nobody can open for two hours does less harm than one that the wrong company can read.</p>
 <p>You call two people within the hour, before you know how bad it is: your manager, and the person who answers for privacy in the company. Whether customers must be told is for them to decide with Legal, and some laws leave only a few days for that.</p>
 <p>What they need from you is who saw what. Billing's log has a line for every invoice that was opened, with the invoice and the customer who was signed in. You save a copy of it first, and then search for lines where the two don't belong together. There are 11, from three customers. But the log goes back only 90 days, and the fault is older. Your report says both, because "we found 11" and "there were 11" are different statements.</p>
-<p>A real company shows what a slow answer can lead to. In May 2019 a journalist told First American Financial, a large American title insurance company, that its system for sharing documents was open to strangers. More than 800 million images could be seen, going back to 2003, some with social security numbers and financial information. The company's own security staff had found the fault several months earlier. It hadn't been repaired as the company's rules required, and the executives who made its public statements hadn't been told.<sup data-s="firstam"></sup></p>
+<p>A real company shows what a slow answer can lead to. In May 2019 a journalist told First American Financial, an American company that handles the paperwork of property sales, that its system for sharing documents was open to strangers. More than 800 million images could be seen, going back to 2003, some with social security numbers and financial information. The company's own security staff had found the fault several months earlier. It hadn't been repaired as the company's rules required, and the executives who made its public statements hadn't been told.<sup data-s="firstam"></sup></p>
 <p>Specialists call the fault in Billing <b>broken access control</b>, and it's first on OWASP's list of the ten most serious risks for web applications.<sup data-s="owasp"></sup> A scanner that looks for published flaws wouldn't have reported it, since Billing's programs are up to date and did what they were told.</p>
 <h2>Limiting what an attacker gains</h2>
 <p>Crossings 3 and 4 have the same answer. You can't be sure that the nightly job has no flaw. But you can decide how much an attacker gains by finding one.</p>
@@ -1059,16 +1059,16 @@ GRANT SELECT, INSERT ON fees TO late_fee_job;
 <p>Much of this can happen without anybody choosing. Billing is released about once a week. If each build starts from the newest operating system files and the newest repaired version of the runtime, and the tests pass, those repairs arrive by themselves.</p>
 <h2>Does choosing by likelihood work?</h2>
 <p>FIRST tested two simple rules on about 139,000 published flaws, to see which ones would have covered the flaws that attackers tried to use in October 2023. Repairing everything with a score of 7 or more meant repairing 57% of all flaws, and covered 82% of the attacked ones. Repairing everything with an EPSS of 10% or more meant repairing 2.7%, and covered 63%.<sup data-s="epss"></sup></p>
-<p>So likelihood saves most of the work and misses more. That's why the rule above also uses the score and the KEV list. Two cautions: the test was made by the people who make EPSS, and with an earlier version than today's.</p>
+<p>So likelihood saves most of the work and misses more. That's why the rule above also uses the score and the KEV list. Two cautions: the test was made by the people who make EPSS, and it covers one month in 2023.</p>
 <h2>What the lists miss</h2>
 <p>A new flaw may be used within hours, before any list mentions it. For those, watch the announcements of the few libraries that Billing depends on most, and be able to release a repair within a day.</p>
 <p>"Reachable" is also a judgment, and it can be wrong. The PDF library only makes statements from Billing's own data. But each customer chose the company name that's printed on them, so a little of what a stranger wrote does get there. That's a reason for the month in step 3, and for writing down who checked.</p>
 <h2>Going deeper</h2>
 <details class="fold"><summary>How long repairs take elsewhere</summary><div>
-<p>Verizon publishes a yearly report on break-ins. According to a press account of the 2026 edition, about 31% of them began with a flaw that hadn't been repaired. Of the flaws on the KEV list, organizations had fully repaired only 26%, and the median repair took 43 days.<sup data-s="dbir"></sup> These are the cases that Verizon and its partners got to know about.</p>
+<p>Verizon publishes a yearly report on break-ins. In the 2026 edition, about 31% of them began with an attacker using a flaw in software. Of the flaws on the KEV list, organizations had fully repaired only 26%. The median time from finding a flaw to repairing it fully was 43 days.<sup data-s="dbir"></sup> These are the cases that Verizon and its partners got to know about.</p>
 </div></details>
 <details class="fold"><summary>What US government agencies do</summary><div>
-<p>In June 2026, CISA issued a directive that tells federal agencies how to order their repairs. It uses four facts: whether the system is exposed, whether the flaw is on the KEV list, whether an attack can be automated, and how much control it gives.<sup data-s="bod"></sup> It replaced two earlier directives.<sup data-s="boddays"></sup> The idea is the same as in this lesson, and the time allowed depends on the four facts together.</p>
+<p>In June 2026, CISA issued a directive that tells federal agencies how to order their repairs. It uses four facts: whether the system is exposed, whether the flaw is on the KEV list, whether an attack can be automated, and how much control it gives.<sup data-s="bod"></sup> The idea is the same as in this lesson.</p>
 </div></details>
 <details class="fold"><summary>Low numbers add up</summary><div>
 <p>If one flaw has a 1% chance of being used in 30 days, that sounds like nothing. With 50 such flaws that were independent of each other, the chance that at least one is used would be 1 - 0.99<sup>50</sup> = 39%. Use EPSS to decide the order. Don't use it to close entries for good.</p>
@@ -1153,7 +1153,7 @@ GRANT SELECT, INSERT ON fees TO late_fee_job;
 <p>You set those alerts up yourself in March, and two of their reasons don't need a person at night. A late file does no harm until the statements leave. So it becomes a note for 08:00, except on the last night of the month. Refusing an old password is what Billing should do, so those requests no longer count as failures, and Support writes to the customer.</p>
 <p>That leaves the 12. At that rate it's 48 calls a year, or eight nights for each of the six.</p>
 <div id="fig-nights" style="margin-bottom:20px"></div>
-<p>Does a broken night matter for the work? Researchers gave 45 students a programming task. Twenty-three of them hadn't slept at all the night before, and the quality of their code was about half that of the others.<sup data-s="fucci"></sup> They were students, and a whole night without sleep is worse than one call at 03:00. It's still a good reason not to have the person who was up repair the database the next morning. You make it a rule that whoever was woken starts late the next day, so that nobody has to ask. You also settle with your manager what people get for a week with the phone, in pay or in time off. Until now they've done it for nothing.</p>
+<p>Does a broken night matter for the work? Researchers gave 45 students a programming task. Twenty-three of them had agreed to stay awake the night before, and the quality of their code was about half that of the others.<sup data-s="fucci"></sup> They were students, they chose for themselves whether to stay awake, and a whole night without sleep is worse than one call at 03:00. It's still a good reason not to have the person who was up repair the database the next morning. You make it a rule that whoever was woken starts late the next day, so that nobody has to ask. You also settle with your manager what people get for a week with the phone, in pay or in time off. Until now they've done it for nothing.</p>
 <h2>How much is too much?</h2>
 <p>Google has written down its own limits. Engineers who look after services should spend less than half of their time on toil.<sup data-s="toil"></sup> Nobody should be on call for more than a quarter of their time. And nobody should handle more than two incidents in a 12-hour shift, because each takes about six hours with the follow-up.<sup data-s="oncall"></sup></p>
 <p>Google also asks for at least eight people where one office covers day and night, with two of them on duty at any time.<sup data-s="oncall"></sup> You have six, with one on duty. Each of them has the phone a sixth of the time, which is inside Google's quarter. But nobody backs that person up. With two on duty it would be a third, so by Google's count your team is too small.</p>
@@ -1781,12 +1781,12 @@ sources([
 "manage"
 ],
 [
-"Supriyo Ghosh and others, \"How to Fight Production Incidents? An Empirical Study on a Large-scale Cloud Service\", SoCC, 2022. Abstract read. The figures were taken from Cindy Sridharan's detailed review of the paper, linked here.",
-"https://systemsdistributed.substack.com/p/how-to-fight-production-incidents",
+"Supriyo Ghosh and others, \"How to Fight Production Incidents? An Empirical Study on a Large-scale Cloud Service\", SoCC, 2022. Extracts read.",
+"https://www.microsoft.com/en-us/research/wp-content/uploads/2022/09/3542929.3563482.pdf",
 "ghosh"
 ],
 [
-"Laura Maguire, \"Managing the Hidden Costs of Coordination\", ACM Queue, 2020.",
+"Laura Maguire, \"Managing the Hidden Costs of Coordination\", ACM Queue, volume 17, number 6, 2019.",
 "https://queue.acm.org/detail.cfm?id=3380779",
 "maguire"
 ],
@@ -1806,17 +1806,17 @@ sources([
 "fischhoff"
 ],
 [
-"Patricia Trbovich and Kaveh Shojania, \"Root-cause analysis: swatting at mosquitoes versus draining the swamp\", BMJ Quality & Safety, 2017. The editorial that reports the study by Kathryn Kellogg and others of 302 reviews. Its opening was read, and not the study itself.",
-"https://qualitysafety.bmj.com/content/26/5/350.abstract",
+"Kathryn Kellogg and others, \"Our current approach to root cause analysis: is it contributing to our failure to improve patient safety?\", BMJ Quality & Safety, 2017.",
+"https://qualitysafety.bmj.com/content/early/2017/02/02/bmjqs-2016-005991.full.pdf",
 "kellogg"
 ],
 [
-"Štěpán Davidovič, \"Incident Metrics in SRE: Critically Evaluating MTTR and Friends\", 2021. The publisher's introduction was read, not the report.",
-"https://sre.google/resources/practices-and-processes/incident-metrics-in-sre/",
+"Štěpán Davidovič, \"Incident Metrics in SRE: Critically Evaluating MTTR and Friends\", 2021. The abstract and the opening were read, not the whole report.",
+"https://www.oreilly.com/library/view/incident-metrics-in/9781098103163/ch01.html",
 "davidovic"
 ],
 [
-"Scott Tannenbaum and Christopher Cerasoli, \"Do Team and Individual Debriefs Enhance Performance? A Meta-Analysis\", Human Factors, 2013. Abstract read.",
+"Scott Tannenbaum and Christopher Cerasoli, \"Do Team and Individual Debriefs Enhance Performance? A Meta-Analysis\", Human Factors, 2013. Abstract and results read.",
 "https://cebma.org/assets/Uploads/Tannenbaum-Cerasoli.pdf",
 "debrief"
 ],
@@ -1846,8 +1846,8 @@ sources([
 "meli"
 ],
 [
-"IBM, \"What is the Common Vulnerability Scoring System (CVSS)?\". A company's account of the standard. The standard itself wasn't read.",
-"https://www.ibm.com/think/topics/cvss",
+"Forum of Incident Response and Security Teams (FIRST), \"Common Vulnerability Scoring System v3.1: Specification Document\", 2019.",
+"https://www.first.org/cvss/v3.1/specification-document",
 "cvss"
 ],
 [
@@ -1861,19 +1861,14 @@ sources([
 "equifax"
 ],
 [
-"SecurityWeek, \"Verizon DBIR 2026: Vulnerability Exploitation Overtakes Credential Theft as Top Breach Vector\", 2026. A press account. The report itself wasn't read.",
-"https://www.securityweek.com/verizon-dbir-2026-vulnerability-exploitation-overtakes-credential-theft-as-top-breach-vector/",
+"Verizon, \"2026 Data Breach Investigations Report\", 2026. Three figures read, through a fetch tool. The report is long and wasn't read whole.",
+"https://www.verizon.com/business/resources/T343/reports/2026-dbir-data-breach-investigations-report.pdf",
 "dbir"
 ],
 [
 "Cybersecurity and Infrastructure Security Agency, announcement of Binding Operational Directive 26-04, \"Prioritizing Security Updates Based on Risk\", June 2026. The announcement was read, not the directive.",
 "https://content.govdelivery.com/accounts/USDHSCISA/bulletins/41b445a",
 "bod"
-],
-[
-"BleepingComputer, \"CISA tells govt agencies to patch critical exploited flaws in 3 days\", 2026. A press account of the directive's deadlines.",
-"https://bleepingcomputer.com/news/security/cisa-tells-govt-agencies-to-patch-critical-exploited-flaws-in-3-days",
-"boddays"
 ],
 [
 "Vivek Rau, \"Eliminating Toil\", in Site Reliability Engineering, 2016.",
@@ -1899,6 +1894,11 @@ sources([
 "Andrea Spadaccini, \"Being On-Call\", in Site Reliability Engineering, 2016.",
 "https://sre.google/sre-book/being-on-call/",
 "oncall"
+],
+[
+"Microsoft, \"Build resilient HTTP apps\", .NET documentation. The table of the standard handler's limits read.",
+"https://learn.microsoft.com/dotnet/core/resilience/http-resilience",
+"nethttp"
 ]
 ],"For each source, the passages that support the claim were read, and not always the whole work. An entry says so where only an abstract or somebody else's account was read. The Google chapters, the incident reports and the vendor manuals describe what one company does, and are not studies. Where a lesson says a practice is unproven, that means we looked for a controlled study and didn't find one. The invoicing service, its figures and the interactive models are ours.");
 views([['start','Start'],['Lessons',menu.filter(m=>m.head||/^lesson/.test(m))],['Reviews',['review-1','review-2']],['project','Project'],['sources','Sources']]);
