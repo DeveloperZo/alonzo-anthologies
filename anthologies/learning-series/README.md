@@ -69,3 +69,19 @@ to use now, and strategic ones, for judgment over a longer horizon.
 | [PMO-105](PMO-105/README.md) | Which projects to do, how many at once and whether they paid off: value, limited capacity, gates, programs, benefits and what a project office is for | Eight lessons, two reviews and a project |
 
 <!-- end PMO -->
+
+## UXDES: User experience design
+
+<!-- UXDES courses -->
+
+| Course | What it teaches | What's in it |
+| --- | --- | --- |
+| [UXDES-099](UXDES-099/README.md) | What makes a design good: seven schools of thought, from fitting instruments to pilots to the people who never see the screen | Eight lessons and two reviews |
+| [UXDES-100](UXDES-100/README.md) | Why people get stuck on things that work: goals, gulfs, mental models, memory, errors, waiting, prototypes | Eight lessons, two reviews and a project |
+| [UXDES-101](UXDES-101/README.md) | Finding out what people do and need before building: questions, observation, interviews, surveys, samples, findings | Eight lessons, two reviews and a project |
+| [UXDES-102](UXDES-102/README.md) | Arranging things so that people find them: names, card sorting, labels, navigation, search, flows, tree tests, upkeep | Eight lessons, two reviews and a project |
+| [UXDES-103](UXDES-103/README.md) | The screen itself: grouping, hierarchy, type and color, controls, questions, errors, words, every size and case | Eight lessons, two reviews and a project |
+| [UXDES-104](UXDES-104/README.md) | Whether a design works: expert review, usability tests, how many people, ranges, satisfaction, product metrics | Eight lessons, two reviews and a project |
+| [UXDES-105](UXDES-105/README.md) | Design across a company: accessibility, design systems, deceptive patterns, AI features, developers, the business case | Eight lessons, two reviews and a project |
+
+<!-- end UXDES -->

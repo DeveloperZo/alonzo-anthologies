@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UXDES-102: Structure and finding</title>
+<meta name="description" content="Eight lessons on arranging what you have so that people can find it: names, card sorting, labels, navigation, search, task flows, tree tests and upkeep.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600&display=swap">
+<style>
+/* shared/course.css: start */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17201d);--ink:light-dark(#20262b,#eef3ef);--soft:light-dark(#56616b,#aebbb4);--line:light-dark(#cfd6db,#41504a);--wash:light-dark(#f3f6f7,#1f2b27);
+--blue:light-dark(#1c5db8,#8dbdf7);--green:light-dark(#1d7440,#86d6a1);--orange:light-dark(#b85300,#ffb266);--pink:light-dark(#bd2058,#ff94b5);--strip:light-dark(#ffe8cf,#4a3015)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+/* blue: given or recorded. orange: moving or connecting. green: holds. pink: goes wrong or unknown. */
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+nav{border-bottom:1px solid var(--line);background:var(--bg);position:relative;z-index:5}
+nav>div{max-width:1080px;margin:auto;padding:0 16px;display:flex;flex-wrap:wrap;gap:0 4px;position:relative}
+nav a,nav button{font:500 15.5px/1.3 Inter,system-ui,"Segoe UI",sans-serif;color:var(--soft);background:none;text-decoration:none;border:0;border-radius:0;margin:0;min-height:46px;padding:12px 11px 10px;border-bottom:3px solid transparent;cursor:pointer}
+nav a:hover,nav button:hover{color:var(--ink)}
+nav [aria-current]{color:var(--ink);font-weight:600;border-color:var(--orange)}
+nav button::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 3px 8px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
+nav button[aria-expanded=true]::after{transform:rotate(225deg);margin-bottom:0}
+.menu{position:absolute;top:100%;left:0;width:min(400px,calc(100vw - 32px));max-height:min(70vh,560px);overflow-y:auto;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:0 0 6px 6px;box-shadow:0 12px 28px rgb(0 0 0/.18)}
+.menu[hidden]{display:none}
+.menu a{display:flex;align-items:center;min-height:44px;padding:8px 12px;border:0;border-radius:4px;color:var(--ink);font-weight:400}
+.menu a:hover,.menu a[aria-current]{background:var(--wash)}
+.menu h2{font:600 14px/1.3 Inter,system-ui,"Segoe UI",sans-serif;color:var(--soft);margin:0;padding:12px 12px 4px}
+.menu p{margin:0;padding:8px 12px;font-size:14.5px;color:var(--soft)}
+main{max-width:1080px;margin:auto;padding:clamp(20px,4vw,44px) 16px 72px}
+section[hidden]{display:none}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-weight:600;line-height:1.18;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,42px);margin:0 0 14px}
+h2{font-size:25px;margin:44px 0 10px}
+h3{font-size:18.5px;margin:0 0 6px}
+p{margin:0 0 14px;max-width:66ch}
+ol,ul{margin:0 0 14px;padding-left:1.4em;max-width:66ch}li{margin:0 0 8px}
+a{color:var(--blue)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 44px;align-items:start}
+svg{display:block;width:100%;max-width:560px;margin:0 auto;height:auto}
+svg text{font-family:Inter,system-ui,"Segoe UI",sans-serif;fill:var(--ink);font-size:16px;font-weight:500}
+svg .s{font-size:14px;fill:var(--soft);font-weight:400}
+.change{background:var(--strip);padding:14px 18px;margin:0 0 20px;font-size:18px;border-radius:4px}
+.change b{font:600 18.5px/1.2 "Source Serif 4",Georgia,"Times New Roman",serif;display:block;margin-bottom:4px}
+.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;margin:0 0 20px}
+.parts div{border-top:1px solid var(--line);padding:10px 0 12px}
+.parts p{margin:0}
+.btn,button{display:inline-block;font:600 16px Inter,system-ui,"Segoe UI",sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:11px 20px;min-height:46px;text-decoration:none;cursor:pointer;margin:6px 10px 0 0}
+.plain{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+input{width:21px;height:21px;margin:0;flex:none;accent-color:var(--orange)}input[type=range]{width:100%;flex:1 1 auto}
+fieldset{border:0;margin:0 0 10px;padding:0}legend{font-weight:700;padding:0}
+select{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--ink);border-radius:6px;min-height:46px;padding:0 10px;width:100%}
+button:disabled{opacity:.45;cursor:default}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;border-top:1px solid var(--line);padding-top:12px}
+.out strong{font:600 25px/1.2 "Source Serif 4",Georgia,"Times New Roman",serif;display:block}
+.out p{margin:0 0 8px}
+.bad{color:var(--pink)}.ok{color:var(--green)}
+#say{min-height:5em;margin-top:8px}
+.steps>div{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr);gap:4px 28px;border-top:1px solid var(--line);padding:14px 0}
+.steps p{margin:0}
+.steps>.now{background:var(--strip);padding-inline:12px;margin-inline:-12px;border-radius:4px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px;margin:0 0 24px}
+.small{font-size:15px;color:var(--soft)}
+.stairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;margin:0 0 20px}
+.stairs div{border:1px solid var(--line);border-bottom:0;padding:12px 12px 16px;border-radius:6px 6px 0 0}
+.stairs div:first-child{border-color:var(--orange)}
+.stairs p{margin:0;font-size:16px}
+sup a{text-decoration:none;padding:0 2px}
+#notes li{font-size:15px;overflow-wrap:anywhere}
+.lead{font-size:18.5px;line-height:1.55}
+/* the course's main questions, on top of each lesson, the current one marked */
+.where{list-style:none;display:flex;flex-wrap:wrap;gap:6px 0;padding:0;margin:0 0 26px;max-width:none;font-size:14.5px;color:var(--soft)}
+.where li{margin:0;border-top:3px solid var(--line);padding:7px 18px 0 0;flex:1 1 90px}
+.where .on{border-color:var(--orange);color:var(--ink);font-weight:600}
+/* definition, worked steps, proof, table, problems, readings, back and next */
+.def{border:1px solid var(--blue);border-radius:4px;padding:12px 18px;margin:0 0 20px;max-width:calc(66ch + 40px)}
+.def p{margin:0 0 6px}.def p:last-child{margin:0}
+.work{list-style:none;counter-reset:w;padding:0;max-width:none}
+.work>li{counter-increment:w;position:relative;padding:2px 0 2px 46px;margin:0 0 12px}
+.work>li::before{content:counter(w);position:absolute;left:0;top:0;font:600 21px/1.25 "Source Serif 4",Georgia,"Times New Roman",serif;color:var(--orange)}
+.eq{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-size:19px;line-height:1.45;margin:0 0 16px;padding-left:22px}
+.scroll{overflow-x:auto;margin:0 0 20px}
+table{border-collapse:collapse;font-size:16px;line-height:1.4;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:9px 18px 9px 0;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--soft)}
+.proof td:first-child{color:var(--soft);width:2.5em}.proof td:last-child{color:var(--orange)}
+.problems{padding-left:1.6em;max-width:calc(66ch + 1.6em)}.problems>li{padding:14px 0 6px;margin:0;border-top:1px solid var(--line)}
+.kind{color:var(--soft);font-size:15px}
+summary{cursor:pointer;color:var(--blue);min-height:44px;display:flex;align-items:center}
+details>div{background:var(--wash);padding:12px 16px;margin:0 0 12px;border-radius:4px}details>div>:last-child{margin-bottom:0}
+/* an exercise is tactical (use it now) or strategic (judgment, over a longer horizon) */
+.sort-of{margin:26px 0 10px;padding-left:12px;border-left:4px solid var(--blue)}.sort-of.strategic{border-color:var(--orange)}
+.part{margin:22px 0 8px;font-size:21px}
+/* one closed answer under a whole case, in a review or a project */
+.mark{border-top:3px solid var(--green);margin:30px 0 0;padding-top:4px;max-width:calc(66ch + 40px)}.mark>summary{font-weight:600;font-size:17.5px;color:var(--ink)}
+.mark li{margin-bottom:12px}
+.crumb{font-size:15px;color:var(--soft)}
+.pager{margin-top:36px;border-top:1px solid var(--line);padding-top:12px}
+pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;font-size:15px;line-height:1.5;margin:0 0 18px;max-width:calc(66ch + 32px)}
+@media(max-width:760px){nav>div{padding:0 8px;gap:0}nav a,nav button{padding-inline:8px;font-size:14.5px}nav button::after{margin-left:5px}.where li{flex:1 1 45%}.two,.parts,.steps>div{grid-template-columns:minmax(0,1fr)}.stairs{grid-template-columns:minmax(0,1fr);gap:0}.stairs div{padding-top:12px!important;border-bottom:0;border-radius:0}.out{gap:12px}.out strong{font-size:22px}}
+/* shared/course.css: end */
+/* every UXDES page: drawings wider than a column, a drawn screen, and a panel to operate */
+.wide svg{max-width:820px}.fig{margin:0 0 22px}
+.ui{border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin:0 0 20px;max-width:560px;background:var(--bg)}
+.ui h3{font-family:Inter,system-ui,sans-serif;font-size:17px}.ui p{margin:0 0 10px}.ui>:last-child{margin-bottom:0}
+.ui input[type=text]{width:100%;height:44px;font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--soft);border-radius:4px;padding:0 10px}
+.ui label.f{display:block;font-weight:600;min-height:0;margin:0 0 4px;cursor:default}.ui .hint{color:var(--soft);font-size:15px;margin:0 0 6px}
+.ui .err{color:var(--pink);font-weight:600;margin:0 0 6px}
+.cap{font-size:15px;color:var(--soft);margin:0 0 6px;font-weight:600}
+.lab{background:var(--wash);border-radius:6px;padding:16px 18px;margin:0 0 24px;max-width:820px}.lab>:last-child{margin-bottom:0}
+.lab label{display:block;min-height:0;margin:0 0 12px}.lab label.pick{display:flex}
+.opts{display:flex;flex-wrap:wrap;gap:0 4px;margin:0 0 10px}.opts button,.lab button.o{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--soft)}
+.opts button.yes{box-shadow:inset 0 0 0 3px var(--green);opacity:1}.opts button.no{box-shadow:inset 0 0 0 3px var(--pink);opacity:1}
+.q{font-size:18px}.why{min-height:3.2em}
+.lab button[hidden]{display:none}
+#cs td{padding:8px 10px}
+.blur{filter:blur(5px)}
+.ui button.sec{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--soft)}
+</style>
+</head>
+<body>
+<nav aria-label="Course"><div id="nav"></div></nav>
+<main>
+<section id="v-start">
+<p class="crumb"><a href="../">Learning series</a> / UXDES-102: Structure and finding</p>
+<h1>How do you arrange things so that people can find them?</h1>
+<p class="lead">Every workplace has a site, a shared drive or a manual where the answer is there and people still can't find it. This course is about arranging what you have, and naming it, so that they can.</p>
+<h2>The site we'll follow</h2>
+<p>Picture a company with 2,000 employees. It has a website for its staff about working there, which they can also read from home: pay, vacation, sickness, equipment, training. Over the years each department has added its own pages, and by now there are 240.</p>
+<p>Tomas runs the HR help desk. His phone rings about 300 times a week, and he says that most callers ask for something that's already on the site. They looked, they didn't find it, and they called. He has asked you to sort the site out. Nobody wants the pages rewritten. He wants people to be able to get to them.</p>
+<p>Is that worth doing, if the pages themselves stay the same? A real case suggests that it is.</p>
+<h2>A government that tried it</h2>
+<p>In 2012 the government of New Zealand was rebuilding the website where people find out how to deal with it: how to get a passport, what to do when a relative dies, whom to complain to. Before anything was designed, the team tested the headings of the old site. They showed people only the headings, with no pictures and no colors, and asked them to find certain things. In 62% of the attempts people ended up in the right place.</p>
+<p>Then they drew up a new set of headings, based on how 122 people, half of them from outside government, had grouped the topics, and tested that in the same way. This time it was 79%.<sup data-s="nz12"></sup></p>
+<div id="hero" class="wide fig"></div>
+<p>There was no new design to look at and no better writing. What had changed was which things were put together, and what they were called.</p>
+<p>We'll work on Tomas's site through the whole course, and look at how the New Zealand team went about theirs, because they published what worked and what didn't. Tomas's company is made up, and New Zealand's report is real.</p>
+<h2>The course, in three parts</h2>
+<div id="lessons"></div>
+</section>
+
+<section id="v-lesson-1">
+<h1>Lesson 1: The words people use</h1>
+<p>You've started on Tomas's site, and the first page you open is about time off after the birth of a child. Its title is "Family leave policy (FLP-07)". Tomas says that he gets calls about it every week.</p>
+<p>Try to imagine the caller. They know that a baby is coming and that they'd like some time off. They open the site and look for a word. Which one would it be? "Maternity", perhaps, or "paternity", or "baby", or "leave". Each is sensible, and the page has one title. This lesson is about how the title and the word in somebody's head can be brought together.</p>
+<h2>How often two people choose the same word</h2>
+<p>In the 1980s George Furnas and his colleagues at Bell Laboratories measured this. They showed people things, such as items to be sold, recipes and actions in a program, and asked what they'd call them. Then they worked out how often two people gave the same name.<sup data-s="furnas"></sup></p>
+<div id="f1" class="wide fig"></div>
+<p>It was less than one time in five. So if you name something with the best word you can think of, and somebody comes looking with the best word that they can think of, you'll usually miss each other. The authors worked out that a system which accepts one name fails in 80% to 90% of cases.</p>
+<p>Notice that nobody made a mistake here. You can't solve it by thinking harder about the right word, because there isn't one.</p>
+<h2>What to do about it</h2>
+<p>There are two remedies, and you need both. The first is to find out which words people do use, so that the one you show is the most common. The second is to accept the other words as well, behind the scenes.</p>
+<div class="def"><p><b>Information architecture:</b> how the things in a system are grouped, named and connected, so that people can find them and understand what's there.</p>
+<p><b>Label:</b> the word shown for a group or a page. <b>Synonym</b> or <b>alias:</b> another word that leads to the same place.</p></div>
+<h2>Worked example: a title for the leave page</h2>
+<ol class="work">
+<li><p><b>Listen to the callers.</b> Tomas notes the first words of each call for a week. Eleven people ask about this page. They say "maternity leave" (4), "paternity leave" (3), "baby" (2), "parental leave" (1) and "time off when my wife gives birth" (1).</p></li>
+<li><p><b>Look at what people type.</b> The site's search box keeps a record. In a year, "maternity" was typed 410 times, "paternity" 260 times and "family leave" nine times.</p></li>
+<li><p><b>Choose the label people would recognize.</b> "Maternity" and "paternity" each leave out the other half. "Having a baby: leave and pay" can be recognized by all of them, even though nobody said exactly that.</p></li>
+<li><p><b>Keep the other words.</b> Put "maternity", "paternity", "parental", "adoption" and "FLP-07" behind it, so that a search for any of them comes here.</p></li>
+<li><p><b>Watch for what's missing.</b> Nobody mentioned adoption. That doesn't mean that nobody needs it. Say it on the page.</p></li></ol>
+<h2>Going deeper</h2>
+<details class="fold"><summary>The case against it</summary><div>
+<p>Common words can be wrong words. Most people say "sick leave" for three things that the law treats differently, and a page with the popular name could lead somebody to lose money. When the official term matters, show both: "Long-term illness (short-term disability pay)". And in a group of experts the special word is the common one. A hospital's staff don't want "heart attack page" for what they call an MI, a myocardial infarction.</p></div></details>
+<details class="fold"><summary>Where it stops working</summary><div>
+<p>A good name helps somebody who knows what they're after. It does nothing for the person who doesn't know that the thing exists. For them, the page has to appear in the company of things they do look at, and that's the next lesson.</p></div></details>
+<h2>Exercises</h2>
+<div id="x-1"></div>
+<h2>Reading</h2>
+<p><a href="https://cacmb4.acm.org/magazines/1987/11/10035-the-vocabulary-problem-in-human-system-communication">Furnas and colleagues, "The vocabulary problem in human-system communication", 1987</a>. The summary is free. Before you read it, ask three colleagues what they'd call the last thing you worked on.</p>
+</section>
+
+<section id="v-lesson-2">
+<h1>Lesson 2: Sorting with cards</h1>
+<p>You know how to name one page now. Tomas's site has 240 of them, and they have to be grouped under a few headings. Who should decide what goes with what? The New Zealand team had the same problem: a long list of things that people ask a government about, and no headings yet.</p>
+<p> The usual way is to hold a meeting, where people who know the subject very well argue until there's a diagram. But knowing it very well is the trouble. People in government know which department issues a passport, and so "by department" feels natural to them, and to nobody else.</p>
+<p>So they gave the job to others. They wrote 43 of the topics on cards and put them on a website. 122 people, about half of whom worked for the government and half didn't, each dragged the cards into groups that made sense to them, and gave each group a name. On average they made ten groups.<sup data-s="nz12"></sup></p>
+<h2>What 122 piles of cards tell you</h2>
+<p>No two people sort in the same way, so you can't just pick the best one. What you can do is take any two cards and count how many people put them together. If 18 of 20 people put "payslips" with "bank details", they belong together in people's minds, whatever the heading is.</p>
+<p>Here are eight pages from the HR site, sorted by 20 employees. Each number shows how many of the 20 put those two together. Move the slider to choose how much agreement you want to see before two cards are joined.</p>
+<div class="lab"><div id="cs" class="scroll"></div><label for="ct">Join two cards if at least <b id="ctv"></b> put them together<input type="range" id="ct" min="5" max="19" step="1" value="14"></label><div id="cg" aria-live="polite"></div></div>
+<p>At a high setting you see the pairs that nearly everybody agrees on. As you lower it, groups grow together, until all is one heap. The useful settings are in the middle, where the groups stay the same for a while as you move. The last card is the interesting one. "Work laptop" goes with almost nothing. None of these groups is its natural home, and you'll have to ask people where they'd look.</p>
+<div class="def"><p><b>Card sorting:</b> people put topics into groups that make sense to them. It's <b>open</b> if they make and name the groups, and <b>closed</b> if the groups are given.</p>
+<p><b>Mental model</b> (here): the way people expect things to be grouped, before you show them anything. <a href="../UXDES-100/#lesson-3">UXDES-100, lesson 3</a> introduces the idea.</p></div>
+<h2>Worked example: sorting the HR site</h2>
+<ol class="work">
+<li><p><b>Choose the cards.</b> 240 pages are too many for anyone. Take the 40 that are most visited or asked about, and make sure that each kind of thing is there.</p></li>
+<li><p><b>Write each card in neutral words.</b> If six cards contain the word "policy", people will make a pile called "policies". They'd be matching words, and not thinking about the topics.</p></li>
+<li><p><b>Ask people who'd use it.</b> 20 employees: office and warehouse, new and long-serving. Nobody from HR.</p></li>
+<li><p><b>Sit with five of them</b> while they do it. One says, "I'd put the laptop with starting the job, as that's when I'd want it." No count would have told you that.</p></li>
+<li><p><b>Read the pairs, then the names.</b> Pay is clear. "Time off" is clear. What the company calls "benefits" gets split: some of it is money, and some is health.</p></li>
+<li><p><b>Draft the headings yourself.</b> The sort gives you evidence. It doesn't give you the structure.</p></li></ol>
+<h2>How many people?</h2>
+<p>Two researchers, Tom Tullis and Larry Wood, had 168 people sort the same cards, and then checked how closely smaller groups came to the whole. With five people the results already correlated 0.75 with the full set. With 15 it was 0.90, and with 30 it was 0.95.<sup data-s="cards"></sup> After that you pay a lot for a little. Their own advice was 20 to 30 people. Jakob Nielsen, who reported the study, thinks that 15 is the better bargain.</p>
+<h2>Going deeper</h2>
+<details class="fold"><summary>Where it stops working</summary><div>
+<p>Sorting cards at a table isn't looking for something. People sort by how things are alike, such as "these are all about health". When they're looking, they think of what has just happened to them. So a card sort gives you a good first draft. Whether anyone can find things in it is a different question, and the New Zealand team tested that separately. Lesson 7 shows how.</p></div></details>
+<h2>Exercises</h2>
+<div id="x-2"></div>
+<h2>Reading</h2>
+<p><a href="https://www.digital.govt.nz/assets/Blog/Are-we-delivering-what-people-want/govt.nz-IA-Report.pdf">The report on the structure of New Zealand's government site, 2012</a>. It's a working document and not a showpiece. Look at how the team describes the cards that wouldn't settle anywhere.</p>
+</section>
+
+<section id="v-lesson-3">
+<h1>Lesson 3: Headings people can choose between</h1>
+<p>The card sort gave you groups of pages that belong together. The groups need names, and you have to decide how many there should be at the top and how many levels below. Let's begin with the names, and with one that went wrong. In New Zealand, one of the draft headings was "Energy &amp; conservation". It was meant to cover power supply and the department that looks after nature and national parks. But some of the people who tried it took "conservation" to mean saving electricity, since it stood next to "energy".<sup data-s="nz12"></sup></p>
+<p>The word wasn't wrong. It was wrong in that place, next to that neighbor. People don't read a heading the way you read a title. They have something in mind, and they look along the row for whatever smells most like it.</p>
+<h2>Following a scent</h2>
+<p>Researchers took that picture seriously. An animal looking for food follows a scent, and when it fades, it tries somewhere else. Peter Pirolli, Stuart Card and others described people on websites in the same way. We judge each link by how likely it seems to lead to what we want. We take one that's good enough, and when the trail gets weaker we go back.</p>
+<p>It can be tested. In one study, a program that chose links only by how closely their words were related to the goal was compared with what 74 people did. It predicted the popularity of links well, and far better than a program that only assumed that people prefer links near the top.<sup data-s="snif"></sup></p>
+<p>The New Zealand report lists headings that gave off the wrong scent. Here are some of them. What do you think happened with each?</p>
+<div class="lab" id="nzl"></div>
+<h2>Wide or deep?</h2>
+<p>Suppose that you have 240 pages. You could show 15 headings with 16 pages under each. Or you could show four headings, each with four more below it, and so on, down to four levels. You may have been told that people can only handle seven choices at a time. That's a misreading of research on memory, as the headings stay on the screen and nobody has to remember them.</p>
+<div id="f3" class="wide fig"></div>
+<p>When Kevin Larson and Mary Czerwinski tried several arrangements of the same content, going deeper made the search worse. But the widest arrangement wasn't the best either. A medium one was.<sup data-s="lc"></sup> Each level is another moment at which somebody can take the wrong turn, and every extra heading is one more thing to look at. In that study, both did harm.</p>
+<div class="def"><p><b>Information scent:</b> how strongly a link suggests that what you want is behind it. <b>Breadth:</b> how many choices on a level. <b>Depth:</b> how many levels.</p></div>
+<h2>Worked example: naming six headings</h2>
+<ol class="work">
+<li><p><b>Write down what lies behind each heading</b> before you name it. Behind one: sick days, seeing a doctor in work time, coming back after an operation.</p></li>
+<li><p><b>Use the words from the calls.</b> People say "off sick". The draft says "Wellbeing".</p></li>
+<li><p><b>Read it next to its neighbors.</b> "Wellbeing" stands next to "Benefits" and "Support". Where would you look for the gym discount? All three.</p></li>
+<li><p><b>Name what's inside.</b> "Sickness and health". Less friendly, and now there's only one place for a sick note.</p></li>
+<li><p><b>Look for magnets.</b> A heading such as "Services" or "More" draws people who haven't found anything better, and then disappoints them. Take it apart.</p></li>
+<li><p><b>Show a little of what's behind.</b> Under "Sickness and health", in small type: "calling in sick, doctor's notes, coming back". It costs one line, and it's the cheapest way to strengthen a scent.</p></li></ol>
+<p>When you've done this with all of the groups, Tomas's site has six headings: Pay and pension, Time off, Sickness and health, Equipment, Working from home, Starting and leaving. We'll use them from here on.</p>
+<h2>Going deeper</h2>
+<details class="fold"><summary>The case against it</summary><div>
+<p>You'll hear that everything must be reachable in three clicks. Joshua Porter looked at 44 people doing 620 tasks. Those who needed more clicks didn't fail more often, and weren't less satisfied.<sup data-s="three"></sup> People don't count clicks as long as each one feels like progress. So don't squeeze a structure to save a level. Repair the headings.</p></div></details>
+<details class="fold"><summary>Where it stops working</summary><div>
+<p>Scent is about people with a goal. Somebody who's browsing, to see what the company offers, wants an overview, and for them a plain list of everything can be the best page on the site.</p></div></details>
+<h2>Exercises</h2>
+<div id="x-3"></div>
+<h2>Reading</h2>
+<p><a href="https://articles.centercentre.com/?p=17">Joshua Porter, "Testing the three-click rule"</a>. Look at the charts, and ask why the rule has survived them.</p>
+</section>
+
+<section id="v-lesson-4">
+<h1>Lesson 4: Navigation</h1>
+<p>So far you've worked on the headings at the front of the site. But most people don't come in by the front. They type a question into a search engine or follow a link from a colleague, and land on a page somewhere in the middle of the site. The British government's site, GOV.UK, has more than half a million pages, and its team says that most visitors start from a search engine.<sup data-s="govuk"></sup></p>
+<p>So every page has to work as an entrance. Think of stepping out of an elevator on the wrong floor of a large building. You look for a few things: which building is this, which floor, which way to the stairs. Somebody who lands on a page in the middle of Tomas's site needs the same.</p>
+<h2>What the page has to tell you</h2>
+<div id="f4" class="wide fig"></div>
+<p>Each of these answers a different question, which is why a good site has several kinds of navigation at once. The mistake is to think that they're alternatives.</p>
+<div class="def"><p><b>Global navigation:</b> the main headings, on every page. Where can I go? <b>Local navigation:</b> what else is in this part. <b>Breadcrumb:</b> the path from the top to this page. Where am I?</p>
+<p><b>Related links:</b> what people usually need next, wherever it's kept.</p></div>
+<h2>Out of sight</h2>
+<p>A menu takes up room, and so it's tempting to hide it behind a button, the three short lines that are often called a hamburger. What does that cost? Nielsen Norman Group gave 179 people tasks on six sites, with the menu hidden, shown, or partly shown.<sup data-s="burger"></sup></p>
+<div id="f4b" class="wide fig"></div>
+<p>On a computer, people with a hidden menu used it about half as often, and were slower to do their task. On a phone, showing a few headings and hiding the rest got far more use than hiding everything. People use what they see. If a heading matters, give it room.</p>
+<h2>Worked example: the page about leave for a new baby</h2>
+<p>An employee, Martin, has typed "paternity leave" and the company's name into a search engine, and lands on your page "Having a baby: leave and pay". It's 11 at night, and the birth is in three weeks.</p>
+<ol class="work">
+<li><p><b>Whose page is this?</b> The company's name is at the top. The search brought up other companies' pages as well, and he has to know that this one applies to him.</p></li>
+<li><p><b>Where am I?</b> "Home / Time off / Having a baby". It also tells him that there's a section called "Time off".</p></li>
+<li><p><b>Is it the right page?</b> The title uses his words, or close to them. The first line says "For all parents, including adoptive parents."</p></li>
+<li><p><b>What else is here?</b> At the side, the rest of "Time off": vacation, moving house, a death in the family.</p></li>
+<li><p><b>What next?</b> He'll need to tell his manager, fill in a form and add the child to his health insurance. The insurance page is in another part of the site. Link to it anyway.</p></li></ol>
+<h2>Going deeper</h2>
+<details class="fold"><summary>The case against it</summary><div>
+<p>The more ways you offer, the more there is to look past. GOV.UK had three overlapping systems of topics, grown over the years, and its team reported that the overlap confused people.<sup data-s="govuk"></sup> Every kind of navigation should earn its place by answering a question that no other one answers.</p></div></details>
+<details class="fold"><summary>Where it stops working</summary><div>
+<p>In the middle of a task, navigation is a distraction. Somebody who's paying doesn't need 40 ways to leave. Many shops reduce the menu during payment for this reason.</p></div></details>
+<h2>Exercises</h2>
+<div id="x-4"></div>
+<h2>Reading</h2>
+<p><a href="https://www.nngroup.com/articles/hamburger-menus/">Nielsen Norman Group, "Hamburger menus and hidden navigation hurt UX metrics"</a>. Look at the difference between phones and computers.</p>
+</section>
+
+<section id="v-lesson-5">
+<h1>Lesson 5: Search and filters</h1>
+<p>The site has headings and menus now. Some people won't use either. They'll go straight to the search box and type a word. Tomas's site has such a box, and you know from lesson 1 that the word they type is often not the word on the page. Here we look at what else can go wrong with search, and at another way of searching.</p>
+<p>The clearest study of it comes from a collection of art. Ka-Ping Yee and his colleagues at Berkeley had 35,000 pictures, and wanted to know how people could best find the ones they were after. Suppose you need woodcuts made in the United States. Typing "american woodcut" brings up whatever contains those words. It can miss a picture that's described as "wood engraving, Ohio".</p>
+<h2>Asking, and narrowing down</h2>
+<p>One version was a plain search box. In the other, each image had been described in several independent ways: who made it, when, where, with what technique, showing what. Click "woodcut" and only the woodcuts stay. Then click "United States". At each step the screen shows how many are left.</p>
+<div id="f5" class="wide fig"></div>
+<p>32 students of art history tried both. When they were asked to find all the woodcuts from the United States, 77% managed it with the narrowing kind, and 21% with the search box. With the narrowing kind they ran into empty pages 26 times, and with the search box 82 times. Nine out of ten preferred it.<sup data-s="yee"></sup></p>
+<p>It was also slower. People took their time and looked around. For somebody who's exploring art that's no fault, but for somebody with a customer on the phone it might be.</p>
+<div class="def"><p><b>Facet:</b> one independent way of describing things, such as place, date or price. <b>Faceted search:</b> narrowing a collection by choosing values in several facets, in any order.</p>
+<p><b>Precision:</b> how much of what was found is wanted. <b>Recall:</b> how much of what was wanted was found.</p></div>
+<p>The last two pull against each other. Show more, and you'll miss less, and there's more to wade through. Somebody who's looking for the vacation form needs one right answer. A lawyer who has to find every contract that mentions a certain bank needs all of them.</p>
+<h2>Worked example: the HR site's search box</h2>
+<ol class="work">
+<li><p><b>Read what people type.</b> Take the 50 most common searches of the last year and try each one yourself.</p></li>
+<li><p><b>Score the first three results.</b> For 50 searches, the right page is among the first three in 29 cases. 58%.</p></li>
+<li><p><b>Look at the ones that fail.</b> "Payslip": the pages say "remuneration statement". "401k": the page has it in a picture. "Holiday": it finds the party, and not the days off.</p></li>
+<li><p><b>Repair by kind.</b> Add the missing words as aliases (lesson 1). Write out what's in pictures. For "holiday", show both, each with a line that says what it is.</p></li>
+<li><p><b>Look at searches with no result.</b> 140 people looked for "bike". The company does help to pay for a bicycle, and no page says so. That isn't a search problem. A page is missing.</p></li>
+<li><p><b>Don't build facets here.</b> 240 pages don't need them. 6,000 training courses would: by subject, place, length and date.</p></li></ol>
+<h2>Going deeper</h2>
+<details class="fold"><summary>The case against it</summary><div>
+<p>Facets need somebody to describe every item in every way, and keep doing it. In the study the collection had been described with care. In most companies a third of the items will say "other", and a filter then hides things that should have been found, without telling anybody.</p></div></details>
+<details class="fold"><summary>Where it stops working</summary><div>
+<p>To search you have to know that there's something to find, and have a word for it. New employees don't know that the company pays for a bicycle. Only a page that they happen to see will tell them.</p></div></details>
+<h2>Exercises</h2>
+<div id="x-5"></div>
+<h2>Reading</h2>
+<p><a href="https://flamenco.berkeley.edu/talks/chi_course06.pdf">Slides from the Berkeley group on designing faceted search, 2006</a>. Look for how they show the number of items left, and why an empty result should never be possible.</p>
+</section>
+
+<section id="v-lesson-6">
+<h1>Lesson 6: One task, many pages</h1>
+<p>In lesson 4, Martin found the page "Having a baby: leave and pay" at 11 at night, three weeks before the birth. He reads that he has to tell his manager at least 15 days before, fill in form HR-22, add the child to his insurance within 30 days of the birth, and send in a doctor's letter. Each of these has its own page, and thanks to your work each has a clear title, in a sensible place. He still doesn't know what to do tomorrow morning.</p>
+<p>Until now we've been arranging <i>things</i>. He has something to get <i>done</i>, and it runs across five of your pages and two departments. People need a path as well as a map.</p>
+<h2>Draw what the person does</h2>
+<p>To design the path, write down every step that the person takes, including those that happen away from the screen, and every point at which there's a choice. Draw it before you think about pages.</p>
+<div id="f6" class="wide fig"></div>
+<p>Two things come to light at once. The doctor's letter takes about a week, so he has to ask for it at once, though the site mentions it last. If he waits for it before he tells his manager, he's too late for the 15 days. Both have to happen tomorrow. And there's one step that he can't do until the child is born, when he'll have other things on his mind. Nobody would have noticed either one by looking at the pages.</p>
+<div class="def"><p><b>Task flow:</b> the steps somebody goes through to get one thing done, in order, with the decisions. <b>User flow:</b> the same for one kind of person, through the screens they see.</p></div>
+<h2>Worked example: from five pages to one path</h2>
+<ol class="work">
+<li><p><b>List the steps as he'd meet them,</b> with who does each and how long he waits.</p></li>
+<li><p><b>Put the slow things first.</b> "Ask your doctor for a letter now. It usually takes a week."</p></li>
+<li><p><b>Remove steps.</b> Form HR-22 asks for his name, his department and his manager. HR knows all three. What's left is two dates, and those fit on the page itself.</p></li>
+<li><p><b>Join what belongs together.</b> If he tells HR the dates, HR can tell his manager. One step gone.</p></li>
+<li><p><b>Bring back what will be forgotten.</b> Two weeks after the expected date, send him a message: "Congratulations. Add your child to your insurance by March 14." With one link.</p></li>
+<li><p><b>Count.</b> Before: ask for the letter, tell the manager, find the form, fill it in, send it with the letter, find the insurance page, add the child. Seven things, on five pages. After: ask for the letter, enter two dates and attach it, add the child. Three things, beginning on one page.</p></li></ol>
+<p>The pages about insurance and about leave stay where they are. The path is a way through them, and somebody who only wants to check one fact can still go straight there.</p>
+<h2>Going deeper</h2>
+<details class="fold"><summary>The case against it</summary><div>
+<p>A path assumes that you know the order. Real cases branch. The child comes early, or he changes jobs in the same month. If the path is the only way, then everybody whose case is different is stuck. Keep the steps visible and let people do them in the order that suits them, unless one really does depend on another.</p></div></details>
+<details class="fold"><summary>Where it stops working</summary><div>
+<p>A path can't repair a process that makes no sense. If the letter from the doctor isn't used by anybody, the best design for that step is to remove it, and you'll need somebody in HR with the courage to agree.</p></div></details>
+<h2>Exercises</h2>
+<div id="x-6"></div>
+<h2>Reading</h2>
+<p><a href="https://design-system.service.gov.uk/patterns/question-pages">GOV.UK Design System, "Question pages"</a>. Look at how it cuts a long process into single questions, and what it says about keeping the answers people have given.</p>
+</section>
+
+<section id="v-review-1">
+<h1>Review 1: lessons 1 to 6</h1>
+<p>New places, same ideas. Picture the person who's looking for something, and answer before you open anything.</p>
+<div id="x-r1"></div>
+</section>
+
+<section id="v-lesson-7">
+<h1>Lesson 7: Testing the headings</h1>
+<p>After six lessons you have a draft for Tomas: six headings, and what goes under each. It looks good to you. You could now have the pages designed and wait for the calls to stop. The New Zealand team did something else first. They tested the bare list of headings, as you read at the start of the course.</p>
+<p>It helps to have tried it yourself. Here's a task like one of theirs. You live in New Zealand, and you've been treated unfairly because of your religion. You want to make a complaint. These are some of the headings on the government's site. Which would you open?</p>
+<div class="lab" id="tt"></div>
+<h2>Why so bare a test is so useful</h2>
+<p>With a finished page, you can't tell what helped somebody. It may have been the heading, or a picture, or a link in the middle of the text. With only the list, there's nothing left but the structure. If people go wrong, you know what to repair. It takes ten minutes of somebody's time, and it can be done before there's anything to see.</p>
+<div id="f7" class="wide fig"></div>
+<p>Most people got this one wrong in the team's own test, so don't be hard on yourself.</p>
+<p>The first choice counts for a lot. Across eight studies of this kind, people whose first click was on the right heading ended up in the right place 80% of the time. Of those whose first click was wrong, 14% did.</p>
+<p>On finished websites, where people can also search and follow other links, the same author found a much smaller gap: 78% against 70%.<sup data-s="first"></sup> So a wrong first click tells you a good deal about the headings, and less about the finished site. And it doesn't prove that the click causes the success, as an easy task will help with both. It does tell you where to look first.</p>
+<div class="def"><p><b>Tree test:</b> people look for things in the bare list of headings, without a design. It gives you a <b>success rate</b> and shows the <b>paths</b> they took. <b>First-click test:</b> people see a page and click once, where they'd begin.</p></div>
+<h2>Worked example: testing the HR draft</h2>
+<ol class="work">
+<li><p><b>Write tasks as situations.</b> "You've hurt your back and can't come in tomorrow. Find out what you have to do." Don't use the word "sick", because it's in the heading.</p></li>
+<li><p><b>Choose ten tasks.</b> Six of the most common, and four that you're worried about.</p></li>
+<li><p><b>Test the old list as well.</b> Without it, you can't say whether 74% is good. 50 employees get the old one and 50 the new one.</p></li>
+<li><p><b>Compare.</b> Old: 51% found. New: 74%. Eight of the ten tasks improved.</p></li>
+<li><p><b>Look at the two that didn't.</b> One fell by two points, which can be chance. The other, "Get a second screen for working at home", went from 60% to 38%. The paths show that 19 of 50 began at "Equipment" and the rest at "Working from home". Both are sensible.</p></li>
+<li><p><b>Repair it, and test only that again.</b> List it in both places. It's one page with two ways in. In the second test, 41 of 50 found it.</p></li></ol>
+<h2>Going deeper</h2>
+<details class="fold"><summary>The evidence, and the case against it</summary><div>
+<p>The New Zealand team's 79% is for a draft, in a test with the headings alone. The report doesn't say how well people did on the finished site. And some years later, when the site was rearranged again, two of the eleven questions did worse in the new version than in the old. One of those was the complaint you just tried.<sup data-s="nz15"></sup> They moved it twice before it settled. Nobody gets this right by thinking about it.</p></div></details>
+<details class="fold"><summary>Where it stops working</summary><div>
+<p>A tree test says nothing about how the page looks, what the search box would have done, or whether people understand what they find. Somebody can arrive at the right page and still leave without an answer.</p></div></details>
+<h2>Exercises</h2>
+<div id="x-7"></div>
+<h2>Reading</h2>
+<p><a href="https://digital.govt.nz/blog/restructuring-the-content-on-govt-nz">"Restructuring the content on Govt.nz"</a>. A short, honest account by the team. Look for the paragraph on the two questions that got worse.</p>
+</section>
+
+<section id="v-lesson-8">
+<h1>Lesson 8: Keeping it in order</h1>
+<p>Two years have gone by. Tomas's site opened with six clean headings, and everybody was pleased. Since then, legal has added "Compliance", somebody important wanted "Our values" on the front page, and the 240 pages have become 390. Two of them are about remote work, and they don't agree. In the first months Tomas's calls had fallen from 300 a week to about 180. Now they're back at 280.</p>
+<p>Nobody decided to ruin it. Each addition was reasonable, and each was made by somebody who could see their own page and not the whole. A structure rarely fails at once. It fills up, page by page.</p>
+<h2>What lets it happen</h2>
+<p>Adding a page costs its author nothing, and everyone else pays a little. Removing one is work, and somebody might complain. So pages only come in. If you want it otherwise, you have to change one of those two things.</p>
+<div id="f8" class="wide fig"></div>
+<p>When the New Zealand team rearranged their site, they first went through more than 400 items, one by one. Each was kept, rewritten, or taken down. The site went from 17 main sections to 15.<sup data-s="nz14"></sup> It's slow, dull work, and no structure survives without it.</p>
+<div class="def"><p><b>Content audit:</b> going through everything there is, and deciding for each item whether to keep, change, join or remove it. <b>Owner:</b> the named person who has to answer for a page.</p>
+<p><b>Controlled vocabulary:</b> the agreed list of words, so that one thing has one name across the site.</p></div>
+<h2>Worked example: a year of upkeep for the HR site</h2>
+<ol class="work">
+<li><p><b>Give every page an owner and a date.</b> A person, and not a department. 60 pages turn out to have nobody. Put those on a list, and take them down in 30 days if nobody speaks up.</p></li>
+<li><p><b>Ask each owner twice a year.</b> "Is this still true?" If there's no answer after two reminders, the page shows readers that it hasn't been checked.</p></li>
+<li><p><b>Make room before you add.</b> A new main heading has to take the place of an old one, and has to do better than the old list on five tasks.</p></li>
+<li><p><b>Repeat the test.</b> Run the ten tasks from lesson 7 again, with 50 people. At the opening it was 74%, and now it's 58%. Do it every spring from here on, and you'll have an argument before the calls come back.</p></li>
+<li><p><b>Read the searches monthly.</b> Half an hour. What did people look for and not find?</p></li>
+<li><p><b>Say what it costs.</b> About four hours a week of one person. A call takes about six minutes, so the upkeep pays for itself if it prevents 40 of the 280 calls a week, or one in seven.</p></li></ol>
+<h2>Going deeper</h2>
+<details class="fold"><summary>The case against it</summary><div>
+<p>Control can go too far. If a page takes six weeks to be approved, people will put the information somewhere else, in a shared folder or a chat, where nobody can find it. Be strict about the top two levels, which everybody shares, and relaxed about what goes on below them.</p></div></details>
+<details class="fold"><summary>Where it stops working</summary><div>
+<p>People get used to a structure, including a bad one. Moving things has a price for everyone who knew where they were. Change it when the test says that it's needed, all at once, and leave signposts in the old places.</p></div></details>
+<h2>Exercises</h2>
+<div id="x-8"></div>
+<h2>Reading</h2>
+<p><a href="https://gds.blog.gov.uk/2021/05/17/our-plans-to-improve-navigation-on-gov-uk">"Our plans to improve navigation on GOV.UK", 2021</a>. Half a million pages, three menus and 4,000 topics. Ask how each of them was once a good idea.</p>
+</section>
+
+<section id="v-review-2">
+<h1>Review 2: everything</h1>
+<p>Mixed questions from the whole course.</p>
+<div id="x-r2"></div>
+</section>
+
+<section id="v-project">
+<h1>Project: make one place findable</h1>
+<p>Choose a place where people at your work look for things and often don't find them. It could be a shared drive, a wiki, a help center, the settings of a product or a menu. Choose a part with 30 to 100 items in it, and people you can reach.</p>
+<h2>Tactical part: a tested structure</h2>
+<ol class="work">
+<li><p><b>Collect the words.</b> Twenty real requests or searches, as people wrote or said them. (Lesson 1)</p></li>
+<li><p><b>Test what's there.</b> Write eight tasks as situations, and have ten people try them on a bare list of the present headings. Write down the success rate and the wrong turns. (Lesson 7)</p></li>
+<li><p><b>Have eight people sort</b> 30 to 40 cards. Sit with at least three of them. (Lesson 2)</p></li>
+<li><p><b>Draft the headings,</b> with what's behind each. (Lesson 3)</p></li>
+<li><p><b>Draw one path</b> for the most common thing that people have to get done there. (Lesson 6)</p></li>
+<li><p><b>Test the draft</b> with the same eight tasks and ten different people. Repair what did worse. (Lesson 7)</p></li></ol>
+<h2>Strategic part: how it stays that way</h2>
+<p>Write one page for whoever owns the place. What does not finding things cost today, in hours or calls, and how do you know? What did the two tests show, with the numbers of people? Who will own what, what will be taken down, and what has to be true before anyone may add a heading? Say what the upkeep costs each month, and which figure would tell you in a year that it's silting up.</p>
+<details class="mark"><summary>What good looks like</summary><div>
+<ol>
+<li><b>The words came from people who look for things,</b> and not from those who file them.</li>
+<li><b>The tasks don't contain the headings' words.</b></li>
+<li><b>Old and new were tested in the same way,</b> and the page shows both, along with the tasks that got worse.</li>
+<li><b>It's modest about ten people.</b> "5 of 10, then 8 of 10" is a good sign. It doesn't show that success rose by 30 points.</li>
+<li><b>No heading is a magnet:</b> no "General", "Other", "Resources" or "More".</li>
+<li><b>Something was removed.</b> If everything found a home, the audit hasn't been done.</li>
+<li><b>The cost and the saving cover the same period.</b></li>
+<li><b>The rule for additions could refuse somebody important,</b> and says who does the refusing.</li></ol>
+<p><b>The usual miss:</b> a tidy chart of headings that makes sense to you. The only judge is somebody who's looking.</p></div></details>
+</section>
+
+<section id="v-sources"></section>
+</main>
+<script>
+/* shared/course.js: start */
+const $=i=>document.getElementById(i);
+/* ---------- drawing. Weights run from 2 (quiet) to 5 (marked). ---------- */
+const ln=(x1,y1,x2,y2,c='var(--ink)',w=3,x='')=>`<path d="M${x1} ${y1}L${x2} ${y2}" fill="none" stroke="${c}" stroke-width="${w*.6}" ${x}/>`;
+const box=(x,y,w,h,t,s='',c='var(--ink)',lw=3,x2='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="none" stroke="${c}" stroke-width="${lw*.6}" ${x2}/>`+tx(x+w/2,y+h/2+(s?-4:6),t)+(s?tx(x+w/2,y+h/2+16,s,'s'):'');
+const tx=(x,y,t,k='',c='',a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${k}" ${c?`style="fill:${c}"`:''}>${t}</text>`;
+const ar=(x1,y1,x2,y2,c='var(--ink)',x='')=>{const a=Math.atan2(y2-y1,x2-x1),h=d=>x2-11*Math.cos(a+d)+' '+(y2-11*Math.sin(a+d));return ln(x1,y1,x2-8*Math.cos(a),y2-8*Math.sin(a),c,3,x)+`<path d="M${x2} ${y2}L${h(.4)}L${h(-.4)}Z" fill="${c}"/>`};
+const svg=(w,h,label,b)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${b}</svg>`;
+/* colour roles, see COURSE-GUIDE.md */
+const O='var(--orange)',P='var(--pink)',G='var(--green)',B='var(--blue)',S='var(--soft)';
+
+/* ---------- lists and sources ---------- */
+const rows=a=>a.map(([h,p,k],i)=>`<div${k==='now'?' class="now"':''}><h3>${h}</h3><p>${p}</p></div>`).join('');
+/* own: the course's sources, [text, link, key] each. In a page, <sup data-s="key key"></sup> becomes
+   the numbered notes for those keys. Call sources last. about: how far to trust them, shown above the list. */
+const sources=(own,about='')=>{$('v-sources').innerHTML=`<h1>Sources</h1>${about&&`<p>${about}</p>`}<ol id="notes">`+own.map(([a,b])=>`<li>${a} <a href="${b}">${b.replace('https://','')}</a></li>`).join('')+'</ol>';
+document.querySelectorAll('[data-s]').forEach(e=>e.innerHTML=e.dataset.s.split(' ').map(k=>{const i=own.findIndex(o=>o[2]===k)+1;if(!i)console.error('no source',k);return`<a href="#sources" aria-label="Source ${i}">${i}</a>`}).join(' '));
+own.forEach(o=>{if(!document.querySelector(`[data-s~="${o[2]}"]`))console.error('source never cited',o[2])})};
+
+/* ---------- views: each view is a <section id="v-id">, and #id opens it.
+   ['start','Start'] is a plain tab. ['Lessons',['lesson-1','lesson-2']] is a menu, and each entry
+   is named by its section's h1. {head:'Part 1'} among them is a heading. ['id',null,'tab'] puts a view in that tab's menu. ---------- */
+const views=V=>{number();const T=[];V.forEach(([a,b,c])=>Array.isArray(b)?T.push([a,b.filter(i=>!i.head),b]):b?T.push([b,[a]]):T.find(t=>t[1].includes(c))[1].push(a));
+ const nav=$('nav'),ids=T.flatMap(t=>t[1]),name=i=>$('v-'+i).querySelector('h1').textContent,panel=document.createElement('div');
+ panel.className='menu';panel.id='menu';panel.hidden=true;
+ nav.innerHTML=T.map(([t,v],i)=>v.length>1?`<button data-t="${i}" aria-expanded="false" aria-controls="menu">${t}</button>`:`<a data-t="${i}" href="#${v[0]}">${t}</a>`).join('');nav.append(panel);
+ const tabs=[...nav.querySelectorAll('[data-t]')],here=()=>ids.includes(location.hash.slice(1))?location.hash.slice(1):ids[0];
+ const close=()=>{panel.hidden=true;tabs.forEach(t=>t.ariaExpanded&&t.setAttribute('aria-expanded','false'))};
+ const go=()=>{const k=here();close();ids.forEach(v=>$('v-'+v).hidden=v!==k);
+  tabs.forEach((t,i)=>T[i][1].includes(k)?t.setAttribute('aria-current',T[i][1].length>1?'true':'page'):t.removeAttribute('aria-current'));scrollTo(0,0)};
+ nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.closest('a'))close();return}
+  const was=b.getAttribute('aria-expanded')==='true';close();if(was)return;
+  const[,v,all=v]=T[b.dataset.t];
+  panel.innerHTML=all.map(i=>i.head?`<h2>${i.head}</h2>`:`<a href="#${i}" ${i===here()?'aria-current="page"':''}>${name(i)}</a>`).join('');
+  b.after(panel);panel.hidden=false;b.setAttribute('aria-expanded','true');panel.style.left=Math.max(16,Math.min(b.offsetLeft,nav.clientWidth-panel.offsetWidth-16))+'px'});
+ document.addEventListener('click',e=>{if(!nav.contains(e.target))close()});
+ nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget))close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){const b=nav.querySelector('[aria-expanded=true]');close();b.focus()}});
+ addEventListener('hashchange',go);go()};
+
+/* ---------- exercises. Tactical first, then strategic, numbered as one list. See COURSE-GUIDE.md.
+   exercises('x-1',{tactical:[[kind,question,answer,label]],strategic:[...]}) fills <div id="x-1">. The label of the
+   closed answer is "Answer" unless given. Pages that write the same markup by hand look the same. ---------- */
+const exercises=(id,{tactical=[],strategic=[]})=>{const list=(k,t,a)=>a.length?`<h3 class="sort-of ${k}">${t}</h3><ol class="problems ${k}">`+a.map(([kind,q,ans,l='Answer'])=>`<li><span class="kind">${kind}</span>${/^\s*</.test(q)?q:`<p>${q}</p>`}<details><summary>${l}</summary><div>${/^\s*</.test(ans)?ans:`<p>${ans}</p>`}</div></details></li>`).join('')+'</ol>':'';
+ $(id).innerHTML=list('tactical','Tactical',tactical)+list('strategic','Strategic',strategic)};
+const number=()=>document.querySelectorAll('main>section').forEach(s=>{let n=1;s.querySelectorAll('.problems').forEach(o=>{o.start=n;n+=o.children.length})});
+
+/* ---------- the course map. parts: [{q:'What will it cost?',lessons:[[title,question,can]],after:[[view id,what it is]]}].
+   Fills <div id="lessons"> on Start, puts the strip of questions and the lesson's own question on each lesson, adds
+   back and next to every view, and returns the entries for the Lessons menu. Call it before views. ---------- */
+const outline=parts=>{let n=0;const seq=['start'],menu=[],html=[],name=i=>$('v-'+i).querySelector('h1').textContent,
+  strip=p=>`<ol class="where" aria-label="The questions of the course">${parts.map(({q},i)=>`<li${i===p?' class="on"':''}>${i+1}. ${q}</li>`).join('')}</ol>`;
+ parts.forEach(({q,lessons,after=[]},p)=>{menu.push({head:q});
+  html.push(`<h3 class="part">${p+1}. ${q}</h3><div class="steps">`+lessons.map(([t,ask,can])=>{const id='lesson-'+(++n),v=$('v-'+id);seq.push(id);menu.push(id);
+   v.insertAdjacentHTML('afterbegin',strip(p));v.querySelector('h1').insertAdjacentHTML('afterend',`<p class="lead">${ask}</p>`);
+   return`<div><h3><a href="#${id}">${n}. ${t}</a></h3><p>${can}</p></div>`}).join('')
+   +after.map(([id,d])=>{seq.push(id);return`<div><h3><a href="#${id}">${name(id)}</a></h3><p>${d}</p></div>`}).join('')+'</div>')});
+ $('lessons').innerHTML=html.join('');
+ seq.forEach((id,i)=>{const a=seq[i+1],b=seq[i-1];$('v-'+id).insertAdjacentHTML('beforeend',`<div class="pager">${a?`<a class="btn" href="#${a}">${name(a)}</a>`:''}${b?`<a class="btn plain" href="#${b}">${b==='start'?'Start':name(b)}</a>`:''}</div>`)});
+ return menu};
+/* shared/course.js: end */
+</script>
+<script>
+{
+/* ---------- every UXDES page ---------- */
+const fig=(id,w,h,label,b)=>{$(id).innerHTML=svg(w,h,label,b)};
+const lines=(x,y,a,k='',c='',an='middle',h=20)=>a.map((t,i)=>tx(x,y+i*h,t,k,c,an)).join('');
+/* horizontal bars: [[label,value,shown text,colour]] */
+const bars=(id,label,a,max,L=270)=>fig(id,760,a.length*44+10,label,a.map(([t,v,s,c=B],i)=>{const y=10+i*44,w=Math.max(2,v/max*(760-L-130));return tx(0,y+22,t,'','','start')+`<rect x="${L}" y="${y+4}" width="${w}" height="26" fill="${c}"/>`+tx(L+w+10,y+23,s,'','','start')}).join(''));
+/* boxes in a row joined by arrows: [[title,small text,colour]] */
+const flow=(id,label,a,w=820,bw=0)=>{const n=a.length,g=34,W=bw||(w-4-g*(n-1))/n;fig(id,w,92,label,a.map(([t,s='',c='var(--ink)'],i)=>{const x=2+i*(W+g);return box(x,8,W,74,t,s,c)+(i<n-1?ar(x+W+4,45,x+W+g-3,45,S):'')}).join(''))};
+/* one item at a time, sorted into a class, with the reason after each choice */
+const sorter=(id,opts,items)=>{const el=$(id);let i=0,right=0;
+ const show=()=>{const[t,k,why]=items[i],ok=[].concat(k);
+  el.innerHTML=`<p class="small">${i+1} of ${items.length}</p><p class="q">${t}</p><div class="opts">${opts.map((o,j)=>`<button type="button" data-j="${j}">${o}</button>`).join('')}</div><p class="why" aria-live="polite"></p><button type="button" class="next plain" hidden>${i<items.length-1?'Next':'Start again'}</button>`;
+  const b=[...el.querySelectorAll('.opts button')],n=el.querySelector('.next');
+  b.forEach((x,j)=>x.addEventListener('click',()=>{const y=ok.includes(j);if(y)right++;b.forEach((z,m)=>{z.disabled=true;if(ok.includes(m))z.classList.add('yes');else if(m===j)z.classList.add('no')});
+   el.querySelector('.why').innerHTML=`<b class="${y?'ok">Yes.':'bad">No.'}</b> ${why}${i===items.length-1?` <br>${right} of ${items.length} on the first try.`:''}`;n.hidden=false;n.focus({preventScroll:true})}));
+  n.addEventListener('click',()=>{if(i<items.length-1)i++;else{i=0;right=0}show()})};show()};
+const C='Compare your answer',GL='What good looks like';
+/* ---------- this course ---------- */
+bars('hero','Share of attempts that ended in the right place, old headings against new',[['Old headings',62,'62%',S],['New headings',79,'79%',G]],100,160);
+bars('f1','How often two people choose the same word for a thing',[['Two people choose the same word',20,'under 20%',B],['One name misses the person looking',85,'80% to 90%',P]],100,290);
+{const N=['Payslips','Bank details','Pension','Vacation','Sick note','Parental leave','Health insurance','Work laptop'],M={'0-1':18,'0-2':14,'1-2':13,'3-4':15,'3-5':17,'4-5':14,'4-6':12,'2-6':10,'5-6':9,'0-6':6,'1-6':5,'3-6':8,'0-3':3,'0-4':2,'0-5':3,'1-3':1,'1-4':1,'1-5':2,'2-3':2,'2-4':3,'2-5':4,'0-7':2,'1-7':3,'2-7':0,'3-7':1,'4-7':1,'5-7':0,'6-7':0},v=(a,b)=>M[Math.min(a,b)+'-'+Math.max(a,b)];
+ const u=()=>{const t=+$('ct').value;$('ctv').textContent=t+' of 20';
+  $('cs').innerHTML='<table><thead><tr><th></th>'+N.slice(0,7).map(n=>`<th>${n}</th>`).join('')+'</tr></thead><tbody>'+N.slice(1).map((n,r)=>`<tr><th>${n}</th>`+N.slice(0,7).map((_,c)=>c<=r?`<td style="${v(r+1,c)>=t?'background:var(--blue);color:#fff;font-weight:700':''}">${v(r+1,c)}</td>`:'<td></td>').join('')+'</tr>').join('')+'</tbody></table>';
+  const g=N.map((_,i)=>i);for(let k=0;k<8;k++)for(let a=0;a<8;a++)for(let b=0;b<8;b++)if(a!==b&&v(a,b)>=t){const m=Math.min(g[a],g[b]);g[a]=g[b]=m}
+  const h=[...new Set(g)].map(k=>N.filter((_,i)=>g[i]===k));$('cg').innerHTML=`<p><b>${h.length} ${h.length===1?'group':'groups'}</b></p><p>${h.map(x=>x.join(', ')).join('<br>')}</p>`};$('ct').oninput=u;u()}
+sorter('nzl',['It worked','People read it as something else','It drew people it couldn\'t help'],[
+ ['"Families &amp; communities"',1,'"Community" made people think of their town and its council.'],
+ ['"Services: rights and advice"',2,'Almost anything a government does is a service. The report advises against using the word in a heading.'],
+ ['"Consumer affairs"',0,'People found it easily when it stood at the top level. When "consumer rights" was put inside "Money and tax", they didn\'t find it.'],
+ ['"Contacts &amp; feedback"',2,'The report calls it an "evil attractor". People who weren\'t sure where to go went there.'],
+ ['"Energy &amp; conservation"',1,'This is the one you met above. Next to "energy", "conservation" sounded like saving electricity.']]);
+fig('f3',820,250,'The same pages arranged wide, with two choices to make, and deep, with four',
+ tx(200,22,'Wide: 15 headings')+tx(620,22,'Deep: four levels')+ln(410,10,410,240,'var(--line)')+
+ `<circle cx="200" cy="50" r="7" fill="${B}"/>`+[...Array(15)].map((_,i)=>ln(200,50,25+i*25,120,S,1.6)+`<circle cx="${25+i*25}" cy="120" r="6" fill="${B}"/>`).join('')+tx(200,160,'2 choices to get right','',G)+tx(200,184,'15 headings to look over','',O)+
+ `<circle cx="620" cy="50" r="7" fill="${B}"/>`+[0,1,2,3].map(i=>ln(620,50,500+i*80,92,S,1.6)+`<circle cx="${500+i*80}" cy="92" r="6" fill="${B}"/>`).join('')+[0,1,2,3].map(i=>ln(580,92,520+i*40,134,S,1.6)+`<circle cx="${520+i*40}" cy="134" r="5" fill="${B}"/>`).join('')+[0,1,2,3].map(i=>ln(600,134,555+i*30,174,S,1.6)+`<circle cx="${555+i*30}" cy="174" r="4.5" fill="${B}"/>`).join('')+tx(620,208,'4 choices to get right','',P)+tx(620,232,'4 headings to look over, each time','',G));
+fig('f4',820,300,'One page and the questions its parts answer',
+ `<rect x="190" y="10" width="440" height="280" rx="4" fill="none" stroke="var(--ink)" stroke-width="1.8"/>`+tx(206,36,'Company name','','','start')+ln(190,50,630,50,'var(--line)')+[['Pay, pension'],['Time off'],['Sickness, health'],['Equipment']].map(([t],i)=>tx(246+i*108,72,t,'s',i===1?O:'')).join('')+ln(190,86,630,86,'var(--line)')+tx(206,110,'Home / Time off / Having a baby','s','','start')+tx(206,142,'Having a baby: leave and pay','','','start')+[166,184,202].map(y=>ln(206,y,450,y,'var(--line)',8)).join('')+ln(470,96,470,290,'var(--line)')+lines(486,122,['Vacation','Moving house','A death in the family'],'s','','start',26)+`<rect x="206" y="226" width="246" height="50" rx="3" fill="var(--wash)"/>`+tx(218,256,'Next: add your child to insurance','s','','start')+
+ [[30,'Whose page','is this?',178],[106,'Where am I?','',200],[142,'Is this the','right page?',200],[250,'What do I','do next?',200]].map(([y,a,b,x])=>tx(150,y+(b?0:5),a,'s',O,'end')+(b?tx(150,y+17,b,'s',O,'end'):'')+ar(156,y+2,188,y+2,O)).join('')+[[66,'Where can I go?',''],[140,'What else','is here?']].map(([y,a,b])=>tx(674,y+4,a,'s',O,'start')+(b?tx(674,y+21,b,'s',O,'start'):'')+ar(668,y+2,632,y+2,O)).join(''));
+bars('f4b','Share of people who used the navigation, by how it was shown',[['Computer: menu hidden',27,'27%',P],['Computer: menu visible',48,'48%',G],['Computer: partly visible',50,'50%',G],['Phone: menu hidden',57,'57%',P],['Phone: partly visible',86,'86%',G]],100,230);
+flow('f5','Narrowing a collection one facet at a time',[['35,000 pictures','everything',B],['Technique','woodcut',O],['Place','United States',O],['What\'s left','and nothing else',G]]);
+fig('f6',820,210,'What the employee has to do, in the order it happens, with the waiting',
+ ln(20,120,800,120,S,2)+[[90,'Ask the doctor','for a letter',O],[245,'Tell the','manager',B],[400,'Send in','form and letter',B],[560,'The child','is born',G],[725,'Add the child','to insurance',B]].map(([x,a,b,c])=>`<circle cx="${x}" cy="120" r="8" fill="${c}"/>`+tx(x,70,a)+tx(x,92,b)).join('')+tx(168,148,'both tomorrow','s',O)+tx(322,148,'the letter takes a week','s')+tx(642,148,'within 30 days','s',P)+tx(90,186,'The site mentions this last','s',O)+tx(725,186,'Easily forgotten','s',P));
+{const el=$('tt'),K=[['Coming to New Zealand',0],['Money, benefits and tax',0],['Engaging with government',1],['Family and whānau',0],['Crime and justice',2]];const d=()=>{el.innerHTML='<div class="opts">'+K.map(([t],i)=>`<button type="button" data-i="${i}">${t}</button>`).join('')+'</div><p class="why" aria-live="polite"></p>';
+ el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=K[+b.dataset.i][1];el.querySelectorAll('button').forEach((x,i)=>{x.disabled=true;if(i===4)x.classList.add('yes');else if(x===b)x.classList.add('no')});el.querySelector('.why').innerHTML=(k===2?'<b class="ok">That\'s where it is in the end.</b> ':k===1?'<b>It was there for a while,</b> under "Your rights as a New Zealander". ':'<b>It wasn\'t there.</b> ')+'In the team\'s test, 81% of people didn\'t find the page on complaining about discrimination. They moved it to "Engaging with government", and later to "Crime and justice", since that was where most people had looked.'})};d()}
+bars('f7','Share of people who ended in the right place, by their first click in a tree test',[['Right page, after a right first click',80,'80%',G],['Right page, after a wrong first click',14,'14%',P]],100,270);
+fig('f8',820,170,'Pages flow in easily and hardly ever flow out',
+ `<path d="M10 62H300M10 108H300" stroke="${O}" stroke-width="2" fill="none"/>`+ar(20,85,290,85,O)+tx(150,44,'Adding a page','',O)+tx(150,136,'costs its author nothing','s')+box(304,30,210,110,'390 pages','240 two years ago')+ln(518,80,790,80,S)+ln(518,90,790,90,S)+ar(530,85,800,85,S)+tx(655,62,'Removing a page')+tx(655,116,'is work, and somebody may object','s'));
+
+exercises('x-1',{tactical:[
+ ['Apply','A public library is renaming the sections of its website. One is now called "Circulation". A librarian explains that it covers borrowing, renewing and late fees. Suggest a better label, and say what you\'d do with the old word.','"Borrowing and returning", or "Borrow, renew, pay". Each says what\'s inside in words that a visitor would use. Keep "circulation" behind the scenes as an alias, because staff and a few long-time members will type it.'],
+ ['Apply','A garden store sells small one-handed shears for cutting stems. The staff call them "bypass pruners", and the page about them on the store\'s website hardly gets a visit from people who search. You\'d like to know what customers call them. You have one morning and no budget. What do you do?','Stand in the shop with a picture of one, or the thing itself, and ask 15 or 20 customers, "What would you call this, if you were asking for one?" Write down the first word. Or read what people typed into the shop\'s search box. Don\'t ask "Do you know what bypass pruners are?", because that gives them your word.'],
+ ['Analyze','Two product managers argue about whether a feature should be called "Insights" or "Reports". Each is sure that theirs is clearer. What does the study by Furnas and his colleagues tell them?','That neither can settle it by being sure. Two people give a thing the same name less than one time in five, so each of them is a poor sample of everyone else. Describe what the feature does to 20 customers, ask what they\'d call it, and accept the losing words in search. They may find that customers say a third word.']],
+ strategic:[
+ ['Judge','Your company sells software to hospitals. Doctors say "patient", billing staff say "account" and the insurance team says "member", and all of them mean the same person. The chief architect wants one word in all products, by decree, this year. What do you advise?','<p>There are two questions here. Is it one thing in the data? It should be, and the architect is right about that. Does everybody have to see the same word on the screen? That\'s a different matter.</p><p>Check first that they do mean the same. To billing, an account may be a family with one person who pays. If so, one word for both would hide a real difference, and bills would go to the wrong people.</p><p>A strong answer agrees on the definitions, writes down where they differ, and uses one word wherever two groups look at the same screen or talk to each other. Within a screen that only doctors use, "patient" stays. It starts at a place where the mix-up has cost something that can be shown.</p><p>If staff often move between the three areas, one word everywhere gets more attractive.</p><p><b>The usual miss:</b> a year spent on a glossary that changes no screen.</p>',C]]});
+exercises('x-2',{tactical:[
+ ['Apply','A zoo wants to rearrange the information for visitors on its website, and plans a card sort. Somebody has written these cards: "Ticket prices", "Ticket refunds", "Ticket for groups", "Feeding the penguins", "Lost children". What\'s wrong with the cards, and how would you repair them?','Three of the five begin with "ticket", so people will put those three together without thinking. Write what each is about: "What it costs to come in", "Getting your money back", "Coming with a school class". Now somebody may put the class with "planning a visit", and you\'ve learned something.'],
+ ['Analyze','Look at the table of eight cards again and set the slider to 12. Health insurance joins a group. Which one, and would you follow the data?','<p>It joins the group with vacation, sick note and parental leave, because 12 of 20 people put it with the sick note. But only eight put it with vacation. So it\'s the sick note that links them, and not the whole group. Ten people also put health insurance with the pension.</p><p>You could list it under health and link to it from pay. The data shows two places where people will look, and one page can be reached from both.</p>'],
+ ['This week','Take 12 items from something your team maintains, such as a wiki or a settings menu. Ask three people outside your team to sort them and name the groups.','<p>Done when: you have three sets of groups, and can name one pair that all three put together and one that nobody did.</p><ul><li>You sat beside at least one of them and wrote down a reason they gave.</li><li>You didn\'t explain a card unless they asked. If they had to ask, write that down too.</li><li>What often goes wrong here is asking colleagues who helped to build it.</li></ul>',GL]],
+ strategic:[
+ ['Judge','A university is combining the websites of its 11 departments. Each department wants to keep its own section, as its dean sees it. A card sort with 30 students shows that they group by what they need to do: apply, enroll, pay, get help, graduate. The deans have a vote, and the students don\'t. How do you proceed?','<p>The students\' groups are good evidence about what students look for. They say less about what the deans worry about, which is that their department will become invisible. Find out what each dean is afraid of losing. Often it\'s applicants, or the page with the research.</p><p>A strong answer separates the two. The top level follows what people come to do. Every department keeps a home page of its own, which is easy to reach, and there it may present itself as it likes. Nobody had to be told that they were wrong.</p><p>Then it brings evidence that\'s hard to argue with: let three deans try to find out how to pay for a semester on the present site, while the others watch.</p><p>Going along with 11 sections can be defended if most visitors are researchers who know the department. Look at the records to see who visits.</p><p><b>The usual miss:</b> presenting the card sort as the students\' vote. It\'s evidence, and the deans know that they have a vote too.</p>',C]]});
+exercises('x-3',{tactical:[
+ ['Apply','A bank\'s app has these headings: Accounts, Solutions, My world, Support. A customer wants to raise the limit on a credit card. Which headings give off any scent, and how would you change the row?','"Accounts" gives a weak one, and "Support" is where people go when they give up. "Solutions" and "My world" could mean anything. Name what\'s inside: "Accounts", "Cards", "Loans", "Help". "Cards" settles this one at once.'],
+ ['Recall','Somebody in a meeting says that a menu should never have more than seven items, because of how memory works. What would you answer?','Memory matters when people have to keep something in mind. The items of a menu stay on the screen, so they don\'t. What more items do cost is a little time to look them over. What fewer items cost is another level, with another chance to go wrong, and that\'s often worse.'],
+ ['Analyze','A help center has a heading "Troubleshooting". It gets more clicks than any other, and the team is proud of it. Half of the people who open it go back within ten seconds. What\'s going on?','It\'s a magnet. People with any trouble at all go there, since whoever visits a help center has some trouble. Then they find a list that isn\'t about theirs. Look at where they go next, and name headings after those things: "I can\'t sign in", "My order is late".']],
+ strategic:[
+ ['Judge','You run an online store for office supplies with 14 headings at the top. Your marketing director has seen a competitor with five, finds yours cluttered, and wants to go to five before the busy season, which begins in ten weeks. Sales through the menu are about $400,000 a month. What do you do?','<p>Fewer headings look calmer, and they usually mean another level. In the research, going deeper hurt, and the widest arrangement wasn\'t the best either. So neither 14 nor five is right as such. It depends on whether customers can tell the headings apart.</p><p>A strong answer finds out cheaply, as it needs only the list. Test the 14, the five, and a version of nine in which the overlapping ones have been joined, with 50 customers each and the ten most common purchases. That\'s two weeks, without touching the store.</p><p>If five loses, you have a figure for the director, and a calmer look can be had through better grouping and spacing. If nine wins, launch it for a tenth of visitors first. With $400,000 a month at stake and the season coming, be ready to go back within an hour.</p><p>Waiting until after the season is a fine answer if the test shows little difference.</p><p>It\'s easy to go wrong here by arguing about what the competitor did. You can\'t see whether it worked for them.</p>',C]]});
+exercises('x-4',{tactical:[
+ ['Apply','Somebody searches for "how long does cooked rice keep" and lands on a page of a food magazine. Name three things that the page has to tell them, apart from the answer, and where you\'d put each.','Whose page it is, and whether to trust it: the name of the magazine at the top, and who wrote or checked the page. Where they are: "Kitchen basics / Storing food". What else might help now: a link to how to reheat rice safely, right after the answer.'],
+ ['Analyze','A travel app shows five headings at the bottom of the screen. To make room for a banner, they\'re replaced by a menu button at the top. A month later, use of "My trips" has dropped by a third. The product owner says that people must not have cared about it. What do you say?','They cared about it when they could see it. In the Nielsen Norman Group study, hiding the menu lowered its use a lot, on phones too. Nothing about the trips has changed in the month, only whether people are reminded of them. Put "My trips" back in sight and see whether its use returns.'],
+ ['Apply','Draw the breadcrumb for a page on "Replacing a lost key card", on the HR site. Then say what the breadcrumb tells somebody who has come from a search engine.','"Home / Equipment / Key cards / Replacing a lost card". It tells them that there\'s a whole section on equipment, and that one step up they\'ll find more about key cards. It shows where the page belongs, and not how they got there.']],
+ strategic:[
+ ['Judge','Your company\'s product has grown from three functions to 40 in six years. Each new one got a place in the menu on the left. Customers say it\'s overwhelming. One proposal is to let customers arrange the menu themselves. What\'s your view?','<p>Arranging it themselves sounds generous. But it hands the hard work to people who have less time and know the product less well than you. In most products, few people ever change a default. So nearly everyone will go on seeing the same 40.</p><p>A strong answer asks who uses what. If records show that most customers use six to ten functions, and that it\'s a different set for each kind of job, then the menu can start with the ones for that job, with everything else one step away under plain headings.</p><p>It then considers whether some of the 40 should exist. Three that are used by 1% of customers cost attention from all the others.</p><p>Letting people pin a few favorites is a good addition later, for those who spend their day in the product. Just don\'t let it replace your own work on the structure.</p><p><b>The usual miss:</b> treating it as a question of layout, when it\'s about what the product is for.</p>',C]]});
+exercises('x-5',{tactical:[
+ ['Recall','A lawyer needs every contract that mentions a certain supplier. A new employee needs the vacation form. Which of them needs high recall and which needs high precision?','The lawyer needs recall: missing one contract is worse than looking through 20 that don\'t matter. The employee needs precision: the one right form should be at the top, and it doesn\'t matter if other pages about vacation are missed.'],
+ ['Apply','A company rents out 3,000 vacation homes. Suggest four facets, and say for each whether you can count on the information being there for every home.','For instance: place, number of beds, price per night for the chosen dates, and whether pets are allowed. Place, beds and price must be there, or the home couldn\'t be rented. Pets may have been left empty by the owner. If so, don\'t quietly leave those homes out. Show them with "Ask the owner about pets".'],
+ ['Analyze','On a shop\'s website, 12% of searches find nothing. The team wants to show bestsellers whenever that happens. What would you do first?','Read the searches that found nothing. Some are words that you don\'t use but could accept, some are misspelled, and some are things you don\'t sell. Each has its own remedy. Bestsellers would hide the problem, and for somebody who typed "waterproof" when you wrote "water resistant", they\'re no help at all.']],
+ strategic:[
+ ['Judge','Your company has 80,000 internal documents. An offer on your desk promises a tool where staff ask in their own words and get a written answer, with links, for $150,000 a year. The head of IT says that with it you can stop maintaining categories and headings. Is that so?','<p>Such a tool may help a lot with the trouble in lesson 1, since it can connect somebody\'s words with other words for the same thing. So take it seriously and try it.</p><p>But look at what it doesn\'t change. If there are two policies on remote work that contradict each other, it will pick one, or blend the two into something that was never agreed. It answers from what\'s there, and who keeps that right? And people who don\'t know that something exists don\'t ask about it.</p><p>A strong answer tests it on 50 real questions whose right answers are known, including ten where the documents disagree and ten where there\'s no answer. It counts the right ones, the wrong ones that sound right, and the honest "I don\'t know". The second number decides.</p><p>It puts part of the money into removing what\'s out of date, because that improves the search, the tool and the headings at the same time. And it keeps a simple structure on top, for people who want to see what there is.</p><p><b>The usual miss:</b> a demonstration with questions that the seller chose.</p>',C]]});
+exercises('x-6',{tactical:[
+ ['Apply','A town lets residents apply online for a permit to put a dumpster in the street. Write down the steps as a resident meets them, including those away from the screen, and say which one you\'d ask about first.','<p>One way: hear from the builder that a permit is needed; find out how wide the street is; ask the builder for the size of the dumpster; choose dates; pay; wait for approval; put up a sign three days before; show the permit to the driver. I\'d ask first about the wait. If it takes ten days, this has to be the first thing on the page, as the builder comes on Monday.</p>'],
+ ['Analyze','To open an account, an electricity supplier shows a path with six numbered steps. Step 4 asks for the meter reading. 35% of people stop there. Why might that be, and what could be changed without removing the step?','The meter is in the basement, or they haven\'t moved in yet. They can\'t do it now, and the path doesn\'t let them go on. Say at the start that they\'ll need the reading. Let them send it later, and finish the rest. The path took a step that waits for something outside and put it in the middle.'],
+ ['This week','Choose something that people at your work have to get done and complain about. Write down each step for one real case, with the waiting.','<p>Done when: you have the steps of one person\'s case, with dates, and can say how much of the total time was work and how much was waiting.</p><ul><li>You asked somebody who did it recently, and looked at the emails with them.</li><li>At least one step isn\'t in the official description.</li><li>A common mistake here is drawing how it\'s supposed to go.</li></ul>',GL]],
+ strategic:[
+ ['Judge','Joining your company takes a new employee 19 tasks across five departments. You can build a portal that shows all 19 in one list with progress, for $120,000. Or you can spend the same on joining and removing tasks, which needs five department heads to agree. Which, and in what order?','<p>The portal is the easier one to get, and it will make 19 tasks look tidy. The newcomer still has to do 19 things.</p><p>A strong answer first finds out what the 19 cost. Follow three newcomers through their first two weeks. Perhaps four of the tasks ask for the same address, and one holds up all the rest. Use that to ask the department heads for something small and definite: one form in place of four.</p><p>Then build a simple list for what remains. With eight tasks, it may not need $120,000.</p><p>The other order can be right if the department heads won\'t move. A list that shows everybody where newcomers get stuck, by department, tends to start the conversation. Say openly that this is what it\'s for.</p><p><b>The usual miss:</b> making a bad process visible and calling it better.</p>',C]]});
+exercises('x-r1',{tactical:[
+ ['Apply','A city runs a website about its swimming pools. Parents keep calling to ask when the "baby pool" opens. The site has a page called "Shallow leisure basin: hours". What two changes do you make?','Change the title to words that parents use, such as "Pool for babies and toddlers: opening hours". And make the page turn up when somebody searches for "baby pool", "kiddie pool" or "shallow basin". (Lesson 1)'],
+ ['Analyze','A furniture store asked 25 customers to sort 40 products. Chairs went with tables in 20 cases. The manager concludes that chairs and tables need one heading. What else would you look at before deciding?','What people are doing when they look. They may sort chairs with tables since both belong in a dining room, and still look for "chairs" when they need four chairs. Test both versions with a task: "You need two more seats for Sunday lunch." (Lessons 2 and 7)'],
+ ['Apply','On the website of a university hospital, somebody lands from a search engine on a page about preparing for a colonoscopy. They had theirs at another hospital and aren\'t sure that the advice applies to them. What should the page show them?','Whose page it is, clearly: the hospital\'s name, and a line such as "For patients who have an appointment with us. If yours is elsewhere, ask them, as the preparation can differ." Advice of this kind can do harm in the wrong place. (Lesson 4)'],
+ ['Apply','Members of a sports club have to renew every year. They get a letter, look up their member number, sign in, fill in a form, and go to the bank\'s website to pay. Draw the path you\'d want, and name what the club must change for it.','One message with a personal link: "Your membership ends on May 1. Renew for $180", and one button. The club has to put the member\'s number in the link, keep last year\'s answers, and accept payment on its own page. Three of the five steps were there only because the club\'s systems don\'t talk to each other. (Lesson 6)']],
+ strategic:[
+ ['Judge','The head of customer service at an insurance company shows you that 40% of calls are about things explained on the website. He wants to remove the phone number from the site so that people will use the pages. What do you say?','<p>That people called after looking is the best information he has about the site. If the number goes, he won\'t hear it any more, and the customers will still be lost. Some have had an accident an hour ago.</p><p>A strong answer uses the calls. For two weeks, the agents note what each caller was looking for, whether they\'d looked on the site, and the words they used. Take the ten most common, and check each: is the word wrong, is it in an odd place, or is the page itself unclear? Repair those ten.</p><p>It offers him a goal that he can like: reduce calls on those ten subjects by a third within three months, with the phone number where it was. Calls on other subjects show whether something else has changed.</p><p>Moving the number below the answers on some pages is reasonable, once the answers are good.</p><p>What often goes wrong here is taking fewer calls as proof that people found what they needed.</p>',C]]});
+exercises('x-7',{tactical:[
+ ['Apply','You\'re testing the headings of a dentist\'s website, and one of them is "Emergencies". Write a task for it that doesn\'t give the answer away.','"It\'s Saturday evening and a piece of your tooth has broken off. Find out what you can do." It describes what has happened to the person. The words "emergency" and "urgent" aren\'t in it.'],
+ ['Analyze','A company tests its new headings with 60 people, and 81% find what they\'re asked for. It launches them. What\'s missing from this, and what could go wrong?','They don\'t know how the old headings did. If it was 85%, they\'ve made things worse with great confidence. They also don\'t say which tasks the 19% failed. If one task makes up most of the failures, and it\'s how to report a stolen card, the average hides it.'],
+ ['Apply','In a test, 45 of 50 people found "Change your address", and it took most of them three attempts, as they went into two wrong headings first. Is this a success?','The success rate is 90%, and the paths say something else. People got there by trying everything. With only a list in front of them, in a test, they kept going. On a real site many would have left or called. Look at which two headings drew them, and repair those.']],
+ strategic:[
+ ['Judge','A bank has redesigned its website. The launch is in two weeks. Your tree test, done late, shows the new structure at 66% and the old one at 71%, with 90 people in each group. The project has cost $2 million. The project manager says that the difference is within the noise. Is that right, and what do you propose?','<p>About the noise, yes. With 90 people each, a difference of five points could easily come from chance. But look at what that means: after $2 million, there\'s no sign that the new structure is better, and some chance that it\'s worse.</p><p>A strong answer goes to the single tasks. Averages move little, while two or three tasks may have dropped by 30 points, and those you can repair within two weeks by changing headings and adding second ways in. Nothing in the design has to change for that. Test only those tasks again.</p><p>It separates the structure from the rest of the launch. If the site has to go live for other reasons, it can go live with the repaired headings, or even the old ones.</p><p>Postponing would be right if the tasks that dropped include something serious, such as reporting a theft.</p><p><b>The usual miss:</b> an argument about statistics. Ask which tasks got worse, and why.</p>',C]]});
+exercises('x-8',{tactical:[
+ ['Apply','You\'re going through the pages of a school\'s website, and find these three. (a) The schedule for a concert two years ago. (b) Two pages on reporting that a child is ill, with different phone numbers. (c) A page on head lice that\'s visited 300 times a month and was last checked six years ago. What do you do with each?','(a) Remove it, or move it to an archive that search doesn\'t cover. (b) Do this one today. Find out which number is right, keep one page, and send the other address to it. (c) It\'s one of the most useful pages on the site. Find an owner for it, such as the school nurse, and have it checked. Old doesn\'t mean unwanted.'],
+ ['Analyze','A company introduces a rule that each new page on its intranet must be approved by a committee that meets once a month. After half a year, the intranet is tidy. What would you look at before you call it a success?','Where the information went. Look for shared folders, chat channels and documents that are sent around by email. If the teams have built their own places, then the intranet is tidy because it\'s no longer used. Count visits, and ask three people where they looked last.'],
+ ['This week','Pick 20 pages or documents that your team is responsible for. For each, write down who owns it, when it was last true, and whether to keep it.','<p>Done when: each of the 20 has a decision, and you\'ve removed or joined at least two.</p><ul><li>Each owner is a person who knows that they are.</li><li>You found at least one pair that disagreed, or looked for one.</li><li><b>The usual miss:</b> marking everything "keep, needs update". That\'s a way of not deciding.</li></ul>',GL]],
+ strategic:[
+ ['Your work','Think of the largest collection of information that your organization depends on. What will it look like in three years if nothing changes, and what\'s the smallest arrangement that would prevent that?','<ul><li>You\'ve described the three years with numbers: how many items are added and removed in a typical month.</li><li>Your arrangement changes one of the two forces. Either adding costs the author a little more, or removing gets easier.</li><li>It names a person and the hours, and it says what they stop doing.</li><li>There\'s one figure that you\'d look at every half year, such as the success rate on ten tasks.</li><li>You\'ve thought about where people would go to get around it.</li><li>It\'s easy to go wrong here by planning one large cleanup. It feels good, and in two years you\'ll need another.</li></ul>',GL]]});
+exercises('x-r2',{tactical:[
+ ['Apply','The organizers of a large trade fair want visitors to find exhibitors in an app. There are 900 of them. Would you use headings, facets or a search box, and why?','All three have their place, for different visitors. Somebody who knows the name types it. Somebody who\'s looking for "packaging for frozen food" narrows by product, country and hall. Headings with 900 names beneath them help least. Check that every exhibitor has filled in the product, before you build a filter on it. (Lesson 5)'],
+ ['Analyze','A charity\'s site has the headings "Get involved" and "Support us". In a test, half of those who want to volunteer open one and half the other. Which idea explains this, and what would you change?','The two give off the same scent. To somebody who wants to help, both are right. Name what\'s inside: "Give money" and "Volunteer". (Lesson 3)'],
+ ['Apply','You have two hours to find out if the structure of your product\'s settings is any good. What do you do?','Write out the headings and what\'s beneath them as a plain list. Write five tasks as situations, such as "You\'re getting an email from this every hour and it\'s driving you crazy." Ask six people who don\'t work on it. Note where each looks first. Two hours is enough to see the worst of it. (Lesson 7)'],
+ ['Analyze','After a reorganization, a supermarket\'s regular customers complain and new customers do better in a test. Were the regulars wrong?','No. They had learned the old order, and that\'s worth something that they\'ve now lost. It doesn\'t show that the new order is worse. Put up signs where the most popular things used to be, and look again in six weeks. (Lesson 8)']],
+ strategic:[
+ ['Judge','You\'re responsible for the help pages of a software company: 1,100 articles in nine languages. The number of support requests goes up as fast as the number of customers. You have a budget for one of these: a better search, a new structure, or an editor who spends the year removing and joining articles. Choose, and say how you\'d know by next year.','<p>Find out first where it fails, as the three repair different things. Take 100 recent requests that the help pages should have answered. For each, try to find the article yourself. If you find it only with the article\'s own words, it\'s search. If it\'s where nobody would look, it\'s structure. If there are three articles that disagree, it\'s the editor.</p><p>With 1,100 articles in nine languages, the editor is a good guess. Every article that goes makes the search more precise, the structure simpler and the translation cheaper: one fewer article is nine fewer pages.</p><p>To know by next year, choose the 20 subjects with the most requests and count requests per 1,000 customers on each. Work on ten of them first, and leave ten for the second half. If the first ten fall and the others don\'t, it was the work and not something else.</p><p><b>The usual miss:</b> counting visits to the help pages. People who can\'t find something visit a lot of pages.</p>',C]]});
+const menu=outline([
+ {q:'What goes with what?',lessons:[['The words people use','How do you choose a title that people will recognize?','Name a page in words people look for, and accept the others.'],['Sorting with cards','Who should decide which pages belong together?','Run a card sort and read which pairs hold.'],['Headings people can choose between','How do people decide which heading to open?','Write headings that can be told apart, at a sensible depth.']]},
+ {q:'How do people move around?',lessons:[['Navigation','What does somebody need who lands in the middle of a site?','Give each page the answers that a newcomer looks for.'],['Search and filters','What can go wrong when people search?','Read a search log, and say when facets are worth their upkeep.'],['One task, many pages','How do you help somebody who has something to get done?','Draw the path through the pages, and shorten it.']],after:[['review-1','Lessons 1 to 6, mixed.']]},
+ {q:'Does the structure hold?',lessons:[['Testing the headings','How do you find out if a structure works, before it\'s built?','Run a tree test against the old structure, and repair what it shows.'],['Keeping it in order','Why do tidy structures get untidy, and what prevents it?','Set up owners, limits and a yearly test.']],after:[['review-2','Everything, mixed.'],['project','One place made findable, tested before and after, and a plan to keep it so.']]}]);
+sources([
+ ['Optimal Usability for the Department of Internal Affairs, New Zealand, "govt.nz IA report", July 2012.','https://www.digital.govt.nz/assets/Blog/Are-we-delivering-what-people-want/govt.nz-IA-Report.pdf','nz12'],
+ ['George Furnas, Thomas Landauer, Louis Gomez and Susan Dumais, "The vocabulary problem in human-system communication", Communications of the ACM, 1987. Abstract only.','https://cacmb4.acm.org/magazines/1987/11/10035-the-vocabulary-problem-in-human-system-communication','furnas'],
+ ['Jakob Nielsen, "Card sorting: how many users to test", Nielsen Norman Group. Reports a study by Tullis and Wood.','https://www.nngroup.com/articles/card-sorting-how-many-users-to-test/','cards'],
+ ['Wai-Tat Fu and Peter Pirolli, "SNIF-ACT: a cognitive model of user navigation on the World Wide Web", 2007.','https://apps.dtic.mil/sti/tr/pdf/ADA462156.pdf','snif'],
+ ['Kevin Larson and Mary Czerwinski, "Web page design: implications of memory, structure and scent for information retrieval", CHI 1998. Abstract only.','https://www.microsoft.com/en-us/research/publication/web-page-design-implications-memory-structure-scent-information-retrieval/','lc'],
+ ['Joshua Porter, "Testing the three-click rule".','https://articles.centercentre.com/?p=17','three'],
+ ['Government Digital Service, "Our plans to improve navigation on GOV.UK", May 2021.','https://gds.blog.gov.uk/2021/05/17/our-plans-to-improve-navigation-on-gov-uk','govuk'],
+ ['Nielsen Norman Group, "Hamburger menus and hidden navigation hurt UX metrics".','https://www.nngroup.com/articles/hamburger-menus/','burger'],
+ ['Ka-Ping Yee, Kirsten Swearingen, Kevin Li and Marti Hearst, "Faceted metadata for image search and browsing", CHI 2003. The abstract, and the figures in the group\'s slides of 2006.','https://flamenco.berkeley.edu/talks/chi_course06.pdf','yee'],
+ ['Jeff Sauro, MeasuringU, on first clicks and task success.','https://measuringu.com/?p=193','first'],
+ ['Department of Internal Affairs, New Zealand, "Restructuring the content on Govt.nz".','https://digital.govt.nz/blog/restructuring-the-content-on-govt-nz','nz15'],
+ ['Department of Internal Affairs, New Zealand, "Govt.nz: first redesign, then restructure".','https://digital.govt.nz/blog/govt-nz-first-redesign-then-restructure','nz14']],
+ 'The company with the HR site, its people and its figures are invented, including the table of 20 card sorts, and so are the situations in the exercises. The steps for a sort, a tree test and an audit are common practice, arranged by this course.');
+views([['start','Start'],['Lessons',menu],['Reviews',['review-1','review-2']],['project','Project'],['sources','Sources']]);
+}
+</script>
+</body>
+</html>
