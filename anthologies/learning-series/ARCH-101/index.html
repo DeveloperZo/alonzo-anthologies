@@ -183,7 +183,7 @@ reply     invoiceId: text    status: text    balance: decimal</pre>
 <h2>Going deeper</h2>
 <details><summary>How often does changed behavior slip past the checks?</summary><div>
 <p>It has been measured for shared code libraries. Researchers took open source Java projects whose tests were passing, and tried 30,548 updates of the libraries they use. In 704 cases, or 2.3%, everything still fitted together, but the library now behaved differently and the project's tests failed.<sup data-s="bbc"></sup></p>
-<p>About half of those came from minor releases and another 18% from patches, the kinds that are supposed to be safe. The authors call 2.3% a lower bound, since a test only finds what it covers.</p></div></details>
+<p>About half of those came from minor releases and another 18% from patches, the kinds that are supposed to be safe. The authors say that 2.3% probably understates the problem, since tests miss some of it.<sup data-s="bbc"></sup></p></div></details>
 <details><summary>Should everything be promised, then?</summary><div>
 <p>No. Each sentence in a contract is something you'll have to keep true. If Billing promises that lines come in date order, it has to pay for sorting them, or for an index that does it, for as long as the interface is used.</p>
 <p>That's why it's worth saying what isn't promised. Some teams go further and change such things on purpose. They shuffle the lines in the test environment, for example, so that nobody can come to rely on their order. This is practice advice. It costs little before the first caller arrives, and a lot afterward.</p></div></details>
@@ -197,7 +197,7 @@ reply     invoiceId: text    status: text    balance: decimal</pre>
 <h2>Exercises</h2>
 <div id="x-1"></div>
 <h2>Reading</h2>
-<p>Hyrum's law fits on one page.<sup data-s="hyrum"></sup> Look for the phrase "bug-for-bug compatible", and think about which of your own interfaces already are.</p>
+<p>Hyrum's law fits on one page.<sup data-s="hyrum"></sup> Look for the phrase "bug-for-bug compatibility", and think about which of your own interfaces already have to offer it.</p>
 </section>
 
 <section id="v-lesson-2">
@@ -418,7 +418,7 @@ await conn.ExecuteAsync(
     new { reply, cmd.Key }, tx);
 await tx.CommitAsync(ct);
 return reply;</pre>
-<p>It covers the ledger and the key, as in the worked example. A real charge has a call to the card provider in the middle, so it needs two transactions: one that saves "asked", and one that finishes. If a repeat arrives between them, it finds the key with no reply yet. Billing then answers "still working on it", or calls the provider again with the same key.</p><p>Save only final answers as the reply, such as "charged" or "card refused". If "the provider can't be reached" were saved, every repeat would get that answer for as long as the key is kept.</p><p>The code assumes PostgreSQL's default isolation level, read committed, and a Dapper type handler that stores <code>Reply</code> as JSON. At repeatable read the second insert also waits, and then fails with a serialization error once the first commits, so the caller has to run the transaction again. Other databases differ.</p></div></details>
+<p>It covers the ledger and the key, as in the worked example. A real charge has a call to the card provider in the middle, so it needs two transactions: one that saves "asked", and one that finishes. If a repeat arrives between them, it finds the key with no reply yet. Billing then answers "still working on it", or calls the provider again with the same key.</p><p>Save only final answers as the reply, such as "charged" or "card refused". If "the provider can't be reached" were saved, every repeat would get that answer for as long as the key is kept.</p><p>The code assumes PostgreSQL's default isolation level, read committed,<sup data-s="pgiso"></sup> and a Dapper type handler that stores <code>Reply</code> as JSON. At repeatable read the second insert also waits, and then fails with a serialization error once the first commits, so the caller has to run the transaction again. Other databases differ.</p></div></details>
 <details><summary>What if the same key comes back with something different?</summary><div>
 <p><b>With a different amount.</b> That's a fault in the caller. Billing should notice it and say so, which is why the code above stores a hash of the request. A draft standard for a header that carries such keys suggests answering with the HTTP status 422.<sup data-s="idemkey"></sup></p>
 <p><b>While the first is still running.</b> For work inside one transaction, Billing can let the second wait, as the code does. When the provider has to be called in between, it can answer 409, "still working on it", as the same draft proposes.<sup data-s="idemkey"></sup></p>
@@ -432,7 +432,7 @@ return reply;</pre>
 <h2>Exercises</h2>
 <div id="x-4"></div>
 <h2>Reading</h2>
-<ul><li>"Making retries safe with idempotent APIs".<sup data-s="aws-idem"></sup> Look for what the service answers when a late repeat arrives after the thing it created has been deleted, and why "not found" would mislead.</li><li>The draft standard for the Idempotency-Key header.<sup data-s="idemkey"></sup> It's short. Note what it leaves for each provider to document.</li></ul>
+<ul><li>"Making retries safe with idempotent APIs".<sup data-s="aws-idem"></sup> Look for what the service answers when a late repeat arrives after the thing it created has been deleted, and which principle it gives as the reason.</li><li>The draft standard for the Idempotency-Key header.<sup data-s="idemkey"></sup> It's short. Note what it leaves for each provider to document.</li></ul>
 </section>
 
 <section id="v-lesson-5">
@@ -456,7 +456,7 @@ return reply;</pre>
 </div><div id="fig-amp"></div></div>
 <p class="small">With r tries in each of L systems there are at most N = r<sup>L</sup> tries. If each fails with probability p, independently of the others, one press causes (1 − p<sup>N</sup>) ÷ (1 − p) tries on average.</p>
 <p>When one try in ten fails, all this repeating adds only 11% to the load, and it hides nearly every fault from the customer. A test on an ordinary day shows just that. The curve only bends at the right, and you get there on the day the provider is down.</p>
-<p>This happens to large and experienced companies too. On August 17, 2026, traffic on GitHub reached a new peak, one part of its infrastructure couldn't keep up, and the disturbance lasted nearly eight hours. In its report GitHub names several things that slowed the recovery. One was that errors in some of its services had set off programs that kept asking again, and this added traffic while the engineers were trying to bring things back. Limits on such repeats, between all its services, were among the first changes it announced.<sup data-s="ghoutage"></sup></p>
+<p>This happens to large and experienced companies too. On August 17, 2026, traffic on GitHub reached a new peak, one part of its infrastructure couldn't keep up, and the disturbance lasted nearly eight hours. Most of its services came back earlier that day, but some took longer. In its report GitHub says that errors in those had set off programs that kept asking again, which added traffic during the recovery. The engineers had to stop that before they could safely let the traffic back in. Limits on repeats between its services are the first change the report announces.<sup data-s="ghoutage"></sup></p>
 
 <h2>Two rules that keep it in hand</h2>
 <p>You don't have to give up repeating altogether. Two rules take away most of the danger.</p>
@@ -555,7 +555,7 @@ return reply;</pre>
 <details><summary>Doesn't a queue keep messages in order?</summary><div>
 <p>A simple one does, as long as there's a single reader. Queues that handle a lot of traffic are split into partitions, and keep order only inside each. Every message carries a key, such as a product number, that decides which partition it goes to. (This isn't the idempotency key, though it's called a key as well.)</p>
 <p>So choosing that key decides which order you can rely on. If stock messages go by product, all news about the gloves stays in sequence. An order for gloves and drill bits is then split over two partitions, and a reader that follows orders can see its parts either way around. No single key suits both readers.</p>
-<p>It also limits how fast you can catch up. In an ordinary Kafka setup each partition is read by one reader at a time, so extra readers beyond the number of partitions sit idle.</p></div></details>
+<p>It also limits how fast you can catch up. In an ordinary Kafka setup each partition is read by one reader at a time.<sup data-s="kafkagroup"></sup> So extra readers beyond the number of partitions sit idle.</p></div></details>
 <details><summary>What happens to a message that can never be handled?</summary><div>
 <p>Suppose one message has a product number that doesn't exist. The reader fails on it, and the queue delivers it again, and again. This is called a <b>poison message</b>. After a few tries it's usually moved to a side queue, the <b>dead letter queue</b>, so that the others can go on.</p>
 <p>That also breaks the order. If "address changed" is moved aside and "ship order" goes through, the parcel goes to the old address. Where the sequence matters, every later message about the same order has to be moved aside too, until somebody has dealt with the first. And somebody has to look in the side queue, or it's only a slower way of losing messages.</p></div></details>
@@ -628,7 +628,7 @@ return reply;</pre>
 <h2>Going deeper</h2>
 <details><summary>Isn't there a way to commit in several databases at once?</summary><div>
 <p>There is, and it's called <b>two-phase commit</b>. A coordinator asks each database to get ready. Each one that says yes promises that it can still go either way. Then the coordinator announces the decision.</p>
-<p>The trouble lies between the two. A database that said yes can't decide alone. It keeps its records locked until it hears, and if the coordinator is down, it waits.<sup data-s="gray"></sup> Running several copies of the coordinator repairs that, at the price of more messages.<sup data-s="gray"></sup> Some databases spread over several machines do this well inside one product. Between Inventory, a card provider and a carrier it isn't on offer, because other companies don't let you hold locks in their systems.</p></div></details>
+<p>The trouble lies between the two. A database that said yes can't decide alone. In most databases its records stay locked until it hears. If the coordinator is down, it may have to wait until somebody repairs it.<sup data-s="gray"></sup> Running several copies of the coordinator repairs that, at the price of more messages.<sup data-s="gray"></sup> Some databases spread over several machines do this well inside one product. Between Inventory, a card provider and a carrier it isn't on offer, because other companies don't let you hold locks in their systems.</p></div></details>
 <details><summary>Is there a rule for the order of steps when there are more than three?</summary><div>
 <p>If the refusals are independent, yes. For each step, work out its cost × (1 − refused) ÷ refused, and run the smallest first. Here that gives 0 for the goods, 1.50 × 0.95 ÷ 0.05 = $28.50 for the card, and 6.00 × 0.99 ÷ 0.01 = $594 for the carrier. So goods, card, carrier is the cheapest of all six orders.</p></div></details>
 <details><summary>Could the card be charged only once the carrier has agreed?</summary><div>
@@ -639,8 +639,8 @@ return reply;</pre>
 <p>Following it up means sending the charge again. If the first request never arrived, the card is charged now, only to be refunded a moment later. A request of its own, "cancel c-771", spares the customer that. Billing looks at the key. If the card hasn't been charged, it notes that c-771 must never be carried out, even if the original request still turns up. If the card has been charged, it makes the refund.</p>
 <p>This is one more command, so it needs the same care: Orders repeats it until there's an answer.</p></div></details>
 <details><summary>Do people use sagas, and how does it go?</summary><div>
-<p>The idea comes from a 1987 paper about long transactions inside one database, where locks held for hours kept short work waiting.<sup data-s="sagas"></sup> Using it between systems came later.</p>
-<p>In a survey of over 120 people who work on or study small services, orchestration had the largest share of the answers on how they update data across services (23%). Sagas with and without a coordinator came to 23% together, and two-phase commit to 7%. Of the problems they named, checks in application code came first (25%), and repairing inconsistent data second (19%).<sup data-s="laigner"></sup> So people do use sagas, and they spend effort on the consequences.</p></div></details>
+<p>The idea comes from a 1987 paper about long transactions inside one database. They held on to its resources for a long time, and short work had to wait.<sup data-s="sagas"></sup> Using it between systems came later.</p>
+<p>In a survey of over 120 people who work on or study small services, orchestration had the largest share of the answers on how they coordinate work that spans several services (23%). Sagas with and without a coordinator came to 23% together, and two-phase commit to 7%. Of the problems they named, checks in application code came first (25%), and repairing inconsistent data second (19%).<sup data-s="laigner"></sup> So people do use sagas, and they spend effort on the consequences.</p></div></details>
 <details><summary>Where this stops working</summary><div>
 <ul>
 <li><b>When you didn't need several systems.</b> If one team owns Orders and Inventory, and both would fit in one database, a single transaction does all of this for nothing. Ask whether the division is worth its price.</li>
@@ -747,7 +747,7 @@ return reply;</pre>
 <label for="ch" style="display:block">The change</label><select id="ch"></select>
 <p id="ch-say" aria-live="polite" style="min-height:8em;margin-top:12px"></p>
 </div><div id="fig-compat"></div></div>
-<p class="small">The readers are a few lines of JavaScript each. A number that's missing from a message is read as 0, which is also what C# does unless the field is marked as required.</p>
+<p class="small">The readers are a few lines of JavaScript each. A number that's missing from a message is read as 0, which is also what C# does unless the field is marked as required.<sup data-s="netreq"></sup></p>
 <div class="def">
 <p><b>Backward compatible:</b> a new reader can handle what old writers write.</p>
 <p><b>Forward compatible:</b> an old reader can handle what new writers write.</p>
@@ -761,7 +761,7 @@ return reply;</pre>
 <tr><td><b>Writes them a reply</b></td><td>adds a field they can ignore</td><td>sends something they haven't seen, such as a new status or an empty value</td></tr>
 </tbody></table></div>
 <p>The last box is the one that people miss. Adding a status to the list of values feels like adding a field, and it can be the more dangerous of the two.</p>
-<p>How callers are written counts for a lot here. A 2024 study compared successive versions of 3,075 published descriptions of web interfaces. It asked how many kept to the usual promise that a breaking change is marked by a new major version number. Counted strictly, 25% of them did. If callers can be trusted to ignore what they don't know, it's 46%.<sup data-s="serbout"></sup></p>
+<p>How callers are written counts for a lot here. A 2024 study compared successive versions of 3,075 published descriptions of web interfaces. It asked how many kept to the usual promise that a breaking change is marked by a new major version number. Counted strictly, 25% of them did, and most of those had simply never made a breaking change. If callers can be trusted to ignore what they don't know, it's 46%.<sup data-s="serbout"></sup></p>
 
 <h2>Worked example: a plan for the eleven</h2>
 <p>You could wait for all eleven to get ready. Three are outside the company, and one of them updates once a year. So you look for a way that lets each move in its own time.</p>
@@ -793,7 +793,7 @@ return reply;</pre>
 <p><b>Can every old request be carried out?</b> The split name fails here. An old caller that sends "Ana Maria Silva Costa" hasn't said where to cut it. Keep the text as it was sent as well, or old callers can read names and no longer save them. One extra column now can save a year of running two systems.</p></div></details>
 <details><summary>Do version numbers tell you what's safe?</summary><div>
 <p>By the usual convention, called semantic versioning, a breaking change raises the first number. In 2017 Raemaekers, van Deursen and Visser checked more than 22,000 Java libraries. Major and minor releases contained a breaking change about equally often, 35.8% and 35.7%, and patches in 23.8%. Minor releases and patches together came to 29.0%. The first number said little about what was inside.<sup data-s="raemaekers"></sup></p>
-<p>In 2021 Ochoa and others repeated the study with a new tool, other rules for what counts as a library release, and data up to 2018. In their larger sample 83.4% of upgrades kept to the rule. Non-major releases that broke it fell from 67.7% in 2005 to 16.0% in 2018. Only 7.9% of the clients would have been hit, because most breaking changes touch parts that no client uses. On the older data, by the new method, 30.5% of non-major releases still broke the rule, close to the first study's 29.0%.<sup data-s="ochoa"></sup> So the first study's result holds for its own years. The lower figures come from counting differently and from the later years.</p>
+<p>In 2021 Ochoa and others repeated the study with a new tool, other rules for what counts as a library release, and data up to 2018. In their larger sample 83.4% of upgrades kept to the rule. Non-major releases that broke it fell from 67.7% in 2005 to 16.0% in 2018. Only 7.9% of the clients would have been hit, because most breaking changes touch parts that no client uses. On the older data, by the new method, 30.5% of non-major releases still broke the rule, close to the first study's 29.0%.<sup data-s="ochoa"></sup> So that share holds for the first study's own years. But the new method did tell the kinds of release apart: on the same older data a breaking change turned up in 72.7% of major releases, 50.1% of minor ones and 24.2% of patches.<sup data-s="ochoa"></sup> The first number said something after all, though not enough to rely on.</p>
 <p>Both looked only at whether compiled code still fits. And both are about libraries, where the user picks the day to upgrade. With a service like Billing, the provider picks it. The 2024 study in the lesson compares published descriptions, so it can't say who was calling or whether anything failed. No study of private interfaces inside companies turned up.</p></div></details>
 <details><summary>Where this stops working</summary><div>
 <ul>
@@ -1332,6 +1332,11 @@ sources([
 "aws-idem"
 ],
 [
+"PostgreSQL documentation, \"Transaction Isolation\". Excerpts read. What happens at repeatable read isn't spelled out there for this kind of insert, and was tried on PostgreSQL 16.",
+"https://www.postgresql.org/docs/current/transaction-iso.html",
+"pgiso"
+],
+[
 "\"The Idempotency-Key HTTP Header Field\", IETF Internet-Draft, version 09, November 2026. A work in progress and not yet a standard. Excerpts read.",
 "https://www.ietf.org/archive/id/draft-ietf-httpapi-idempotency-key-header-09.html",
 "idemkey"
@@ -1357,6 +1362,11 @@ sources([
 "helland"
 ],
 [
+"Confluent, \"Kafka Consumer Design: Consumers, Consumer Groups, and Offsets\", product documentation. Excerpts read.",
+"https://docs.confluent.io/kafka/design/consumer-design.html",
+"kafkagroup"
+],
+[
 "Rodrigo Laigner and others, \"Data Management in Microservices: State of the Practice, Challenges, and Research Directions\", VLDB 2021. Excerpts read.",
 "https://www.arxiv.org/pdf/2103.00170",
 "laigner"
@@ -1375,6 +1385,11 @@ sources([
 "Jim Gray and Leslie Lamport, \"Consensus on Transaction Commit\", ACM Transactions on Database Systems, 2006. Excerpts read, in the arXiv version.",
 "https://arxiv.org/pdf/cs/0408036",
 "gray"
+],
+[
+"Microsoft, \"Require properties for deserialization\", .NET documentation. Excerpts read.",
+"https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/required-properties",
+"netreq"
 ],
 [
 "Souhaila Serbout and Cesare Pautasso, \"How Many Web APIs Evolve Following Semantic Versioning?\", 2024. Excerpts read.",
@@ -1426,7 +1441,7 @@ sources([
 "https://rfc-editor.org/rfc/rfc8594",
 "rfc8594"
 ]
-],"Each number with a note was read in the source named here. Where an entry says excerpts or abstract, only that part was read. The supply company, its systems, its amounts and the other cases are invented. The sums follow from the assumptions beside them. Advice without a note is practice, including the table of notice periods and the plan for ending an old version.");
+],"Each number with a note was checked against the source named here, last on January 2, 2027. Where an entry says excerpts or abstract, only that part was read. The supply company, its systems, its amounts and the other cases are invented. The sums follow from the assumptions beside them. Advice without a note is practice, including the table of notice periods and the plan for ending an old version.");
 views([['start','Start'],['Lessons',menu],['Reviews',['review-1','review-2']],['project','Project'],['sources','Sources']]);
 }
 </script>
