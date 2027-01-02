@@ -36,7 +36,13 @@ to use now, and strategic ones, for judgment over a longer horizon.
 
 | Course | What it teaches | What's in it |
 | --- | --- | --- |
-| [ARCH-100](ARCH-100/README.md) | Software architecture: what a change costs, what design makes it cheaper, whether the design holds up | Ten lessons and two projects |
+| [ARCH-099](ARCH-099/README.md) | Schools of thought in architecture: three questions about one proposal: what counts as architecture, when to settle it, what should drive it and who decides | Ten lessons, two reviews and a look-up page |
+| [ARCH-100](ARCH-100/README.md) | Software architecture: what a change costs, what design makes it cheaper, whether the design holds up | Ten lessons, two reviews and two projects |
+| [ARCH-101](ARCH-101/README.md) | Interfaces and integration: what two systems promised each other, what to do when a call goes wrong, and how the promise changes | Nine lessons, two reviews and a project |
+| [ARCH-102](ARCH-102/README.md) | Data architecture: who owns a fact, who can see it and when, and how data outlives the design | Ten lessons, two reviews and a project |
+| [ARCH-103](ARCH-103/README.md) | Quality attributes: designing for speed, load, failure and attack, and choosing between them | Ten lessons, two reviews and a project |
+| [ARCH-104](ARCH-104/README.md) | Replacing and evolving systems: whether to replace, wrap or leave an old system, and how to get across without stopping the business | Ten lessons, two reviews and a project |
+| [ARCH-105](ARCH-105/README.md) | Deployment architecture: how many pieces to ship, where they run and who shares them, and what it costs | Nine lessons, two reviews and a project |
 
 <!-- end ARCH -->
 
