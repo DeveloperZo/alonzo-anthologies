@@ -47,4 +47,4 @@ The Sources view lists every work and says which were read only in part. Evidenc
 
 ## Files
 
-[index.html](index.html) is the whole course. Its shared blocks come from `../shared` through `node sync.mjs`. Lesson 8's sum (31 parts, 60 hours, $90, 250 hours of upkeep for each of 12 teams) is repeated in its figure and its worked example.
+[index.html](index.html) is the whole course. Its shared blocks come from `../shared` through `node sync.mjs`. Lesson 8's sum (31 parts, 45 hours saved, $90, 250 hours of upkeep for each of 12 teams) is repeated in its figure and its worked example.
