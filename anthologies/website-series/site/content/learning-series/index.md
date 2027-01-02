@@ -54,27 +54,27 @@ A memo proposes splitting Billing into its own service, and three colleagues obj
 
 ### [ARCH-100: Software architecture](/learning-series/ARCH-100/)
 
-What will this change cost, what design would make it cheaper, and will that design hold up? Ten lessons, two reviews and two projects, for engineers and engineering managers who have shipped and run production systems.
+What will this change cost, what design would make it cheaper, and will that design hold up? Twelve lessons, two reviews and two projects, for engineers and engineering managers who have shipped and run production systems.
 
 ### [ARCH-101: Interfaces and integration](/learning-series/ARCH-101/)
 
-A customer pays twice because one reply got lost. Nine lessons on making two systems that depend on each other reliable: what they agreed, what silence means, how to ask again safely, and how to change an interface that others use.
+A customer pays twice because one reply got lost. Ten lessons on making two systems that depend on each other reliable: what they agreed, what silence means, how to ask again safely, and how to change an interface that others use.
 
 ### [ARCH-102: Data architecture](/learning-series/ARCH-102/)
 
-Three screens show one customer three different balances. Ten lessons on deciding which is right: who owns a fact, what happens when two people change it at once, how old a copy may be, and how to keep data for years.
+Three screens show one customer three different balances. Twelve lessons on deciding which is right: who owns a fact, what happens when two people change it at once, how old a copy may be, and how to keep data for years.
 
 ### [ARCH-103: Quality attributes](/learning-series/ARCH-103/)
 
-A large customer wants speed, uptime and security written into the contract. Ten lessons on what you can promise, what it takes to keep, and what you give up for it.
+A large customer wants speed, uptime and security written into the contract. Eleven lessons on what you can promise, what it takes to keep, and what you give up for it.
 
 ### [ARCH-104: Replacing and evolving systems](/learning-series/ARCH-104/)
 
-The billing system is fifteen years old, still right every month, and everybody wants it gone. Ten lessons, from finding out what is really wrong with it to switching it off.
+The billing system is fifteen years old, still right every month, and everybody wants it gone. Eleven lessons, from finding out what is really wrong with it to switching it off.
 
 ### [ARCH-105: Deployment architecture](/learning-series/ARCH-105/)
 
-One application, four teams, a customer who wants its own copy and a second country. Nine lessons on how many pieces to ship, where to run them, and what that costs.
+One application, four teams, a customer who wants its own copy and a second country. Eleven lessons on how many pieces to ship, where to run them, and what that costs.
 
 <!-- end ARCH -->
 

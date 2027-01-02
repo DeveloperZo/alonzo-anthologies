@@ -14,7 +14,7 @@ of the architecture zoo series:
 
 > The ultimate purpose of architecture is to understand, manipulate, and predict the cost of change.
 
-Ten lessons with tactical and strategic exercises, two reviews and two projects.
+Twelve lessons with tactical and strategic exercises, two reviews and two projects.
 
 - **Take it:** [the course](https://alonzo-anthologies.pages.dev/learning-series/ARCH-100/)
 
@@ -25,33 +25,37 @@ The approach, look and standard are shared with every course: see the [course gu
 The company that all ARCH courses share sells workshop and office supplies through its own order platform.
 The reader leads engineering. Finance asks for a 50% cancellation fee, live this month. The reader finds out
 what it costs, decides on one Refunds module inside Orders that would make the next request cheaper, and
-finds about a year later that the Support console never moved to it. Each lesson starts where the last one ended,
+finds about a year later that the Support console never moved to it. The module saves work only when a refund rule
+reaches both Orders and Support: four such changes a year are forecast in lesson 3, and none has come by lesson 11.
+A second case, the rules for the delivery charge, carries the arithmetic in lessons 3 and 4. Each lesson starts where the last one ended,
 so a change to the story in one lesson usually reaches the next ones.
 
 ## Lessons
 
-Three questions hold the course together: What will it cost? (1 to 3) What design would make the next one
-cheaper? (4 to 7) Will the design hold up? (8 to 10) Other courses link to the lessons by number, so keep
+Three questions hold the course together: What will it cost? (1 to 4) What design would make the next one
+cheaper? (5 to 9) Will the design hold up? (10 to 12) Other courses link to the lessons by number, so keep
 the numbers and subjects.
 
 | # | Lesson | Core concept | Its case |
 | --- | --- | --- | --- |
-| 1 | Change impact | Reach of a change, shared assumptions, three kinds of structure | The fee, the report and the Support console |
+| 1 | Change impact | Reach of a change, shared assumptions | The fee, the report and the Support console |
 | 2 | Quality attribute scenarios | Six-part scenarios, drivers | "Make the next one easy" |
-| 3 | The economics of change | Break-even, uncertainty, options | Three copies of a price list or one service |
-| 4 | Modules and interfaces | Information hiding, interfaces | The statement service, then Refunds |
-| 5 | Duplication | Duplicated rules, lookalikes, copied facts | Three matching pairs in a pull request |
-| 6 | Business rules and state | Facts and derived values, feature interaction | A $1,000 credit and a refund that's $400 wrong |
-| 7 | Architectural styles | Styles, changing a message others read | What happens after a cancellation |
-|   | Review 1 | Lessons 1 to 7 | Invoices that can be extended |
+| 3 | The economics of change | Break-even, the cost of a change over time | Three copies of the delivery rules or one service |
+| 4 | Deciding with an uncertain forecast | The cost of each mistake, how sure you have to be, options | Weekly delivery offers that may not last |
+| 5 | Modules and interfaces | Information hiding, interfaces | The statement service, then Refunds |
+| 6 | Duplication | Duplicated rules, lookalikes, copied facts | Three matching pairs in a pull request |
+| 7 | Business rules and stored facts | Facts and derived values, feature interaction | A $1,000 credit and a refund that's $400 wrong |
+| 8 | Architectural styles | Calls or announcements, styles and their constraints | What happens after a cancellation |
+| 9 | Changing an interface that others use | Expand and contract | A refund message that needs a currency |
+|   | Review 1 | Lessons 1 to 9 | Invoices that can be extended |
 |   | Project 1: Change audit | Tactical: what changes cost in a system you run | |
-| 8 | Conway's law and ownership | Conway's law, counting teams, ownership | A proposal to reorganize |
-| 9 | Erosion and decision records | Reflexion models, erosion and drift, decision records | Parcels sent for cancelled orders |
-| 10 | Trade-off analysis | Sensitivity and trade-off points, a defense that can turn out wrong | Sixteen furnaces, then where Refunds runs |
+| 10 | Conway's law and ownership | Conway's law, counting teams, ownership | A proposal to reorganize |
+| 11 | Erosion and decision records | Reflexion models, erosion, decision records | Parcels sent for cancelled orders |
+| 12 | Trade-off analysis | Sensitivity and trade-off points, the way there, a defense that can turn out wrong | Where cancelling runs, then sixteen furnaces |
 |   | Review 2 | The whole course | Changing the attendee on a course booking |
 |   | Project 2: Decision dossier | Strategic: a real decision, prepared for review | |
 
-Coupling and cohesion, dependency cycles, propagation cost, layers, the outbox and most of the evidence
+The three kinds of structure, coupling and cohesion, dependency cycles, drift, propagation cost, layers, the outbox and most of the evidence
 are in closed folds under "Going deeper". The main line doesn't need them.
 
 ## Checked against university courses
@@ -61,8 +65,8 @@ Topics were compared with published syllabi for
 [17-635](https://mse.s3d.cmu.edu/0_documents/syllabi/sp2024/17635-d3-sp2024-software-architecture.pdf) and
 [17-423](https://cmu-swdesign.github.io/), and
 [George Mason SWE 621](https://people.cs.gmu.edu/~tlatoza/teaching/swe621s21/home.html).
-Drivers, quality attributes, modularity, styles, evaluation, documentation of decisions, erosion and a
-project are in all or most of them, and are here.
+Quality attributes, modularity, styles and a project are in most of them. Drivers, evaluation,
+documentation of decisions, and keeping code in line with its design are each in one or two. All are here.
 
 Left out on purpose:
 
