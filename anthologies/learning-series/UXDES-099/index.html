@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UXDES-099: Schools of thought in design</title>
+<meta name="description" content="Eight lessons on what people have meant by good design: fit, thinking, situations, experience, inquiry, participation and values.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600&display=swap">
+<style>
+/* shared/course.css: start */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17201d);--ink:light-dark(#20262b,#eef3ef);--soft:light-dark(#56616b,#aebbb4);--line:light-dark(#cfd6db,#41504a);--wash:light-dark(#f3f6f7,#1f2b27);
+--blue:light-dark(#1c5db8,#8dbdf7);--green:light-dark(#1d7440,#86d6a1);--orange:light-dark(#b85300,#ffb266);--pink:light-dark(#bd2058,#ff94b5);--strip:light-dark(#ffe8cf,#4a3015)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+/* blue: given or recorded. orange: moving or connecting. green: holds. pink: goes wrong or unknown. */
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+nav{border-bottom:1px solid var(--line);background:var(--bg);position:relative;z-index:5}
+nav>div{max-width:1080px;margin:auto;padding:0 16px;display:flex;flex-wrap:wrap;gap:0 4px;position:relative}
+nav a,nav button{font:500 15.5px/1.3 Inter,system-ui,"Segoe UI",sans-serif;color:var(--soft);background:none;text-decoration:none;border:0;border-radius:0;margin:0;min-height:46px;padding:12px 11px 10px;border-bottom:3px solid transparent;cursor:pointer}
+nav a:hover,nav button:hover{color:var(--ink)}
+nav [aria-current]{color:var(--ink);font-weight:600;border-color:var(--orange)}
+nav button::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 3px 8px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
+nav button[aria-expanded=true]::after{transform:rotate(225deg);margin-bottom:0}
+.menu{position:absolute;top:100%;left:0;width:min(400px,calc(100vw - 32px));max-height:min(70vh,560px);overflow-y:auto;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:0 0 6px 6px;box-shadow:0 12px 28px rgb(0 0 0/.18)}
+.menu[hidden]{display:none}
+.menu a{display:flex;align-items:center;min-height:44px;padding:8px 12px;border:0;border-radius:4px;color:var(--ink);font-weight:400}
+.menu a:hover,.menu a[aria-current]{background:var(--wash)}
+.menu h2{font:600 14px/1.3 Inter,system-ui,"Segoe UI",sans-serif;color:var(--soft);margin:0;padding:12px 12px 4px}
+.menu p{margin:0;padding:8px 12px;font-size:14.5px;color:var(--soft)}
+main{max-width:1080px;margin:auto;padding:clamp(20px,4vw,44px) 16px 72px}
+section[hidden]{display:none}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-weight:600;line-height:1.18;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,42px);margin:0 0 14px}
+h2{font-size:25px;margin:44px 0 10px}
+h3{font-size:18.5px;margin:0 0 6px}
+p{margin:0 0 14px;max-width:66ch}
+ol,ul{margin:0 0 14px;padding-left:1.4em;max-width:66ch}li{margin:0 0 8px}
+a{color:var(--blue)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 44px;align-items:start}
+svg{display:block;width:100%;max-width:560px;margin:0 auto;height:auto}
+svg text{font-family:Inter,system-ui,"Segoe UI",sans-serif;fill:var(--ink);font-size:16px;font-weight:500}
+svg .s{font-size:14px;fill:var(--soft);font-weight:400}
+.change{background:var(--strip);padding:14px 18px;margin:0 0 20px;font-size:18px;border-radius:4px}
+.change b{font:600 18.5px/1.2 "Source Serif 4",Georgia,"Times New Roman",serif;display:block;margin-bottom:4px}
+.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;margin:0 0 20px}
+.parts div{border-top:1px solid var(--line);padding:10px 0 12px}
+.parts p{margin:0}
+.btn,button{display:inline-block;font:600 16px Inter,system-ui,"Segoe UI",sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:11px 20px;min-height:46px;text-decoration:none;cursor:pointer;margin:6px 10px 0 0}
+.plain{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+input{width:21px;height:21px;margin:0;flex:none;accent-color:var(--orange)}input[type=range]{width:100%;flex:1 1 auto}
+fieldset{border:0;margin:0 0 10px;padding:0}legend{font-weight:700;padding:0}
+select{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--ink);border-radius:6px;min-height:46px;padding:0 10px;width:100%}
+button:disabled{opacity:.45;cursor:default}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;border-top:1px solid var(--line);padding-top:12px}
+.out strong{font:600 25px/1.2 "Source Serif 4",Georgia,"Times New Roman",serif;display:block}
+.out p{margin:0 0 8px}
+.bad{color:var(--pink)}.ok{color:var(--green)}
+#say{min-height:5em;margin-top:8px}
+.steps>div{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr);gap:4px 28px;border-top:1px solid var(--line);padding:14px 0}
+.steps p{margin:0}
+.steps>.now{background:var(--strip);padding-inline:12px;margin-inline:-12px;border-radius:4px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px;margin:0 0 24px}
+.small{font-size:15px;color:var(--soft)}
+.stairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;margin:0 0 20px}
+.stairs div{border:1px solid var(--line);border-bottom:0;padding:12px 12px 16px;border-radius:6px 6px 0 0}
+.stairs div:first-child{border-color:var(--orange)}
+.stairs p{margin:0;font-size:16px}
+sup a{text-decoration:none;padding:0 2px}
+#notes li{font-size:15px;overflow-wrap:anywhere}
+.lead{font-size:18.5px;line-height:1.55}
+/* the course's main questions, on top of each lesson, the current one marked */
+.where{list-style:none;display:flex;flex-wrap:wrap;gap:6px 0;padding:0;margin:0 0 26px;max-width:none;font-size:14.5px;color:var(--soft)}
+.where li{margin:0;border-top:3px solid var(--line);padding:7px 18px 0 0;flex:1 1 90px}
+.where .on{border-color:var(--orange);color:var(--ink);font-weight:600}
+/* definition, worked steps, proof, table, problems, readings, back and next */
+.def{border:1px solid var(--blue);border-radius:4px;padding:12px 18px;margin:0 0 20px;max-width:calc(66ch + 40px)}
+.def p{margin:0 0 6px}.def p:last-child{margin:0}
+.work{list-style:none;counter-reset:w;padding:0;max-width:none}
+.work>li{counter-increment:w;position:relative;padding:2px 0 2px 46px;margin:0 0 12px}
+.work>li::before{content:counter(w);position:absolute;left:0;top:0;font:600 21px/1.25 "Source Serif 4",Georgia,"Times New Roman",serif;color:var(--orange)}
+.eq{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-size:19px;line-height:1.45;margin:0 0 16px;padding-left:22px}
+.scroll{overflow-x:auto;margin:0 0 20px}
+table{border-collapse:collapse;font-size:16px;line-height:1.4;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:9px 18px 9px 0;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--soft)}
+.proof td:first-child{color:var(--soft);width:2.5em}.proof td:last-child{color:var(--orange)}
+.problems{padding-left:1.6em;max-width:calc(66ch + 1.6em)}.problems>li{padding:14px 0 6px;margin:0;border-top:1px solid var(--line)}
+.kind{color:var(--soft);font-size:15px}
+summary{cursor:pointer;color:var(--blue);min-height:44px;display:flex;align-items:center}
+details>div{background:var(--wash);padding:12px 16px;margin:0 0 12px;border-radius:4px}details>div>:last-child{margin-bottom:0}
+/* an exercise is tactical (use it now) or strategic (judgment, over a longer horizon) */
+.sort-of{margin:26px 0 10px;padding-left:12px;border-left:4px solid var(--blue)}.sort-of.strategic{border-color:var(--orange)}
+.part{margin:22px 0 8px;font-size:21px}
+/* one closed answer under a whole case, in a review or a project */
+.mark{border-top:3px solid var(--green);margin:30px 0 0;padding-top:4px;max-width:calc(66ch + 40px)}.mark>summary{font-weight:600;font-size:17.5px;color:var(--ink)}
+.mark li{margin-bottom:12px}
+.crumb{font-size:15px;color:var(--soft)}
+.pager{margin-top:36px;border-top:1px solid var(--line);padding-top:12px}
+pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;font-size:15px;line-height:1.5;margin:0 0 18px;max-width:calc(66ch + 32px)}
+@media(max-width:760px){nav>div{padding:0 8px;gap:0}nav a,nav button{padding-inline:8px;font-size:14.5px}nav button::after{margin-left:5px}.two,.parts,.steps>div{grid-template-columns:minmax(0,1fr)}.stairs{grid-template-columns:minmax(0,1fr);gap:0}.stairs div{padding-top:12px!important;border-bottom:0;border-radius:0}.out{gap:12px}.out strong{font-size:22px}}
+/* shared/course.css: end */
+/* every UXDES page: drawings wider than a column, a drawn screen, and a panel to operate */
+.wide svg{max-width:820px}.fig{margin:0 0 22px}
+.ui{border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin:0 0 20px;max-width:560px;background:var(--bg)}
+.ui h3{font-family:Inter,system-ui,sans-serif;font-size:17px}.ui p{margin:0 0 10px}.ui>:last-child{margin-bottom:0}
+.ui input[type=text]{width:100%;height:44px;font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--soft);border-radius:4px;padding:0 10px}
+.ui label.f{display:block;font-weight:600;min-height:0;margin:0 0 4px;cursor:default}.ui .hint{color:var(--soft);font-size:15px;margin:0 0 6px}
+.ui .err{color:var(--pink);font-weight:600;margin:0 0 6px}
+.cap{font-size:15px;color:var(--soft);margin:0 0 6px;font-weight:600}
+.lab{background:var(--wash);border-radius:6px;padding:16px 18px;margin:0 0 24px;max-width:820px}.lab>:last-child{margin-bottom:0}
+.lab label{display:block;min-height:0;margin:0 0 12px}.lab label.pick{display:flex}
+.opts{display:flex;flex-wrap:wrap;gap:0 4px;margin:0 0 10px}.opts button,.lab button.o{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--soft)}
+.opts button.yes{box-shadow:inset 0 0 0 3px var(--green);opacity:1}.opts button.no{box-shadow:inset 0 0 0 3px var(--pink);opacity:1}
+.q{font-size:18px}.why{min-height:3.2em}
+</style>
+</head>
+<body>
+<nav aria-label="Course"><div id="nav"></div></nav>
+<main>
+<section id="v-start">
+<p class="crumb"><a href="../">Learning series</a> / UXDES-099: Schools of thought in design</p>
+<h1>What makes a design good?</h1>
+<p class="lead">Ask five competent designers and you can get five answers, each with decades of work behind it. This course shows where the answers come from, so you can tell which one a colleague is giving you and when it fits.</p>
+<h2>One payment, three questions</h2>
+<div class="two"><div>
+<p>A clerk in accounts payable releases a payment to a supplier. It should have been $4,800. It was $48,000. The screen asked "Are you sure?" and the clerk clicked Yes, as on the other 60 payments that day. The bank returns the money a week later.</p>
+<p>What was wrong with the design? Three questions pull that apart:</p>
+<ol class="work">
+<li><b>Can people operate it?</b> Could the clerk see the amount, read it and catch the slip?</li>
+<li><b>What is using it really like?</b> What was going on around the clerk, and how did the work feel?</li>
+<li><b>Who decides what it should be?</b> Who chose the screen, the daily quota and who carries the blame?</li></ol>
+</div><div id="hero" class="fig"></div></div>
+<p>Each question has its own history, its own methods and its own idea of a good result. People who argue about a design are often answering different ones.</p>
+<h2>The course, in three parts</h2>
+<div id="lessons"></div>
+</section>
+
+<section id="v-lesson-1">
+<h1>Lesson 1: Fitting the machine to the person</h1>
+<p>The first explanation anybody gives for the $48,000 payment is that the clerk was careless. The remedy follows from it: a reminder, some training, a note in a file. This is the belief that the oldest school in the field was built to break.</p>
+<h2>270 errors, and no careless pilots</h2>
+<p>In 1947 Paul Fitts and Richard Jones collected accounts of 270 mistakes that pilots had made when reading aircraft instruments. Each had been counted as pilot error. Sorted by what the pilot had been looking at, they fell into a handful of kinds.<sup data-s="fitts47"></sup></p>
+<div id="f1" class="wide fig"></div>
+<p>The most common single mistake was reading the altimeter wrong by exactly 1,000 feet. Thirty-six pilots described it. The instrument had several pointers that had to be combined, and experienced pilots misread it too. When many different people make the same mistake at the same place, the place is the better explanation.</p>
+<p>The authors concluded that "it should be possible to eliminate most of the errors by proper design of instruments", given research on how people read them.</p>
+<div class="def"><p><b>Human factors</b> (also <i>ergonomics</i>): the study of how people's bodies and senses fit the equipment they use, and the design of equipment to fit them.</p><p><b>Use error:</b> a mistake in using a system, named so that nobody has yet been blamed. Whether the cause was the person, the screen or the work is what you then find out.</p></div>
+<h2>Worked example: the payment screen</h2>
+<ol class="work">
+<li><p><b>Collect the cases.</b> Accounts payable has 11 wrong payments on record this year. Read all of them, not only the large one.</p></li>
+<li><p><b>Sort by place and kind.</b> Seven of the 11 are off by a factor of ten. All seven were typed into the same field. Four clerks made them, two with more than ten years in the job.</p></li>
+<li><p><b>Look at the place.</b> The field shows <code>48000</code> with no separator, no currency and no supplier history beside it.</p></li>
+<li><p><b>Change the place.</b> Show <b>$48,000.00</b> as it's typed. Beside it, show "Usual payment to this supplier: $4,300 to $5,100".</p></li>
+<li><p><b>Count again.</b> If tenfold errors stop and the other four kinds continue at the same rate, the change did it. One more reminder about care would have predicted no such pattern.</p></li></ol>
+<h2>The evidence, and the case against it</h2>
+<p>The best-known story of this school is about the B-17 bomber. Its landing gear and flap switches sat side by side and felt the same, and some pilots raised the wheels when they meant to raise the flaps. The psychologist Alphonse Chapanis put a wheel-shaped knob on one and a wedge on the other. A popular account says the accidents "dropped to zero overnight".<sup data-s="hall"></sup> It gives no accident counts, before or after, so treat the repair as sound and the zero as a legend.</p>
+<p>The 1947 report has a limit as well. Its errors came from pilots who remembered them and were willing to tell. Errors that were never noticed, or that killed the crew, aren't in it. The percentages describe the reports and not the risk of each instrument.</p>
+<h2>Where it stops working</h2>
+<p>This school needs a task with a right answer: the altitude was 4,000 feet, the payment was $4,800. It has little to say about a product nobody is obliged to use, or about whether 60 payments an hour was a reasonable thing to ask. It can make a bad job easier to do quickly.</p>
+<h2>Exercises</h2>
+<div id="x-1"></div>
+<h2>Reading</h2>
+<p><a href="https://apps.dtic.mil/sti/pdfs/ADA800143.pdf">Fitts and Jones, 1947</a>. Look for how the pilots describe what they saw, and how rarely the description needs the word careless.</p>
+</section>
+
+<section id="v-lesson-2">
+<h1>Lesson 2: The user as a processor of information</h1>
+<p>Fitting a knob to a hand needs measurements of hands. A screen asks for something else: seeing, remembering, deciding. The next school took its picture of a person from the computer itself. Information comes in, is processed at a limited speed, and goes out as action. If that's right, you should be able to predict a design's performance before anybody uses it.</p>
+<h2>A prediction you can check</h2>
+<p>A button sits 800 pixels from the pointer and is 40 pixels wide. You can make it worse in two ways: move it twice as far away, or make it half as wide. Which costs more time? Decide, then try both.</p>
+<div class="lab">
+<label for="fd">Distance to the button: <b id="fdv"></b><input type="range" id="fd" min="100" max="1600" step="100" value="800"></label>
+<label for="fw">Width of the button: <b id="fwv"></b><input type="range" id="fw" min="10" max="200" step="10" value="40"></label>
+<div id="f2" class="wide"></div>
+<div class="out" aria-live="polite"><p>Difficulty<strong id="fid"></strong></p><p>Predicted time with a mouse<strong id="fmt"></strong></p></div>
+</div>
+<p>They cost the same. Only the ratio of distance to width counts, and because of the logarithm each doubling adds about the same amount again. That's why a large target is worth most where targets are small and far away, and why making a big button bigger still gains almost nothing.</p>
+<div class="def"><p><b>Fitts's law:</b> the time to reach a target rises with its index of difficulty, ID = log<sub>2</sub>(D / W + 1), where D is the distance and W the width. Time = a + b × ID, with a and b measured for each device.<sup data-s="mack"></sup></p><p>The panel uses a = 230 ms and b = 166 ms per bit, which one paper worked out for pointing with a mouse.</p></div>
+<h2>Worked example: two payments screens</h2>
+<p>A clerk approves 60 payments an hour. In design A the Approve button is 24 pixels wide and 900 from where the pointer rests. In design B it's 120 wide and 300 away.</p>
+<ol class="work">
+<li><p><b>A:</b> ID = log<sub>2</sub>(900/24 + 1) = log<sub>2</sub>(38.5) = 5.27 bits. Time = 230 + 166 × 5.27 = 1,104 ms.</p></li>
+<li><p><b>B:</b> ID = log<sub>2</sub>(300/120 + 1) = log<sub>2</sub>(3.5) = 1.81 bits. Time = 230 + 166 × 1.81 = 530 ms.</p></li>
+<li><p><b>Difference:</b> about 0.57 seconds a payment, or 34 seconds an hour.</p></li>
+<li><p><b>Judge it.</b> Real, and small. If checking the amount takes ten seconds, the button isn't where the time goes. The model is most useful here for telling you to work on something else.</p></li></ol>
+<h2>The evidence, and the case against it</h2>
+<p>Fitts's law is among the best-supported regularities in the field. The numbers inside it are less tidy. The same 1992 paper lists six studies of the mouse. Their slopes run from 83 to 430 milliseconds a bit, a fivefold spread.<sup data-s="mack"></sup> So trust the model to say which of two layouts is quicker to point at. Don't trust its milliseconds for your users until you've measured.</p>
+<p>The deeper objection is about the picture of the person. A processor does one task, already knows its goal and has nobody else in the room. Lesson 3 takes that up.</p>
+<h2>Where it stops working</h2>
+<p>It predicts practiced, error-free actions. It says nothing about somebody who doesn't know that the button exists, misreads the label, or shouldn't be approving the payment at all.</p>
+<h2>Exercises</h2>
+<div id="x-2"></div>
+<h2>Reading</h2>
+<p><a href="https://yorku.ca/mack/GI92.html">MacKenzie and Buxton's 1992 paper on applying Fitts's law to screens</a>. Look at the table of mouse studies, and ask what differed between the slowest and the fastest.</p>
+</section>
+
+<section id="v-lesson-3">
+<h1>Lesson 3: Plans and situations</h1>
+<p>Both schools so far assume that work follows steps. Write down the steps, support each one, and the system fits. The belief is natural if you've ever written a process document. Then you sit beside somebody doing the work.</p>
+<div class="change"><b>What the process says, and what the clerk does</b>Process: open invoice, match to order, approve. The clerk: opens the invoice, sees a supplier who always bills in two halves, checks a paper list taped to the monitor, asks a colleague whether the first half went out, and then approves.</div>
+<p>Nothing in the second half is a failure to follow the process. It's how the process gets done.</p>
+<div id="f3" class="wide fig"></div>
+<h2>Plans are resources</h2>
+<p>Lucy Suchman studied people using a large photocopier at Xerox. It had been given an expert help system that guessed the user's plan and gave instructions to match. She recorded what people did and what the machine could detect of it. Her argument was that plans don't control what people do. People act on the circumstances in front of them and use a plan as one resource among several. In her words, plans are "inherently vague", because they have to leave room for what can't be foreseen.<sup data-s="such"></sup></p>
+<p>The machine had only its model of a plan and a few sensors. The user had the whole situation. When the two drifted apart, neither could tell.</p>
+<div class="def"><p><b>Situated action:</b> the view that what people do is worked out in the particular circumstances, and that a plan is something they consult, adapt and refer to afterward. It isn't a program that runs them.</p><p><b>Workaround:</b> something people do to get the work done that the system didn't provide for. Here it counts as evidence about the design.</p></div>
+<h2>Worked example: reading a taped note</h2>
+<ol class="work">
+<li><p><b>Notice the object.</b> A paper list of 14 suppliers is taped to the monitor.</p></li>
+<li><p><b>Ask what it's for, while it's being used.</b> "These ones split their bills. If I don't check, I pay twice."</p></li>
+<li><p><b>Say what the system is missing.</b> It matches one invoice to one order. These suppliers send two invoices to one order.</p></li>
+<li><p><b>Resist the quick fix.</b> Adding a step "check for split bills" to all 60 payments slows the 46 or so that don't need it, and the clerks will click through it.</p></li>
+<li><p><b>Support the judgment.</b> Show earlier invoices against the same order, only when there are some. The clerk still decides.</p></li></ol>
+<h2>The evidence, and the case against it</h2>
+<p>Suchman's evidence is close analysis of a small number of recorded encounters with one machine. It shows that the plan model can fail, and how. It can't say how often. Her own later critics and defenders still argue about how far plans do shape action, and plenty of work, from a pilot's checklist to a surgical count, is made safer by following steps exactly.</p>
+<p>A reasonable reading today: find out which kind of work you have before you choose between guiding people and informing them.</p>
+<h2>Where it stops working</h2>
+<p>It's far better at showing what's wrong with a design than at telling you what to draw. "It depends on the situation" is true, and a team can't build it. Somebody still has to decide what the screen shows.</p>
+<h2>Exercises</h2>
+<div id="x-3"></div>
+<h2>Reading</h2>
+<p><a href="https://www.cs.colby.edu/courses/J16/cs267/papers/Suchman-PlansAndSituatedActions.pdf">Suchman, <i>Plans and Situated Actions</i></a>. Read the opening comparison of two ways to navigate at sea, and decide which describes your last project.</p>
+</section>
+
+<section id="v-lesson-4">
+<h1>Lesson 4: Experience</h1>
+<p>When computers left the office, people could walk away from a product. A music player or a family calendar has no approval rate. The common belief is that liking a product follows from its being easy to use. If so, usability is enough, and looks are decoration.</p>
+<h2>Looks and use pull on each other</h2>
+<p>In the 1990s researchers in Japan showed people 26 layouts of a cash machine. People rated how attractive each was and how easy it looked to use. The two ratings went together, with a correlation of 0.59. Noam Tractinsky expected the effect to be weaker in Israel, ran it again, and found it stronger: 0.92.<sup data-s="trac"></sup></p>
+<div id="f4" class="wide fig"></div>
+<p>Notice what was rated: how easy it <i>looked</i>, before anybody had used it. Once people are at work, the links between measures get much weaker. Across 73 sets of data from usability studies, people who succeeded more often were only slightly more satisfied: the average correlation was 0.16.<sup data-s="hornbaek"></sup></p>
+<p>So a product has at least two things to be judged on, and doing well on one doesn't settle the other.</p>
+<div class="def"><p><b>User experience</b> (ISO 9241): a "user's perceptions and responses that result from the use and/or anticipated use of a system, product or service".<sup data-s="iso"></sup> It starts before use and goes on after.</p><p><b>Pragmatic quality:</b> how well the product helps somebody get a thing done. <b>Hedonic quality:</b> what it gives beyond that, such as pleasure, interest or a sense of who you are. The pair of terms is usually credited to Marc Hassenzahl.</p></div>
+<h2>Worked example: why did they stop using it?</h2>
+<p>A company gives staff a wellbeing app. In tests, everyone finished every task. After two months, 8% still open it.</p>
+<ol class="work">
+<li><p><b>Separate the qualities.</b> The pragmatic side was tested and passed. Nobody asked about the other.</p></li>
+<li><p><b>Ask for a story, not a score.</b> "Tell me about the last time you opened it." Several people say the same thing: "It felt like my employer checking on me."</p></li>
+<li><p><b>Name the need.</b> That's about autonomy. No easier screen will repair it.</p></li>
+<li><p><b>Change the right thing.</b> Say who can see what, move the data out of the company's reach, and let people choose what it tracks. Or drop the app.</p></li></ol>
+<h2>The evidence, and the case against it</h2>
+<p>When 45 students described their best and worst recent experiences with products, feelings of autonomy and competence stood out in the best ones and were missing from the worst.<sup data-s="partala"></sup> That's 45 students recalling extremes, so it's a hint about which needs matter and not a measure of them. In the same study the free descriptions, above all of bad experiences, were mainly about pragmatic things. People notice usability when it's absent.</p>
+<p>The objection to this school is that experience can't be designed. You can design a screen. What it's like to use belongs to the person, the day and the setting. Many in the field accept that and say they design <i>for</i> an experience.</p>
+<h2>Where it stops working</h2>
+<p>Delight is the wrong aim for a tool somebody must use 60 times an hour. It can also be used to sell: a product can be engaging because it serves people or because it's hard to put down, and the usual measures don't separate those. <a href="../UXDES-105/#lesson-5">UXDES-105, lesson 5</a> returns to that.</p>
+<h2>Exercises</h2>
+<div id="x-4"></div>
+<h2>Reading</h2>
+<p><a href="https://chi1997.acm.org/proceedings/paper/nt.html">Tractinsky, "Aesthetics and apparent usability", 1997</a>. Look for what he thought would happen, and how he tests whether the result came from the questionnaire itself.</p>
+</section>
+
+<section id="v-review-1">
+<h1>Review 1: lessons 1 to 4</h1>
+<p>The questions don't say which lesson they need. Commit to an answer before you open one.</p>
+<div id="x-r1"></div>
+</section>
+
+<section id="v-lesson-5">
+<h1>Lesson 5: Design as inquiry</h1>
+<p>So far design has meant improving something whose purpose is known. The usual process says the same: gather requirements, design, build. It rests on the belief that you can state the problem before you work on the solution.</p>
+<h2>A problem that moves</h2>
+<div class="change"><b>"Reduce wrong payments."</b>Is the problem the screen? The supplier's invoice format? The quota of 60? That approval exists at all for payments under $10,000? Each answer makes a different project, and you can't test any of them without starting on a solution.</div>
+<div id="f5" class="wide fig"></div>
+<p>Horst Rittel and Melvin Webber described problems like this in 1973, writing about city planning. They called them wicked, and listed ten properties. Three matter most here: there's "no definitive formulation", there's "no stopping rule", and solutions are "not true-or-false, but good-or-bad". Their sharpest line is that "the formulation of a wicked problem <i>is</i> the problem".<sup data-s="rittel"></sup></p>
+<div class="def"><p><b>Wicked problem:</b> one where stating the problem already takes a side on the solution, so that the two have to be worked out together. The opposite is a <b>tame</b> problem, which can be stated fully, solved and checked. Tame doesn't mean easy.</p><p><b>Iterative design:</b> design, try it with people, measure, and design again, because the first version teaches you what the problem was.</p></div>
+<h2>Three habits that follow</h2>
+<p>In 1985 John Gould and Clayton Lewis named three principles that still describe most good practice: an early focus on users and tasks, empirical measurement, and iterative design. They then asked about 450 designers and developers to write down the steps they'd recommend for designing a system. A quarter of them (26%) mentioned none of the three. Another 35% mentioned only one.<sup data-s="gould"></sup> People in the field found the principles obvious when told, and left them out when asked.</p>
+<h2>Worked example: reframing the payment</h2>
+<ol class="work">
+<li><p><b>Write the problem as given.</b> "Clerks approve wrong amounts."</p></li>
+<li><p><b>Write two rivals at other heights.</b> Lower: "The amount is hard to read." Higher: "People approve payments that no person needs to see."</p></li>
+<li><p><b>Sketch a cheap answer to each.</b> Formatting; a supplier range; automatic release for payments inside the usual range, with a daily report.</p></li>
+<li><p><b>Learn from the sketches.</b> Shown the third, the finance director says auditors require a named person for everything over $2,500. That was a real constraint, and nobody had mentioned it until there was something to object to.</p></li>
+<li><p><b>State the problem again.</b> "For payments over $2,500 and outside the usual range, get real attention from a named person." 60 decisions an hour become about four.</p></li></ol>
+<h2>The evidence, and the case against it</h2>
+<p>The survey shows what people wrote, not what they did, and it's 40 years old. The idea of wicked problems has a cost of its own. It can excuse a team from ever being measured: if solutions are only good or bad, who can say it failed? Rittel and Webber were harder on planners than that. Their tenth property is that "the planner has no right to be wrong".</p>
+<h2>Where it stops working</h2>
+<p>Most design decisions on a working day are tame. The contrast of a label can be calculated. Reopening the problem every week, when it's been framed well enough, is a way of not delivering.</p>
+<h2>Exercises</h2>
+<div id="x-5"></div>
+<h2>Reading</h2>
+<p><a href="https://archive.epa.gov/reg3esd1/data/web/pdf/rittel%2Bwebber%2Bdilemmas%2Bgeneral_theory_of_planning.pdf">Rittel and Webber, "Dilemmas in a general theory of planning", 1973</a>. Read the ten properties and mark the ones your current project has.</p>
+</section>
+
+<section id="v-lesson-6">
+<h1>Lesson 6: Designing with the people who'll use it</h1>
+<p>Each school so far studies users. The designer watches, measures, interprets and then decides. The belief underneath is that the people who do the work are a source of data, and that design is somebody else's job.</p>
+<h2>A cardboard laser printer</h2>
+<p>In 1981 the Nordic graphic workers' union started a project called UTOPIA with researchers in Sweden and Denmark. Newspapers were about to replace page make-up by hand with computers. The printers could wait for a system designed by others, or help to design one.</p>
+<p>Graphic workers can't review a specification for a machine that doesn't exist. They can show how they'd lay out a page with it. So the group built mock-ups: a laser printer made of cardboard, a mouse made of wood, paper menus. Five union members worked through real page make-up on them, and set requirements by doing.<sup data-s="utopia"></sup></p>
+<div id="f6" class="wide fig"></div>
+<div class="def"><p><b>Participatory design</b> (also <i>cooperative design</i>): the people affected by a system take part in designing it, with a real say in the decisions. Asking for their opinion on a finished design isn't this.</p><p><b>Mock-up:</b> a stand-in real enough to work with and cheap enough to change on the spot.</p></div>
+<h2>Worked example: the clerks at the table</h2>
+<ol class="work">
+<li><p><b>Settle the say first.</b> The finance director agrees in writing what the group can decide (screen, order of checks, what's shown) and what it can't (the $2,500 audit rule).</p></li>
+<li><p><b>Make taking part possible.</b> Two clerks get four hours a week taken off their quota. Without that, only people with slack can come.</p></li>
+<li><p><b>Bring real work.</b> 30 actual invoices, printed, and a paper screen.</p></li>
+<li><p><b>Work, and change it as you go.</b> At the ninth invoice a clerk folds the paper so that the supplier's history sits next to the amount. That's a design decision, made by the person who'll live with it.</p></li>
+<li><p><b>Report back on what happened to it.</b> Every suggestion gets an outcome and a reason.</p></li></ol>
+<h2>The evidence, and the case against it</h2>
+<p>UTOPIA's own members are candid about the result. Twenty years later they called it "not entirely successful". What lasted was the method, more than the tool. They also wrote that a friendly atmosphere had sometimes hidden real conflicts over power until late, and that paying workers for time away from the job was a constant problem.<sup data-s="utopia"></sup></p>
+<p>Two objections come up in practice. The few who join can become insiders who no longer speak for the rest. And people design from what they know, so they may ask for a better version of today.</p>
+<h2>Where it stops working</h2>
+<p>It needs a group you can reach, with time and some standing. A public website with a million strangers has neither a union nor a table to sit at. There, participation usually shrinks to research, and it's more honest to call it that.</p>
+<h2>Exercises</h2>
+<div id="x-6"></div>
+<h2>Reading</h2>
+<p><a href="https://www.lri.fr/~mbl/ENS/DEA-IHM/papers/Utopia.pdf">Bødker, Ehn, Sjögren and Sundblad, "Co-operative design", 2000</a>. Look for what they say they'd do differently.</p>
+</section>
+
+<section id="v-lesson-7">
+<h1>Lesson 7: Values, and people who never touch it</h1>
+<p>A design can be easy, pleasant and made with its users, and still do harm. The belief to drop here is that a design is good if it's good for the user.</p>
+<h2>Who else is in the picture?</h2>
+<p>Take the payment system once more. The clerk uses it. The supplier, who's paid late when a check goes wrong, never sees the screen. Neither does the colleague whose name is on the audit report.</p>
+<div id="f7" class="wide fig"></div>
+<p>Batya Friedman, Peter Kahn and Alan Borning built a method around that gap. Their standard example is a medical record system. Doctors, nurses and insurers use it. The patient is often only affected by it, and the patient's privacy is what gets overlooked.<sup data-s="vsd"></sup></p>
+<div class="def"><p><b>Direct stakeholder:</b> anyone who uses the system or its output. <b>Indirect stakeholder:</b> anyone else affected by its use.</p><p><b>Value sensitive design:</b> working out early whose values a system touches, and designing for them on purpose. It goes round three kinds of inquiry: <i>conceptual</i> (which people, which values, what happens when they conflict), <i>empirical</i> (what people in fact care about and do) and <i>technical</i> (what this technology makes easy or hard).</p></div>
+<h2>Worked example: asking for consent</h2>
+<p>Their best-known case is the browser cookie, in the late 1990s. It shows the three inquiries at work.<sup data-s="vsd"></sup></p>
+<ol class="work">
+<li><p><b>Conceptual.</b> What would real consent need? Being told, understanding it, choosing freely, being able to choose, and saying yes, with a way to change your mind.</p></li>
+<li><p><b>Technical.</b> Hold the browsers of 1995 to 1999 against that list. They had improved, and still accepted every cookie by default and didn't say what a cookie was for.</p></li>
+<li><p><b>Technical again, forward this time.</b> Build a changed browser that shows cookies at the edge of the window as they arrive, explains them at that moment and lets you manage them.</p></li>
+<li><p><b>Empirical.</b> Try it with people. This turned up a value nobody had listed: not being interrupted. Ask too often and people agree or refuse by rote.</p></li>
+<li><p><b>Back to conceptual.</b> Consent now has a further condition. It mustn't wear people out.</p></li></ol>
+<p>Cookie banners today ask constantly, explain little and are dismissed by habit. The fourth step predicted that about 20 years ahead.</p>
+<h2>The evidence, and the case against it</h2>
+<p>The evidence here is mostly cases worked through by the people who made the method. It shows the method can turn up values that others missed. I found no controlled comparison with teams that didn't use it, and the course makes no claim about one.</p>
+<p>The strongest objection is philosophical. Listing values doesn't say which should win. When the clerk's privacy conflicts with the auditor's need for a record, somebody decides, and a method can make that decision visible without making it right.</p>
+<h2>Where it stops working</h2>
+<p>Done at the end, it becomes a form to fill in. And everyone is an indirect stakeholder of something, so the list needs a rule. Theirs is to give priority to people strongly affected, and to large groups somewhat affected.</p>
+<h2>Exercises</h2>
+<div id="x-7"></div>
+<h2>Reading</h2>
+<p><a href="https://vsd.ccs.neu.edu/introduction/resources.files/Value_Sensitive_Design.pdf">Friedman, Kahn and Borning, "Value sensitive design and information systems"</a>. Read the second case, about a camera over a public plaza and a window in an office.</p>
+</section>
+
+<section id="v-lesson-8">
+<h1>Lesson 8: Hearing which school is speaking</h1>
+<p>Here's a meeting about the payment screen. Everybody is competent, and nobody is getting anywhere.</p>
+<div class="change"><b>Five remarks in ten minutes</b>"The error rate has to come down." "You haven't sat with them." "It feels like a punishment to use." "Are we sure approval is even the problem?" "Has anybody asked the suppliers?"</div>
+<p>It's tempting to hear these as rival opinions about one thing, and to look for the right one. Each is a good answer to a different question.</p>
+<h2>Place the remark</h2>
+<p>Try it. Which school would say this?</p>
+<div class="lab" id="s8"></div>
+<h2>The whole map</h2>
+<div class="scroll"><table><thead><tr><th>School</th><th>A good design is one that</th><th>It goes and gets</th><th>It tends to miss</th></tr></thead><tbody>
+<tr><td><a href="#lesson-1">Human factors</a></td><td>people can operate without error</td><td>error records, measurements</td><td>whether the task should exist</td></tr>
+<tr><td><a href="#lesson-2">Information processing</a></td><td>takes the least time and thought</td><td>models, timed experiments</td><td>everything around the task</td></tr>
+<tr><td><a href="#lesson-3">Situated action</a></td><td>helps people deal with what comes up</td><td>observation, recordings</td><td>what to draw</td></tr>
+<tr><td><a href="#lesson-4">Experience</a></td><td>is worth using, to the person using it</td><td>stories, ratings, diaries</td><td>people with no choice</td></tr>
+<tr><td><a href="#lesson-5">Inquiry</a></td><td>answers a better question than the one asked</td><td>sketches, prototypes, rounds</td><td>when to stop</td></tr>
+<tr><td><a href="#lesson-6">Participation</a></td><td>its users had a real say in</td><td>mock-ups, shared sessions</td><td>people who can't come</td></tr>
+<tr><td><a href="#lesson-7">Values</a></td><td>is fair to everyone it touches</td><td>stakeholder lists, all three inquiries</td><td>which value wins</td></tr></tbody></table></div>
+<p>Steve Harrison, Deborah Tatar and Phoebe Sengers sort the field's history into three such pictures: interaction as the coupling of person and machine, as the passing of information, and as something that gets its meaning from the situation.<sup data-s="para"></sup> Their point is that each comes with its own idea of what counts as a question and as an answer. That's why evidence from one so often fails to move somebody in another. The seven rows above are finer than their three, and the split is this course's own.</p>
+<div class="def"><p><b>Paradigm</b> (in their sense): a shared picture of what interaction is, which settles what's worth asking and what counts as a good result.</p></div>
+<h2>Worked example: turning the meeting into work</h2>
+<ol class="work">
+<li><p><b>Write each remark as its question.</b> How often do errors happen and where? What happens around the screen? How does the work feel? Is approval needed? Who else is affected?</p></li>
+<li><p><b>Ask which answers could change the plan this month.</b> If approval isn't needed, the other four shrink. That one goes first.</p></li>
+<li><p><b>Give each the evidence its own school would accept.</b> The audit rule and payment data for the fourth. Two mornings beside the clerks for the second. Error records for the first.</p></li>
+<li><p><b>Say what you're leaving.</b> Nobody will study how the work feels this month. It's written down, with the name of the person who raised it.</p></li></ol>
+<h2>The case against choosing one</h2>
+<p>You could pick the school that suits your product and master it. For a cockpit that's close to what happens, and for good reason. But most products hold several kinds of use at once. The same system has a field that needs a tenfold-error check, a judgment about split invoices, and suppliers who never see it.</p>
+<h2>Where it stops working</h2>
+<p>A map of schools explains disagreement. It doesn't end it. Two people who both accept that the question is about fairness can still want different things, and then you need a decision and somebody accountable for it. Labels also make a poor argument: "that's just human factors thinking" says nothing about whether the amount is readable.</p>
+<h2>Exercises</h2>
+<div id="x-8"></div>
+<h2>Reading</h2>
+<p><a href="https://cspages.ucalgary.ca/~saul/wiki/uploads/Personal/HCI%20Journal%20TheThreeParadigmsofHCI.pdf">Harrison, Tatar and Sengers, "The three paradigms of HCI"</a>. Look at the table that compares them, and at which questions have no row.</p>
+</section>
+
+<section id="v-review-2">
+<h1>Review 2: the whole course</h1>
+<p>Eight lessons, mixed. The last two have no single right answer.</p>
+<div id="x-r2"></div>
+</section>
+
+<section id="v-sources"></section>
+</main>
+<script>
+/* shared/course.js: start */
+const $=i=>document.getElementById(i);
+/* ---------- drawing. Weights run from 2 (quiet) to 5 (marked). ---------- */
+const ln=(x1,y1,x2,y2,c='var(--ink)',w=3,x='')=>`<path d="M${x1} ${y1}L${x2} ${y2}" fill="none" stroke="${c}" stroke-width="${w*.6}" ${x}/>`;
+const box=(x,y,w,h,t,s='',c='var(--ink)',lw=3,x2='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="none" stroke="${c}" stroke-width="${lw*.6}" ${x2}/>`+tx(x+w/2,y+h/2+(s?-4:6),t)+(s?tx(x+w/2,y+h/2+16,s,'s'):'');
+const tx=(x,y,t,k='',c='',a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${k}" ${c?`style="fill:${c}"`:''}>${t}</text>`;
+const ar=(x1,y1,x2,y2,c='var(--ink)',x='')=>{const a=Math.atan2(y2-y1,x2-x1),h=d=>x2-11*Math.cos(a+d)+' '+(y2-11*Math.sin(a+d));return ln(x1,y1,x2-8*Math.cos(a),y2-8*Math.sin(a),c,3,x)+`<path d="M${x2} ${y2}L${h(.4)}L${h(-.4)}Z" fill="${c}"/>`};
+const svg=(w,h,label,b)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${b}</svg>`;
+/* colour roles, see COURSE-GUIDE.md */
+const O='var(--orange)',P='var(--pink)',G='var(--green)',B='var(--blue)',S='var(--soft)';
+
+/* ---------- lists and sources ---------- */
+const rows=a=>a.map(([h,p,k],i)=>`<div${k==='now'?' class="now"':''}><h3>${h}</h3><p>${p}</p></div>`).join('');
+/* own: the course's sources, [text, link, key] each. In a page, <sup data-s="key key"></sup> becomes
+   the numbered notes for those keys. Call sources last. about: how far to trust them, shown above the list. */
+const sources=(own,about='')=>{$('v-sources').innerHTML=`<h1>Sources</h1>${about&&`<p>${about}</p>`}<ol id="notes">`+own.map(([a,b])=>`<li>${a} <a href="${b}">${b.replace('https://','')}</a></li>`).join('')+'</ol>';
+document.querySelectorAll('[data-s]').forEach(e=>e.innerHTML=e.dataset.s.split(' ').map(k=>{const i=own.findIndex(o=>o[2]===k)+1;if(!i)console.error('no source',k);return`<a href="#sources" aria-label="Source ${i}">${i}</a>`}).join(' '));
+own.forEach(o=>{if(!document.querySelector(`[data-s~="${o[2]}"]`))console.error('source never cited',o[2])})};
+
+/* ---------- views: each view is a <section id="v-id">, and #id opens it.
+   ['start','Start'] is a plain tab. ['Lessons',['lesson-1','lesson-2']] is a menu, and each entry
+   is named by its section's h1. {head:'Part 1'} among them is a heading. ['id',null,'tab'] puts a view in that tab's menu. ---------- */
+const views=V=>{number();const T=[];V.forEach(([a,b,c])=>Array.isArray(b)?T.push([a,b.filter(i=>!i.head),b]):b?T.push([b,[a]]):T.find(t=>t[1].includes(c))[1].push(a));
+ const nav=$('nav'),ids=T.flatMap(t=>t[1]),name=i=>$('v-'+i).querySelector('h1').textContent,panel=document.createElement('div');
+ panel.className='menu';panel.id='menu';panel.hidden=true;
+ nav.innerHTML=T.map(([t,v],i)=>v.length>1?`<button data-t="${i}" aria-expanded="false" aria-controls="menu">${t}</button>`:`<a data-t="${i}" href="#${v[0]}">${t}</a>`).join('');nav.append(panel);
+ const tabs=[...nav.querySelectorAll('[data-t]')],here=()=>ids.includes(location.hash.slice(1))?location.hash.slice(1):ids[0];
+ const close=()=>{panel.hidden=true;tabs.forEach(t=>t.ariaExpanded&&t.setAttribute('aria-expanded','false'))};
+ const go=()=>{const k=here();close();ids.forEach(v=>$('v-'+v).hidden=v!==k);
+  tabs.forEach((t,i)=>T[i][1].includes(k)?t.setAttribute('aria-current',T[i][1].length>1?'true':'page'):t.removeAttribute('aria-current'));scrollTo(0,0)};
+ nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.closest('a'))close();return}
+  const was=b.getAttribute('aria-expanded')==='true';close();if(was)return;
+  const[,v,all=v]=T[b.dataset.t];
+  panel.innerHTML=all.map(i=>i.head?`<h2>${i.head}</h2>`:`<a href="#${i}" ${i===here()?'aria-current="page"':''}>${name(i)}</a>`).join('');
+  b.after(panel);panel.hidden=false;b.setAttribute('aria-expanded','true');panel.style.left=Math.max(16,Math.min(b.offsetLeft,nav.clientWidth-panel.offsetWidth-16))+'px'});
+ document.addEventListener('click',e=>{if(!nav.contains(e.target))close()});
+ nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget))close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){const b=nav.querySelector('[aria-expanded=true]');close();b.focus()}});
+ addEventListener('hashchange',go);go()};
+
+/* ---------- exercises. Tactical first, then strategic, numbered as one list. See COURSE-GUIDE.md.
+   exercises('x-1',{tactical:[[kind,question,answer,label]],strategic:[...]}) fills <div id="x-1">. The label of the
+   closed answer is "Answer" unless given. Pages that write the same markup by hand look the same. ---------- */
+const exercises=(id,{tactical=[],strategic=[]})=>{const list=(k,t,a)=>a.length?`<h3 class="sort-of ${k}">${t}</h3><ol class="problems ${k}">`+a.map(([kind,q,ans,l='Answer'])=>`<li><span class="kind">${kind}</span>${/^\s*</.test(q)?q:`<p>${q}</p>`}<details><summary>${l}</summary><div>${/^\s*</.test(ans)?ans:`<p>${ans}</p>`}</div></details></li>`).join('')+'</ol>':'';
+ $(id).innerHTML=list('tactical','Tactical',tactical)+list('strategic','Strategic',strategic)};
+const number=()=>document.querySelectorAll('main>section').forEach(s=>{let n=1;s.querySelectorAll('.problems').forEach(o=>{o.start=n;n+=o.children.length})});
+
+/* ---------- the course map. parts: [{q:'What will it cost?',lessons:[[title,question,can]],after:[[view id,what it is]]}].
+   Fills <div id="lessons"> on Start, puts the strip of questions and the lesson's own question on each lesson, adds
+   back and next to every view, and returns the entries for the Lessons menu. Call it before views. ---------- */
+const outline=parts=>{let n=0;const seq=['start'],menu=[],html=[],name=i=>$('v-'+i).querySelector('h1').textContent,
+  strip=p=>`<ol class="where" aria-label="The questions of the course">${parts.map(({q},i)=>`<li${i===p?' class="on"':''}>${i+1}. ${q}</li>`).join('')}</ol>`;
+ parts.forEach(({q,lessons,after=[]},p)=>{menu.push({head:q});
+  html.push(`<h3 class="part">${p+1}. ${q}</h3><div class="steps">`+lessons.map(([t,ask,can])=>{const id='lesson-'+(++n),v=$('v-'+id);seq.push(id);menu.push(id);
+   v.insertAdjacentHTML('afterbegin',strip(p));v.querySelector('h1').insertAdjacentHTML('afterend',`<p class="lead">${ask}</p>`);
+   return`<div><h3><a href="#${id}">${n}. ${t}</a></h3><p>${can}</p></div>`}).join('')
+   +after.map(([id,d])=>{seq.push(id);return`<div><h3><a href="#${id}">${name(id)}</a></h3><p>${d}</p></div>`}).join('')+'</div>')});
+ $('lessons').innerHTML=html.join('');
+ seq.forEach((id,i)=>{const a=seq[i+1],b=seq[i-1];$('v-'+id).insertAdjacentHTML('beforeend',`<div class="pager">${a?`<a class="btn" href="#${a}">${name(a)}</a>`:''}${b?`<a class="btn plain" href="#${b}">${b==='start'?'Start':name(b)}</a>`:''}</div>`)});
+ return menu};
+/* shared/course.js: end */
+</script>
+<script>
+{
+/* ---------- every UXDES page ---------- */
+const fig=(id,w,h,label,b)=>{$(id).innerHTML=svg(w,h,label,b)};
+const lines=(x,y,a,k='',c='',an='middle',h=20)=>a.map((t,i)=>tx(x,y+i*h,t,k,c,an)).join('');
+/* horizontal bars: [[label,value,shown text,colour]] */
+const bars=(id,label,a,max,L=270)=>fig(id,760,a.length*44+10,label,a.map(([t,v,s,c=B],i)=>{const y=10+i*44,w=Math.max(2,v/max*(760-L-130));return tx(0,y+22,t,'','','start')+`<rect x="${L}" y="${y+4}" width="${w}" height="26" fill="${c}"/>`+tx(L+w+10,y+23,s,'','','start')}).join(''));
+/* boxes in a row joined by arrows: [[title,small text,colour]] */
+const flow=(id,label,a,w=820,bw=0)=>{const n=a.length,g=34,W=bw||(w-4-g*(n-1))/n;fig(id,w,92,label,a.map(([t,s='',c='var(--ink)'],i)=>{const x=2+i*(W+g);return box(x,8,W,74,t,s,c)+(i<n-1?ar(x+W+4,45,x+W+g-3,45,S):'')}).join(''))};
+/* one item at a time, sorted into a class, with the reason after each choice */
+const sorter=(id,opts,items)=>{const el=$(id);let i=0,right=0;
+ const show=()=>{const[t,k,why]=items[i],ok=[].concat(k);
+  el.innerHTML=`<p class="small">${i+1} of ${items.length}</p><p class="q">${t}</p><div class="opts">${opts.map((o,j)=>`<button type="button" data-j="${j}">${o}</button>`).join('')}</div><p class="why" aria-live="polite"></p><button type="button" class="next plain" hidden>${i<items.length-1?'Next':'Start again'}</button>`;
+  const b=[...el.querySelectorAll('.opts button')],n=el.querySelector('.next');
+  b.forEach((x,j)=>x.addEventListener('click',()=>{const y=ok.includes(j);if(y)right++;b.forEach((z,m)=>{z.disabled=true;if(ok.includes(m))z.classList.add('yes');else if(m===j)z.classList.add('no')});
+   el.querySelector('.why').innerHTML=`<b class="${y?'ok">Yes.':'bad">No.'}</b> ${why}${i===items.length-1?` <br>${right} of ${items.length} on the first try.`:''}`;n.hidden=false;n.focus({preventScroll:true})}));
+  n.addEventListener('click',()=>{if(i<items.length-1)i++;else{i=0;right=0}show()})};show()};
+const C='Compare your answer',GL='What good looks like';
+/* ---------- this course ---------- */
+fig('hero',460,330,'A payment screen showing 48000 with an Are you sure dialog, and three questions around it',
+ box(90,20,280,170,'','','var(--ink)')+tx(110,52,'Release payment','','','start')+tx(110,86,'Supplier: Harlow Ltd','s','','start')+tx(110,112,'Amount: 48000','',P,'start')+box(150,128,160,46,'Are you sure?','Yes / No',O)+
+ ln(230,190,230,222,S)+ln(80,222,380,222,S)+[80,230,380].map(x=>ar(x,222,x,246,S)).join('')+
+ [[80,['Can people','operate it?']],[230,['What is use','really like?']],[380,['Who','decides?']]].map(([x,a])=>lines(x,270,a)).join(''));
+bars('f1','Share of 270 instrument reading errors by kind',[['Combining several pointers',18,'18%',P],['Reading the wrong direction',17,'17%'],['Misread signals',14,'14%'],['Hard to read',14,'14%'],['Wrong instrument read',13,'13%'],['Instrument not working',9,'9%'],['Scales, illusions, forgetting',15,'15% together',S]],20);
+{const d=$('fd'),w=$('fw'),up=()=>{const D=+d.value,W=+w.value,id=Math.log2(D/W+1);$('fdv').textContent=D+' pixels';$('fwv').textContent=W+' pixels';$('fid').textContent=id.toFixed(2)+' bits';$('fmt').textContent=Math.round(230+166*id)+' ms';
+ const k=600/1600,x=20+D*k,hw=Math.max(3,W*k);fig('f2',760,90,'A pointer and a button at the chosen distance and width',`<path d="M12 30L12 52L18 47L26 47Z" fill="var(--ink)"/>`+ar(30,42,Math.max(44,x-hw/2-4),42,O)+`<rect x="${x-hw/2}" y="22" width="${hw}" height="40" fill="${B}"/>`)};d.oninput=w.oninput=up;up()}
+fig('f3',820,250,'The process has three steps. The work weaves around them through a note, a colleague and a memory.',
+ tx(4,50,'The process','','','start')+[[200,'Open invoice'],[420,'Match to order'],[640,'Approve']].map(([x,t])=>box(x,20,160,48,t,'',B)).join('')+ar(362,44,418,44,B)+ar(582,44,638,44,B)+
+ tx(4,178,'The work','','','start')+`<path d="M280 70C280 130 250 130 250 158" fill="none" stroke="${O}" stroke-width="1.8"/>`+[[170,160,'Spot a split bill'],[345,130,'Check taped list'],[345,200,'Ask a colleague'],[540,160,'Recall last month']].map(([x,y,t])=>box(x,y,y===160&&x>500?170:160,42,t,'',O)).join('')+ar(332,172,344,156,O)+ar(332,190,344,214,O)+ar(506,156,538,172,O)+ar(506,218,538,192,O)+ar(680,158,715,72,O));
+bars('f4','Correlations between attractiveness, ease and success',[['Looks good, looks easy (Japan)',.59,'0.59'],['Looks good, looks easy (Israel)',.92,'0.92'],['Succeeds more, more satisfied',.16,'0.16',O]],1,290);
+fig('f5',820,210,'Left: a tame problem goes from problem to solution to check. Right: in a wicked problem, problem and solution change each other.',
+ tx(150,24,'Tame')+box(20,50,110,50,'Problem','',B)+ar(132,75,166,75)+box(168,50,110,50,'Solution','',G)+ar(223,102,223,142)+box(150,144,146,46,'Check: right?','')+
+ ln(350,20,350,195,'var(--line)')+tx(590,24,'Wicked')+box(400,80,140,54,'Problem','as framed today',P)+box(640,80,140,54,'Solution','as sketched today',O)+`<path d="M470 78C500 40 680 40 706 74" fill="none" stroke="${S}" stroke-width="1.8"/><path d="M710 136C680 176 500 176 474 140" fill="none" stroke="${S}" stroke-width="1.8"/>`+`<path d="M710 79L699 73L709 66Z" fill="${S}"/><path d="M470 135L481 141L471 148Z" fill="${S}"/>`+tx(590,62,'suggests','s')+tx(590,186,'shows what was missing','s'));
+fig('f6',820,190,'A scale from being told about a design to deciding it',
+ ln(30,120,790,120,S)+[[90,'Told','a launch email',S],[280,'Asked','a survey, an interview',B],[500,'Tries it','a test of our design',B],[710,'Decides','part of the design group',G]].map(([x,t,s,c],i)=>`<circle cx="${x}" cy="120" r="${8+i*3}" fill="${c}"/>`+tx(x,76,t)+tx(x,154,s,'s')).join('')+tx(30,24,'How much say do they have?','','','start')+ar(600,182,786,182,G)+tx(590,187,'participatory design','s','','end'));
+fig('f7',820,270,'Direct stakeholders use the system. Indirect stakeholders are affected by it.',
+ box(330,105,160,60,'Payment system','')+[[20,30,'Clerk','releases payments',B],[20,112,'Auditor','reads the log',B],[20,194,'Finance lead','gets the report',B]].map(([x,y,t,s,c])=>box(x,y,190,56,t,s,c)+ln(212,y+28,328,135,c)).join('')+
+ [[610,30,'Supplier','paid late or twice',P],[610,112,'Supplier\'s staff','wait for wages',P],[610,194,'Named approver','blamed for errors',P]].map(([x,y,t,s,c])=>box(x,y,200,56,t,s,c)+ln(492,135,608,y+28,c,3,'stroke-dasharray="5 5"')).join('')+tx(115,18,'Direct: use it','s')+tx(710,18,'Indirect: touched by it','s'));
+sorter('s8',['Human factors','Information processing','Situated action','Experience','Inquiry','Participation','Values'],[
+ ['"Before we redesign the alarm panel, let me see which alarms nurses have silenced by mistake, and what\'s next to them."',0,'It sorts errors by place, and looks at the equipment before the person.'],
+ ['"They\'ve written door codes on the back of their badges. What is that telling us?"',2,'It treats a workaround as evidence about the design.'],
+ ['"We\'ve drawn three versions, and the third shows we were solving the wrong thing."',4,'The sketch changed the problem. That\'s design as inquiry.'],
+ ['"The tenants never open this app. They only get the eviction notices it sends."',6,'It names indirect stakeholders who carry the harm.'],
+ ['"Cutting one menu level saves 1.4 seconds a call, 300 calls a day."',1,'It predicts performance by adding up times.'],
+ ['"The drivers should be in the room, on paid time, with a vote on the route screen."',5,'A real share in the decision, and the conditions for it.'],
+ ['"It works. I just don\'t want it in my house."',3,'Pragmatic quality is fine. The objection is to something else the product is.']]);
+exercises('x-1',{tactical:[
+ ['Recall','Why does this school say "use error" and not "user error"?','Because "user error" has already decided the cause. "Use error" says where the mistake appeared, during use, and leaves the cause to be found: the person, the screen or the work.'],
+ ['Apply','A warehouse logs 40 mis-picks. Twenty-six are for items whose codes differ only in the last character, such as KX-40B and KX-408. They come from nine of the 12 pickers. What do you conclude, and what do you change first?','The errors gather at a place (look-alike codes) and not at a person: nine of 12 pickers make them. Change what the picker sees: a picture or item name beside the code, a typeface that separates B from 8, or codes that differ in more than one character. A scan at the shelf would catch what remains. Retraining the pickers aims at the wrong cause. To be sure, check how many of all picks involve look-alike codes. If it\'s 65% of them too, the codes aren\'t a cause.'],
+ ['Analyze','A manager says the 1947 study proves that 18% of crashes came from multi-pointer instruments. Name two things wrong with that.','The 18% is a share of 270 reported reading errors, and not of crashes. And the reports came from pilots who noticed, remembered and told. Errors that went unnoticed, or that nobody survived, are missing, so the shares may not match what really happens.'],
+ ['This week','Take one kind of mistake your team or your users repeat. List the last ten cases with who, where on the screen or in the process, and what kind.','<p>Done when: you have ten rows, and can say whether they gather at a place or at a person.</p><ul><li>The place is narrow: a field, a step, a handover.</li><li>You counted how many different people are in the list.</li><li><b>The usual miss:</b> stopping at the worst case. It\'s the most vivid and often the least typical.</li></ul>',GL]],
+ strategic:[
+ ['Judge','A hospital has had three overdoses in two years from one model of infusion pump. Option A: retrain all 600 nurses every year, $180,000 a year. Option B: replace 400 pumps with a model that refuses doses outside a set range, $1.1 million once. The three nurses involved each missed a decimal point. Which do you recommend, and what would change your mind?','<p>A strong answer recommends the change to the equipment, and does the arithmetic: retraining costs more than the pumps after a little over six years. Three different nurses made one kind of error at one place, so the place is the better explanation, and training decays and doesn\'t reach new or agency staff unless it\'s repeated.</p><p>It also names what B brings with it. Limits can be set wrongly, overridden by habit, or block a rare correct dose. Ask for the override rate at a hospital that already has them.</p><p>A staged answer is right too: limits now on the wards with the riskiest drugs, the rest over two years. It would change if the pumps\' own logs showed that the limits are overridden most of the time.</p><p><b>The usual miss:</b> comparing one year of training with the full price of pumps.</p>',C]]});
+exercises('x-2',{tactical:[
+ ['Apply','A target is 480 pixels away and 32 wide. Work out its index of difficulty and the predicted time, with a = 230 and b = 166.','480/32 + 1 = 16, and log<sub>2</sub>(16) = 4 bits. Time = 230 + 166 × 4 = 894 ms.'],
+ ['Apply','In the same place you can afford one change: make it 64 wide, or bring it to 240 away. Which is faster?','Neither. Both give a ratio of 7.5, so ID = log<sub>2</sub>(8.5) = 3.09 bits and 743 ms. Choose by what else it does to the layout.'],
+ ['Analyze','Why do menus that appear at the pointer, such as a right-click menu, do well on this model? Why might they still be a bad idea?','The distance is close to zero, so the difficulty is low. But the model only covers pointing at something you already know is there. A right-click menu shows nothing until you ask, so a person who doesn\'t know about it never gets the benefit.']],
+ strategic:[
+ ['Judge','A call center has 400 agents taking 60 calls a day each, about 230 days a year. A consultant\'s model says that a new layout saves four seconds a call, and prices it at $500,000 a year in wages. The redesign costs $350,000. What do you ask before you agree?','<p>First check the sum. 400 × 60 × 230 = 5.52 million calls. At four seconds each that\'s about 6,130 hours. $500,000 over 6,130 hours is about $82 an hour, so either the wage includes overheads or it\'s high. At $30 an hour it\'s about $184,000 a year, and the payback goes from eight months to nearly two years.</p><p>Then ask whether saved seconds become saved money. Four seconds spread across a call may simply become a longer breath. It turns into money only if fewer agents are needed, or more calls are answered.</p><p>Then ask what the model left out: errors, callbacks, learning time for 400 people.</p><p>A small trial with 20 agents for four weeks, measuring calls handled and callbacks, answers most of it. <b>The usual miss:</b> arguing about the four seconds and not about what they turn into.</p>',C]]});
+exercises('x-3',{tactical:[
+ ['Recall','What does it mean to call a plan a resource?','That people consult it, adapt it and use it to explain what they did, along with everything else in front of them. It doesn\'t determine what they do, step by step.'],
+ ['Analyze','Nurses scan a patient\'s wristband before giving medicine. On one ward, spare wristbands are kept on a clipboard at the station and scanned there. Give two explanations, and say what you\'d look for to tell them apart.','<p>One: the nurses are cutting corners. Two: the design doesn\'t fit the situation, such as a scanner cable that doesn\'t reach the bed, sleeping patients, or bands that won\'t scan when wet. Watch several rounds, and note when the clipboard is used and when it isn\'t. If it\'s used at 3 a.m. and for bands under a blanket, the situation explains it. If it\'s used evenly, by a few people, look at the first explanation.</p><p>Either way the check has stopped doing its job, so it can\'t wait for the full answer.</p>'],
+ ['This week','Spend 30 minutes beside somebody using a system you\'re responsible for. Write down every object, person or note they use that isn\'t part of it.','<p>Done when: you have a list of at least three, each with what it was for in the person\'s own words.</p><ul><li>You asked at the moment it was used, not at the end.</li><li>Each entry says what the system would need to know to make the object unnecessary, or why it shouldn\'t try.</li><li><b>The usual miss:</b> explaining how the system is meant to be used.</li></ul>',GL]],
+ strategic:[
+ ['Judge','You run a support platform. Leaders want "guided workflows": the screen gives the agent the next step and blocks the others. Calls vary a lot. New agents leave at 40% a year, and the experienced ones handle the cases nobody else can. Do you build it?','<p>A strong answer splits the work and not the agents. Some calls follow steps exactly, such as identity checks and refunds with legal limits. Guide those, and block other routes there. For the rest, show information (history, similar cases, limits) and let the agent choose the order.</p><p>It expects that full guiding would help new agents at first, cost the experienced ones their value, and hide the cases that don\'t fit, because the agent would pick the nearest step to get through.</p><p>Measure it with both groups, and count the times an agent leaves the guided path and why. That count is the most useful thing the system will produce.</p><p><b>The usual miss:</b> treating departures from the path as non-compliance.</p>',C],
+ ['Your work','Choose one process you own that\'s written as steps. Decide for each step whether following it exactly matters, and what you\'ll change in the next six months about the ones where it doesn\'t.','<ul><li>Each step is marked with a reason: safety, law, somebody downstream, or habit.</li><li>At least one step becomes information and not an instruction.</li><li>You\'ve named who\'d notice first if you\'re wrong.</li><li><b>The usual miss:</b> keeping every step because each was added after something went wrong once.</li></ul>',GL]]});
+exercises('x-4',{tactical:[
+ ['Recall','In the cash machine studies, what exactly went together with attractiveness, and when was it measured?','How easy the layouts looked to use, judged from seeing them, before use. They don\'t show that attractive machines were easier to use.'],
+ ['Analyze','A team reports: "Satisfaction rose from 3.9 to 4.4 after the redesign, so the new version is easier to use." What\'s missing?','A measure of use. Satisfaction and success are only weakly related on average (0.16), so one can\'t stand in for the other. Ask for completion, errors and time on the same tasks. Ask as well whether the same kind of people answered both times. If people who gave up have left, the average rises without them.'],
+ ['Apply','Sort these complaints about a banking app into pragmatic and hedonic: "I can\'t find my statements." "It talks to me like a child." "It logs me out while I\'m reading." "I don\'t want my spending turned into a game."','Pragmatic: statements, logging out. Hedonic: the tone, the game. The second pair would survive a perfect usability test.']],
+ strategic:[
+ ['Judge','Your firm\'s field-service app is hated and effective: technicians complete 97% of jobs in it, and rate it 2 out of 5. Nobody can choose another. A redesign costs $400,000. Does the rating matter?','<p>It may, but not for the reason usually given. "Happy users" isn\'t an argument when they have no choice. Look for what the dislike costs: technicians who leave, notes that get shorter, jobs recorded from memory at the end of the day. 97% completed says nothing about the quality of what\'s typed in.</p><p>A strong answer asks for two cheap facts first: what the 2 out of 5 is about (ten conversations), and whether record quality falls where the rating is lowest. If the complaint is that the app logs location all day, no redesign of screens will help, and the answer is a policy.</p><p>It commits: spend perhaps $15,000 to find out, and fix the top two causes, before the full redesign.</p><p><b>The usual miss:</b> taking 97% as proof there\'s no problem, or 2 out of 5 as proof there is one.</p>',C]]});
+exercises('x-r1',{tactical:[
+ ['Apply','A kiosk button is 600 pixels from the last one pressed and 40 wide. Predict the time, with a = 230 and b = 166. Then say why the real time at a kiosk may be different.','600/40 + 1 = 16, so 4 bits and 894 ms. But those constants come from a mouse. A finger on an upright screen needs its own. (Lesson 2)'],
+ ['Analyze','A pharmacy finds that one technician made eight of the ten labeling errors this month. Does lesson 1\'s argument apply?','Not yet. Errors that gather at one person point the other way. Check the share of work first. If this technician labels 80% of the prescriptions, or always works the shift with the faulty printer, it\'s the place again. If not, the person may need help. The method is to sort before you explain. (Lesson 1)'],
+ ['Analyze','A tax office removes a comments box because "the process has no step that reads it". Staff had been using it to warn each other about aggressive callers. Which school would have seen this coming?','Situated action. The process didn\'t contain the use, and the use was real. Watching the work for a day would have shown it. (Lesson 3)'],
+ ['Apply','Which claim does the ISO definition of user experience allow that a definition based on tasks doesn\'t? "People dreaded opening it." Or: "People took 40 seconds longer."','The first. The definition includes responses to anticipated use, so dread before opening counts. (Lesson 4)']],
+ strategic:[
+ ['Judge','A city is replacing its parking machines. The supplier offers two: one scored best in a timed test with 30 people, the other was rated most attractive by 300. They cost the same and last 12 years. What do you ask for before choosing?','<p>The two scores answer different questions, and neither answers the city\'s. Ask who the 30 were: if none had poor eyesight, gloves on or a foreign card, the time is for easy cases. Ask how many failed, since a person who can\'t pay gets a fine.</p><p>A strong answer arranges a trial: one of each in a busy street for a month, counting abandoned payments, calls for help and fines later cancelled. 12 years is long enough to make a month cheap.</p><p>Attractiveness isn\'t worthless. A machine that looks easy may be approached by people who\'d otherwise give up. It\'s a smaller reason here.</p><p><b>The usual miss:</b> averaging the two scores.</p>',C]]});
+exercises('x-5',{tactical:[
+ ['Recall','Name the three principles of Gould and Lewis.','Early focus on users and tasks. Empirical measurement. Iterative design.'],
+ ['Apply','Tame or wicked? (a) Make the checkout load in under a second. (b) Get more people to finish their training courses. (c) Make the invoice PDF readable by a screen reader.','(a) Tame: it can be stated, and checked with a clock, however hard it is. (b) Wicked: is the problem the courses, the time allowed, or that they aren\'t needed? Each makes another project. (c) Tame, and for a good part checkable.'],
+ ['Apply','Write this problem at one level lower and one level higher: "Customers don\'t fill in the feedback form."','Lower, for instance: "The form asks 14 questions on one page." Higher: "We don\'t know why customers leave." At the higher level a form is only one answer, and the cancellation calls you already record may be a better one.']],
+ strategic:[
+ ['Judge','Your team has spent five weeks framing the problem of low use of a reporting tool. The framing has changed four times. The sponsor wants a build plan on Friday. What do you bring?','<p>Bring the current framing, what would overturn it, and something small that tests it. Four changes in five weeks could be learning or drift. The check is whether each change came from evidence or from a new meeting.</p><p>A strong answer commits to a first step that\'s useful under two or more of the framings. If people don\'t use the tool because reports arrive too late, and also if they don\'t trust the numbers, then an email of three checked figures every Monday helps in both cases and shows which it was. It has a date on which the framing is frozen for the quarter.</p><p>Asking for two more weeks can be right, if you can say what fact you\'re waiting for. <b>The usual miss:</b> a full plan for a framing you don\'t believe.</p>',C],
+ ['Your work','Take the biggest item on your plan for the next six months. Write the problem it solves at three levels, and decide which level the money should be spent at.','<ul><li>The three are different problems, and not one problem in three wordings.</li><li>Each has a cheap answer next to it that you could show somebody this month.</li><li>You name a person who\'d object to the higher framing, and why they might be right.</li><li><b>The usual miss:</b> choosing the highest level because it sounds strategic. The best level is the highest one at which you can still act.</li></ul>',GL]]});
+exercises('x-6',{tactical:[
+ ['Recall','What did the mock-ups let the graphic workers do that a specification didn\'t?','Show requirements by working. They could lay out a page with a wooden mouse and paper menus, and find what was missing, without having to imagine a system from a description.'],
+ ['Analyze','A company emails 900 staff a link to the new time-sheet design: "Have your say! Comments close Friday." Launch is in two weeks. Is it participatory design? What is it?','No. Nobody has a say in a decision, and two weeks leaves no time to change one. It\'s an announcement with a comment box. Worse, it teaches people that being asked means nothing. It would be more honest to say what\'s settled and ask one question that\'s still open.'],
+ ['Apply','You want four bus drivers in the design group for a new ticket machine. List three conditions to settle before the first meeting.','<p>For instance: paid time, with their shifts covered. In writing, what the group can decide and what\'s already fixed. How four speak for the rest, such as being chosen by colleagues and reporting back. Also good: a stand-in to work with in the first hour, and somebody senior who has agreed to give reasons for any refusal.</p>']],
+ strategic:[
+ ['Judge','You\'re building scheduling software for 3,000 home-care workers, employed by 40 agencies. The agencies pay. The workers live with the result. Your budget is 18 months. How much say do the workers get?','<p>A strong answer sees the conflict: what agencies buy (full use of hours) may be what workers suffer from (gaps, short notice). Put it in the open and don\'t let "the user" hide it.</p><p>It gives workers a real decision on things within reach, such as notice before a change, how swaps work and what the phone shows. It pays a group of perhaps eight to ten, from several agencies, and rotates some of them so they don\'t all become insiders. It tells the agencies in advance, because a surprise there ends the project.</p><p>Arguing for research without decision rights is defensible if the buyers would never agree. Then call it research.</p><p>It would change if high turnover were the agencies\' main cost. Then the workers\' say is also the buyers\' interest.</p><p><b>The usual miss:</b> asking the agencies to speak for the workers.</p>',C]]});
+exercises('x-7',{tactical:[
+ ['Apply','List two direct and three indirect stakeholders for software that screens job applicants.','<p>Direct: recruiters and hiring managers, and applicants too if they fill in its forms or read its output. Indirect: applicants who never see it, candidates\' families, current staff whose past hires trained it, referees. An applicant may be either, depending on the design, and that\'s worth noticing.</p>'],
+ ['Recall','Which value did the browser study turn up only when people tried the design?','Not being interrupted too much. Constant requests made people agree or refuse by rote, which defeats consent.'],
+ ['Analyze','A doorbell camera is easy to use, and its owners love it. Which question from this lesson hasn\'t been asked?','What it does to people who never bought it: neighbors, children on the street, the delivery driver filmed 80 times a day. They\'re indirect stakeholders, and the value at stake is privacy.']],
+ strategic:[
+ ['Judge','Your product shows managers when each employee was last active. Managers like it: it\'s in the top five features. Staff council in one customer company objects. You can keep it, remove it, or change it. Decide.','<p>Start with who\'s affected: managers use it, and every employee is on the other side of it. The value managers want may not be surveillance. Ask what they do with it. If it\'s "is now a good time to call?", a status that the employee sets serves that and gives control back.</p><p>A strong answer changes it: status set by the person, no history, no last-active time by default. It accepts that some managers will complain, and has a figure for how many customers would leave.</p><p>Keeping it, with the customer company switching it on and telling staff, can be defended where law or safety needs it, such as lone workers. Removing it outright is defensible too.</p><p>It would change if the data were used in dismissals: then the harm is large, and a setting isn\'t enough.</p><p><b>The usual miss:</b> counting users who like it. The people harmed aren\'t in that count.</p>',C],
+ ['Your system','Take a system you run. Name its most strongly affected indirect stakeholder, one value of theirs it touches, and a change in the next year that would serve it.','<ul><li>The person is specific: "the customer\'s lodger, whose name is on the letters", and not "society".</li><li>You say how you know that they care, or how you\'ll find out.</li><li>The change has a cost, and you name who pays it.</li><li><b>The usual miss:</b> choosing a value that conflicts with nothing. If nobody would object, it isn\'t a decision.</li></ul>',GL]]});
+exercises('x-8',{tactical:[
+ ['Apply','Write the question behind each remark. (a) "Nobody finishes the tutorial." (b) "Our oldest customers say it\'s lost its soul." (c) "The branch staff found out from the newspaper."','(a) Can people get through it, and where do they stop? (Operating it.) Or: should there be a tutorial at all? (Inquiry.) (b) What did it give them beyond getting things done? (Experience.) (c) Who had a say? (Participation.)'],
+ ['Analyze','A data analyst shows that the new form is 20% faster. A social worker says it\'s worse. Both are right. How?','They\'re using different pictures of good. The form can be faster because it dropped the open box in which clients explained themselves. Time is the analyst\'s measure. What a family\'s situation is, and whether the record holds it, is the social worker\'s. More timing won\'t settle it. Reading 20 old and new records side by side might.']],
+ strategic:[
+ ['Judge','You\'re hiring the first two designers for a 60-person company that makes inventory software for hospitals. Five candidates are equally good, each from a different school: human factors, interaction modeling, ethnography, brand experience, participatory design. Which two, and what will you have to cover yourself?','<p>A strong answer argues from the product. Hospital stock errors can harm people, so human factors is the easiest to justify. The second hire should see what the first can\'t: ethnography is a strong choice, since stores in hospitals are full of workarounds.</p><p>Participatory design is a good rival for the second if the customers are large and unionized. Brand experience is the hardest to defend now, since the users don\'t choose the product, though the buyers do.</p><p>It names the gap: with this pair, nobody will ask about patients and suppliers who never see the screen, so put that question in the project template yourself.</p><p><b>The usual miss:</b> two people with the same strength, because they interviewed well with each other.</p>',C],
+ ['Your work','Think of the last three design arguments in your team. Which school spoke most, and which never did? Decide what you\'ll do in the next quarter so that the missing one is heard once.','<ul><li>You have three real arguments, each with a sentence somebody said.</li><li>The missing school is matched with a decision it could change.</li><li>The step is small and dated: one morning of watching, one list of indirect stakeholders, one mock-up session.</li><li><b>The usual miss:</b> concluding that your own school was missing.</li></ul>',GL]]});
+exercises('x-r2',{tactical:[
+ ['Apply','A ferry company\'s booking page is being redone. Give one piece of evidence that each of these would go and get: human factors, situated action, values.','Human factors: records of wrong bookings, sorted by field. Situated action: watching people book on a phone with a family and a car registration to find. Values: who\'s affected and never books, such as islanders who need the noon boat when visitors have filled it. (Lessons 1, 3, 7)'],
+ ['Analyze','"We ran a workshop where residents voted on three designs by our architect." Where does this sit on the scale from told to decides?','Between asked and tries it. They chose among options they had no part in making. If the vote was binding, it has some of the say of participatory design and none of the designing. (Lesson 6)'],
+ ['Analyze','A dashboard team says its problem is wicked, so targets make no sense. Reply in two sentences.','Solutions to wicked problems are still better or worse, and its authors said the planner "has no right to be wrong". Agree on what would count as worse by June, and review the framing at the same time. (Lesson 5)'],
+ ['Apply','Predict which is quicker to hit, and by how much: 320 pixels away and 64 wide, or 640 away and 40 wide. Use a = 230, b = 166.','320/64 + 1 = 6, or 2.58 bits, so 659 ms. 640/40 + 1 = 17, or 4.09 bits, so 909 ms. The first, by about a quarter of a second. (Lesson 2)']],
+ strategic:[
+ ['Judge','A city wants an app for reporting potholes. In the pilot, reports rose threefold. They came mostly from the three richest districts, and repair crews now go there first. The mayor calls it a success and wants it citywide. Advise.','<p>For the people who use it, it works. The harm is to people who don\'t: streets in poorer districts wait longer. They\'re indirect stakeholders, and nobody in the pilot\'s figures speaks for them.</p><p>A strong answer separates reporting from priority. Keep the app, and rank repairs by road condition and traffic, with a share of crews reserved for surveys. Ask people in the silent districts why they don\'t report: no smartphone, no belief that it helps, a language. Publish repair times by district, so the effect can be seen.</p><p>Delaying the launch until the ranking changes is right too. Going ahead and "promoting it" in poorer districts is weak, as it puts the burden on those who lost out.</p><p><b>The usual miss:</b> improving the app.</p>',C],
+ ['Judge','You have $50,000 and four months to improve an internal tool that staff dislike. Choose two of the seven schools to draw on, and say what you lose by leaving the others.','<p>Any two can be right if the choice fits a stated reason. A strong pairing has one that finds out and one that decides: situated action to see what goes on, and participation so that the staff choose the changes. Or human factors, if there\'s an error log that nobody has sorted.</p><p>Good answers name the loss: for instance no prediction of time saved, which the finance team will ask for, and no look at people outside the tool. They put a date on the first thing staff will see change, within about six weeks, because disliked tools have usually been promised improvement before.</p><p><b>The usual miss:</b> a little of all seven.</p>',C]]});
+const menu=outline([
+ {q:'Can people operate it?',lessons:[['Fitting the machine to the person','When somebody makes a mistake, where do you look first?','Sort errors by place before blaming anyone, and say use error for a reason.'],['The user as a processor of information','How much of a design\'s performance can you predict?','Predict pointing time with Fitts\'s law, and know how far to trust it.']]},
+ {q:'What is using it really like?',lessons:[['Plans and situations','Why doesn\'t the work follow the process?','Read a workaround as evidence, and tell work that needs steps from work that needs information.'],['Experience','If it\'s easy to use, is that enough?','Separate what a product does from what it\'s like to have, and ask about both.']],after:[['review-1','Lessons 1 to 4, mixed.']]},
+ {q:'Who decides what it should be?',lessons:[['Design as inquiry','Can you state the problem before you start on the solution?','Reframe a problem up and down, and tell a wicked one from a hard one.'],['Designing with the people who\'ll use it','Who should have a say, and how much?','Tell participation from consultation, and set the conditions for it.'],['Values, and people who never touch it','Good for whom?','Find the indirect stakeholders, and make a conflict of values visible.'],['Hearing which school is speaking','Why do good people talk past each other about design?','Turn a design argument into questions, each with its own evidence.']],after:[['review-2','Everything, mixed.']]}]);
+sources([
+ ['Paul M. Fitts and Richard E. Jones, "Psychological aspects of instrument display: analysis of 270 pilot-error experiences in reading and interpreting aircraft instruments", US Air Force, 1947. Most of it read.','https://apps.dtic.mil/sti/pdfs/ADA800143.pdf','fitts47'],
+ ['David Hall, "Pilot error, Chapanis, and the shape of things to come", UX Magazine, 2023. A popular retelling, used for the story and its claim of zero accidents.','https://uxmag.com/articles/pilot-error-chapanis-and-the-shape-of-things-to-come','hall'],
+ ['I. Scott MacKenzie and William Buxton, "Extending Fitts\' law to two-dimensional tasks" and related work in Graphics Interface, 1992. Used for the formula, the table of six mouse studies and the pointing model.','https://yorku.ca/mack/GI92.html','mack'],
+ ['Lucy Suchman, Plans and Situated Actions: The Problem of Human-Machine Communication, Xerox PARC. Most of it read.','https://www.cs.colby.edu/courses/J16/cs267/papers/Suchman-PlansAndSituatedActions.pdf','such'],
+ ['Noam Tractinsky, "Aesthetics and apparent usability: empirically assessing cultural and methodological issues", CHI 1997. Also used for its report of Kurosu and Kashimura (1995), which was not read.','https://chi1997.acm.org/proceedings/paper/nt.html','trac'],
+ ['Kasper Hornbæk and Effie Lai-Chong Law, "Meta-analysis of correlations among usability measures", CHI 2007.','https://www.kasperhornbaek.dk/papers/CHI2007_MetaAnalysis.pdf','hornbaek'],
+ ['ISO 9241-11:2018, Ergonomics of human-system interaction: usability, definitions and concepts. The free sample pages.','https://cdn.standards.iteh.ai/samples/63500/33c267a5a7564f298f02bbd65721a181/ISO-9241-11-2018.pdf','iso'],
+ ['Timo Partala and Aleksi Kallinen, "Understanding the most satisfying and unsatisfying user experiences", Interacting with Computers 24(1), 2012. Abstract only.','https://academic.oup.com/iwc/article-pdf/24/1/25/1932587/iwc24-0025.pdf','partala'],
+ ['Horst Rittel and Melvin Webber, "Dilemmas in a general theory of planning", Policy Sciences 4, 1973.','https://archive.epa.gov/reg3esd1/data/web/pdf/rittel%2Bwebber%2Bdilemmas%2Bgeneral_theory_of_planning.pdf','rittel'],
+ ['John D. Gould and Clayton Lewis, "Designing for usability: key principles and what designers think", 1985, in the version hosted by Northeastern University.','https://course.ccs.neu.edu/is4300f16/ssl/gould.pdf','gould'],
+ ['Susanne Bødker, Pelle Ehn, Dan Sjögren and Yngve Sundblad, "Co-operative design: perspectives on 20 years with the Scandinavian IT design model", NordiCHI 2000.','https://www.lri.fr/~mbl/ENS/DEA-IHM/papers/Utopia.pdf','utopia'],
+ ['Batya Friedman, Peter H. Kahn Jr. and Alan Borning, "Value sensitive design and information systems".','https://vsd.ccs.neu.edu/introduction/resources.files/Value_Sensitive_Design.pdf','vsd'],
+ ['Steve Harrison, Deborah Tatar and Phoebe Sengers, "The three paradigms of HCI", 2007.','https://cspages.ucalgary.ca/~saul/wiki/uploads/Personal/HCI%20Journal%20TheThreeParadigmsofHCI.pdf','para']],
+ 'The payment case and every other case without a note is invented. The division into seven schools, and the table in lesson 8, are this course\'s own summary. Real designers mix them, and historians of the field divide it differently.');
+views([['start','Start'],['Lessons',menu],['Reviews',['review-1','review-2']],['sources','Sources']]);
+}
+</script>
+</body>
+</html>
