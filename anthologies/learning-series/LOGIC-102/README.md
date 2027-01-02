@@ -1,4 +1,4 @@
-# LOGIC-102: How sure should this make you?
+# LOGIC-102: Evidence and probability
 
 <!--
 Purpose: What LOGIC-102 covers and leaves out, where it lives, how to change it, and the sources behind it.
@@ -21,7 +21,7 @@ and all are invented.
 
 | # | Lesson | You can then |
 | --- | --- | --- |
-| 1 | Thirty percent of what? | Say which group a percentage comes from, and defend a number for a single case |
+| 1 | Starting from past projects | Choose past cases to compare with, and give an honest number for the case in front of you |
 | 2 | Numbers that contradict each other | Find the impossible pairs in a set of estimates, and work out "and", "or" and "given" |
 | 3 | Failures that come together | Tell when two chances may be multiplied, and put a number on a shared cause |
 | 4 | What makes evidence strong | Weigh a sign, or a silence, by comparing how often you'd see it either way |

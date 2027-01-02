@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LOGIC-102: How sure should this make you?</title>
+<title>LOGIC-102: Evidence and probability</title>
 <meta name="description" content="Evidence and probability for working adults: what a percentage claims, how far evidence should move it, what samples and test results can tell you, and how to score your own forecasts.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600&display=swap">
 <style>
@@ -106,6 +106,8 @@ button[hidden]{display:none}
 .say{min-height:5.5em;margin-top:10px}
 .row{display:flex;flex-wrap:wrap;gap:0 20px}
 .sl{display:block;padding:4px 0}.sl span{display:block}input[type=range]{width:100%;height:32px}input.unset{accent-color:var(--soft);opacity:.6}
+.fold{border-top:1px solid var(--line)}.fold>summary{font-weight:600;color:var(--ink)}
+.fold>div{background:none;padding:4px 0 12px}
 .trio{display:flex;flex-wrap:wrap;gap:12px 24px;margin:0 0 20px}.trio svg{flex:1 1 240px;max-width:290px}
 .row .pick,.stack .pick{margin:0 8px 8px 0;background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);font-weight:500}
 .pick[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--orange)}
@@ -119,68 +121,92 @@ fieldset label{padding:5px 0;line-height:1.4}.row label{padding:0}
 <main>
 
 <section id="v-start">
-<div class="two"><div>
-<p class="crumb"><a href="../">Learning series</a> / LOGIC-102: Evidence and probability</p>
-<h1>How sure should this make you?</h1>
-<p>A news story says a supplier is in trouble. An analyst's report says so too. Then the supplier's own payment record turns bad. Three signs, and it feels close to certain.</p>
-<p>The report was quoting the story, so it added nothing. Counted once each, the sources take the chance from 10% to about 77%. Count the story twice and you get 94%.</p>
-<p>This course is about getting that number right: what it means, how far a piece of evidence should move it, what a sample or a test result can tell you, and how to find out whether your own numbers deserve trust. It starts where <a href="../LOGIC-100/#lesson-5">LOGIC-100, lesson 5</a> stops, so it assumes base rates and the odds form of Bayes' theorem.</p>
-<a class="btn" href="#lesson-1">Lesson 1</a>
-</div><div id="hero"></div></div>
+<p class="crumb"><a href="../">Learning series</a> / LOGIC-102</p>
+<h1>Evidence and probability</h1>
+<p class="lead">At work you're often asked about something nobody can know yet. Will we finish on time? Is this supplier safe to depend on? Did the change help? You can't be certain, but you usually know something. This course is about turning what you know into an honest answer, and changing that answer sensibly as you learn more.</p>
+<h2>The project we'll follow</h2>
+<p>Picture a company that sends its customers a bill every month. The system that produces those bills is fifteen years old and hard to change, so the company has decided to replace it, and you're running the project. An outside vendor will do part of the work. The plan says the new system goes live at the end of June.</p>
+<p>Early on, your director asks whether June is realistic. Customers will have to be told a date, and the director would like to know how much weight that date can bear.</p>
+<p>You think June will probably work. But "probably" might mean slightly better than even to you, and nearly certain to the person hearing it. So the director asks the natural next question: how sure are you, and what is that based on?</p>
+<p>You do have things to go on. There are records of earlier projects. Soon there will be news about the vendor, and later there will be results from the new system itself. Each of these tells you something, and none of them settles the matter. The course takes them roughly in the order you'd meet them.</p>
+<div id="hero" class="wide" style="margin-bottom:24px"></div>
+<p>The company and its figures are made up, so that the sums stay simple. The research, and the people named in it, are real, and the numbered notes say where each finding comes from.</p>
 <h2>The course, in four parts</h2>
 <div id="lessons"></div>
+<p>Lessons 1 to 3 need nothing beforehand. Lesson 4 uses odds, which <a href="../LOGIC-100/#lesson-5">LOGIC-100, lesson 5</a> introduces.</p>
 </section>
 
 <section id="v-lesson-1">
-<h1>Lesson 1: Thirty percent of what?</h1>
-<p>"One in four of our projects finishes late, so this one has a 25% chance." The first half is a record. The second half is a claim about one project, and that project also belongs to other groups with other records.</p>
-<h2>One project, several groups</h2>
+<h1>Lesson 1: Starting from past projects</h1>
+<p>Your director has asked how sure you are about June. The first place most of us look is our own plan. We go through the tasks, add up the weeks, and see whether they fit. That's worth doing, but a plan only contains the problems somebody thought of. This lesson is about a second place to look.</p>
+<h2>A team that asked the question late</h2>
+<p>In the 1970s the psychologist Daniel Kahneman was leading a small group in Israel. They were writing a school course on how people make decisions, and a textbook to go with it. They had met every week for about a year, and it was going well. One day he asked everybody to write down how long the book would take to finish. The answers were all close to two years.<sup data-s="kahn"></sup></p>
+<p>One member, Seymour Fox, was an expert on developing school courses. Kahneman asked him about other groups that had reached the same stage. Fox thought about it. Around 40% of them, he said, had never finished. He couldn't remember any that finished in under seven years. And this group, if anything, was slightly below average.<sup data-s="kahn"></sup></p>
+<p>A few minutes earlier, Fox had written down roughly two years, like everybody else. He had known about the other groups all along. It hadn't occurred to him that they had anything to do with his own.</p>
+<p>The book was finished eight years later.<sup data-s="kahn"></sup></p>
+<p>The group had looked only at its own work and its own plan. What Fox remembered was of another kind: what had happened to others who tried the same thing. You can do what Kahneman did, and ask about them before you answer your director.</p>
+<h2>What happened to earlier projects</h2>
+<p>Suppose your company keeps a list of its finished projects. There are 240 on it, and for each one the list says whether it was on time. Sixty were late. In the picture, each dot is one project, and the pink ones were late.</p>
+<div id="fig-p1" class="wide"></div>
+<p>Sixty out of 240 is one in four, or 25%. If you knew nothing about your project except that this company was running it, 25% would be a reasonable chance of being late. It's a starting point, and it came from something that happened.</p>
+<h2>Projects more like yours</h2>
+<p>You do know more than that. Your project replaces a system that's in use every day. The old one has to keep sending bills while the new one is built, and then everything has to move across without losing a customer. A project that builds something new has none of that to deal with. So it makes sense to look only at the projects that replaced a live system.</p>
+<div id="fig-p2" class="wide"></div>
+<p>There are 80 of them, and 36 were late. That's 45%, a good deal worse than 25%. Nothing about your project has changed. You're comparing it with projects that faced the same difficulty.</p>
+<p>Your project also depends on an outside vendor, which means waiting for somebody whose priorities you don't set. Of those 80 projects, 24 used a vendor too.</p>
+<div id="fig-p3" class="wide"></div>
+<p>Fifteen of the 24 were late, which is 63%. You started at 25%.</p>
+<h2>When there are too few to go on</h2>
+<p>It's tempting to keep going. Four of those 24 were run by your own team, and only one of the four was late. That's 25%, it's good news, and no other projects are more like yours.</p>
+<p>But look at how little it rests on. If just one more of the four had slipped, the figure would be 50%. If one more of the 24 had slipped, 63% would have become 67%.</p>
+<div id="fig-p4"></div>
+<p>So two things you want pull against each other. You want past projects that are like yours, and you want enough of them that one piece of luck doesn't decide the answer. Each time you narrow the group you gain some of the first and lose some of the second.</p>
+<p>You can see it happen below. Tick what the past projects should have in common with yours.</p>
 <div class="two"><div>
-<p>Here are 240 finished projects. The next one replaces a live system, uses an outside vendor, and is run by your own team. Tick what it has in common with the past ones, set your estimate, then look.</p>
 <fieldset id="g-f"><legend>Count only projects that</legend>
 <label><input type="checkbox" id="g-l">replaced a live system</label>
 <label><input type="checkbox" id="g-v">used an outside vendor</label>
-<label><input type="checkbox" id="g-t">were run by this team</label></fieldset>
-<label class="sl"><span>Your estimate of how many in 100 were late: <b id="g-e"></b></span><input type="range" id="g-g" min="0" max="100"></label>
-<button id="g-go">Show who was late</button>
-</div><div><div id="fig-g"></div><p id="g-say" class="say" aria-live="polite"></p></div></div>
-<div id="g-after" hidden><p>The project is in every one of those groups at once. With nothing ticked, then one box, two and three, the records say 25%, 45%, 63% and 25% again, and the arithmetic behind each is right. What differs is the question. Each tick makes the group more like your project, and leaves fewer cases to learn from. With all three ticked there are four projects, and a single different outcome would have moved the answer by 25 points.</p></div>
-<h2>A record, or how sure you are</h2>
-<p>So a percentage can say two things, and people slide from one to the other.</p>
-<div class="two">
-<div><div id="fig-r1"></div><h3>A frequency</h3><p>Of these 80 projects, 36 were late. It's a fact about a group. Anybody can check it, and it says nothing by itself about the next project.</p></div>
-<div><div id="fig-r2"></div><h3>A degree of belief</h3><p>I'm 60% sure that this one will be late. It's about one case and what you know. Two careful people with different information can hold different numbers.</p></div>
-</div>
-<p>One way to pin down the second is a price. If you're 60% sure, then $60 is the price at which you'd as soon buy as sell a ticket that pays $100 if the project is late.<sup data-s="sep"></sup> The price turns a feeling into something that can be wrong in ways the rest of this course can test.</p>
-<h2>The words for this</h2>
+<label><input type="checkbox" id="g-t">were run by your team</label></fieldset>
+<p id="g-say" class="say" aria-live="polite"></p>
+</div><div id="fig-g"></div></div>
+<p>The group you choose to compare with is called the <b>reference class</b>. Your project belongs to all of these groups at once, and no sum will tell you which is the right one. That takes judgment, and it helps to say aloud which group you chose and why.</p>
+<h2>From the group to your project</h2>
+<p>"Fifteen of 24 were late" describes projects that are over, and anybody can count them. Your director asked about one that isn't over. It will be late or it won't, and you don't know which yet.</p>
+<p>So when you say "I think there's about a 60% chance we'll be late", you're reporting how sure you are, given what you know today. Somebody who knows more about the vendor could give a different number, and neither of you need have made a mistake.</p>
 <div class="def">
-<p><b>Frequency:</b> the share of a stated group in which something happened.</p>
-<p><b>Reference class:</b> the group whose record you use for a case.</p>
-<p><b>Degree of belief</b>, or <b>credence:</b> how sure a person is of one statement, from 0 to 1, given what they know.</p>
+<p><b>Frequency:</b> how often something happened in a group you can count. 15 of these 24 projects were late.</p>
+<p><b>Degree of belief</b>, also called <b>credence:</b> how sure a person is about one thing, given what they know. I'm about 60% sure that this project will be late.</p>
 </div>
-<h2>Worked example: a number for this project</h2>
+<p>The first is a good basis for the second. But you can check a frequency by counting again, and you can't do that with a belief about one project.</p>
+<p>What you can do is look back over many of them. Of all the times you said 60%, did it happen about 60% of the time? Lesson 10 shows how.</p>
+<h2>Worked example: an answer for your director</h2>
+<p>You've settled on the 24 projects that replaced a live system and used a vendor. They're the ones most like yours that aren't down to a handful. Twenty-four is enough to take seriously, but a couple of lucky or unlucky projects could still move the figure.</p>
+<p>The 80 that replaced a live system are less like yours, and steadier. So you'd like an answer that stays close to the 24 and leans a little toward the 80. One way to get it is to pretend you'd seen a few more projects, and that they were late as often as the 80 were. The more you add, the harder the answer leans.</p>
 <ol class="work">
-<li><p><b>Start with a group that has plenty of cases.</b> Of all 240 projects, 60 were late: 25%.</p></li>
-<li><p><b>Narrow on what changes the outcome.</b> Of the 80 that replaced a live system, 36 were late: 45%. Of the other 160, 24 were: 15%. That's a large gap with a plain reason, since a live system can't be down while you work. Keep it. Whether a project started in an odd month would also split the group, and has no reason to matter.</p></li>
-<li><p><b>Narrow again, and watch the count.</b> Of the 24 that also used a vendor, 15 were late: 63%. Twenty-four is thin.</p></li>
-<li><p><b>Let the wider group steady the narrow one.</b> Count the wider group's rate as if it were ten extra cases. Ten cases at 45% bring 4.5 late ones.</p><p class="eq">(15 + 4.5) ÷ (24 + 10) = 57%</p></li>
-<li><p><b>Test the choice you made.</b> Ten was a judgment. With five extra cases the answer is 59%, and with twenty it's 55%. So "a bit under 60%" survives it.</p></li>
-<li><p><b>Look at your own team last.</b> Four projects, one late. Treat them the same way, leaning on the group of 24: (1 + 6.25) ÷ 14 = 52%. That pulls the number down a little. Don't lean on it: over all 24 of your team's projects, 8 were late, which is 33%, against 24% for everybody else.</p></li>
+<li><p><b>Start with what happened to the 24.</b> Fifteen were late.</p></li>
+<li><p><b>Add ten imaginary ones.</b> That's fewer than your 24 real projects, so the real ones still count for most. At the 80's rate of 45%, 4.5 of the ten were late. Half a project is odd, but it's only there for the sum.</p></li>
+<li><p><b>Work out the share for all 34 together.</b></p><p class="eq">(15 + 4.5) ÷ (24 + 10) = 19.5 ÷ 34 = 57%</p><p>The answer has moved from 63% a little way toward 45%. With only four real projects, the ten imaginary ones would have counted for far more, which is what you'd want.</p></li>
+<li><p><b>Check whether the ten mattered.</b> It was a judgment, so try others. Adding five gives 59%, and adding twenty gives 55%. All three are a bit under 60%, so the choice isn't driving the answer. (The 80 also include your 24. Leaning on the other 56 alone would give 55%, which changes little here.)</p></li>
 </ol>
-<p>Say it with its group and both kinds of doubt: "About 55%, from 24 similar projects. Changing how I weighted them moves it between 50 and 60. With so few cases, the true rate for such projects could be anywhere from about 40 to 70%." Lesson 7 shows where a range like the second one comes from.</p>
-<h2>What the work on this says</h2>
-<p>Philosophers call this the <b>reference class problem</b>. A frequency always belongs to some group, a single case belongs to many, and nothing in the mathematics picks one.<sup data-s="sep"></sup></p>
-<p>Choosing a group by hand still beats skipping the step. In four years of forecasting tournaments, volunteers could tag which of the principles they had been trained in they were using. Of the ones about probability, comparing with a group of past cases was the only one linked to better scores.<sup data-s="chang"></sup> The tags were self-reported, so that's a link and no more than that.</p>
-<h2>Where this stops working</h2>
+<p>Now you have something to say:</p>
+<div class="change"><b>To your director</b>"I think there's a bit under a 60% chance that we'll be late. We've finished 24 projects that replaced a live system with a vendor's help, and 15 of them were late. I've come down slightly from that, because 24 isn't many and our other replacements did better. I wouldn't promise customers June yet."</div>
+<p>It gives the number, where it came from, and how far to trust it. The director can disagree with any one of those, and you'd both know what you were disagreeing about.</p>
+<h2>Going deeper</h2>
+<details class="fold"><summary>Does starting from past cases make people more accurate?</summary><div>
+<p>There's some evidence that it does. In four years of forecasting tournaments, volunteers could note which of the principles they'd been taught they were using. Of the principles about probability, comparing with a group of past cases was the only one linked to better scores.<sup data-s="chang"></sup> People reported this about themselves, so it's a link, and it doesn't prove that the comparing caused the better scores.</p></div></details>
+<details class="fold"><summary>What does it mean to be 60% sure?</summary><div>
+<p>One way to pin it down is with a price. Imagine a ticket that pays $100 if the project is late, and nothing if it isn't. If you're 60% sure, then $60 is the price at which you'd be as happy to buy the ticket as to sell it.<sup data-s="sep"></sup> Nobody has to bet. It's a way of asking yourself whether you mean 60 or 90.</p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
 <ul>
-<li><b>The group has gone stale.</b> Forty projects run under the old vendor say little about work under the new one.</li>
-<li><b>The group was picked to give the answer.</b> Anyone can find a group in which their project looks safe. Choose the group before you look at its rate, and write down why.</li>
-<li><b>Nothing like it has happened.</b> Then no record settles it. You can still break the case into parts that do have records, which is lesson 2.</li>
+<li><b>The past projects no longer resemble yours.</b> Forty projects done with a vendor you've since replaced say little about work with the new one.</li>
+<li><b>Somebody chose the group for its answer.</b> Your own team's 25% was tempting for that reason. This lesson looked at the figures as it went, to show how they change. On a real project, first decide what makes a past project like yours and how few is too few, and then look.</li>
+<li><b>There are no past cases.</b> Then you can often break the question into parts that do have some. Lesson 2 shows how to put the parts back together.</li>
 </ul>
+<p>Philosophers call the difficulty of choosing the group the <b>reference class problem</b>. Nobody has found a rule that settles it in general.<sup data-s="sep"></sup></p></div></details>
 <h2>Exercises</h2>
 <div id="x-1"></div>
 <h2>Reading</h2>
-<p><a href="https://plato.stanford.edu/entries/probability-interpret/">Alan Hájek, "Interpretations of Probability"</a>, Stanford Encyclopedia of Philosophy, sections 3.3 and 3.4. Look for the trouble each reading has with a case that happens only once.</p>
+<p><a href="https://www.mckinsey.com/capabilities/strategy-and-corporate-finance/our-insights/daniel-kahneman-beware-the-inside-view">Daniel Kahneman, "Beware the 'inside view'"</a>. It's the textbook story in Kahneman's own words. Look for what the group did in the minutes after Fox answered.</p>
 </section>
 
 <section id="v-lesson-2">
@@ -745,22 +771,25 @@ const runs=(key,inputs,draw,unit='')=>{const g=$(key+'-g'),e=$(key+'-e'),go=$(ke
  inputs.forEach(i=>$(i).addEventListener('input',()=>paint(false)));
  go.addEventListener('click',()=>{if(!paint(true))$(key+'-after').hidden=false});paint(false)};
 
-/* ---------- start: three signs, two sources ---------- */
-{const R=[['Start',.1],['News story',5/14],['Report quoting it',5/14,25/34],['Payment record',30/39,150/159]];
-$('hero').innerHTML=svg(440,330,'How sure you should be that the supplier is in trouble: 10% at the start, 36% after the news story, still 36% after a report quoting it, and 77% after the payment record. Counting the report as new evidence gives 74% and then 94%.',
- R.map(([t,p,g],i)=>{const y=34+i*72;return tx(8,y-6,t,'','','start')+rect(8,y+4,424,26,'var(--wash)')+rect(8,y+4,424*p,26,i===2?S:B)+(g?ghost(8,y+4,424*g,26,P)+tx(430,y-6,pct(g)+' if counted twice','s',P,'end'):'')+tx(8+424*p+8,y+23,pct(p),'','','start')}).join('')+tx(8,322,'dashed: with the report counted as new evidence','s',P,'start'))}
+/* ---------- start: the project, and what you learn when ---------- */
+{const R=[['Before it starts','records of','earlier projects',B],['While it\'s built','news about','the vendor',O],['Once it\'s running','surveys and','tests',B],['Looking back','how your own','numbers did',G]];
+$('hero').innerHTML=svg(700,128,'The project in order. Before it starts you have records of earlier projects. While it is built you get news about the vendor. Once it is running you have surveys and tests. Looking back, you can see how your own numbers did.',
+ ln(20,46,680,46,S,3)+R.map(([t,l1,l2,c],i)=>{const x=90+i*173;return dot(x,46,8,c)+tx(x,24,t)+tx(x,80,l1,'s')+tx(x,100,l2,'s')+tx(x,122,'Part '+(i+1),'s',c)}).join(''))}
 
-/* ---------- lesson 1: reference classes. [live, vendor, team, projects, late] ---------- */
+/* ---------- lesson 1: one list of projects, narrowed. [live, vendor, team, projects, late] ---------- */
 const PJ=[[1,1,1,4,1],[1,1,0,20,14],[1,0,1,6,3],[1,0,0,50,18],[0,1,1,5,2],[0,1,0,31,6],[0,0,1,9,2],[0,0,0,115,14]];
-runs('g',['g-l','g-v','g-t'],(show,g)=>{const f=['g-l','g-v','g-t'].map(i=>$(i).checked),m=PJ.filter(r=>f.every((v,i)=>!v||r[i])),n=m.reduce((a,r)=>a+r[3],0),k=m.reduce((a,r)=>a+r[4],0);
- let o='';
- for(let i=0;i<240;i++){const x=14+(i%20)*21.7,y=14+Math.floor(i/20)*21.7;o+=i<n?dot(x,y,8,show?(i<k?P:B):S):`<circle cx="${x}" cy="${y}" r="7.5" fill="none" stroke="var(--line)" stroke-width="1.2"/>`}
- $('fig-g').innerHTML=svg(440,318,show?`${k} of the ${n} matching projects were late.`:`${n} of 240 projects match.`,o+tx(6,290,`${n} of 240 match`,'','','start')+(show?tx(434,290,`${k} late`,'',P,'end')+tx(434,312,`${n-k} on time`,'s',B,'end'):''));
- if(!show){$('g-say').textContent='Filled circles are the projects you\'re counting.';return}
- const p=100*k/n,w=100*(k+1)/n;
- $('g-say').innerHTML=`<b class="${near(p,g,5)}">${k} of ${n}, ${Math.round(p)}%.</b> You estimated ${g}%. `+(n<10?`With so few, one more late project would have made it ${Math.round(w)}%.`:n<30?'A closer match to your project, and not many cases.':'Plenty of cases. How much are they like yours?')+(f.every(Boolean)?'':' Tick another box, estimate again, and compare.');return!f.every(Boolean)});
-$('fig-r1').innerHTML=svg(300,92,'80 dots, 36 of them marked late.',Array.from({length:80},(_,i)=>dot(10+(i%20)*14.7,12+Math.floor(i/20)*20,5.5,i<36?P:B)).join(''));
-$('fig-r2').innerHTML=svg(300,92,'A scale from sure it won\'t to sure it will, with a marker at 60%.',ln(10,50,290,50,S,4)+[0,.5,1].map(v=>ln(10+280*v,42,10+280*v,58,S,3)).join('')+dot(178,50,10,O)+tx(178,30,'60% sure','',O)+tx(10,82,'sure it won\'t','s','','start')+tx(290,82,'sure it will','s','','end'));
+/* 30 columns of 8: the first 3 columns are the 24, the first 10 are the 80. n is how many are counted */
+const listFig=(id,n,k,say)=>{let o='';for(let i=0;i<240;i++){const late=i<24?i<15:i<80?i-24<21:i-80<24,x=16+Math.floor(i/8)*23,y=14+(i%8)*21;o+=dot(x,y,7.5,late?P:B,i<n?'':'opacity=".16"')}
+ $(id).innerHTML=svg(700,206,`${say}: ${k} of ${n} were late.`,o+tx(8,198,`${say}: ${n}`,'','','start')+tx(692,198,`${k} late`,'',P,'end'))};
+listFig('fig-p1',240,60,'All projects');listFig('fig-p2',80,36,'Replaced a live system');listFig('fig-p3',24,15,'And used a vendor');
+$('fig-p4').innerHTML=svg(440,172,'Your team: 1 of 4 late, 25%. One more late would make it 50%. All 24: 15 late, 63%. One more late would make it 67%.',
+ [['Your team\'s 4 projects',25,50,20],['All 24 projects',62.5,66.7,98]].map(([t,p,q,y])=>tx(8,y,t,'','','start')+rect(8,y+10,300*p/100,20,P)+ghost(8+300*p/100,y+10,300*(q-p)/100,20,P)+tx(8+300*q/100+10,y+26,`${Math.round(p+.01)}%, or ${Math.round(q)}%`,'',P,'start')).join('')+tx(8,164,'dashed: if one more had been late','s',P,'start'));
+{const draw=()=>{const f=['g-l','g-v','g-t'].map(i=>$(i).checked),m=PJ.filter(r=>f.every((v,i)=>!v||r[i])),n=m.reduce((a,r)=>a+r[3],0),k=m.reduce((a,r)=>a+r[4],0);
+ let o='';for(let i=0;i<240;i++){const x=14+(i%20)*21.7,y=14+Math.floor(i/20)*21.7;o+=i<n?dot(x,y,8,i<k?P:B):`<circle cx="${x}" cy="${y}" r="7.5" fill="none" stroke="var(--line)" stroke-width="1.2"/>`}
+ $('fig-g').innerHTML=svg(440,296,`${k} of the ${n} matching projects were late.`,o+tx(6,290,`${n} counted`,'','','start')+tx(434,290,`${k} late`,'',P,'end'));
+ const p=Math.round(100*k/n),w=Math.round(100*(k+1)/n);
+ $('g-say').innerHTML=`<b>${k} of ${n} were late: ${p}%.</b> One more late project would make it ${w===p?'the same, to the nearest percent':w+'%'}.`};
+['g-l','g-v','g-t'].forEach(i=>$(i).addEventListener('input',draw));draw()}
 
 /* ---------- lesson 2: prices that lose, the square, the direction of "given" ---------- */
 const bets=guess=>{const a=num('d-1'),b=num('d-2'),bad=b>a,take=b>=a;$('d-a').textContent=a+'%';$('d-b').textContent=b+'%';
@@ -905,13 +934,13 @@ const CMP='Compare your answer',GOOD='What good looks like';
 /* a model answer in short parts */
 const A=(...p)=>p.map(([h,t])=>`<p><b>${h}</b> ${t}</p>`).join('');
 exercises('x-1',{tactical:[
-['Recall',`"There's a 30% chance this contract is renewed." Give the two things that could mean, and say what would check each one.`,`A frequency: of some stated group of contracts, 30% were renewed. Count the group to check it. Or a degree of belief about this contract, given what the speaker knows. One outcome can't check that. Check what it rests on now, and the speaker's record over many forecasts later.`],
-['Apply',`Of 200 renewals, 140 went through. Of the 40 clients that had raised a formal complaint, 16 renewed. Of the 5 of those in the public sector, 4 renewed. Your client is in the public sector and has complained. Give a number, counting the wider group as ten extra cases.`,`The complaint matters: 40% against 124 in 160, or 78%, for the rest. Public sector leaves five cases, so steady it with the 40: (4 + 10 × 0.4) ÷ (5 + 10) = 53%. Saying 80% would trust five cases completely. Saying 40% would ignore them. "About half, on thin data" is the answer to report.`],
-['Analyze',`Sales says 90% of enterprise clients renew. Support says 60% of clients whose sponsor has left renew. This client is both, and there's no data on both together. What number do you use?`,`Each rate is right about its own group, and arithmetic won't settle which one the client gets. Ask which feature has the plainer link to renewing. Losing the person who wanted the product probably matters more at any size of client, so start near 60% and move up a little. Defend a range, such as 60 to 75%. Then go and count: a day in the records may turn up ten clients that are both.`,CMP],
-['This week',`Take one percentage that your team is using now: a delivery chance, a renewal rate, a risk. Find the group it came from, and write one line with the rate, the count, and a second group the case also belongs to.`,`Done when a colleague could recount both groups from what you wrote, and you've said which of the two you'd use and why. If nobody can name a group, write "a degree of belief, held by" and the name of whoever holds it.`,GOOD]],
+['Recall',`A colleague tells you, "There's a 30% chance this client renews the contract." That could be a count of past contracts, or it could be how sure your colleague is about this one. How would you check it in each case?`,`If it's a count, ask which contracts were counted, and count them again. If it's how sure they are, ask what it rests on. What this client does next won't settle it, because a 30% chance should come true about three times in ten. You'd need to see how their numbers did over many clients.`],
+['Apply',`You look after client contracts that come up for renewal each year. One client, a public body, made a formal complaint in the spring, and your manager asks whether to count on its renewal.</p><p>The firm has a record of 200 past renewals, and 140 of those clients stayed. Forty of the 200 had made a formal complaint, and 16 of those stayed. Five of the 40 were public bodies, and 4 of the five stayed.</p><p>Which group would you lean on? Work out a number for your manager. As in the worked example, add ten imaginary clients who stayed as often as the 40 did.`,`A complaint clearly matters. 16 of 40 stayed, which is 40%, against 124 of the other 160, or 78%. Only five cases are public bodies like this one, so lean on the 40. At 40%, four of the ten imaginary clients stayed: (4 + 4) ÷ (5 + 10) = 53%. You might say: "About even. Fewer than half the clients who complained stayed. Public bodies may be steadier, but I've only five of those to go on."`],
+['Analyze',`Now a different client. It's one of your largest, and 90% of large clients renew. But the person there who chose your product has just left, and when that happens only 60% of clients renew. Nobody has counted the large clients who lost that person. What would you say, and what would you look up?`,`Both figures are right about their own group, and no sum says which one this client takes after. Ask which fact has more to do with renewing. Losing the person who wanted the product probably matters at a client of any size, so start near 60% and go up a little, perhaps to between 60 and 75%. Then look for the missing group. An afternoon with the records might turn up ten large clients who lost that person, and ten real cases would improve on the guess.`,CMP],
+['This week',`Find one percentage that your team is relying on now, such as the chance of a delivery date or a renewal. Write down which group of past cases it came from and how many there were. Then name a second group that the same case belongs to.`,`Done when a colleague could count both groups from what you wrote, and you've said which one you'd use and why. If nobody can name a group, write "this is how sure we feel", and the name of whoever holds that view.`,GOOD]],
 strategic:[
-['Plan',`Every large project now has to come with a chance of finishing on time, and you own the rule for the next three years. Your company has finished 46 of them, and 21 were late. By business line: 2 of 8, 7 of 18, and 12 of 20. Sponsors each want to choose their own comparison group. Finance wants one rate for everybody. Decide how the starting rate is set, who sets it, and when it can be changed.`,A(
-['Decide.','Use the business line, steadied by the company rate, and set it centrally. Counting the company rate of 46% as ten extra cases gives 36%, 41% and 55% late. One rate for all would hide a real gap between the lines. The raw 25% would trust eight projects too much.'],
+['Plan',`After your answer about June, the director wants every large project to come with a chance like that. You've been asked to write the rule, and it will stand for three years.</p><p>The company has finished 46 large projects, and 21 were late. It has three lines of business, and they differ: 2 of 8 projects were late in the first, 7 of 18 in the second, and 12 of 20 in the third.</p><p>The people sponsoring the projects would each like to choose which past projects theirs is compared with. Finance would prefer one figure for everybody. Decide how the starting figure is set, who sets it, and when it may be changed.`,A(
+['Decide.','Start from the line of business, lean it toward the company rate, and set it centrally. Ten imaginary projects at the company rate of 46% give 36%, 41% and 55% late. One rate for all would hide what may be a real gap between the lines. With so few projects you can\'t be sure the gap is real, which is why each line is pulled toward the company\'s rate.'],
 ['Who and when.','Somebody outside the project records the group before the sponsor sees its rate. A sponsor can argue for another group by naming the feature and showing its count. A project changes its rate only when a fact changes, and both numbers stay on file.'],
 ['What would change it.','If a line\'s work changes in kind, start its count again. A moving rate alone isn\'t a reason: with 8 to 20 projects, a few results can shift it by 10 to 20 points. If after two years the rates predict no better than one company rate would, go back to one rate.'],
 ['Also right.','One company rate for the first year, with the line\'s own rate shown beside it, if the line data is unreliable or the politics are bad.'],
@@ -1098,11 +1127,12 @@ strategic:[
 ['The usual miss.','Cutting every sponsor\'s number by the same amount. Next year they\'ll write 99%.'])+'<p class="small">Lessons 1, 4, 5 and 10.</p>',CMP]]});
 /* ---------- map, menu, sources ---------- */
 const menu=outline([
-{q:'What does a number for belief mean?',lessons:[['Thirty percent of what?','What does a percentage say about one case?','Say which group a percentage comes from, and defend a number for a single case.'],['Numbers that contradict each other','Which sets of estimates can\'t all be true?','Find the impossible pairs in a set of estimates, and work out "and", "or" and "given".'],['Failures that come together','When may you multiply two chances?','Tell when two chances may be multiplied, and put a number on a shared cause.']]},
-{q:'What does a piece of evidence do?',lessons:[['What makes evidence strong','How far should one piece of evidence move you?','Weigh a sign, or a search that found nothing, by comparing how often you\'d see it either way.'],['Counting the same evidence twice','How many separate pieces of evidence do you have?','Trace evidence to its sources, and count each source once.'],['How the evidence reached you','Does it matter how you came to hear it?','Correct for who chose what you see, and for what never reached you.']],after:[['review-1','Lessons 1 to 6, mixed.']]},
-{q:'What can a sample tell you?',lessons:[['What a sample can tell you','How far off can a sample be, and why?','Read an interval correctly, and separate luck from a lean that no sample size cures.'],['What a p-value says','What has a significant result shown?','Say what a test result does and doesn\'t show, and what you\'d add to get a probability.'],['Why surprising results fade','How many announced wins are real?','Estimate how many announced wins are false, and run tests that keep their error rate.']]},
-{q:'Do your numbers deserve trust?',lessons:[['Keeping score','How do you find out whether your estimates are any good?','Score forecasts, and tell calibrated numbers from useful ones.']],after:[['review-2','The whole course, mostly lessons 7 to 10.'],['project','An evidence file for one live claim, and a position on how your team makes the next ones.']]}]);
+{q:'What does a number for belief mean?',lessons:[['Starting from past projects','What can earlier projects tell you about this one?','Choose past cases to compare with, and give an honest number for the case in front of you.'],['Numbers that contradict each other','Which sets of estimates can\'t all be true?','Spot estimates that can\'t all be true, and fix them.'],['Failures that come together','When may you multiply two chances?','Work out how likely two failures are when one problem can cause both.']]},
+{q:'What does a piece of evidence do?',lessons:[['What makes evidence strong','How far should one piece of evidence move you?','Say how far one sign should change your mind, including a check that found nothing.'],['Counting the same evidence twice','How many separate pieces of evidence do you have?','Trace evidence to its sources, and count each source once.'],['How the evidence reached you','Does it matter how you came to hear it?','Correct for who chose what you see, and for what never reached you.']],after:[['review-1','Lessons 1 to 6, mixed.']]},
+{q:'What can a sample tell you?',lessons:[['What a sample can tell you','How far off can a sample be, and why?','Say how far to trust a figure from a survey, and when asking more people won\'t help.'],['What a p-value says','What has a significant result shown?','Say what a test result does and doesn\'t tell you.'],['Why surprising results fade','How many announced wins are real?','Judge whether an announced improvement is likely to last.']]},
+{q:'Do your numbers deserve trust?',lessons:[['Keeping score','How do you find out whether your estimates are any good?','Look back at your own forecasts and see how good they were.']],after:[['review-2','The whole course, mostly lessons 7 to 10.'],['project','An evidence file for one live claim, and a position on how your team makes the next ones.']]}]);
 sources([
+['Daniel Kahneman, "Daniel Kahneman: Beware the \'inside view\'", McKinsey Quarterly, an excerpt from Thinking, Fast and Slow (2011). Read: a summarizing extract of the story of the textbook, checked against quotations from Kahneman and Lovallo, "Timid Choices and Bold Forecasts", 1993, which tells it too.','https://www.mckinsey.com/capabilities/strategy-and-corporate-finance/our-insights/daniel-kahneman-beware-the-inside-view','kahn'],
 ['Alan Hájek, "Interpretations of Probability", Stanford Encyclopedia of Philosophy. Read: sections 1 to 3.4, on the rules, betting prices, calibration, and the reference class problem.','https://plato.stanford.edu/entries/probability-interpret/','sep'],
 ['Welton Chang, Eva Chen, Barbara Mellers and Philip Tetlock, "Developing expert political judgment: The impact of training and practice on judgmental accuracy in geopolitical forecasting tournaments", Judgment and Decision Making 11(5), 2016. Read: the web version, for the yearly effects, the principles and the scoring. The abstract says 6 to 11%, and the results for year 2 give 12%.','https://dlab.sauder.ubc.ca/sjdm/journal/16/16511/jdm16511.html','chang'],
 ['Amos Tversky and Daniel Kahneman, "Extensional Versus Intuitive Reasoning: The Conjunction Fallacy in Probability Judgment", Psychological Review 90(4), 1983. Read: the Linda, medical and counting studies.','https://pages.ucsd.edu/~mckenzie/TverskyKahneman1983PsychRev.pdf','tk83'],
