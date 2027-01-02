@@ -83,11 +83,12 @@ The chart of disk failures uses real Backblaze figures. Every other figure witho
 **Limits of the sources.** Hinds and Budescu were read as abstracts, and the US intelligence ranges come through Wintle.
 
 **Checked again on 2027-01-01 against the paper:** Rozenblit and Keil, Tullis and Feder, Bullock, Alfieri, Steen,
-Trninic, and Akl. **On 2027-01-02:** van der Bles, Wintle, Heer, Mayer, Garner, and Crouch. Their figures held.
+Trninic, and Akl. **On 2027-01-02:** every source was opened and compared with the page. The figures held.
+The words quoted from the Columbia report match page 191, as a text-extraction tool returned them. Wintle's overlap measure was described wrongly and is corrected:
+it divides the shared part by everything that either range covers.
 The ranking in lesson 7 was corrected: Cleveland and McGill put length and angle in one tied step, and Heer and Bostock found no support for
 angle being worse. Rectangles and circles were read less exactly than positions.
 The method in lesson 10 is practice, and the page says so.
-**Not checked a second time:** the other sources.
 
 **Left off the page until a source is opened:** that "1 in X" wording raises perceived risk (Sirota and others),
 that chart titles drive recall (Borkin and others, 2016), and that one-sentence comparisons make numbers easier to
