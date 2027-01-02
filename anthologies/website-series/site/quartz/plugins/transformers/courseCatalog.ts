@@ -5,11 +5,10 @@ import { toString } from "hast-util-to-string"
 import { QuartzTransformerPlugin } from "../types"
 import { Catalog, CatalogCourse, CatalogSubject } from "../../util/catalog"
 
-/** Hand-written extras in `learning-series/catalog.json`: colors, search words and situations. */
+/** Hand-written extras in `learning-series/catalog.json`: colors, the line under each subject, and search words. */
 interface Extras {
   subjects: Record<string, { color: string; about: string }>
   searchWords: Record<string, string>
-  situations: Catalog["situations"]
 }
 
 const seriesRoot = () => path.resolve(process.cwd(), "..", "..", "learning-series")
@@ -81,7 +80,7 @@ function readSubjects(nodes: ElementContent[], extras: Extras): CatalogSubject[]
 
 /**
  * Repo-local: on /learning-series/, wraps the course list in `#catalog` and adds the same courses as data.
- * `catalog.inline.ts` draws the books from it. Without scripts, the plain list stays.
+ * `catalog.inline.ts` draws the board from it. Without scripts, the plain list stays.
  */
 export const CourseCatalog: QuartzTransformerPlugin = () => ({
   name: "CourseCatalog",
@@ -95,15 +94,7 @@ export const CourseCatalog: QuartzTransformerPlugin = () => ({
         const start = tree.children.findIndex((n) => n.type === "element" && n.tagName === "h2")
         if (start < 0) return
         const list = tree.children.slice(start) as ElementContent[]
-        const catalog: Catalog = {
-          subjects: readSubjects(list, extras),
-          situations: extras.situations,
-        }
-        const ids = new Set(catalog.subjects.flatMap((s) => s.courses.map((c) => c.id)))
-        for (const { id } of catalog.situations.flatMap((s) => s.courses)) {
-          if (!ids.has(id))
-            throw new Error(`[CourseCatalog] catalog.json names ${id}, which isn't listed`)
-        }
+        const catalog: Catalog = { subjects: readSubjects(list, extras) }
         const box: Element = {
           type: "element",
           tagName: "div",

@@ -23,12 +23,6 @@ export interface CatalogSubject {
   courses: CatalogCourse[]
 }
 
-export interface CatalogSituation {
-  title: string
-  courses: { id: string; why: string }[]
-}
-
 export interface Catalog {
   subjects: CatalogSubject[]
-  situations: CatalogSituation[]
 }
