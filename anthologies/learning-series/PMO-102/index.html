@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PMO-102: Risk and uncertainty</title>
+<meta name="description" content="What could go wrong on a project, how much it matters, and what it's worth doing about it: finding risks, sizing them, deciding, contracts and reserves.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600&display=swap">
+<style>
+/* shared/course.css: start */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17201d);--ink:light-dark(#20262b,#eef3ef);--soft:light-dark(#56616b,#aebbb4);--line:light-dark(#cfd6db,#41504a);--wash:light-dark(#f3f6f7,#1f2b27);
+--blue:light-dark(#1c5db8,#8dbdf7);--green:light-dark(#1d7440,#86d6a1);--orange:light-dark(#b85300,#ffb266);--pink:light-dark(#bd2058,#ff94b5);--strip:light-dark(#ffe8cf,#4a3015)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+/* blue: given or recorded. orange: moving or connecting. green: holds. pink: goes wrong or unknown. */
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+nav{border-bottom:1px solid var(--line);background:var(--bg);position:relative;z-index:5}
+nav>div{max-width:1080px;margin:auto;padding:0 16px;display:flex;flex-wrap:wrap;gap:0 4px;position:relative}
+nav a,nav button{font:500 15.5px/1.3 Inter,system-ui,"Segoe UI",sans-serif;color:var(--soft);background:none;text-decoration:none;border:0;border-radius:0;margin:0;min-height:46px;padding:12px 11px 10px;border-bottom:3px solid transparent;cursor:pointer}
+nav a:hover,nav button:hover{color:var(--ink)}
+nav [aria-current]{color:var(--ink);font-weight:600;border-color:var(--orange)}
+nav button::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 3px 8px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
+nav button[aria-expanded=true]::after{transform:rotate(225deg);margin-bottom:0}
+.menu{position:absolute;top:100%;left:0;width:min(400px,calc(100vw - 32px));max-height:min(70vh,560px);overflow-y:auto;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:0 0 6px 6px;box-shadow:0 12px 28px rgb(0 0 0/.18)}
+.menu[hidden]{display:none}
+.menu a{display:flex;align-items:center;min-height:44px;padding:8px 12px;border:0;border-radius:4px;color:var(--ink);font-weight:400}
+.menu a:hover,.menu a[aria-current]{background:var(--wash)}
+.menu h2{font:600 14px/1.3 Inter,system-ui,"Segoe UI",sans-serif;color:var(--soft);margin:0;padding:12px 12px 4px}
+.menu p{margin:0;padding:8px 12px;font-size:14.5px;color:var(--soft)}
+main{max-width:1080px;margin:auto;padding:clamp(20px,4vw,44px) 16px 72px}
+section[hidden]{display:none}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-weight:600;line-height:1.18;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,42px);margin:0 0 14px}
+h2{font-size:25px;margin:44px 0 10px}
+h3{font-size:18.5px;margin:0 0 6px}
+p{margin:0 0 14px;max-width:66ch}
+ol,ul{margin:0 0 14px;padding-left:1.4em;max-width:66ch}li{margin:0 0 8px}
+a{color:var(--blue)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 44px;align-items:start}
+svg{display:block;width:100%;max-width:560px;margin:0 auto;height:auto}
+svg text{font-family:Inter,system-ui,"Segoe UI",sans-serif;fill:var(--ink);font-size:16px;font-weight:500}
+svg .s{font-size:14px;fill:var(--soft);font-weight:400}
+.change{background:var(--strip);padding:14px 18px;margin:0 0 20px;font-size:18px;border-radius:4px}
+.change b{font:600 18.5px/1.2 "Source Serif 4",Georgia,"Times New Roman",serif;display:block;margin-bottom:4px}
+.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;margin:0 0 20px}
+.parts div{border-top:1px solid var(--line);padding:10px 0 12px}
+.parts p{margin:0}
+.btn,button{display:inline-block;font:600 16px Inter,system-ui,"Segoe UI",sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:11px 20px;min-height:46px;text-decoration:none;cursor:pointer;margin:6px 10px 0 0}
+.plain{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+input{width:21px;height:21px;margin:0;flex:none;accent-color:var(--orange)}input[type=range]{width:100%;flex:1 1 auto}
+fieldset{border:0;margin:0 0 10px;padding:0}legend{font-weight:700;padding:0}
+select{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--ink);border-radius:6px;min-height:46px;padding:0 10px;width:100%}
+button:disabled{opacity:.45;cursor:default}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;border-top:1px solid var(--line);padding-top:12px}
+.out strong{font:600 25px/1.2 "Source Serif 4",Georgia,"Times New Roman",serif;display:block}
+.out p{margin:0 0 8px}
+.bad{color:var(--pink)}.ok{color:var(--green)}
+#say{min-height:5em;margin-top:8px}
+.steps>div{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr);gap:4px 28px;border-top:1px solid var(--line);padding:14px 0}
+.steps p{margin:0}
+.steps>.now{background:var(--strip);padding-inline:12px;margin-inline:-12px;border-radius:4px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px;margin:0 0 24px}
+.small{font-size:15px;color:var(--soft)}
+.stairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;margin:0 0 20px}
+.stairs div{border:1px solid var(--line);border-bottom:0;padding:12px 12px 16px;border-radius:6px 6px 0 0}
+.stairs div:first-child{border-color:var(--orange)}
+.stairs p{margin:0;font-size:16px}
+sup a{text-decoration:none;padding:0 2px}
+#notes li{font-size:15px;overflow-wrap:anywhere}
+.lead{font-size:18.5px;line-height:1.55}
+/* the course's main questions, on top of each lesson, the current one marked */
+.where{list-style:none;display:flex;flex-wrap:wrap;gap:6px 0;padding:0;margin:0 0 26px;max-width:none;font-size:14.5px;color:var(--soft)}
+.where li{margin:0;border-top:3px solid var(--line);padding:7px 18px 0 0;flex:1 1 90px}
+.where .on{border-color:var(--orange);color:var(--ink);font-weight:600}
+/* definition, worked steps, proof, table, problems, readings, back and next */
+.def{border:1px solid var(--blue);border-radius:4px;padding:12px 18px;margin:0 0 20px;max-width:calc(66ch + 40px)}
+.def p{margin:0 0 6px}.def p:last-child{margin:0}
+.work{list-style:none;counter-reset:w;padding:0;max-width:none}
+.work>li{counter-increment:w;position:relative;padding:2px 0 2px 46px;margin:0 0 12px}
+.work>li::before{content:counter(w);position:absolute;left:0;top:0;font:600 21px/1.25 "Source Serif 4",Georgia,"Times New Roman",serif;color:var(--orange)}
+.eq{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-size:19px;line-height:1.45;margin:0 0 16px;padding-left:22px}
+.scroll{overflow-x:auto;margin:0 0 20px}
+table{border-collapse:collapse;font-size:16px;line-height:1.4;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:9px 18px 9px 0;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--soft)}
+.proof td:first-child{color:var(--soft);width:2.5em}.proof td:last-child{color:var(--orange)}
+.problems{padding-left:1.6em;max-width:calc(66ch + 1.6em)}.problems>li{padding:14px 0 6px;margin:0;border-top:1px solid var(--line)}
+.kind{color:var(--soft);font-size:15px}
+summary{cursor:pointer;color:var(--blue);min-height:44px;display:flex;align-items:center}
+details>div{background:var(--wash);padding:12px 16px;margin:0 0 12px;border-radius:4px}details>div>:last-child{margin-bottom:0}
+/* an exercise is tactical (use it now) or strategic (judgment, over a longer horizon) */
+.sort-of{margin:26px 0 10px;padding-left:12px;border-left:4px solid var(--blue)}.sort-of.strategic{border-color:var(--orange)}
+.part{margin:22px 0 8px;font-size:21px}
+/* one closed answer under a whole case, in a review or a project */
+.mark{border-top:3px solid var(--green);margin:30px 0 0;padding-top:4px;max-width:calc(66ch + 40px)}.mark>summary{font-weight:600;font-size:17.5px;color:var(--ink)}
+.mark li{margin-bottom:12px}
+.crumb{font-size:15px;color:var(--soft)}
+.pager{margin-top:36px;border-top:1px solid var(--line);padding-top:12px}
+pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;font-size:15px;line-height:1.5;margin:0 0 18px;max-width:calc(66ch + 32px)}
+@media(max-width:760px){nav>div{padding:0 8px;gap:0}nav a,nav button{padding-inline:8px;font-size:14.5px}nav button::after{margin-left:5px}.where li{flex:1 1 45%}.two,.parts,.steps>div{grid-template-columns:minmax(0,1fr)}.stairs{grid-template-columns:minmax(0,1fr);gap:0}.stairs div{padding-top:12px!important;border-bottom:0;border-radius:0}.out{gap:12px}.out strong{font-size:22px}}
+/* shared/course.css: end */
+/* this course only */
+.sort,.lab{border:1px solid var(--line);border-radius:4px;padding:16px 18px;margin:0 0 24px}
+.sort .q{font-size:18.5px;font-weight:600;margin:4px 0 10px}
+.sort .opts{display:flex;flex-wrap:wrap;gap:8px}
+.sort .opts button{margin:0;background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);font-size:15.5px;padding:9px 14px}
+.sort .opts button:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+.sort .opts button:disabled{opacity:1}
+.sort .opts .yes{color:var(--green);box-shadow:inset 0 0 0 3px var(--green)}
+.sort .opts .no{color:var(--pink);box-shadow:inset 0 0 0 3px var(--pink)}
+.sort .why{min-height:6.2em;margin:12px 0 0}
+.next[hidden]{display:none}
+.lab label{display:block;min-height:0;margin:8px 0 2px}.lab select{max-width:440px}.lab [aria-live]{min-height:4.5em;margin:10px 0 0}
+input[type=range]{width:100%;max-width:440px;height:32px}
+input[type=number]{width:7em;height:44px;font:inherit;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:6px;padding:0 10px}
+.wide{overflow-x:auto;margin:0 0 24px}.wide svg{max-width:1000px;min-width:720px}
+.fig{margin:0 0 24px}
+.where a{color:var(--soft);text-decoration:none}.where a:hover{text-decoration:underline}.where .on a{color:var(--ink);font-weight:600}
+.short{border-left:4px solid var(--green);background:var(--wash);padding:14px 20px;margin:38px 0 0;max-width:calc(66ch + 40px)}
+.short h2{margin:0 0 6px;font-size:20px}.short p{margin:0}
+.fold{border-top:1px solid var(--line);max-width:calc(66ch + 40px)}.fold>summary{font-weight:600;color:var(--ink)}.fold>div{background:none;padding:4px 0 12px}
+.ex h3{margin:26px 0 4px;font-size:20px}.ex>p{color:var(--soft);font-size:15.5px;margin:0 0 10px}
+.lab label:has(>input[type=checkbox]){display:flex;gap:10px;align-items:center;min-height:36px}
+</style>
+</head>
+<body>
+<nav aria-label="Course"><div id="nav"></div></nav>
+<main>
+
+<section id="v-start">
+<p class="crumb"><a href="../">Learning series</a> / PMO-102: Risk and uncertainty</p>
+<h1>What could go wrong, and what is it worth doing about it?</h1>
+<p class="lead">Anybody who runs a project gets asked what could go wrong. Most of us can answer that. The harder part comes next: which of those things deserve money and time now, how much to keep in hand for the rest, and who pays if one of them happens. This course is about answering those questions well enough to act on them.</p>
+<h2>The project we'll follow</h2>
+<p>Picture a company that looks after heating and cooling systems in other people's buildings. It has 1,200 employees in several states. Many of them work shifts, and some are paid under union rules. An outside payroll vendor works out everybody's pay. Hours are still copied across by hand, and mistakes take weeks to put right, so the company has decided to move to a new vendor.</p>
+<p>The first pay run on the new system is planned for January. That's a natural time to switch, because everybody's totals for the tax year start again from zero. You've been asked to run the move. It's now August. The new vendor has been chosen, but the contract isn't signed yet, so most of the plan can still change.</p>
+<div id="fig-start" class="wide"></div>
+<p>The person who had the project before you left a plan and a short list of risks, each colored red, amber or green. The finance director, who holds the budget, has read the list and come to you with a fair question: "What could go wrong here, and what do you want me to do about it?" The list doesn't say. By the end of the course, yours will.</p>
+<p>Some other projects in the same company turn up along the way. The main two are a move of the head office, due at the end of March, and a move of old client files into a new records system. Near the end there's a third, when the company wants to buy a system for sending its engineers to jobs. The company and its figures are made up, so that the sums stay simple. The research, and the people named in it, are real, and the numbered notes say where each finding comes from.</p>
+<h2>The director's question, in three parts</h2>
+<div class="steps">
+<div><h3>1. What could happen?</h3><p><a href="#lesson-1">Lesson 1: Risk, issue, uncertainty.</a> The list you were given is too vague to act on. Rewrite a line of it so that somebody can.<br><a href="#lesson-2">Lesson 2: Finding risks.</a> Find out what's missing from the list, while the plan can still change.</p></div>
+<div><h3>2. How much does it matter?</h3><p><a href="#lesson-3">Lesson 3: Probability and impact.</a> You can't prepare for everything, so work out which risks are largest.<br><a href="#lesson-4">Lesson 4: Deciding with a tree.</a> Choose between options when you don't know how things will turn out, and work out whether it's worth paying to find out first.<br><a href="#lesson-5">Lesson 5: The long tail.</a> Plan for the project that goes very badly, which an average hides.<br><a href="#review-1">Review 1</a></p></div>
+<div><h3>3. What will we do about it?</h3><p><a href="#lesson-6">Lesson 6: Responses.</a> Choose which precautions to pay for, and make sure they happen.<br><a href="#lesson-7">Lesson 7: Contracts.</a> Work out who pays when the cost changes, and what a contract can't protect you from.<br><a href="#lesson-8">Lesson 8: Reserves, and keeping the list alive.</a> Decide how much money to keep in hand, and watch it as the project goes on.</p></div>
+<div><h3>Together</h3><p><a href="#review-2">Review 2</a>, and a <a href="#project">project</a>: a risk review of work you're responsible for, which changes its plan or its budget.</p></div>
+</div>
+<p>The course assumes you've met a project plan, a budget and a short risk list, which are in <a href="../PMO-100/">PMO-100</a>. Estimating with ranges and simulation is in <a href="../PMO-101/">PMO-101</a>, where a different company moves its payroll. Probability itself belongs to the <a href="../">LOGIC courses</a>.</p>
+<a class="btn" href="#lesson-1">Lesson 1</a>
+</section>
+
+<section id="v-lesson-1">
+<h1>Lesson 1: Risk, issue, uncertainty</h1>
+<p>You've taken over your company's move to a new payroll vendor, and the finance director wants to know what could go wrong. You start with the risk list your predecessor left. Before you can answer the director, you need to know what the list is telling you.</p>
+<h2>A line nobody could act on</h2>
+<p>The third line of the list says "Data migration. High. Monitor." It was written in April, and it's now August. Everybody who has read it agreed with it, and nobody has done anything about it.</p>
+<p>That isn't carelessness. Whoever wrote the line had a real worry. The company's old pay records have to be copied into the new system, and it might go badly. But the line doesn't say why it might, or what would happen then. So a reader can agree with it and still have no idea what to do next.</p>
+<h2>Saying the worry in full</h2>
+<p>Suppose you find the person who raised it and ask three questions. What's true today that makes you worry? What might happen because of it? And what would that do to something we've promised?</p>
+<p>They tell you that seven years of records were typed in by hand, and nobody has checked them. Some of them might be rejected when the new system tries to read them in, which is called loading. Then the first pay run would slip a month while they're repaired, and that would cost about $60,000. The picture puts those three answers side by side. Below each one is something you could do about it.</p>
+<div id="fig-tie" class="wide"></div>
+<p>Notice that there are now three places to act. You can deal with the cause before the move, look for trouble early, or make the trouble cheaper if it comes. They cost different amounts and happen at different times, and you couldn't have found any of them in "Data migration. High."</p>
+<p>Written as one sentence, the worry goes like this: "Because seven years of records were typed by hand, some may fail to load, and go-live would slip a month, which costs $60,000."</p>
+<div class="def">
+<p><b>Risk statement:</b> because of <i>a cause that's true now</i>, <i>an event that may or may not happen</i> could lead to <i>an effect on something we've promised</i>.</p>
+</div>
+<p>One cause can feed more than one event. The same typed records might load without complaint and hold the wrong pay rates. That would pay people wrongly, where the first would only delay you, so it gets a sentence of its own.</p>
+<h2>When it has already happened</h2>
+<p>As you go through the list, you'll find lines that aren't about what might happen. One says "Vendor is slow to answer". You check, and it's true: your last few questions took nine days each.</p>
+<p>That line needs different treatment. With something that may never happen, you have to ask whether it's worth spending money on now. With something that's already here, that question is over, and what's left is who will deal with it and by when. If both kinds sit on one list, the problems you have today get lost among the ones you may never have. So they're kept apart, and the second kind has its own name.</p>
+<div class="def">
+<p><b>Issue:</b> a problem that's already here. It has no probability. It needs an owner, a decision and a date.</p>
+</div>
+<p>Below are six things you might hear in the course of a project like this, some early and some late. For each one, decide whether it's a cause, a risk, an issue or an effect. One of them doesn't say enough to tell.</p>
+<div id="sort-1" class="sort"></div>
+<p>A cause on its own isn't wrong, and neither is an effect. Each is a piece of a sentence, and it tells you which question to ask next.</p>
+<h2>Worked example: repairing three lines</h2>
+<p>Here are three more lines from the list you were given, and what it took to make each one usable.</p>
+<ol class="work">
+<li><b>"Key person dependency."</b> This is a cause with the rest missing. You ask who the person is, and what would stop without them. "Because one specialist knows our union pay rules, their leaving before January could leave those rules untested, and about 300 people could be paid wrongly in the first run."</li>
+<li><b>"Delay to go-live."</b> This is an effect. You ask what would cause it, and get two different answers: tax registration in some states may come late, and old records may not load. Each has its own remedy, so the line becomes two.</li>
+<li><b>"Vendor is slow to answer."</b> This is the issue from above, so it moves to the issue list with a name and a date. Then you ask what it makes more likely. "Because answers take nine days, the link to our timekeeping system may not be ready for the November test." That one is a risk, and it stays.</li>
+</ol>
+<h2>Good surprises count too</h2>
+<p>Hours worked will have to pass from your timekeeping system to the new vendor. The vendor has a standard link for this, but it may not understand your shift codes, and then you'd have to pay for custom work. In October the vendor may release a new version that handles codes like yours. If it does, you'd be spared custom work that could cost $30,000 and take two more weeks of testing. This has the same three parts as any other risk, except that you'd like it to happen. It also deserves a little effort: a phone call now, and a plan that would let you switch in October.</p>
+<p>Project managers call this an <b>opportunity</b>.<sup data-s="pmbok"></sup> In a meeting, say "risks and opportunities". Most people hear "risk" as something bad, and they'll leave the good ones out unless you ask for them.</p>
+<h2>Where did that number come from?</h2>
+<p>Sooner or later somebody will put a number on one of your sentences: "There's a 40% chance the records fail to load." It's worth asking how they know. Perhaps 40 of the last 100 similar loads failed. Perhaps it was 4 of the last 10. Or perhaps nobody has done a load like this, and 40% is how worried the person feels.</p>
+<p>All three are said in the same words, and they deserve different amounts of trust. The chart shows how closely each one pins down the real chance. The dot is the 40% you were told. The bar is a 95% range, which here means where the real chance could reasonably be, given that many past cases.</p>
+<div class="two"><div id="fig-knight"></div><div>
+<p>With a hundred cases, the chance is somewhere near 40%. With ten, it could be 20% or 65%. The ranges also assume that those loads were like yours and didn't affect one another.</p>
+<p>The bottom row has no bar, only a dashed line. If nothing like this has been done, there's nothing to count, and waiting for more records won't help.</p></div></div>
+<p>You still have to plan for the load, so a judged number is better than none. But say which kind it is. Beside every probability, write where it came from: "40%, from 4 of our last 10 loads", or "40%, the vendor's guess". If the plan would be different at 20%, find something out before you rely on a guess.</p>
+<h2>Going deeper</h2>
+<details class="fold"><summary>Knight's line between risk and uncertainty, and the case against it</summary><div>
+<p>In 1921 the economist Frank Knight drew a line between the top of that chart and the bottom. He kept the word "risk" for cases where the chance can be worked out, or counted from a group of like cases. He used "uncertainty" for a situation too unusual to be put in such a group. Of those, he wrote that an objectively measurable probability "is simply inapplicable".<sup data-s="knight"></sup></p>
+<p>Many who work with probability don't accept a hard line there. On the subjective view, a probability is a degree of confidence, and you can hold one about an event that happens once. It still has to obey the rules of probability.<sup data-s="sep"></sup></p>
+<p>Projects don't use Knight's words his way: in a standard, both kinds are "risk". His distinction is still worth keeping, and marking each number "counted" or "judged" is a way to keep it.</p></div></details>
+<details class="fold"><summary>How the standards define risk</summary><div>
+<p>The ISO 31000 standard defines risk as the "effect of uncertainty on objectives", which covers good results as well as bad ones.<sup data-s="iso"></sup> The PMBOK Guide, which many project managers work from, plans for both too.<sup data-s="pmbok"></sup> A wide definition in a document doesn't change what people hear in a meeting, though, so say both words.</p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>The sentence can be perfect and the risk trivial.</b> A well-written risk may still not be worth your time. Lesson 3 is about size.</li>
+<li><b>Some things can't be written down in advance.</b> The list covers only what somebody thought of. Lesson 2 widens it, and lesson 8 holds something back for the rest.</li>
+<li><b>The true cause can be a person in the room.</b> Write what's true and can be observed ("three approvals took over two weeks each"), and take the rest up in private.</li>
+</ul></div></details>
+<div class="short"><h2>In short</h2><p>A risk you can act on says what's true now, what may happen because of it, and what that would do to something you've promised. Once it has happened it's an issue, and the question changes from "is it worth preparing?" to "who's dealing with it?" Beside each probability, write whether it was counted or judged.</p></div>
+<h2>Exercises</h2>
+<div class="ex">
+<h3 class="sort-of tactical">Tactical</h3>
+<ol class="problems tactical">
+<li><span class="kind">Apply</span><p>Your company has a second project under way: 12 years of client files are going into a new records system. Nobody has checked whether some clients are in there twice. Those clients would get two letters asking them to renew, and the last mailing error cost $18,000 in refunds and staff time. That project's risk list says only "Data quality: amber". Rewrite the line so that somebody could act on it.</p><details><summary>Answer</summary><div><p>"Because 12 years of client files have never been checked for duplicates, some clients may be loaded twice and receive two renewal letters, which cost us $18,000 in refunds and staff time last time."</p><p>The cause can be checked this week. Count the duplicates in one year of files, and the line gets a probability that was counted.</p></div></details></li>
+<li><span class="kind">Analyze</span><p>The company is also moving its head office, and the work to get the new building ready is called the fit-out. It has to pass an inspection before anybody can move in, and inspections are taking five weeks. At a planning meeting you hear four things. Sort them into cause, risk, issue or effect. (a) "The lease on the old office ends on March 31." (b) "The fit-out may not pass inspection in time." (c) "We'd pay double rent." (d) "The inspector found two blocked exits yesterday."</p><details><summary>Answer</summary><div><p>(a) Cause: certain and true now. (b) Risk, still missing its cause and effect. (c) Effect. (d) Issue, and it raises the chance of (b).</p><p>Together: "Because the lease ends March 31 and inspections are taking five weeks, the fit-out may not pass in time, and we'd pay double rent."</p></div></details></li>
+<li><span class="kind">Apply</span><p>In the same office move, the landlord of the new building is trying to find a tenant for the floor above yours. Write an opportunity in the same three parts, with one cheap action that makes it more likely or more useful.</p><details><summary>Answer</summary><div><p>For example: "Because the floor above is empty and the landlord wants it let, they may share the cost of new cabling for both floors, which would save us part of ours."</p><p>Action: ask for a shared quote before signing your own. A right answer has a fact, an uncertain event, a gain against an objective, and an action small enough to be worth the chance.</p></div></details></li>
+<li><span class="kind">This week</span><p>Take the top five lines of a risk list you already have, or write five if there isn't one. Move out anything that has happened. Write the rest as cause, event and effect, with a probability marked "counted" or "judged". Done when somebody outside the project can read each line and say how they'd know that it had happened.</p><details><summary>What good looks like</summary><div><p>Usually one or two of the five turn out to be issues, and one can't be finished at all. Ask whoever raised that one, and close it if they can't finish it either. Most of your probabilities will be marked "judged". That's fine, as long as nobody reads them as counts.</p></div></details></li>
+</ol>
+<h3 class="sort-of strategic">Strategic</h3>
+<ol class="problems strategic">
+<li><span class="kind">Judge</span><p>A company is opening its first site abroad, and you're running the project. The sponsor, who is paying for it, wants a probability that permits arrive by June, for the board paper on Thursday. Your local adviser says "probably fine, maybe 70%". Nobody in the company has done this before.</p><p>The board will decide whether to sign a five-year lease in March. Breaking the lease early costs two years' rent, $480,000. Waiting until the permit arrives means opening a year later, and a competitor is looking at the same city. What do you recommend?</p><details><summary>One answer, and what would change it</summary><div><p><b>"Sign in March only with a clause that ends the lease if the permit is refused. If the landlord won't agree, wait."</b> That commits, and it puts the work where it belongs, on what's being bet and not on whether 70% is right. A 30% chance of losing $480,000 is $144,000 on average, so paying several months' extra rent for the clause is still a good trade.</p><p>Tell the board where the 70% came from: one adviser, no cases of our own. Before Thursday, ask the permit office or the chamber of commerce how many foreign applicants got permits in time last year. That turns a judgment into a count.</p><p>Signing without the clause is also defensible, if being a year late would lose the market and $480,000 is small beside that. Handing over a bare 70% isn't. It looks measured, and the board would carry a five-year commitment on one person's feeling.</p></div></details></li>
+</ol></div>
+<h2>Reading</h2>
+<p>Frank Knight, <a href="https://www.econlib.org/library/Knight/knRUP.html?chapter_num=9"><i>Risk, Uncertainty, and Profit</i></a>, part III, chapter VII. Look for his three kinds of probability, and where he puts a business decision.</p>
+</section>
+
+<section id="v-lesson-2">
+<h1>Lesson 2: Finding risks</h1>
+<p>You're running your company's move to a new payroll vendor, due to go live in January. The lines on the old risk list now make sense. But they're only what one person thought of in April. It's still August, and the contract with the new vendor isn't signed, so this is a good time to find out what the list is missing.</p>
+<h2>Why "any risks?" gets so little</h2>
+<p>The usual way to find out is to call the team together, put the plan on a screen and ask "any risks?" It's quick, and it gives everybody a chance to speak. Often you get three safe answers and a short meeting.</p>
+<p>Think about what the question asks of people. They've just seen the plan, so they haven't had time to think. The person who wrote it is in the room, and so perhaps is the person who approved it. Anybody with a real doubt has to criticize their work in front of everyone. So the doubt is said softly, or kept for the corridor afterward.</p>
+<p>When a project goes badly, somebody usually says that they saw it coming, and often they did. This lesson has three ways to hear it earlier. The first two you can do at your desk. The third needs the team.</p>
+<h2>First, ask what the plan assumes</h2>
+<p>Start with the plan itself. Each step will work only if something else is true, and that something is seldom written down. In September, for instance, you're due to copy the old pay records out of the current system. That works only if the current system can export every year you need.</p>
+<p>So go through the plan a step at a time and finish the sentence "this holds only if...". The figure does that for the five steps of the payroll plan. Read each column downward: the step, what it depends on, and what you'd face if that turned out to be false.</p>
+<div id="fig-assume" class="wide"></div>
+<p>Now mark the ones nobody has checked. An unchecked assumption gives you the cause in a risk statement, and what's under it gives you the effect. This way finds what the plan depends on. It can't find what the plan never thought about.</p>
+<h2>Second, ask what happened last time</h2>
+<p>Other companies have moved payroll, and your own has replaced other systems. Most of those projects left some trace: a record of changes, a list of overruns, or a colleague who remembers. Find three people who've done something similar, and ask each of them, "What took longest that wasn't in your plan?"</p>
+<p>It costs about an hour, and what you get really happened to somebody. Kept and added to, the answers become a checklist for the next project. The drawback is that people tend to stop at the end of a checklist, and whatever is new about your project won't be on it. So use it after you've been through the plan's own assumptions.</p>
+<h2>Third, say that it has already failed</h2>
+<p>That leaves the doubts people have and haven't mentioned. In 2007 the psychologist Gary Klein described a way to ask for them. It takes about half an hour, once the team knows the plan.<sup data-s="klein"></sup></p>
+<p>You tell the team that the project is over and that it failed. You don't ask whether it might. Then you ask each person to explain why. For the payroll move, it could sound like this.</p>
+<div class="change"><b>Read this out</b>It's March. The payroll move has failed, badly. People were paid wrongly in January and we've gone back to the old vendor. Take five minutes, on your own and in silence, and write down every reason why it happened.</div>
+<p>When the five minutes are up, go round the room. Each person reads one reason at a time, until every list is empty. Afterward, whoever owns the plan goes through the reasons and changes the plan.<sup data-s="klein"></sup></p>
+<p>The change in the question makes it easier to answer. The failure is given, so naming a cause is no longer disloyal. It's what you were asked to do. Because people write alone first, the first speaker doesn't set the direction for the rest. And because everybody reads from a list, the quiet person's fourth item gets said too.</p>
+<div class="def"><p><b>Premortem:</b> a review held before the work starts, in which the team is told that the project has failed and each person explains why.</p></div>
+<h2>Worked example: from a room to a list</h2>
+<p>Seven of you spend half an hour on the payroll move, and the wall is now covered in notes. Here's one way to turn them into something you can use.</p>
+<ol class="work">
+<li><b>Collect everything.</b> There are 34 reasons. Read them round the table and put each one up, without debating any of them yet.</li>
+<li><b>Put the repeats together.</b> Eleven say the same as another one, which leaves 23. Keep a count beside each. Four people wrote some version of "nobody checked the old records".</li>
+<li><b>Take out what's already true.</b> Five are issues, such as "the vendor takes nine days to answer". They go to the issue list today, and 18 are left.</li>
+<li><b>Write each of the 18 as a full sentence:</b> cause, event, effect. Six can't be finished, so you ask the people who wrote them. Two come back as real risks and four are dropped. Now you have 14.</li>
+<li><b>Choose which to look at closely.</b> Ask each person to mark the three they'd least like to explain in March. Five risks get nearly all the marks, and they go on to lesson 3. The other nine stay on the page, with a date to look at them again.</li>
+<li><b>Ask who wasn't there.</b> Nobody in the room works for the state tax offices, and nobody runs the timekeeping system. Call them before you treat the list as finished.</li>
+</ol>
+<p>Be careful with the count in step 2. It tells you how widely something is suspected, and that isn't the same as how likely it is. A reason that only one person wrote may come from the only person who knows.</p>
+<h2>How well does it work?</h2>
+<p>In one study, 178 students were given a campus plan for a flu outbreak and asked how confident they were in it. Some then did a premortem. Their confidence fell by 25 points out of 100. Listing pros and cons brought it down by 14. Simply asking for a critique, which is the nearest thing to "any risks?", hardly moved it.<sup data-s="veinott"></sup></p>
+<p>So a premortem does make people doubt a plan more. The study couldn't tell whether the lower confidence was also the more accurate one. It's cheap and quick, and that's reason enough to use it, but nobody has yet shown that projects turn out better for it. The fold below has the rest of the evidence.</p>
+<h2>Going deeper</h2>
+<details class="fold"><summary>The "30%" you may hear quoted, and a second study</summary><div>
+<p>You'll see it said that imagining the failure improves people's ability to foresee causes by 30%. That line comes from Klein's article, which credits a 1989 study by Deborah Mitchell, Edward Russo and Nancy Pennington.<sup data-s="klein"></sup></p>
+<p>The study showed something narrower. People explained a future event, not a plan, after being told either that it was certain or that it wasn't. Those told it was certain gave about 30% <i>more</i> reasons. Nobody checked whether the reasons were right.<sup data-s="veinott jcx"></sup> Whether the event was set in the past or the future made no difference to the number. Certainty did.<sup data-s="veinott"></sup> So say "it has failed" flatly, not "suppose it might". From this study you can expect more reasons. It can't tell you whether they'd be better ones.</p>
+<p>A later study did look at quality. With 101 experienced managers and engineers, premortem teams produced more high-quality risks than brainstorming teams did.<sup data-s="jcx"></sup> Neither this study nor the one with students followed a real project to its end.</p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>After the decision can't change.</b> If the contract is signed and the date announced, a premortem produces worry and no change. Hold it while something can still move.</li>
+<li><b>Where speaking up is punished.</b> Silent writing helps a little. If the boss reads the cards and asks who wrote which, it won't work twice. Collect them without names, or have somebody neutral run it.</li>
+<li><b>As a count.</b> Forty risks found isn't better than twelve. The test is whether the plan changed.</li>
+</ul></div></details>
+<div class="short"><h2>In short</h2><p>Look in three places: what the plan assumes, what happened to projects like this one, and what the team already suspects. For the last, say that the project has failed and have people write why, alone, before anybody speaks. Do it while the plan can still change.</p></div>
+<h2>Exercises</h2>
+<div class="ex">
+<h3 class="sort-of tactical">Tactical</h3>
+<ol class="problems tactical">
+<li><span class="kind">Apply</span><p>Your company's head office is moving too. The plan for the last three days says: "March 29, movers collect 80 desks. March 30, network live. March 31, everyone works from the new office." Write one assumption under each line, and turn the weakest into a risk statement.</p><details><summary>Answer</summary><div><p>Collect: the lift and loading bay are booked and free. Network: the line was installed and tested before March 29. Everyone: desks, network and door passes all work after one day.</p><p>The network is usually the weakest, since an outside company installs it on its own calendar. "Because the line is installed by the carrier and no date is confirmed, it may not be live on March 30, and 80 people would be unable to work from the new office." Other choices are fine if they name something unchecked and outside your control.</p></div></details></li>
+<li><span class="kind">Analyze</span><p>A director at another company has read about premortems and wants to try one before a system change. The contract was signed last week. The director opens: "I'm confident in this plan, but let's do a quick premortem. What might go wrong? Shout them out and I'll write them up." What would you change?</p><details><summary>Answer</summary><div><p>Four faults. The director states confidence first, which makes disagreement costly. "What might go wrong" is the ordinary question, and the failure should be given as a fact. Shouting replaces silent writing, so the first two voices set the topic. And it's a week after the contract.</p><p>Repaired: somebody other than the plan's owner says, "It's November, we've gone back to the old system. Five minutes, in silence, write why." Then one item each, round the table, with the director last. Since the contract is signed, ask only for what can still move: dates, tests, staffing and the order of the work.</p></div></details></li>
+<li><span class="kind">Recall</span><p>The lesson had three ways to find a risk: asking what the plan assumes, asking what happened last time, and a premortem. Which is most likely to find each of these? (a) The plan needs the finance team's time during year end. (b) Every past system change here lost two weeks to password problems. (c) Two managers privately expect the new process to be ignored.</p><details><summary>Answer</summary><div><p>(a) The plan's assumptions: "holds only if finance is free". (b) The checklist from past projects. (c) The premortem. It's nobody's task and in nobody's log, so only people's suspicions hold it.</p></div></details></li>
+<li><span class="kind">This week</span><p>Hold a 30-minute premortem on work that can still change. Name the month and the failure, have people write in silence, and go round one item at a time. Done when at least one line of the plan is different, and you've called one person who wasn't in the room.</p><details><summary>What good looks like</summary><div><p>The changed line is small and specific: a test moved up two weeks, a name added to a task, a date confirmed in writing. If you have a long list and no change, you held a discussion. The call matters as much as the meeting. Choose whoever will run the thing afterward, or the supplier's engineer.</p></div></details></li>
+</ol>
+<h3 class="sort-of strategic">Strategic</h3>
+<ol class="problems strategic">
+<li><span class="kind">Judge</span><p>You've been asked how your organization should get better at seeing trouble coming. It runs about 12 projects a year. Over two years they had 20 serious surprises. Nine had already happened to an earlier project here. In six, somebody on the team had seen it coming and hadn't said so. Five were new to everyone.</p><p>You have $150,000 a year for two years. You can pay two reviewers who examine every project, build a searchable library of past problems that every project must use, or train project managers to run premortems and call the managers of earlier projects. The current archive was opened by 3 of 40 managers last year. What do you fund?</p><details><summary>What a strong answer weighs</summary><div><p>Follow the 20. The largest group repeats, which points to the library. But the archive already exists and nobody opens it, so a better one answers the wrong fault. Knowledge here travels through people.</p><p>So the third option is the strongest start: a required hour with the managers of two earlier projects, and a premortem before the plan is approved. Between them they aim at 15 of the 20, and cost the least. Put the money left over into somebody's time to run the sessions, since managers who wrote the plan run them badly.</p><p>Reviewers win if the six who kept quiet were afraid of their own managers. An outsider can hear what a manager won't. The price is that projects may stop looking for themselves. The library wins if most of your managers leave within two years, because then there's nobody to call.</p><p>Decide now how you'll judge it: at the end of year 2, count the surprises the same way. If repeats haven't fallen from nine to three or four, stop.</p></div></details></li>
+</ol></div>
+<h2>Reading</h2>
+<p>Gary Klein, <a href="https://wiki.duraspace.org/download/attachments/104563925/ProjectPremortem.pdf?api=v2">"Performing a Project Premortem"</a>, <i>Harvard Business Review</i>, 2007. Two pages. Look for what the leader does, and for how little time it takes.</p>
+</section>
+
+<section id="v-lesson-3">
+<h1>Lesson 3: Probability and impact, and what the matrix gets wrong</h1>
+<p>The team has come up with the risks to your payroll move, and five of them worry people most. You can't give all five the same attention before January. So the next question is which ones matter most, and by how much.</p>
+<h2>The usual way: a grid</h2>
+<p>Your company already has a tool for this, and you've probably used one like it. It's a grid called a <b>risk matrix</b>. You decide how likely a risk is, on a scale from 1 to 5, and how much damage it would do, also from 1 to 5. Then you multiply the two and color the result green, amber or red.</p>
+<p>It has a lot going for it. It takes half an hour, everybody understands it, and it makes people think about how likely something is separately from how bad it would be. What you want to know is whether it puts your risks in the right order.</p>
+<h2>A second way, to check it against</h2>
+<p>To tell, you need another way of comparing them. Take the old pay records from lesson 1. Suppose there's a 40% chance that they fail to load, and that it would cost $60,000 if they did. If you could run the same project ten times, you'd expect to pay that about four times. That's $240,000 over ten projects, or $24,000 for each.</p>
+<p>You get the same answer by multiplying: 0.40 × $60,000 = $24,000. You'll never pay exactly that. The records will load or they won't. But it puts a likely small loss and an unlikely large one on the same scale, in dollars.</p>
+<div class="def"><p><b>Expected loss</b> (also called exposure): probability × cost if it happens. It's the average loss if you could face the same risk many times.</p></div>
+<h2>Two risks, compared both ways</h2>
+<p>Before you use the grid on payroll, try it on two risks from another project. Your company is also moving its head office. Risk A is that the new building isn't passed for use in time. The chance is 18%, and staying put for longer would cost $240,000. Risk B is that the furniture comes late. That's much more likely, at 45%, and hiring desks in the meantime would cost $55,000.</p>
+<p>If you had time for only one of them this week, which would you take? Make up your mind, then look below. The grid shows where each risk lands and its score. The bars underneath show the expected loss.</p>
+<div class="lab two"><div>
+<p><b>Risk A: the building isn't passed in time</b></p>
+<label for="m-ap">Probability: <b id="m-ap-v"></b></label><input type="range" id="m-ap" min="1" max="99" value="18">
+<label for="m-ac">Cost if it happens: <b id="m-ac-v"></b></label><input type="range" id="m-ac" min="5" max="500" step="5" value="240">
+<p style="margin-top:18px"><b>Risk B: the furniture is late</b></p>
+<label for="m-bp">Probability: <b id="m-bp-v"></b></label><input type="range" id="m-bp" min="1" max="99" value="45">
+<label for="m-bc">Cost if it happens: <b id="m-bc-v"></b></label><input type="range" id="m-bc" min="5" max="500" step="5" value="55">
+<p id="m-say" aria-live="polite"></p></div><div id="fig-mat"></div></div>
+<p>The grid gives the building 4 and the furniture 9, so it sends you to the furniture first. But the expected loss is $43,200 for the building and $24,750 for the furniture. The one it puts second is 1.7 times as large. Move the sliders, and you'll find other pairs that come out the wrong way round.</p>
+<h2>Why the order comes out wrong</h2>
+<p>There are two reasons, and the first is that the grid throws away size. Any cost from $100,000 to $250,000 gets a 4. The building is near the top of that band, and the 4 doesn't show it. Its 18% is likewise almost into the next band up, and it scores the same 1 as a chance of 2% would.</p>
+<p>The second reason is the multiplying. The 4 on the grid means "the fourth band". It doesn't mean "twice as bad as 2". Somebody chose the labels 1, 2, 3, 4, 5, and agreed only on their order. They could as well have chosen 1, 2, 4, 8, 16.</p>
+<p>See what that does. Take two risks scored as likelihood × impact. One is 2 × 4 = 8 and the other is 3 × 3 = 9, so the second comes first. With the other labels for impact, the same two score 2 × 8 = 16 and 3 × 4 = 12, and now the first does. Nothing about the risks has changed.</p>
+<div class="def"><p><b>Ordinal scale:</b> numbers that carry only an order, such as 1st, 2nd, 3rd. Multiplying them gives a result that depends on the labels.</p>
+<p><b>Ratio scale:</b> numbers with a true zero, where twice the number means twice the amount: dollars, days, probabilities. Multiplying these means something.</p></div>
+<p>So "probability × impact" is sound when it's 0.18 × $240,000. It isn't when it's 1 × 4.</p>
+<h2>Worked example: sizing one of your own</h2>
+<p>To use expected loss on the payroll move, you need a probability and a cost for each risk. Here's how you might get them for one of the five. Hours worked have to flow from your timekeeping system to the new vendor every pay period, and the vendor's standard link may not understand your shift codes.</p>
+<ol class="work">
+<li><b>Write the event so that it can be checked.</b> "The timekeeping link isn't working by November 1 and needs custom work."</li>
+<li><b>Find something to count.</b> You ask the vendor. It has set up 20 clients on the same timekeeping system, and 6 needed custom work. Start from 6 / 20 = 30%.</li>
+<li><b>Ask why yours might differ.</b> Your shift codes are unusual, which argues for more. You also have a good specialist, which argues for less. With no strong reason either way, keep 30% and write down both.</li>
+<li><b>Work out the cost in parts.</b> The custom work would be $22,000, and two extra weeks of testing $8,000. That's $30,000.</li>
+<li><b>Multiply, and keep the units.</b> 0.30 × $30,000 = $9,000.</li>
+<li><b>Try the edges.</b> At 15% and $20,000 it's $3,000. At 45% and $45,000 it's $20,250. If you'd do the same thing at both ends, stop estimating. If not, you know what to find out.</li>
+</ol>
+<p>You do the same for the other four with the people who know most about each. This is the list you'll carry through the rest of the course.</p>
+<div class="scroll"><table><thead><tr><th>Risk to the payroll move</th><th>Chance</th><th>Cost if it happens</th><th>Expected loss</th></tr></thead><tbody>
+<tr><td>Old pay records fail to load</td><td>40%</td><td>$60,000</td><td>$24,000</td></tr>
+<tr><td>Tax setup in two states comes late</td><td>25%</td><td>$80,000</td><td>$20,000</td></tr>
+<tr><td>The first live pay run is wrong for many people</td><td>5%</td><td>$300,000</td><td>$15,000</td></tr>
+<tr><td>The timekeeping link needs custom work</td><td>30%</td><td>$30,000</td><td>$9,000</td></tr>
+<tr><td>The payroll specialist leaves</td><td>15%</td><td>$40,000</td><td>$6,000</td></tr>
+</tbody></table></div>
+<p>Together they come to $74,000. That's the first figure you can give the finance director that says how much is at stake, and lessons 6 and 8 put it to use.</p>
+<p>As it happens, the grid would put these five in the same order. Sometimes it does. From the grid alone, though, you can't tell whether this is one of those times.</p>
+<p>One more habit helps. When you write "unlikely" in a report, put the number beside it: "unlikely (10 to 20%)". People take the same word to mean very different things.</p>
+<h2>Going deeper</h2>
+<details class="fold"><summary>How differently people read "unlikely"</summary><div>
+<p>In a 2019 experiment, 924 people read short statements written in the style of intelligence reports, with words such as "unlikely" and "very likely" in them. They gave the number they took each word to mean.</p>
+<p>There's an official guideline that says what range each word stands for. With the words alone, 59% of people's best guesses fell inside it. With the range printed in brackets beside the word, 82% did. Giving people a table to look it up in helped little, and fewer than half opened it.<sup data-s="wintle"></sup></p>
+<p>So put the number in the sentence itself. Few people will turn to a key at the back of the document.</p></div></details>
+<details class="fold"><summary>What the research says about matrices, and the case for them</summary><div>
+<p>Tony Cox analyzed matrices mathematically in 2008. He found that a typical one can correctly and unambiguously compare only a small fraction of randomly chosen pairs of hazards (his example is less than 10%), and can rate a quantitatively smaller risk higher. Where the frequent things are mild and the rare ones severe, it can do worse than choosing at random.<sup data-s="cox"></sup> That's an ordinary shape for a project's list. A 2021 review collects further faults of the same kind, among them the multiplied labels above.<sup data-s="krisper"></sup></p>
+<p>This is mathematics about how grids behave, not a study of projects that used one and did worse. And a matrix has real uses. It gets ten people to talk about likelihood and impact separately in half an hour. It's good enough to separate 90% × $400,000 from 5% × $3,000. Cox himself asks for caution, and for the judgments behind the cells to be explained, not for a ban.<sup data-s="cox"></sup></p></div></details>
+<details class="fold"><summary>Where expected loss stops working</summary><div>
+<ul>
+<li><b>The largest risk isn't always the one to work on.</b> A large risk you can't affect may deserve less of your week than a small one you can remove for $500. Lesson 6 compares what each response would change.</li>
+<li><b>One number hides the shape.</b> 90% of $10,000 and 1% of $900,000 are both $9,000. You'd plan for them quite differently. Lessons 4 and 5 are about that.</li>
+<li><b>Some effects aren't money.</b> Don't put a price on an injury to rank it against a late report. Keep safety and legal duties on their own line with their own rule.</li>
+</ul></div></details>
+<div class="short"><h2>In short</h2><p>To compare risks, multiply a probability by an amount in dollars or days, never one band number by another. A matrix is a good way to start the conversation and a poor way to finish it. Put a number in brackets beside every word like "unlikely".</p></div>
+<h2>Exercises</h2>
+<div class="ex">
+<h3 class="sort-of tactical">Tactical</h3>
+<ol class="problems tactical">
+<li><span class="kind">Apply</span><p>The client records project has three risks. P: old files are lost in the move, 10% likely, at a cost of $200,000. Q: staff need more training than planned, 50% likely, $30,000. R: the new system's search is too slow and has to be rebuilt, 25% likely, $70,000. Put them in order twice, once by the lesson's grid and once by expected loss. Do the two agree?</p><details><summary>Answer</summary><div><p>Grid: P is 1 × 4 = 4. Q is 3 × 2 = 6. R is 2 × 3 = 6. So Q and R tie, and P is last.</p><p>Expected loss: P $20,000, R $17,500, Q $15,000. The one the grid puts last is the largest.</p></div></details></li>
+<li><span class="kind">Apply</span><p>In the office move, the company's phone and internet line is put in by an outside carrier. A report says: "There's a real possibility the carrier will be late, which could have a significant impact on opening." Rewrite it so that two readers would take away the same thing. Make up sensible numbers where you need them.</p><details><summary>Answer</summary><div><p>"The carrier may install the line after March 29 (about 33%: they were late on 3 of our last 9 sites). Each week late costs $6,500 in double rent." A right answer has a checkable event with a date, a number with its source, and an amount with a unit.</p></div></details></li>
+<li><span class="kind">Analyze</span><p>Your company depends on a parts supplier that may fail to deliver this winter. Two experienced people disagree about how likely that is. The vendor manager says 10% and the operations lead says 50%. It would cost $150,000. Lining up a second supplier costs $20,000 and would remove the risk, and you have a week before that has to start. What has to be settled, and what doesn't?</p><details><summary>Answer</summary><div><p>A second supplier pays on average above 20 / 150 = 13%. The operations lead is far above that, and the vendor manager is just below. So nobody has to agree on a number. The only question is whether it's under 13%.</p><p>Ask what each has seen. They may mean different events, "late at all" and "late by a month", or one knows a case the other doesn't. Averaging to 30% gives the right action here and hides that. If you can't get an hour with both, pay for the second supplier: being wrong that way costs $20,000, and the other way $150,000.</p></div></details></li>
+<li><span class="kind">This week</span><p>Take the top five from a list that uses scores or colors. Replace each score with a probability and an amount, as ranges if you must. Done when you can show both orders side by side on one page, with a source beside every number.</p><details><summary>What good looks like</summary><div><p>Expect at least one pair to swap. Show the group the two orders and ask which one they'd spend money on. If nothing swaps, say so: the matrix did its job this time. If you couldn't find an amount for a line, that line was never sized, and its color was a guess.</p></div></details></li>
+</ol>
+<h3 class="sort-of strategic">Strategic</h3>
+<ol class="problems strategic">
+<li><span class="kind">Judge</span><p>Your company puts a 5 × 5 matrix in every project report. Three departments have built targets on it, "no more than two reds", and bonuses follow. Last year 4 of the 5 largest losses were green or amber beforehand. The yearly funding round, $30 million across 25 projects, is in seven months.</p><p>You run the project office. You can replace the matrix with dollars and percentages before the round, add those two columns and keep the colors, or leave it until next year. Nobody has trained the 25 managers, and the finance director likes colors. What do you do?</p><details><summary>One answer, and what would change it</summary><div><p><b>Add the two columns now, take the targets off the colors, and decide on the matrix after the round.</b> The harm doesn't come from the picture alone. A bonus for having few reds pays people to call things amber, and it would pay them to call things $90,000 as well. So the target has to go first, and that's the hard conversation: three department heads lose a measure they meet.</p><p>Changing everything in seven months asks 25 untrained managers to produce numbers that will move $30 million. Bad numbers would look more trustworthy than bad colors. Waiting a year funds another round on a tool that missed 4 of the 5 largest losses. The two columns sit between. Try them on five projects in the first two months, and bring finance the one page where the two orders differ.</p><p>A full replacement is right if the finance director will sponsor it and only a few large projects matter. Then train those managers alone. Waiting is right if the targets can't be removed this year, because any numbers you collect will be bent to fit them.</p></div></details></li>
+</ol></div>
+<h2>Reading</h2>
+<p>Louis Anthony Cox, <a href="https://ideas.repec.org/a/wly/riskan/v28y2008i2p497-512.html">"What's Wrong with Risk Matrices?"</a>, <i>Risk Analysis</i>, 2008. The abstract lists four limits. Look for which of them apply to the grid your company uses. For the longer argument free to read, see <a href="https://arxiv.org/pdf/2103.05440">Krisper, 2021</a>.</p>
+</section>
+
+<section id="v-lesson-4">
+<h1>Lesson 4: Deciding with a tree</h1>
+<p>Word gets round that you've put amounts on the risks to the payroll move. The finance director asks you to help with a second project in the same company, which is stuck on a decision. It's smaller than payroll and easier to see whole, so it's a good place to learn a method you'll need for your own project.</p>
+<h2>A decision that's stuck</h2>
+<p>The company is replacing the system that holds its client records, and there are 12 years of client files. The person running the project can move all of them into the new system. Or they can move only the files for open clients, and keep the old system running so that people can look up the rest.</p>
+<p>Moving everything is cheaper if the old files are in good order. If they aren't, they'll have to be repaired, and that's expensive. People who know the files put the chance of that at 40%.</p>
+<p>So far, the meetings have been about whether the files are "probably fine". Nobody can settle that by talking. But somebody has suggested a third choice, which is to load a small sample first and see. That would cost $5,000, and the question is whether it's worth it.</p>
+<h2>Drawing it</h2>
+<p>It helps to draw what you choose apart from what you find out. In the picture, a square is a choice you make, and the lines from it are your options. A circle is something you find out, and the lines from it are the ways it could go, each with its chance. At the far right is what each path costs in total.</p>
+<div id="fig-tree" class="wide"></div>
+<p>To compare the options, start at the right and work back. At each circle, multiply each branch by its chance and add them up. That gives the average cost of reaching that circle, and it's the same sum as expected loss in lesson 3. Then, at the square, take the cheapest. Here, loading a sample first comes out lowest, at $71,000.</p>
+<div class="def">
+<p><b>Expected value</b> (here, expected cost): the sum of each outcome times its probability. It's an average over many tries. It may not be any result you can actually get.</p>
+<p><b>Decision tree:</b> choices and chance events in the order they happen, worked backward from the outcomes.</p></div>
+<h2>Worked example: what's the trial worth?</h2>
+<p>Here are the sums behind the picture, one option at a time. The last step answers a question you can ask about any test: what's the most you should pay for it?</p>
+<ol class="work">
+<li><b>Move everything now.</b> If the files are clean, it costs $50,000. If they're bad, repair adds $120,000, so $170,000. On average: 0.6 × 50,000 + 0.4 × 170,000 = $98,000.</li>
+<li><b>Move open files only.</b> This costs $90,000 whatever the old files are like.</li>
+<li><b>Compare those two.</b> If there were no trial, you'd move open files only. It's $8,000 better on average, and it can't surprise you.</li>
+<li><b>Now add the trial.</b> You pay $5,000 and learn which case you're in. If the files are clean (60%), you move everything for $50,000. If they're bad (40%), you move open files only, for $90,000. On average: 5,000 + 0.6 × 50,000 + 0.4 × 90,000 = $71,000.</li>
+<li><b>Ask what the knowledge is worth.</b> If the trial were free, the average would be $66,000. That's $24,000 better than the $90,000 you'd spend without it. So never pay more than $24,000 to find out, however good the test.</li>
+</ol>
+<p>The trial doesn't make the files any cleaner. It saves money because it can change what you do next. If you were going to move everything whatever it showed, it would be worth nothing.</p>
+<div class="def"><p><b>Value of information:</b> how much better the decision gets on average if you learn something before choosing. The value of perfect information is the most any test on that question can be worth.</p></div>
+<h2>How sure do you have to be about the 40%?</h2>
+<p>Somebody in the meeting will object that the 40% was only a judgment. It was. So see what would happen if it were wrong. If the files were certain to be clean, a trial would waste $5,000, and it would if they were certain to be bad. Somewhere in between it starts to pay. For which chances would you expect the trial to be the cheapest of the three?</p>
+<p>Choose an answer, and the chart appears. Each line is one option, and it shows how the average cost changes as bad files become more likely. The lowest line at any point is the cheapest choice there.</p>
+<div class="lab two"><div>
+<label for="t-g" class="small">The trial is cheapest</label><select id="t-g"><option value="">Choose...</option><option value="a">Only near 50%</option><option value="b">From about 30% to 50%</option><option value="c">Nearly everywhere</option></select>
+<p id="t-h" hidden></p>
+<label for="t-p">Chance that the files are bad: <b id="t-v"></b></label><input type="range" id="t-p" min="0" max="100" value="40">
+<p id="t-say" aria-live="polite"></p></div><div id="fig-cross"></div></div>
+<p>So nobody has to win the argument over 25%, 40% or 60%. The trial is the right choice at all three. When people disagree about a number, it's often quicker to find the point where the decision would change than to agree on the number.</p>
+<h2>When the average is the wrong test</h2>
+<p>So far you've compared averages. Sometimes that's the wrong thing to do, and buying insurance is a familiar case. Think of a firm of 12 people with a warehouse beside a river. In any year there's a 5% chance of a flood that would cost it $600,000. Insurance costs $45,000 a year.</p>
+<p>The average loss from flooding is 0.05 × $600,000 = $30,000 a year. The insurance costs more than that, so on averages alone the owner shouldn't buy it.</p>
+<p>But suppose a $600,000 loss would close the firm. Then there are no later years for the average to work itself out in. In nineteen years out of twenty the owner would look clever for saving the money, and in the other one the firm would be gone. Over ten years, the chance of at least one flood is 40%. Most of us would buy the insurance.</p>
+<p>So there are two tests, and the order matters:</p>
+<ol>
+<li><b>Could any branch do damage we can't come back from?</b> If so, remove it, insure it or make it smaller, and accept a worse average to do so. The chance never reaches zero. Stop when whoever would carry the loss has seen what's left and accepted it.</li>
+<li><b>Among what's left, compare the averages.</b></li>
+</ol>
+<p>It also matters whose money it is, and how many times they get to play. A large company with 200 small projects can mostly go by averages, because its losses and gains even out. Your own list has a line to look at this way: the 5% chance that the first live pay run is wrong for many people, at $300,000. Lesson 6 returns to it.</p>
+<h2>Going deeper</h2>
+<details class="fold"><summary>The case against trees</summary><div>
+<p>A tree holds only the branches you thought of. Real choices also have more than two outcomes, and the numbers at the ends are estimates with ranges of their own. Precise arithmetic on guessed inputs can look far more certain than it is.</p>
+<p>Use it anyway, for three things it does well. It forces the choices and the chances apart. It shows that "find out first" is an option. And it shows which number the answer depends on. If a tree has more than about ten ends, you're probably using it to avoid deciding.</p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>A test takes time as well as money.</b> If the trial takes three weeks and the vendor's slot is gone by then, add that cost to its branch.</li>
+<li><b>Tests can be wrong.</b> A sample can look clean when the files aren't. Exercise 2 puts that in.</li>
+<li><b>Someone else holds a branch.</b> If the outcome depends on what a supplier chooses in reply to you, it isn't chance. That's negotiation, in <a href="../COMM-105/">COMM-105</a>.</li>
+<li><b>One manager isn't the company.</b> The manager of one project among 200 may be too careful for the company's good, because a loss that would ruin the project is small for the company. The owner of a small firm may not be careful enough.</li>
+</ul></div></details>
+<div class="short"><h2>In short</h2><p>Draw what you choose apart from what you find out, and work back from the ends. A test is worth paying for only if its result could change your choice. Before you compare averages, rule out any branch you couldn't recover from.</p></div>
+<h2>Exercises</h2>
+<div class="ex">
+<h3 class="sort-of tactical">Tactical</h3>
+<ol class="problems tactical">
+<li><span class="kind">Apply</span><p>Your company's new office needs building work before anybody can move in. The landlord will do it for a fixed $80,000. Doing it yourself costs $60,000 if the wiring is sound (70%) and $130,000 if it isn't. An electrician's survey costs $3,000 and settles it. What should you do, and what's the most the survey could be worth?</p><details><summary>Answer</summary><div><p>Yourself: 0.7 × 60 + 0.3 × 130 = $81,000. Landlord: $80,000. Survey first: 3 + 0.7 × 60 + 0.3 × 80 = $69,000. Take the survey.</p><p>With free, perfect information: 42 + 24 = $66,000, which is $14,000 better than $80,000. So up to $14,000.</p></div></details></li>
+<li><span class="kind">Analyze</span><p>Go back to the client files. The lesson assumed that the $5,000 trial always gives the right answer. In fact it uses a sample, and misses bad files 20% of the time. It never fails clean ones. You'll still follow its result. What's the expected cost now?</p><details><summary>Answer</summary><div><p>The trial passes if the files are clean (0.60) or bad and missed (0.4 × 0.2 = 0.08), so 68% of the time. After a pass, the chance they're bad is 0.08 / 0.68 = 12%, and moving everything costs 50 + 0.12 × 120, about $64,100. After a fail (32%), open files only, $90,000.</p><p>5 + 0.68 × 64.1 + 0.32 × 90 = $77,400. That's worse than the perfect test's $71,000 and still $12,600 better than not testing.</p></div></details></li>
+<li><span class="kind">This week</span><p>Find a decision that's stuck because people disagree about how likely something is. Draw the two options and work out the probability at which the answer flips. Done when the page shows that number, which side of it each person is on, and the price of the cheapest test that could change somebody's mind.</p><details><summary>What good looks like</summary><div><p>Often everyone turns out to be on the same side of the flip point, and the decision can be made that day. If they're split, you now know what to find out and the most it's worth paying. Check the worst branch before you show any averages.</p></div></details></li>
+</ol>
+<h3 class="sort-of strategic">Strategic</h3>
+<ol class="problems strategic">
+<li><span class="kind">Judge</span><p>You run a $700,000 project at a company that installs equipment for its customers. You can use a new supplier's unproven part or the standard one. The new part has a 4% chance of failing after installation, which would cost $900,000. The standard part costs $50,000 more.</p><p>The company has revenue of $90 million and about 40 projects like this a year. If this part works, all 40 will switch to it. Your bonus depends on this project. What do you recommend, and to whom?</p><details><summary>What a strong answer weighs</summary><div><p><b>To whoever sees all 40 projects, and with your own interest stated.</b> For the company, $900,000 hurts and doesn't kill, and an expected $36,000 beats a certain $50,000. For you, one failure is a disaster. Those views give different answers, so you shouldn't be the one to choose between them.</p><p>Then look at the 40. If they all use the part, they don't fail separately. One design fault would hit every one of them, and 4% becomes a chance of losing up to $36 million. So the yearly decision is a different one from this project's: use the part here, hold the other 39 for a year, and see how it wears. This project is then the test, and it's worth far more to the company than the $14,000 it saves on average.</p><p>The standard part is right here if this installation is one you can't reach to repair, or if a failure could hurt somebody. Choosing it quietly, with a technical reason in place of the real one, leaves the company unable to learn that it asked you to be too careful.</p></div></details></li>
+<li><span class="kind">Judge</span><p>The client records project decides to go ahead with its trial load. Then it learns that the trial would take three weeks. Its vendor says the January slot can't be held that long, and the next is in April. Running the old system for three more months costs $60,000. The project's sponsor has told the board "January". What do you propose?</p><details><summary>What a strong answer weighs</summary><div><p>It puts the delay into the tree. If testing always loses January, the trial's branch rises from $71,000 to $131,000 and loses to open files only at $90,000. So the trial as designed isn't worth it.</p><p>Then it changes the options instead of picking from the ones given. Is there a smaller test in four days, on the two worst years? Does "open files only" keep January, with the old files moved later if they prove clean? Would the vendor hold the slot for a fee? Since perfect information is worth $24,000 at most, a fee plus a test under that is still a good buy.</p><p>January isn't fixed because the sponsor said it, and the test isn't good whatever it costs. But suppose a wrong file could harm a client, and not merely cost repair money. Then the lesson's question about damage you can't come back from is asked before any averages, and the date moves.</p></div></details></li>
+</ol></div>
+<h2>Reading</h2>
+<p>ARCH-100's lesson on <a href="../ARCH-100/#lesson-3">the economics of change</a> works the same idea for a building decision: waiting as a way to buy information. Look for the price of waiting.</p>
+</section>
+
+<section id="v-lesson-5">
+<h1>Lesson 5: The long tail</h1>
+<p>You're back on the payroll move. The budget is $400,000, and the finance director has been reading about projects like yours. "It says here that IT projects run 27% over on average. Why don't I add 27% and stop worrying?"</p>
+<p>It's a sensible thought. Looking at what happened to other projects is better than trusting your own plan, and 27% is a real finding. But it's worth seeing what it was the average of.</p>
+<h2>What the average was made of</h2>
+<p>In 2011 two researchers at Oxford, Bent Flyvbjerg and Alexander Budzier, published a comparison of 1,471 IT projects. For each one they had the budget and what it cost in the end. The average overrun was 27%. That's the figure your director read.</p>
+<p>But the average wasn't all they found. One project in six had gone wrong on a different scale. Those ran over by 200% on average, which means that they cost three times their budget, and they finished almost 70% late.<sup data-s="flyv11"></sup></p>
+<p>If one in six did that badly, what about the other five? You can work it out. For the average of all six to be only 27%, the other five must have come in near their budget, or a little under. The chart shows the two groups, with the average as a dashed line.</p>
+<div class="two"><div id="fig-avg"></div><div>
+<p>The sum is (27 − 200/6) ÷ (5/6) = −8%, so about 8% under budget. That step is our arithmetic, and "one in six" is rounded, so read it as 4% to 11% under.</p>
+<p>The dashed line is a long way from both bars. Neither group looks like the average.</p></div></div>
+<p>So adding 27% to your project would probably be more than you need. And if yours turned out to be the sixth project, it would be far too little.</p>
+<h2>Why a few cases can carry an average</h2>
+<p>We're used to averages that behave better than this. Put 30 people in a room and work out their average height. Now add the tallest person in the country. The average barely moves, because nobody is three times as tall as anybody else.</p>
+<p>The cost of large projects can behave differently, because one of them can cost many times what was planned. You can see it below. Each press of the button invents 30 projects of each kind and plots what each one cost, as a multiple of its budget. In the long run both kinds have the same average, 1.27 times budget. The second kind is set to match the 2011 study. The chart calls the first kind "thin tail" and the second "fat tail", because of what happens at the far end of each.</p>
+<p>The table also gives the average with the single worst project left out. Before you press, guess how much difference leaving it out will make to each kind.</p>
+<div class="lab two"><div id="fig-draw"></div><div><div id="d-say" aria-live="polite" class="scroll"></div><button type="button" id="d-go">Draw 30 of each</button><p class="small" id="d-note" hidden style="margin-top:12px">Now press it ten times. The thin average hardly changes from set to set. The fat one jumps, and about six sets in ten come out below 1.27, which makes the risk look smaller than it is.</p></div></div>
+<p>The far end of a spread of results, where the rare large ones are, is called its tail. What you've just seen is the difference between two sorts.</p>
+<div class="def">
+<p><b>Tail:</b> the far end of a distribution, where the rare large results are.</p>
+<p><b>Thin tail:</b> very large results are so rare that they can be ignored. <b>Fat tail:</b> they're rare too, but large enough, often enough, to dominate the total.</p></div>
+<h2>Worked example: an answer for your director</h2>
+<p>You ask the director one more thing: if the payroll move went badly, how much more could the company find? The answer is another $300,000, in a bad year. Now you can test the 27%.</p>
+<ol class="work">
+<li><b>Find the limit.</b> 400 + 300 = $700,000, which is 1.75 times the budget. Past that, the company is in trouble.</li>
+<li><b>Compare it with the bad case.</b> In the 2011 study, the worst sixth averaged three times their budget. For you that would be $1.2 million, which is $500,000 past the limit.</li>
+<li><b>See what adding 27% does.</b> It's $108,000. That would cover an ordinary overrun, but it changes nothing about step 2.</li>
+<li><b>So change the project, and not only the reserve.</b> Split it. In the first stage, for $120,000, you load the records, connect timekeeping and run a trial pay for one site, while the current vendor goes on paying everybody. If that stage ended at three times its budget, you'd be $240,000 over, and still inside the limit. You decide on the rest with what you've learned.</li>
+<li><b>Agree now on when to stop.</b> "If stage 1 passes $200,000, work pauses and the finance director decides again." That's far easier to agree on before there's anything to defend.</li>
+</ol>
+<p>The stages don't make a very bad result impossible. They limit how much is at stake at any one time, and they give you a point at which you can leave.</p>
+<div class="change"><b>To your director</b>"Most projects like this finish near their budget, and about one in six goes badly wrong. An extra 27% is too much for the first kind and no help with the second. I'd rather split the work, so that the worst first stage is one we could pay for, and agree now on the point where we stop and look again."</div>
+<p>The director agrees to the split and to the stopping point. The first stage is work that was already planned for the autumn, so if it goes well, January can still stand.</p>
+<h2>When a project has already doubled</h2>
+<p>There's a second place where the kind of tail matters. Suppose a project has already cost twice its budget. People often feel that the worst must be over. With a thin tail they'd be about right. With a fat one they wouldn't.</p>
+<p>In 2022 the same group, with more authors, studied 5,392 IT projects, and fitted a curve to those that had run over by more than 100%.<sup data-s="flyv22"></sup> The pink line below is computed from their fit. The blue line is a thin tail for comparison. Both start from projects that have doubled, and show what share of them go on to reach each higher multiple of the budget.</p>
+<div class="two"><div id="fig-tailp"></div><div>
+<p>On the pink line, about 41% of the projects that double go on to reach four times their budget, and 12% reach ten times. On the blue one, hardly any do.</p>
+<p>So "it can't get much worse now" is a poor guess. Ask for a new estimate that takes no account of what has been spent, as <a href="../PMO-103/">PMO-103</a> describes.</p></div></div>
+<h2>Going deeper</h2>
+<details class="fold"><summary>The data, and its limits</summary><div>
+<ul>
+<li><b>Who's in it.</b> Nearly half of the 2022 projects, 2,653, come from US federal agencies. The rest come from firms that agreed to share, 29 of the 367 asked. The authors think those may be better run than average, so the truth could be worse. Projects that were cancelled aren't in the data.<sup data-s="flyv22"></sup></li>
+<li><b>The two studies don't agree on the size.</b> In the 2011 set, 92% of the projects were public agencies'.<sup data-s="flyv11"></sup> In the 2022 set the average was 80% over, three times as much, and the median was right on budget. About as many projects ran under as over. Cost could be compared for 4,677 projects, and 495 of them, 11%, were in the tail.<sup data-s="flyv22"></sup> "One in six" and "one in nine" are both fair readings. "IT projects always run over" isn't.</li>
+<li><b>Ratios flatter small projects with huge multiples.</b> The largest overrun, 280 times, was a small workflow project budgeted at $1,500 that cost $425,000.<sup data-s="flyv22"></sup> That's a bad estimate, and no company fell over it.</li>
+</ul>
+<p>An open dispute about the same group's earlier work on transport is in <a href="../PMO-101/#lesson-2">PMO-101 lesson 2</a>. It doesn't test these IT figures. What survives all of this is modest and useful: don't plan a large, one-time, tightly connected project from an average, and look at the worst tenth of similar projects before you commit.</p></div></details>
+<details class="fold"><summary>More on the curves</summary><div>
+<p>The curve fitted in 2022 is called a <b>power law</b>. The fat kind in the button exercise is set to the 2011 figures, and the 2022 curve is fatter still. The thin tail on the chart is one we chose, in which the average further overrun is half the budget. Set it to the whole budget, and 14% would reach four times.</p>
+<p>The paper's strongest line is that an average overrun "does not exist". That holds only when the curve is fitted from about 7 to 19 times budget, where the tail is fattest. For the whole tail, their own fit does allow an average, though not a stable spread.<sup data-s="flyv22"></sup></p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>Many projects in one pool.</b> If the director held 27% for every project in one shared pot, it could be right on average, though with results like these the pot has to be large. Lesson 8 comes back to pooling.</li>
+<li><b>Work with a natural ceiling.</b> Painting an office can't cost ten times its budget. Somebody would stop it. Tails need parts that depend on each other, so that one failure reopens others.</li>
+<li><b>Small projects.</b> Three times $20,000 is a nuisance. Spend no analysis on it.</li>
+<li><b>Fear as an argument.</b> "It could cost ten times as much" can be said against any project. It supports stages and limits. It doesn't by itself support doing nothing.</li>
+</ul></div></details>
+<div class="short"><h2>In short</h2><p>An average overrun can be made of many projects near their budget and a few far beyond it. A reserve sized from that average doesn't protect you from the few. Smaller stages, and a stopping point agreed in advance, do more.</p></div>
+<h2>Exercises</h2>
+<div class="ex">
+<h3 class="sort-of tactical">Tactical</h3>
+<ol class="problems tactical">
+<li><span class="kind">Apply</span><p>An organization is writing a planning guide and looks up its last twelve projects. This is how far each one went over budget, in percent, with a minus sign for one that came in under: −5, 0, 0, 5, 10, 10, 15, 20, 25, 30, 40, 450. Find the average, the median, and the average without the worst one. Which would you put in the guide?</p><details><summary>Answer</summary><div><p>Average: 600 / 12 = 50%. Median: halfway between 10 and 15, so 12.5%. Without the worst: 150 / 11 = 14%.</p><p>Put in the median and the worst case together: "half come in under about 13% over, and one in twelve went to five and a half times its budget". The 50% alone misleads in both directions. Dropping the 450 as an outlier hides the only case that threatened anyone.</p></div></details></li>
+<li><span class="kind">Apply</span><p>A sponsor has a $500,000 project that has just passed $1,000,000, and asks you what usually happens next. The curve fitted in the 2022 study says that, of projects that reach 2 times budget, a share (k ÷ 2)<sup>−1.3</sup> go on to reach k times. What share reach 3 times? 6 times? What do you tell the sponsor?</p><details><summary>Answer</summary><div><p>1.5<sup>−1.3</sup> = 59%. 3<sup>−1.3</sup> = 24%. So on that curve more than half pass $1.5 million, and about a quarter pass $3 million.</p><p>Tell them that, with its source and its limits: it's from other organizations' finished projects, not a forecast of this one. Use it to ask for a pause and a fresh estimate, not as a prediction.</p></div></details></li>
+<li><span class="kind">Analyze</span><p>A charity plans to replace its donations system, and the plan commits $900,000 in one contract. It could stand to lose $350,000 at most. Split it into stages so that a stage ending at three times its budget stays inside that limit. What's the largest first stage?</p><details><summary>Answer</summary><div><p>Three times the budget means twice the budget over. 2 × S ≤ 350, so S is at most $175,000. That's the limit on overrun. If a failed stage also leaves nothing usable, the whole 3 × S is lost, and S is at most about $116,000. Say which you mean.</p></div></details></li>
+<li><span class="kind">This week</span><p>Ask finance for the original budget and final cost of your organization's last 15 or so projects, canceled ones included. Done when you have one page with the median, the worst two and what three times the budget of your largest open project would do to you.</p><details><summary>What good looks like</summary><div><p>Leave the average off. If finance can't produce original budgets, say that in place of the table, because it means that nobody here knows how far projects drift. The third line is the one to discuss: it's either a number you could live with, or a reason to split the work.</p></div></details></li>
+</ol>
+<h3 class="sort-of strategic">Strategic</h3>
+<ol class="problems strategic">
+<li><span class="kind">Judge</span><p>A company that sells by mail needs a new order system, estimated at $2.4 million at a vendor's usual rates, and you're to recommend how to buy it. A vendor will do it all at once, live in 18 months, at hourly rates 15% below its usual ones. Or you can go in five stages over 26 months at the usual rates, running old and new side by side for about $200,000. In both, you pay for the hours used.</p><p>The CFO likes the discount. Losing more than $3 million would breach a loan agreement. What do you recommend?</p><details><summary>What a strong answer weighs</summary><div><p>Start with the price of caution, because the CFO will. The discount is $360,000 and staging adds $200,000, so stages cost about $560,000 and eight months. Say that first.</p><p>Then the bad case. You pay by the hour, so an overrun is yours. The single contract at three times its estimate is $6.1 million, $4.1 million over, past the loan limit. In the 2011 study one project in six was in the group that averages that. A first stage of $480,000 at three times is $960,000 over, and you can stop there.</p><p><b>So: stages, and bargain over the price.</b> Offer to commit to the first two in return for part of the discount, with a right to end after each.</p><p>The single contract becomes the better answer if it's at a fixed price from a firm that could survive a tripling (lesson 7), or if this vendor has replaced the same system many times at your size. Ask for the last ten, including the bad ones. And if each of five stages would need its own link to the old system, stages can cost far more than $200,000. Get that number before you argue for them.</p></div></details></li>
+<li><span class="kind">Judge</span><p>You lead a project that will connect three departments' systems. Nobody in the organization has done that before. Your sponsor has looked up its last eight projects and says: "They averaged 12% over. I'll approve 12% and no more talk of disasters." What do you say?</p><details><summary>What a strong answer weighs</summary><div><p>It accepts what the record shows and says what it can't show. If one project in six goes badly wrong, eight in a row with none happens (5/6)<sup>8</sup> = 23% of the time. So eight calm projects are weak evidence that the tail isn't there. It also points at the difference: none of the eight connected three departments.</p><p>Then it asks for something other than money. Take the 12%, and ask for a stage boundary after the first department with a stated limit. That costs the sponsor nothing today and doesn't need them to believe in disasters.</p><p>Don't fight for 40%. You'd probably lose, and 40% wouldn't help in the case you fear. If the three systems turn out to be already connected and you're only changing screens, the sponsor is right, and you should say so.</p></div></details></li>
+</ol></div>
+<h2>Reading</h2>
+<p>Bent Flyvbjerg and Alexander Budzier, <a href="https://arxiv.org/pdf/1304.0265">"Why Your IT Project Might Be Riskier Than You Think"</a>, 2011. Short. Look for the average and the one-in-six figure, and ask which one you'd have remembered. Then open the <a href="https://arxiv.org/pdf/2210.01573">2022 paper</a> at its table of overruns and compare the average with the median.</p>
+</section>
+
+<section id="v-review-1">
+<h1>Review 1</h1>
+<p>You can now write a risk so that somebody can act on it, find the ones that are missing, size them, and choose between options. These exercises mix all of that and don't say which lesson they use. The cases are new, so each one starts by saying what's going on. Each answer ends with where to reread.</p>
+<div class="ex">
+<h3 class="sort-of tactical">Tactical</h3>
+<ol class="problems tactical">
+<li><span class="kind">Apply</span><p>Your organization opens a second site in May and needs a manager for it. The project's risk list says: "Recruitment, medium." You know that 4 of the 10 local managers you've hired before took over three months to start, and that each month without a manager costs $14,000 in cover. You start hiring on February 1. Write the line properly, with its size.</p><details><summary>Answer</summary><div><p>"Because 4 of our last 10 local managers took more than three months to start, the post may still be empty when the site opens in May, and each month without a manager costs $14,000 in cover."</p><p>The chance is about 40%, from ten cases, so a wide range. If you judge one to two months late as typical, expected loss is 0.4 × $14,000 to $28,000, so $5,600 to $11,200.</p><p>Reread <a href="#lesson-1">lesson 1</a> for the sentence and <a href="#lesson-3">lesson 3</a> for the size.</p></div></details></li>
+<li><span class="kind">Apply</span><p>A hospital's new booking system can go live in June, or in September after a full test. In June there's a 25% chance of a fault costing $160,000. Waiting costs $50,000 and removes it. A two-week partial test costs $8,000, still allows June, and shows for certain whether the fault is there. Compare the three.</p><details><summary>Answer</summary><div><p>June: 0.25 × 160 = $40,000. September: $50,000. Partial test: 8 + 0.75 × 0 + 0.25 × 50 = $20,500, because you wait only if the fault is found. Take the partial test. Reread <a href="#lesson-4">lesson 4</a>.</p></div></details></li>
+<li><span class="kind">Recall</span><p>A company with several regional offices is bringing in one shared reporting tool. The project has two risk lists. List 1 came from a checklist, list 2 from a premortem. List 2 includes "the regional managers will keep using their own spreadsheets". Why wasn't that on list 1, and what should you do before sizing it?</p><details><summary>Answer</summary><div><p>A checklist holds what has been recorded before, and this is a suspicion about people that nobody logs. Before sizing it, find the cause that's true now (have they done so with the last tool?) and the effect on something promised. Then ask one of the regional managers. Reread <a href="#lesson-2">lesson 2</a>.</p></div></details></li>
+<li><span class="kind">Analyze</span><p>Your project has two worries and time to work on one this month. First: 50% chance of losing $40,000. Second: 3% chance of losing $500,000, which would finish the department's budget for the year and probably the project. Your manager wants the first, "because it's actually likely". Which, and how do you put it?</p><details><summary>Answer</summary><div><p>By expected loss the first is larger, $20,000 against $15,000, so your manager has arithmetic on their side. But the second can't be recovered from, and that comes before averages. "The first costs us a bad month. The second ends the project."</p><p>Ask too what a month buys on each. If it removes the first and only studies the second, work on the first and take the second to somebody who can insure or absorb it. Arguing over whether 3% is right gets you nowhere. Reread <a href="#lesson-4">lesson 4</a>, and <a href="#lesson-3">lesson 3</a> for ordering by what you can change.</p></div></details></li>
+</ol>
+<h3 class="sort-of strategic">Strategic</h3>
+<ol class="problems strategic">
+<li><span class="kind">Judge</span><p>You're about to place the largest order of your career, and one supplier is the favorite. It shows you its record: 40 projects, average overrun 6%. It won't show the individual results. What do you ask, and what would make you walk away?</p><details><summary>What a strong answer weighs</summary><div><p>It asks for the worst three and what happened to those clients. An average of 6% over 40 projects fits "all between 0 and 12", and it also fits "39 on budget and one at 240% over". Those are different suppliers. It asks as well which projects were left out: cancelled ones, or ones ended by dispute. And how many were of your size.</p><p>A refusal to give names is normal. A refusal to describe the worst cases at all is information. Walking away is right if the order is large enough to hurt you and can't be split. If it can, a first stage tells you more than any record would.</p><p>Reread <a href="#lesson-5">lesson 5</a>.</p></div></details></li>
+<li><span class="kind">Plan</span><p>Your organization wants to shut down an old records system and move to a new one. The old system dates from 1998 and costs $180,000 a year to keep. Its vendor stops all support in 18 months. Two people understand it, and one retires in 14 months. By law, you must keep some of its records for seven more years.</p><p>The new vendor puts the chance of losing data in the move at 1%, and nobody in your organization has ever shut down a system this old. Plan the next 18 months: what gets decided when, and what do you do about the 1%?</p><details><summary>What a strong answer weighs</summary><div><p>The 1% has no count behind it, and the person giving it gains if you go ahead. So plan for not needing it. A copy that somebody has restored and checked turns an unknown chance of a permanent loss into a small, known cost.</p><p>A plan that holds up: in months 1 to 3, sort the records into must keep, want and can go, and test a restored copy of the first group. In months 4 to 10, move in stages, the legally required ones first, while both people are still there. Decide at month 10 whether to shut down at 12 or to pay for another year. The fixed point isn't the end of support. It's month 14, when half the knowledge leaves.</p><p>Keeping the system for the whole seven years costs $1.26 million, with no support and one person who knows it. That's only right if the move can't be done at all. Shutting down early, by month 6, is right if the sorting shows that nearly everything is already held somewhere else. Reread <a href="#lesson-1">lesson 1</a> for where numbers come from, <a href="#lesson-4">lesson 4</a> for losses you can't recover from, and <a href="#lesson-5">lesson 5</a> for stages.</p></div></details></li>
+</ol></div>
+</section>
+
+<section id="v-lesson-6">
+<h1>Lesson 6: Responses</h1>
+<p>It's late August, and the payroll move goes live in January. You have five risks with a chance and a cost beside each, and together they could be expected to cost $74,000. The finance director has found $15,000 for doing something about them, and asks what you'd spend it on.</p>
+<h2>What's in the column now</h2>
+<p>The list you were given had a column headed "mitigation", as most do. The entries were things like "monitor closely" and "engage early with the vendor". Nobody could object to them. But they don't cost anything or have a date, and nothing in the plan is different because of them. To spend $15,000 well, you need to see what else could go there.</p>
+<h2>What you can do about a risk</h2>
+<p>Take the second risk on the list. To pay people in a state, the company has to be registered for payroll tax there, and two states are slow to approve. There's a 25% chance that the approvals come late. You'd then have to keep both payroll systems going for a quarter, at a cost of $80,000. There are four different things you could do.</p>
+<div class="steps">
+<div><h3>Change the plan so it can't happen</h3><p>Keep the two slow states on the old vendor until April. This is to <b>avoid</b> the risk. You usually give something up, here a clean finish in January.</p></div>
+<div><h3>Make it less likely, or less bad</h3><p>Send the forms in September and not in November. This is to <b>reduce</b> or <b>mitigate</b> it.</p></div>
+<div><h3>Have somebody else pay</h3><p>Make the vendor responsible for filing, with a penalty for lateness. This is to <b>transfer</b> it. Only the cost moves. If filing is late, your people still aren't paid correctly. Lesson 7 is about this one.</p></div>
+<div><h3>Do nothing, on purpose</h3><p>Hold money for it and carry on. This is to <b>accept</b> it. Forgetting about it isn't accepting it. Somebody with the authority has to say so.</p></div>
+</div>
+<p>Sometimes none of the four is yours to choose, as with a change in tax law or a merger. Then you take it to somebody who can act on it or carry the loss, which is to <b>escalate</b> it. These five are the ones in the PMBOK Guide's eighth edition, by one published summary of it.<sup data-s="pmbok"></sup> The names matter less than what's behind them, which is that something in the plan will be different tomorrow.</p>
+<h2>Is it worth the money?</h2>
+<p>Filing early looks like a good idea, but it costs $2,000 in extra help. To see whether it's worth it, compare the expected loss before and after. Before, it's 25% of $80,000, or $20,000. Filing early brings the chance down to 10%, so $8,000 is left. You'd spend $2,000 to save $12,000.</p>
+<p class="eq">worth it on average when: expected loss before − expected loss after > cost of the response</p>
+<p>The size of the risk isn't in that line. What counts is how much the response would change it. A large risk that you can't do much about may be a poor place to put your money.</p>
+<h2>Worked example: a response that doesn't change the chance</h2>
+<p>The first risk on the list was that the old pay records fail to load. You could do a trial load in October, a month before the real one, for $6,000. Here's how to work out what it's worth.</p>
+<ol class="work">
+<li><b>Start with the expected loss today.</b> 0.40 × $60,000 = $24,000.</li>
+<li><b>Say what the response would change.</b> A trial doesn't make the records any cleaner, so the 40% stays. But it finds the trouble a month earlier, when repair would cost $20,000. So it lowers the cost and not the chance.</li>
+<li><b>Work out what's left.</b> 0.40 × $20,000 = $8,000. The saving is $16,000.</li>
+<li><b>Take off the price.</b> The trial costs $6,000, so you're $10,000 better off on average.</li>
+<li><b>Ask what the response could cause.</b> The trial copies real pay data into a test system, and somebody could see what they shouldn't. Hide the names first. A risk created by a response is called a <b>secondary risk</b>.</li>
+<li><b>Write down what remains.</b> There's still a 40% chance of a $20,000 repair. That's the <b>residual risk</b>, and it goes into the reserve in lesson 8.</li>
+</ol>
+<h2>Spending the $15,000</h2>
+<p>Two more responses are on offer. A second person could learn the union pay rules now, in case the specialist leaves. And you could run the old and new systems side by side for two months, and compare what each would pay, before anybody is paid from the new one. That's the best guard against a first pay run that's wrong for many people. That leaves the risk that the timekeeping link needs custom work, which you'll accept and hold money for.</p>
+<p>All four would cost $23,000, and you have $15,000. Decide which you'd buy, then tick them. The upper bar is the expected loss if you do nothing. The lower one is what's left with your choice, plus what you've spent. Below them is the chance of the one very large loss, the $300,000 pay run.</p>
+<div class="lab two"><div><div id="r-pick"></div><p id="r-say" aria-live="polite"></p></div><div id="fig-resp"></div></div>
+<p>If you go by expected loss alone, the best set is the trial load, the early filing and the second person. They cost $11,000 and leave $42,250. But the 5% chance of losing $300,000 is still there, untouched.</p>
+<p>The side-by-side run costs $12,000 and saves exactly $12,000 on average, so on paper it looks pointless. It also cuts the chance of the worst result from 5% to 1%. Lesson 4 had a question to ask before comparing averages: could we come back from it? If the company could, buy the first set. If it couldn't, the side-by-side run comes first, and you fit in what you can afford beside it.</p>
+<p>That isn't yours to settle alone, so you show the finance director both sets. Seeing what the $15,000 would leave uncovered, the director finds the other $8,000. Here's the whole list, before and after all four.</p>
+<div id="fig-resp-all" class="wide"></div>
+<p>Spending $23,000 brings the expected loss from $74,000 down to $30,250. The first two responses save far more than they cost. The last only breaks even, and it's there because of the one result nobody wanted to face.</p>
+<h2>Making sure it happens</h2>
+<p>You've accepted the risk that the timekeeping link needs custom work, and set money aside. That still leaves a question. Who decides that the standard link isn't going to work, and when? If nobody has said, people will give it one more week, and then another.</p>
+<p>So decide it now, while nobody is under pressure:</p>
+<div class="change"><b>A response you can hold someone to</b>If the vendor hasn't shown the timekeeping link working with our shift codes by November 1, the systems lead orders the custom work that day, up to $30,000, without a further meeting.</div>
+<p>Compare that with "we'll review progress in the autumn". This version names one person, something they can see, and a date that comes while acting still helps.</p>
+<div class="def">
+<p><b>Risk owner:</b> the one person who watches it and has the authority to act.</p>
+<p><b>Trigger:</b> something observable that means "act now". It's agreed in advance, and comes while acting still helps.</p></div>
+<h2>Going deeper</h2>
+<details class="fold"><summary>The same moves for good surprises</summary><div>
+<p>You can make a good thing certain (<b>exploit</b>), make it more likely (<b>enhance</b>), <b>share</b> it with somebody better placed to get it, <b>accept</b> it if it comes, or <b>escalate</b> it.<sup data-s="pmbok"></sup> The vendor might release a timekeeping link that handles your shift codes in October, as lesson 1 mentioned. Holding off the custom order until November 1 is a cheap way to keep that open.</p></div></details>
+<details class="fold"><summary>The case against a response for everything</summary><div>
+<p>Each response is work added to the plan. Twenty of them can delay a project more than the risks would have. Two measures against the same risk also don't add up: once the first has halved it, the second has only half as much left to save. And a response that exists only in the list, without a task, a person and hours in the schedule, should be counted as not existing.</p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>The "after" number is a guess too,</b> and it's usually made by whoever wants the response approved. Ask what it did the last time.</li>
+<li><b>Duties aren't priced.</b> If the law or someone's safety requires a control, do it. The formula isn't for that.</li>
+<li><b>Causes reach across rows.</b> Replacing a weak vendor may cut four risks at once, and rated row by row it never looks worth it. Look for the cause that appears most often.</li>
+</ul></div></details>
+<div class="short"><h2>In short</h2><p>A response is worth its cost when it lowers the expected loss by more than that, or when it removes a loss you couldn't recover from. Write down who acts, on what sign, and by when. Accepting a risk is a decision, and it needs somebody's name on it.</p></div>
+<h2>Exercises</h2>
+<div class="ex">
+<h3 class="sort-of tactical">Tactical</h3>
+<ol class="problems tactical">
+<li><span class="kind">Apply</span><p>In the client records project, there's a 30% chance that staff can't find files after the move, and sorting that out would cost $70,000. Two measures are on offer. Measure A, testing the search with real users, costs $9,000 and cuts the chance to 10%. Measure B, keeping an old index to hand, costs $4,000 and cuts the cost to $40,000. What's each worth alone, and what are both worth together?</p><details><summary>Answer</summary><div><p>Start: $21,000. A leaves $7,000, saves $14,000, net $5,000. B leaves $12,000, saves $9,000, net $5,000. Both leave 0.10 × 40 = $4,000, save $17,000 and cost $13,000, net $4,000.</p><p>So either one is worth it and the second isn't, once you have the first. If you can only spend $4,000, B gives the same gain for less.</p></div></details></li>
+<li><span class="kind">Recall</span><p>Here are five things people have done about a risk on different projects. Say which response each one is. (a) Buying a used server so the old system can run if the new one fails. (b) Dropping the feature nobody has built before. (c) The sponsor signs that a two-week slip is tolerable. (d) The carrier pays you $1,000 a day if it's late. (e) Telling the board that the new regulation may cancel the whole program.</p><details><summary>Answer</summary><div><p>(a) Reduce, by lowering the impact. (b) Avoid. (c) Accept. (d) Transfer, of part of the cost only: if late costs you $3,000 a day, you still carry $2,000. (e) Escalate.</p></div></details></li>
+<li><span class="kind">Apply</span><p>One of your company's branches is moving on June 1, once building work on its new office is done. The landlord of the old office needs four weeks' notice to extend the lease, at $22,000 a month. The branch's risk list says: "Risk: the fit-out may be late. Mitigation: monitor contractor progress weekly and escalate if necessary." Turn that into a response somebody could be held to.</p><details><summary>Answer</summary><div><p>Work back from the last useful moment. Notice has to be given by May 4. So: "If the contractor hasn't passed the electrical inspection by April 30, the facilities lead gives notice that day to extend the lease by a month, $22,000, already approved by the sponsor."</p><p>A right answer has an observable sign, a date before May 4, a name, an action and a limit. "Weekly" monitoring can stay as how you'll notice.</p></div></details></li>
+<li><span class="kind">This week</span><p>Take your mitigation column and strike every "monitor", "engage" and "review". Done when each one struck has been replaced by a task with a name, a sign and a date in the schedule, or by "accepted by" and the name of someone with the authority.</p><details><summary>What good looks like</summary><div><p>For the accepted ones, ask the person. They may not know that they've accepted anything. Risks nobody here can act on or afford go up to somebody who can, as five lines: the sentence, its size, the choice, your recommendation and the date after which the choice is gone. Until they answer, it's still yours.</p></div></details></li>
+</ol>
+<h3 class="sort-of strategic">Strategic</h3>
+<ol class="problems strategic">
+<li><span class="kind">Judge</span><p>A food distributor is moving to a new warehouse over six months, and you're running the move. There are four risks, each with one response you could buy. You have $32,000 for responses, and no more is coming. The company makes about $500,000 a year, and its bank can call in a loan after a loss above $600,000. Choose what to buy, and defend it to an owner who says: "We've never lost a cold store."</p><div class="scroll"><table><thead><tr><th>Risk</th><th>Chance × cost</th><th>Response</th><th>Chance after</th></tr></thead><tbody><tr><td>Racking fails inspection</td><td>30% × $80,000</td><td>Early inspection, $5,000</td><td>10%</td></tr><tr><td>Stock count wrong after the move</td><td>50% × $40,000</td><td>Count twice, $8,000</td><td>20%</td></tr><tr><td>Experienced pickers leave</td><td>40% × $45,000</td><td>Bonus for staying, $9,000</td><td>15%</td></tr><tr><td>Cold store fails while full</td><td>3% × $900,000</td><td>Standby unit, $26,000</td><td>0.5%</td></tr></tbody></table></div><p></p><details><summary>Two answers that hold up</summary><div><p><b>The standby unit and the early inspection, $31,000.</b> Expected loss falls from $89,000 to $50,500.</p><p><b>The other three, $22,000.</b> Expected loss falls to $49,750, for $9,000 less. On averages this set is better, and it leaves a 3% chance of a loss that lets the bank in.</p><p>I'd take the first. The owner has run a cold store for years without losing one, and that's what a 3% risk usually looks like. Nothing else on the list can end the company. What they give up is real: a 50% chance of a bad count, and pickers leaving in a six-month stretch when they're hardest to replace. Say who'll deal with both.</p><p>The second set is right if the $900,000 can be made smaller for nothing. Move the chilled stock in four loads, so the store is never full before it has run for a month. Ask the insurer as well: a policy that pays for spoiled stock changes the answer, and so does one that excludes new equipment. The $26,000 should be spent only after those two questions.</p></div></details></li>
+</ol></div>
+<h2>Reading</h2>
+<p>"<a href="https://projectmanagementcompass.substack.com/p/inside-pmbok-8-risk-performance-domain">Inside PMBOK 8: Risk Performance Domain</a>", a practitioner's summary of the current standard. Compare its five responses for threats with its five for opportunities, and check which ones your own list has ever used.</p>
+</section>
+
+<section id="v-lesson-7">
+<h1>Lesson 7: Contracts decide who carries it</h1>
+<p>The payroll contract is due to be signed in four weeks. One of the ways to deal with a risk in lesson 6 was to have somebody else pay for it, and a contract is how that's done. So it's worth knowing what a contract can take off your hands, and what it can't.</p>
+<p class="small">This is about how the money works. It isn't legal advice, and the wording of a real contract needs a lawyer.</p>
+<h2>"It's fixed price, so the risk is theirs"</h2>
+<p>You'll hear this said, and it's partly true. If you agree on a price and the work turns out to cost more, the supplier pays the difference. That's a real protection, and it's why so many organizations ask for it.</p>
+<p>But there are other ways to agree on a price, and each gives the supplier different reasons to behave well or badly. And some harm isn't about the price at all. We'll take the price first.</p>
+<h2>Same work, four contracts</h2>
+<p>The payroll vendor mostly sells you a service it already has, so its cost isn't much in doubt. The type of contract matters most when something has to be built for you. Your company has a case of that coming up. It wants a new system for sending its engineers to jobs, and the finance director has asked you to help plan the purchase. The work should cost a supplier about $1,000,000, but nobody knows exactly.</p>
+<p>There are two simple arrangements. You can agree on one price for the finished system, or you can pay for the hours it takes. The other two sit between them. In one, you pay whatever the work costs plus a set fee. In the other, you both agree on what it ought to cost, and share the difference if it costs more or less.</p>
+<p>Choose each contract in turn, and before you move the cost, ask yourself who'd gain if the work turned out cheap and who'd pay if it didn't. In the chart, the blue line is what you pay and the dashed line is what the work cost the supplier. The gap between them is the supplier's profit, green for a gain and pink for a loss.</p>
+<div class="lab two"><div>
+<label for="c-type" class="small">Contract</label><select id="c-type"></select><p id="c-terms" class="small" style="margin-top:8px;min-height:3.2em"></p>
+<label for="c-cost">The work turns out to cost: <b id="c-v"></b></label><input type="range" id="c-cost" min="800" max="1400" step="10" value="1100">
+<p id="c-say" aria-live="polite" style="min-height:8em"></p></div><div id="fig-con"></div></div>
+<p>Look at the slope of the blue line. Where it's flat, the supplier carries the risk of a higher cost. Where it's as steep as the dashed line, you do.</p>
+<p>Notice too that the fixed price was $1,150,000, for work expected to cost $1,000,000. The supplier knows that it's taking on a risk, and part of that difference is what it charges you for doing so. You pay it whether or not anything goes wrong.</p>
+<div class="def">
+<p><b>Fixed price:</b> you pay an agreed sum for an agreed result. The supplier keeps what's saved and pays what's over.</p>
+<p><b>Time and materials:</b> you pay an agreed rate for the hours worked, with materials at cost. <b>Cost plus:</b> you pay the supplier's costs and a fee. A fee that's a percentage of cost rewards spending, and US federal rules forbid it.<sup data-s="far16"></sup></p>
+<p><b>Target cost:</b> you agree a target and a fee, then split any overrun or saving in agreed shares. Some versions add a <b>ceiling price</b>, above which the supplier pays everything. Others limit only the fee, and then you pay all the cost beyond that point. Ask which one you have.</p></div>
+<h2>Worked example: a shared overrun</h2>
+<p>The target contract is the one people find hardest to follow, so here it is in numbers. You and the supplier agree that the new system should cost $1,000,000, with a fee of $100,000 on top. The supplier takes 40% of any overrun or saving. You'll never pay more than a ceiling of $1,220,000. In the end, the work costs $1,100,000.</p>
+<ol class="work">
+<li><b>Find the overrun:</b> 1,100 − 1,000 = $100,000.</li>
+<li><b>Take the supplier's part out of its fee.</b> 40% × 100 = $40,000, so the fee falls to 100 − 40 = $60,000.</li>
+<li><b>Work out what you pay.</b> It's the cost plus what's left of the fee: 1,100 + 60 = $1,160,000. That's under the ceiling, so it stands.</li>
+<li><b>Check your part.</b> On target you'd have paid $1,100,000. You're paying $60,000 more, which is 60% of the overrun.</li>
+<li><b>Find where sharing ends.</b> At a cost of $1,200,000 the fee is 100 − 80 = 20, and the price reaches the ceiling of $1,220,000. Above that, every dollar is the supplier's.</li>
+<li><b>Now try a saving.</b> If the work costs $900,000, the fee rises to 100 + 40 = $140,000 and you pay $1,040,000. You're both better off, so the supplier has a reason to tell you about a cheaper way.</li>
+</ol>
+<p>Sharing works only if you can see the supplier's actual costs, and check them. If you can't, or won't spend the time, choose another kind.</p>
+<h2>Which one, when</h2>
+<p>The choice depends mostly on how well you can describe what you want. If you can't describe it, a fixed price doesn't remove the uncertainty. It comes back as change requests, priced by the one supplier you can no longer easily leave.</p>
+<div class="scroll"><table><thead><tr><th>What you know about the work</th><th>Usually fits</th><th>What you then have to do</th></tr></thead><tbody>
+<tr><td>You can describe the result exactly, and it won't change</td><td>Fixed price</td><td>Write acceptance tests, and price each change</td></tr>
+<tr><td>You can't describe it yet</td><td>Time and materials, with a cap, for a short first stage</td><td>Direct the work every week, since nobody else has a reason to stop</td></tr>
+<tr><td>You can describe it, and the cost is uncertain for both</td><td>Target cost</td><td>Check costs, and agree on what counts as a change to the target</td></tr>
+</tbody></table></div>
+<h2>Two hospitals, and what the contract couldn't move</h2>
+<p>In January 2018 the British contractor Carillion collapsed. It was in the middle of building two hospitals. The contracts had been written so that private companies, and not the taxpayer, carried the risk of construction going wrong. This was about as serious a test as such a contract can get.</p>
+<p>As far as the money went, it worked. Private shareholders, investors and insurers lost at least £603 million. The taxpayer's expected bill ended close to plan, 1% lower for one hospital and 3% higher for the other.</p>
+<p>But the hospitals weren't finished. Two years later, in January 2020, one was forecast to open more than five years late, and the other three years and nine months late.<sup data-s="nao"></sup> Private investors had taken most of the extra cost, and the people who were to use those hospitals still had to wait.</p>
+<p>The same can happen on a smaller scale. Suppose your supplier has agreed to that fixed $1,150,000, and the work is going to cost $1,400,000. On paper it loses $250,000. With $2 million in the bank, it pays. With $100,000, it stops work, and you have half a system, no supplier and the same deadline.</p>
+<p>So before you count a risk as handed over, ask three things. Could they pay for the bad case and stay in business? Do they control the thing that could go wrong? And would it still hurt you if they did pay? If the payroll vendor owes you $500 for every day that pay is late, that's fair, and it doesn't get anybody paid.</p>
+<div class="def"><p><b>A working rule:</b> give a risk to whoever can best affect it and can afford it. If nobody is both, keep it and budget for it.</p></div>
+<h2>Before the bids come in</h2>
+<p>For the system that sends engineers to jobs, the company will ask several suppliers to bid. The type of contract is only one of the things to settle, and there are four more. The first three come before any bid is opened, because afterward it's too easy to fit the rules to the supplier somebody likes. The fourth comes once you've signed.</p>
+<div class="steps">
+<div><h3>Make or buy</h3><p>Buy what many suppliers do and you don't compete on. Keep what changes every month, or what you couldn't afford to lose control of. Count the cost of managing a supplier and of leaving one, as well as the price.</p></div>
+<div><h3>Say how you'll judge</h3><p>Fix the criteria and their weights before any bid is opened. US federal buyers must state the relative importance of each factor when they ask for bids, and judge only on those.<sup data-s="far15"></sup> Set afterward, weights can be made to pick anybody.</p></div>
+<div><h3>Say who judges</h3><p>Nobody with a stake in a bidder sits on the panel: a relative's job, shares, an offer of work. Have everyone state it in writing first. The lowest of several bids also tends to be an underestimate, for reasons in <a href="../PMO-101/#lesson-2">PMO-101 lesson 2</a>, so decide in advance what you'll ask when one is far below the rest.</p></div>
+<div><h3>Run it once it's signed</h3><p>Name who accepts work, who can agree to a change and up to what amount, and who checks the invoices. If a supplier can get a yes from anyone on your team, the contract's limits don't hold.</p></div>
+</div>
+<p>The federal rules are cited as an example. The rest of this section is practice advice, and your own organization's rules may be stricter.</p>
+<h2>Going deeper</h2>
+<details class="fold"><summary>The two kinds of target contract in US federal rules</summary><div>
+<p>The one with a ceiling price is called fixed-price incentive.<sup data-s="far"></sup> The one that limits only the fee is cost plus incentive fee.<sup data-s="far16"></sup> They look alike until the cost runs far over, and then the first stops your bill and the second doesn't.</p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>A rule for judging bids isn't judgment.</b> If the scores pick a supplier nobody on the panel would hire, the criteria were wrong. Cancel and start again. Don't adjust the weights.</li>
+<li><b>Contracts don't create trust.</b> How you treat the first change request teaches them how to treat you.</li>
+</ul></div></details>
+<div class="short"><h2>In short</h2><p>A contract decides who pays when the cost moves, and so what each side has a reason to do. A risk you've handed over comes back if the supplier can't bear it, or if the harm was never money. Settle how you'll judge bids, and who may judge them, before you open one.</p></div>
+<h2>Exercises</h2>
+<div class="ex">
+<h3 class="sort-of tactical">Tactical</h3>
+<ol class="problems tactical">
+<li><span class="kind">Apply</span><p>A supplier is building a new customer website for your company on a target contract. The target cost is $500,000 and the fee $50,000. The supplier takes 30% of any overrun or saving, and there's a ceiling price of $590,000. What do you pay, and what does the supplier make, if the work costs $460,000? $560,000? $620,000?</p><details><summary>Answer</summary><div><p>At 460: saving 40, supplier gains 12. Fee 62, you pay $522,000.</p><p>At 560: overrun 60, supplier loses 18. Fee 32, which gives 592. That's over the ceiling, so you pay $590,000 and they make $30,000.</p><p>At 620: you pay $590,000 and they lose $30,000.</p></div></details></li>
+<li><span class="kind">Apply</span><p>You're buying a reporting tool, and two suppliers have described the same work. One offers $360,000 fixed. Another offers $150 an hour and estimates 2,000 hours. At how many hours do they cost you the same? What does the difference at 2,000 hours buy?</p><details><summary>Answer</summary><div><p>360,000 / 150 = 2,400 hours. At 2,000 hours you'd pay $300,000, so the fixed price carries a $60,000 premium. It buys you protection against the hours running more than 20% over the estimate, as long as the work is described well enough that there are no change requests, and the supplier can stand the loss.</p></div></details></li>
+<li><span class="kind">Analyze</span><p>A town council wanted a new booking system, and its notice asked for bids on "price and quality". Two came in. On Wednesday, two days after opening them, the panel agreed to weigh price 30% and quality 70%. Bidder A scored 90 on price and 76 on quality. Bidder B scored 70 and 87, and won.</p><p>One panel member's partner works for B, and had mentioned it to a colleague. Find three faults, and show that one of them decided the result.</p><details><summary>Answer</summary><div><p>The weights were set after the bids were opened. The bidders weren't told them. And a member with a stake sat on the panel, having told a colleague and not the person in charge.</p><p>A: 0.3 × 90 + 0.7 × 76 = 80.2. B: 0.3 × 70 + 0.7 × 87 = 81.9. At 40% for price, A has 81.6 and B 80.2. The order flips at about 35%. So the weights chose the winner, and they were chosen by people who could see whom they'd pick. Cancel and run it again with the weights published and a different panel. Rescoring the same bids won't repair it.</p></div></details></li>
+<li><span class="kind">This week</span><p>Take one contract you depend on. For the three worst things that could happen, write who pays under the contract, and who'd actually be hurt. Done when somebody who knows the contract has checked the first column, and each row where the two differ is on your own risk list.</p><details><summary>What good looks like</summary><div><p>Most people find one row where the supplier pays a small penalty and their own customers carry the harm. That risk was never transferred. Look at the cap on liability too, since it often turns "they pay" into "they pay the first part".</p></div></details></li>
+</ol>
+<h3 class="sort-of strategic">Strategic</h3>
+<ol class="problems strategic">
+<li><span class="kind">Judge</span><p>Your organization wants a website where customers can see their orders and bills, and you're to propose how to buy it. You can describe about a third of it. Legal insists on fixed price because "last time we were on hourly rates, it ran 70% over". The sponsor has $600,000 and wants it in ten months. What structure do you propose, and how do you bring legal with you?</p><details><summary>What a strong answer weighs</summary><div><p>Take legal's reason seriously. They want a limit on loss, and fixed price is one way to get it. So offer another: a six-week paid first stage at hourly rates with a hard cap of, say, $60,000. It produces a description, acceptance tests and a price for the next part. Fix the price of the third you can describe. Keep a right to end after each stage with everything built so far handed to you.</p><p>Ask what the 70% was. If the scope grew, a fixed price would have shown it as changes instead. If the work was slow, a cap and weekly checks were missing. If the supplier sells a finished portal that only needs setting up, fixed price for everything may be right after all.</p></div></details></li>
+<li><span class="kind">Judge</span><p>You're back on the payroll move, with four weeks until the contract is signed. The draft limits what the vendor would ever have to pay you to $200,000, one year of fees. Your worst case is a first pay run that's wrong for many of your 1,200 people, at a cost of $300,000. The finance director wants unlimited liability or no deal. The vendor is a good fit, with 60 staff, and has never agreed to that for anyone. What do you advise?</p><details><summary>What a strong answer weighs</summary><div><p>It asks what unlimited liability from a 60-person firm is worth. A claim far beyond what it has or is insured for would end the firm, and your payroll with it. So the clause feels safe and isn't.</p><p>It moves effort to what works: proof of insurance at $500,000 naming this kind of loss, the side-by-side run you've already planned, a right to go back to the old system, and help with correction within one working day. A cap at two years of fees, $400,000, is a likely middle, and it would cover your worst case. If the vendor won't move from $200,000, the other $100,000 is yours, and somebody with authority for that amount has to accept it openly.</p><p>Don't spend all four weeks on one clause. The director's stance would be right with a large vendor that could pay, or where the loss could reach the millions. Then a cap of $200,000 really is unacceptable, and walking away is a serious option. A lawyer should write the wording in any case.</p></div></details></li>
+</ol></div>
+<h2>Reading</h2>
+<p>National Audit Office, <a href="https://www.nao.org.uk/press-release/investigation-into-the-rescue-of-carillions-pfi-hospital-contracts/">"Investigation into the rescue of Carillion's PFI hospital contracts"</a>, 2020, the summary page. Sort each figure into money that was transferred and harm that wasn't. Look too at the two new contracts, and which one gives the contractor a reason to control costs.</p>
+</section>
+
+<section id="v-lesson-8">
+<h1>Lesson 8: Reserves, and keeping the list alive</h1>
+<p>It's the end of September. The payroll contract is signed, the four responses are paid for, and the work has started. You can't remove every risk, so the finance director wants to know one more thing: how much money should be kept in hand for the ones that are left?</p>
+<h2>Adding up the list isn't enough</h2>
+<p>The obvious answer is to add up the expected losses and hold that much. <a href="../PMO-100/#lesson-6">PMO-100</a> showed why it falls short: the average is enough only part of the time. To be surer than that, you hold more.</p>
+<p>How much more depends on something the list doesn't show. Go down the payroll list and ask what each risk depends on. The old records, the tax setup, the timekeeping link and the first pay run all depend on the same vendor. Only the specialist leaving has nothing to do with it.</p>
+<p>So suppose the vendor turns out to be short of staff this autumn. Then all four become more likely at once. If it has plenty of people, all four become less likely. Trouble on this project would tend to come in groups.</p>
+<h2>What sharing a vendor does to the reserve</h2>
+<p>To see how much that matters, go back to the five risks as they were before you did anything about them, with their expected loss of $74,000. Say there's a 30% chance that the vendor is short of staff. Each risk keeps the same chance overall, so the $74,000 stays the same too.</p>
+<p>Suppose the director wants to be 80% sure that the reserve is enough, which is the dashed line on the chart. How much do you think that takes? Make a guess, then move the slider until the reserve gets there. After that, choose "unrelated" from the list to see what the answer would be if the five had nothing in common.</p>
+<div class="lab two"><div>
+<label for="v-m" class="small">The project</label><select id="v-m"><option value="sh">Five risks, four sharing one vendor</option><option value="ind">The same five, unrelated</option><option value="aft">Unrelated, after the four responses</option></select>
+<label for="v-r">Reserve: <b id="v-v"></b></label><input type="range" id="v-r" min="0" max="320" step="5" value="30">
+<p id="v-say" aria-live="polite" style="min-height:8em"></p></div><div id="fig-cov"></div></div>
+<p>If the risks were unrelated, $110,000 would be enough 80% of the time. With the shared vendor it takes $130,000. To be 90% sure it takes $170,000 in place of $140,000. The average is the same in both cases, and it's enough only about 60% of the time in either.</p>
+<p>More projects escape trouble altogether when risks share a cause, and the ones that don't escape are hit several times. So go down your own list and look for a vendor, a person or a date that turns up more than once. Then ask for the larger reserve, or deal with the shared cause itself. That can be worth more than any response to a single risk.</p>
+<h2>Which number to ask for</h2>
+<p>You now have two ways to set a reserve. One is to hold the average. It's easy to explain, and it's fair across many projects, because what one doesn't spend pays for another's shortfall. That's true only if somebody really does pool them.</p>
+<p>The other is to decide how sure you need to be and hold that amount. It suits a project that has to stand on its own, as yours does. It costs more, and it needs a calculation like the one above or a simulation, as in <a href="../PMO-101/">PMO-101</a>. How sure to be is for whoever owns the budget to choose, so show them the chart.</p>
+<p>Neither way covers the $300,000 pay run. After your responses there's a 1% chance of it, and holding that much cash would leave it idle 99 times in 100. Some directors will agree to cover a known loss that's too large to reserve for. Write that down separately, with the amount and a name.</p>
+<div class="def">
+<p><b>Contingency reserve:</b> money or time held for known risks, controlled by the project.</p>
+<p><b>Management reserve:</b> held above the project, for what nobody listed. The project has to ask for it.</p>
+<p><b>P80:</b> the amount that's enough in 80% of cases. Always say which percentile a reserve is.</p></div>
+<h2>Worked example: the autumn</h2>
+<p>With your four responses in place, the expected loss is down to $30,250. The director agrees to hold $50,000, the smallest amount that's enough at least 80% of the time. The losses come in lumps, so it's really enough 87% of the time. That treats the risks as unrelated. Since four of them share a vendor, you've told the director that the true figure is lower.</p>
+<p>From then on you watch two things together: how much money is left, and how much could still go wrong. The chart with the steps below shows both.</p>
+<div class="two"><ol class="work">
+<li><b>October.</b> The trial load finds bad records, and repair takes $20,000. That risk is now over, so its $8,000 comes off the expected loss: 30,250 − 8,000 = $22,250. There's $30,000 in reserve, and that's still fine.</li>
+<li><b>November.</b> The vendor hasn't shown the timekeeping link working by November 1, so the systems lead orders the custom work, for $30,000. The expected loss falls by $9,000, to $13,250. The reserve is now zero.</li>
+<li><b>Compare the two.</b> Three risks are still open, and there's no money for them. The chance that none of them happens is 0.90 × 0.85 × 0.99 = 76%. So there's a 24% chance of going over budget.</li>
+<li><b>Act in November.</b> Ask for $15,000 to $20,000 now. That would cover the specialist leaving. Tell the director as well about the tax setup, which still has a 10% chance of costing $80,000, and don't leave it until December.</li>
+</ol><div id="fig-down"></div></div>
+<p>"We've used all our reserve" is bad news in November. "We've used our reserve, and the risky part is over" may be good news. The director can't tell which it is from one number, so give both every time.</p>
+<h2>Closing risks, and a list that's gone stale</h2>
+<p>A risk ends when its moment has passed. Once the timekeeping link works, it can't fail to be ready, so close that line and decide what happens to its money. Return it, or keep it for what's left. If nobody decides, it gets spent on something else. It helps to give every risk a date after which it can't happen, and to look at those dates first.</p>
+<p>Without that, a list goes back to being what you were given in August. You can tell when it's happening. The lines haven't changed in two months, nothing has ever been closed, and things have gone wrong that weren't on it. No task, contract or budget line refers to it, and the project manager is the only one who opens it.</p>
+<h2>Does any of this help?</h2>
+<p>A Dutch researcher, Karel de Bakker, looked closely at one project to find out. A large food company based in the Netherlands was putting in a new system to run its business. One of the people on it said that projects of this kind normally take at least two years, and this one took a little over one. A week after the switch, production was back to its usual level.<sup data-s="bakker9"></sup></p>
+<p>De Bakker interviewed four of the people involved. Three of them thought that the work on risk had helped. The fourth, who spoke for the users, hadn't known that it was going on. Of the practices that made a difference, deciding who would carry each risk was among the strongest. Risk reports were used too little to do as much as they could have.<sup data-s="bakker9"></sup></p>
+<p>That's four people on one project that went well, so it's a lead and not proof. But it fits what you've seen in this course. A list doesn't help by existing. It may help when it gets people to say a thing out loud and decide who'll deal with it.</p>
+<h2>Going deeper</h2>
+<details class="fold"><summary>What wider studies found</summary><div>
+<p>De Bakker, Albert Boonstra and Hans Wortmann reviewed the studies on IT projects in 2010. They tested the assumptions behind risk management against the evidence, and reported very little sign that what's known about why projects fail is actually used to manage risk in them.<sup data-s="bakker"></sup></p>
+<p>Elmar Kutsch and Mark Hall asked why known risks get ignored. Of 18 IT project managers they interviewed, 15 described some kind of leaving known risks out. The reasons included that the risk was off topic, that nobody could agree if it was real, and that it was taboo to mention.<sup data-s="kutsch"></sup> The sample was picked for extreme cases, so 15 of 18 isn't a rate for managers in general.</p></div></details>
+<details class="fold"><summary>How much does extra confidence cost?</summary><div>
+<p>The cost guide of the US Government Accountability Office reads a reserve off a curve like the one above, at a stated confidence level. In its example, moving from 50% to 70% confidence raises the contingency, measured above the estimate, from $83,000 to $271,000.<sup data-s="gao"></sup></p></div></details>
+<details class="fold"><summary>Where this stops working</summary><div>
+<ul>
+<li><b>A visible reserve is a target.</b> Some sponsors remove it on sight, and some teams spend it on sight. Tie it to named risks, and say who can release it.</li>
+<li><b>It can't cover what wasn't listed.</b> The 80% is 80% of what you thought of. Compare with how similar projects ended, as in lesson 5.</li>
+<li><b>Money doesn't buy back time.</b> If the risk is a lost month, hold days in the schedule as well.</li>
+</ul></div></details>
+<div class="short"><h2>In short</h2><p>Risks that share a cause tend to arrive together, so the reserve has to be larger than the list suggests. Say how sure it makes you. Track what's left in it against what can still happen, and close risks when their moment has passed.</p></div>
+<h2>Exercises</h2>
+<div class="ex">
+<h3 class="sort-of tactical">Tactical</h3>
+<ol class="problems tactical">
+<li><span class="kind">Apply</span><p>A small project has two risks. There's a 50% chance that a part arrives late, at a cost of $40,000, and a 20% chance that the opening has to be put off, at $100,000. How large a reserve is enough at least 90% of the time? Work it out first if they're unrelated, then if the second can happen only when the first has.</p><details><summary>Answer</summary><div><p>The expected loss is 20 + 20 = $40,000 either way. Unrelated: neither 40%, only the first 40%, only the second 10%, both 10%. $40,000 covers 80%, and 90% takes $100,000.</p><p>Linked: neither 50%, only the first 30%, both 20%. $40,000 still covers 80%, but 90% now takes $140,000. On the list, the two risks look exactly the same in both cases.</p></div></details></li>
+<li><span class="kind">Analyze</span><p>A colleague asks you to look over a project report before it goes to the sponsor. The project started with $80,000 in reserve and has spent $45,000. Two risks are still open: 60% × $50,000 and 10% × $100,000. The report says "56% of the reserve used, 70% of the schedule elapsed: on track". Is it?</p><details><summary>Answer</summary><div><p>$35,000 is left against $30,000 + $10,000 = $40,000 of expected loss. Worse, neither risk fits into $35,000 if it happens. So the reserve is enough only if neither does: 0.4 × 0.9 = 36%. There's a 64% chance of needing more. The share of the schedule elapsed says nothing about what's still to come.</p></div></details></li>
+<li><span class="kind">Recall</span><p>You take over another project's risk list on August 1, and it hasn't been touched since spring. Which lines do you close, move or keep? (a) "Permit may be refused." Granted July 20. (b) "Key tester may leave." They left on Friday. (c) "Supplier may miss June delivery." Delivered June 28, with 5% of parts missing. (d) "Peak season may overload support." Peak is in November.</p><details><summary>Answer</summary><div><p>(a) Close, and release its money. (b) Move to the issues with an owner today, and ask what it now makes more likely. (c) Close, and open a new one if the missing parts could delay something. If they already are delaying it, that's an issue. (d) Keep, with a date to look again and a trigger.</p></div></details></li>
+<li><span class="kind">This week</span><p>Put three numbers at the top of your next report: reserve left, expected loss left, and the date of the next open risk. Done when they're in the report, and at least one risk whose moment has passed has been closed by name.</p><details><summary>What good looks like</summary><div><p>If you have no reserve, write zero and leave the second number beside it. That's a fair picture of where you stand, and it starts the conversation. Closing a risk should also settle its money: returned, or moved to a named risk.</p></div></details></li>
+</ol>
+<h3 class="sort-of strategic">Strategic</h3>
+<ol class="problems strategic">
+<li><span class="kind">Plan</span><p>You're in month 4 of a nine-month project. You hold $90,000 in reserve and have spent none of it. Your open risks have an expected loss of $38,000, and the worst single one is $85,000 at 15%, in month 7. Finance asks for $60,000 back for another project that will otherwise stop. What do you answer?</p><details><summary>What a strong answer weighs</summary><div><p>It doesn't defend the $90,000 as its own. It says what each amount buys. With $90,000 you can take the worst single risk and little else. With $30,000 you can't take it, so you have at least a 15% chance of coming back to ask.</p><p>Then it offers a deal that fits both needs: release some now, and the rest after month 7 when the large one is over. Or release all $60,000 with a written promise that finance covers that one risk until then. Pooling across two projects is sensible for the company, if it's really a pool and somebody has agreed to pay out of it.</p><p>Refusing everything teaches finance that reserves are hoards. Agreeing with no conditions makes month 7 look like your failure. If the other project's stopping costs the company far more than $85,000, give it all up and say what you're now exposed to.</p></div></details></li>
+<li><span class="kind">Judge</span><p>The finance team wants to hold less idle money, and a director asks what you think. Your organization has three projects that each hold $100,000 in reserve. Finance proposes one pool of $180,000 for all three, for the next two years. Two of the projects use the same vendor and go live in the same quarter. The third is an office move.</p><p>Each project manager prefers their own. What do you recommend to the director, and on what terms?</p><details><summary>One answer, and what would change it</summary><div><p><b>Pool it, but not at $180,000 on finance's reasoning.</b> A shared pool can be smaller than three separate reserves because bad luck on one project usually isn't bad luck on the others. That holds between the office move and the rest. It doesn't hold between the two with one vendor and one quarter. They'll need the money together.</p><p>So ask for the arithmetic: each project's open risks, with the vendor's as one shared cause, and how often $180,000 would be enough. It may come out nearer $240,000. Then write the terms. Who releases money, within how many days, and what happens if the two calls come in one week.</p><p>Separate reserves are better if getting money out of the pool takes a month, because late money doesn't help, and managers will hide small reserves in their estimates instead. Moving one of the two go-lives by a quarter may be worth more than either arrangement.</p></div></details></li>
+</ol></div>
+<h2>Reading</h2>
+<p>Elmar Kutsch and Mark Hall, <a href="https://core.ac.uk/download/139964.pdf">"Deliberate ignorance in project risk management"</a>, 2010. Look at the kinds of irrelevance, and see which one your last steering meeting used.</p>
+</section>
+
+<section id="v-review-2">
+<h1>Review 2</h1>
+<p>These mix the whole course and don't say which lesson they use. The cases are new, so each one starts by saying what's going on. Each answer ends with where to reread.</p>
+<div class="ex">
+<h3 class="sort-of tactical">Tactical</h3>
+<ol class="problems tactical">
+<li><span class="kind">Apply</span><p>A small theater is putting on an outdoor season. There's a 35% chance that bad weather costs it $90,000. For $10,000 it can hire a covered stage, which cuts the chance to 15%. For $30,000 it can insure the season, and the insurer pays whatever exceeds $20,000. Which is better on average, and why might a small organization choose the other?</p><details><summary>Answer</summary><div><p>Start: $31,500. The covered stage leaves $13,500 and costs $10,000, so $23,500 in all, a gain of $8,000. Insuring leaves 0.35 × 20 = $7,000 and costs $30,000, so $37,000, a loss of $5,500 on average. Insurance nearly always costs more than it pays back, because the insurer has to live.</p><p>But with the covered stage, the worst case is still $100,000. Insured, it's $50,000. An organization that couldn't survive $100,000 may sensibly pay the difference. Check what the policy excludes. Reread <a href="#lesson-6">lesson 6</a>, and <a href="#lesson-4">lesson 4</a> for the two tests.</p></div></details></li>
+<li><span class="kind">Apply</span><p>A supplier has finished a machine for your factory on a target contract. The target cost was $800,000 and the fee $60,000. You share any overrun half and half, and there's no ceiling. The supplier reports a final cost of $900,000. What do you pay? What should you check before you do?</p><details><summary>Answer</summary><div><p>Overrun 100, each side takes 50. Fee 60 − 50 = 10. You pay $910,000.</p><p>Check the reported cost against records, and check whether any of the overrun came from changes you asked for, which should have moved the target. With no ceiling, above $920,000 the fee turns negative, so make sure that the contract says what happens then. Reread <a href="#lesson-7">lesson 7</a>.</p></div></details></li>
+<li><span class="kind">Apply</span><p>You're setting the reserve for a project with three risks that have nothing to do with one another. Each has a 20% chance of costing $50,000. What's the expected loss? How often is a reserve of that size enough? How much is needed to be at least 85% sure?</p><details><summary>Answer</summary><div><p>The expected loss is $30,000. It's enough only if none happens: 0.8<sup>3</sup> = 51%. None or one: 0.512 + 3 × 0.2 × 0.64 = 90%. So $50,000 covers 90%, and there's no amount that gives exactly 85%. Reread <a href="#lesson-8">lesson 8</a>.</p></div></details></li>
+<li><span class="kind">Analyze</span><p>A company is replacing the order form its branch staff use all day. One line of the project's risk list reads: "Risk: staff resistance (high). Response: communicate. Owner: project team. Status: ongoing." Find what's wrong with it, and repair it.</p><details><summary>Answer</summary><div><p>No cause, event or effect, so no one can size it. "Communicate" isn't a task. A team can't be an owner. "Ongoing" has no end.</p><p>One repair: "Because branch staff lose the shortcut they use 40 times a day, some may keep the old form, and two systems would have to be reconciled at $4,000 a month. The branch lead tests the new shortcut with six people by March 3. If four or more still prefer the old form, we delay that branch." Reread <a href="#lesson-1">lesson 1</a> and <a href="#lesson-6">lesson 6</a>.</p></div></details></li>
+</ol>
+<h3 class="sort-of strategic">Strategic</h3>
+<ol class="problems strategic">
+<li><span class="kind">Judge</span><p>Your company will need a records tool for the next five years, and has to decide whether to build it or buy it. Two of your engineers could build it in six months, for about $170,000 of their time, and keeping it running would take half an engineer, $85,000 a year. A vendor charges $90,000 a year, may raise that by up to 10% a year, and holds your data.</p><p>The same two engineers are also the only ones who can build a link that your largest customer has asked for. Choose, and say what would flip it.</p><details><summary>One answer, and what would change it</summary><div><p><b>Buy, and negotiate the way out before the way in.</b> Building costs 170 + 4.5 × 85 = about $550,000 over five years. Buying costs $450,000, or about $550,000 if the price rises by the full 10% each year. So money hardly decides it, and the customer's link does. Those six months are worth more there.</p><p>The risk you take on is being unable to leave. So fix the yearly rise, get your data out in a form you can read, and test that export in the first month and once a year. Accept that the tool won't fit perfectly.</p><p>Build if the tool is what customers choose you for, or if its rules change monthly. Build too if the upkeep is really a fifth of an engineer: then it costs about $320,000, and the gap is worth a delay. Ask who'd look after it if one of the two left. Reread <a href="#lesson-7">lesson 7</a>.</p></div></details></li>
+<li><span class="kind">Judge</span><p>A bank is about to put a new system into 30 branches. You can try it in one branch first, and there are two candidates. Pilot 1 is at your best branch, takes three weeks and is very likely to succeed. Pilot 2 is at the branch with the oldest equipment and a skeptical manager. It takes six weeks and might fail in public. Which do you choose?</p><details><summary>What a strong answer weighs</summary><div><p>It asks which result could change the decision. If pilot 1 will succeed whatever is wrong with the rollout, it tells you nothing and is worth nothing as a test. It may still be worth something as a demonstration, but call it that. Pilot 2 can actually come out either way.</p><p>Then it manages the cost of a public failure: agree beforehand what it's for, and with that manager what would count as working. A middling branch may be best, if most of the 30 look like it, because the worst branch can fail for reasons the others don't share.</p><p>Pilot 1 is right if the choice to go ahead is already made and the real problem is support. Don't report it as a test, though. Reread <a href="#lesson-4">lesson 4</a>.</p></div></details></li>
+<li><span class="kind">Judge</span><p>Your project finished on budget, with $70,000 of its $80,000 reserve returned. Three of the twelve risks happened. The head of finance concludes that you asked for too much and wants reserves halved across all projects. What's your reply?</p><details><summary>What a strong answer weighs</summary><div><p>It says that one result can't show whether a reserve was right. A reserve set to be enough 80% of the time should usually be left over in part. That's what 80% means. Nor does a single good result prove that you were right.</p><p>Then it offers the test that could settle it: over the last 15 projects, how often was the reserve enough? If the aim was 80% and it was enough in 15 of 15, they probably are too large, and finance has a point. If 9 of 15, they're too small.</p><p>Your own project isn't worth defending here. A pooled reserve, held by finance and drawn on by rule, could indeed be smaller than the sum of separate ones, and proposing that gives finance much of what it wants. It works less well if the projects share a vendor or a deadline. Reread <a href="#lesson-8">lesson 8</a>.</p></div></details></li>
+</ol></div>
+</section>
+
+<section id="v-project">
+<h1>Project: a risk review that changes something</h1>
+<p class="lead">Through the course you've worked on somebody else's project. Now do the same for your own. Choose work you're responsible for that has at least two months left, a budget or a deadline somebody cares about, and something still undecided. Review its risks and change its plan, its budget or its contract as a result. If nothing changes, the review isn't finished. You can carry on from the plan you used in <a href="../PMO-100/#project">PMO-100</a> or the forecast from <a href="../PMO-101/#project">PMO-101</a>, or start with other work.</p>
+<p>Leave confidential facts out of anything you share outside your organization, including with an AI tool: names, prices, contract terms, and anything about a person's health, pay or plans. Use ranges and roles.</p>
+<h2>Tactical: a review you can use now</h2>
+<p>A two-page document for a meeting with the person who owns the budget. Keep your working behind it.</p>
+<ol class="work">
+<li><b>Ten sentences at most.</b> Each risk as cause, event and effect. Issues on their own list. Say how you found them, and name one source outside the team. At least one is an opportunity.</li>
+<li><b>The top five, sized.</b> Probability with where it came from, amount with its unit, and the range you'd accept being wrong by. No scores out of 5. Mark anything you couldn't recover from, whatever its size.</li>
+<li><b>One tree.</b> For the decision that matters most, including a branch for finding out first. Show the point where the answer flips.</li>
+<li><b>Responses you'd pay for.</b> Cost, exposure before and after, owner, trigger, date. Name one that you looked at and rejected, and why.</li>
+<li><b>Who really carries it.</b> For each risk you've handed to a supplier or an insurer: could they pay, and would it still hurt you?</li>
+<li><b>A reserve, with how sure it makes you.</b> List the combinations if there are five risks or fewer. Say which risks share a cause, and who releases the money.</li>
+<li><b>What changed.</b> The plan, the budget or the contract before and after, on one line each. This goes first on page 1.</li>
+</ol>
+<h2>Strategic: where you stand for the next year</h2>
+<p>One more page, for the same person. Take a position on the next 12 months or so, and commit to it.</p>
+<ol class="work">
+<li><b>The cause you share.</b> Which vendor, person or date sits under several of your risks, or under several projects around you? Say whether you'd pay to remove it, and what you'd give up.</li>
+<li><b>What you'd keep and what you'd hand over.</b> For the next large piece of work: make or buy, the contract type, and the risk that would come back to you anyway.</li>
+<li><b>The loss you won't accept.</b> A number or an event, who agreed to it, and what you'd stop doing to stay clear of it.</li>
+<li><b>What would change your mind.</b> One fact, and the month in which you'll look.</li>
+</ol>
+<h2>Get it challenged</h2>
+<p>Before the meeting, give all three pages to somebody who has done similar work and had it go badly. Ask which probability they'd bet against, and which response they think won't really happen. Change something because of it. Then ask the owner of the budget for a decision on the responses or on the reserve, items 4 and 6 of the tactical part.</p>
+<h2>How to judge it</h2>
+<div class="scroll"><table><thead><tr><th>Criterion</th><th>Clear</th><th>Not there yet</th></tr></thead><tbody>
+<tr><td>Sentences</td><td>A stranger could tell whether each event had happened</td><td>A topic ("resourcing"), or an issue written as a risk</td></tr>
+<tr><td>Sizes</td><td>Every number has a source, even if the source is one person's judgment</td><td>Scores, or bare percentages</td></tr>
+<tr><td>Tree</td><td>The test could change the choice, and the flip point is stated</td><td>Every branch leads to what you'd already decided</td></tr>
+<tr><td>Responses</td><td>They're tasks in the schedule, with a name and a date</td><td>"Monitor", "engage", "ongoing"</td></tr>
+<tr><td>Unrecoverable losses</td><td>Dealt with first, and not averaged away</td><td>Listed as low because they're unlikely</td></tr>
+<tr><td>Transfer</td><td>Says what stays with you after the contract pays</td><td>"Risk is with the supplier"</td></tr>
+<tr><td>Reserve</td><td>An amount, a percentile and the shared causes</td><td>A sum of expected losses, or a flat 10%</td></tr>
+<tr><td>Position for the year</td><td>Commits to one shared cause and one limit, and names what would change it</td><td>Lists options</td></tr>
+<tr><td>Effect</td><td>The plan, budget or contract is different, and somebody with authority agreed</td><td>The document was noted</td></tr>
+</tbody></table></div>
+<h2>A month later</h2>
+<p>Open it again. Close what has passed, compare reserve left with exposure left, and add what happened that wasn't on the list. That last item is the best guide to what you'll miss next time.</p>
+</section>
+
+<section id="v-sources"></section>
+
+</main>
+<script>
+{
+/* shared/course.js: start */
+const $=i=>document.getElementById(i);
+/* ---------- drawing. Weights run from 2 (quiet) to 5 (marked). ---------- */
+const ln=(x1,y1,x2,y2,c='var(--ink)',w=3,x='')=>`<path d="M${x1} ${y1}L${x2} ${y2}" fill="none" stroke="${c}" stroke-width="${w*.6}" ${x}/>`;
+const box=(x,y,w,h,t,s='',c='var(--ink)',lw=3,x2='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="none" stroke="${c}" stroke-width="${lw*.6}" ${x2}/>`+tx(x+w/2,y+h/2+(s?-4:6),t)+(s?tx(x+w/2,y+h/2+16,s,'s'):'');
+const tx=(x,y,t,k='',c='',a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${k}" ${c?`style="fill:${c}"`:''}>${t}</text>`;
+const ar=(x1,y1,x2,y2,c='var(--ink)',x='')=>{const a=Math.atan2(y2-y1,x2-x1),h=d=>x2-11*Math.cos(a+d)+' '+(y2-11*Math.sin(a+d));return ln(x1,y1,x2-8*Math.cos(a),y2-8*Math.sin(a),c,3,x)+`<path d="M${x2} ${y2}L${h(.4)}L${h(-.4)}Z" fill="${c}"/>`};
+const svg=(w,h,label,b)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${b}</svg>`;
+/* colour roles, see COURSE-GUIDE.md */
+const O='var(--orange)',P='var(--pink)',G='var(--green)',B='var(--blue)',S='var(--soft)';
+
+/* ---------- lists and sources ---------- */
+const rows=a=>a.map(([h,p,k],i)=>`<div${k==='now'?' class="now"':''}><h3>${h}</h3><p>${p}</p></div>`).join('');
+/* own: the course's sources, [text, link, key] each. In a page, <sup data-s="key key"></sup> becomes
+   the numbered notes for those keys. Call sources last. about: how far to trust them, shown above the list. */
+const sources=(own,about='')=>{$('v-sources').innerHTML=`<h1>Sources</h1>${about&&`<p>${about}</p>`}<ol id="notes">`+own.map(([a,b])=>`<li>${a} <a href="${b}">${b.replace('https://','')}</a></li>`).join('')+'</ol>';
+document.querySelectorAll('[data-s]').forEach(e=>e.innerHTML=e.dataset.s.split(' ').map(k=>{const i=own.findIndex(o=>o[2]===k)+1;if(!i)console.error('no source',k);return`<a href="#sources" aria-label="Source ${i}">${i}</a>`}).join(' '));
+own.forEach(o=>{if(!document.querySelector(`[data-s~="${o[2]}"]`))console.error('source never cited',o[2])})};
+
+/* ---------- views: each view is a <section id="v-id">, and #id opens it.
+   ['start','Start'] is a plain tab. ['Lessons',['lesson-1','lesson-2']] is a menu, and each entry
+   is named by its section's h1. {head:'Part 1'} among them is a heading. ['id',null,'tab'] puts a view in that tab's menu. ---------- */
+const views=V=>{number();const T=[];V.forEach(([a,b,c])=>Array.isArray(b)?T.push([a,b.filter(i=>!i.head),b]):b?T.push([b,[a]]):T.find(t=>t[1].includes(c))[1].push(a));
+ const nav=$('nav'),ids=T.flatMap(t=>t[1]),name=i=>$('v-'+i).querySelector('h1').textContent,panel=document.createElement('div');
+ panel.className='menu';panel.id='menu';panel.hidden=true;
+ nav.innerHTML=T.map(([t,v],i)=>v.length>1?`<button data-t="${i}" aria-expanded="false" aria-controls="menu">${t}</button>`:`<a data-t="${i}" href="#${v[0]}">${t}</a>`).join('');nav.append(panel);
+ const tabs=[...nav.querySelectorAll('[data-t]')],here=()=>ids.includes(location.hash.slice(1))?location.hash.slice(1):ids[0];
+ const close=()=>{panel.hidden=true;tabs.forEach(t=>t.ariaExpanded&&t.setAttribute('aria-expanded','false'))};
+ const go=()=>{const k=here();close();ids.forEach(v=>$('v-'+v).hidden=v!==k);
+  tabs.forEach((t,i)=>T[i][1].includes(k)?t.setAttribute('aria-current',T[i][1].length>1?'true':'page'):t.removeAttribute('aria-current'));scrollTo(0,0)};
+ nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.closest('a'))close();return}
+  const was=b.getAttribute('aria-expanded')==='true';close();if(was)return;
+  const[,v,all=v]=T[b.dataset.t];
+  panel.innerHTML=all.map(i=>i.head?`<h2>${i.head}</h2>`:`<a href="#${i}" ${i===here()?'aria-current="page"':''}>${name(i)}</a>`).join('');
+  b.after(panel);panel.hidden=false;b.setAttribute('aria-expanded','true');panel.style.left=Math.max(16,Math.min(b.offsetLeft,nav.clientWidth-panel.offsetWidth-16))+'px'});
+ document.addEventListener('click',e=>{if(!nav.contains(e.target))close()});
+ nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget))close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){const b=nav.querySelector('[aria-expanded=true]');close();b.focus()}});
+ addEventListener('hashchange',go);go()};
+
+/* ---------- exercises. Tactical first, then strategic, numbered as one list. See COURSE-GUIDE.md.
+   exercises('x-1',{tactical:[[kind,question,answer,label]],strategic:[...]}) fills <div id="x-1">. The label of the
+   closed answer is "Answer" unless given. Pages that write the same markup by hand look the same. ---------- */
+const exercises=(id,{tactical=[],strategic=[]})=>{const list=(k,t,a)=>a.length?`<h3 class="sort-of ${k}">${t}</h3><ol class="problems ${k}">`+a.map(([kind,q,ans,l='Answer'])=>`<li><span class="kind">${kind}</span>${/^\s*</.test(q)?q:`<p>${q}</p>`}<details><summary>${l}</summary><div>${/^\s*</.test(ans)?ans:`<p>${ans}</p>`}</div></details></li>`).join('')+'</ol>':'';
+ $(id).innerHTML=list('tactical','Tactical',tactical)+list('strategic','Strategic',strategic)};
+const number=()=>document.querySelectorAll('main>section').forEach(s=>{let n=1;s.querySelectorAll('.problems').forEach(o=>{o.start=n;n+=o.children.length})});
+
+/* ---------- the course map. parts: [{q:'What will it cost?',lessons:[[title,question,can]],after:[[view id,what it is]]}].
+   Fills <div id="lessons"> on Start, puts the strip of questions and the lesson's own question on each lesson, adds
+   back and next to every view, and returns the entries for the Lessons menu. Call it before views. ---------- */
+const outline=parts=>{let n=0;const seq=['start'],menu=[],html=[],name=i=>$('v-'+i).querySelector('h1').textContent,
+  strip=p=>`<ol class="where" aria-label="The questions of the course">${parts.map(({q},i)=>`<li${i===p?' class="on"':''}>${i+1}. ${q}</li>`).join('')}</ol>`;
+ parts.forEach(({q,lessons,after=[]},p)=>{menu.push({head:q});
+  html.push(`<h3 class="part">${p+1}. ${q}</h3><div class="steps">`+lessons.map(([t,ask,can])=>{const id='lesson-'+(++n),v=$('v-'+id);seq.push(id);menu.push(id);
+   v.insertAdjacentHTML('afterbegin',strip(p));v.querySelector('h1').insertAdjacentHTML('afterend',`<p class="lead">${ask}</p>`);
+   return`<div><h3><a href="#${id}">${n}. ${t}</a></h3><p>${can}</p></div>`}).join('')
+   +after.map(([id,d])=>{seq.push(id);return`<div><h3><a href="#${id}">${name(id)}</a></h3><p>${d}</p></div>`}).join('')+'</div>')});
+ $('lessons').innerHTML=html.join('');
+ seq.forEach((id,i)=>{const a=seq[i+1],b=seq[i-1];$('v-'+id).insertAdjacentHTML('beforeend',`<div class="pager">${a?`<a class="btn" href="#${a}">${name(a)}</a>`:''}${b?`<a class="btn plain" href="#${b}">${b==='start'?'Start':name(b)}</a>`:''}</div>`)});
+ return menu};
+/* shared/course.js: end */
+/* ---------- helpers for this course ---------- */
+const lines=(x,y,a,k='',c='',an='middle',h=21)=>a.map((t,i)=>tx(x,y+i*h,t,k,c,an)).join('');
+const dot=(x,y,r,c,f='none')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${c}" stroke-width="1.8"/>`;
+const bar=(x,y,w,h,c,o=.85)=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${h}" fill="${c}" fill-opacity="${o}"/>`;
+const poly=(pts,c,w=3,x='')=>`<path d="M${pts.map(p=>p.join(' ')).join('L')}" fill="none" stroke="${c}" stroke-width="${w*.6}" ${x}/>`;
+/* one card at a time: choose, then see why. items: [text, index or [indexes] of right options, why] */
+const sorter=(id,opts,items)=>{const el=$(id);let i=0,right=0;
+ const show=()=>{const[t,k,why]=items[i],ok=[].concat(k);
+  el.innerHTML=`<p class="small">${i+1} of ${items.length}</p><p class="q">${t}</p><div class="opts">${opts.map((o,j)=>`<button type="button" data-j="${j}">${o}</button>`).join('')}</div><p class="why" aria-live="polite"></p><button type="button" class="next plain" hidden>${i<items.length-1?'Next':'Start again'}</button>`;
+  const b=[...el.querySelectorAll('.opts button')],n=el.querySelector('.next');
+  b.forEach((x,j)=>x.addEventListener('click',()=>{const y=ok.includes(j);if(y)right++;b.forEach((z,m)=>{z.disabled=true;if(ok.includes(m))z.classList.add('yes');else if(m===j)z.classList.add('no')});
+   el.querySelector('.why').innerHTML=`<b class="${y?'ok">Correct.':'bad">Not correct.'}</b> ${why}${i===items.length-1?` <br>${right} of ${items.length} on the first try.`:''}`;n.hidden=false;n.focus({preventScroll:true})}));
+  n.addEventListener('click',()=>{if(i<items.length-1)i++;else{i=0;right=0}show()})};show()};
+/* the strip of course questions, back and next, and the top menu, in the form outline() in shared/course.js gives.
+   parts: [name, [view ids], [first lesson, last lesson]]. extra: views outside the reading order. */
+const course=({parts,all=[],extra=[],next})=>{
+ const seq=['start',...parts.flatMap(p=>p[1])],q=parts.filter(p=>p[2]),name=v=>v==='start'?'Start':$('v-'+v).querySelector('h1').textContent,is=r=>v=>r.test(v);
+ const bt=(h,t,k='')=>`<a class="btn ${k}" href="#${h}">${t}</a>`;
+ seq.forEach((v,i)=>{const nx=seq[i+1];
+  if(/^lesson/.test(v)){const n=+v.split('-')[1];$('v-'+v).insertAdjacentHTML('afterbegin','<ol class="where" aria-label="The questions of the course">'+q.map(p=>`<li${n>=p[2][0]&&n<=p[2][1]||all.includes(n)?' class="on"':''}><a href="#lesson-${p[2][0]}">${p[0]}</a></li>`).join('')+'</ol>')}
+  if(i)$('v-'+v).insertAdjacentHTML('beforeend',`<div class="pager">${nx?bt(nx,name(nx)):next?`<a class="btn" href="../${next}/">Next course: ${next}</a>`:'<a class="btn" href="../">All courses</a>'}${bt(seq[i-1],name(seq[i-1]),'plain')}</div>`)});
+ const menu=parts.flatMap(([t,v])=>{const l=v.filter(is(/^lesson/));return l.length?[{head:t.replace(/^\d\. /,'')},...l]:[]}),rev=seq.filter(is(/^review/)),pro=seq.filter(is(/^project/));
+ views([['start','Start'],['Lessons',menu],rev.length>1?['Reviews',rev]:[rev[0],'Review'],...pro.map(p=>[p,'Project']),...extra,['sources','Sources']])};
+
+/* ---------- the running case: moving payroll to a new vendor. Money in thousands. calc.py checks every number. ---------- */
+const R=[
+ {n:'Old records fail to load',p:.40,c:60,p2:.40,c2:20,cost:6,do:['Trial load in October, so the','repair is small and early']},
+ {n:'State tax setup is late',p:.25,c:80,p2:.10,c2:80,cost:2,do:['File the forms in September,','not November']},
+ {n:'Timekeeping link needs custom work',p:.30,c:30,p2:.30,c2:30,cost:0,do:['Accept it, and hold money','for it in reserve']},
+ {n:'Payroll specialist leaves',p:.15,c:40,p2:.15,c2:15,cost:3,do:['Train a second person now','']},
+ {n:'First live pay run is wrong for many',p:.05,c:300,p2:.01,c2:300,cost:12,do:['Run both systems side by side','for two months']}];
+const ex=(r,b)=>b?r.p2*r.c2:r.p*r.c,k$=n=>'$'+(Math.round(n*100)/100*1000).toLocaleString('en-US'),pc=(x,d=0)=>(x*100).toFixed(d)+'%';
+/* exact distribution of the total: every combination of risks, [total, chance] sorted */
+const dist=rs=>{const m=new Map();for(let b=0;b<1<<rs.length;b++){let q=1,t=0;rs.forEach(([p,c],i)=>{if(b>>i&1){q*=p;t+=c}else q*=1-p});m.set(t,(m.get(t)||0)+q)}return[...m].sort((a,b)=>a[0]-b[0])};
+const mean=d=>d.reduce((s,[t,q])=>s+t*q,0),cover=(d,r)=>d.reduce((s,[t,q])=>s+(t<=r+1e-9?q:0),0),pctl=(d,x)=>{let a=0;for(const[t,q]of d){a+=q;if(a>=x-1e-9)return t}return d.at(-1)[0]};
+const plot=(x0,x1,y0,y1,X0,X1,Y0,Y1)=>[v=>X0+(v-x0)/(x1-x0)*(X1-X0),v=>Y1-(v-y0)/(y1-y0)*(Y1-Y0)];
+
+/* ---------- start ---------- */
+$('fig-start').innerHTML=svg(1000,150,'The plan for the payroll move, from September to January. September: copy out the old pay records. October: connect the timekeeping system. November: load the records and test. December: finish tax setup in every state. January: first live pay run.',
+ ln(10,64,990,64,'var(--line)',2)+[['September',['Copy out the','old pay records']],['October',['Connect the','timekeeping system']],['November',['Load the records','and test']],['December',['Finish tax setup','in every state']],['January',['First live','pay run']]].map(([m,t],i)=>{const x=100+i*200;return tx(x,24,m,'s')+`<rect x="${x-88}" y="38" width="176" height="64" rx="3" fill="var(--bg)" stroke="${i===4?G:B}" stroke-width="2"/>`+lines(x,65,t)}).join('')+tx(12,134,'The plan you were given','s','','start'));
+
+/* ---------- 1 ---------- */
+$('fig-tie').innerHTML=(()=>{const X=[20,360,700],W=280,q=[['Cause','true today',B,['Seven years of records','were typed by hand']],['Event','may or may not happen',P,['Some of them','don\'t load']],['Effect','felt only if it does',P,['Go-live slips a month,','which costs $60,000']]],a=[['Clean the records','before the move'],['Load a sample','in October'],['Keep the old system','ready for a month']];
+ return svg(1000,330,'A risk in three parts. Cause, true today: seven years of records were typed by hand. Event, may or may not happen: some of them do not load. Effect, felt only if it does: go-live slips a month, which costs 60,000 dollars. Under each part is the response that acts on it: clean the records, load a sample in October, keep the old system ready.',
+ q.map(([h,s,c,t],i)=>tx(X[i]+W/2,22,h)+tx(X[i]+W/2,44,s,'s')+`<rect x="${X[i]}" y="58" width="${W}" height="84" rx="3" fill="none" stroke="${c}" stroke-width="2" ${i?'stroke-dasharray="7 5"':''}/>`+lines(X[i]+W/2,95,t)+(i?ar(X[i]-58,100,X[i]-4,100):'')+ar(X[i]+W/2,222,X[i]+W/2,150,O)+lines(X[i]+W/2,246,a[i])).join('')+tx(500,312,'Below each part: something you could do about it','s'))})();
+$('fig-knight').innerHTML=(()=>{const wil=(k,n)=>{const z=1.96,p=k/n,d=1+z*z/n,m=(p+z*z/2/n)/d,h=z*Math.sqrt(p*(1-p)/n+z*z/4/n/n)/d;return[m-h,m+h]},x=v=>40+v*480;
+ const row=(y,t,s,r,c)=>tx(40,y,t,'','','start')+tx(40,y+20,s,'s','','start')+ln(40,y+40,520,y+40,'var(--line)',2)+(r?bar(x(r[0]),y+33,(r[1]-r[0])*480,14,c)+dot(x(.4),y+40,5,'var(--ink)','var(--ink)'):ln(40,y+40,520,y+40,P,4,'stroke-dasharray="4 6"'));
+ return svg(560,340,'How closely past cases pin down a chance of 40 percent. With 40 failures in 100 similar loads, the chance is somewhere from 31 to 50 percent. With 4 in 10, from 17 to 69 percent. With no similar cases, the records give no range at all.',
+ row(24,'40 of 100 similar loads failed','95% range: 31% to 50%',wil(40,100),B)+row(118,'4 of 10 similar loads failed','95% range: 17% to 69%',wil(4,10),B)+row(212,'Nothing similar has been done','"40%" is somebody\'s judgment',null)+[0,.25,.5,.75,1].map(v=>tx(x(v),286,pc(v),'s')).join('')+tx(280,314,'chance that the load fails','s'))})();
+sorter('sort-1',['Cause','Risk','Issue','Effect','Can\'t tell yet'],[
+ ['"The tax registration forms haven\'t been sent to two states, and they were due on Friday."',2,'It has happened, so there\'s no chance left to estimate. Somebody has to send them, and somebody has to find out what the delay now puts at risk.'],
+ ['"We\'re using a vendor that nobody here has worked with."',0,'True today and certain. By itself it isn\'t a risk. Ask what it might lead to: "so their setup estimates may be wrong by weeks".'],
+ ['"The vendor may miss the January tax table, because their last two updates were late."',1,'An uncertain event, with its cause. It still needs an effect before you can size it.'],
+ ['"We\'d have to run both systems for a quarter."',3,'This is what it would cost you. Without the event in front of it, nobody can say how likely it is.'],
+ ['"The payroll specialist handed in their notice this morning."',2,'Yesterday it was a risk. Today it\'s an issue, and how bad it is depends on whether anybody else has learned the union pay rules.'],
+ ['"Budget."',4,'One word names a worry. Somebody has to finish the sentence: because of what, what might happen, and what would it do to the budget?']]);
+
+/* ---------- 2 ---------- */
+$('fig-assume').innerHTML=(()=>{const T=[['Sep','Copy out records',['The old system can','export every year'],['Seven years retyped']],['Oct','Link timekeeping',['The standard link','fits our shift codes'],['Custom work, $30,000']],['Nov','Load and test',['Staff are free to check','in the busiest month'],['Errors found in January']],['Dec','Finish tax setup',['Two states approve','within six weeks'],['Both systems for a quarter']],['Jan','First live run',['Nobody else changes','pay rules this month'],['Wrong pay for many']]];
+ return svg(1000,266,'A five-step plan with the assumption under each step and what follows if it is false. Copy out records assumes the old system can export every year; if not, seven years are retyped. Link timekeeping assumes the standard link fits; if not, custom work. Load and test assumes staff are free in November; if not, errors surface in January. Finish tax setup assumes approval in six weeks; if not, both systems run for a quarter. First live run assumes nobody else changes pay rules; if not, wrong pay for many.',
+ ln(10,76,990,76,'var(--line)',2)+T.map(([m,t,a,f],i)=>{const x=100+i*200;return tx(x,20,m,'s')+`<rect x="${x-88}" y="34" width="176" height="44" rx="3" fill="var(--bg)" stroke="${B}" stroke-width="2"/>`+tx(x,62,t)+tx(x,112,'holds only if','s')+lines(x,138,a)+ar(x,178,x,222,P)+tx(x+10,204,'if not','s','','start')+tx(x,250,f[0],'s',P)}).join(''))})();
+
+/* ---------- 3 ---------- */
+{const IB=[0,20,50,100,250,500],IL=['under $20k','$20k to 50k','$50k to 100k','$100k to 250k','over $250k'],LL=['0 to 20%','20 to 40%','40 to 60%','60 to 80%','80 to 100%'];
+ const cell=(p,c)=>[Math.min(4,Math.floor(p/20)),IB.findIndex((b,i)=>c<(IB[i+1]??1e9))],col=s=>s<=4?G:s<=9?O:P,nm=s=>s<=4?'green':s<=9?'amber':'red';
+ const draw=()=>{const v=['ap','ac','bp','bc'].map(i=>+$('m-'+i).value);['ap','bp'].forEach((i,j)=>$('m-'+i+'-v').textContent=v[j*2]+'%');['ac','bc'].forEach((i,j)=>$('m-'+i+'-v').textContent='$'+v[j*2+1]+',000');
+  const A=cell(v[0],v[1]),B2=cell(v[2],v[3]),sa=(A[0]+1)*(A[1]+1),sb=(B2[0]+1)*(B2[1]+1),ea=v[0]*v[1]/100,eb=v[2]*v[3]/100,cw=80,ch=46,same=A+''===B2+'';
+  const pos=([l,i],d)=>[142+i*cw+cw/2+(same?d*16:0),14+(4-l)*ch+ch/2],[ax,ay]=pos(A,-1),[bx,by]=pos(B2,1),s=Math.min(3.2,330/Math.max(ea,eb,1));
+  $('fig-mat').innerHTML=svg(560,412,`A five by five risk matrix. Risk A is ${v[0]} percent and ${v[1]} thousand dollars, score ${sa}, ${nm(sa)}. Risk B is ${v[2]} percent and ${v[3]} thousand dollars, score ${sb}, ${nm(sb)}. Expected loss: A ${ea.toFixed(1)} thousand, B ${eb.toFixed(1)} thousand.`,
+   [0,1,2,3,4].flatMap(l=>[0,1,2,3,4].map(i=>{const q=(l+1)*(i+1);return`<rect x="${142+i*cw}" y="${14+(4-l)*ch}" width="${cw-3}" height="${ch-3}" fill="${col(q)}" fill-opacity=".22"/>`+tx(142+i*cw+cw-12,14+(4-l)*ch+17,q,'s','','end')})).join('')+
+   LL.map((t,l)=>tx(132,14+(4-l)*ch+28,t,'s','','end')).join('')+IL.map((t,i)=>lines(142+i*cw+cw/2,262,t.startsWith('$')?[t.split(' to ')[0]+' to',t.split(' to ')[1]]:t.split(' '),'s','','middle',17)).join('')+
+   [[ax,ay,'A'],[bx,by,'B']].map(([x,y,t])=>`<circle cx="${x-8}" cy="${y-2}" r="14" fill="var(--ink)"/>`+tx(x-8,y+4,t,'','var(--bg)')).join('')+
+   tx(0,318,'Probability × cost','','','start')+[['A',ea],['B',eb]].map(([t,e],i)=>tx(0,350+i*32,t,'','','start')+bar(24,336+i*32,e*s,20,B)+tx(32+e*s,351+i*32,'$'+Math.round(e*1000).toLocaleString('en-US'),'s','','start')).join(''));
+  const wrong=(sa-sb)*(ea-eb)<0,tie=sa===sb;
+  $('m-say').innerHTML=`The matrix scores A at <b>${sa}</b> and B at <b>${sb}</b>. `+(tie?`It calls them equal, and the expected losses differ by ${Math.max(ea,eb)&&Math.min(ea,eb)?(Math.max(ea,eb)/Math.min(ea,eb)).toFixed(1)+' times':'everything'}.`:wrong?`<b class="bad">Wrong order.</b> It puts ${sa>sb?'A':'B'} first, and ${ea>eb?'A':'B'} has ${(Math.max(ea,eb)/Math.min(ea,eb)).toFixed(1)} times the expected loss.`:'<b class="ok">Right order</b> this time.')};
+ ['ap','ac','bp','bc'].forEach(i=>$('m-'+i).addEventListener('input',draw));draw();}
+
+/* ---------- 4 ---------- */
+$('fig-tree').innerHTML=(()=>{const sq=(x,y)=>`<rect x="${x-9}" y="${y-9}" width="18" height="18" fill="${B}"/>`,ci=(x,y)=>dot(x,y,10,O,'var(--bg)');
+ const br=(x1,y1,x2,y2,t,s='')=>ln(x1,y1,x1+50,y2,'var(--ink)',3)+ln(x1+50,y2,x2,y2,'var(--ink)',3)+tx(x1+60,y2-8,t,s,'','start');
+ const end=(y,v,c)=>tx(890,y+6,v,'',c,'start');
+ return svg(1000,430,'A decision tree with three choices. Move all the files now: 60 percent clean costs 50,000 dollars, 40 percent bad costs 170,000, expected 98,000. Move open files only: 90,000 for certain. Trial load first for 5,000: if clean, move all for a total of 55,000; if bad, move balances for a total of 95,000, expected 71,000.',
+ br(39,200,330,80,'Move all files now')+br(39,200,870,200,'Move open files only, keep the old system readable')+br(39,200,330,320,'Trial load first, $5,000')+
+ br(350,80,870,40,'60%: files are clean')+br(350,80,870,120,'40%: files are bad, repair costs $120,000')+
+ br(350,320,870,270,'60%: trial is clean, move all files')+br(350,320,870,370,'40%: trial is bad, move open files only')+
+ sq(30,200)+ci(340,80)+ci(340,320)+end(40,'$50,000')+end(120,'$170,000')+end(200,'$90,000')+end(270,'$55,000')+end(370,'$95,000')+
+ tx(340,112,'$98,000','',P)+tx(340,352,'$71,000','',G)+sq(40,414)+tx(56,419,'you choose','s','','start')+ci(160,414)+tx(177,419,'chance decides','s','','start')+tx(300,419,'under a circle: its expected cost','s','','start'))})();
+{const f=[['Move all now',p=>50+120*p,P],['Open files only',()=>90,B],['Trial load first',p=>55+40*p,G]];let g=false;
+ const draw=()=>{const p=+$('t-p').value/100;$('t-v').textContent=pc(p);if(!g)return;const[x,y]=plot(0,1,40,180,56,540,20,300),c=f.map(a=>a[1](p)),m=Math.min(...c);
+  $('fig-cross').innerHTML=svg(560,350,`Expected cost of each choice against the chance that the files are bad. At ${pc(p)}: move all now ${c[0].toFixed(0)} thousand, open files only 90 thousand, trial load first ${c[2].toFixed(0)} thousand.`,
+   [60,90,120,150].map(v=>ln(56,y(v),540,y(v),'var(--line)',1)+tx(48,y(v)+5,'$'+v+'k','s','','end')).join('')+f.map(([,h,k])=>poly([[x(0),y(h(0))],[x(1),y(h(1))]],k,4)).join('')+ln(x(p),20,x(p),300,'var(--ink)',2,'stroke-dasharray="4 5"')+f.map(([,h,k])=>dot(x(p),y(h(p)),5,k,k)).join('')+[0,.25,.5,.75,1].map(v=>tx(x(v),320,pc(v),'s')).join('')+tx(298,343,'chance that the files are bad','s')+tx(x(.68),y(145),'Move all now','',P,'end')+tx(x(.02),y(93.5),'Open files only','',B,'start')+tx(x(.47),y(66),'Trial load first','',G,'start'));
+  $('t-say').innerHTML=f.map(([n,h],i)=>`${n}: ${Math.abs(c[i]-m)<1e-9?`<b class="ok">${k$(c[i])}</b>`:k$(c[i])}`).join('. ')+'.'};
+ $('t-p').addEventListener('input',draw);$('t-g').addEventListener('change',e=>{g=true;const ok=e.target.value==='c';$('t-h').hidden=false;$('t-h').innerHTML=`<b class="${ok?'ok">Yes.':'bad">No.'}</b> The trial is cheapest from about 6% to 88%. Below that, just move everything. Above it, skip the trial, because you already know. Move the slider to check.`;draw()});
+ $('fig-cross').innerHTML='<p class="small">The chart appears after your guess.</p>';draw()}
+
+/* ---------- 5 ---------- */
+$('fig-avg').innerHTML=(()=>{const[,y]=plot(-50,220,-50,220,0,1,20,280),l=(27-200/6)/(5/6);return svg(560,340,'The projects in the 2011 study as two bars. The other five in six average about 8 percent under budget, by our arithmetic. One averages 200 percent over. The overall average of 27 percent over, drawn as a line, matches none of them.',
+ bar(40,y(0),328,y(l)-y(0),G)+bar(390,y(200),48,y(0)-y(200),P)+ln(20,y(0),540,y(0),'var(--ink)',2)+ln(20,y(27),540,y(27),O,3,'stroke-dasharray="7 5"')+tx(30,y(27)-10,'average: 27% over','',O,'start')+tx(204,y(l)+24,'the other five in six: about 8% under, on average','',G)+tx(446,y(200)+18,'one in six:','',P,'start')+tx(446,y(200)+39,'200% over','',P,'start')+tx(280,332,'share of projects, and cost against budget','s'))})();
+$('fig-tailp').innerHTML=(()=>{const[x,y]=plot(2,10,0,1,56,540,20,270),F=k=>Math.pow(k/2,-1.3),T=k=>Math.exp(-(k-2)/.5),s=h=>Array.from({length:81},(_,i)=>{const k=2+i*.1;return[x(k),y(h(k))]});return svg(560,330,'Given that a project has already cost twice its budget, the chance that it reaches a larger multiple. Fat tail: 41 percent reach four times, 12 percent reach ten times. Thin tail: 2 percent reach four times, and almost none reach five.',
+ [0,.25,.5,.75,1].map(v=>ln(56,y(v),540,y(v),'var(--line)',1)+tx(48,y(v)+5,pc(v),'s','','end')).join('')+poly(s(F),P,5)+poly(s(T),B,5)+[2,4,6,8,10].map(k=>tx(x(k),292,k+'×','s')).join('')+tx(298,318,'final cost reaches at least this multiple of budget','s')+dot(x(4),y(F(4)),5,P,P)+tx(x(4)+10,y(F(4))-8,'fat tail: 41% reach 4×','',P,'start')+dot(x(10),y(F(10)),5,P,P)+tx(x(10),y(F(10))-12,'12% reach 10×','',P,'end')+tx(x(3.6),y(.07),'thin tail: 2% reach 4×','',B,'start'))})();
+{let s=20270102;const rnd=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},nor=()=>Math.sqrt(-2*Math.log(1-rnd()))*Math.cos(2*Math.PI*rnd());
+ const thin=()=>Math.max(.4,1.27+.25*nor()),fat=()=>rnd()<1/6?1.6*Math.pow(1-rnd(),-1/2.143):Math.max(.5,.924+.1*nor());
+ const go=()=>{const D=[thin,fat].map(f=>Array.from({length:30},f)),x=v=>30+Math.min(v,10)*50,av=a=>a.reduce((p,q)=>p+q,0)/a.length,st=D.map(a=>{const m=Math.max(...a);return[av(a),(av(a)*30-m)/29,m]});
+  $('fig-draw').innerHTML=svg(560,300,`Thirty projects drawn from each kind, by final cost as a multiple of budget. Thin tail: average ${st[0][0].toFixed(2)}, largest ${st[0][2].toFixed(1)}. Fat tail: average ${st[1][0].toFixed(2)}, largest ${st[1][2].toFixed(1)}.`,
+   D.map((a,j)=>{const y=70+j*120;return tx(30,y-42,j?'Fat tail':'Thin tail','','','start')+ln(30,y+22,530,y+22,'var(--line)',2)+a.map((v,i)=>dot(x(v),y-12+(i%5)*6,5,j?P:B)).join('')+ln(x(st[j][0]),y-26,x(st[j][0]),y+30,O,4)}).join('')+[0,1,2,3,4,5,6,7,8,9,10].map(v=>tx(x(v),254,v===10?'10+':v+'×','s')).join('')+tx(280,284,'final cost ÷ budget. Orange line: the average','s'));
+  $('d-say').innerHTML=`<table><thead><tr><th></th><th>Average</th><th>Without the largest</th><th>Largest</th></tr></thead><tbody>${st.map((r,j)=>`<tr><td>${j?'Fat':'Thin'}</td>${r.map((v,i)=>`<td>${v.toFixed(i===2?1:2)}×</td>`).join('')}</tr>`).join('')}</tbody></table>`};
+ $('fig-draw').innerHTML='<p class="small">The projects appear when you press the button.</p>';$('d-go').addEventListener('click',()=>{go();$('d-note').hidden=false;$('d-go').textContent='Draw 30 more of each'})}
+
+/* ---------- 6 ---------- */
+$('fig-resp-all').innerHTML=svg(1000,470,'Five risks in a payroll move. Each row gives the expected loss before a response, and after it: what remains plus what the response costs. Old records: 24,000 dollars falls to 8,000 plus 6,000. Tax setup: 20,000 falls to 8,000 plus 2,000. Timekeeping link: 9,000, accepted. Specialist leaves: 6,000 falls to 2,250 plus 3,000. Wrong pay run: 15,000 falls to 3,000 plus 12,000.',
+ tx(0,20,'The risk','','','start')+tx(320,20,'Expected loss, before and after','','','start')+tx(700,20,'The response','','','start')+
+ R.map((r,i)=>{const y=58+i*78,w=12;return ln(0,y-16,1000,y-16,'var(--line)',2)+tx(0,y+22,r.n,'','','start')+tx(0,y+42,`${pc(r.p)} chance of losing ${k$(r.c)}`,'s','','start')+
+  bar(320,y,ex(r)*w,18,P)+tx(328+ex(r)*w,y+14,k$(ex(r)),'s','','start')+bar(320,y+26,ex(r,1)*w,18,G)+bar(320+ex(r,1)*w,y+26,r.cost*w,18,O)+tx(328+(ex(r,1)+r.cost)*w,y+40,r.cost?`${k$(ex(r,1))} + ${k$(r.cost)}`:k$(ex(r,1)),'s','','start')+lines(700,y+20,r.do,'s','','start')}).join('')+
+ bar(320,450,14,12,P)+tx(340,461,'expected loss, no response','s','','start')+bar(540,450,14,12,G)+tx(560,461,'expected loss that remains','s','','start')+bar(760,450,14,12,O)+tx(780,461,'cost of the response','s','','start'));
+{const I=[0,1,3,4];$('r-pick').innerHTML=I.map(i=>`<label><input type="checkbox" data-i="${i}"> <span>${R[i].do.join(' ').trim()} <span class="small">(${k$(R[i].cost)})</span></span></label>`).join('');
+ const draw=()=>{const on=[...document.querySelectorAll('#r-pick input:checked')].map(e=>+e.dataset.i),sp=on.reduce((s,i)=>s+R[i].cost,0),d=dist(R.map((r,i)=>on.includes(i)?[r.p2,r.c2]:[r.p,r.c])),m=mean(d),big=1-cover(d,299);let x=170;const w=4.6;
+  $('fig-resp').innerHTML=svg(560,262,`Expected loss with no response is 74,000 dollars. With the chosen responses it is ${m.toFixed(1)} thousand, plus ${sp} thousand spent.`,
+   tx(160,42,'No response','s','','end')+bar(170,26,74*w,26,P)+tx(178+74*w,45,'$74k','s','','start')+tx(160,98,'Your choice','s','','end')+bar(170,82,m*w,26,G)+bar(170+m*w,82,sp*w,26,O)+tx(178+(m+sp)*w,101,'$'+(m+sp).toFixed(0)+'k','s','','start')+bar(60,130,14,12,G)+tx(80,141,'expected loss that remains','s','','start')+bar(300,130,14,12,O)+tx(320,141,'spent on responses','s','','start')+ln(0,168,560,168,'var(--line)',2)+tx(0,196,`Chance of losing $300,000: 1 in ${Math.round(1/big)}`,'','','start')+Array.from({length:100},(_,i)=>dot(8+i*5.5,222,2.2,i<Math.round(big*100)?P:'var(--line)',i<Math.round(big*100)?P:'none')).join('')+tx(0,250,'of 100 such projects','s','','start'));
+  $('r-say').innerHTML=(sp>15?`<b class="bad">${k$(sp)} is over the $15,000.</b> `:`Spent: ${k$(sp)} of $15,000. `)+`Expected loss left: <b>${k$(m)}</b>. Chance of the $300,000 loss: <b>${pc(big)}</b>.`};
+ $('r-pick').addEventListener('change',draw);draw()}
+
+/* ---------- 7 ---------- */
+{const K={fixed:['Fixed price',()=>1150,C=>C<=1150?'You pay the same whatever happens. ':'You still pay the same, and the supplier is losing money on you. Watch for change requests, and for the best people leaving. '],tm:['Time and materials',C=>1.1*C,()=>'Every extra hour is yours to pay, and the supplier earns a little more on it. '],cpff:['Cost plus a fixed fee',C=>C+80,()=>'You pay every dollar of overrun. The supplier doesn\'t gain from it, and doesn\'t lose either. '],target:['Target cost, with overruns and savings shared',C=>Math.min(1220,C+100-.4*(C-1000)),C=>C>=1200?'The ceiling is reached, so the supplier now carries every extra dollar. ':C>1000?'Both of you lose by the overrun: you pay 60% of it and they lose 40%. ':C<1000?'Both of you gain by the saving: you keep 60% and they keep 40%. ':'On target. Move the cost and watch who pays. ']};
+ $('c-type').innerHTML=Object.entries(K).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');$('c-type').value='target';
+ const draw=()=>{const C=+$('c-cost').value,[,f,say]=K[$('c-type').value],[x,y]=plot(800,1400,700,1600,76,540,16,300),v=f(C),pts=Array.from({length:121},(_,i)=>800+i*5),pr=v-C;$('c-terms').textContent={fixed:'Price: $1,150,000.',tm:'You pay agreed hourly rates. Here they\'re set 10% above what an hour costs the supplier. Materials are left out.',cpff:'You pay the cost, plus a fee of $80,000.',target:'Target $1,000,000, fee $100,000. The supplier takes 40% of any overrun or saving. Ceiling price $1,220,000.'}[$('c-type').value];$('c-v').textContent='$'+(C*1000).toLocaleString('en-US');
+  const area=(s,c)=>{const q=pts.filter(p=>s*(f(p)-p)>=0);return q.length?`<path d="M${q.map(p=>x(p)+' '+y(f(p))).join('L')}L${q.slice().reverse().map(p=>x(p)+' '+y(p)).join('L')}Z" fill="${c}" fill-opacity=".2"/>`:''};
+  $('fig-con').innerHTML=svg(560,360,`What you pay against what the work costs, for the chosen contract. At a cost of ${C} thousand dollars you pay ${v.toFixed(0)} thousand and the supplier ${pr>=0?'makes':'loses'} ${Math.abs(pr).toFixed(0)} thousand.`,
+   [800,1000,1200,1400,1600].map(g=>ln(76,y(g),540,y(g),'var(--line)',1)+tx(68,y(g)+5,'$'+(g/1000).toFixed(1)+'m','s','','end')).join('')+area(1,G)+area(-1,P)+poly([[x(800),y(800)],[x(1400),y(1400)]],S,3,'stroke-dasharray="6 5"')+poly(pts.map(p=>[x(p),y(f(p))]),B,5)+ln(x(C),y(C),x(C),y(v),pr>=0?G:P,7)+dot(x(C),y(v),6,B,B)+[800,1000,1200,1400].map(g=>tx(x(g),320,'$'+(g/1000).toFixed(1)+'m','s')).join('')+tx(308,345,'what the work turns out to cost the supplier','s')+tx(92,34,'Blue: what you pay','s',B,'start')+tx(92,54,'Dashed: what it cost','s','','start'));
+  $('c-say').innerHTML=`You pay <b>${k$(v)}</b>. The supplier ${pr>=0?'makes':'loses'} <b class="${pr>=0?'ok':'bad'}">${k$(Math.abs(pr))}</b>. ${say(C)}`};
+ $('c-type').addEventListener('change',draw);$('c-cost').addEventListener('input',draw);draw()}
+
+/* ---------- 8 ---------- */
+{const hi=[.75,.60,.60,.15,.12],q=.3,base=R.map(r=>[r.p,r.c]),lo=R.map((r,i)=>(r.p-q*hi[i])/(1-q)),mix=()=>{const m=new Map();[[q,hi],[1-q,lo]].forEach(([w,ps])=>dist(R.map((r,i)=>[ps[i],r.c])).forEach(([t,z])=>m.set(t,(m.get(t)||0)+w*z)));return[...m].sort((a,b)=>a[0]-b[0])};
+ const D={ind:dist(base),sh:mix(),aft:dist(R.map(r=>[r.p2,r.c2]))};
+ let seen=false;const draw=()=>{const r=+$('v-r').value,mo=$('v-m').value,d=D[mo];if(cover(d,r)>=.8)seen=true;const [x,y]=plot(0,320,0,1,60,530,20,280),step=e=>{const a=[];let c=0;e.forEach(([t,z])=>{if(t>320)return;a.push([x(t),y(c)]);c+=z;a.push([x(t),y(c)])});a.push([x(320),y(c)]);return a},c=cover(d,r),m=mean(d);$('v-v').textContent='$'+(r*1000).toLocaleString('en-US');
+  $('fig-cov').innerHTML=svg(560,340,`Chance that the reserve covers every risk that happens, against its size. A reserve of ${r} thousand dollars covers ${pc(c)}.`,
+   [0,.25,.5,.75,1].map(v=>ln(60,y(v),530,y(v),'var(--line)',1)+tx(52,y(v)+5,pc(v),'s','','end')).join('')+(mo==='ind'?'':poly(step(D.ind),S,2.5,'stroke-dasharray="5 5"'))+ln(60,y(.8),530,y(.8),O,3,'stroke-dasharray="8 5"')+tx(526,y(.8)+18,'80%','',O,'end')+poly(step(d),B,5)+(seen?(mo==='ind'?'':dot(x(pctl(D.ind,.8)),y(.8),5,S,S)+tx(x(pctl(D.ind,.8))+(mo==='sh'?-8:8),y(.8)+(mo==='sh'?-10:-10),`unrelated ${k$(pctl(D.ind,.8))}`,'s','',mo==='sh'?'end':'start'))+dot(x(pctl(d,.8)),y(.8),5,B,B)+tx(x(pctl(d,.8))+10,y(.8)+22,`${{sh:'shared',ind:'unrelated',aft:'after'}[mo]} ${k$(pctl(d,.8))}`,'',B,'start'):'')+ln(x(r),y(0),x(r),y(c),G,2,'stroke-opacity=".5"')+dot(x(r),y(c),6,G,G)+[0,100,200,300].map(v=>tx(x(v),302,v?'$'+v+'k':'0','s')).join('')+tx(295,328,'size of the reserve','s'));
+  $('v-say').innerHTML=`A reserve of ${k$(r)} is enough <b>${pc(c)}</b> of the time. ${seen?`80% takes <b>${k$(pctl(d,.8))}</b>, and 90% takes ${k$(pctl(d,.9))}. The mean, ${k$(m)}, is enough ${pc(cover(d,m))} of the time.`:'Keep going until it reaches 80%.'}`};
+ $('v-r').addEventListener('input',draw);$('v-m').addEventListener('change',draw);draw()}
+$('fig-down').innerHTML=(()=>{const[x,y]=plot(0,2,0,55,90,430,30,250),res=[50,30,0],e=[30.25,22.25,13.25],m=['September','October','November'];return svg(560,310,'Reserve left against exposure left. September: 50,000 in reserve against 30,250 of exposure. October: 30,000 against 22,250. November: nothing against 13,250.',
+ ln(70,y(0),530,y(0),'var(--ink)',2)+poly(res.map((v,i)=>[x(i),y(v)]),B,5)+poly(e.map((v,i)=>[x(i),y(v)]),P,5)+res.map((v,i)=>dot(x(i),y(v),5,B,B)+dot(x(i),y(e[i]),5,P,P)).join('')+tx(x(0)+14,y(50)-2,'$50,000 reserve','',B,'start')+tx(x(0)-6,y(30.25)+28,'$30,250 exposure','',P,'middle')+tx(x(2)+10,y(13.25)+5,'$13,250','',P,'start')+tx(x(2)+10,y(0)-8,'$0','',B,'start')+m.map((t,i)=>tx(x(i),276,t,'s')).join('')+tx(x(1)+6,y(30)-14,'$30,000','',B,'start')+tx(x(1),y(22.25)+26,'$22,250','',P))})();
+
+/* ---------- navigation ---------- */
+course({parts:[['1. What could happen?',['lesson-1','lesson-2'],[1,2]],['2. How much does it matter?',['lesson-3','lesson-4','lesson-5','review-1'],[3,5]],['3. What will we do about it?',['lesson-6','lesson-7','lesson-8'],[6,8]],['Together',['review-2','project'],null,'Together']],all:[],next:'PMO-103'});
+
+sources([
+['ISO 31000:2018, <i>Risk management: Guidelines</i>. Definition of risk and its notes, read as reproduced in the European Union Agency for Railways\' terminology collection.','https://www.era.europa.eu/era-railway-terminology-collection/risk/term_2/sms_safety_culture_human_and_organisational_factor','iso'],
+['Frank H. Knight, <i>Risk, Uncertainty, and Profit</i>, 1921. Passages of part III, chapter VII read.','https://www.econlib.org/library/Knight/knRUP.html?chapter_num=9','knight'],
+['Alan Hájek, "Interpretations of Probability", <i>Stanford Encyclopedia of Philosophy</i>. Sections 3.3 and 3.4, relevant passages read.','https://plato.stanford.edu/archives/spr2026/entries/probability-interpret/','sep'],
+['Gary Klein, "Performing a Project Premortem", <i>Harvard Business Review</i>, September 2007. Relevant passages read.','https://wiki.duraspace.org/download/attachments/104563925/ProjectPremortem.pdf?api=v2','klein'],
+['Beth Veinott, Gary Klein and Sterling Wiggins, "Evaluating the Effectiveness of the PreMortem Technique on Plan Confidence", ISCRAM conference, 2010. Relevant passages read. Also our source for what the 1989 study by Mitchell, Russo and Pennington manipulated and found, since that paper couldn\'t be opened.','https://idl.iscram.org/files/veinott/2010/1049_Veinott_etal2010.pdf','veinott'],
+['Jason Collins, "The premortem", chapter of online course notes on corporate decision making. Relevant passages read. A secondary source: for the limits of the 1989 study, and for the results of Gallop and Bischoff, 2016, which wasn\'t opened.','https://corporate.jcx.au/premortem','jcx'],
+['Louis Anthony Cox, "What\'s Wrong with Risk Matrices?", <i>Risk Analysis</i> 28(2), 2008. Abstract read.','https://ideas.repec.org/a/wly/riskan/v28y2008i2p497-512.html','cox'],
+['Michael Krisper, "Problems with Risk Matrices Using Ordinal Scales", arXiv, 2021. Read in part. A preprint.','https://arxiv.org/pdf/2103.05440','krisper'],
+['Bonnie Wintle and others, "Verbal probabilities: Very likely to be somewhat more confusing than numbers", <i>PLOS ONE</i>, 2019. Methods and results read.','https://pmc.ncbi.nlm.nih.gov/articles/PMC6469752','wintle'],
+['Bent Flyvbjerg and Alexander Budzier, "Why Your IT Project Might Be Riskier Than You Think", 2011, arXiv copy. Relevant passages read.','https://arxiv.org/pdf/1304.0265','flyv11'],
+['Bent Flyvbjerg, Alexander Budzier and others, "The Empirical Reality of IT Project Cost Overruns: Discovering a Power-Law Distribution", 2022. Data, results and limitations read.','https://arxiv.org/pdf/2210.01573','flyv22'],
+['US Federal Acquisition Regulation, 16.403-1, "Fixed-price incentive (firm target) contracts". Relevant passages read.','https://www.acquisition.gov/far/16.403-1','far'],
+['US Federal Acquisition Regulation, part 16, "Types of Contracts": 16.102(c) on fees that are a percentage of cost, and 16.405-1 on cost-plus-incentive-fee contracts. Relevant passages read.','https://www.acquisition.gov/index%2ephp/far/part-16','far16'],
+['US Federal Acquisition Regulation, part 15, "Contracting by Negotiation": 15.304 and 15.305 on evaluation factors. Relevant passages read.','https://www.acquisition.gov/index%2Ephp/far/part-15','far15'],
+['National Audit Office (UK), "Investigation into the rescue of Carillion\'s PFI hospital contracts", press summary, January 2020. Relevant passages read. Its dates and costs are forecasts made then.','https://www.nao.org.uk/press-release/investigation-into-the-rescue-of-carillions-pfi-hospital-contracts/','nao'],
+['US Government Accountability Office, <i>Cost Estimating and Assessment Guide</i>, online edition, "Conducting a Cost Risk and Uncertainty Analysis". Relevant passages read.','https://gaoinnovations.gov/cost-guide/conducting-a-cost-risk-and-uncertainty-analysis.html','gao'],
+['Karel de Bakker, Albert Boonstra and Hans Wortmann, "Does risk management contribute to IT project success? A meta-analysis of empirical evidence", <i>International Journal of Project Management</i>, 2010. Abstract read.','https://manuscript.isc.ac/Inventory/10/1840246.htm','bakker'],
+['Karel de Bakker, "Risk management does (not) contribute to project success", Project Management Institute conference paper. Read in part.','https://www.pmi.org/learning/library/risk-management-contribute-project-success-6856','bakker9'],
+['Elmar Kutsch and Mark Hall, "Deliberate ignorance in project risk management", <i>International Journal of Project Management</i> 28(3), 2010. Method and findings read.','https://core.ac.uk/download/139964.pdf','kutsch'],
+['"Inside PMBOK 8: Risk Performance Domain", Project Management Compass newsletter. Relevant passages read. A practitioner\'s summary. The PMBOK Guide itself wasn\'t opened.','https://projectmanagementcompass.substack.com/p/inside-pmbok-8-risk-performance-domain','pmbok'],
+],'Each entry says what was read. The company with its payroll move, and every other example without a note, are invented, and so are the chances in them. Three figures are worked out here from what a source gives: the 8% in lesson 5 from the 2011 article, the fat-tail curve from the exponent in the 2022 paper, and the 15 of 18 managers in lesson 8 from the table of codes in the paper. On premortems, we found no study that followed real projects to their end.');
+}
+</script>
+</body>
+</html>
