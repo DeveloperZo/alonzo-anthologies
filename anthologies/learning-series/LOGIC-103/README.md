@@ -55,7 +55,7 @@ Lessons 1, 3, 4 and 10 share these, so change them together.
 ## Against college courses
 
 Compared on 2027-01-01 with Hernán and Robins,
-[Causal Inference: What If](https://www.hsph.harvard.edu/miguel-hernan/wp-content/uploads/sites/1268/2024/04/hernanrobins_WhatIf_26apr24.pdf) (Harvard, the contents of part I),
+[Causal Inference: What If](https://miguelhernan.org/whatifbook) (Harvard, the contents of part I),
 Carnegie Mellon's [45-911, Causal Inference](https://www.andrew.cmu.edu/user/fs0v/Syllabi/2024_Causal_Inference_Course.pdf) (2024),
 the contents of Scott Cunningham's [Causal Inference: The Remix](https://mixtape.scunning.com/), and
 Duke's [Philosophy 693S, Causation](https://public.econ.duke.edu/~kdh9/Courses/Causality%20Course/Causation%20Syllabus%202020.pdf) (2020).

@@ -87,5 +87,5 @@ philosophy, and medieval scholasticism. Quantum and linear logic are left out of
 
 [index.html](index.html) is the whole course. Its shared blocks come from `../shared` through `node sync.mjs`.
 The laws in lesson 8 are computed by the page from the truth tables, not typed in.
-The Sources view lists every one. Most are Stanford Encyclopedia of Philosophy entries, some read in part.
+The Sources view lists every one. Most are Stanford Encyclopedia of Philosophy entries, read in part through a summarizing reader.
 Lesson 8's real case, the GM ignition switch, rests on the transcript of a congressional hearing.

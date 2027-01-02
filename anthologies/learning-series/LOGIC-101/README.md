@@ -73,8 +73,8 @@ Compared on 2027-01-01 with the calendar of
 **Left out, and why:** the full proof of completeness for quantified logic and the formal definition
 of truth under an assignment (several lectures each, and nothing later here rests on the details),
 function symbols and compactness (not needed for the cases), trees for quantified sentences (lesson 8
-uses proofs, and lesson 10 a model finder), modal and other non-classical logics, and automata and
-complexity theory, which fill about half of CS103.
+uses proofs, and lesson 10 a model finder), modal and other non-classical logics, and automata,
+Turing machines and complexity theory, which take 11 of the 28 lectures in CS103.
 
 ## Files
 

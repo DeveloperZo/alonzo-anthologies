@@ -65,7 +65,7 @@ from 2013, hosted on a University of Washington faculty site.
 
 | Topic | Here |
 | --- | --- |
-| Interpretations of probability, reference classes (philosophy course) | Lesson 1, two readings of the several. Classical, logical and propensity accounts are left to the reading |
+| Interpretations of probability (philosophy course), reference classes | Lesson 1, two readings of the several. Classical, logical and propensity accounts are left to the reading |
 | Axioms, conditional probability, Dutch books (all three, in parts) | Lesson 2. Betting prices are in folds |
 | Independence, common causes, conditional independence (MIT, Harvard) | Lessons 3 and 5 |
 | Bayesian updating with odds (MIT) | Lessons 4 and 5, for two rival claims. Continuous priors appear once, as a picture, in a fold in lesson 8 |
