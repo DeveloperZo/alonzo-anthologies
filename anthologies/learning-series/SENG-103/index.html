@@ -283,7 +283,7 @@ function runNightly(invoices, send) {
 <details class="fold"><summary>A record keeps the mistakes too</summary><div>
 <p>A record protects mistakes as well. Once "$1000.5" is an expected result, the next person may take it for something that was intended. That's why the fifth step, marking what looks odd, belongs to the method.</p></div></details>
 <details class="fold"><summary>Running both versions in production</summary><div>
-<p>You can also make the comparison on live data. The old version answers as before, the new one runs beside it, and only the differences are logged. GitHub's Scientist library works this way: callers always get the old version's answer.<sup data-s="scientist"></sup> It's safe only if the new version has no effects of its own. Two versions that both send the email will send it twice.</p></div></details>
+<p>You can also make the comparison on live data. The old version answers as before, the new one runs beside it, and the differences are recorded. GitHub's Scientist library works this way: callers always get the old version's answer.<sup data-s="scientist"></sup> It's safe only if the new version has no effects of its own. Two versions that both send the email will send it twice.</p></div></details>
 <details class="fold"><summary>Two more things about the job that are worth recording</summary><div>
 <p><b>One bad invoice stops the run.</b> If an invoice has no list of payments at all, the job throws an error, and every invoice after it goes unhandled that night. The helper above runs one invoice at a time, so it can't show this. Record one case with two invoices, the first of them broken.</p>
 <p><b>The days are counted in milliseconds.</b> If due dates are kept as local midnight, the day on which the clocks go forward is an hour short. At two in the morning the job has just enough to spare. Start it at half past midnight instead, and a count that should be 31 comes out as 30. <a href="../SENG-100/#lesson-7">SENG-100, lesson 7</a> covers dates and time zones.</p></div></details>
@@ -385,13 +385,13 @@ if (next.fee) inv.fee = next.fee;</pre>
 <p>The three that changed something did it only in particular cases: an invoice with no payments, a disputed invoice that had been paid, a run in the afternoon. Run at two in the morning, on an unpaid invoice that isn't disputed, the edits to the HOLD check and to the rounding look fine. That's why a refactoring needs a comparison on many cases, and why the person making it can't simply vouch for it.</p>
 <h2>The evidence, and the case against it</h2>
 <p>At Microsoft, researchers asked 328 engineers about refactoring. When the engineers defined the word themselves, 46% didn't mention that behavior should stay the same, and 77% said that refactoring carries a risk of new bugs.<sup data-s="kim"></sup> So if somebody tells you that they refactored a piece of code, it's fair to ask what they compared.</p>
-<p>That risk shows up in the history of real projects. Another group of researchers went through 103 Java projects and looked at which commits later needed a fix. Commits that included refactoring were more likely to need one. For each file changed, the odds were typically about twice as high. For each line changed, they were only about 1.1 times as high, so much of the difference may come from refactoring commits being larger. Then the researchers read 384 cases themselves, and judged that the refactoring had played a part in 38% of them.<sup data-s="dipenta"></sup></p>
+<p>That risk shows up in the history of real projects. Another group of researchers went through 103 Java projects and looked at which commits later needed a fix. Commits that included refactoring were more likely to need one. How much more depends on how you match a fix to a refactoring. If it's enough that both touched the same file, the odds were typically about twice as high. If both must have touched the same lines, they were only about 1.1 times as high. Then the researchers read 384 cases in which the lines did match, and judged that the refactoring was responsible in 38% of them.<sup data-s="dipenta"></sup></p>
 <p>Neither study shows whether refactoring is worth it in the long run. Our advice is to refactor when it makes a particular change easier, in code you're about to touch anyway. That's what the developer did here.</p>
 <h2>Going deeper</h2>
 <details class="fold"><summary>What a comparison of results can't see</summary><div>
 <p>A comparison of results sees only results. A rearranged job can be slower, lock a table for longer, or make its database calls in another order, while every invoice comes out the same. When one of those matters, it needs a measurement of its own.</p></div></details>
 <details class="fold"><summary>Did refactoring pay at Microsoft?</summary><div>
-<p>In the same study, the quarter of Windows 7's program files that had been refactored most saw a 12% larger drop in defects after release than the rest. The authors say that this doesn't show the refactoring was the cause.<sup data-s="kim"></sup> The engineers also said they did 86% of their refactoring by hand, on average. Renaming with the development tool is safer than renaming by hand, because the tool finds every use of the name.</p></div></details>
+<p>In the same study, the quarter of Windows 7's program files that had been refactored most saw a 12% larger drop in defects after release than all the changed files taken together. The authors say that this doesn't show the refactoring was the cause. The engineers also said they did 86% of their refactoring by hand, on average.<sup data-s="kim"></sup> Renaming with the development tool is safer than renaming by hand, because the tool finds every use of the name.</p></div></details>
 <details class="fold"><summary>Large mechanical changes with AI tools</summary><div>
 <p>Google has described changing a number type throughout its advertising code. By its own account, 80% of the code modifications that went in were written entirely by an AI model, and the engineers who did the work estimated that it took half the time.<sup data-s="gmig"></sup> That's a company writing about itself. A change like that still depends on having some way to tell whether the results differ.</p></div></details>
 <details class="fold"><summary>When other people use what you're rearranging</summary><div>
@@ -460,8 +460,8 @@ log.Info($"{ready.Count()} billed");</pre><details><summary>Answer</summary><div
 <div class="lab" id="lab-hot"></div>
 <p>So counting commits is worth doing, and its advantage is modest. In nopCommerce the list by commits found 23% of the fixes where blind reading would find 20%, and it was ahead in 8 of the 10 years. In Kill Bill it found 36%. Allowing for size helped in one system and hurt in the other. Two projects can't tell you which list will work best on yours. They do suggest not choosing by size alone.</p>
 <h2>The evidence, and the case against it</h2>
-<p>People who sell this idea often say that 20% of the files hold 80% of the defects. Two researchers tested that on 100 open source projects. On average it held, but only with a certain way of counting, in which a fix that touches three files counts as three defects. Most fixes did touch several files. And when one of them was among the worst 20%, usually fewer than half of the others were.</p>
-<p>The researchers also asked how well the number of changes to a file predicts its number of fixes. They used a correlation, where 1 would be a perfect match and 0 none. It was 0.6 for changes and 0.4 for size. The authors conclude that the worst fifth is hard to pick out from numbers like these, and that concentrating on it alone "would probably be misguided".<sup data-s="walk"></sup></p>
+<p>People who sell this idea often say that 20% of the files hold 80% of the defects. Two researchers tested that on 100 open source projects. On average it held, but only with a certain way of counting, in which a fix that touches three files counts as three defects. And when a fix touched one of the worst 20%, usually fewer than half of the other files in that fix were among them.<sup data-s="walk"></sup></p>
+<p>The researchers also asked how closely the number of changes to a file goes with its number of fixes. They used a correlation, where 1 would be a perfect match and 0 none. It was 0.6 for changes and 0.4 for size. The authors conclude that the worst fifth is hard to pick out from numbers like these, and that concentrating on it alone "would probably be misguided".<sup data-s="walk"></sup></p>
 <p>That fits how you used the list. It told you where to begin asking, and the choice came from the answers. So you can tell your director that the history and two developers point to the same place, the customer's balance, and that you'll be back with what it would cost and what it would save.</p>
 <h2>Going deeper</h2>
 <details class="fold"><summary>Files that nobody dares to change</summary><div>
@@ -471,7 +471,7 @@ log.Info($"{ready.Count()} billed");</pre><details><summary>Answer</summary><div
 <p>The years are 2016 to 2025 for nopCommerce and 2012 to 2025 for Kill Bill, each judged by the year after, which makes 1,665 and 2,350 cases of a fix touching a file. In Kill Bill the list by commits was ahead of blind reading in 12 of 14 years. The two years it lost, 2024 and 2025, are the latest ones.</p></div></details>
 <details class="fold"><summary>What about code smells?</summary><div>
 <p>Developers call certain signs of trouble <b>code smells</b>, such as one class that does everything, or the same lines in two places. Do they show you where the work will be hard? In one study, six developers were hired to change four Java systems that all did the same job, and each worked for three to four weeks. The researchers counted twelve kinds of smell in the files. Once file size and number of changes were allowed for, none of the smells went with more effort, and one went with less.<sup data-s="smell"></sup> With six developers, that can't show that smells are harmless. It does suggest not starting from a list of them.</p>
-<p>A study by a company that sells a code quality tool points the other way. In 39 commercial codebases, files that its tool rated low had 15 times as many defects as files it rated high. File size wasn't allowed for, and the paper says that it can't tell which causes which.<sup data-s="codered"></sup></p></div></details>
+<p>A study by a company that sells a code quality tool points the other way. In 39 commercial codebases, files that its tool rated low had on average 15 times as many defects as files it rated high. File size wasn't allowed for, and the authors leave open which causes which.<sup data-s="codered"></sup></p></div></details>
 <details class="fold"><summary>Other ways the count can mislead you</summary><div>
 <ul>
 <li>Reformatting, mass renames and generated code add commits without any trouble behind them. Leave out the commits that touch hundreds of files.</li>
@@ -600,7 +600,7 @@ log.Info($"{ready.Count()} billed");</pre><details><summary>Answer</summary><div
 <p>Whether that's safe depends on what those programs rely on. Is it only what the page promises?</p>
 <h2>What happened to the sound in Flash</h2>
 <p>In 2010, that question came up on Linux. This case is real. Nearly every program on Linux uses a shared library called glibc, and one of its functions, <code>memcpy</code>, copies a block of data from one place in memory to another. Its documentation makes one condition: the two places mustn't overlap. For overlapping places there's another function.<sup data-s="lwn"></sup></p>
-<p>That year glibc got a faster version of <code>memcpy</code>, which on some processors copied the block from back to front. It kept its promise. But at the end of September, somebody using Fedora, a version of Linux, reported strange sound on websites that played it through Adobe's Flash Player, and others soon confirmed it. Some weeks later one of them used a tool that checks how programs use memory, and saw Flash calling <code>memcpy</code> with places that overlapped.<sup data-s="flash"></sup> That had always been against the rules. With the old version it had also worked, so nobody had noticed.</p>
+<p>That year glibc got a faster version of <code>memcpy</code>, which on some processors copied the block from back to front. It kept its promise. But at the end of September, somebody using Fedora, a version of Linux, reported strange sound on websites that played it through Adobe's Flash Player, and others soon confirmed it. Some weeks later another user ran a tool that checks how programs use memory, and saw Flash calling <code>memcpy</code> with places that overlapped.<sup data-s="flash"></sup> That had always been against the rules. With the old version it had also worked, so nobody had noticed.</p>
 <p>In the bug report, people argued about whose fault it was. One developer's answer was "Tell adobe". Linus Torvalds, who started Linux, wrote that he was disappointed to see it closed as not a bug.<sup data-s="flash"></sup> Meanwhile, users had been given a correct library and had lost their sound.</p>
 <h2>What programs do with a line of the file</h2>
 <p>Back to the statement file. Six programs download it. You don't know that yet, and finding them is the next section's work. But suppose for a moment that you could look inside all six and see what each does with a line.</p>
@@ -633,7 +633,7 @@ log.Info($"{ready.Count()} billed");</pre><details><summary>Answer</summary><div
 <p>The worked example depends on a log. If you publish a library or a file format, there's none to look at. Then assume that somebody relies on everything that shows, and add new things next to the old ones where you can.</p></div></details>
 <details class="fold"><summary>When you're the one who relies on something: version numbers</summary><div>
 <p>Billing uses a library, written by people you've never met, to produce the PDF of each invoice. When a new version appears, its number is a clue to what it might break. Many projects follow <b>semantic versioning</b>, in which 2.4.1 has three parts. The last goes up for a fix. The middle goes up for something new that shouldn't break anybody. The first goes up when the change isn't compatible with what came before.<sup data-s="semver"></sup></p>
-<p>The number is the author's opinion. Researchers checked 119,879 upgrades of Java libraries. Where the number said that nobody should be affected, 20.1% of the upgrades did remove or change something that other programs could call, and 7.9% of the programs using those libraries used the part that had changed.<sup data-s="bb"></sup></p>
+<p>The number is the author's opinion. Researchers checked 119,879 upgrades of Java libraries. Where the number said that nobody should be affected, 20.1% of the upgrades did remove or change something that other programs could call. Most programs never used that part: across upgrades of every kind, 7.9% of the programs using the libraries were affected.<sup data-s="bb"></sup></p>
 <p>Two things to add. Library authors had been getting better at it: by 2018, 16% of such upgrades broke something. And the study could only check whether programs still fit together. A change like the comma in 1,000.50 fits together perfectly well, so it wasn't counted.<sup data-s="bb"></sup></p></div></details>
 <details class="fold"><summary>A policy for upgrading what you depend on</summary><div>
 <p>This is our advice.</p>
@@ -1111,7 +1111,7 @@ sources([
 "xia"
 ],
 [
-"Judy Hanwen Shen and Alex Tamkin, \"How AI Impacts Skill Formation\", 2026. Read in part: abstract, results and interaction patterns. The authors worked at Anthropic.",
+"Judy Hanwen Shen and Alex Tamkin, \"How AI Impacts Skill Formation\", 2026. Read in part: abstract, results and interaction patterns. One author works at Anthropic, and the other did the work in its fellows program.",
 "https://arxiv.org/pdf/2601.20245",
 "skill"
 ],
@@ -1121,7 +1121,7 @@ sources([
 "feathers"
 ],
 [
-"Microsoft, \"What is TimeProvider?\", .NET documentation, 2026. Read in its source repository.",
+"Microsoft, \"What is the TimeProvider class\", .NET documentation, 2026. Read in its source repository.",
 "https://github.com/dotnet/docs/blob/main/docs/standard/datetime/timeprovider-overview.md",
 "timeprovider"
 ],
@@ -1177,7 +1177,7 @@ sources([
 ],
 [
 "Ciera Jaspan and Collin Green, \"Defining, Measuring, and Managing Technical Debt\", IEEE Software 40(3), 2023. Read in full.",
-"https://jimmyhmiller.github.io/pdfs/google-tech-debt.pdf",
+"https://jimmyhmiller.com/pdfs/google-tech-debt.pdf",
 "gdebt"
 ],
 [

@@ -306,9 +306,9 @@ function fee(inv, today) {
 <p>Most pairs will be harmless. But the number of chances grows quickly, and they all arrive on the day of the merge. So many teams bring their work together at least once a day, in small pieces. This is called <b>trunk-based development</b>, the trunk being the one main line that everybody merges into.<sup data-s="tbd"></sup></p>
 <p>For your team there's an obvious objection. The late fee took a week to write. Merging it every day would put half a fee into the main line, and the next release would carry it to customers. That needs a way to have code installed and not active. The fee was written with one, and lesson 4 shows how it works.</p>
 <h2>The evidence, and the case against it</h2>
-<p>How common is the merge that goes through and is wrong? Yuriy Brun and three colleagues replayed the history of nine open source systems. In 16% of the merges the version control tool had stopped with a conflict. For three of the systems, Git, Perl and Voldemort, they went further. They took 399 merges that had gone through without one, built them and ran their tests, and 33% failed.<sup data-s="brun"></sup> Your share could be quite different, but it isn't a rare event.</p>
-<p>Do long-lived branches slow a large team down? Christian Bird and Thomas Zimmermann took the history of Windows, where code crossed several layers of branches before it reached everybody, and worked out what would have happened without the costliest ones. Without them, each change would have arrived 8.9 days sooner on average, and run into only 0.04 more conflicts, which is 4 for every 100 changes.<sup data-s="bird"></sup></p>
-<p>They also worked out the extreme case, with a single layer of branches. Then nearly a third of all edits would have run into a conflict.<sup data-s="bird"></sup> So separation does protect people from each other, and the useful question is how much of it is worth the wait.</p>
+<p>How common is the merge that goes through and is wrong? Yuriy Brun and three colleagues replayed the history of nine open source systems. In 16% of the merges the version control tool had stopped with a conflict. For three of the systems, Git, Perl and Voldemort, they also built the merged code and ran its tests. Another 1% of the merges didn't build, and 6% failed a test. So of the merges that had gone through without a conflict, about 1 in 12 was broken.<sup data-s="brun"></sup> Your share could be quite different, but it isn't a rare event.</p>
+<p>Do long-lived branches slow a large team down? Christian Bird and Thomas Zimmermann took the history of Windows 7, where code crossed several layers of branches before it reached everybody, and worked out what would have happened without the costliest ones. Without them, the changes that had to pass through those branches would each have arrived 8.9 days sooner on average, and run into only 0.04 more conflicts, which is 4 for every 100 changes.<sup data-s="bird"></sup></p>
+<p>They also worked out a much simpler arrangement, with a single layer of branches under the main line. Then about 30% of all edits would have run into a conflict.<sup data-s="bird"></sup> So separation does protect people from each other, and the useful question is how much of it is worth the wait.</p>
 <h2>Going deeper</h2>
 <details class="fold"><summary>More evidence on branches: surveys, and failures after release</summary><div>
 <p>DORA's surveys found better delivery in teams with three or fewer active branches that merge at least daily. The page cites data from 2016 and 2017, and teams reported it about themselves.<sup data-s="tbd"></sup></p>
@@ -373,8 +373,8 @@ function fee(inv, today) {
 </div>
 <p>The second needs the first. The platform has neither yet. Most of the six checks are still being written, so the late fee goes out with the regular release, after the testers' day. Lesson 8 looks at how far the platform has come a year later.</p>
 <h2>The evidence, and the case against it</h2>
-<p>Does continuous integration make software better? Eliezio Soares and colleagues reviewed 101 studies of it. Most reported good effects, on defects, on productivity and on how often projects release. But 43 of the studies used no criterion for deciding whether a project really integrated continuously, and only five had a group to compare with.<sup data-s="cislr"></sup></p>
-<p>Some of the same people then did a more careful study. They compared 74 open source projects that used it with 74 that didn't. They found a direct link to fewer bug reports. They also found an effect that runs the other way: when the checks pass, people can become overconfident. The authors say that their result isn't definitive.<sup data-s="cicause"></sup></p>
+<p>Does continuous integration make software better? Eliezio Soares and colleagues reviewed 101 studies of it. Eleven of them linked it to higher productivity, five to fewer defects, and five to a better release cycle. But 43 of the studies used no criterion for deciding whether a project really integrated continuously, and only five had a group to compare with.<sup data-s="cislr"></sup></p>
+<p>Some of the same people then did a more careful study. They compared 74 open source projects that used it with 74 that didn't. They found a direct link with bug reports, and read it as possibly fewer of them. They also found an effect that runs the other way: when the checks pass, people can become overconfident. The authors say that their result isn't definitive.<sup data-s="cicause"></sup></p>
 <p>So the evidence points in its favor, and it's thinner than you'd expect for something so widely recommended. The argument from lesson 2 doesn't depend on it.</p>
 <p>One thing can undo all this. If the checks fail at random, people learn to press retry, and then they do it on the day that the failure is real. <a href="../SENG-102/#lesson-7">SENG-102, lesson 7</a> deals with tests like that.</p>
 <h2>Going deeper</h2>
@@ -386,7 +386,7 @@ function fee(inv, today) {
 </div></details>
 <details class="fold"><summary>One line of source, two hashes: reproducible builds</summary><div>
 <p>Here's the heart of the late fee, one line of code, built twice. Only the first 12 characters of each hash are shown. Built at 9:00 and again at 9:05, the hashes are <code>1ccc931af45c</code> and <code>7a51c517c2a6</code>, though the code is the same. This build writes a first line that says when it ran. Have it write the date of the commit in place of the current time, and two more builds both give <code>fe7c47c60da3</code>.</p>
-<p>Now anybody who has the source can build it again and check that the program on the server came from it. A build with this property is called <b>reproducible</b>.<sup data-s="repro"></sup> For a whole platform it's hard, because clocks are only one of the causes. Building once gives you most of the everyday benefit without it.</p>
+<p>Now anybody who has the source and the same build setup can build it again and check that the program on the server came from it. A build with this property is called <b>reproducible</b>.<sup data-s="repro"></sup> For a whole platform it's hard, because clocks are only one of the causes. Building once gives you most of the everyday benefit without it.</p>
 </div></details>
 <details class="fold"><summary>Testing a change before it joins the main line: the merge queue</summary><div>
 <p>Suppose two changes have each passed against this morning's main line. The first goes in. The second has never been tested with it. A <b>merge queue</b> lines changes up, tests each on top of those ahead of it, and lets it in only if that combination passes.</p>
@@ -463,7 +463,7 @@ function fee(inv, today) {
 <details class="fold"><summary>What flags cost</summary><div>
 <p>Each flag is a condition that the next developer has to understand. Ten independent flags allow 2<sup>10</sup> = 1,024 combinations, and your tests cover a few of them.</p>
 <p>In two large projects, a 2026 study found that Kubernetes had removed 74% of the flags it ever added, and GitLab 88%. The median flag lived about 734 days in the first and 185 in the second.<sup data-s="toglife"></sup> So give each one an owner and a date for its removal.</p>
-<p>Whether flags improve quality isn't known. In 949 open source projects, merging took less effort after they began using flags, and the number of defects didn't change significantly.<sup data-s="togmerge"></sup></p>
+<p>Whether flags improve quality isn't known. In 949 open source projects, merging took less effort after they began using flags, and the time to fix a defect didn't clearly change. The recorded number of defects rose on average, but so unevenly from project to project that it could be chance.<sup data-s="togmerge"></sup></p>
 </div></details>
 <h2>Exercises</h2>
 <h3 class="sort-of tactical">Tactical</h3>
@@ -619,7 +619,7 @@ function fee(inv, today) {
 <h2>The evidence, and the case against it</h2>
 <p>Is it really so common for two versions to disagree about data? Yongle Zhang and colleagues collected 123 failures that happened while people were upgrading eight widely used systems, databases among them. In about two thirds of the cases, the cause was that the old and the new version met and didn't understand each other. All of them could have been reproduced with three machines or fewer.<sup data-s="upgrade"></sup></p>
 <p>So there's a test that costs little: run the old version and the new one against the same data before you install anything. The model above is a small one of that kind. Keep in mind that these were failures that somebody had reported, in systems built by specialists. A business platform may have a different mix.</p>
-<p>The price of this method is real too. Six steps and three installations take the place of one, and for weeks the code carries two forms of the same thing. If you stop halfway, the article that made the pattern widely known warns that "you might end up in a worse state than you started".<sup data-s="parallel"></sup></p>
+<p>The price of this method is real too. Six steps and three installations take the place of one, and for weeks the code carries two forms of the same thing. If you stop halfway, Danilo Sato's article on the pattern warns that "you might end up in a worse state than you started".<sup data-s="parallel"></sup></p>
 <p>So use it where going back matters. If a table belongs to an internal tool, and a day's entries could be typed in again, take a backup, rehearse the change, stop the tool and convert the table.</p>
 <h2>Going deeper</h2>
 <details class="fold"><summary>Steps that lock the table, and how to backfill in pieces</summary><div>
@@ -638,7 +638,7 @@ function fee(inv, today) {
 </ul>
 </div></details>
 <details class="fold"><summary>What kind of data the failures were about</summary><div>
-<p>Of the cases where two versions disagreed, 60% were about stored data and 40% about messages sent between machines. In 63% of cases, the bug hadn't been caught before the code was released.<sup data-s="upgrade"></sup> Messages need the same care as tables: teach every server to read the new form before any server sends it. <a href="../ARCH-100/#lesson-7">ARCH-100, lesson 7</a> uses the same pattern for changing an interface between systems.</p>
+<p>Of the cases where two versions disagreed, 60% were about stored data and 40% about messages sent between machines. Where the study could tell, 63% of the bugs hadn't been caught before the code was released.<sup data-s="upgrade"></sup> Messages need the same care as tables: teach every server to read the new form before any server sends it. <a href="../ARCH-100/#lesson-7">ARCH-100, lesson 7</a> uses the same pattern for changing an interface between systems.</p>
 </div></details>
 <h2>Exercises</h2>
 <h3 class="sort-of tactical">Tactical</h3>
@@ -691,7 +691,7 @@ function fee(inv, today) {
 <h2>Log4j: a real search</h2>
 <p>In December 2021 a flaw like this was announced in Log4j, a library for writing logs that's used in a great deal of Java software. It let an attacker run programs on somebody else's server. The US government's Cyber Safety Review Board later looked at how organizations had coped.</p>
 <p>The ones that did best already knew where they used Log4j. Others had to search for it, because it's usually buried inside something else. One federal department reported spending 33,000 hours on its response. The Board expects that vulnerable copies will still be found for "perhaps a decade or longer".<sup data-s="csrb"></sup></p>
-<p>You might expect that SBOMs would have helped. The Board asked. Some of the groups it spoke with had SBOMs, and none reported finding Log4j with them. The Board names two limits: lists that leave out versions, and the same component described in different ways.<sup data-s="csrb"></sup> So a list only helps if it's complete, and if you've practiced searching it.</p>
+<p>You might expect that SBOMs would have helped. The Board asked groups that speak for organizations using them, and none reported finding Log4j that way. The Board names two limits: lists that leave out versions, and the same component described in different ways.<sup data-s="csrb"></sup> So a list only helps if it's complete, and if you've practiced searching it.</p>
 <h2>Packages that are poisoned on purpose</h2>
 <p>A flaw like the one in <code>log-lite</code> is somebody's honest mistake. There's another kind of trouble, where a person puts harmful code into a package deliberately, in order to get into everybody who installs it.</p>
 <p>Your network may be well guarded, but a package is something you let in yourself. The picture shows the road that a package takes to your servers, with a way in at each stage.</p>
@@ -706,14 +706,14 @@ function fee(inv, today) {
 <p>Here are six situations. For each, choose the defense that would have stopped it, or found it, first. In some, none of the four would.</p>
 <div class="sort" id="sort-6"></div>
 <h2>xz: the attack that nearly worked</h2>
-<p>In March 2024 an engineer, Andres Freund, noticed that logging in to a test machine took 0.8 seconds where it used to take 0.3. Curious, Freund traced the delay to xz, a library that compresses files, which some versions of Linux load into their login service.<sup data-s="xz"></sup></p>
+<p>In March 2024 an engineer, Andres Freund, noticed that logging in to some Linux machines used a surprising amount of computing power. A login took 0.8 seconds, against 0.3 without the fault. Freund traced it to xz, a library that compresses files, which some versions of Linux load into their login service.<sup data-s="xz"></sup></p>
 <p>An attacker had hidden a back door in it, in versions 5.6.0 and 5.6.1. Most of the harmful code sat in the public repository, disguised as test files. The line that switched it on was only in the archive that people download, and not in the repository.<sup data-s="xz"></sup></p>
-<p>Nor was it the work of a stranger who'd broken in. It came from a contributor who had begun sending helpful repairs in 2021. Meanwhile, messages from other accounts pressed the library's only maintainer to accept more help. About 14 months after the first repair, the contributor could change the library's code directly, without anybody's approval. The poisoned version came another 14 months later.<sup data-s="xztime"></sup></p>
+<p>Nor was it the work of a stranger who'd broken in. It came from a contributor who had begun sending small, harmless changes in 2021. Meanwhile, messages from other accounts pressed the library's only maintainer to accept more help. About 14 months after the first of them, the contributor could change the library's code directly, without anybody's approval. The poisoned version came another 14 months later.<sup data-s="xztime"></sup></p>
 <p>Run the four defenses against that. The hash was right, since this was the real release. An inventory would have said "xz 5.6.0" and nothing more. Provenance might have shown that the archive didn't match its source, if anybody had asked for it. A week's wait wouldn't have been enough, since five weeks went by before anybody noticed. It came to light because one person looked into half a second.</p>
 <p>No defense here stops a patient person who's trusted. What's left is to limit the damage: give each service only the rights it needs, so that a library inside Billing can't reach everything else. <a href="../SENG-105/#lesson-7">SENG-105, lesson 7</a> goes on from there.</p>
 <h2>The evidence, and the case against it</h2>
 <p>How good a bet is waiting? A 2026 study reconstructed 12 attacks on public package registries, in which attackers had used stolen credentials to publish 41 harmful releases. Waiting a single day would have kept out 36 of the 41, because they were discovered and removed so quickly.<sup data-s="trust"></sup> That's one author's replay of attacks that were found, and not yet reviewed by others.</p>
-<p>An older study points the other way. Of 174 harmful packages published between 2015 and 2019, each had been available for 209 days on average.<sup data-s="ohm"></sup> Most were lookalikes with a slightly misspelled name, waiting for somebody's typing error. Few people install those, so few notice, and a week of waiting does little.</p>
+<p>An older study points the other way. Of 174 harmful packages published between 2015 and 2019, the average one had been available for 209 days, and the middle one for 67.<sup data-s="ohm"></sup> Most were lookalikes with a slightly misspelled name, waiting for somebody's typing error. Few people install those, so few notice, and a week of waiting does little.</p>
 <p>So waiting is good against a poisoned version of a library that many people use. Against a misspelled name, what helps is a colleague reading each new line in the list of libraries.</p>
 <h2>Going deeper</h2>
 <details class="fold"><summary>Do inventories and signed records lead to fewer attacks?</summary><div>
@@ -725,7 +725,7 @@ function fee(inv, today) {
 </div></details>
 <details class="fold"><summary>An attack that spread by itself: npm, September 2025</summary><div>
 <p>Harmful code in packages of the npm registry stole developers' credentials, and used them to publish poisoned versions of other packages. The US cybersecurity agency counted more than 500, and told teams to go back to versions from before September 16.<sup data-s="npm"></sup> A team whose lock file hadn't moved that week already had them.</p>
-<p>Few teams had set a waiting period. Of 1,462 GitHub projects that could use one in a popular update tool, 135 had, most often of seven days.<sup data-s="cooldown"></sup></p>
+<p>Few teams had set a waiting period. Of 1,462 much-starred GitHub projects that could use one in a popular update tool, 135 had, most often of seven days.<sup data-s="cooldown"></sup></p>
 </div></details>
 <details class="fold"><summary>A legal deadline in the European Union</summary><div>
 <p>Since September 11, 2026, makers of digital products sold in the EU have to report a flaw that's being actively exploited within 24 hours of learning about it.<sup data-s="cra"></sup> An inventory makes that far easier to do.</p>
@@ -748,7 +748,7 @@ function fee(inv, today) {
 </ol>
 <h2>Reading</h2>
 <ul>
-<li>Andres Freund's message of March 29, 2024.<sup data-s="xz"></sup> Follow how a small delay became a discovery, one check at a time.</li>
+<li>Andres Freund's message of March 29, 2024.<sup data-s="xz"></sup> Follow how a small oddity became a discovery, one check at a time.</li>
 <li>Cyber Safety Review Board, 2022.<sup data-s="csrb"></sup> Read the part on why it took so long to find out where Log4j was.</li>
 </ul>
 <div class="pager"><a class="btn" href="#lesson-8">Lesson 8: Measuring delivery</a><a class="btn plain" href="#lesson-6">Lesson 6: Changing stored data</a></div>
@@ -1217,7 +1217,7 @@ sources([
 "tbd"
 ],
 [
-"Yuriy Brun, Reid Holmes, Michael D. Ernst and David Notkin, \"Early Detection of Collaboration Conflicts and Risks\", IEEE Transactions on Software Engineering, 2013. The paper.",
+"Yuriy Brun, Reid Holmes, Michael D. Ernst and David Notkin, \"Early Detection of Collaboration Conflicts and Risks\", IEEE Transactions on Software Engineering, 2013. The paper. The 1 in 12 is worked out here from its percentages. It also prints a figure of 33% of 399 merges, which doesn't fit them and isn't used.",
 "https://homes.cs.washington.edu/~mernst/pubs/vc-conflicts-tse2013.pdf",
 "brun"
 ],
@@ -1252,7 +1252,7 @@ sources([
 "cislr"
 ],
 [
-"Eliezio Soares and others, \"Continuous Integration and Software Quality: A Causal Explanatory Study\", 2023. The preprint, apart from its last pages.",
+"Eliezio Soares and others, \"Continuous Integration and Software Quality: A Causal Explanatory Study with Travis CI Projects\", 2023. The preprint, apart from its last pages.",
 "https://arxiv.org/pdf/2309.10205",
 "cicause"
 ],
@@ -1277,7 +1277,7 @@ sources([
 "toglife"
 ],
 [
-"Eduardo S. Prutchi, Heleno de S. Campos Junior and Leonardo G. P. Murta, \"How the Adoption of Feature Toggles Correlates with Branch Merges and Defects in Open-Source Projects?\", 2020. The preprint, apart from its last pages.",
+"Eduardo S. Prutchi, Heleno de S. Campos Junior and Leonardo G. P. Murta, \"How the Adoption of Feature Toggles Correlates with Branch Merges and Defects in Open-Source Projects?\", 2020, revised 2021. The preprint, apart from its last pages.",
 "https://arxiv.org/pdf/2007.05760",
 "togmerge"
 ],
@@ -1307,7 +1307,7 @@ sources([
 "dora"
 ],
 [
-"DORA, \"DORA 2025: Year in review\", 2025. The page, which has no figures. The full 2025 report wasn't read.",
+"DORA, \"DORA 2025: Year in review\", January 2026. The page, which has no figures. The full 2025 report wasn't read.",
 "https://dora.dev/insights/dora-2025-year-in-review/",
 "dora25"
 ],
