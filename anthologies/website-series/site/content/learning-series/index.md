@@ -22,23 +22,23 @@ Prove a conclusion or break it with one case, work out how far evidence should m
 
 ### [LOGIC-101: Formal logic](/learning-series/LOGIC-101/)
 
-Can this rule book contradict itself? Write rules in symbols, hunt for the case that breaks them, and learn what no checker can promise. Ten lessons. Take LOGIC-100 first.
+A company is moving its payment rules into software, and the rules have to be exact. Write them in symbols, look for the case that breaks them, and learn what no checker can promise. Ten lessons. Take LOGIC-100 first.
 
 ### [LOGIC-102: Evidence and probability](/learning-series/LOGIC-102/)
 
-How sure should this make you? What a number for a chance means, how evidence adds up and when it doesn't, what samples and p-values say, and how to score your own forecasts. Ten lessons.
+You're replacing a billing system, and your director asks whether June is realistic. Learn what a percentage means, how far a piece of evidence should change it, what surveys and tests can tell you, and how good your own forecasts are. Ten lessons.
 
 ### [LOGIC-103: Causes and experiments](/learning-series/LOGIC-103/)
 
-What would have happened otherwise? Design a test you'd believe, and find a fair comparison when you can't run one. Eleven lessons.
+One region says that its new way of taking requests worked. Learn how to tell, how to plan a test that can answer, and what to compare when you can't run one. Eleven lessons.
 
 ### [LOGIC-104: Argument with other people](/learning-series/LOGIC-104/)
 
-How do we settle this together? Find what's in dispute, decide who has to show what, test what's put forward, and close with a record. Ten lessons.
+Two teams have argued for months about release reviews, and you've been asked to chair. Find the real question, decide who has to show what, test the reasons, and close with an answer that both sides will act on. Ten lessons.
 
 ### [LOGIC-105: From belief to decision](/learning-series/LOGIC-105/)
 
-What should we do, given what we don't know? Decision trees, the value of finding out first, several aims at once, and choices that depend on other people. Ten lessons.
+A help desk contract is ending, and you have to recommend what comes next. Learn to put chances and costs together, decide whether to find out more first, weigh several aims, and allow for what other people will do. Ten lessons.
 
 <!-- end LOGIC -->
 
