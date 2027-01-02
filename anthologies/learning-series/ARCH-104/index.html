@@ -118,7 +118,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <p>Billing is fifteen years old, by far the oldest of the five. At the end of each month it sends about 210,000 invoices, and they're right. But it's slow to change and expensive to host. Only three people understand it, and two of them are close to retirement. Hardly anybody in the company would defend it.</p>
 <p>A proposal is already going round: write a new Billing, in 18 months, for $3.2 million. Before spending that, the finance director asks you for a recommendation. Should the company replace Billing, wrap it in something newer, or leave it alone? And if it goes, how do you get across without missing an invoice run?</p>
 <p>The second question matters as much as the first. If a month's invoices go out late, the company is paid late for everything it sold that month. Whatever you recommend has to keep the invoices going out while it happens.</p>
-<p>The company and its figures are made up. The two public cases, a British bank and the Canadian government's pay system, are real, and so is the research. The numbered notes say where each comes from.</p>
+<p>The company and its figures are made up. The other architecture courses use the same company, with different figures. The two public cases, a British bank and the Canadian government's pay system, are real, and so is the research. The numbered notes say where each comes from.</p>
 <h2>The course, in three parts</h2>
 <div id="lessons"></div>
 <p>Amounts marked $k are thousands of dollars. An engineer's week costs the company $3.5k, everything included, in every example that doesn't say otherwise.</p>
@@ -218,7 +218,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <li><p><b>List every way in.</b> The code and the scheduler show 9 screens, 14 endpoints that other systems call, and 18 scheduled jobs. That's 41 ways to make Billing do something.</p></li>
 <li><p><b>Mark the ones that ran.</b> Operations finds older web logs in the backups, and together with the scheduler's history they cover 13 months. In that time 29 of the 41 ran, and 12 didn't.</p></li>
 <li><p><b>Ask what each silent one is waiting for.</b> Two are for recovering from a disaster. Three are for events that come every few years, such as a change of tax rate. Those five stay on the list, although no log shows them. The other seven are waiting for nothing that anybody can name, and they're candidates to drop.</p></li>
-<li><p><b>Look at what goes out, from the receiving side.</b> Six logins can read Billing's database, and the documents explain four of them. The fifth turns out to be a spreadsheet in finance. The sixth belongs to a partner, a company that sells your supplies on commission, and it fetches a file every night.</p></li>
+<li><p><b>Look at what goes out, from the receiving side.</b> Six logins can read Billing's database, and the documents explain four of them. The fifth turns out to be a spreadsheet in finance. The sixth belongs to a partner, a company that sells your supplies on commission, and its system reads the commission figures every night.</p></li>
 <li><p><b>Check the rules against what really happened.</b> You write down the rules for invoicing as people state them, apply them to last year, and compare. There are 2,600 invoices that should exist by those rules and were never sent. Every one was for less than $5. Billing carries small amounts over to the next month, and nobody knew.</p></li>
 <li><p><b>Give each finding an owner and a decision.</b> The small amounts get a line that says "keep, owner: credit control". If credit control would prefer to drop the rule, the line says that. What it can't be is missing.</p></li>
 </ol>
@@ -253,10 +253,18 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <h2>What was missing from the proposal</h2>
 <p>The proposal for the new Billing compares two things. One is the rewrite. The other is "do nothing", in which the operating system goes out of support and the experts retire with nobody to follow them. Nobody would choose that, so the rewrite wins.</p>
 <p>It was compared with the one option that was certain to lose. The finance director's three words already hold more choices than that.</p>
-<p><b>Leaving it</b> can mean keeping Billing and paying for the upkeep that it needs, such as the upgrade. Or it can mean <i>containing</i> it: no new features, and nothing new allowed to depend on it.</p>
-<p><b>Wrapping it</b>, in the strict sense, means putting an interface in front, so that the Support console and the Revenue report stop reading Billing's tables and the tables become free to change. The inside stays as it was. Two neighbors of that idea also keep the system. You can <i>re-platform</i> it, which is the same program on a supported host. Or you can <i>restructure</i> it, which means redesigning the part that hurts, in place, like the pricing rules in lesson 1.</p>
-<p><b>Replacing it</b> can mean a rewrite, or buying a product. Sometimes it can mean <i>retiring</i> it, when the company can stop doing the thing altogether. That one isn't open to you, since invoices have to go out.</p>
-<p>That makes eight. The picture sets them against the four kinds of complaint that turned out to be real.</p>
+<p><b>Leave it.</b> This needn't be neglect. There are two ways to do it properly.</p>
+<ul><li><i>Leave it, with upkeep:</i> keep Billing and pay for what it needs, such as the operating system upgrade.</li>
+<li><i>Contain it:</i> add no features, and let nothing new depend on it.</li></ul>
+<p><b>Wrap it.</b> In the strict sense that's only the first of these. The other two are close to it, because they also keep the system.</p>
+<ul><li><i>Wrap:</i> put an interface in front. The Support console and the Revenue report stop reading Billing's tables, so the tables become free to change. The inside stays as it was.</li>
+<li><i>Re-platform:</i> move the same program to a supported host.</li>
+<li><i>Restructure:</i> redesign the part that hurts, in place, like the pricing rules in lesson 1.</li></ul>
+<p><b>Replace it.</b> Here the old system goes in the end.</p>
+<ul><li><i>Product:</i> buy one.</li>
+<li><i>Rewrite:</i> build your own, as the proposal says.</li>
+<li><i>Retire:</i> stop doing the thing altogether. That isn't open to you, since invoices have to go out.</li></ul>
+<p>That makes eight. You don't have to remember them, because most drop out quickly. The picture sets each one against the four kinds of complaint that turned out to be real in lesson 1.</p>
 <div id="fig-options"></div>
 <p>Only the last three fix nearly everything, and that's what makes them attractive. But look at the other rows. Most complaints have something cheaper that deals with them, and the options can be combined.</p>
 <h2>Worked example: five years of Billing</h2>
@@ -313,13 +321,13 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <p>You also go back to the vendor of the product from lesson 3, since buying would cost less than writing. The product can invoice in several currencies, but it can't bring them together on one statement, and the vendor won't commit to adding it.</p>
 <p>So the $1.2 million needs a new Billing, and it's well above the $680k from lesson 3. It's a forecast, with the sales director's name on it. But the $680k rested on something too. It assumed that the new system would be ready after 18 months.</p>
 <h2>Where the 18 months came from</h2>
-<p>The estimate was done with care. Somebody went through Billing and counted 300 pieces of behavior that the new system would need: each kind of invoice, each discount, each screen. The team that would build it finishes about 20 such pieces a month. That's 15 months, and three more were added as a margin.</p>
+<p>The estimate was done with care. Somebody went through Billing and counted 300 pieces of behavior that the new system would need: each kind of invoice, each discount, each screen. The aim was <b>feature parity</b>, a new system that does everything the old one does. The team that would build it finishes about 20 such pieces a month. That's 15 months, and three more were added as a margin.</p>
 <p>The team really does finish 20 a month. What the estimate left out is that the list of 300 won't stand still.</p>
 <h2>Worked example: from 15 months to 24</h2>
 <ol class="work">
 <li><p><b>The plan.</b> 300 pieces at 20 a month take 15 months.</p></li>
 <li><p><b>Old Billing keeps changing.</b> While the new one is being built, sales still needs pricing changes, and tax rules still move. Every month about 4 pieces are added or altered in the old system, and the new one must have those too. So the team builds 20 but only gets 16 closer. 300 at 16 a month take 18.75 months, and the margin is gone.</p></li>
-<li><p><b>Some behavior turns up late.</b> Lesson 2 found the $5 rule and the partner's file, and there will be more once the two systems are compared. You allow 30%, which is 90 pieces. Now it's 390 at 16 a month, or 24.4 months.</p></li>
+<li><p><b>Some behavior turns up late.</b> Lesson 2 found the $5 rule and the partner's nightly login, and there will be more once the two systems are compared. You allow 30%, which is 90 pieces. Now it's 390 at 16 a month, or 24.4 months.</p></li>
 <li><p><b>Look at month 15,</b> when the plan said the work would be finished. The team has built its 300. But the list has grown to 390 plus 15 months of 4, which is 450. So the new system is two-thirds done, and nobody has worked slowly.</p></li>
 </ol>
 <div id="fig-chase"></div>
@@ -377,10 +385,10 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <p>The finance director has agreed. Billing will be replaced, the money comes in stages, and the first stage has to put something into use. The upgrade and the pairing with the experts are under way. Now you have to decide what moves first.</p>
 <p>The simplest plan is still the one you argued against. You build the whole thing, choose a weekend, and move everybody at once. It has real attractions: there's only ever one system to run, and no work goes into connecting old and new. So before you drop it, look at a company that did it.</p>
 <h2>A bank that moved everybody at once</h2>
-<p>TSB is a British bank. In April 2018 it moved its corporate and customer data to a new IT platform.<sup data-s="fca"></sup> It did most of this in what the regulator calls a predominantly single event.<sup data-s="pra"></sup></p>
+<p>TSB is a British bank. In April 2018 it moved its corporate and customer data to a new IT platform.<sup data-s="fca"></sup> Some parts had moved earlier. Most of it went in what one of its regulators calls "a predominantly single migration event".<sup data-s="pra"></sup></p>
 <p>The data arrived. That part worked. But the platform it arrived on had technical failures straight away. Customers had trouble in branches, on the phone, online and in the mobile app.<sup data-s="fca"></sup></p>
-<p>TSB had 5.2 million customers, and a significant proportion of them were affected. So were all of its branches. Some problems went on until December, when the bank returned to business as usual. It paid £32.7 million to customers who had suffered from it. In 2022 two regulators fined it £48.65 million.<sup data-s="fca"></sup></p>
-<p>The regulators' findings are about how the move was organized and controlled, and about how the bank managed its supplier.<sup data-s="fca"></sup> They don't name the single event as the cause, and you shouldn't either. But it does show what a single event decides. When the new platform failed, most of the bank was already on it.</p>
+<p>TSB had 5.2 million customers, and a significant proportion of them were affected. So were all of its branches. It was December before the bank was back to business as usual. It paid £32.7 million to customers who had suffered from it. In 2022 two regulators fined it £48.65 million.<sup data-s="fca"></sup></p>
+<p>The regulators' findings are about how the move was organized and controlled, and about how the bank managed its supplier.<sup data-s="fca"></sup> One of them lists the single event among the things that made the move risky, and notes that going back wasn't possible.<sup data-s="pra"></sup> Neither names it as the cause of the failures, and you shouldn't either. But it does show what a single event decides. When the new platform failed, most of the bank was already on it, and it had to be repaired with the customers there.</p>
 <p>You can't promise that new Billing will work on its first day. You can decide how many customers are on it that day.</p>
 <h2>Two ways to cut Billing</h2>
 <p>If you aren't moving everything at once, you need to cut the work into pieces. Most plans cut by function. Billing's address page moves first, then invoices, then reminders, then refunds. The address page is easy, so you could have it live in six weeks.</p>
@@ -545,7 +553,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <p>It also turns out that "Billing's invoices are right", which is where this whole project started, needs a small correction. They were right by a rule that nobody had checked. Agreement with the old system only proves that the two are the same. So keep a few dozen cases worked out by hand from the contracts, and run both systems against those.</p>
 <h2>What this can't tell you</h2>
 <p>Once the differences are explained, you know that new Billing calculates correctly. You don't yet know that it can do it on the night, with everybody using it.</p>
-<p>TSB is the example again. The bank's data had moved successfully, and it was the platform that failed.<sup data-s="fca"></sup> The new platform was to run in two data centers, both live together. The tests of load and resilience had been run in only one of them. The regulator found that this gap wasn't taken to the people who were making the decision.<sup data-s="pra"></sup></p>
+<p>TSB is the example again. The bank's data had moved successfully, and it was the platform that failed.<sup data-s="fca"></sup> The new platform was to run in two data centers, both live together. The plan was to test the digital services that way, to see whether they held up with many people using them. In the weeks before the move, the bank agreed to run those tests in only one of the two. The regulator found that this decision wasn't sufficiently explained to the people who had to decide on the move. Errors in how the two centers were set up to work together were among the faults that customers then ran into.<sup data-s="pra"></sup></p>
 <p>So do two things before this large group moves. Run a full month end on new Billing, on the machines it will really use, with all 210,000 invoices. And put a short list in front of whoever decides, which says what has been tested and what hasn't.</p>
 <div class="def">
 <p><b>Gross difference:</b> the sum of all differences without their signs, so that errors in opposite directions don't cancel.</p>
@@ -561,12 +569,12 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <h2>Exercises</h2>
 <div id="x-8"></div>
 <h2>Reading</h2>
-<ul><li>Prudential Regulation Authority, Final Notice to TSB, 2022.<sup data-s="pra"></sup> Look for the passages on testing. At each one, ask who knew, and who was told.</li></ul>
+<ul><li>Prudential Regulation Authority, Final Notice to TSB, 2022.<sup data-s="pra"></sup> Read paragraphs 2.20 to 2.25, on testing. At each step, ask who knew, and who was told.</li></ul>
 </section>
 
 <section id="v-lesson-9">
 <h1>Lesson 9: Paying for two systems</h1>
-<p>It's working. The smallest region has been on new Billing since month 6, and the first month end went through with every difference explained. The customers with offices abroad followed by month 12, and sales has begun to invoice in the two new countries. By month 20, 80% of all customers have moved.</p>
+<p>It's working. The smallest region has been on new Billing since month 6, and the first month end went through with every difference explained. The customers with offices abroad followed by month 12, and sales has begun to invoice in the two new countries. Most of the large group has moved too, since the comparison in April. It's now June, month 18 of the project, and 80% of all customers are on new Billing. The plan has old Billing off at the end of December, month 24.</p>
 <p>The finance director is pleased, and asks a natural question. The project has been expensive. How much is it saving by now?</p>
 <h2>What Billing costs at 80%</h2>
 <p>Start with what it cost before. Licences and hosting for old Billing were $310k a year, about $26k a month. Most of that doesn't depend on how many customers there are. The licence and the servers come to $20k a month whatever happens. Only about $6k goes up and down with the number of customers.</p>
@@ -579,7 +587,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <li><p><b>The bridge.</b> $30k.</p></li>
 <li><p><b>All three.</b> $66.4k a month, against the $26k that Billing cost before the project began.</p></li>
 </ol>
-<p>So the answer to the finance director is that running costs are two and a half times what they were. Worse, moving the remaining customers won't change that much. When the last one has moved and old Billing is still switched on, it's $66k. On the day old Billing is switched off, the bridge goes as well, and the cost falls to $16k.</p>
+<p>So the answer to the finance director is that running costs are two and a half times what they were. (That leaves out the team's pay, and the $100k a month that the new countries have begun to bring in. Both come back further down.) And moving the remaining customers won't change that much. When the last one has moved and old Billing is still switched on, it's $66k. On the day old Billing is switched off, the bridge goes as well, and the cost falls to $16k.</p>
 <p>If you write s for the share of customers that have moved, you can see it in one line:</p>
 <p class="eq">20 + 6(1 − s) + 12 + 4s + 30 = 68 − 2s</p>
 <p>All the work of moving customers takes $2k off the monthly bill. Switching off takes $50k.</p>
@@ -589,7 +597,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <p>If the team goes, the company keeps paying about $40k a month more than before the project, $485k a year, for as long as nobody finishes. And old Billing still needs people who understand it. Of the three experts, only one is left by now, with the engineers they trained.</p>
 <p>Looked at one at a time, none of the last groups is ever worth moving. What makes them worthwhile is the switch-off, and only the last one gets you there.</p>
 <h2>What a month of delay costs</h2>
-<p>You'd like to have a number ready for when somebody asks to borrow the team. The chart puts the whole project together. The team costs $180k a month. It works for six months before the first customer moves, and then until old Billing is off. From month 12 the new countries bring in $100k a month. And once old Billing is off, the company saves the $26k a month from lesson 1, in hosting, incidents and quicker pricing changes.</p>
+<p>You'd like to have a number ready for when somebody asks to borrow the team. The chart puts the whole project together. The team costs $180k a month. It works for six months before the first customer moves, and then until old Billing is off. From month 12 the new countries bring in $100k a month. And once old Billing is off, the company saves the $314k a year from lesson 1, in hosting, incidents and quicker pricing changes. That's $26k a month, by chance about the same as old Billing's running cost.</p>
 <p>The line shows how far behind the company is, compared with never having started. The plan has 18 months of overlap. Guess how much later the money is back if it takes one month longer, and then move the slider by one.</p>
 <label for="ov">Months of overlap: <b id="ov-v">18</b></label>
 <input type="range" id="ov" min="6" max="36" value="18" style="width:100%;max-width:560px;height:46px">
@@ -597,11 +605,10 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <p id="ov-say" aria-live="polite" style="min-height:5em"></p>
 <p>Every extra month of overlap puts off the day the money is back by about two months. One of them is the month itself. The other is the time it takes to earn what that month cost.</p>
 <h2>A government that spent the saving first</h2>
-<p>There's one more request you should expect. The finance director is preparing next year's budget, and would like to put in the saving from the switch-off, starting in April. It's promised, after all. Canada's federal government did something like that, and its Auditor General has described how it went.</p>
+<p>There's one more request you should expect. The finance director is finishing the budget for the financial year that starts in July, and would like the saving from the switch-off in it from the first month. The switch-off is due in December, but the saving is promised, after all. Canada's federal government did something like that, and its Auditor General has described how it went.</p>
 <p>The government was replacing a pay system that was 40 years old. At the same time it was moving its pay advisors, the people who handle employees' pay, into one center. The new system, called Phoenix, was meant to make them faster. So the plan was to replace about 1,200 positions with 550, and to save about $70 million a year.<sup data-s="phoenix"></sup></p>
-<p>The advisors moved while the system was still being built. Before the move, one advisor had handled about 184 employees' pay files. The plan expected 200 after the move, and at least 400 once Phoenix was there. Seven months before the launch, advisors at the center could handle about 150.<sup data-s="phoenix"></sup> The saving had been taken, and what was supposed to pay for it hadn't arrived.</p>
-<p>The system was under pressure as well. The vendor's estimate was $274 million, and $155 million had been approved. To stay within that, more than 100 pay functions were put off or removed. A pilot with one department was cancelled because of major defects, and there was no time to hold another.<sup data-s="phoenix"></sup></p>
-<p>Phoenix went live in two waves, in February and April 2016. By June 2017, pay worth more than $520 million was outstanding because of errors.<sup data-s="phoenix"></sup> The auditors don't put that down to the early saving alone. But when the trouble came, about 1,200 positions had already become 550.</p>
+<p>The advisors moved while the system was still being built. Before the move, one advisor had handled about 184 employees' pay files. The plan expected 200 after the move, and 400 once Phoenix was there. Seven months before the launch, advisors at the center could handle about 150.<sup data-s="phoenix"></sup> The center had been given 92,000 files, and at that rate it could handle about 69,000.<sup data-s="phoenix"></sup> The jobs were being cut on the strength of a system that wasn't there yet.</p>
+<p>Phoenix went live in two waves, in February and April 2016. By June 2017, pay worth more than $520 million was outstanding because of errors.<sup data-s="phoenix"></sup> The early saving wasn't the only reason. The auditors also describe functions that were cut and tests that weren't done. But when the trouble came, the people who would have dealt with it were already too few for the work they had.</p>
 <p>For Billing, the saving is $10k a month in hosting, and it begins when the old contract ends. The people who know old Billing are needed until then, and their busiest months are the last ones. So ask the finance director to book the saving from the day of the switch-off, and to keep those people in the budget until a few months after it.</p>
 <h2>Agree beforehand on when to stop</h2>
 <p>At 80% it's hard to judge whether to go on, because so much has been done. It's easier at the start. Before the first slice, you could agree on three things with the finance director.</p>
@@ -610,13 +617,15 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <li><b>There's a rule for the last few.</b> When moving the last customers costs more than paying them to change their terms, or invoicing them by hand, you do that.</li></ul>
 <p>This is advice that follows from the arithmetic, and there's no study behind it.</p>
 <h2>Going deeper</h2>
+<details><summary>What else went wrong with Phoenix?</summary><div>
+<p>The system was under pressure as well. The vendor's estimate was $274 million, and $155 million had been approved. To stay within that, more than 100 pay functions were put off or removed. A pilot was cancelled in June 2015 because of major defects. There was no time to hold another without delaying the launch, so there was none.<sup data-s="phoenix"></sup></p></div></details>
 <details><summary>Does the order of the slices matter?</summary><div>
 <p>It can, if something in the old system can be cancelled by itself. Suppose the paper invoices go through a print service on its own contract, at $8k of Billing's $20k a month. Whoever gets paper could move early, and the contract could end a year before the rest. Ask of each group what it lets you turn off. No new customers and no new features on the old system helps too, or the rest grows while you shrink it.</p></div></details>
 <details><summary>How often do migrations stall?</summary><div>
 <p>Nobody seems to have measured it independently. Of the 14 migrations in the interview study, three were finished when the researchers asked.<sup data-s="fritzsch"></sup> That's a count at one moment, so it isn't a failure rate.</p>
 <p>The figure you may be shown is from 2020: 74% of organizations had started a modernization and not finished it. It comes from a company that sells modernization. The article reporting it doesn't say how many were asked, and it counts projects that are still running together with ones that stopped.<sup data-s="adv"></sup> "Stalls at 80%" is a common experience, and the 80 isn't measured.</p></div></details>
 <details><summary>Shouldn't you hurry, then?</summary><div>
-<p>With care. TSB's plan was reset when it slipped, and the regulator still found that the new plan worked backwards from a date, where it should have worked forwards from the work.<sup data-s="pra"></sup> Overlap is expensive, and it's also what makes a safe return possible. Shorten it by taking out slices, scope and waiting. Don't take out the comparison.</p></div></details>
+<p>With care. TSB's plan was reset when it slipped, and the regulator still found that the new plan worked too much backwards from a date.<sup data-s="pra"></sup> Overlap is expensive, and it's also what makes a safe return possible. Shorten it by taking out slices, scope and waiting. Don't take out the comparison.</p></div></details>
 <details><summary>Could it be right to keep both?</summary><div>
 <p>Sometimes. Name the split at the beginning: each system has a whole business to itself, neither needs the bridge, and both fixed costs are worth paying. Retail on the new one and wholesale on the old one might qualify. "Whatever is left" never does.</p></div></details>
 <details><summary>Where this stops working</summary><div>
@@ -630,11 +639,11 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 
 <section id="v-lesson-10">
 <h1>Lesson 10: Switching off old Billing</h1>
-<p>It's month 24. Every customer is on new Billing, and the last month end went through without the old system. Old Billing is still running, and it costs $20k a month plus the bridge. All that's left is to turn it off. You've made an inventory and moved everybody you found. What you can't be sure of is that you found everybody.</p>
+<p>It's October, month 22. Every customer is on new Billing, and the last month end went through without the old system. Old Billing is still running, and it costs $20k a month plus the bridge. The plan has it off at the end of December, so there are about two months for turning it off with care. You've made an inventory and moved everybody you found. What you can't be sure of is that you found everybody.</p>
 <h2>Waiting for somebody to complain</h2>
 <p>A common way is to stop the system and see who complains. People call it a <b>scream test</b>. It sounds rough, but large companies do it. When Microsoft was moving its own servers to the cloud, it switched off machines that looked idle and waited to see whether anybody objected. It had expected to find a few that nobody needed. About 15% of them were idle.<sup data-s="scream"></sup></p>
-<p>Suppose you do the same with Billing. You stop it on a Monday, and nobody complains. Six weeks later the partner from lesson 2 calls, the one that sells your supplies on commission. Their commission hasn't changed since that Monday.</p>
-<p>Their system fetches a file from a shared folder every night. The file was still there, and it could still be read. It had just stopped changing. A consumer complains when it gets an error. This one got an old answer, every night, for six weeks.</p>
+<p>Suppose you do the same with Billing. You stop it on a Monday, and nobody complains. Six weeks later a company calls that sells your supplies on commission. Their commission hasn't changed since that Monday.</p>
+<p>This isn't the partner from lesson 2. You found that one by its login to the database, and moved it. This is a second partner, and it never had a login. Its system fetches a file from a shared folder every night, a file that old Billing used to write. The file was still there, and it could still be read. It had just stopped changing. A consumer complains when it gets an error. This one got an old answer, every night, for six weeks.</p>
 <h2>Making sure it fails loudly</h2>
 <p>So before you stop anything, go through every output that could go stale, and make it fail. Delete the file, and don't only stop writing it. Revoke the login to the database. Where something calls an endpoint, return an error that says what to use now and whom to phone. Then look in the log to see who ran into it.</p>
 <p>And don't do everything on one day. Go down in steps, and begin with the ones that are easy to undo.</p>
@@ -652,14 +661,14 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <h2>A statement that somebody can sign</h2>
 <p>The finance director has to approve the switch-off and asks whether it's safe. You can't prove that nobody uses old Billing. What you can do is say what you checked, and what that can't show.</p>
 <div class="scroll"><table><thead><tr><th>What you claim</th><th>How you know</th><th>What that can't show</th></tr></thead><tbody>
-<tr><td>No system calls it</td><td>No logins but your own for 13 months</td><td>Callers that come less than once a year</td></tr>
+<tr><td>No system calls it</td><td>Every login seen in 13 months has an owner who has moved. Since the last one moved, only your own</td><td>Callers that come less than once a year</td></tr>
 <tr><td>Nobody reads its files</td><td>Files removed for 45 days, over a quarter end. One reader found and moved</td><td>Yearly readers</td></tr>
 <tr><td>The records we must keep are kept</td><td>Three real questions answered from the archive, by somebody new</td><td>Questions of a new kind</td></tr>
 <tr><td>We can undo it</td><td>The system was restored from its image in a test, in 5 hours</td><td>What changed elsewhere since the image was taken, and anything after it's destroyed</td></tr></tbody></table></div>
 <p>The third column is the one to go through together. It says what the finance director is accepting by signing.</p>
 <p>Don't claim a way back that you haven't tried. For Phoenix, the Canadian pay system, the plan for what to do if things went wrong was finished less than two weeks before the launch, and it was never tested.<sup data-s="phoenix"></sup></p>
 <h2>Two things to arrange long before</h2>
-<p><b>The contracts.</b> The database licence for old Billing renews every 1 January, for a full year, at $180k. It needs six months' notice. So notice is due by 1 July, and giving it means that you expect to have nothing left on that database by the end of the year. If the switch-off then slips by six weeks, those weeks cost you a year. Put the notice date into the plan at the very beginning. And ask for a short extension early, while the vendor still hopes that you'll stay.</p>
+<p><b>The contracts.</b> The database licence for old Billing renews every 1 January, for a full year, at $180k. It needs six months' notice. So notice was due by 1 July. You had to give it in June, with a fifth of the customers still to move, and it meant promising to be off that database by the end of December. Without notice, a switch-off that slips by six weeks costs you a whole year's licence. With it, you have no licence for those six weeks. So put the notice date into the plan at the very beginning. And ask for a short extension early, while the vendor still hopes that you'll stay.</p>
 <p><b>The records.</b> Invoices have to stay available for years after the system is gone. A copy of the tables isn't enough, because somebody reading it will find the status C and not know what it meant. Keep the invoices as they were sent, the data with an explanation of each code, and the rules you recovered. Then test it. Give somebody who never saw old Billing a real question, such as why an invoice three years ago came to $412, and let them answer it from the archive alone. Do this while old Billing is still there to confirm the answer.</p>
 <p>When that's done, the finance director signs. Old Billing is stopped, its image is kept for a while, the contract ends, and the running cost falls to $16k a month. Not one invoice run was missed on the way.</p>
 <div class="def"><p><b>Scream test:</b> turning something off to find out who depends on it.</p><p><b>Brownout:</b> a planned, temporary version, often repeated with longer outages.</p></div>

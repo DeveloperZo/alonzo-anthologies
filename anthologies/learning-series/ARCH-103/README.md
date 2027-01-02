@@ -11,11 +11,11 @@ Last updated: 2027-01-02
 
 How fast should a system be, how often may it be down, how well should it be protected, and what do you
 give up for it? One project runs through the course. A national chain wants to buy through a supplier's order
-platform, and its draft contract asks for commitments on speed, uptime and security. Each lesson takes one
-clause, and the last one puts the answers together for Sales. It's for an engineer or engineering manager
+platform, and its draft contract asks for commitments on speed, uptime and security. The lessons take the
+clauses in turn, and the last one puts the answers together for Sales. It's for an engineer or engineering manager
 with about ten years of practice. The company is invented, the same one as in the other ARCH courses.
 
-Eight lessons with tactical and strategic exercises, two reviews and a project.
+Ten lessons with tactical and strategic exercises, two reviews and a project.
 
 - **Take it:** [the course](https://alonzo-anthologies.pages.dev/learning-series/ARCH-103/)
 
@@ -24,7 +24,7 @@ The approach and look are shared with every course: see the [course guide](../CO
 ## Lessons
 
 Three questions hold the course together: How fast, and with how much traffic? (1 to 3) What if a part
-fails or is broken into? (4 to 6) What do you give up, and how do you show it works? (7 and 8)
+fails or is broken into? (4 to 7) What do you give up, and how do you show it works? (8 to 10)
 
 | # | Lesson | Core concept | In the folds |
 | --- | --- | --- | --- |
@@ -33,15 +33,17 @@ fails or is broken into? (4 to 6) What do you give up, and how do you show it wo
 | 3 | Room for half as much traffic again | Utilization and waiting, Little's law | M/M/1, Pollaczek-Khinchine, pooling, universal scalability |
 |   | Review 1 | Lessons 1 to 3, mixed | |
 | 4 | How many hours a year ordering is down | Hours per part, common-cause failure, failover that fails | The beta factor, outage studies |
-| 5 | Keeping one slow part from stopping the rest | Time limits, bulkheads, metastable failure, load shedding | C# code, circuit breakers, layered retries |
-| 6 | What one stolen login can reach | Trust boundaries, STRIDE at one crossing, blast radius | Saltzer and Schroeder's principles |
-| 7 | When one promise breaks another | What a request costs the other qualities, cost per hour avoided | Fail open or closed, who pays by decision |
-| 8 | What a test can show the customer | Open and closed load, fault injection, what a pass leaves open | Coordinated omission, checks in the build |
+| 5 | Keeping one slow part from stopping the rest | Time limits, bulkheads, what to show instead | C# code, circuit breakers |
+| 6 | An overload that outlasts its cause | Metastable failure, limits on retries, load shedding | Layered retries, when a stuck overload ends |
+| 7 | What one stolen login can reach | Trust boundaries, STRIDE at one crossing, blast radius | Saltzer and Schroeder's principles |
+| 8 | When one promise breaks another | What a request costs the other qualities, cost per hour avoided | Fail open or closed, who pays by decision |
+| 9 | Testing at the chain's full volume | Open and closed load, what a waiting test tool misses | Coordinated omission |
+| 10 | What a passed test lets you promise | A check per promise, fault injection, what a pass leaves open | Evidence on fault injection, checks in the build |
 |   | Review 2 | The whole course, mixed | |
 |   | Project: What one of your own services can promise | What it can promise today, and in a year | |
 
 Four drawings can be operated, and compute their results on the page: fan-out (2), utilization (3),
-redundancy with a shared cause (4), and recovery from overload (5).
+redundancy with a shared cause (4), and recovery from overload (6).
 
 ## Checked against published courses
 

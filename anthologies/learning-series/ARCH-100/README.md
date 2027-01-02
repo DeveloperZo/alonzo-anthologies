@@ -25,7 +25,7 @@ The approach, look and standard are shared with every course: see the [course gu
 The company that all ARCH courses share sells workshop and office supplies through its own order platform.
 The reader leads engineering. Finance asks for a 50% cancellation fee, live this month. The reader finds out
 what it costs, decides on one Refunds module inside Orders that would make the next request cheaper, and
-finds a year later that the Support console never moved to it. Each lesson starts where the last one ended,
+finds about a year later that the Support console never moved to it. Each lesson starts where the last one ended,
 so a change to the story in one lesson usually reaches the next ones.
 
 ## Lessons

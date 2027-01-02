@@ -71,4 +71,5 @@ The four interactives (lessons 2, 4, 5 and 8) compute their results on the page.
 published COCOMO II ratings, with a 60% staffing level that is the course's own example. The company's figures
 run through the course, so a change to one of them (9 weeks, 75 engineer-days, the estimates of 97, 74, 51 and 23,
 the 23 places where Billing reads the order tables) has to be made in lessons 2 to 10 together.
+Weeks are counted from the Monday after the memo, so the launch is at the end of week 9 and the building has to end with week 5.
 The Sources view says which works were read only in part, or through a summary.

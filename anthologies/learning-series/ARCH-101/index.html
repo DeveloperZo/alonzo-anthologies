@@ -116,7 +116,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <h2>The company we'll follow</h2>
 <p>Picture a company that sells workshop and office supplies to other businesses: gloves, drill bits, shelving, printer paper. Customers order online, or through an agent on the phone. About thirty engineers in four teams build and run the platform behind it, and you lead them.</p>
 <p>The platform has a handful of main parts. <b>Orders</b> takes orders and cancels them. <b>Billing</b> writes the invoices and takes the payments, using an outside card provider. <b>Inventory</b> knows what's in the warehouses. Agents work in a <b>Support console</b> when a customer needs help, and the finance department reads a <b>Revenue report</b>.</p>
-<div id="fig-map" class="wide"></div>
+<div id="fig-map" style="max-width:600px"></div>
 <p>Nearly everything needs Billing. Besides Orders, eleven other systems call it. The Support console and the Revenue report are two of them. Others are smaller, such as a nightly job that sends reminders for unpaid invoices. Eight of the eleven belong to your own teams, and three are run by other companies.</p>
 <h2>The problem you've been given</h2>
 <div class="two"><div>
@@ -126,7 +126,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 </div><div id="hero"></div></div>
 <p>When you look at Orders and Billing separately, each did what it was built to do. What failed was the exchange between them.</p>
 <p>The finance director has asked you to make that exchange one the company can trust. You'll need to find out what the two systems expect of each other, and decide what Orders should do when it hears nothing. Then the repair has to reach all the other systems that use Billing, without breaking any of them. The course takes the work in that order.</p>
-<p>The company and its figures are made up, so that the sums stay simple. The research, and the companies named in it, are real. The numbered notes say where each finding comes from.</p>
+<p>The company and its figures are made up, so that the sums stay simple. The other architecture courses use the same company, with different figures. The research, and the companies named in it, are real. The numbered notes say where each finding comes from.</p>
 <h2>The course, in three parts</h2>
 <div id="lessons"></div>
 <p>Each lesson takes the project one step further, so they read best in order. Structure inside one system, and the cost of changing it, are in <a href="../ARCH-100/">ARCH-100</a>. Who owns which data is in <a href="../ARCH-102/">ARCH-102</a>.</p>
@@ -227,9 +227,9 @@ reply     invoiceId: text    status: text    balance: decimal</pre>
 
 <h2>How much to ask for at once</h2>
 <p>The other choice is the size of a request. It comes up because the support agents need help now. They're on the phone with customers who were charged twice, and they'd like a page that shows a customer's last 40 orders, with what Billing charged for each.</p>
-<p>The quickest way to build it uses what's already there. The page gets the list of orders, and then asks Billing about each order in turn. That makes 41 calls, one after another.</p>
-<p>Is that too many? Billing runs in the same data center. A message takes about 1 ms to get there and back, and Billing works about 4 ms on each call. So the page needs 41 × 5 = 205 ms, which nobody will notice.</p>
-<p>But next spring Billing is due to move to a data center in another region, where the trip there and back takes 30 ms. Nobody will touch the page, and it will need 41 × 34 = 1,394 ms.</p>
+<p>The quickest way to build it uses what's already there. The page gets the list of orders from Orders, and then asks Billing about each one in turn. That makes 41 calls, one after another.</p>
+<p>Is that too many? The console, Orders and Billing all run in the same data center. A message takes about 1 ms to get there and back, and each call takes about 4 ms of work at the other end. So the page needs 41 × 5 = 205 ms, which nobody will notice.</p>
+<p>But next spring Orders and Billing are due to move to a data center in another region. The console stays behind, and the trip there and back will take 30 ms. Nobody will touch the page, and it will need 41 × 34 = 1,394 ms.</p>
 <p>The drawing compares that page with one that asks for all 40 charges in a single request. Before you move the sliders, guess how long the trip has to be for the first page to take more than a second.</p>
 <div class="two"><div>
 <label for="rt" style="display:block">There and back: <b id="rt-v"></b> ms</label><input type="range" id="rt" min="1" max="120" value="1" style="width:100%;height:46px">
@@ -248,11 +248,11 @@ reply     invoiceId: text    status: text    balance: decimal</pre>
 
 <h2>Going deeper</h2>
 <details><summary>Why not make the 40 calls at the same time?</summary><div>
-<p>It helps. If the page sends its calls in groups of eight, it waits for six trips instead of 41. But Billing still has to answer 41 calls, and the page is only ready when the slowest of them is.</p>
+<p>It helps. If the page sends its calls in groups of eight, it waits for six trips instead of 41. But all 41 calls still have to be answered, and the page is only ready when the slowest of them is.</p>
 <p>Suppose one call in a hundred takes more than a second. Then a page that makes 41 independent calls is slow 1 − 0.99<sup>41</sup> = 34% of the time. You won't see that in an average. Plot the slowest 1% of calls.</p></div></details>
 <details><summary>What does it cost to wait for several other systems?</summary><div>
 <p>A page that can only be shown when five services have answered is down whenever one of them is. If each is up 99.9% of the time, and they fail independently, the page is up 0.999<sup>5</sup> = 99.5% of the time. In a 30-day month that's 216 minutes down, where one service alone has 43.</p>
-<p>A queue between the systems removes that wait, and takes away the immediate answer with it. <a href="#lesson-5">Lesson 5</a> looks at that trade.</p></div></details>
+<p>A queue between the systems removes that wait, and takes away the immediate answer with it. <a href="#lesson-6">Lesson 6</a> looks at that trade.</p></div></details>
 <details><summary>Should Billing tell its callers about changes, or should they ask?</summary><div>
 <p>Suppose 200 partner companies want to know about changed invoices, and there are about 500 changes a day.</p>
 <p><b>They could ask every 30 seconds.</b> That's 2,880 requests a day from each, or 576,000 in all. It sounds like a lot, and it's under 7 a second. Nearly all the answers are "nothing new".</p>
@@ -367,10 +367,11 @@ reply     invoiceId: text    status: text    balance: decimal</pre>
 
 <h2>When to make a new key</h2>
 <p>A key only helps if the repeat carries the same one. So you need to decide when Orders makes a new number and when it uses the old one.</p>
-<p>Suppose Orders made one each time it called Billing. Then the customer who pressed Pay twice would have caused two calls with two different keys, and Billing would have charged twice. The customer meant to pay once. So the key should be made once, when the payment page is opened, and saved with the order. Any number of presses then carry the same key.</p>
+<p>Suppose Orders made one each time it called Billing. Then the customer who pressed Pay twice would have caused two calls with two different keys, and Billing would have charged twice. The customer meant to pay once. So Orders should make the number once, when the customer opens the payment page, and save it with the order. Any number of presses then carry the same key.</p>
 <p>It has to end somewhere too. Say the card is refused, and the customer enters a different card. That's a new attempt to pay, and it needs a new key. If it reused the old one, Billing would just repeat its refusal. But when the outcome is unknown, the old key stays, however long it takes.</p>
 
 <h2>Worked example: where Billing should keep the keys</h2>
+<p>Orders is ready, so turn to Billing. Look only at Billing's own records first. The card provider comes after that.</p>
 <p>Billing now has two things to do for each charge. It enters the $240 in its ledger, the record of what every customer has paid, and it saves the key. The Billing team asks which should come first. It sounds like a detail. To see why it matters, suppose the program can stop at any moment, for instance because its server restarts.</p>
 <ol class="work">
 <li><p><b>Ledger first, then the key.</b> If it stops in between, the charge is in the ledger and the key isn't saved. Orders asks again. Billing doesn't recognize the key and enters another $240. The customer has been charged $480.</p></li>
@@ -380,31 +381,12 @@ reply     invoiceId: text    status: text    balance: decimal</pre>
 <p>So the key belongs in the same database as the ledger, saved in the same transaction. If you keep the keys somewhere else, such as a fast cache beside the database, you're back at the first or the second case. Amazon gives the same advice for its own services: record the key together with the change it belongs to.<sup data-s="aws-idem"></sup></p>
 
 <h2>The same problem one step further on</h2>
-<p>The example covered Billing's own records. There's one part of the job that its database can't cover. The money itself is moved by the card provider, which is another company with its own records. When Billing asks the provider for $240 and hears nothing, Billing is exactly where Orders was.</p>
-<p>The answer is the same as well. Billing saves the charge as <b>asked</b>, with a key, before it calls the provider. When it hears that the card has been charged, it makes the ledger entry and saves its reply in one transaction. If it hears nothing, or stops halfway, it calls again with that same key. This works only because the provider recognizes keys too. You check its documentation, and it does. If it didn't, Billing would have to wait for the provider's daily list of payments and compare.</p>
+<p>There's one part of the job that its database can't cover. The money itself is moved by the card provider, which is another company with its own records. When Billing asks the provider for $240 and hears nothing, Billing is exactly where Orders was.</p>
+<p>The answer is the same as well. Billing saves the charge as <b>asked</b>, with a key, before it calls the provider. When it hears that the card has been charged, it makes the ledger entry and saves its reply in one transaction. If it hears nothing, or stops halfway, it calls again with that same key. That also makes the second try safe that you left room for in <a href="#lesson-3">lesson 3</a>. This works only because the provider recognizes keys too. You check its documentation, and it does. If it didn't, Billing would have to wait for the provider's daily list of payments and compare.</p>
 
 <h2>How long to remember a key</h2>
 <p>Billing would rather not keep every key forever. But a repeat may come late. If Billing forgets keys after a day, and a charge is repeated on the second day, it goes through again, although every part works as designed.</p>
 <p>So the contract needs two sentences. One says how long a caller may go on repeating a charge, and the other how long Billing keeps keys. The second has to be longer. You settle on 7 days and 30 days.</p>
-
-<h2>When every system asks again</h2>
-<p>Repeating a charge is now safe. That makes it tempting to have every system do it, and each team might decide so by itself. Before they do, look at what it does to the card provider on a bad day.</p>
-<p>Remember the chain: the order page calls Orders, Orders calls Billing, Billing calls the provider. Suppose each of the three makes up to three tries. If the provider fails every time, Billing tries three times for each request it gets. Orders, hearing of a failure, sends Billing three requests, and the page does the same to Orders. One press of a button reaches the provider 3 × 3 × 3 = 27 times, just when it's in trouble.</p>
-<p>That's the worst case. You can see what happens in between below. Guess first how many tries one press causes when half of them fail, and when 90% do.</p>
-<div class="two"><div>
-<label for="rp" style="display:block">Share of tries that fail: <b id="rp-v"></b>%</label><input type="range" id="rp" min="0" max="100" value="10" style="width:100%;height:46px">
-<label for="rr" style="display:block">Tries made by each system: <b id="rr-v"></b></label><input type="range" id="rr" min="1" max="5" value="3" style="width:100%;height:46px">
-<label for="rl" style="display:block">Systems that try again: <b id="rl-v"></b></label><input type="range" id="rl" min="1" max="5" value="3" style="width:100%;height:46px">
-<p id="amp-say" aria-live="polite" style="min-height:5em"></p>
-</div><div id="fig-amp"></div></div>
-<p class="small">With r tries in each of L systems there are at most N = r<sup>L</sup> tries. If each fails with probability p, independently of the others, one press causes (1 − p<sup>N</sup>) ÷ (1 − p) tries on average.</p>
-<p>When one try in ten fails, all this repeating adds only 11% to the load, and it hides nearly every fault from the customer. That's why it looks harmless in tests. The curve only bends at the right, and you get there on the day the provider is down.</p>
-<p>Two rules keep it in hand:</p>
-<ul>
-<li><b>Let one system do the repeating.</b> Usually that's the one next to whatever failed, since it knows best which errors are worth another try. Here it's Billing. Three tries then stay three, where they would have been 27.</li>
-<li><b>Limit the share of repeats.</b> Billing may repeat at most, say, one request for every ten new ones. On a normal day nobody notices the limit. On a bad day the provider gets at most 1.1 times its usual load. This is called a <b>retry budget</b>, and Google's book on running services recommends one for each server.<sup data-s="sre"></sup></li>
-</ul>
-<p>The job in Orders that works through open charges isn't affected by this. It asks every few minutes, long after the first rush is over.</p>
 
 <h2>Where the project stands</h2>
 <p>You can now finish the line in the contract: "If no answer comes within 7.4 seconds, the charge may or may not have been made. Send it again with the same key, for up to 7 days. We keep keys for 30." A customer of Orders who presses Pay twice now pays once.</p>
@@ -441,18 +423,10 @@ return reply;</pre>
 <p><b>With a different amount.</b> That's a fault in the caller. Billing should notice it and say so, which is why the code above stores a hash of the request. A draft standard for a header that carries such keys suggests answering with the HTTP status 422.<sup data-s="idemkey"></sup></p>
 <p><b>While the first is still running.</b> Billing can let the second wait, as the code does. Or it can answer 409, "still working on it", as the same draft proposes.<sup data-s="idemkey"></sup></p>
 <p><b>From a different caller.</b> Callers make up their own keys, so two of them might pick the same one, and one would be shown the other's reply. Let Billing look up the caller and the key together.<sup data-s="idemkey"></sup></p></div></details>
-<details><summary>Isn't it enough to wait longer before each try?</summary><div>
-<p>Waiting longer each time, by a partly random amount, is the best known rule. The random part matters: without it, 500 callers that failed together all come back together.</p>
-<p>But waiting spreads the load out and doesn't remove any of it. If 100 new requests arrive each second and each will make three tries, then after the first moments the service sees 300 tries a second, however long the pauses are. Waiting helps with a brief hiccup, or when the callers are few. In a long outage with new requests coming in, only the two rules in the lesson help.</p></div></details>
-<details><summary>How bad does it get in practice?</summary><div>
-<p>Both Google and Amazon describe it from experience, with worked examples and without saying how often it happens. Google's example has three layers that each make 3 retries after the first try, so 4 × 4 × 4 = 64.<sup data-s="sre"></sup> Amazon's has five layers with three retries each, and gives "243x". Amazon adds that the extra load makes it unlikely that the database at the bottom ever recovers.<sup data-s="aws-retry"></sup></p>
-<p>Count carefully when you read about this. 243 is 3<sup>5</sup>, so Amazon's figure fits only if each layer makes three tries in all. Three retries <i>after</i> a first try would give 4<sup>5</sup> = 1,024. Many software libraries leave the same thing unclear in the name of a setting.</p>
-<p>With budgets in several layers the load still multiplies, but gently. Three layers give 1.1<sup>3</sup> = 1.33.</p></div></details>
 <details><summary>Where this stops working</summary><div>
 <ul>
 <li><b>When the person starts over.</b> A key recognizes the same request. A customer who begins a new order in another browser has, as far as anybody can tell, decided to buy twice.</li>
 <li><b>When the effect leaves the building.</b> An email, or a label printed in a warehouse, can't be part of a database transaction. Decide which would be worse, none or two.</li>
-<li><b>When the error is final.</b> A refused card will be refused again. Repeating it is only load, and some providers charge a fee for it.</li>
 </ul></div></details>
 
 <h2>Exercises</h2>
@@ -462,7 +436,62 @@ return reply;</pre>
 </section>
 
 <section id="v-lesson-5">
-<h1>Lesson 5: Sending work through a queue</h1>
+<h1>Lesson 5: When every system asks again</h1>
+<p>A charge can now be repeated without harm, and word gets around. The team that looks after the order page would like the page to try again by itself when something fails, so that customers see fewer errors. The Orders and Billing teams have the same idea for their own calls. Each of the three proposals looks sensible. Before you agree, you want to know what they'd do together on a bad day.</p>
+
+<h2>How one press becomes 27 requests</h2>
+<p>When a customer pays, the order page calls Orders, Orders calls Billing, and Billing calls the card provider. Suppose each of the first three is set to make up to three tries.</p>
+<p>One afternoon the card provider is in trouble, and answers every request at once with an error. Follow a single press of the button. The page asks Orders three times before it gives up. Each time, Orders asks Billing three times. And each time it's asked, Billing tries the provider three times.</p>
+<div id="fig-fan"></div>
+<p>So one press reaches the provider 3 × 3 × 3 = 27 times. With keys in place nobody is charged 27 times. But the provider has to deal with 27 requests where there used to be one, just when it can't manage the usual number. What was meant to help the customer now helps to keep the provider down.</p>
+
+<h2>Why it looks harmless beforehand</h2>
+<p>You'd expect somebody to notice this in a test. Whether they do depends on how much is failing. When most tries succeed, the first one is usually enough, and there's nothing to repeat.</p>
+<p>You can try it below. At first one try in ten fails. Guess how many tries one press causes when half of them fail, and when 90% do. Then move the first slider.</p>
+<div class="two"><div>
+<label for="rp" style="display:block">Share of tries that fail: <b id="rp-v"></b>%</label><input type="range" id="rp" min="0" max="100" value="10" style="width:100%;height:46px">
+<label for="rr" style="display:block">Tries made by each system: <b id="rr-v"></b></label><input type="range" id="rr" min="1" max="5" value="3" style="width:100%;height:46px">
+<label for="rl" style="display:block">Systems that try again: <b id="rl-v"></b></label><input type="range" id="rl" min="1" max="5" value="3" style="width:100%;height:46px">
+<p id="amp-say" aria-live="polite" style="min-height:5em"></p>
+</div><div id="fig-amp"></div></div>
+<p class="small">With r tries in each of L systems there are at most N = r<sup>L</sup> tries. If each fails with probability p, independently of the others, one press causes (1 − p<sup>N</sup>) ÷ (1 − p) tries on average.</p>
+<p>When one try in ten fails, all this repeating adds only 11% to the load, and it hides nearly every fault from the customer. A test on an ordinary day shows just that. The curve only bends at the right, and you get there on the day the provider is down.</p>
+
+<h2>Two rules that keep it in hand</h2>
+<p>You don't have to give up repeating altogether. Two rules take away most of the danger.</p>
+<p><b>Let one system do the repeating.</b> Usually that's the one next to whatever failed, since it knows best which errors are worth another try. Here it's Billing, and the waiting times from <a href="#lesson-3">lesson 3</a> already leave it room for two tries. If the page and Orders don't repeat, one press reaches the provider twice at most, and not 27 times.</p>
+<p><b>Limit the share of repeats.</b> Two tries for everybody would still double the load on a day when everything fails. So Billing also keeps count, and repeats at most, say, one request for every ten new ones. On a normal day nobody notices the limit. On a bad day the provider gets at most 1.1 times its usual load. Google's book on running services recommends such a limit for each server.<sup data-s="sre"></sup></p>
+<div class="def">
+<p><b>Retry budget:</b> the most repeats a system may send, as a share of its new requests. When it's used up, a failure is passed on and not tried again.</p>
+</div>
+<p>What about the job in Orders that works through charges still marked "asked"? It can stay as it is. It asks every few minutes, long after the first rush is over, and it's the one that makes sure no charge is forgotten.</p>
+
+<h2>Where the project stands</h2>
+<p>You tell the three teams that only Billing will try again at once: twice at most, and within a budget. The page and Orders won't. The contract gets one more sentence under failure: "If we answer that the card provider can't be reached, we've already tried again. Wait a few minutes before you ask again."</p>
+
+<h2>Going deeper</h2>
+<details><summary>Isn't it enough to wait longer before each try?</summary><div>
+<p>Waiting longer each time, by a partly random amount, is the best known rule. The random part matters: without it, 500 callers that failed together all come back together.</p>
+<p>But waiting spreads the load out and doesn't remove any of it. If 100 new requests arrive each second and each will make three tries, then after the first moments the service sees 300 tries a second, however long the pauses are. Waiting helps with a brief hiccup, or when the callers are few. In a long outage with new requests coming in, only the two rules in the lesson help.</p></div></details>
+<details><summary>How bad does it get in practice?</summary><div>
+<p>Both Google and Amazon describe it from experience, with worked examples and without saying how often it happens. Google's example has three layers that each make 3 retries after the first try, so 4 × 4 × 4 = 64.<sup data-s="sre"></sup> Amazon's has five layers with three retries each, and gives "243x". Amazon adds that the extra load makes it unlikely that the database at the bottom ever recovers.<sup data-s="aws-retry"></sup></p>
+<p>Count carefully when you read about this. 243 is 3<sup>5</sup>, so Amazon's figure fits only if each layer makes three tries in all. Three retries <i>after</i> a first try would give 4<sup>5</sup> = 1,024. Many software libraries leave the same thing unclear in the name of a setting.</p>
+<p>With budgets in several layers the load still multiplies, but gently. Three layers give 1.1<sup>3</sup> = 1.33.</p></div></details>
+<details><summary>Where this stops working</summary><div>
+<ul>
+<li><b>When the error is final.</b> A refused card will be refused again. Repeating it is only load, and some providers charge a fee for it.</li>
+<li><b>When only one answer was lost.</b> Then a repeat at once is the right thing, and costs nothing worth counting. The rules are for the days on which many requests fail together.</li>
+<li><b>When you don't control the callers.</b> A budget only holds where somebody has built it in. An outside company may repeat as often as it likes, so Billing also needs a limit on the calls it accepts from each caller.</li>
+</ul></div></details>
+
+<h2>Exercises</h2>
+<div id="x-5"></div>
+<h2>Reading</h2>
+<p>Amazon's article on timeouts and retries, the part on retries.<sup data-s="aws-retry"></sup> Look for the example with five layers, and for what it says about where in the chain to repeat.</p>
+</section>
+
+<section id="v-lesson-6">
+<h1>Lesson 6: Sending work through a queue</h1>
 <p>A customer who presses Pay twice now pays once. But Orders still has to wait for Billing while the customer looks at the page. One of your engineers suggests putting a queue between the two. Orders would drop each charge into the queue and carry on, and Billing would pick it up when it can. Before you answer, you want to know what you'd be taking on.</p>
 
 <h2>A queue you already have</h2>
@@ -539,18 +568,18 @@ return reply;</pre>
 </ul></div></details>
 
 <h2>Exercises</h2>
-<div id="x-5"></div>
+<div id="x-6"></div>
 <h2>Reading</h2>
 <p>Helland, "Life beyond Distributed Transactions".<sup data-s="helland"></sup> Read the parts on messages and on activities. Look for who has to remember what about whom.</p>
 </section>
 
-<section id="v-lesson-6">
-<h1>Lesson 6: One order across several systems</h1>
+<section id="v-lesson-7">
+<h1>Lesson 7: One order across several systems</h1>
 <p>A charge can now be repeated without harm, and refunds are on their way to the 31 customers. While you were reading last month's complaints, though, you came across a second, smaller group. These customers were charged once, correctly, for orders that could never be delivered. This lesson is about them.</p>
 
 <h2>What it takes to accept an order</h2>
 <p>When a customer pays, three things have to happen. Inventory sets the goods aside. Billing charges the card. Then the carrier, the company that delivers the parcels, accepts the shipment.</p>
-<p>Any of the three can say no. In one of the complaints, the carrier turned down the delivery address because it doesn't serve that island. By then the goods had been set aside and the card charged. Nothing in the platform undid either of those, so the customer had paid for shelving that never came.</p>
+<p>Any of the three can say no. In one of the complaints, the carrier turned down the delivery address because it doesn't serve that island. By then the goods had been set aside and the card charged. Nothing in the platform undid either of those, so the customer had paid for a workbench that never came.</p>
 <p>Inside a single database this would be easy. You'd put the three steps in one transaction, and if the last one failed, the database would undo the first two. Here each step is saved in a different system, and the carrier's system isn't even yours. By the time the third says no, the other two have already saved their part.</p>
 
 <h2>A remedy for each step</h2>
@@ -576,11 +605,11 @@ return reply;</pre>
 <li><p><b>Try the carrier before the card.</b> Of the 9,800, the carrier accepts 99%, which is 9,702. Then 5% of the cards are refused, about 485. Each of those has a booking to cancel, at $6.00. That comes to about $2,911.</p></li>
 <li><p><b>See what made the difference.</b> Cards are refused often, and a charge is cheap to make up for, so it pays to find out early. A booking is seldom refused and expensive to cancel, so it pays to leave it late.</p></li>
 </ol>
-<p>Your platform already had the cheaper order. What it lacked was the refund at the end, for the 93.</p>
+<p>Your platform already had the cheaper order. What it lacked was the last part: a refund for the few whom the carrier turns down.</p>
 
 <h2>What the other systems see meanwhile</h2>
 <p>There's one more difference from a transaction. A database hides its half-finished work from everybody else until it's done. Here, for a few seconds or sometimes longer, there's an order with the goods set aside and nothing paid. An agent may look it up just then, and the Revenue report may count it.</p>
-<p>You can't hide that moment, but you can give it a name. The order is marked <b>confirming</b>, and the goods are marked <b>held until 14:05</b>. Whoever reads them can tell that the work isn't finished, and wait. A mark like that is called a <b>semantic lock</b>.<sup data-s="mssaga"></sup> What it means to those who read it belongs in the contract.</p>
+<p>You can't hide that moment, but you can give it a name. Say a customer pays at 13:50, and goods are held for 15 minutes. Then the order is marked <b>confirming</b>, and the goods are marked <b>held until 14:05</b>. Whoever reads them can tell that the work isn't finished, and wait. A mark like that is called a <b>semantic lock</b>.<sup data-s="mssaga"></sup> What it means to those who read it belongs in the contract.</p>
 <div id="fig-states"></div>
 <p>The time limit is there because customers wander off. Say 10 customers an hour get as far as having the same product held, and then leave without paying. If a hold lasts 15 minutes, that's 10 × ¼ hour = 2.5 units out of reach at any moment, on average. If it lasts an hour, it's 10 units. Somebody should choose that number on purpose.</p>
 
@@ -613,31 +642,31 @@ return reply;</pre>
 </ul></div></details>
 
 <h2>Exercises</h2>
-<div id="x-6"></div>
+<div id="x-7"></div>
 <h2>Reading</h2>
 <p>Helland again, the part on tentative operations, confirmation and cancellation.<sup data-s="helland"></sup> Then look at the drawing of the order's states above, and say which of the three each arrow is.</p>
 </section>
 
 <section id="v-review-1">
-<h1>Review 1: lessons 1 to 6</h1>
+<h1>Review 1: lessons 1 to 7</h1>
 <p>These questions mix the lessons so far, and don't say which one they need. They're all about one new company, so take a moment with it first.</p>
 <div class="change"><b>A software vendor that sells licenses</b><p>The vendor sells yearly licenses by the seat: a customer with 20 seats can have 20 people signed in. At each customer, one person is the admin and can add or remove seats on a web page called the Admin portal.</p><p>Four systems are involved. The <b>Admin portal</b> passes the admin's request to <b>Entitlements</b>, which decides how many seats each customer has. Entitlements asks <b>Billing</b> to put the seats on the next invoice. Then it puts a message called <b>SeatsChanged</b> on a queue. <b>Sign-in</b> reads that queue and lets the right number of people in. It keeps its own copy of the seat numbers, so that people can still sign in when Entitlements is down.</p></div>
 <div id="x-r1"></div>
 </section>
 
-<section id="v-lesson-7">
-<h1>Lesson 7: Changing an interface others use</h1>
+<section id="v-lesson-8">
+<h1>Lesson 8: Changing an interface others use</h1>
 <p>Between Orders and Billing the repair is done. Orders sends a key with each charge, and Billing recognizes repeats. But eleven other systems call Billing too. They're looked after by different people, each releases new versions on its own dates, and three of them belong to other companies. You can't change them all on one evening. So how do you change Billing without breaking any of them?</p>
 
 <h2>Two changes that have to go out</h2>
 <p>The first is the key. Four of the eleven also charge customers. The job that places standing orders is one of them. Any of the four could charge somebody twice, just as Orders did, so you'd like Billing to insist on a key with every charge.</p>
-<p>The second comes from the refunds. Until now an invoice was either <code>paid</code> or <code>refunded</code>. The customers who were charged twice have paid $480 and are getting $240 of it back, and neither word fits. So Billing introduces a new status, <code>part_refunded</code>. All eleven systems read invoices, so all eleven may meet it.</p>
+<p>The second comes from the refunds. Until now an invoice was <code>open</code>, <code>paid</code> or <code>refunded</code>. The customer who bought the shelving has paid $480 and is getting $240 of it back, and none of the three words fits. So Billing introduces a new status, <code>part_refunded</code>. All eleven systems read invoices, so all eleven may meet it.</p>
 <p>Neither change removes anything. Somebody on the Billing team says they only add, so they should be safe. It's worth checking before you rely on that.</p>
 
 <h2>When old meets new</h2>
 <p>In every exchange one side writes a message and the other reads it. Since the two are never updated at the same moment, for a while an old one will be dealing with a new one. That gives four combinations: old with old, old with new, new with old, and new with new. A change is only safe if all four work.</p>
 <p>Take the key. Here the caller writes the request and Billing reads it. If the caller is new and Billing is still old, the request has a key in it that Billing doesn't know, and Billing ignores it. That works. If Billing is new and the caller is old, Billing insists on a key and none comes. It turns the charge away, and a customer can't pay.</p>
-<p>Now the new status. This time Billing writes, and the caller reads. Suppose Billing is new and the Revenue report is still old. The report has a line that says: if the status is <code>refunded</code>, count nothing, and otherwise count the amount. It meets <code>part_refunded</code>, takes the "otherwise", and counts $480 where the company kept $240. It reports no error, and the quarter's figures are wrong.</p>
+<p>Now the new status. This time Billing writes, and the caller reads. Along with the status, the reply gives an <code>amount</code>, which is what the customer has paid in. Suppose Billing is new and the Revenue report is still old. The report has a line that says: if the status is <code>refunded</code>, count nothing, and otherwise count the amount. It meets <code>part_refunded</code>, takes the "otherwise", and counts $480 where the company kept $240. It reports no error, and the quarter's figures are wrong.</p>
 <p>You can look at both below, along with three other common changes. The page really runs an old and a new version of each side, and compares what the reader concludes with the truth.</p>
 <div class="two"><div>
 <label for="ch" style="display:block">The change</label><select id="ch"></select>
@@ -699,13 +728,13 @@ return reply;</pre>
 </ul></div></details>
 
 <h2>Exercises</h2>
-<div id="x-7"></div>
+<div id="x-8"></div>
 <h2>Reading</h2>
 <p>Ochoa and others, 2021, the introduction and the discussion of the results.<sup data-s="ochoa"></sup> Look for how much of the difference between the two studies comes from what each one counted.</p>
 </section>
 
-<section id="v-lesson-8">
-<h1>Lesson 8: Running an interface for years</h1>
+<section id="v-lesson-9">
+<h1>Lesson 9: Running an interface for years</h1>
 <p>A year has passed. Orders hasn't charged anybody twice since the keys went in, and you've mostly stopped thinking about it. Then, in a single week, three customers are charged twice.</p>
 <p>You follow one of the charges back. It came in through version 1, the old form of Billing's interface, which accepts a charge without a key. You had kept it open for the callers that weren't ready. A year ago the Billing team sent a mail asking everybody to move, and put a notice in the documentation. Version 1 still gets 900 calls a day, and keeping it running takes the team about three days a month. When you ask who is calling, nobody can say.</p>
 <p>So the finance director's problem isn't solved until version 1 is gone. This lesson is about how to get there.</p>
@@ -719,7 +748,7 @@ return reply;</pre>
 <p>A log tells you who calls. It doesn't tell you which parts of the reply they use, since Billing only sees what it sent. For that, the callers have to speak up.</p>
 <div class="two"><div>
 <p>There's a way of doing it that keeps itself up to date. Each calling team writes down a few examples: the request it makes, and the parts of the reply it relies on. The examples are run as tests whenever Billing is built.</p>
-<p>Say somebody in Billing removes the field <code>credited</code>, and the reminder job uses it. Billing's own build now fails, before anything is released, and says that the reminder job needs the field.</p>
+<p>Say somebody in Billing removes the field <code>credited</code>. The reminder job uses it, because it works out from all four amounts what a customer still has to pay. Billing's own build now fails, before anything is released, and says that the reminder job needs the field.</p>
 </div><div id="fig-cdc"></div></div>
 <div class="def"><p><b>Consumer-driven contract:</b> what the callers say, by example, that they rely on.<sup data-s="cdc"></sup> Anything that no caller mentions is free to change.</p></div>
 <p>It only works for callers that take part, and only for what their examples show. Ian Robinson, who described the idea, places it inside one company or a closed group of known services.<sup data-s="cdc"></sup> Your eight internal callers can do it. You can't expect it of the three outside.</p>
@@ -733,8 +762,8 @@ return reply;</pre>
 <p>Now you can write a plan that finishes. In it, version 1 is <b>deprecated</b>: it still works, and everybody has been told that it will go.</p>
 <ol class="work">
 <li><p><b>Let nobody new in.</b> From today, no new credentials for version 1. Otherwise the list grows while you work on it.</p></li>
-<li><p><b>Sort the seven by what they need.</b> One hasn't called for 90 days. Tell its owner and switch it off. Four only read invoices, and use nothing that differs in version 2, so they need a new address and little else. The last two need real work.</p></li>
-<li><p><b>Offer to do the hardest one yourself.</b> Of those two, one moves when asked. The other is the standing orders job, and the team that looks after it has nobody free until next year. The work is about 8 days. Version 1 costs 3 days a month for as long as it runs, so doing the work for them pays for itself in under three months. Waiting another year would cost 36 days, and more customers charged twice.</p></li>
+<li><p><b>Sort the seven by what they need.</b> One hasn't called for 90 days. Tell its owner and switch it off. Four only read the lines and due dates of invoices. Those are the same in version 2, so they need a new address and little else. Three of these four are the outside companies. The last two need real work.</p></li>
+<li><p><b>Offer to do the hardest one yourself.</b> Of those two, one moves when asked. The other is the standing orders job, and the team that looks after it has nobody free until next year. The work is about 8 days. Version 1 costs 3 days a month and can't be switched off while this job uses it. So waiting another year would cost 36 days, and more customers charged twice, to save 8.</p></li>
 <li><p><b>Name the date, and say it where programs will see it too.</b> The three outside companies have contracts that give them six months' notice, so the date is six months off. Tell them first. From then on Billing also puts the end date in every version 1 reply, for callers that log such things.</p></li>
 <li><p><b>Switch it off for ten minutes, on an announced day.</b> By then almost nobody should be calling. Pick a quiet hour and warn the support agents. Some weeks later, do it for an hour.</p></li>
 <li><p><b>Switch it off, and delete the code.</b> Until the code is gone, the three days a month aren't saved.</p></li>
@@ -778,14 +807,14 @@ return reply;</pre>
 </ul></div></details>
 
 <h2>Exercises</h2>
-<div id="x-8"></div>
+<div id="x-9"></div>
 <h2>Reading</h2>
 <p>Robinson, "Consumer-Driven Contracts".<sup data-s="cdc"></sup> Look for how he separates what a provider offers from what its consumers need, and for the limits he puts on the idea.</p>
 </section>
 
 <section id="v-review-2">
 <h1>Review 2: the whole course</h1>
-<p>These questions draw on all eight lessons. Again there's one new company behind them, so read about it first.</p>
+<p>These questions draw on all nine lessons. Again there's one new company behind them, so read about it first.</p>
 <div class="change"><b>A payroll service</b><p>Twelve hundred companies use this service to pay their employees, 45 people each on average. You're responsible for it.</p><p>During the month, a system called <b>Time Tracking</b> sends in the hours that managers have approved. On the 28th, <b>Payroll</b> computes the salaries. It then sends one payment order for each employee to a <b>bank gateway</b>, which passes it on to the banks. Afterward a <b>Reporting</b> system reads the finished run for the tax returns.</p><p>Accountants see their clients' figures through a <b>partner interface</b>. So far 46 accounting firms have connected their own software to it.</p></div>
 <div id="x-r2"></div>
 </section>
@@ -897,13 +926,13 @@ const DASH='stroke-dasharray="6 5"',fmt=n=>Math.round(n).toLocaleString('en-US')
 const cross=(x,y,c=P)=>ln(x-8,y-8,x+8,y+8,c,4)+ln(x-8,y+8,x+8,y-8,c,4);
 
 /* ---------- start ---------- */
-$('fig-map').innerHTML=svg(760,330,'The platform. Customers and agents use Orders. Orders asks Inventory to set goods aside and asks Billing to charge. Billing uses an outside card provider. The Support console, the Revenue report and nine other systems also call Billing.',
- box(10,20,150,50,'Customers')+box(10,136,150,64,'Orders','takes orders',O,5)+box(10,262,150,56,'Inventory','stock')
- +box(330,136,150,64,'Billing','invoices, payments',O,5)+box(600,136,150,64,'Card provider','outside company',S)
- +box(200,20,160,50,'Support console')+box(376,20,150,50,'Revenue report')+box(542,20,170,50,'9 other systems')
- +ar(85,74,85,132)+ar(85,204,85,258)+ar(166,168,324,168,O)+tx(245,158,'"charge $240"','',O)+ar(484,168,596,168)
- +ar(290,74,362,132)+ar(440,74,418,132)+ar(610,74,462,132)
- +tx(245,232,'The exchange you\'ve','s')+tx(245,251,'been asked to repair','s')+ln(245,214,245,184,S,2));
+$('fig-map').innerHTML=svg(520,330,'The platform. Customers and agents use Orders. Orders asks Inventory to set goods aside and asks Billing to charge. Billing uses an outside card provider. The Support console, the Revenue report and nine other systems also call Billing.',
+ box(10,20,140,56,'Customers')+box(10,136,140,64,'Orders','takes orders',O,5)+box(10,262,140,56,'Inventory','stock')
+ +box(296,136,150,64,'Billing','invoices, payments',O,5)+box(296,262,150,56,'Card provider','outside company',S)
+ +box(200,20,96,56,'Support','console')+box(308,20,96,56,'Revenue','report')+box(416,20,96,56,'9 other','systems')
+ +ar(80,80,80,132)+ar(80,204,80,258)+ar(156,168,290,168,O)+tx(222,158,'"charge $240"','',O)+ar(371,204,371,258)
+ +ar(260,80,324,132)+ar(360,80,368,132)+ar(456,80,416,132)
+ +tx(222,222,'The exchange you\'ve','s')+tx(222,241,'been asked to repair','s')+ln(222,206,222,184,S,2));
 $('hero').innerHTML=svg(440,350,'Orders asks Billing to charge 240 dollars. Billing does it. The reply is lost. Orders shows payment failed. The customer pays again and is charged 480 dollars in all.',
  tx(75,30,'Orders')+tx(365,30,'Billing')+ln(75,44,75,330,S,2)+ln(365,44,365,330,S,2)
  +ar(80,80,360,80,O)+tx(220,70,'charge $240','',O)
@@ -942,16 +971,21 @@ $('fig-key').innerHTML=svg(520,330,'Orders sends the charge with key c-771. Bill
  +ar(80,190,325,190,O)+tx(202,180,'charge $240, key c-771','',O)+tx(342,186,'finds c-771','',B,'start')+tx(342,206,'charges nothing','s','','start')
  +ar(325,244,80,244,G)+tx(202,234,'the saved reply','',G)+tx(202,290,'charged once: $240','',G));
 
+/* ---------- lesson 5 ---------- */
+$('fig-fan').innerHTML=svg(520,262,'One press of the button. The page sends 3 requests to Orders, Orders sends 9 to Billing, and Billing sends 27 to the card provider.',
+ [['Order page','',1],['Orders','gets 3',3],['Billing','gets 9',9],['Card provider','gets 27',27]].map(([t,s,n],i)=>{const y=34+i*64,at=(k,m)=>150+(k+.5)*354/m,c=i===3?P:O;
+  return tx(6,y+(s?-1:6),t,'','','start')+(s?tx(6,y+18,s,'s',i===3?P:'','start'):'')+Array.from({length:n},(_,k)=>(i?ln(at(Math.floor(k/3),n/3),y-64+6,at(k,n),y-5,'var(--line)',2.4):'')+`<circle cx="${at(k,n)}" cy="${y}" r="5" fill="${c}"/>`).join('')}).join(''));
+
 const amp=()=>{const p=+$('rp').value/100,r=+$('rr').value,L=+$('rl').value,N=r**L,E=q=>q>=1?N:(1-q**N)/(1-q),e=E(p),X=q=>56+q*350,top=Math.max(N,2),Y=v=>262-v/top*216,f=v=>v<10?v.toFixed(2):fmt(v);
  $('rp-v').textContent=Math.round(p*100);$('rr-v').textContent=r;$('rl-v').textContent=L;
  $('fig-amp').innerHTML=svg(440,320,`Average tries per press against the failure rate. At ${Math.round(p*100)} percent it is ${f(e)}, and at most ${N}.`,
   ar(56,262,56,22)+ar(56,262,426,262)+tx(66,30,'tries per press','s','','start')+tx(56,284,'0%','s')+tx(406,284,'100%','s')+tx(230,308,'share of tries that fail','s')
   +ln(56,Y(N),406,Y(N),S,2,DASH)+tx(230,Y(N)-8,`at most ${fmt(N)}`,'s')
   +`<path d="M${Array.from({length:201},(_,i)=>X(i/200)+' '+Y(E(i/200))).join('L')}" fill="none" stroke="${O}" stroke-width="2.6"/><circle cx="${X(p)}" cy="${Y(e)}" r="7" fill="${P}"/>`);
- $('amp-say').innerHTML=`One press makes <b>${f(e)}</b> tries on average, and at most ${fmt(N)}. `+(p>=1?'Nothing works, and every layer uses up all its tries.':`${p===0?'The press never fails':'The press fails in the end '+(p**N<1e-6?'less than once in a million times':p**N<.001?'about once in '+fmt(1/p**N)+' times':(p**N*100).toFixed(1)+'% of the time')}.`)};
+ $('amp-say').innerHTML=`One press makes <b>${f(e)}</b> tries on average, and at most ${fmt(N)}. `+(p>=1?'Nothing works, and every system uses up all its tries.':`${p===0?'The press never fails':'The press fails in the end '+(p**N<1e-6?'less than once in a million times':p**N<.001?'about once in '+fmt(1/p**N)+' times':(p**N*100).toFixed(1)+'% of the time')}.`)};
 on(['rp','rr','rl'],amp);
 
-/* ---------- lesson 5 ---------- */
+/* ---------- lesson 6 ---------- */
 const sm=(x,y,t,c)=>box(x,y,110,46,t,'',c);
 $('fig-crash').innerHTML=svg(440,300,'Two orders of work. Tell the queue then apply, with a stop in between: the change is lost. Apply then tell the queue, with a stop in between: the message is handled twice.',
  tx(10,26,'Tell the queue, then apply','','','start')+sm(10,42,'Tell queue',B)+ln(124,65,196,65,S)+cross(160,65)+sm(200,42,'Apply',S)+tx(375,62,'never','',P)+tx(375,82,'applied','',P)
@@ -967,7 +1001,7 @@ const back=()=>{const u=+$('bu').value/100,T=+$('bo').value,m=u/(1-u),d=T*m,end=
  $('back-say').innerHTML=`Catching up takes <b>${m.toFixed(1)}</b> times as long as the outage. Readers downstream see old numbers for ${h(end)} hours in all.`};
 on(['bu','bo'],back);
 
-/* ---------- lesson 6 ---------- */
+/* ---------- lesson 7 ---------- */
 $('fig-saga').innerHTML=svg(440,330,'Three steps going down: hold goods, charge card, book carrier. The carrier refuses. Remedies run back up: refund, then release.',
  box(20,20,170,56,'Hold goods','',G)+box(20,126,170,56,'Charge card','',G)+box(20,232,170,56,'Book carrier','says no',P)
  +ar(105,80,105,122)+ar(105,186,105,228)
@@ -979,11 +1013,11 @@ $('fig-states').innerHTML=svg(560,300,'States of an order. Confirming leads to c
  +ar(184,106,354,54,G)+tx(262,62,'all steps done','s')+ar(184,134,354,196,P)+tx(250,196,'refused, or','s')+tx(250,214,'time is up','s')
  +tx(100,176,'"We have your order','s')+tx(100,194,'and are confirming it"','s')+tx(450,102,'"Arrives Thursday"','s')+tx(450,252,'"We couldn\'t ship this.','s')+tx(450,270,'You won\'t pay for it"','s'));
 
-/* ---------- lesson 7: writers and readers are run, not looked up ---------- */
+/* ---------- lesson 8: writers and readers are run, not looked up ---------- */
 const num=v=>v===undefined?0:v;
 const CH={
  cur:['Add a currency to replies',{w:()=>({amount:240,status:'paid'}),r:m=>m.status==='refunded'?0:num(m.amount)},{w:()=>({amount:240,status:'paid',currency:'USD'}),r:m=>m.status==='refunded'?0:m.currency&&m.currency!=='USD'?NaN:num(m.amount)},[240,240]],
- ren:['Rename amount to total in replies',{w:()=>({amount:240}),r:m=>num(m.amount)},{w:()=>({total:240}),r:m=>num(m.total)},[240,240]],
+ ren:['Rename amount to amountPaid in replies',{w:()=>({amount:240}),r:m=>num(m.amount)},{w:()=>({amountPaid:240}),r:m=>num(m.amountPaid)},[240,240]],
  sta:['Add the status part_refunded to replies',{w:()=>({amount:240,status:'paid'}),r:m=>m.status==='refunded'?0:num(m.amount)},{w:()=>({amount:480,status:'part_refunded',refunded:240}),r:m=>m.status==='refunded'?0:num(m.amount)-(m.status==='part_refunded'?num(m.refunded):0)},[240,240]],
  tax:['Send amount before tax, and tax beside it',{w:()=>({amount:240}),r:m=>num(m.amount)},{w:()=>({amount:200,tax:40}),r:m=>num(m.amount)+num(m.tax)},[240,240]],
  req:['Insist on a key in every charge',{w:()=>({amount:240}),r:m=>num(m.amount)},{w:()=>({amount:240,key:'c-771'}),r:m=>{if(!m.key)throw 0;return num(m.amount)}},[240,240]]};
@@ -1001,9 +1035,9 @@ on(['ch'],()=>{const k=$('ch').value,[,o,n,truth]=CH[k],run=(w,r,t)=>{let v;try{
   +tx(355,282,fo[1]?'forward: holds':'forward: breaks','',fo[1]?G:P)+tx(185,282,ba[1]?'backward: holds':'backward: breaks','',ba[1]?G:P));
  $('ch-say').innerHTML=WHY[k]+' <b>'+(fo[1]&&ba[1]?'Release in any order.':ba[1]?'Release the readers first.':fo[1]?'Release the writers first.':'No order works. Split the change.')+'</b>'});
 
-/* ---------- lesson 8 ---------- */
+/* ---------- lesson 9 ---------- */
 $('fig-cdc').innerHTML=svg(440,320,'The reminder job, the Support console and the account page each hand examples to Billing\'s build. A removed field fails on the reminder job\'s example. Outside companies hand in nothing.',
- [['Reminder job','total, credited',P],['Support console','total, lines',G],['Account page','lines',G]].map(([t,s,c],i)=>box(10,16+i*76,150,58,t,s,c)+ar(164,45+i*76,262,[100,122,144][i],c)).join('')
+ [['Reminder job','all four amounts',P],['Support console','total, lines',G],['Account page','lines',G]].map(([t,s,c],i)=>box(10,16+i*76,150,58,t,s,c)+ar(164,45+i*76,262,[100,122,144][i],c)).join('')
  +box(266,82,164,80,'Billing\'s build','runs all examples',B)+tx(348,192,'removes credited:','s')+tx(348,212,'stops here','',P)
  +box(10,250,150,54,'Outside company','',S,3,DASH)+tx(176,282,'no examples, no warning','s','','start'));
 
@@ -1041,8 +1075,6 @@ strategic:[
 `<p><b>See how large it is.</b> 0.2% of 40,000 is 80 payments a month, worth $68,000. If you send them again at once, 70% are paid twice. That's 56 payments, or $47,600. You'd lose the 10% that never comes back, $4,760 a month, and 56 hours of work.</p><p><b>A position that holds for (a):</b> wait for the file. Show the payment as "being confirmed, by 9:00 tomorrow". In the morning, send again only the ones that aren't in the file, about 24 a month.</p><p>First get two things in writing: up to what time payments go into the file, and when the gateway stops working on one it has accepted. A payment made after that time is missing from the file, and you'd send it twice.</p><p>This costs 24 customers a day's wait each month, and leaves 56 waiting for a message about money they already have.</p><p><b>For (b):</b> ask for a way to look up a payment, or for references that the gateway recognizes, and make it part of the price talk. Don't change gateway for it. What's left is 24 one-day delays a month, and a move costs far more than that's worth.</p><p><b>What would change it:</b> a promise to pay within the hour, weekends without a file, or ten times the volume. Then you do need a gateway that recognizes references, and nine months is about what it takes to change.</p><p><b>The usual miss:</b> building a clever way of trying again. Nothing on your side makes a payment repeatable if the other side doesn't recognize it.</p>`,'Compare your answer']]});
 
 exercises('x-4',{tactical:[
-['Apply',`<p>A travel site sells flights. A search passes through four of its systems before it reaches an airline's service. Each of the four was set up to try twice. Users start 120 searches a second, and the airline's service can take 400 requests a second.</p><p>Use the formula under the sliders for the averages.</p><ol type="a"><li>The airline's service goes down and every try fails. How many requests a second does it receive?</li><li>On a normal day one try in five fails. How many does it receive then?</li><li>Now only the last of the four systems tries twice, and the others try once. Work out both figures again.</li></ol>`,
-`<p>(a) 2 × 2 × 2 × 2 = 16 tries for each search, so 120 × 16 = 1,920 a second. That's nearly five times what the service can take, so it will have trouble coming back.</p><p>(b) (1 − 0.2<sup>16</sup>) ÷ 0.8 = 1.25 tries on average, so 150 a second.</p><p>(c) When everything fails, 120 × 2 = 240 a second. On a normal day (1 − 0.2²) ÷ 0.8 = 1.2 tries, so 144 a second.</p><p>Compare the normal days: 150 and 144. No load test on a normal day would have shown that one design is dangerous. There is a price, though. With only two tries in all, 0.2 × 0.2 = 4% of searches now fail in the end, where before almost none did. That may justify a third try in the last system.</p>`],
 ['Analyze',`<p>Before Orders was repaired, an engineer had already tried to prevent double charges. This is the code they wrote for it. It looks as though it uses a key. Find what's wrong. There are at least three faults.</p><pre>for (var attempt = 1; attempt &lt;= 3; attempt++)
 {
     var key = Guid.NewGuid().ToString();
@@ -1058,11 +1090,18 @@ throw new PaymentFailedException(orderId);</pre>`,
 `<p>(a) 0.05% of 30,000 is 15 charges a day. At $60 that's $900 a day, or $27,000 in 30 days. Every part of the system is working as designed.</p><p>(b) Longer than the 7 days, with some room for a phone that was left in a drawer. Thirty days is 30,000 × 30 × 200 bytes = 180 MB, which is next to nothing.</p><p>Put both numbers into the contract: callers may repeat a charge for 7 days, and keys are kept for 30. And have the app refuse to send anything older than 7 days.</p>`]],
 strategic:[
 ['Judge',`<p>An online shop has the same trouble your company had. About 14 of its 20,000 orders a day are charged twice. They come from its phone app, which sends no key. Putting a double charge right costs about $18. An average order is $80.</p><p>An engineer has a proposal that could be live tomorrow: refuse any charge with the same customer, the same amount and the same day as an earlier one. The records say that 0.6% of orders look just like that and are honest, because people do order the same thing twice. If you look only at the 10 minutes after an order, it's 0.03%. Of the 14 double charges, 13 come within those 10 minutes.</p><p>A new app that sends keys takes 2 months to build. Going by earlier releases, 95% of users will have it 90 days after that.</p><p>What do you do tomorrow, and where should this be in six months?</p>`,
-`<p><b>Put a price on the proposal.</b> It saves 14 × $18 = $252 a day. But 0.6% of 20,000 is 120 honest orders refused. If only a quarter of those customers give up, 30 orders of $80 are lost, which is $2,400 in sales. Even at a margin of 30% that's $720, nearly three times what it saves.</p><p><b>A position that holds:</b> use the rule tomorrow, for 10 minutes instead of a day. It catches 13 of the 14, and touches about 6 honest orders a day. Don't refuse those. Ask: "You just paid $80. Pay again?" That has the customer say what they intend, which is what a key does.</p><p>Start on the app now. After about five months 95% of users send keys. Then drop the rule for requests that have a key, and keep it for the rest.</p><p><b>What to watch:</b> mark the rule as temporary and give it a date. Otherwise a business customer who places identical orders will run into it in two years, and nobody will remember why it's there.</p><p><b>What would change it:</b> a much higher cost for each double charge, for instance if customers pay from bank accounts that are then overdrawn.</p><p><b>The usual miss:</b> taking two equal requests for one intention.</p>`,'Compare your answer'],
+`<p><b>Put a price on the proposal.</b> It saves 14 × $18 = $252 a day. But 0.6% of 20,000 is 120 honest orders refused. If only a quarter of those customers give up, 30 orders of $80 are lost, which is $2,400 in sales. Even at a margin of 30% that's $720, nearly three times what it saves.</p><p><b>A position that holds:</b> use the rule tomorrow, for 10 minutes instead of a day. It catches 13 of the 14, and touches about 6 honest orders a day. Don't refuse those. Ask: "You just paid $80. Pay again?" That has the customer say what they intend, which is what a key does.</p><p>Start on the app now. After about five months 95% of users send keys. Then drop the rule for requests that have a key, and keep it for the rest.</p><p><b>What to watch:</b> mark the rule as temporary and give it a date. Otherwise a business customer who places identical orders will run into it in two years, and nobody will remember why it's there.</p><p><b>What would change it:</b> a much higher cost for each double charge, for instance if customers pay from bank accounts that are then overdrawn.</p><p><b>The usual miss:</b> taking two equal requests for one intention.</p>`,'Compare your answer']]});
+
+exercises('x-5',{tactical:[
+['Apply',`<p>A travel site sells flights. A search passes through four of its systems before it reaches an airline's service. Each of the four was set up to try twice. Users start 120 searches a second, and the airline's service can take 400 requests a second.</p><p>Use the formula under the sliders in this lesson for the averages.</p><ol type="a"><li>The airline's service goes down and every try fails. How many requests a second does it receive?</li><li>On a normal day one try in five fails. How many does it receive then?</li><li>Now only the last of the four systems tries twice, and the others try once. Work out both figures again.</li></ol>`,
+`<p>(a) 2 × 2 × 2 × 2 = 16 tries for each search, so 120 × 16 = 1,920 a second. That's nearly five times what the service can take, so it will have trouble coming back.</p><p>(b) (1 − 0.2<sup>16</sup>) ÷ 0.8 = 1.25 tries on average, so 150 a second.</p><p>(c) When everything fails, 120 × 2 = 240 a second. On a normal day (1 − 0.2²) ÷ 0.8 = 1.2 tries, so 144 a second.</p><p>Compare the normal days: 150 and 144. No load test on a normal day would have shown that one design is dangerous. There is a price, though. With only two tries in all, 0.2 × 0.2 = 4% of searches now fail in the end, where before almost none did. That may justify a third try in the last system.</p>`],
+['Analyze',`<p>A supermarket chain's tills ask a central service for the price of each item. There are 200 new questions a second, and the service can answer 450. If a till gets no answer in time, it asks again, up to three times in all.</p><p>At 10:10 the service stopped for four minutes. Since 10:14 it has been running again with nothing wrong with it, and it's now 10:40. But it still receives 600 requests a second. That's more than it can handle, so they wait in line, and each answer comes after the till has stopped waiting for it.</p><ol type="a"><li>Where do the 600 come from, and why doesn't the number go down by itself?</li><li>Some of the tills could work from yesterday's price list for a while and ask nothing. What share of them has to do that before the service can catch up?</li><li>Suppose the tills had been limited to one repeat for every ten new questions. What would have happened at 10:14?</li></ol>`,
+`<p>(a) 200 new questions a second, each asked three times, is 600. An answer that comes too late counts as a failure for the till, so it asks again. The repeats keep the service overloaded, and the overload causes the repeats. The fault that started it is long gone.</p><p>(b) As long as every question is asked three times, the service can keep up with 450 ÷ 3 = 150 new ones a second. So 50 of the 200 have to go, which is a quarter of the tills. At exactly a quarter it only keeps pace, so take somewhat more, to let it work off the line. Once answers arrive in time the repeats stop, and the tills can come back.</p><p>(c) The service would have received at most 200 × 1.1 = 220 a second, which is less than half of what it can answer. It would have worked off whatever was waiting and been back to normal soon after.</p>`]],
+strategic:[
 ['Plan',`<p>A logistics company has 14 services that call each other, and the longest chain passes through four of them. They all use one shared piece of code for their calls, and it makes three tries each time. So a fault at the bottom of the chain can be hit by 3 × 3 × 3 × 3 = 81 tries.</p><p>Last year a fault of 4 minutes turned into an outage of 50, and one of 6 minutes into an outage of 80. Both times the database was flooded with repeated requests. There's another worry: 30 operations change something, and only 9 of them recognize a key.</p><p>You lead the team of three that owns the shared code. The 14 services belong to six other teams. They take over a new release of your code within about a month.</p><p>Plan two quarters. What comes first, who does the work, and what will you leave undone?</p>`,
 `<p><b>See what hurts most.</b> The faults lasted 10 minutes and the outages 130. So up to 120 minutes came from the repeating.</p><p><b>An order that holds:</b></p><ul><li><b>Month 1:</b> put a retry budget into the shared code, one repeat for every ten requests. Your team makes one change, and the other six only take a release. Each of the four layers then adds at most a tenth, so the load is at most 1.1 × 1.1 × 1.1 × 1.1 = 1.46 times normal, where it could be 81 times.</li><li><b>Month 2:</b> stop repeating operations that change something and have no key. Some faults that used to be hidden will now show. Warn the teams, and tell them that the alternative was doing things twice.</li><li><b>Months 2 to 6:</b> keys for the other 21 operations, beginning with those where doing it twice costs most. This is work for the teams that own them. Your team supplies the code for storing keys. Perhaps 10 or 12 get done. Say which ones won't be.</li><li><b>Last:</b> an agreement on which layer should do the repeating. It needs all the teams, and with the budget in place it isn't urgent anymore.</li></ul><p><b>Also right:</b> keys first, if doing things twice has cost more than the two outages. You'd have to show that it has.</p><p><b>What would change it:</b> services that don't use the shared code. Count them in the first week.</p><p><b>The usual miss:</b> starting with a standard that all teams have to follow. It's the slowest step, and it depends on people who have least to gain.</p>`,'Compare your answer']]});
 
-exercises('x-5',{tactical:[
+exercises('x-6',{tactical:[
 ['Apply',`<p>A parcel company lets customers follow their parcels online. Every scan in a depot puts a message on a queue, and a reader brings the web page up to date. During the day 90 messages a second arrive, and the reader can handle 110.</p><p>This morning the reader was down from 9:00 to 10:30.</p><ol type="a"><li>How many messages were waiting at 10:30?</li><li>When will the page be up to date again, if the scans go on at the same rate?</li><li>The manager wants it done by 13:30. How many messages a second would the reader have to handle?</li></ol>`,
 `<p>(a) An hour and a half is 5,400 seconds, and 90 × 5,400 = 486,000.</p><p>(b) Of the 110 it can handle each second, 90 go to keeping up. That leaves 20 for the pile. 486,000 ÷ 20 = 24,300 seconds, or 6 hours 45 minutes. So it's done at 17:15.</p><p>(c) From 10:30 to 13:30 is 10,800 seconds. 486,000 ÷ 10,800 = 45 a second for the pile, and another 90 for the new messages, so 135 in all. That's 23% faster than now. Writing to the database in groups, and not one message at a time, might do it.</p>`],
 ['Analyze',`<p>At the supply company, Orders also announces what happens to each order: placed, paid, shipped, cancelled. The Support console reads these messages from a queue and shows the latest one it received.</p><p>One afternoon an agent tells a customer that order 5120 has been "paid" and will ship soon. It had arrived at the customer's door that morning. Orders did send "shipped", and the console did receive it.</p><ol type="a"><li>Describe two ways in which this can have happened.</li><li>An engineer suggests giving each message an identifier, and having the console ignore any it has already handled. Would that prevent both?</li><li>What would you add to the messages?</li></ol>`,
@@ -1070,10 +1109,10 @@ exercises('x-5',{tactical:[
 ['This week',`<p>For one queue that you run, find four things: how many messages arrive on average, the most its reader has ever handled, how long it was last down, and how long messages are kept before they're deleted.</p>`,
 `<p>Done when you can write "after an outage of one hour we're caught up in this many hours, and after an outage of this many hours we start losing messages", and somebody who gets called at night has read it.</p><p>For the reader's speed, use the highest rate you've actually seen, and say when that was. A figure from a design document isn't a measurement.</p>`,'What good looks like']],
 strategic:[
-['Plan',`<p>Think of the supply company's queue of stock messages again, a little later. Its reader is now busy 75% of the time, and traffic grows by 4% a month. After the trouble with the gloves, operations promised the sales department that after an outage of one hour, stock figures will be right again within four hours.</p><p>There are two ways to get more capacity. One is to handle messages in groups. It takes one month to build and doubles the capacity, and every message arrives up to 2 seconds later. The other is to split the queue, so that several readers can share the work. That takes two people four months, because messages about the same product have to stay in order during the move.</p><p>Nothing has gone wrong so far this year. What do you do over the next two years, and when?</p>`,
+['Plan',`<p>Think of the supply company's queue of stock messages again, a little later. The reader has been made a little faster since the day of the gloves, and is now busy 75% of the time. Traffic grows by 4% a month. After the trouble with the gloves, operations promised the sales department that after an outage of one hour, stock figures will be right again within four hours.</p><p>There are two ways to get more capacity. One is to handle messages in groups. It takes one month to build and doubles the capacity, and every message arrives up to 2 seconds later. The other is to split the queue, so that several readers can share the work. That takes two people four months, because messages about the same product have to stay in order during the move.</p><p>Nothing has gone wrong so far this year. What do you do over the next two years, and when?</p>`,
 `<p><b>Find out when the promise breaks.</b> The time to catch up is the time down × load ÷ (capacity − load). After one hour down, that's four hours when the load is 80% of capacity, because 80 ÷ 20 = 4. You're at 75%. At 4% a month, 80% is less than two months away: ln(0.80 ÷ 0.75) ÷ ln 1.04 = 1.6 months. The reader only becomes overloaded after about seven months.</p><p><b>A position that holds:</b> handle messages in groups, and do it now. Nothing else can be ready in time. It brings the load down to 37.5%, and then 80% is 19 months away. Start splitting the queue around month 12. If it goes to plan it's done in month 16, and if it doesn't you have three months in hand.</p><p><b>Also right:</b> change the promise. Ask the sales department what eight hours of wrong stock figures after a rare outage would cost. If the answer is "not much", you've saved a project.</p><p><b>What would change it:</b> a use of these messages where 2 seconds matter. Or growth of 8% a month, which brings 80% forward to month 10.</p><p><b>The usual miss:</b> planning for the day the reader is overloaded. The promise breaks more than five months before that, and nobody sees it until the next outage.</p>`,'Compare your answer']]});
 
-exercises('x-6',{tactical:[
+exercises('x-7',{tactical:[
 ['Apply',`<p>An insurer settles a claim in four steps. Today it first reserves the money, then prints and mails a letter saying that the claim is being paid, then pays, and at the very end runs a fraud check. If a step is refused, everything done before it has to be made up for.</p><div class="scroll"><table><thead><tr><th>Step</th><th>How often it's refused</th><th>What it costs to make up for</th></tr></thead><tbody><tr><td>Reserve the money</td><td>1%</td><td>$0.20</td></tr><tr><td>Mail the letter</td><td>0.5%, the address is unusable</td><td>$4</td></tr><tr><td>Pay</td><td>3%, the account is closed</td><td>$60</td></tr><tr><td>Check for fraud</td><td>8%</td><td>Nothing</td></tr></tbody></table></div><ol type="a"><li>What does it cost to make up for the first three steps when the fraud check says no?</li><li>Which step should clearly come first?</li><li>Put the other three in a better order, and explain it.</li></ol>`,
 `<p>(a) $0.20 + $4 + $60 = $64.20. Almost 8% of all claims are refused there, when everything else has been done. Together with the other refusals that makes about $5.03 for each claim.</p><p>(b) The fraud check. It's refused most often and costs nothing to make up for.</p><p>(c) Reserving the money comes next, as it's cheap to make up for. Then the letter, then the payment, since a payment is by far the most expensive thing to get back. In this order the cost is about 11.5 cents a claim. If you pay before the letter it's 27 cents, because now and then an unusable address would lead to a payment being reversed.</p><p>You could also ask why an unusable address should reverse anything. If the letter is simply corrected and sent again, it's never refused, and it can go last. That leaves about half a cent a claim. And no letter says "we've paid you" before it's true.</p>`],
 ['Apply',`<p>The supply company sells a popular cordless drill. When a customer opens the payment page, one drill is held for them. There are 20 in stock. In a busy hour 40 customers get that far. Thirty of them finish, after 4 minutes on average. The other 10 leave, and their drill stays held until the time limit runs out.</p><ol type="a"><li>With a limit of 15 minutes, how many drills are held at any moment, on average?</li><li>And with a limit of 60 minutes?</li><li>What will the support agents hear from customers in the second case?</li></ol>`,
@@ -1090,18 +1129,18 @@ exercises('x-r1',{tactical:[
 ['Apply',`<p>When an admin adds seats, the portal waits 10 seconds for Entitlements and tries twice. Entitlements waits 4 seconds for Billing, and tries up to three times without a pause. Leave out everything else.</p><ol type="a"><li>How long may Entitlements need, and what does the portal do meanwhile?</li><li>How many times can Billing be asked to add the same seats?</li><li>Find settings with which the admin waits 10 seconds at most.</li></ol>`,
 `<p>(a) 3 × 4 = 12 seconds. The portal gives up after 10 and starts a second request, while the first is still on its last try.</p><p>(b) 2 × 3 = 6 times. The admin may wait 20 seconds.</p><p>(c) Let the portal try once and wait 10 seconds. Let Entitlements try twice at 4 seconds, which is 8 in all. And make a key when the admin presses the button, so that whatever is repeated counts once.</p><p><a href="#lesson-3">Lesson 3</a> has the waiting times, and <a href="#lesson-4">lesson 4</a> the key.</p>`],
 ['Analyze',`<p>A customer has 20 seats. The admin adds 5 and then, seeing that it was too many, removes 2. So there should be 23. Sign-in receives the first message, the second message, and then the first one again.</p><ol type="a"><li>What does Sign-in end up with if each message gives the change, "+5" and "−2"?</li><li>And if each gives the new number, "25" and "23"?</li><li>What should the message contain?</li></ol>`,
-`<p>(a) 20 + 5 − 2 + 5 = 28.</p><p>(b) 25, then 23, then 25 again. It ends on 25.</p><p>(c) The customer, the new number of seats, and a version that goes up with every change. Sign-in ignores anything that isn't newer than what it has, so it stays on 23. Entitlements can hand out the versions, because it alone decides how many seats a customer has. See <a href="#lesson-5">lesson 5</a>.</p>`],
+`<p>(a) 20 + 5 − 2 + 5 = 28.</p><p>(b) 25, then 23, then 25 again. It ends on 25.</p><p>(c) The customer, the new number of seats, and a version that goes up with every change. Sign-in ignores anything that isn't newer than what it has, so it stays on 23. Entitlements can hand out the versions, because it alone decides how many seats a customer has. See <a href="#lesson-6">lesson 6</a>.</p>`],
 ['Analyze',`<p>To make repeats harmless, a developer changes what the portal sends. Instead of "add 5 seats" it now sends "set seats to 25". Doing that twice does no harm.</p><p>One customer has two admins. Both open the page and see 20 seats. The first adds 5. A minute later the second, whose page still shows 20, adds 3.</p><ol type="a"><li>How many seats does the customer have now, and how many did they want?</li><li>Find two ways to repair it.</li></ol>`,
 `<p>(a) The second admin's page sends "set seats to 23". So there are 23, and the two of them wanted 28. Setting a number is safe to repeat. It isn't safe when somebody else is changing the same number.</p><p>(b) One way: send along the version that the admin was looking at, as in "set to 23, if this is still version 7". Entitlements refuses, and the second admin has to look again. Another way: go back to "add 3", and send a key with it, so that a repeat counts once.</p><p>The second way loses nobody's work. The first makes sure that each admin has seen the total they're agreeing to, which matters when it goes on an invoice. <a href="#lesson-4">Lesson 4</a> has the background.</p>`],
 ['Apply',`<p>Most licenses renew on January 1. At midnight that puts 90,000 messages on the queue at once. On top of that the usual 5 a second keep arriving. Sign-in can handle 30 a second, and it takes them in the order they came.</p><ol type="a"><li>When has Sign-in caught up?</li><li>At ten past midnight a customer buys 50 more seats. About when does Sign-in hear of it, and what happens to the new users until then?</li><li>What's the cheapest change that would spare them?</li></ol>`,
-`<p>(a) 30 − 5 = 25 a second are left for the pile. 90,000 ÷ 25 = 3,600 seconds, so at one o'clock.</p><p>(b) By ten past, 18,000 have been handled and 3,000 new ones have come. That leaves 75,000 ahead of this one. At 30 a second they take 2,500 seconds, about 42 minutes, so Sign-in hears of it near 0:52. Until then the new users are turned away.</p><p>(c) Before Sign-in <i>refuses</i> somebody, let it ask Entitlements directly. Refusals are rare, so that's few extra calls, and everybody else is still served from the copy. A separate queue for renewals would work too. See <a href="#lesson-5">lesson 5</a>.</p>`]],
+`<p>(a) 30 − 5 = 25 a second are left for the pile. 90,000 ÷ 25 = 3,600 seconds, so at one o'clock.</p><p>(b) By ten past, 18,000 have been handled and 3,000 new ones have come. That leaves 75,000 ahead of this one. At 30 a second they take 2,500 seconds, about 42 minutes, so Sign-in hears of it near 0:52. Until then the new users are turned away.</p><p>(c) Before Sign-in <i>refuses</i> somebody, let it ask Entitlements directly. Refusals are rare, so that's few extra calls, and everybody else is still served from the copy. A separate queue for renewals would work too. See <a href="#lesson-6">lesson 6</a>.</p>`]],
 strategic:[
 ['Judge',`<p>When Sign-in can't reach Entitlements, it works from its own copy and lets people in. Last year Entitlements was down for 5 hours in total.</p><p>A large customer now demands that a removed seat takes effect within a minute, always. Their reason is that people who have left the company must be locked out. Other customers have only ever complained about the opposite: they couldn't get in when something was down.</p><p>How should the two systems behave over the next few years? Write the sentence for the contract as well.</p>`,
 `<p><b>See when the two wishes conflict.</b> As long as everything is up, a minute is no problem. But when Entitlements can't be reached, Sign-in must either let people in on old information or keep them out. No design takes that choice away. You can only decide who makes it.</p><p><b>A position that holds:</b> let each customer choose, and set a default. Default: "If we can't confirm your seats, we go by the last known number for up to 24 hours." Strict: "If we can't confirm them within one minute, nobody signs in." A strict customer then has about 5 hours a year when nobody can work. Say so when you talk to them. Most will think again.</p><p>It also helps to separate two kinds of change. Locking out one named person is about security, and deserves a fast path of its own. The number of seats is about billing, and can lag by hours. The customer asked for the first in the words of the second.</p><p><b>What would change it:</b> an industry where the strict rule is the law. Then put your effort into keeping Entitlements up, because its outages are everybody's.</p><p><b>The usual miss:</b> promising one minute and saying nothing about outages. <a href="#lesson-1">Lesson 1</a> is about what has to be written down.</p>`,'Compare your answer'],
 ['Plan',`<p>Next year three resellers will connect their own software to Entitlements and change their customers' seats directly, with no person looking at the page. They'll make 200 times as many changes as all the admins do by hand. At present Entitlements has one interface, and it was built for the portal.</p><p>What are the first three things you'd settle in the contract before the first reseller connects? Put them in order, and say what each would cost to add a year later.</p>`,
 `<p><b>One order that holds:</b></p><ol><li><b>A key on every change, and how long it's kept.</b> A person gives up after two tries, and a program goes on. If you add the key later, three companies have to change software that works. You can't insist, so the double changes go on.</li><li><b>A credential for each reseller, and a limit on calls.</b> Without these, one reseller's faulty program can slow everything down for the admins, and you can't tell whose it is. Later, you'd have to change all three at the same time.</li><li><b>What a change means, and from when.</b> Which invoice does it go on, and how soon does Sign-in follow? If you settle this later, you change the meaning of something they've already built on.</li></ol><p>Other lists are fine, if the order follows from what is expensive to add afterward. Speed, a request for many changes at once, and a nicer format can all be added later for what they cost today.</p><p><b>The usual miss:</b> starting with those, because they're what the resellers ask for. <a href="#lesson-1">Lesson 1</a> and <a href="#lesson-4">lesson 4</a> have the background.</p>`,'Compare your answer']]});
 
-exercises('x-7',{tactical:[
+exercises('x-8',{tactical:[
 ['Apply',`<p>A company sells magazine subscriptions, and other systems use its subscription interface. Those systems were written years ago. They ignore fields they don't know. Here are five changes planned for the next release. Which can break the old callers, and how?</p><ol type="a"><li>A request to cancel a subscription must now give a <code>reason</code>.</li><li><code>endDate</code> in the reply can now be empty, for subscriptions that run until cancelled.</li><li>A request may contain a new field, <code>pauseUntil</code>, and doesn't have to.</li><li>Lists come in pages. The documentation says "up to 100 entries a page", and it has always been 100. Now it will be 50.</li><li><code>id</code> in the reply changes from a number, 5120, to text, "5120".</li></ol>`,
 `<p>(a) It breaks them. The interface demands more of a request than before.</p><p>(b) It breaks them. They meet something in a reply that they've never seen. Some will crash, and some will take an empty date to mean "already ended".</p><p>(c) The request is safe. But once somebody uses it there will be paused subscriptions, and old callers will meet those in replies. Look at which status they'd see.</p><p>(d) It's within what was promised, and it breaks callers that only ever read the first page.</p><p>(e) It breaks callers written in a language that checks types. Others may go on, and then sort "1000" before "999".</p>`],
 ['Apply',`<p>At the same company, one system writes an event whenever a subscription changes, and others read it. Events stay on the queue for 30 days, so one can be read long after it was written.</p><p>The form of the event is about to change, and readers that only know the old form can't read the new one. The writing system will be updated between March 10 and March 12. If something goes wrong, operations may go back to the old version of it until March 17.</p><ol type="a"><li>By when must every reader understand the new form?</li><li>When is the last day on which an event in the old form could be written, and the last on which it could be read?</li><li>The finance team may replay events from the last 90 days out of an archive. What does that change?</li></ol>`,
@@ -1114,7 +1153,7 @@ strategic:[
 ['Your system',`<p>Think of an interface you look after. Which change to it would hurt most, if it came in the next two years? How likely is it? And is there something small you could add this quarter, for a day or two of work, that would make it easier?</p>`,
 `<p>A strong answer names a particular change, such as one currency becoming several, or one address becoming many. It finds something that does no harm now, like sending the currency with every amount although it's always the same. A sentence in the contract that says more values may come is another.</p><p>It also weighs the cost. Two days of work are well spent on a change that's 50% likely and would otherwise cost 20 days. For one that's 2% likely they aren't, and every field you add on a guess has to be looked after too.</p><p>A weak answer says "make it generic".</p>`,'What good looks like']]});
 
-exercises('x-8',{tactical:[
+exercises('x-9',{tactical:[
 ['Apply',`<p>A publisher wants to switch off an old interface. Keeping it going costs 2 days of an engineer's time each month, for as long as anybody uses it. Five systems are still on its list.</p><div class="scroll"><table><thead><tr><th>System</th><th>Work to move it</th><th>What you know</th></tr></thead><tbody><tr><td>A, internal</td><td>Half a day</td><td>Only needs the new address</td></tr><tr><td>B, internal</td><td>6 days</td><td>Uses a field that has a new name</td></tr><tr><td>C, internal</td><td>3 days</td><td></td></tr><tr><td>D, internal</td><td>None</td><td>Hasn't called for 120 days</td></tr><tr><td>E, a partner</td><td>20 days of their own work</td><td>The contract gives them 6 months' notice</td></tr></tbody></table></div><p>A colleague suggests moving A, B and C this month, "so that we start saving".</p><ol type="a"><li>How much does that save?</li><li>What would you do today?</li><li>What would you find out about D before switching it off?</li></ol>`,
 `<p>(a) Nothing. The 2 days a month stop when the <i>last</i> system has gone. That's E, in six months at the earliest.</p><p>(b) Send E its formal notice. Every month you wait costs another 2 days. Also make sure that no new system joins the list.</p><p>(c) Who owns it, and whether it runs only now and then. Some jobs run once a year.</p><p>A, B and C need 9.5 days together, and can be moved whenever it suits in the next six months. Don't leave them until the end, or one of them may turn out to be the last. Moving them first feels like progress, though it doesn't bring the end any nearer.</p>`],
 ['Analyze',`<p>The supply company's reminder job and its Support console have handed in examples of what they use, and these run as tests in Billing's build. The three companies outside haven't. Which of the following would make the build fail?</p><ol type="a"><li>The field <code>credited</code> is removed. The reminder job has an example that uses it.</li><li><code>amount</code> changes from after tax to before tax. In all the examples the tax is 0.</li><li>Replies take four times as long.</li><li>A field is removed that only one of the outside companies uses.</li><li>A new status, <code>disputed</code>, begins to appear on real invoices.</li></ol>`,
@@ -1129,18 +1168,18 @@ strategic:[
 
 exercises('x-r2',{tactical:[
 ['Apply',`<p>Until now everybody on the payroll has been an employee. Payroll is about to support contractors too. In the partner interface each person has a field <code>type</code>, which has always said <code>employee</code> and will sometimes say <code>contractor</code>. Each person also has a <code>taxClass</code>, which has always been filled. For contractors it will be empty.</p><p>All 46 accounting firms read both fields.</p><ol type="a"><li>Which of the two changes can break their software?</li><li>In what order should things happen, so that no firm has to wait for the slowest?</li></ol>`,
-`<p>(a) Both. Each puts something into a reply that the firms' software has never seen: a new value, and an empty field. A firm that doesn't look at <code>type</code> will book contractors as employees, and its software won't report an error.</p><p>(b) The readers have to go first, and here the firms are the readers. Announce the change, and put a contractor into the test environment. Until a firm says it's ready, leave contractors out of what you send to that firm. Make that a setting for each of them, and all 46 can move at their own speed. See <a href="#lesson-7">lesson 7</a>.</p>`],
+`<p>(a) Both. Each puts something into a reply that the firms' software has never seen: a new value, and an empty field. A firm that doesn't look at <code>type</code> will book contractors as employees, and its software won't report an error.</p><p>(b) The readers have to go first, and here the firms are the readers. Announce the change, and put a contractor into the test environment. Until a firm says it's ready, leave contractors out of what you send to that firm. Make that a setting for each of them, and all 46 can move at their own speed. See <a href="#lesson-8">lesson 8</a>.</p>`],
 ['Analyze',`<p>On the 28th, Payroll sends one payment order for each of 45 people at 1,200 companies. For 0.1% of them no answer comes from the bank gateway. The gateway recognizes a repeated reference, so Payroll can safely send a payment again, as long as the reference is the same. A developer suggests using the employee, the month and the amount as the reference.</p><ol type="a"><li>How many payments have an unknown outcome in each run?</li><li>Somebody is owed two bonuses of the same amount in one month. What happens?</li><li>An amount is corrected between the first try and the second. What happens?</li><li>What would you use as the reference?</li></ol>`,
 `<p>(a) 1,200 × 45 = 54,000 payments, so 54.</p><p>(b) The second bonus has the same reference as the first. The gateway takes it for a repeat, and it's never paid.</p><p>(c) The reference changes along with the amount. The gateway takes the second try for a new payment, and the person may be paid twice.</p><p>(d) A number that Payroll gives each payment when it decides to make it, and saves before it sends anything. <a href="#lesson-3">Lesson 3</a> has the record and <a href="#lesson-4">lesson 4</a> the key.</p>`],
 ['Apply',`<p>The bank gateway accepts 20 payments a second and closes for the day at 15:00. Payroll starts sending its 54,000 payments at 13:00. At 13:30 the gateway goes down, and at 14:00 it's back.</p><ol type="a"><li>How many payments are left at 13:30, and when is the run finished?</li><li>What's the latest time the gateway could have come back?</li><li>If it had come back later than that, whom would you tell, and what?</li></ol>`,
-`<p>(a) In half an hour 1,800 × 20 = 36,000 payments go out, so 18,000 are left. They take 900 seconds, or 15 minutes. The run is finished at 14:15.</p><p>(b) 15 minutes before closing, at 14:45.</p><p>(c) Some people are then paid today and others tomorrow. If each payment has its own record, Payroll knows exactly which. Tell only those whose pay is late, and tell their employers first.</p><p>And start at 9:00 next month. Nothing here says that the run has to begin two hours before closing. <a href="#lesson-5">Lesson 5</a> has the background on catching up.</p>`],
+`<p>(a) In half an hour 1,800 × 20 = 36,000 payments go out, so 18,000 are left. They take 900 seconds, or 15 minutes. The run is finished at 14:15.</p><p>(b) 15 minutes before closing, at 14:45.</p><p>(c) Some people are then paid today and others tomorrow. If each payment has its own record, Payroll knows exactly which. Tell only those whose pay is late, and tell their employers first.</p><p>And start at 9:00 next month. Nothing here says that the run has to begin two hours before closing. <a href="#lesson-6">Lesson 6</a> has the background on catching up.</p>`],
 ['Analyze',`<p>Of the 46 accounting firms, 18 have handed in examples of what their software uses. These run as tests whenever Payroll is built. The tests for the next release have passed.</p><ol type="a"><li>What do you know about the release?</li><li>What would you do about the other 28 firms?</li></ol>`,
-`<p>(a) The examples of 18 firms still work. That says nothing about the 28 who haven't handed in any, or about cases that the 18 didn't think of.</p><p>(b) Compare the old and new descriptions of the interface for anything that was removed, or any field that can now hold something new. Use the logs to see which of the 28 call the parts that changed. Put the release into the test environment a few weeks early, and ask firms to try it. Ask the largest of the silent ones by name. See <a href="#lesson-8">lesson 8</a>.</p>`]],
+`<p>(a) The examples of 18 firms still work. That says nothing about the 28 who haven't handed in any, or about cases that the 18 didn't think of.</p><p>(b) Compare the old and new descriptions of the interface for anything that was removed, or any field that can now hold something new. Use the logs to see which of the 28 call the parts that changed. Put the release into the test environment a few weeks early, and ask firms to try it. Ask the largest of the silent ones by name. See <a href="#lesson-9">lesson 9</a>.</p>`]],
 strategic:[
 ['Judge',`<p>Today Payroll sends its payments at 13:00, and the bank lets you recall them until 18:00. About 11 companies a month use that, mostly because they had sent in a wrong file.</p><p>The product team wants to move to instant payments. They arrive within seconds and can't be recalled. The bank will stop offering the recall in two years in any case.</p><p>What do you do over the next two years, and in what order?</p>`,
-`<p><b>See what changes.</b> The recall is your remedy for a wrong payment. With instant payments there's no remedy once the money has gone, short of asking 45 people to send it back.</p><p><b>A position that holds:</b> give companies time to stop a run <i>before</i> it's sent. Payroll computes the run, shows the totals beside last month's, and waits some hours with a "stop" button in plain sight. Then it sends. When that has run for a few months, and it catches the 11 cases, move to instant payments.</p><p><b>The order:</b> the waiting time first, this year. Then instant payments for companies that want them. Then for everybody, before the bank's date. If you do it the other way around, there's a time with no remedy at all.</p><p><b>Who pays:</b> the companies, who can no longer correct in the afternoon what they approved at noon. Tell them early.</p><p><b>What would change it:</b> look at the 11 cases. If most come to light because employees call about a wrong amount, waiting before you send won't catch them.</p><p><a href="#lesson-6">Lesson 6</a> has the background.</p>`,'Compare your answer'],
+`<p><b>See what changes.</b> The recall is your remedy for a wrong payment. With instant payments there's no remedy once the money has gone, short of asking 45 people to send it back.</p><p><b>A position that holds:</b> give companies time to stop a run <i>before</i> it's sent. Payroll computes the run, shows the totals beside last month's, and waits some hours with a "stop" button in plain sight. Then it sends. When that has run for a few months, and it catches the 11 cases, move to instant payments.</p><p><b>The order:</b> the waiting time first, this year. Then instant payments for companies that want them. Then for everybody, before the bank's date. If you do it the other way around, there's a time with no remedy at all.</p><p><b>Who pays:</b> the companies, who can no longer correct in the afternoon what they approved at noon. Tell them early.</p><p><b>What would change it:</b> look at the 11 cases. If most come to light because employees call about a wrong amount, waiting before you send won't catch them.</p><p><a href="#lesson-7">Lesson 7</a> has the background.</p>`,'Compare your answer'],
 ['Plan',`<p>The partner interface has two versions. Of the 46 accounting firms, 31 use the new one and 15 are still on the old. Three of those 15 look after 60% of your 1,200 companies between them. The old version costs 5 days of work a month.</p><p>It's April. The contracts give the firms 6 months' notice. From December to February they're busy with yearly tax returns, and nobody will change any software.</p><p>Make the plan for ending the old version, and say what you'd be willing to trade.</p>`,
-`<p><b>The calendar decides most of it.</b> Notice sent in April runs out in October. If you miss that, the next possible date is March. That's five months later, and costs 25 more days of work. So send the formal notice this month, with a date in October or early November.</p><p><b>Go to the three large firms first,</b> before the notice reaches them. You won't cut off 60% of your customers on the day, and they know it. Offer each of them an engineer for some weeks. Or offer a layer that translates from the old version to the new, if the old can be worked out from it.</p><p><b>What to trade:</b> for the other 12, a mail, a test environment, and two announced switch-offs in September. For the three, your people's time. If it can't be avoided, give one of them until March, paid for and in writing. Don't give it to all.</p><p><b>Also right:</b> planning for March from the start, if the three tell you in April that autumn is impossible.</p><p><b>What would change it:</b> finding that a thin translation could keep the old version going for half a day a month. Then there's no hurry.</p><p><b>The usual miss:</b> counting firms. "31 of 46 have moved" sounds like two thirds. Counted by companies, it's 40% at most. See <a href="#lesson-8">lesson 8</a>.</p>`,'Compare your answer']]});
+`<p><b>The calendar decides most of it.</b> Notice sent in April runs out in October. If you miss that, the next possible date is March. That's five months later, and costs 25 more days of work. So send the formal notice this month, with a date in October or early November.</p><p><b>Go to the three large firms first,</b> before the notice reaches them. You won't cut off 60% of your customers on the day, and they know it. Offer each of them an engineer for some weeks. Or offer a layer that translates from the old version to the new, if the old can be worked out from it.</p><p><b>What to trade:</b> for the other 12, a mail, a test environment, and two announced switch-offs in September. For the three, your people's time. If it can't be avoided, give one of them until March, paid for and in writing. Don't give it to all.</p><p><b>Also right:</b> planning for March from the start, if the three tell you in April that autumn is impossible.</p><p><b>What would change it:</b> finding that a thin translation could keep the old version going for half a day a month. Then there's no hurry.</p><p><b>The usual miss:</b> counting firms. "31 of 46 have moved" sounds like two thirds. Counted by companies, it's 40% at most. See <a href="#lesson-9">lesson 9</a>.</p>`,'Compare your answer']]});
 
 const menu=outline([
  {q:'What do the two systems expect of each other?',lessons:[
@@ -1148,14 +1187,15 @@ const menu=outline([
   ['How Orders and Billing should talk','What kind of request is a charge, and how much should one request ask for?','Tell a command from an event, and work out what distance does to a design.']]},
  {q:'What happens when an exchange goes wrong?',lessons:[
   ['When no answer comes','What may one system conclude when another doesn\'t answer?','Set waiting times along a chain, and keep a record of what you don\'t know.'],
-  ['Asking again without charging again','How can a request be repeated without being carried out twice?','Use keys so that a repeat does no harm, and keep repeats from piling up.'],
+  ['Asking again without charging again','How can a request be repeated without being carried out twice?','Use keys so that a repeat does no harm, and decide where and how long to keep them.'],
+  ['When every system asks again','What do repeated requests do to a system that\'s already in trouble?','Work out how repeats multiply along a chain, and set a limit that holds on a bad day.'],
   ['Sending work through a queue','What changes when one system leaves a message for another instead of waiting for it?','Handle messages that repeat or change places, and work out how long catching up takes.'],
   ['One order across several systems','What do you do when a later step fails and the earlier ones are already done?','Choose the order of the steps, plan a remedy for each, and name the state in between.']],
-  after:[['review-1','Lessons 1 to 6, mixed, on a new company.']]},
+  after:[['review-1','Lessons 1 to 7, mixed, on a new company.']]},
  {q:'How do you change an interface others rely on?',lessons:[
   ['Changing an interface others use','How do you change one system without breaking the others that call it?','Judge what a change breaks, and decide who has to be updated first.'],
   ['Running an interface for years','How do you find out who still uses an old version, and bring it to an end?','Find the callers, learn what they rely on, and plan an ending that finishes.']],
-  after:[['review-2','All eight lessons, on a new company.'],['project','The same work on an interface of your own.']]}]);
+  after:[['review-2','All nine lessons, on a new company.'],['project','The same work on an interface of your own.']]}]);
 sources([
 [
 "Hyrum Wright, \"Hyrum's Law\". Read in an archived copy of hyrumslaw.com.",

@@ -10,12 +10,12 @@ Last updated: 2027-01-02
 -->
 
 The code is modular. How many pieces should ship, where should they run, and who pays for that?
-For engineers and engineering managers with about ten years of practice. Eight lessons, two reviews and a project.
+For engineers and engineering managers with about ten years of practice. Nine lessons, two reviews and a project.
 
 One project runs through the lessons. A company that sells workshop and office supplies has an order platform: one
 application, six modules, one release every two weeks. You have to propose how many pieces to ship, where they run and
 what it costs. Four requests arrive one at a time: separate releases (lessons 1 to 3), a customer's own copy (5),
-a second country (6) and a hosting bill to explain (8).
+a second country (6 and 7) and a hosting bill to explain (9).
 
 - **Take it:** [the course](https://alonzo-anthologies.pages.dev/learning-series/ARCH-105/)
 
@@ -24,7 +24,7 @@ The approach and look are shared with every course: see the [course guide](../CO
 ## Lessons
 
 Three questions hold the course together: How many pieces? (1 to 3) Where do they run, and who
-shares them? (4 to 6) What does it cost to keep? (7 and 8)
+shares them? (4 to 7) What does it cost to keep? (8 and 9)
 
 | # | Lesson | Core concept |
 | --- | --- | --- |
@@ -34,13 +34,14 @@ shares them? (4 to 6) What does it cost to keep? (7 and 8)
 |   | Review 1 | Lessons 1 to 3, mixed |
 | 4 | Servers, containers or functions | Break-even volume, peaks, cold starts, the work that stays with you |
 | 5 | A customer who wants its own copy | Silo, pool and bridge; limits, blast radius, cells. Shuffle sharding is in a fold |
-| 6 | Opening in a second country | Data location, RPO and RTO on a clock, standby and backups, distance |
-| 7 | Building, renting and leaving a supplier | Platform break-even by teams, exit cost, lock-in |
-| 8 | Explaining the hosting bill | Unit cost, fixed and marginal cost, commitments, people's time, the whole proposal priced |
-|   | Review 2 | All eight, mixed |
+| 6 | Opening in a second country | Data location, RPO and RTO on a clock, a standby |
+| 7 | What a standby doesn't protect | Damaged data and point-in-time recovery, waiting for a second copy, distance |
+| 8 | Building, renting and leaving a supplier | Platform break-even by teams, exit cost, lock-in |
+| 9 | Explaining the hosting bill | Unit cost, fixed and marginal cost, commitments, people's time, the whole proposal priced |
+|   | Review 2 | All nine, mixed |
 |   | Project: Deployment review | The facts about a system you run, and a position for 18 months |
 
-Lessons 3 to 6 each have something to operate: a split tested on twelve changes, a cost break-even, a
+Lessons 3, 4, 5 and 7 each have something to operate: a split tested on twelve changes, a cost break-even, a
 shuffle sharding calculator, and the delay that distance sets. The page computes the results from the formulas in the lesson.
 
 ## Checked against university courses

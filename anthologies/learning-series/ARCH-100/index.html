@@ -139,7 +139,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <li><p><b>What design would make the next one cheaper?</b> If more of these are coming, the way the platform is divided will decide most of their price.</p></li>
 <li><p><b>Will that design hold up?</b> It has to survive four teams, a few years, and people who want different things from it.</p></li>
 </ol>
-<p>The course takes these in order, and stays with this company. Its figures are made up, to keep the sums simple. The research, and the people named in it, are real, and the numbered notes say where each finding comes from.</p>
+<p>The course takes these in order, and stays with this company. Its figures are made up, to keep the sums simple. The other architecture courses use the same company, with different figures. The research, and the people named in it, are real, and the numbered notes say where each finding comes from.</p>
 <h2>What architecture has to do with it</h2>
 <p>You can't answer any of the three without knowing how the parts of the platform relate to each other. That's what the word covers. A system's <b>architecture</b> is the set of structures you need in order to reason about it: the parts, the relations among them, and the properties of both.<sup data-s="sei"></sup></p>
 <h2>The course, in three parts</h2>
@@ -197,7 +197,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <div class="steps" id="five"></div>
 <p>The third question is the one that finds the report. The fourth finds Support. Neither asks what calls what.</p>
 <p>Now you can answer the director.</p>
-<div class="change"><b>To the finance director</b>"This month is realistic. It's about half a day's work in each of three teams, because the revenue report has always assumed that a cancelled order is refunded in full, and agents cancel orders too. Orders and Support have to start writing down the amount before the report starts using it. We'll also fill in the amount for orders that were cancelled earlier, so that your old figures stay right."</div>
+<div class="change"><b>To the finance director</b>"This month is realistic. It's about half a day's work in each of three teams, because the revenue report has always assumed that a cancelled order is refunded in full, and agents cancel orders too. Orders and Support start writing down the amount first, then the report starts using it, and the fee goes live last. We'll also fill in the amount for orders that were cancelled earlier, so that your old figures stay right."</div>
 
 <h2>Three ways to look at a system</h2>
 <p>Your six questions were about a fact that several parts share. Other changes travel by other routes, and a drawing that shows one route can leave out another.</p>
@@ -269,6 +269,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <h2>Which scenarios to design for</h2>
 <p>Ask around and you'll soon have twenty of these. You can't shape the platform around all of them, so rate each one twice, as high, medium or low. How much does the business need it? And how hard would it be to meet with the design you have?<sup data-s="utility"></sup></p>
 <p>The ones that are high on both deserve your attention. If the need is high and it's easy, you'll meet it anyway. If it's hard and nobody needs it much, leave it out.</p>
+<p>Take the two in the table. Finance's is high on both: the director has asked for it, and today's platform fails it. Operations needs theirs just as much. Nobody knows yet whether it's hard, so the next step there is to measure how long a cancellation takes on a busy day.</p>
 <div class="def">
 <p><b>Architectural driver:</b> a scenario or a constraint that's strong enough to change which design you pick.</p>
 </div>
@@ -289,7 +290,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <section id="v-lesson-3">
 <h1>Lesson 3: The economics of change</h1>
 <p>You have a design, Refunds, that would make the next refund rule easier. Building it takes time that could go to something else. So the director's next question is a fair one: is it worth it?</p>
-<p>It helps to learn the answer on a case with better records. Finance has a second complaint, about prices, and there the figures already exist. We'll work that one through, and then come back to Refunds.</p>
+<p>It helps to learn the answer on a case with better records. Finance has a second complaint: a price change takes three days to reach every part of the platform. There the teams have logged their hours, so we can use real counts. We'll work that one through, and then come back to Refunds.</p>
 <h2>Three copies of a price list</h2>
 <p>Three parts of the platform need to know what things cost: Orders, Billing, and the Support console, where agents write quotes. Years ago each of them was given its own copy of the price list, built into its code. So when a price changes, three teams each have to edit, test and release. Together that takes about 6 hours.</p>
 <p>One of your engineers suggests a shared price service. The three parts would ask it for prices, and a price change would be made once, in half an hour. It would take 120 hours to build. After that somebody has to keep it running, which you put at 2 hours a week.</p>
@@ -313,9 +314,17 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <li><p><b>How much does the service save on each change?</b> 6 − 0.5 = 5.5 hours.</p></li>
 <li><p><b>At two changes a week, when does it catch up?</b> It saves 11 hours a week and costs 2 to keep, so it gains 9 hours a week. The 120 hours of building are paid back after 120 ÷ 9, about 13 weeks. That point is the <b>break-even</b>.</p></li>
 <li><p><b>Below what rate does it never catch up?</b> It has to save at least the 2 hours a week it costs. 2 ÷ 5.5 is 0.36 changes a week, or about 19 a year. With fewer than that, waiting longer only loses more.</p></li>
-<li><p><b>What rate pays it back within a year?</b> Now it must also earn back 120 hours over 52 weeks, which is 2.31 a week. (2 + 2.31) ÷ 5.5 is 0.78 changes a week, or about 41 a year.</p></li>
+<li><p><b>What rate pays it back within a year?</b> Now it must also earn back the 120 hours of building. Spread over 52 weeks, that's 2.31 hours a week on top of the 2 for upkeep. (2 + 2.31) ÷ 5.5 is 0.78 changes a week, or about 41 a year.</p></li>
 </ol>
-<p>The same four quantities turn up in every decision of this kind, so it's handy to write them as one line. F is the cost to set it up. r is the upkeep for each week. c is the cost of one change. n is how many changes arrive each week, and t is the number of weeks.</p>
+<h2>The same sum in one line</h2>
+<p>You used four figures about the price service: what it costs to set up, what it costs to keep, what one change costs, and how often changes come. Every decision of this kind needs the same four, so it's handy to give them letters.</p>
+<ul>
+<li><b>F</b> is the cost to set it up. That was 120 hours.</li>
+<li><b>r</b> is the upkeep for each week. That was 2 hours.</li>
+<li><b>c</b> is the cost of one change. That was half an hour.</li>
+<li><b>n</b> is how many changes arrive each week.</li>
+</ul>
+<p>With <b>t</b> for the number of weeks you look ahead, the sum is:</p>
 <p class="eq">total cost after t weeks = F + r·t + c·n·t</p>
 <p>A design that makes a change cheap lowers c. It nearly always raises F or r, or both. F, r and c belong to the design, and you can estimate them. The change rate n is a forecast about what other people will ask for, and the choice usually hangs on it.</p>
 <h2>When you don't know the rate</h2>
@@ -326,7 +335,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <tr><td>Build the service now</td><td>230</td><td>276</td></tr>
 <tr><td>Count for eight weeks, then decide</td><td>72</td><td>348</td></tr></tbody></table></div>
 <p>The 348 is made up of eight weeks on the copies (16 changes, 96 hours), then 120 to build, 88 to keep for the other 44 weeks, and 44 for the remaining 88 changes.</p>
-<p>Compare the last two rows. If prices do change twice a week, waiting costs you 348 − 276 = 72 hours. If they don't, waiting saves you 230 − 72 = 158. So building at once is the better bet only if you're quite sure of the busy case. The exact point is 158 ÷ (158 + 72), or 69% sure.</p>
+<p>Compare the last two rows. If prices do change twice a week, waiting costs you 348 − 276 = 72 hours. If they don't, waiting saves you 230 − 72 = 158. A wrong build loses about twice what a wrong wait does, so building at once is the better bet only if you're fairly sure of the busy case. The point where the two are equal is 69% sure. (The first fold below shows where that comes from.)</p>
 <p>Economists call the right to decide later an <b>option</b>, and the idea has been used to put a value on the boundaries between modules.<sup data-s="sullivan"></sup> It's worth most when you're unsure, when you'll soon know more, and when waiting is cheap. All three are true here.</p>
 <p>So you wait and count. Three price changes come in eight weeks. That's about 20 a year, hardly above the 19 at which the service begins to gain anything at all. You keep the three copies, and write down the figure that would make you look again.</p>
 <h2>Back to Refunds</h2>
@@ -337,6 +346,8 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 </ul>
 <p>The smaller version is worth doing. You tell the director so, and give the reason: four changes a year. If that turns out to be one, the 30 hours take nearly four years to come back.</p>
 <h2>Going deeper</h2>
+<details class="fold"><summary>Where does the 69% come from?</summary><div>
+<p>Call the chance of the busy case p. Building now gains 72 hours if the busy case comes, and loses 158 if it doesn't. Over many such bets, you'd come out even when the gains and the losses match: p × 72 = (1 − p) × 158. That gives p = 158 ÷ (158 + 72), which is 69%. Put in words, it's the loss divided by the loss plus the gain.</p></div></details>
 <details class="fold"><summary>How much does it matter how long you count?</summary><div>
 <p>A lot. Everything above stopped after one year, and a service usually lives longer. Over two years, the price service saves 816 hours in the busy case and loses 196 in the quiet one. Against never building it at all, building now needs only a 19% chance of the busy case. Over one year that figure is 31%. Against waiting eight weeks, it needs 73%, because waiting still costs only 72 hours and a wrong build now costs 196.</p>
 <p>So before you give the answer, say how long you're counting and what you're comparing with.</p></div></details>
@@ -463,7 +474,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 </ol>
 <p>So the pull request goes back with one merge out of three, and that one is done by passing a value and not by a shared module.</p>
 <h2>Ways to keep two things together</h2>
-<p>When two pieces must agree, there are several ways to make sure that they do. Each also ties the two sides together in some other respect, and that's its cost.</p>
+<p>For the sales tax, you passed the total along. That's one way to make sure that two pieces agree, and there are three others. Each of them ties the two sides together in some other respect, and that's its cost. Billing, for example, now needs the total from Checkout before it can charge anything.</p>
 <div class="scroll"><table><thead><tr><th>What you do</th><th>What gets tied together</th><th>Fits when</th></tr></thead><tbody>
 <tr><td><b>Work it out once, pass the result</b></td><td>The value</td><td>One runs before the other, as Checkout runs before Billing</td></tr>
 <tr><td><b>Shared module</b></td><td>Code and release</td><td>The two are released together</td></tr>
@@ -555,14 +566,15 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <section id="v-lesson-7">
 <h1>Lesson 7: Architectural styles</h1>
 <p>Refund rules and price rules now each have a home. The next requests are of another kind. They aren't about the rules for cancelling, but about what should happen afterwards.</p>
-<p>The customer should get an email. The warehouse should hear at once. Until now Inventory has looked at the order records every half hour, and orders were packed after they'd been cancelled. And sales wants to take back the commission of the partner who brought in the order. That's three reactions to one cancellation, and more will surely come. How should the parts be connected, so that adding the next one is easy?</p>
+<p>There are three of them. The customer should get an email, which the Support team will look after. The warehouse should hear at once. Until now Inventory has looked at the order records every half hour, and orders were packed after they'd been cancelled. And when an outside sales partner brought in the order, the partner's commission should be taken back, which is a job for the Billing team. So one cancellation sets off three reactions in three teams, and more will surely come. How should the parts be connected, so that adding the next one is easy?</p>
+<p>The lesson has two halves. The first answers that question, and puts names to the answers. The second is about what happens later, when something that other teams already read has to change. You can stop in between.</p>
 <h2>Two ways to connect them</h2>
 <p>One way is for Orders to call each of them in turn. The other is for Orders to announce that an order was cancelled, and for anybody who cares to listen.</p>
 <div id="fig-connect"></div>
 <p>Take them one at a time. The scenario to test them with is this: another team adds a reaction to a cancelled order, and Orders isn't edited or released.</p>
 <ol class="work">
 <li><p><b>Direct calls.</b> When commissions are added, somebody has to edit Orders so that it makes one more call. The scenario fails. There's a good side, though. One place in the code shows everything that happens after a cancellation, and in which order.</p></li>
-<li><p><b>An announcement.</b> Orders sends a message, <b>order cancelled</b>, and doesn't know who listens. The team that handles commissions subscribes to it. Orders isn't touched, so the scenario passes.</p></li>
+<li><p><b>An announcement.</b> Orders sends a message, <b>order cancelled</b>, and doesn't know who listens. The Billing team subscribes to it for the commissions. Orders isn't touched, so the scenario passes.</p></li>
 <li><p><b>Look at what got worse.</b> Nobody can now see in one place what follows a cancellation. The reactions may happen in any order. If the email fails, Orders doesn't know. And there are readers of the word "cancelled" that Orders can't list, which is how the report was missed in lesson 1.</p></li>
 <li><p><b>Decide, and cover the price.</b> Reactions come often here, and from other teams, so you choose the announcement. Inventory stops reading the order records, and listens instead. In return for the convenience, you keep a list of who subscribes. You put the amount refunded in the message, so that nobody has to assume it. And you treat the message as an interface, with tests. If there would only ever be three reactions, you'd have called them.</p></li>
 </ol>
@@ -576,8 +588,8 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <p>The statement service in lesson 4 began with three modules that shared one list. That's a style, called shared data. Its second version, where Store keeps the list to itself, is another, called hidden data. The cancellation message is the third, events. The fourth passes data along from step to step, like a production line. Look for the constraint in each, since that's where the costs and benefits come from.</p>
 <div id="fig-styles"></div>
 <p>A real system mixes them. Yours now has direct calls and hidden data inside Orders, and events between the teams. What matters is to say which applies where.</p>
-<h2>Changing a message that others already read</h2>
-<p>A few months go by. The company starts to sell abroad, and the refund in the cancellation message is a plain number of dollars. It needs a currency. Three teams read that message by now, and each releases on its own days, so there's no moment when everybody can switch. You do it in three steps.</p>
+<h2>The second half: changing a message that others already read</h2>
+<p>You chose the announcement, and said that you'd treat the message as an interface. A few months later, that gets its first test. The company starts to sell abroad, and the refund in the cancellation message is a plain number of dollars. It needs a currency. Three teams read that message by now, and each releases on its own days, so there's no moment when everybody can switch. You do it in three steps.</p>
 <ol class="work">
 <li><p><b>Add</b> a new field, the amount with its currency, beside the old one. Fill in both. (This is safe only if readers ignore fields they don't know, so check that first.)</p></li>
 <li><p><b>Move</b> each reader to the new field whenever it next releases. Keep a list of who is left.</p></li>
@@ -690,7 +702,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 
 <section id="v-lesson-9">
 <h1>Lesson 9: Erosion and decision records</h1>
-<p>A year has passed since the fee. The warehouse manager calls. Last month, eleven parcels went out for orders that had already been cancelled. All eleven had been cancelled by phone, through an agent.</p>
+<p>About a year has passed since Refunds went live. The warehouse manager calls. Last month, eleven parcels went out for orders that had already been cancelled. All eleven had been cancelled by phone, through an agent.</p>
 <p>That shouldn't be possible. Orders announces every cancellation, and Inventory listens. So either the message isn't arriving, or these cancellations never went through Orders. In other words, the platform may no longer be built the way you think it is. This lesson is about how to find out, and how to keep it from happening again.</p>
 <h2>The plan, and the code</h2>
 <p>Start with what you believe. Four arrows describe the part that matters here: Checkout calls Orders, Support calls Orders, Orders reads and writes the store where the order records are kept, and the Revenue report reads that store. Nothing else should touch it. (Billing and Inventory are left out to keep the drawing small.)</p>
@@ -703,8 +715,8 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <tr><td>Support to the store</td><td>no</td><td>4</td></tr>
 <tr><td>Checkout to the store</td><td>no</td><td>3</td></tr></tbody></table></div>
 <div id="fig-reflex"></div></div>
-<p>The two rows about Support explain the parcels. Support was supposed to start calling Refunds, inside Orders, a year ago. That was put off in a busy quarter, and then forgotten. The console still cancels orders with its own code. It writes to the store directly, so Orders never hears of it, and nothing is announced. The warehouse had been sending out such parcels all year. Everybody put it down to bad timing.</p>
-<p>It also means that the refund rule still lives in two places. The next change to the fee would have missed one of them.</p>
+<p>The two rows about Support explain the parcels. Support was supposed to start calling Refunds, inside Orders, a year ago. That was put off in a busy quarter, and then forgotten. The console still cancels orders with its own code. It writes to the store directly, so Orders never hears of it, and nothing is announced. As long as Inventory still looked at the order records, it found these cancellations sooner or later. Since it began to rely on the message, it has missed every one. The warehouse noticed parcels going out now and then, and put it down to bad timing.</p>
+<p>It also means that the refund rule still lives in two places. The year's changes to the rule were all for customers who cancel online, so nothing showed. The first one that covered agents too would have missed the console.</p>
 <h2>Worked example: what to do about each arrow</h2>
 <p>This way of comparing is called a <b>reflexion model</b>. You draw the structure you expect, map each file to a box, and let a tool count the calls between boxes. A first one takes a few hours.<sup data-s="reflexion"></sup> Each arrow then falls into one of three kinds, and each kind has a name.</p>
 <ol class="work">
@@ -712,7 +724,7 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <li><p><b>In the code, and not planned.</b> Support to the store, and Checkout to the store. This is <b>divergence</b>. Each one needs a decision: fix the code, change the plan, or allow it and write down why.</p></li>
 <li><p><b>Planned, and not in the code.</b> Support to Orders. This is <b>absence</b>, a path that everybody believes in and nothing uses.</p></li>
 <li><p><b>Decide about Support.</b> It has one arrow missing and one too many, which together tell you that it has its own way of doing Orders' work. That duplicates a rule, so fix the code.</p></li>
-<li><p><b>Decide about Checkout.</b> It turns out that the page with a customer's past orders reads the store directly, because that's faster. It only reads, and it's one page. You can allow that, and say so.</p></li>
+<li><p><b>Decide about Checkout.</b> One of its pages shows customers their past orders. It turns out that this page reads the store directly, because that's faster. It changes nothing in the store, and it's one page. You can allow that, and say so.</p></li>
 </ol>
 <h2>How it comes to this</h2>
 <p>Nobody decided that the plan and the code should part ways. Every step was small, and made sense on the day. Dewayne Perry and Alexander Wolf described two ways in which it happens.</p>
@@ -781,18 +793,19 @@ pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;f
 <tr><td>Extra work</td><td>none</td><td>120 hours, then 1 a week, estimated</td></tr></tbody></table></div></li>
 <li><p><b>See which rows decide.</b> The first two don't. Either design passes them, even if the 1.1 seconds is off by half. So the argument about the network can be dropped.</p></li>
 <li><p><b>Name the trade-off point.</b> Where Refunds runs affects what agents can do in an outage, and how much there is to run. Those are the two things to weigh.</p></li>
-<li><p><b>Turn it into a question.</b> You look up how often it matters. Last year Orders was down for five hours in all, and about 40 customers on the phone had to be called back. The service would cost 120 + 52 = 172 hours in its first year. So the question for the head of support is: "Is it worth 172 hours of engineering to avoid calling 40 customers back?"</p></li>
-<li><p><b>Ask what nobody has said.</b> If Orders is down, is the order store up? If it isn't, the separate service couldn't cancel anything either. Somebody has to check.</p></li>
+<li><p><b>Turn it into a question.</b> You look up how often it matters. Last year Orders was down for five hours in all, and in those hours agents cancelled for about 40 customers on the phone. After the move, those customers would have to be called back. The service would cost 120 + 52 = 172 hours in its first year. So the question for the head of support is: "Is it worth 172 hours of engineering to avoid calling 40 customers back?"</p></li>
+<li><p><b>Ask what nobody has said.</b> What if the order store goes down too? Last year it stayed up, or agents couldn't have cancelled at all. When the store is down, a separate service can't cancel anything either. So the 172 hours only cover some outages.</p></li>
 </ol>
 <p>Put like that, the head of support says no. They would rather have a note in the console that says "cancel when Orders is back", so that nobody is forgotten.</p>
 <h2>A defense that can turn out wrong</h2>
 <p>You write the decision down as a record, as in lesson 9. For a choice that people disagreed on, it helps to give your reasoning in four parts, the last of which says what would change your mind.</p>
 <div class="def">
 <p><b>Claim:</b> Refunds stays inside Orders this year, and Support moves to it.</p>
-<p><b>Facts:</b> Orders was down for five hours last year, and about 40 cancellations had to wait. A separate service would cost about 172 hours in its first year.</p>
+<p><b>Facts:</b> Orders was down for five hours last year, and about 40 customers cancelled by phone in that time. They would have had to wait. A separate service would cost about 172 hours in its first year.</p>
 <p><b>Rule:</b> don't run a part separately unless a scenario that matters fails without it.</p>
 <p><b>Overturned if:</b> Orders is down for more than 16 hours in a year, or another team starts to change the refund rules.</p>
 </div>
+<p>The 16 hours comes from the head of support. At last year's rate that's about 130 customers to call back, and at that point they would rather pay for the service.</p>
 <p>The last line gives the Support team something too. If outages get worse, they don't have to win the argument again. They can point at the record.</p>
 <h2>The three questions, a year later</h2>
 <p>You began with three questions about a request from finance. You can answer them now.</p>
@@ -964,7 +977,7 @@ $('five').innerHTML=rows([
 ['Who decides it?','Orders, when a customer cancels.'],
 ['Who reads it, and what do they assume?','The Revenue report. It assumes the full total.'],
 ['Who else writes it?','Support, when an agent cancels.'],
-['Who else has to agree or release?','The teams that own Support and the report. The report has to be released last.'],
+['Who else has to agree or release?','The teams that own Support and the report. The amount has to be written down before the report reads it, and the fee goes live after both.'],
 ['What changed with it last time?','Search the commits. An earlier change to cancelling may have touched the report too.']]);
 
 /* recorded by specimen.mjs: [sent, report says] when a customer cancels, then when an agent does; null is NaN.
@@ -1026,7 +1039,7 @@ $('cut-pick').innerHTML=Object.entries(CUT).map(([k,v])=>`<button data-k="${k}">
 $('cut-pick').addEventListener('click',e=>{if(e.target.dataset.k)cut(e.target.dataset.k)});cut('A');
 
 /* ---------- lesson 5 ---------- */
-const pair=(t,a,b)=>`<div><h3>${t}</h3>${svg(440,150,t+': '+a.join(' ')+', and '+b.join(' '),box(10,16,196,112,'')+box(234,16,196,112,'')+a.map((s,i)=>tx(108,50+i*27,s,i?'s':'')).join('')+b.map((s,i)=>tx(332,50+i*27,s,i?'s':'')).join(''))}</div>`;
+const pair=(t,a,b)=>`<div><h3>${t}</h3>${svg(330,150,t+': '+a.join(' ')+', and '+b.join(' '),box(6,16,152,112,'')+box(172,16,152,112,'')+a.map((s,i)=>tx(82,50+i*27,s,i?'s':'')).join('')+b.map((s,i)=>tx(248,50+i*27,s,i?'s':'')).join(''))}</div>`;
 $('fig-pairs').innerHTML='<div class="three">'+pair('Sales tax',['Checkout','shows the total','with 8% tax'],['Billing','charges the total','with 8% tax'])
  +pair('Large orders',['Orders','volume discount','over $5,000'],['Billing','credit check','over $5,000'])
  +pair('The 5 pm cutoff',['Checkout','stops same-day','dispatch at 5 pm'],['Inventory','stops same-day','packing at 5 pm'])+'</div>';
@@ -1036,10 +1049,10 @@ const paidA=covers=>{const a=2000,b=3000;return covers?a-1000*a/(a+b):a},refund=
  e.textContent='$'+v.toLocaleString('en-US');e.className=v===1600?'ok':'bad';
  $('p-say').textContent=v!==1600?'$400 too much. The order costs $4,000 under both policies, so no check on totals sees it.':calc?'Right, but only because the policy hasn\'t changed since the sale.':'Right, whatever the policy says today.'};
 ['p-rule','p-from'].forEach(i=>$(i).addEventListener('change',refund));refund();
-$('fig-pricing').innerHTML=svg(570,310,'Placing an order asks Pricing once. The price for each item is stored on the order record. The invoice, the refund and the report read it from there.',
- box(10,20,160,64,'Pricing','every price rule',O,5)+box(10,140,160,64,'Place the order')+box(225,140,150,64,'Order record','price per item',B)
- +box(430,20,130,54,'Invoice')+box(430,145,130,54,'Refund')+box(430,246,130,54,'Report')
- +ar(90,136,90,88)+tx(102,118,'asks once','s','','start')+ar(174,172,221,172)+ar(379,152,426,66,B)+ar(379,172,426,172,B)+ar(379,192,426,256,B));
+$('fig-pricing').innerHTML=svg(440,310,'Placing an order asks Pricing once. The price for each item is stored on the order record. The invoice, the refund and the report read it from there.',
+ box(6,20,134,64,'Pricing','every price rule',O,5)+box(6,140,134,64,'Place the order')+box(174,140,124,64,'Order record','price per item',B)
+ +box(344,20,90,54,'Invoice')+box(344,145,90,54,'Refund')+box(344,246,90,54,'Report')
+ +ar(73,136,73,88)+tx(84,118,'asks once','s','','start')+ar(144,172,170,172)+ar(290,136,340,70,B)+ar(302,172,340,172,B)+ar(290,208,340,258,B));
 
 /* ---------- lesson 7 ---------- */
 const st=(t,c,b)=>`<div><h3>${t}</h3>${b}<p style="margin-top:8px">${c}</p></div>`,sm=(x,y,t,c)=>box(x,y,110,46,t,'',c);
@@ -1061,15 +1074,15 @@ $('fig-teams').innerHTML='<div class="two">'+grid('Teams by layer',[0,1,2].map(j
 
 /* ---------- lesson 9 ---------- */
 $('fig-reflex').innerHTML=svg(440,400,'Planned and real arrows. Checkout to Orders, Orders to the store and the report to the store agree. Checkout to the store and Support to the store were not planned. Support to Orders was planned and is not in the code.',
- box(150,10,140,54,'Checkout')+box(150,150,122,54,'Orders')+box(10,150,110,54,'Support')+box(320,150,110,54,'Report')+box(130,300,180,60,'Order store','',B)
- +ar(205,68,205,146,G)+tx(196,112,'14','',G,'end')+ar(220,208,220,296,G)+tx(230,258,'9','',G,'start')+ar(376,208,306,296,G)+tx(352,262,'5','',G,'start')
- +ar(65,208,144,296,P)+tx(90,262,'4','',P,'end')+ar(282,68,298,296,P)+tx(300,112,'3','',P,'start')
- +ln(124,177,146,177,B,4,DASH)+tx(76,128,'planned, unused','s',B)
+ box(150,10,140,54,'Checkout')+box(168,150,108,54,'Orders')+box(6,150,96,54,'Support')+box(320,150,110,54,'Report')+box(130,300,180,60,'Order store','',B)
+ +ar(212,68,212,146,G)+tx(203,112,'14','',G,'end')+ar(220,208,220,296,G)+tx(230,258,'9','',G,'start')+ar(376,208,306,296,G)+tx(352,262,'5','',G,'start')
+ +ar(60,208,144,296,P)+tx(88,262,'4','',P,'end')+ar(282,68,298,296,P)+tx(300,112,'3','',P,'start')
+ +ln(106,177,152,177,B,4,DASH)+ar(150,177,164,177,B)+tx(84,128,'planned, unused','s',B)
  +tx(220,392,'green agrees, pink wasn\'t planned','s'));
 
 /* ---------- exercises ---------- */
 exercises('x-1',{tactical:[
-['Apply',`<p>Your company adds a part called Emails. When an order is cancelled, Orders sends out a message saying so. Emails picks it up, and writes to the customer: "Your full refund is on its way." The code in Orders doesn't mention Emails.</p><p>Which of the three kinds of structure would show that the two are connected? And what does the cancellation fee do to Emails?</p>`,
+['Apply',`<p>Suppose the platform already had a part called Emails. Whenever an order is cancelled, Orders sends out a message saying so. Emails picks it up, and writes to the customer: "Your full refund is on its way." The code in Orders doesn't mention Emails.</p><p>Which of the three kinds of structure would show that the two are connected? And what does the cancellation fee do to Emails?</p>`,
 `<p>The runtime structure shows it, because that's where the message travels from Orders to Emails. In the code, both depend only on the format of the message.</p><p>Emails has to change, because its text assumes a full refund. No test in Orders would fail. The message also has to carry the amount, or Emails has to look it up.</p>`],
 ['Analyze',`<p>A supplier of workshop machines has a sales platform. When a customer orders, Pricing adds up the items and the sales tax, and writes the total and the tax on the order record. Payment charges the recorded total. At month end, the Revenue report takes each total less its tax, and calls that revenue.</p><p>Some machines will now carry a refundable deposit, collected with the order. It isn't revenue, and it isn't taxed.</p><ol type="a"><li>Suppose the deposit is simply added into the total. What goes wrong without an error, and who finds out?</li><li>Suppose it gets a field of its own on the order record. Which part must now change that could stay still before, and what happens if it's forgotten?</li></ol>`,
 `<p>(a) The report goes wrong. It has always taken "total less tax" to mean revenue, so deposits now count as revenue. Finance finds out at month end, or when the deposits are returned.</p><p>(b) Payment has to charge the total plus the deposit. If it's forgotten, the deposit is never collected, and again nothing fails. The report can stay as it is, since "total" still means what it did.</p><p>Both designs have a cost, so either can be right if you name it. The second has the better failure: a deposit that was never collected can be found by comparing the field with the payments. The first hides the error inside a number that people trust.</p>`],
