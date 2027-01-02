@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UXDES-103: Screens and forms</title>
+<meta name="description" content="Eight lessons on the screen itself: grouping, hierarchy, type and color, controls, questions, errors, words, and the sizes and states it has to survive.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600&display=swap">
+<style>
+/* shared/course.css: start */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17201d);--ink:light-dark(#20262b,#eef3ef);--soft:light-dark(#56616b,#aebbb4);--line:light-dark(#cfd6db,#41504a);--wash:light-dark(#f3f6f7,#1f2b27);
+--blue:light-dark(#1c5db8,#8dbdf7);--green:light-dark(#1d7440,#86d6a1);--orange:light-dark(#b85300,#ffb266);--pink:light-dark(#bd2058,#ff94b5);--strip:light-dark(#ffe8cf,#4a3015)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+/* blue: given or recorded. orange: moving or connecting. green: holds. pink: goes wrong or unknown. */
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+nav{border-bottom:1px solid var(--line);background:var(--bg);position:relative;z-index:5}
+nav>div{max-width:1080px;margin:auto;padding:0 16px;display:flex;flex-wrap:wrap;gap:0 4px;position:relative}
+nav a,nav button{font:500 15.5px/1.3 Inter,system-ui,"Segoe UI",sans-serif;color:var(--soft);background:none;text-decoration:none;border:0;border-radius:0;margin:0;min-height:46px;padding:12px 11px 10px;border-bottom:3px solid transparent;cursor:pointer}
+nav a:hover,nav button:hover{color:var(--ink)}
+nav [aria-current]{color:var(--ink);font-weight:600;border-color:var(--orange)}
+nav button::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 3px 8px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
+nav button[aria-expanded=true]::after{transform:rotate(225deg);margin-bottom:0}
+.menu{position:absolute;top:100%;left:0;width:min(400px,calc(100vw - 32px));max-height:min(70vh,560px);overflow-y:auto;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:0 0 6px 6px;box-shadow:0 12px 28px rgb(0 0 0/.18)}
+.menu[hidden]{display:none}
+.menu a{display:flex;align-items:center;min-height:44px;padding:8px 12px;border:0;border-radius:4px;color:var(--ink);font-weight:400}
+.menu a:hover,.menu a[aria-current]{background:var(--wash)}
+.menu h2{font:600 14px/1.3 Inter,system-ui,"Segoe UI",sans-serif;color:var(--soft);margin:0;padding:12px 12px 4px}
+.menu p{margin:0;padding:8px 12px;font-size:14.5px;color:var(--soft)}
+main{max-width:1080px;margin:auto;padding:clamp(20px,4vw,44px) 16px 72px}
+section[hidden]{display:none}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-weight:600;line-height:1.18;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,42px);margin:0 0 14px}
+h2{font-size:25px;margin:44px 0 10px}
+h3{font-size:18.5px;margin:0 0 6px}
+p{margin:0 0 14px;max-width:66ch}
+ol,ul{margin:0 0 14px;padding-left:1.4em;max-width:66ch}li{margin:0 0 8px}
+a{color:var(--blue)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 44px;align-items:start}
+svg{display:block;width:100%;max-width:560px;margin:0 auto;height:auto}
+svg text{font-family:Inter,system-ui,"Segoe UI",sans-serif;fill:var(--ink);font-size:16px;font-weight:500}
+svg .s{font-size:14px;fill:var(--soft);font-weight:400}
+.change{background:var(--strip);padding:14px 18px;margin:0 0 20px;font-size:18px;border-radius:4px}
+.change b{font:600 18.5px/1.2 "Source Serif 4",Georgia,"Times New Roman",serif;display:block;margin-bottom:4px}
+.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;margin:0 0 20px}
+.parts div{border-top:1px solid var(--line);padding:10px 0 12px}
+.parts p{margin:0}
+.btn,button{display:inline-block;font:600 16px Inter,system-ui,"Segoe UI",sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:11px 20px;min-height:46px;text-decoration:none;cursor:pointer;margin:6px 10px 0 0}
+.plain{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+input{width:21px;height:21px;margin:0;flex:none;accent-color:var(--orange)}input[type=range]{width:100%;flex:1 1 auto}
+fieldset{border:0;margin:0 0 10px;padding:0}legend{font-weight:700;padding:0}
+select{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--ink);border-radius:6px;min-height:46px;padding:0 10px;width:100%}
+button:disabled{opacity:.45;cursor:default}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;border-top:1px solid var(--line);padding-top:12px}
+.out strong{font:600 25px/1.2 "Source Serif 4",Georgia,"Times New Roman",serif;display:block}
+.out p{margin:0 0 8px}
+.bad{color:var(--pink)}.ok{color:var(--green)}
+#say{min-height:5em;margin-top:8px}
+.steps>div{display:grid;grid-template-columns:minmax(0,14rem) minmax(0,1fr);gap:4px 28px;border-top:1px solid var(--line);padding:14px 0}
+.steps p{margin:0}
+.steps>.now{background:var(--strip);padding-inline:12px;margin-inline:-12px;border-radius:4px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px;margin:0 0 24px}
+.small{font-size:15px;color:var(--soft)}
+.stairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end;margin:0 0 20px}
+.stairs div{border:1px solid var(--line);border-bottom:0;padding:12px 12px 16px;border-radius:6px 6px 0 0}
+.stairs div:first-child{border-color:var(--orange)}
+.stairs p{margin:0;font-size:16px}
+sup a{text-decoration:none;padding:0 2px}
+#notes li{font-size:15px;overflow-wrap:anywhere}
+.lead{font-size:18.5px;line-height:1.55}
+/* the course's main questions, on top of each lesson, the current one marked */
+.where{list-style:none;display:flex;flex-wrap:wrap;gap:6px 0;padding:0;margin:0 0 26px;max-width:none;font-size:14.5px;color:var(--soft)}
+.where li{margin:0;border-top:3px solid var(--line);padding:7px 18px 0 0;flex:1 1 90px}
+.where .on{border-color:var(--orange);color:var(--ink);font-weight:600}
+/* definition, worked steps, proof, table, problems, readings, back and next */
+.def{border:1px solid var(--blue);border-radius:4px;padding:12px 18px;margin:0 0 20px;max-width:calc(66ch + 40px)}
+.def p{margin:0 0 6px}.def p:last-child{margin:0}
+.work{list-style:none;counter-reset:w;padding:0;max-width:none}
+.work>li{counter-increment:w;position:relative;padding:2px 0 2px 46px;margin:0 0 12px}
+.work>li::before{content:counter(w);position:absolute;left:0;top:0;font:600 21px/1.25 "Source Serif 4",Georgia,"Times New Roman",serif;color:var(--orange)}
+.eq{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-size:19px;line-height:1.45;margin:0 0 16px;padding-left:22px}
+.scroll{overflow-x:auto;margin:0 0 20px}
+table{border-collapse:collapse;font-size:16px;line-height:1.4;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:9px 18px 9px 0;border-top:1px solid var(--line)}
+thead th{border-top:0;color:var(--soft)}
+.proof td:first-child{color:var(--soft);width:2.5em}.proof td:last-child{color:var(--orange)}
+.problems{padding-left:1.6em;max-width:calc(66ch + 1.6em)}.problems>li{padding:14px 0 6px;margin:0;border-top:1px solid var(--line)}
+.kind{color:var(--soft);font-size:15px}
+summary{cursor:pointer;color:var(--blue);min-height:44px;display:flex;align-items:center}
+details>div{background:var(--wash);padding:12px 16px;margin:0 0 12px;border-radius:4px}details>div>:last-child{margin-bottom:0}
+/* an exercise is tactical (use it now) or strategic (judgment, over a longer horizon) */
+.sort-of{margin:26px 0 10px;padding-left:12px;border-left:4px solid var(--blue)}.sort-of.strategic{border-color:var(--orange)}
+.part{margin:22px 0 8px;font-size:21px}
+/* one closed answer under a whole case, in a review or a project */
+.mark{border-top:3px solid var(--green);margin:30px 0 0;padding-top:4px;max-width:calc(66ch + 40px)}.mark>summary{font-weight:600;font-size:17.5px;color:var(--ink)}
+.mark li{margin-bottom:12px}
+.crumb{font-size:15px;color:var(--soft)}
+.pager{margin-top:36px;border-top:1px solid var(--line);padding-top:12px}
+pre{overflow-x:auto;background:var(--wash);padding:12px 16px;border-radius:4px;font-size:15px;line-height:1.5;margin:0 0 18px;max-width:calc(66ch + 32px)}
+@media(max-width:760px){nav>div{padding:0 8px;gap:0}nav a,nav button{padding-inline:8px;font-size:14.5px}nav button::after{margin-left:5px}.where li{flex:1 1 45%}.two,.parts,.steps>div{grid-template-columns:minmax(0,1fr)}.stairs{grid-template-columns:minmax(0,1fr);gap:0}.stairs div{padding-top:12px!important;border-bottom:0;border-radius:0}.out{gap:12px}.out strong{font-size:22px}}
+/* shared/course.css: end */
+/* every UXDES page: drawings wider than a column, a drawn screen, and a panel to operate */
+.wide svg{max-width:820px}.fig{margin:0 0 22px}
+.ui{border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin:0 0 20px;max-width:560px;background:var(--bg)}
+.ui h3{font-family:Inter,system-ui,sans-serif;font-size:17px}.ui p{margin:0 0 10px}.ui>:last-child{margin-bottom:0}
+.ui input[type=text]{width:100%;height:44px;font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--soft);border-radius:4px;padding:0 10px}
+.ui label.f{display:block;font-weight:600;min-height:0;margin:0 0 4px;cursor:default}.ui .hint{color:var(--soft);font-size:15px;margin:0 0 6px}
+.ui .err{color:var(--pink);font-weight:600;margin:0 0 6px}
+.cap{font-size:15px;color:var(--soft);margin:0 0 6px;font-weight:600}
+.lab{background:var(--wash);border-radius:6px;padding:16px 18px;margin:0 0 24px;max-width:820px}.lab>:last-child{margin-bottom:0}
+.lab label{display:block;min-height:0;margin:0 0 12px}.lab label.pick{display:flex}
+.opts{display:flex;flex-wrap:wrap;gap:0 4px;margin:0 0 10px}.opts button,.lab button.o{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--soft)}
+.opts button.yes{box-shadow:inset 0 0 0 3px var(--green);opacity:1}.opts button.no{box-shadow:inset 0 0 0 3px var(--pink);opacity:1}
+.q{font-size:18px}.why{min-height:3.2em}
+.lab button[hidden]{display:none}
+#cs td{padding:8px 10px}
+.blur{filter:blur(5px)}
+.ui button.sec{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--soft)}
+</style>
+</head>
+<body>
+<nav aria-label="Course"><div id="nav"></div></nav>
+<main>
+<section id="v-start">
+<p class="crumb"><a href="../">Learning series</a> / UXDES-103: Screens and forms</p>
+<h1>How do you design a screen that people can work with?</h1>
+<p class="lead">Much of what people do with software comes down to reading a screen, filling something in and pressing a button. This course takes one such screen apart and puts it back together.</p>
+<h2>The form we'll follow</h2>
+<p>Picture a company that sells work clothes: boots, gloves, jackets with reflective stripes. Its customers are small firms such as builders, gardeners and garages. They used to order by phone. Since last year there's an order form on the company's website.</p>
+<p>You've just taken over responsibility for that form. Ines, the head of sales, tells you how it's doing. Out of every 100 customers who begin an order, 58 send it. The other 42 leave, and many of them call to order by phone, just as before. She'd like to know what's wrong with the form, and she'd like you to repair it.</p>
+<div id="hero" class="wide fig"></div>
+<p>There won't be one big fault. Forms usually fail in many small places, and each of them loses a few people. We'll go through the form in the order that a customer does: first they look at it, then they try to use it, and then they try to understand what it says back.</p>
+<p>The company is made up. On the way we'll meet some real screens and papers, among them a ballot that may have decided a presidential election, and a button that's said to have been worth $300 million. The numbered notes say where each story comes from, and how far it can be trusted.</p>
+<h2>The course, in three parts</h2>
+<div id="lessons"></div>
+</section>
+
+<section id="v-lesson-1">
+<h1>Lesson 1: Grouping</h1>
+<p>Before customers read a word of your order form, they've seen that it has parts. Some things stand together, some stand apart, and people take from this what belongs to what. It happens without effort, and mostly without our noticing. To see how much it can matter, we'll begin with a piece of paper.</p>
+<h2>A ballot in Florida</h2>
+<p>In November 2000, voters in Palm Beach County, Florida, chose a president by punching a hole in a card. There were ten candidates, and their names were printed on two facing pages, with a single column of holes down the middle for both.</p>
+<div id="f1" class="wide fig"></div>
+<p>Look for Al Gore. He's second on the left. Which hole is his? Many people looked at the second name, and punched the second hole. That was Pat Buchanan's, who was the first name on the right.</p>
+<p>A group of political scientists compared the county with all the others in the country. Buchanan received 3,411 votes there, about 3,000 more than the county's makeup would lead you to expect. People who had voted by mail used a different ballot, and among them he was about a quarter as popular. The authors conclude that more than 2,000 people who meant to vote for Gore voted for Buchanan by mistake. George W. Bush won Florida, and with it the presidency, by 537 votes.<sup data-s="wand"></sup></p>
+<p>The ballot had arrows from each name to its hole. Everything you needed was printed there. But the eye had already put the second name with the second hole.</p>
+<h2>What makes things look like a group</h2>
+<p>Psychologists have studied this for about a hundred years, and have a list of the things that make us see separate items as one group.<sup data-s="gestalt"></sup> For screens, three of them do most of the work.</p>
+<div id="f1b" class="wide fig"></div>
+<p>Distance is the strongest tool you have, and it costs nothing. In experiments with patterns of dots, which dots people see as a row depends simply on which are closer together. On your form the rule is easy to put to use: the space <i>inside</i> a group has to be clearly smaller than the space <i>around</i> it.</p>
+<div class="def"><p><b>Proximity:</b> things that are close together look as if they belong together. <b>Similarity:</b> so do things that look alike. <b>Common region:</b> so do things inside the same border or on the same background.</p></div>
+<h2>Worked example: the spacing of the order form</h2>
+<p>Here's part of Ines's form as it stands, and the same part after one change. No word and no color is different.</p>
+<div id="f1c" class="wide fig"></div>
+<ol class="work">
+<li><p><b>Measure the gaps.</b> On the left, each label is 16 pixels from the field above it and 16 from the one below.</p></li>
+<li><p><b>Ask what somebody sees.</b> An even ladder: label, field, label, field. To find out which belongs to which, you have to start at the top and work down.</p></li>
+<li><p><b>Make the inside smaller.</b> Each label moves to 4 pixels above its own field, and 24 below the one before.</p></li>
+<li><p><b>Do the same one level up.</b> The fields about the delivery stand 24 apart. The distance to the next set, about payment, is 48.</p></li>
+<li><p><b>Check it from across the room.</b> You can't read it from there, and you can still count the groups.</p></li></ol>
+<h2>Going deeper</h2>
+<details class="fold"><summary>The case against it</summary><div>
+<p>Space pushes things down the page, and somebody who enters 80 orders a day would like to see everything at once. For them a dense screen can be right. Even so, the proportions can stay: if the gap inside is 2 and the gap outside is 8, it still works.</p></div></details>
+<details class="fold"><summary>Where it stops working</summary><div>
+<p>Somebody who uses a screen reader, a program that reads the page aloud, doesn't see your spacing. To them, a label belongs to a field only if the code says so. Every group that you make for the eye has to be made in the code as well. <a href="../UXDES-105/#lesson-1">UXDES-105, lesson 1</a> goes into that.</p></div></details>
+<h2>Exercises</h2>
+<div id="x-1"></div>
+<h2>Reading</h2>
+<p><a href="https://www.jsekhon.com/papers/butterfly.pdf">Wand and colleagues, "The butterfly did it", 2001</a>. The first pages show the ballot. Then look at how they use the postal votes, as it's a beautiful piece of reasoning.</p>
+</section>
+
+<section id="v-lesson-2">
+<h1>Lesson 2: What people see first</h1>
+<p>The order form has its groups now. A customer, let's say the owner of a garage, opens it with one thing in mind: four pairs of boots, size 10, by Friday. They won't study your page. They'll glance at it, and the glance has to tell them where to begin.</p>
+<p>At the top of the form there are four buttons, all dark blue and all the same size: "Save", "Print", "Clear form" and "Continue". The person who added them thought that each was important, and was right. But when everything is equally loud, nothing stands out, and the garage owner has to read all four to find the one they need.</p>
+<h2>Blur it</h2>
+<p>There's an old trick for seeing what a glance sees. You make the page so blurred that it can't be read. Whatever still draws the eye is what people will notice first. Try it on two versions of the form.</p>
+<div class="lab"><p><button type="button" id="bl">Blur both</button></p><div class="two" id="blt"><div class="ui"><h3>Your order</h3><p>Work boots, size 10, 4 pairs, $356.00</p><p><button type="button">Save</button> <button type="button">Print</button> <button type="button">Clear form</button> <button type="button">Continue</button></p></div><div class="ui"><p style="font-size:24px;font-weight:700;margin-bottom:4px">Your order: $356.00</p><p>Work boots, size 10, 4 pairs</p><p><button type="button">Continue to delivery</button></p><p class="small">Save for later &nbsp; Print</p></div></div></div>
+<p>On the left, blurred, you see four dark bars. On the right you see a large line, a little text and one dark bar. Somebody who can't read a word of it would still press in the right place.</p>
+<h2>Making one thing louder</h2>
+<p>You have only a few ways to make something stand out: size, weight, color, and empty space around it. They all work by contrast. A large heading is large because the rest is small. So the way to make one thing louder is usually to make the others quieter. In the version on the right, nothing has been added to "Continue". The other buttons have stepped back, and "Clear form" is gone, because nobody on Ines's team could remember a customer who wanted it.</p>
+<div class="def"><p><b>Visual hierarchy:</b> differences in size, weight, color and space that show what matters most, and what comes after. <b>Primary action:</b> the one thing that most people came to the screen to do. A screen has one.</p></div>
+<h2>Worked example: three levels for the order page</h2>
+<ol class="work">
+<li><p><b>Ask what the garage owner needs to know first.</b> Is this my order, and what does it cost? Then: what do I do now?</p></li>
+<li><p><b>Sort everything on the page into three levels.</b> One: the order with its total, and "Continue". Two: the items, with sizes. Three: save, print, the terms.</p></li>
+<li><p><b>Give each level one look.</b> Level one is 24 pixels and bold. Level two is 17, regular. Level three is 15 and gray. If you need a fourth, the page is trying to do too much.</p></li>
+<li><p><b>Put it in reading order.</b> What's needed first comes first. The button comes after the thing it confirms.</p></li>
+<li><p><b>Line up the edges.</b> All the labels, fields and buttons start at the same left edge. The eye runs down it and doesn't have to hunt.</p></li>
+<li><p><b>Blur it again.</b></p></li></ol>
+<h2>Going deeper</h2>
+<details class="fold"><summary>The case against it</summary><div>
+<p>Hierarchy is a way of deciding for other people what's important. When your goal and theirs differ, it can be used against them: the large green button says "Accept all" and the gray line underneath says "Other choices". That's a working hierarchy, and a dishonest one. <a href="../UXDES-105/#lesson-5">UXDES-105, lesson 5</a> is about that.</p></div></details>
+<details class="fold"><summary>Where it stops working</summary><div>
+<p>Some screens have no single thing that matters most. Somebody who watches over a power plant needs to see 60 values, and which one matters depends on the moment. There, the quiet state should be gray all over, so that color is free to mark the one that has changed.</p></div></details>
+<h2>Exercises</h2>
+<div id="x-2"></div>
+<h2>Reading</h2>
+<p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3482144">Wagemans and colleagues, "A century of Gestalt psychology in visual perception", 2012</a>. It's long and technical. Read the introduction, and look at the figures on grouping.</p>
+</section>
+
+<section id="v-lesson-3">
+<h1>Lesson 3: Type and color that can be read</h1>
+<p>The form has its levels now, and the designer who drew it chose a soft gray for the smaller text. On the designer's large, bright screen it looks calm and modern. Now imagine the same form on a phone, in the cab of a truck, with the sun on it. The driver is 58. The gray text says that orders after noon leave the next day, and it's not visible at all.</p>
+<p>Whether text can be read isn't a matter of taste, and you don't have to guess. It can be calculated.</p>
+<h2>How much contrast is enough?</h2>
+<p>An international standard, the Web Content Accessibility Guidelines, sets a number for the difference in brightness between text and its background. Two identical colors have a ratio of 1. Black on white has 21. For ordinary text the standard asks for at least 4.5, and for large text, 3.<sup data-s="contrast"></sup></p>
+<p>Choose a text color, or use the ones from the form, and see what the ratio is.</p>
+<div class="lab"><div class="opts" id="ccp"></div><label for="cc">Text color <input type="color" id="cc" value="#9aa0a6" style="width:60px;height:36px;vertical-align:middle"></label><div class="ui" style="background:#fff" id="ccs"><p id="cct" style="font-size:16px">Orders after noon leave the next working day.</p></div><div class="out" aria-live="polite"><p>Contrast with white<strong id="ccr"></strong></p></div><p id="ccm"></p></div>
+<p>Where does 4.5 come from? Older standards advised a ratio of 3 for people with ordinary sight. Somebody whose sight has declined to about 20/40, which is common around the age of 80, loses contrast by a factor of about 1.5. Three times 1.5 is 4.5. So it's a figure for a particular group of people, and there's no magic in it.</p>
+<h2>Color can't do it alone</h2>
+<p>On the form, a field that's filled in correctly gets a green border, and one with a mistake gets a red one. About 8% of men of European descent, and 0.4% of women, have trouble telling red from green.<sup data-s="birch"></sup> Ines's customers are mostly builders and mechanics, and most of them are men. In every 100, about seven would see two borders of much the same color.</p>
+<div id="f3" class="wide fig"></div>
+<p>So say it twice: with the color and with a word or a shape. The sentence under the field helps everybody, and that includes those who see the red and don't know what it's about.</p>
+<div class="def"><p><b>Contrast ratio:</b> the brightness of the lighter color compared with the darker one, from 1 to 21. <b>Line length:</b> how many characters there are in a line of text, spaces included.</p></div>
+<h2>Worked example: the small print under the order</h2>
+<ol class="work">
+<li><p><b>Measure what's there.</b> Gray #9aa0a6 on white. The ratio is 2.6, and the standard asks for 4.5.</p></li>
+<li><p><b>Darken it until it passes.</b> #5f6368 gives 6.0. It still looks like gray and still steps back behind the black.</p></li>
+<li><p><b>Check the size.</b> It's 12 pixels. There's no number in the standard for that. But the text says when the boots will come, and that isn't small print. Make it 16.</p></li>
+<li><p><b>Check the line.</b> On a wide screen it runs to 140 characters. Set a limit of about 70.</p></li>
+<li><p><b>Look at it where it's used.</b> On a phone, outdoors, at arm's length.</p></li></ol>
+<h2>Going deeper</h2>
+<details class="fold"><summary>The evidence, and the case against it</summary><div>
+<p>How long a line should be is less certain than you'll often hear. Mary Dyson went through the research on reading from screens. People could read lines of 100 characters faster than lines of 25, but they liked lines of about 55 better, and in one study understood more with them. In many of the studies, nothing made any difference to understanding.<sup data-s="dyson"></sup> So 50 to 75 is a sensible habit, and not a law.</p></div></details>
+<details class="fold"><summary>Where it stops working</summary><div>
+<p>A ratio of 4.5 doesn't make text pleasant, or make anybody want to read it. And the formula for contrast doesn't always agree with the eye, above all for white text on orange and for dark screens. Treat it as the lowest you may go.</p></div></details>
+<h2>Exercises</h2>
+<div id="x-3"></div>
+<h2>Reading</h2>
+<p><a href="https://w3.org/WAI/WCAG22/Understanding/contrast-minimum.html">W3C, "Understanding contrast (minimum)"</a>. Read the part on where the numbers come from, and the list of what's exempt.</p>
+</section>
+
+<section id="v-lesson-4">
+<h1>Lesson 4: Controls people can use</h1>
+<p>The garage owner can see the form and read it. Now they start to fill it in. First comes the size of the boots. The form offers a list that opens when you press it, with 31 sizes from 3 to 18, and it opens at 3. On a phone it has to be dragged, and a small slip of the thumb turns a 10 into a 10.5.</p>
+<p>It works, in the sense that the right size can be chosen. Yet there are several ways to ask somebody for a size, and this is a slow one. In this lesson we look at which kind of control fits which kind of question, and at how large it has to be.</p>
+<h2>Let the question choose the control</h2>
+<p>Each control tells people something before they use it. Round buttons say "one of these". Square boxes say "as many as you like". An empty field says "type something". Here are some questions from the order form. Which control would you use?</p>
+<div class="lab" id="ct4"></div>
+<p>Behind the answers there's a simple idea. People choose more easily among things they can see. A list that's closed hides the choices, and costs two presses where one would do. So keep it for long lists that people know by heart, such as states, and even there, let them type.</p>
+<h2>Large enough for a thumb</h2>
+<p>Now the size. On the order form, a small "x" removes an item. It's 14 pixels wide, and next to it, 6 pixels away, is the "+" that adds one more.</p>
+<div id="f4" class="wide fig"></div>
+<p>Pekka Parhi and his colleagues asked people to press targets of different sizes with one thumb. Above about 9 millimeters, errors stopped falling by much.<sup data-s="parhi"></sup> The current accessibility standard sets a floor that's a good deal lower: 24 by 24 pixels, or as much empty space around a smaller target.<sup data-s="target"></sup> On a typical phone, 24 pixels are about 4 millimeters and 9 millimeters are close to 60 pixels. So 24 is the least you may do. Aim for 48 or more for anything a thumb has to hit.</p>
+<div class="def"><p><b>Radio buttons:</b> choose one of a few, all visible. <b>Checkbox:</b> yes or no, or any number from a list. <b>Target:</b> the area that reacts to a press. It can be larger than what you see.</p></div>
+<h2>Worked example: the line with the boots</h2>
+<ol class="work">
+<li><p><b>Look at what people choose.</b> 88% of boots sold are in one of seven sizes.</p></li>
+<li><p><b>Show those.</b> Seven buttons in a row, from 8 to 12, each 48 by 48, and an eighth that says "Other".</p></li>
+<li><p><b>Start with what's likely.</b> This customer ordered size 10 last time. Mark it: "Last time: 10". Don't choose it for them, as a wrong size that nobody noticed means a parcel back.</p></li>
+<li><p><b>Number of pairs: a field.</b> With a "–" and a "+" for small changes, and room to type 40.</p></li>
+<li><p><b>Move "Remove" away.</b> It gets a word and not an "x", stands at the other end of the line, and can be undone for ten seconds.</p></li>
+<li><p><b>Make the label part of the target.</b> Pressing the word "Invoice" chooses it, as well as pressing the circle.</p></li></ol>
+<h2>Going deeper</h2>
+<details class="fold"><summary>The case against it</summary><div>
+<p>Large controls use up the screen. In a program where trained people work all day with a mouse, 48 pixels for every button would mean endless scrolling. A mouse is more exact than a thumb. Keep in mind, though, that such programs have a way of ending up on a tablet.</p></div></details>
+<details class="fold"><summary>Where it stops working</summary><div>
+<p>You can invent a better control, and people will have to learn it. Somebody who orders boots twice a year won't. Everything you take from the browser already works with a keyboard, a screen reader and the phone's own number pad. If you build your own, you have to build all of that too.</p></div></details>
+<h2>Exercises</h2>
+<div id="x-4"></div>
+<h2>Reading</h2>
+<p><a href="https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html">W3C, "Understanding target size (minimum)"</a>. Look at the drawings of targets with circles around them, which show how spacing is counted.</p>
+</section>
+
+<section id="v-review-1">
+<h1>Review 1: lessons 1 to 4</h1>
+<p>Other screens, same ideas. Picture the person and where they are before you answer.</p>
+<div id="x-r1"></div>
+</section>
+
+<section id="v-lesson-5">
+<h1>Lesson 5: Which questions to ask</h1>
+<p>Until now you've improved the questions on the form without asking whether they should be there. Ines's order form has 27 fields. The garage owner wants boots, and is being asked for a fax number, a "customer type" and how they heard about the company. Each of these was added by somebody, for a reason that seemed good at the time.</p>
+<p>Every question costs something. It takes time, it can be got wrong, and some of them make people stop and wonder why you want to know. Here's a story about what a single question can cost.</p>
+<h2>The button that asked for a relationship</h2>
+<p>A consultant, Jared Spool, tells of a large online retailer. When customers had filled their cart and wanted to pay, they met a small form. It asked for an email address and a password, and it had two buttons, "Login" and "Register". The team thought that it would save regular customers time.</p>
+<p>Spool's group watched people shop. New customers didn't want to register. One of them said, "I'm not here to enter into a relationship. I just want to buy something." Regular customers didn't fare any better, as they couldn't remember which address or password they had used. In the shop's records, 45% of customers had registered more than once.</p>
+<p>The team took away the "Register" button. In its place they put "Continue", with a sentence saying that you didn't need an account to buy. Spool reports that purchases rose by 45%, and that in the first year this came to an extra $300 million.<sup data-s="button"></sup></p>
+<p>He doesn't name the shop, and he doesn't say what else changed in that year, so don't quote the $300 million as if it had been proved. But it's easy to recognize what he saw. The form had put a question between people and the thing they came for, and the question served the company.</p>
+<h2>Three ways to ask less</h2>
+<p>For every question on a form, there's a way to find out if it should be there. Ask what you'd do with the answer, and then whether there's another way to get it.</p>
+<div id="f5" class="wide fig"></div>
+<p>The court service in England and Wales did this with its form for appeals about immigration. It had 128 fields. After the redesign, lawyers filled in 36, and people without a lawyer 10.<sup data-s="uk"></sup></p>
+<div class="def"><p><b>One thing per page:</b> showing one question, or one small group, at a time, in place of a long form. The British government's designers advise to begin that way, and to join pages later if testing supports it.<sup data-s="qp"></sup></p>
+<p><b>Default:</b> the answer that's already filled in.</p></div>
+<h2>Worked example: 27 fields</h2>
+<ol class="work">
+<li><p><b>List them, with who uses the answer.</b> Ines, accounting, the warehouse, and the person who set up the newsletter.</p></li>
+<li><p><b>Remove what nobody uses.</b> Fax number, customer type, title, and two others. 22 left.</p></li>
+<li><p><b>Work out what you can.</b> City and state follow from the zip code. The type of card follows from its number. 19.</p></li>
+<li><p><b>Remember what you were told.</b> For customers who've ordered before, the address and the way they pay are shown with a "Change" link. 11 for them.</p></li>
+<li><p><b>Ask later.</b> "How did you hear about us?" goes on the page after the order has been sent. 18, and 10.</p></li>
+<li><p><b>Explain what's left.</b> Under the phone number: "The driver will call if nobody's there." Now there's a reason to give the right one.</p></li>
+<li><p><b>Group them as the customer would.</b> What do you want, where should it go, how will you pay? Three short pages.</p></li></ol>
+<h2>Going deeper</h2>
+<details class="fold"><summary>The evidence, and the case against it</summary><div>
+<p>Mirjam Seckler and her colleagues took three real registration forms and improved each according to a list of 20 guidelines. 65 people tried them. With the improved versions, more people got it right the first time (on one form, 24 people where it had been 10), and on average they needed less time.<sup data-s="seckler"></sup> Since many things changed at once, the study can't say which of them helped.</p>
+<p>Fewer questions can also be a mistake. If you don't ask about the loading dock, and the truck can't get in, you've saved ten seconds and lost a day.</p></div></details>
+<details class="fold"><summary>Where it stops working</summary><div>
+<p>Some questions are there because the law demands them. Then you can't remove them, and you can still explain why you ask.</p></div></details>
+<h2>Exercises</h2>
+<div id="x-5"></div>
+<h2>Reading</h2>
+<p><a href="https://design-system.service.gov.uk/patterns/question-pages">GOV.UK Design System, "Question pages"</a>. Use its first piece of advice on your own forms: know why you're asking every question.</p>
+</section>
+
+<section id="v-lesson-6">
+<h1>Lesson 6: When something's wrong</h1>
+<p>The form is shorter now. The garage owner fills it in, presses "Send", and the page comes back with a red line at the top: "Invalid input. Please correct the marked fields." They look for a marked field. It's further down, out of sight. It's the phone number. What's wrong with it? They typed 555 0134, as anyone would.</p>
+<p>People will always make mistakes in forms, and sometimes the form is the one that's mistaken. What matters is what happens in the next ten seconds. You can try it here. It's a small part of the order form, with three ways of dealing with mistakes. Enter a phone number with too few digits, or a date that's in the past.</p>
+<div class="lab"><div class="opts" id="vm"></div><div class="ui" id="vf"></div></div>
+<h2>What a message has to do</h2>
+<p>Somebody who sees an error message has three questions. What's the matter? Where? What do I do now? "Invalid input" answers none of them.</p>
+<div id="f6" class="wide fig"></div>
+<p>The British government's guidelines are strict on the wording. Say what happened and how to put it right. Leave out "invalid" and "forbidden", which mean nothing to most people. Leave out "please", "sorry" and "oops" too, because they take up room, and for somebody in trouble they don't help.<sup data-s="err"></sup></p>
+<h2>When to say it</h2>
+<p>If you wait until "Send", people have to go back. If you check while they're typing, you tell them that their phone number is wrong when they've typed two digits of it. Luke Wroblewski had 22 people try six versions of a form. It went best when each field was checked as the person left it. Compared with checking only at the end, more people succeeded, they made fewer mistakes, and they were faster.<sup data-s="inline"></sup> It's a small study, and its author says so.</p>
+<div class="def"><p><b>Validation:</b> checking whether what somebody has entered can be used. <b>Inline validation:</b> doing so field by field, beside the field, and not all at the end.</p></div>
+<h2>Worked example: the phone number</h2>
+<ol class="work">
+<li><p><b>Ask if it's a mistake at all.</b> 555 0134, (555) 0134 and 555.0134 mean the same. Remove the spaces and signs yourself, and don't bother anybody.</p></li>
+<li><p><b>Find the real ones.</b> Too few digits. There, a driver couldn't call.</p></li>
+<li><p><b>Prevent them.</b> Above the field: "With area code, for example 206 555 0134." On a phone, bring up the number pad.</p></li>
+<li><p><b>Check when they leave the field.</b> Not before.</p></li>
+<li><p><b>Write the message.</b> "That's 7 digits. Add the area code, for example 206 555 0134." It stands between the label and the field.</p></li>
+<li><p><b>Keep what they typed.</b> They'd like to add three digits, and not start again.</p></li>
+<li><p><b>At "Send", go to the first mistake.</b> Put the cursor in it. If there are several, list them at the top, with a link to each.</p></li></ol>
+<h2>Going deeper</h2>
+<details class="fold"><summary>The case against it</summary><div>
+<p>A check can be wrong, and then the form refuses somebody who's done everything right. People have names with one letter, with an apostrophe, and with none of the letters you were expecting. Be strict only where a wrong answer does harm. For everything else, ask: "That's an unusual date. Is November 3, 1919, right?"</p></div></details>
+<details class="fold"><summary>Where it stops working</summary><div>
+<p>The form can tell that an address is complete, and it can't tell that it's the old one. For mistakes like that, show the whole order once more before it's sent, in large type, with a link to change each part.</p></div></details>
+<h2>Exercises</h2>
+<div id="x-6"></div>
+<h2>Reading</h2>
+<p><a href="https://design-system.service.gov.uk/components/error-message">GOV.UK Design System, "Error message"</a>. It has templates for the common mistakes. Compare three of them with the messages in your own product.</p>
+</section>
+
+<section id="v-lesson-7">
+<h1>Lesson 7: Words on the screen</h1>
+<p>In the last lesson, one sentence turned a dead end into something the customer could fix. Most of what's on a screen is words, and they're often the last thing anybody works on. On Ines's form, above the first field, there's this paragraph:</p>
+<div class="ui"><p>Welcome to our brand-new, state-of-the-art online ordering experience! We are delighted to offer our valued customers the ability to conveniently place orders 24/7. Please note that in order to ensure prompt processing, orders must be submitted prior to 12:00 p.m. for same-day dispatch.</p></div>
+<p>There's one thing in it that the garage owner needs to know. They didn't read that far.</p>
+<h2>How people read a screen</h2>
+<p>People who come to get something done look for the piece that helps, and jump over the rest. Jakob Nielsen's group measured what follows from this. They wrote the same page about tourist sights in Nebraska in several ways, and gave 51 people tasks with one of them. The first version was written in the usual style of advertising.<sup data-s="concise"></sup></p>
+<div id="f7" class="wide fig"></div>
+<p>The shorter version was more usable, by their combined measure. So was one with headings and lists that could be skimmed, and so was one with the boasting taken out. All three together did best, at more than double. The study is from 1997 and quite small. Nothing suggests that boasting has become more useful since.</p>
+<div class="def"><p><b>Microcopy:</b> the short texts in an interface: labels, buttons, hints, messages. <b>Front-loading:</b> putting the word that matters most at the beginning, where it's seen.</p></div>
+<h2>Worked example: three texts on the order form</h2>
+<ol class="work">
+<li><p><b>The paragraph at the top.</b> What does the customer need? "Order by noon and it leaves today." Seven words, down from 45. Put it beside the delivery date, where the question comes up.</p></li>
+<li><p><b>The button.</b> It says "Submit". What happens when it's pressed? "Send order, $356.00". If you can put "I want to" in front of the words on a button, it's a good label.</p></li>
+<li><p><b>The question at the end.</b> "Do you want to cancel? OK / Cancel". Which one cancels? "Discard this order? Discard / Keep working on it".</p></li>
+<li><p><b>Read all three aloud to somebody,</b> as if you were on the phone with them. Where you start to explain, change the text to the explanation.</p></li></ol>
+<h2>Going deeper</h2>
+<details class="fold"><summary>The case against it</summary><div>
+<p>Short isn't the goal. "Error" is short. "We couldn't charge the card. Nothing has been ordered, and you can try another one" is long, and each part of it answers something that the customer would ask. Cut the words that do nothing, and keep the ones that do.</p></div></details>
+<details class="fold"><summary>Where it stops working</summary><div>
+<p>If a screen needs a paragraph to explain it, the trouble is often in the screen. Before you improve the explanation, ask what you'd have to change so that none was needed. And for writing that people sit down to read, such as a report or a letter, other rules apply. That's the subject of the COMM courses.</p></div></details>
+<h2>Exercises</h2>
+<div id="x-7"></div>
+<h2>Reading</h2>
+<p><a href="https://www.nngroup.com/articles/concise-scannable-and-objective-how-to-write-for-the-web/?tp=1">Morkes and Nielsen, "Concise, scannable, and objective", 1997</a>. Compare the versions of the page on Nebraska side by side, and then do the same to a page of yours.</p>
+</section>
+
+<section id="v-lesson-8">
+<h1>Lesson 8: Every size, every case</h1>
+<p>The order form is nearly finished. In the drawing, the customer's name is Ann Lee. She's ordering two things, and her screen is as wide as yours. You show it to Ines, who opens it on her phone with the order of a real customer: "Südwestdeutsche Gebäudereinigungs-GmbH", 34 lines. The name runs out of its box, and the total is somewhere below, where nobody will look for it.</p>
+<p>A drawing shows one case, and it's usually the tidy one. In use, a screen has to deal with every width, every length of text and every number of items. Here's the order with a slider for the width. Try Ann Lee's order and the other one.</p>
+<div class="lab"><div class="opts" id="rw"></div><label for="rr">Width of the screen: <b id="rrv"></b><input type="range" id="rr" min="280" max="760" step="20" value="700"></label><div style="overflow:hidden"><div id="rf" class="ui" style="max-width:none;container-type:inline-size"></div></div></div>
+<h2>Give way, in a planned order</h2>
+<p>When the room runs out, something has to give, and you can decide what. In the example, what was side by side goes underneath, the article numbers disappear first, and the total stays in sight. What stays longest is what the customer needs to make the decision. So start with the narrow screen. It makes you decide what matters, and that decision is useful on a wide screen too.</p>
+<div id="f8" class="wide fig"></div>
+<p><a href="../UXDES-100/#lesson-6">UXDES-100, lesson 6</a> showed the states a screen goes through over time: empty, loading, partial, error and ideal. Sizes and contents are another set of cases, and they multiply. You can't draw them all. You can draw the worst ones.</p>
+<div class="def"><p><b>Responsive design:</b> one page that rearranges itself to suit the width it's given. <b>Breakpoint:</b> a width at which the arrangement changes.</p>
+<p><b>Edge case:</b> a situation that's rare and real. In a form that's used 100,000 times, one in a thousand happens 100 times.</p></div>
+<h2>Worked example: a page of hard cases</h2>
+<ol class="work">
+<li><p><b>Collect real contents.</b> Ask the order system for the longest company name, the largest order, the oldest customer and the smallest amount.</p></li>
+<li><p><b>Choose five that differ.</b> Ann Lee with one item. 34 lines. An item that's sold out. A company without a street, only a PO box. A price of zero, for a free sample.</p></li>
+<li><p><b>Look at each at 320 pixels,</b> the narrowest phone you support, and with the text at twice its size, as some people set it.</p></li>
+<li><p><b>Decide what gives way.</b> Names wrap onto a second line. They aren't cut off with three dots, because the end is often the part that tells two of them apart.</p></li>
+<li><p><b>Keep the five.</b> They go into the file that everybody designs with, in place of Ann Lee. From now on nobody has to remember to test the hard cases.</p></li></ol>
+<p>Then you can go back to Ines. You've worked on 58 out of 100. Whether it's become 70, or is still 58, can't be seen by looking at the form. <a href="../UXDES-104/">UXDES-104</a> is about finding out.</p>
+<h2>Going deeper</h2>
+<details class="fold"><summary>The case against it</summary><div>
+<p>Designing for every rare case can make the common one worse. Most customers have two items, and shouldn't have to look at a page that was built for 34. The rare case has to work. It doesn't have to be beautiful.</p></div></details>
+<details class="fold"><summary>Where it stops working</summary><div>
+<p>Some work doesn't fit on a phone. Comparing 40 columns needs a wide screen, and squeezing it only annoys people. Ask what somebody would want to do with it on a phone, which is perhaps to check one figure, and design that.</p></div></details>
+<h2>Exercises</h2>
+<div id="x-8"></div>
+<h2>Reading</h2>
+<p><a href="https://w3.org/WAI/standards-guidelines/wcag/new-in-22/">W3C, "What's new in WCAG 2.2"</a>. Go through the nine new requirements, and ask of each what your main form does on a small phone.</p>
+</section>
+
+<section id="v-review-2">
+<h1>Review 2: everything</h1>
+<p>Mixed questions from the whole course.</p>
+<div id="x-r2"></div>
+</section>
+
+<section id="v-project">
+<h1>Project: rebuild one form</h1>
+<p>Choose a form that people at your work, or your customers, fill in often, and that you could change or propose to change. An expense claim, a request for access, a registration or an order would all do. It should have at least ten fields.</p>
+<h2>Tactical part: a form that three people can get through</h2>
+<ol class="work">
+<li><p><b>Watch two people fill it in</b> as it is. Write down where they stop, go back or ask something.</p></li>
+<li><p><b>List every question,</b> with who uses the answer and for what. Remove, work out, remember or postpone. (Lesson 5)</p></li>
+<li><p><b>Arrange what's left.</b> Groups, three levels, one primary action. Do the blur test. (Lessons 1 and 2)</p></li>
+<li><p><b>Check contrast, target sizes and controls,</b> with numbers. (Lessons 3 and 4)</p></li>
+<li><p><b>Write every word:</b> labels, hints, the button, and a message for each mistake that can happen. (Lessons 6 and 7)</p></li>
+<li><p><b>Collect five hard cases</b> and look at each on a phone. (Lesson 8)</p></li>
+<li><p><b>Let three new people fill it in,</b> with a real case of their own. Repair what stops them.</p></li></ol>
+<h2>Strategic part: the forms you'll have in two years</h2>
+<p>Write a page for whoever is responsible for forms where you work. Start with this one: what it cost before, in time, mistakes and questions, and what you expect now. Then go further. How many forms are there, and who may add a question to them? Propose a rule for adding a question and a way to take one out. Say who'd decide, what they'd look at, and what the rule would cost the people who want the answers.</p>
+<details class="mark"><summary>What good looks like</summary><div>
+<ol>
+<li><b>Questions were removed,</b> and somebody who wanted one of them has agreed.</li>
+<li><b>You can count the groups when it's blurred,</b> and there's one thing that stands out.</li>
+<li><b>Contrast and sizes are given as numbers,</b> and not "looks fine".</li>
+<li><b>Each message says what's wrong and what to do,</b> and none of them says "invalid".</li>
+<li><b>Nothing relies on color alone.</b></li>
+<li><b>The hard cases came from real records.</b></li>
+<li><b>It isn't claimed that it's better</b> because three people managed it. You say what would show that, and where you'd read it off.</li>
+<li><b>The rule for new questions has a price in it.</b> For instance: whoever adds one must name the decision it serves, and it's removed after a year if nobody has made that decision.</li></ol>
+<p><b>The usual miss:</b> the same 27 questions, beautifully arranged.</p></div></details>
+</section>
+
+<section id="v-sources"></section>
+</main>
+<script>
+/* shared/course.js: start */
+const $=i=>document.getElementById(i);
+/* ---------- drawing. Weights run from 2 (quiet) to 5 (marked). ---------- */
+const ln=(x1,y1,x2,y2,c='var(--ink)',w=3,x='')=>`<path d="M${x1} ${y1}L${x2} ${y2}" fill="none" stroke="${c}" stroke-width="${w*.6}" ${x}/>`;
+const box=(x,y,w,h,t,s='',c='var(--ink)',lw=3,x2='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="none" stroke="${c}" stroke-width="${lw*.6}" ${x2}/>`+tx(x+w/2,y+h/2+(s?-4:6),t)+(s?tx(x+w/2,y+h/2+16,s,'s'):'');
+const tx=(x,y,t,k='',c='',a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" class="${k}" ${c?`style="fill:${c}"`:''}>${t}</text>`;
+const ar=(x1,y1,x2,y2,c='var(--ink)',x='')=>{const a=Math.atan2(y2-y1,x2-x1),h=d=>x2-11*Math.cos(a+d)+' '+(y2-11*Math.sin(a+d));return ln(x1,y1,x2-8*Math.cos(a),y2-8*Math.sin(a),c,3,x)+`<path d="M${x2} ${y2}L${h(.4)}L${h(-.4)}Z" fill="${c}"/>`};
+const svg=(w,h,label,b)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${b}</svg>`;
+/* colour roles, see COURSE-GUIDE.md */
+const O='var(--orange)',P='var(--pink)',G='var(--green)',B='var(--blue)',S='var(--soft)';
+
+/* ---------- lists and sources ---------- */
+const rows=a=>a.map(([h,p,k],i)=>`<div${k==='now'?' class="now"':''}><h3>${h}</h3><p>${p}</p></div>`).join('');
+/* own: the course's sources, [text, link, key] each. In a page, <sup data-s="key key"></sup> becomes
+   the numbered notes for those keys. Call sources last. about: how far to trust them, shown above the list. */
+const sources=(own,about='')=>{$('v-sources').innerHTML=`<h1>Sources</h1>${about&&`<p>${about}</p>`}<ol id="notes">`+own.map(([a,b])=>`<li>${a} <a href="${b}">${b.replace('https://','')}</a></li>`).join('')+'</ol>';
+document.querySelectorAll('[data-s]').forEach(e=>e.innerHTML=e.dataset.s.split(' ').map(k=>{const i=own.findIndex(o=>o[2]===k)+1;if(!i)console.error('no source',k);return`<a href="#sources" aria-label="Source ${i}">${i}</a>`}).join(' '));
+own.forEach(o=>{if(!document.querySelector(`[data-s~="${o[2]}"]`))console.error('source never cited',o[2])})};
+
+/* ---------- views: each view is a <section id="v-id">, and #id opens it.
+   ['start','Start'] is a plain tab. ['Lessons',['lesson-1','lesson-2']] is a menu, and each entry
+   is named by its section's h1. {head:'Part 1'} among them is a heading. ['id',null,'tab'] puts a view in that tab's menu. ---------- */
+const views=V=>{number();const T=[];V.forEach(([a,b,c])=>Array.isArray(b)?T.push([a,b.filter(i=>!i.head),b]):b?T.push([b,[a]]):T.find(t=>t[1].includes(c))[1].push(a));
+ const nav=$('nav'),ids=T.flatMap(t=>t[1]),name=i=>$('v-'+i).querySelector('h1').textContent,panel=document.createElement('div');
+ panel.className='menu';panel.id='menu';panel.hidden=true;
+ nav.innerHTML=T.map(([t,v],i)=>v.length>1?`<button data-t="${i}" aria-expanded="false" aria-controls="menu">${t}</button>`:`<a data-t="${i}" href="#${v[0]}">${t}</a>`).join('');nav.append(panel);
+ const tabs=[...nav.querySelectorAll('[data-t]')],here=()=>ids.includes(location.hash.slice(1))?location.hash.slice(1):ids[0];
+ const close=()=>{panel.hidden=true;tabs.forEach(t=>t.ariaExpanded&&t.setAttribute('aria-expanded','false'))};
+ const go=()=>{const k=here();close();ids.forEach(v=>$('v-'+v).hidden=v!==k);
+  tabs.forEach((t,i)=>T[i][1].includes(k)?t.setAttribute('aria-current',T[i][1].length>1?'true':'page'):t.removeAttribute('aria-current'));scrollTo(0,0)};
+ nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b){if(e.target.closest('a'))close();return}
+  const was=b.getAttribute('aria-expanded')==='true';close();if(was)return;
+  const[,v,all=v]=T[b.dataset.t];
+  panel.innerHTML=all.map(i=>i.head?`<h2>${i.head}</h2>`:`<a href="#${i}" ${i===here()?'aria-current="page"':''}>${name(i)}</a>`).join('');
+  b.after(panel);panel.hidden=false;b.setAttribute('aria-expanded','true');panel.style.left=Math.max(16,Math.min(b.offsetLeft,nav.clientWidth-panel.offsetWidth-16))+'px'});
+ document.addEventListener('click',e=>{if(!nav.contains(e.target))close()});
+ nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget))close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){const b=nav.querySelector('[aria-expanded=true]');close();b.focus()}});
+ addEventListener('hashchange',go);go()};
+
+/* ---------- exercises. Tactical first, then strategic, numbered as one list. See COURSE-GUIDE.md.
+   exercises('x-1',{tactical:[[kind,question,answer,label]],strategic:[...]}) fills <div id="x-1">. The label of the
+   closed answer is "Answer" unless given. Pages that write the same markup by hand look the same. ---------- */
+const exercises=(id,{tactical=[],strategic=[]})=>{const list=(k,t,a)=>a.length?`<h3 class="sort-of ${k}">${t}</h3><ol class="problems ${k}">`+a.map(([kind,q,ans,l='Answer'])=>`<li><span class="kind">${kind}</span>${/^\s*</.test(q)?q:`<p>${q}</p>`}<details><summary>${l}</summary><div>${/^\s*</.test(ans)?ans:`<p>${ans}</p>`}</div></details></li>`).join('')+'</ol>':'';
+ $(id).innerHTML=list('tactical','Tactical',tactical)+list('strategic','Strategic',strategic)};
+const number=()=>document.querySelectorAll('main>section').forEach(s=>{let n=1;s.querySelectorAll('.problems').forEach(o=>{o.start=n;n+=o.children.length})});
+
+/* ---------- the course map. parts: [{q:'What will it cost?',lessons:[[title,question,can]],after:[[view id,what it is]]}].
+   Fills <div id="lessons"> on Start, puts the strip of questions and the lesson's own question on each lesson, adds
+   back and next to every view, and returns the entries for the Lessons menu. Call it before views. ---------- */
+const outline=parts=>{let n=0;const seq=['start'],menu=[],html=[],name=i=>$('v-'+i).querySelector('h1').textContent,
+  strip=p=>`<ol class="where" aria-label="The questions of the course">${parts.map(({q},i)=>`<li${i===p?' class="on"':''}>${i+1}. ${q}</li>`).join('')}</ol>`;
+ parts.forEach(({q,lessons,after=[]},p)=>{menu.push({head:q});
+  html.push(`<h3 class="part">${p+1}. ${q}</h3><div class="steps">`+lessons.map(([t,ask,can])=>{const id='lesson-'+(++n),v=$('v-'+id);seq.push(id);menu.push(id);
+   v.insertAdjacentHTML('afterbegin',strip(p));v.querySelector('h1').insertAdjacentHTML('afterend',`<p class="lead">${ask}</p>`);
+   return`<div><h3><a href="#${id}">${n}. ${t}</a></h3><p>${can}</p></div>`}).join('')
+   +after.map(([id,d])=>{seq.push(id);return`<div><h3><a href="#${id}">${name(id)}</a></h3><p>${d}</p></div>`}).join('')+'</div>')});
+ $('lessons').innerHTML=html.join('');
+ seq.forEach((id,i)=>{const a=seq[i+1],b=seq[i-1];$('v-'+id).insertAdjacentHTML('beforeend',`<div class="pager">${a?`<a class="btn" href="#${a}">${name(a)}</a>`:''}${b?`<a class="btn plain" href="#${b}">${b==='start'?'Start':name(b)}</a>`:''}</div>`)});
+ return menu};
+/* shared/course.js: end */
+</script>
+<script>
+{
+/* ---------- every UXDES page ---------- */
+const fig=(id,w,h,label,b)=>{$(id).innerHTML=svg(w,h,label,b)};
+const lines=(x,y,a,k='',c='',an='middle',h=20)=>a.map((t,i)=>tx(x,y+i*h,t,k,c,an)).join('');
+/* horizontal bars: [[label,value,shown text,colour]] */
+const bars=(id,label,a,max,L=270)=>fig(id,760,a.length*44+10,label,a.map(([t,v,s,c=B],i)=>{const y=10+i*44,w=Math.max(2,v/max*(760-L-130));return tx(0,y+22,t,'','','start')+`<rect x="${L}" y="${y+4}" width="${w}" height="26" fill="${c}"/>`+tx(L+w+10,y+23,s,'','','start')}).join(''));
+/* boxes in a row joined by arrows: [[title,small text,colour]] */
+const flow=(id,label,a,w=820,bw=0)=>{const n=a.length,g=34,W=bw||(w-4-g*(n-1))/n;fig(id,w,92,label,a.map(([t,s='',c='var(--ink)'],i)=>{const x=2+i*(W+g);return box(x,8,W,74,t,s,c)+(i<n-1?ar(x+W+4,45,x+W+g-3,45,S):'')}).join(''))};
+/* one item at a time, sorted into a class, with the reason after each choice */
+const sorter=(id,opts,items)=>{const el=$(id);let i=0,right=0;
+ const show=()=>{const[t,k,why]=items[i],ok=[].concat(k);
+  el.innerHTML=`<p class="small">${i+1} of ${items.length}</p><p class="q">${t}</p><div class="opts">${opts.map((o,j)=>`<button type="button" data-j="${j}">${o}</button>`).join('')}</div><p class="why" aria-live="polite"></p><button type="button" class="next plain" hidden>${i<items.length-1?'Next':'Start again'}</button>`;
+  const b=[...el.querySelectorAll('.opts button')],n=el.querySelector('.next');
+  b.forEach((x,j)=>x.addEventListener('click',()=>{const y=ok.includes(j);if(y)right++;b.forEach((z,m)=>{z.disabled=true;if(ok.includes(m))z.classList.add('yes');else if(m===j)z.classList.add('no')});
+   el.querySelector('.why').innerHTML=`<b class="${y?'ok">Yes.':'bad">No.'}</b> ${why}${i===items.length-1?` <br>${right} of ${items.length} on the first try.`:''}`;n.hidden=false;n.focus({preventScroll:true})}));
+  n.addEventListener('click',()=>{if(i<items.length-1)i++;else{i=0;right=0}show()})};show()};
+const C='Compare your answer',GL='What good looks like';
+/* ---------- this course ---------- */
+fig('hero',820,130,'Of 100 customers who begin an order, 58 send it and 42 leave',
+ [...Array(100)].map((_,i)=>{const c=i%50,r=i<50?0:1;const k=Math.floor(i/2)<29;const x=14+Math.floor(i/2)*16.2,y=28+(i%2)*22;return `<circle cx="${x}" cy="${y}" r="6.5" fill="${k?'var(--green)':'none'}" stroke="${k?'var(--green)':'var(--pink)'}" stroke-width="1.6"/>`}).join('')+tx(14,92,'58 send the order','',G,'start')+tx(484,92,'42 leave, and many of them call','',P,'start'));
+{const L=['George W. Bush','Al Gore','Harry Browne'],R=['Pat Buchanan','David McReynolds','Howard Phillips'];
+ fig('f1',820,250,'A simplified drawing of the ballot: names on two pages, with one column of holes between them',
+ `<rect x="60" y="14" width="330" height="222" fill="none" stroke="${S}" stroke-width="1.4"/><rect x="430" y="14" width="330" height="222" fill="none" stroke="${S}" stroke-width="1.4"/>`+
+ L.map((n,i)=>tx(80,58+i*66,n,'',i===1?B:'','start')+ar(250,53+i*66,392,53+i*66,i===1?B:S)).join('')+R.map((n,i)=>tx(740,86+i*60,n,'',i===0?P:'','end')+ar(572,81+i*60,428,81+i*60,i===0?P:S)).join('')+
+ [53,81,119,141,185,201].map((y,i)=>`<circle cx="410" cy="${y}" r="7" fill="${i===1?'var(--pink)':i===2?'var(--blue)':'none'}" stroke="var(--ink)" stroke-width="1.6"/>`).join('')+tx(410,248,'Simplified: three of the ten candidates\' rows on each side','s'))}
+{const d=(x,y,f=S,o='')=>`<circle cx="${x}" cy="${y}" r="9" fill="${f}" stroke="${S}" stroke-width="1.6" ${o}/>`;
+ fig('f1b',820,190,'Three things that make separate dots look like groups',
+ tx(130,24,'Close together')+[0,1,2,3,4,5].map(i=>[0,1,2].map(r=>d(40+i*28+(Math.floor(i/2)*22),60+r*30)).join('')).join('')+tx(410,24,'Alike')+[0,1,2,3,4,5].map(i=>[0,1,2].map(r=>d(330+i*32,60+r*30,Math.floor(i/2)%2?'none':S)).join('')).join('')+
+ tx(690,24,'In the same area')+[0,1].map(k=>`<rect x="${596+k*100}" y="42" width="88" height="96" rx="6" fill="var(--wash)" stroke="${B}" stroke-width="1.4"/>`).join('')+[0,1,2,3,4,5].map(i=>[0,1,2].map(r=>d(610+i*32+(i>2?0:0),60+r*30)).join('')).join('')+tx(130,176,'You see pairs of columns','s')+tx(410,176,'You see filled and empty','s')+tx(690,176,'You see two halves','s'))}
+{const f=(x,y,t)=>tx(x,y,t,'s','var(--ink)','start')+`<rect x="${x}" y="0" width="0" height="0"/>`;const r=(x,y)=>`<rect x="${x}" y="${y}" width="250" height="26" rx="3" fill="none" stroke="${S}" stroke-width="1.3"/>`;const T=['Company','Street','Zip code','Name on card','Card number'];
+ fig('f1c',820,360,'The same five fields, evenly spaced on the left and grouped on the right',
+ tx(60,22,'As it stands','','','start')+T.map((t,i)=>f(60,56+i*60,t)+r(60,70+i*60)).join('')+tx(460,22,'After','','','start')+[0,1,2,3,4].map(i=>{const y=[50,104,158,236,290][i];return f(460,y,T[i])+r(460,y+6)}).join(''))}
+{let on=false;$('bl').onclick=()=>{on=!on;$('blt').querySelectorAll('.ui').forEach(u=>u.classList.toggle('blur',on));$('bl').textContent=on?'Make them sharp':'Blur both'}}
+{const lum=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(x=>x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4));return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+ $('ccp').innerHTML=[['The form\'s gray','#9aa0a6'],['A darker gray','#5f6368'],['Orange','#f28c28'],['Link blue','#1a5fb4']].map(([t,c])=>`<button type="button" data-c="${c}">${t}</button>`).join('');
+ const u=()=>{const c=$('cc').value,r=1.05/(lum(c)+.05),f=Math.floor(r*10)/10;$('cct').style.color=c;$('ccr').textContent=f.toFixed(1)+' to 1';$('ccm').innerHTML=r>=4.5?'<b class="ok">Enough for text of any size.</b>':r>=3?'<b class="bad">Enough only for large text,</b> from about 24 pixels, or 19 in bold.':'<b class="bad">Not enough for any text.</b>'};
+ $('cc').oninput=u;$('ccp').onclick=e=>{if(e.target.dataset.c){$('cc').value=e.target.dataset.c;u()}};u()}
+fig('f3',820,150,'Two fields that differ only in the color of the border, and the same two with a word and a sign',
+ tx(190,20,'Color only, as some people see it')+tx(630,20,'Color and words')+ln(410,10,410,140,'var(--line)')+[0,1].map(i=>`<rect x="70" y="${40+i*48}" width="240" height="32" rx="3" fill="none" stroke="#8a7a3a" stroke-width="2.4"/>`+tx(84,62+i*48,['206 555 0134','555 013'][i],'s','','start')).join('')+
+ `<rect x="470" y="40" width="200" height="32" rx="3" fill="none" stroke="${G}" stroke-width="2.4"/>`+tx(484,62,'206 555 0134','s','','start')+tx(682,62,'OK','s',G,'start')+`<rect x="470" y="88" width="200" height="32" rx="3" fill="none" stroke="${P}" stroke-width="3.4"/>`+tx(484,110,'555 013','s','','start')+tx(682,110,'Add 4 digits','s',P,'start'));
+sorter('ct4',['Radio buttons','Checkboxes','Text field','Closed list'],[
+ ['How would you like to pay: card, invoice or bank transfer?',0,'One of three, and seeing all three helps in choosing.'],
+ ['Which of these should be printed on the jackets: logo, name, department?',1,'Any number of them, including none.'],
+ ['How many pairs?',2,'Typing 40 is faster than finding it in a list. A minus and a plus beside it help with small changes.'],
+ ['Which state should we deliver to?',[2,3],'A closed list is acceptable here, as people know the answer before they look. A field that suggests states as you type is quicker, and the zip code would save the question.'],
+ ['Do you agree to the terms?',1,'One box for one yes. It starts empty, as agreeing has to be something that people do.'],
+ ['What\'s your date of birth, for the youth safety rules?',2,'Three short fields: month, day, year. With a calendar you\'d have to go back through hundreds of months.']]);
+fig('f4',820,190,'Targets drawn at the same scale: 14, 24, 48 and 58 pixels beside a thumb of ordinary size',
+ [[90,14,'14','on the form now',P],[270,24,'24','the standard\'s floor',O],[460,48,'48','a sound aim',G],[680,58,'58','about 9 mm',G]].map(([x,w,a,b,c])=>{const k=1.5,W=w*k;return `<ellipse cx="${x}" cy="76" rx="52" ry="62" fill="var(--wash)"/><rect x="${x-W/2}" y="${76-W/2}" width="${W}" height="${W}" rx="4" fill="none" stroke="${c}" stroke-width="2.4"/>`+tx(x,160,a+' pixels','',c)+tx(x,181,b,'s')}).join(''));
+fig('f5',820,250,'Ask of each question whether the answer is used, whether it can be known without asking, and whether it is needed now',
+ box(10,20,180,70,'Who uses it,','and for what?',B)+ar(194,55,236,55)+box(240,20,180,70,'Do we know it,','or can we work it out?',B)+ar(424,55,466,55)+box(470,20,150,70,'Is it needed','now?',B)+ar(624,55,666,55,G)+box(670,20,140,70,'Ask it','and say why',G)+
+ ar(100,94,100,160,P)+box(20,164,160,60,'Nobody','Remove it',P)+ar(330,94,330,160,O)+box(250,164,160,60,'Yes','Show it, with Change',O)+ar(545,94,545,160,O)+box(465,164,160,60,'No','Ask later',O)+tx(645,44,'yes','s',G)+tx(215,44,'used','s')+tx(445,44,'no','s'));
+{const M=['Only at the end','As you type','When you leave the field'];let m=0;const today=new Date();const q=(id,l,h,t)=>`<label class="f" for="${id}">${l}</label><p class="hint">${h}</p><p class="err" id="${id}e" aria-live="polite" hidden></p><input type="text" id="${id}" inputmode="${t}" autocomplete="off" style="margin-bottom:16px">`;
+ const ph=v=>{const n=v.replace(/\D/g,'').length;return n===10?'':n===0?'Enter a phone number, for example 206 555 0134.':n<10?`That's ${n} digit${n===1?'':'s'}. Add the area code, for example 206 555 0134.`.replace('Add the area code',n===7?'Add the area code':'We need all 10'):`That's ${n} digits, and a phone number has 10.`};
+ const da=v=>{const a=v.match(/^\s*(\d{1,2})\D+(\d{1,2})\D+(\d{4})\s*$/);if(!a)return 'Enter a date as month, day and year, for example 11 28 2027.';const d=new Date(+a[3],+a[1]-1,+a[2]);if(d.getMonth()!==+a[1]-1)return `There's no day ${+a[2]} in that month. Check the day.`;return d<new Date(today.getFullYear(),today.getMonth(),today.getDate())?'That day has passed. Choose today or later.':''};
+ const chk=(id,f)=>{const t=f($(id).value),e=$(id+'e');e.hidden=!t;e.textContent=t;return !t};
+ const d=()=>{$('vm').innerHTML=M.map((t,i)=>`<button type="button" data-i="${i}" ${i===m?'class="yes"':''}>${t}</button>`).join('');$('vf').innerHTML=q('vp','Phone number','The driver will call if nobody\'s there.','tel')+q('vd','Deliver on','Month, day and year','text')+'<button type="button" id="vs">Send</button><p id="vo" aria-live="polite"></p>';
+  [['vp',ph],['vd',da]].forEach(([id,f])=>{if(m===1)$(id).oninput=()=>chk(id,f);if(m===2)$(id).onblur=()=>{if($(id).value)chk(id,f)}});
+  $('vs').onclick=()=>{const bad=[['vp',ph],['vd',da]].filter(([id,f])=>m?!chk(id,f):f($(id).value));const o=$('vo');if(!bad.length){o.innerHTML='<b class="ok">Order sent.</b>';return}o.innerHTML=m?'':'<b class="bad">Invalid input. Please correct the marked fields.</b>';if(m)$(bad[0][0]).focus()}};
+ $('vm').onclick=e=>{if(e.target.dataset.i){m=+e.target.dataset.i;d()}};d()}
+fig('f6',820,170,'One message taken apart: what is the matter, and what to do, placed at the field',
+ `<rect x="150" y="62" width="520" height="40" rx="3" fill="none" stroke="${P}" stroke-width="1.8"/>`+tx(166,88,'That\'s 7 digits.','',P,'start')+tx(300,88,'Add the area code, for example 206 555 0134.','',P,'start')+tx(220,24,'What\'s the matter?','',O)+ar(220,32,220,60,O)+tx(480,24,'What do I do now?','',O)+ar(480,32,480,60,O)+tx(410,146,'Where? Right above the field it\'s about.','',O)+ar(410,128,410,106,O));
+bars('f7','Improvement in measured usability over the first version',[['About half the words',58,'+58%',B],['Headings and lists to skim',47,'+47%',B],['No boasting',27,'+27%',B],['All three together',124,'+124%',G]],124,250);
+{const D=[['Ann Lee',['Work boots, size 10|WB-1010|2|$178.00','Gloves, large|GL-0300|4|$31.60'],'$209.60'],['Südwestdeutsche Gebäudereinigungs-GmbH',['Work boots, steel toe, water resistant, size 10.5|WB-1010-ST-WR|24|$2,856.00','Reflective jacket, lined, extra long, XXXL, with logo on the back|RJ-7700-XL-LG|18|$2,142.00','Gloves, large|GL-0300|200|$1,580.00'],'$14,907.20']];let k=0;
+ const u=()=>{const w=+$('rr').value,n=w<520,h=D[k];$('rrv').textContent=w+' pixels';$('rf').style.width=Math.min(w,$('rf').parentNode.clientWidth)+'px';const W=$('rf').style.width;
+  $('rw').innerHTML=D.map((x,i)=>`<button type="button" data-i="${i}" ${i===k?'class="yes"':''}>${['Ann Lee','The other customer'][i]}</button>`).join('');
+  $('rf').innerHTML=`<p style="font-size:20px;font-weight:700;overflow-wrap:anywhere;hyphens:auto;margin-bottom:10px">${h[0]}</p>`+(n?`<p><b>Total ${h[2]}</b></p>`+h[1].map(r=>{const[a,,c,d]=r.split('|');return `<p style="border-top:1px solid var(--line);padding-top:8px">${a}<br><span class="small">${c} × &nbsp; ${d}</span></p>`}).join(''):`<table><thead><tr><th>Item</th><th>Number</th><th>Quantity</th><th>Price</th></tr></thead><tbody>${h[1].map(r=>'<tr>'+r.split('|').map(x=>`<td>${x}</td>`).join('')+'</tr>').join('')}</tbody></table><p style="text-align:right"><b>Total ${h[2]}</b></p>`)+(k?'<p class="small">and 31 more lines</p>':'')+`<p><button type="button" disabled style="opacity:1;${n?'width:100%':''}">Send order</button></p>`};
+ $('rr').oninput=u;$('rw').onclick=e=>{if(e.target.dataset.i){k=+e.target.dataset.i;u()}};u()}
+fig('f8',820,230,'From wide to narrow: columns go underneath, details disappear, total and button stay',
+ [[20,330,'Wide'],[390,220,'Medium'],[660,130,'Narrow']].map(([x,w,t],i)=>tx(x+w/2,18,t)+`<rect x="${x}" y="28" width="${w}" height="194" rx="4" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`).join('')+
+ `<rect x="36" y="44" width="200" height="162" fill="var(--wash)"/>`+tx(136,130,'Items, all columns','s')+`<rect x="250" y="44" width="86" height="60" fill="none" stroke="${G}" stroke-width="1.8"/>`+tx(293,79,'Total','s')+`<rect x="250" y="116" width="86" height="34" fill="${B}"/>`+
+ `<rect x="404" y="44" width="192" height="36" fill="none" stroke="${G}" stroke-width="1.8"/>`+tx(500,67,'Total','s')+`<rect x="404" y="90" width="192" height="76" fill="var(--wash)"/>`+tx(500,132,'Items, no numbers','s')+`<rect x="404" y="176" width="192" height="32" fill="${B}"/>`+
+ `<rect x="672" y="44" width="106" height="36" fill="none" stroke="${G}" stroke-width="1.8"/>`+tx(725,67,'Total','s')+`<rect x="672" y="90" width="106" height="76" fill="var(--wash)"/>`+tx(725,132,'Items, stacked','s')+`<rect x="672" y="176" width="106" height="32" fill="${B}"/>`);
+
+exercises('x-1',{tactical:[
+ ['Apply','A restaurant\'s menu lists each dish, and under it a line with the allergens. The gap between a dish and its allergens is the same as the gap to the next dish. A guest with a nut allergy has just ordered the wrong thing. Explain what happened, and repair it without adding a word.','The allergen line stood as close to the dish below as to the one above, so the guest joined it to the wrong one. Move each line close to its own dish and leave about three times as much space before the next. A thin rule between dishes would help too.'],
+ ['Apply','On the control panel of an elevator, the buttons for floors 1 to 8 stand in two columns, and the alarm stands right under 8, in the same shape and size. What makes people press the alarm by mistake, and which two of the three tools would you use?','It\'s close to the floors, and it looks like one. Move it away from them (proximity) and give it another shape and color (similarity). A border around the floor buttons would work as well.'],
+ ['Analyze','A colleague looks at the Florida ballot and says, "There were arrows. Anyone who reads carefully can\'t go wrong." How does the study answer that?','It doesn\'t depend on what people could have done. It counted what they did. Among people in the same county who voted by mail, on a different ballot, Buchanan got about a quarter of the share. The voters were alike and the paper was different, so the paper is the better explanation.']],
+ strategic:[
+ ['Judge','You\'re on a county\'s election board. A designer offers to redesign the ballot for $60,000. The clerk says that only about one voter in 100 makes a mistake with the present one, and that changing it will confuse people who are used to it. The county has 200,000 voters. What do you decide?','<p>One in 100 sounds small. With 200,000 voters it\'s 2,000 votes. In Florida the whole state was decided by 537.</p><p>A strong answer asks whether the mistakes are random or lean to one side. If every candidate loses equally, they mostly cancel out. If the layout pushes votes from one candidate to another, as in Palm Beach, it can change the result. That\'s worth finding out, and it takes a few dozen people with a list of whom to vote for.</p><p>It takes the clerk\'s point seriously. A change does confuse some people, so the new ballot has to be tried against the old one, with the same kind of people, before anybody prints it.</p><p>$60,000 is 30 cents a voter. It would be a different answer if the test showed no lean and the next election were in six weeks.</p><p><b>The usual miss:</b> judging a rate without the number of people or the direction.</p>',C]]});
+exercises('x-2',{tactical:[
+ ['Apply','A patient gets a letter from a hospital. It contains the logo, a reference number in bold, two paragraphs on parking, the date of the operation in the middle of a sentence, and a line telling them not to eat after midnight. Sort these into three levels.','One: the date and time, and not eating after midnight, because getting either wrong means that the operation is canceled. Two: where to come and what to bring. Three: parking, the reference number, the logo. The number is there for the hospital, and was the only thing in bold.'],
+ ['Analyze','After a redesign, the "Call us" button on a plumber\'s website is larger and orange. Calls haven\'t changed. The page also has a large orange banner for a sale on faucets, an orange chat bubble and an orange logo. What went wrong?','The button was made louder on a page where everything is loud. It stands out from its old self and not from its surroundings. Take the orange away from the banner and the bubble, and the button will stand out at half its size.'],
+ ['This week','Take a screenshot of the screen that your team works on most. Blur it, and ask somebody who\'s never seen it where they\'d press.','<p>Done when: you have the answer of one person, and have compared it with the thing that most users come to do.</p><ul><li>You counted how many things stand out. More than two is too many.</li><li>You\'ve written down one thing to make quieter.</li><li><b>The usual miss:</b> finding something to make bigger.</li></ul>',GL]],
+ strategic:[
+ ['Judge','You\'re in charge of the home page of a bank. Six departments each want their offer in the large space at the top. The present solution is a banner that changes every five seconds and shows all six in turn. Everybody is content with it. What do you propose?','<p>It\'s a solution for the six departments. A customer who\'s come to see their balance, or to report a lost card, gets a moving picture. And no department gets much: each is on screen for a sixth of the time, and most people are gone before the second picture.</p><p>A strong answer starts with what people come for. Suppose that the records show that 80% sign in. Then the sign-in is at the top, and large.</p><p>Next it looks for a place where each offer has a reason. A loan belongs beside the savings of somebody who\'s looking at cars, and not in a banner for all. That gives departments more than they have now, and it can be shown: run one offer in both places for a month.</p><p>It offers a rule for the large space, in case one remains: one offer at a time, for a month, chosen by what it brought last time.</p><p><b>The usual miss:</b> settling the quarrel between departments with a fair share for each.</p>',C]]});
+exercises('x-3',{tactical:[
+ ['Apply','A weather service shows warnings on a map in green, yellow, orange and red. Somebody who can\'t tell red from green has written to complain. Suggest two changes that keep the colors.','Write the level into each area, such as 1 to 4, or the word. And choose shades that get steadily darker from green to red, so that they differ even in gray. Print the map in black and white: if you can still read it, it works.'],
+ ['Apply','White text on an orange button (#f28c28) has a contrast of about 2.4. The brand demands orange. The label is 16 pixels, regular. Does it pass, and what can you do without giving up the orange?','It doesn\'t. It would need 4.5, and even large text would need 3. Put dark text on the orange: near-black gives more than 7. Or use a white button with an orange border and dark text. Or a much darker orange that passes with white.'],
+ ['Analyze','A style guide says: "Lines must be 66 characters, because science has shown that this is best for reading." What would you correct?','There\'s no such finding. In the studies that Dyson reviewed, speed was sometimes better with longer lines, people preferred ones of medium length, and understanding mostly didn\'t change. "Between 50 and 75, as a habit that people find comfortable" would be true.']],
+ strategic:[
+ ['Judge','Your company\'s brand color is a light blue that has a contrast of 2.9 on white. It\'s used for links and small headings in 14 products. The brand team spent two years on it. Legal says that customers in the public sector ask for the accessibility standard. Propose a way out.','<p>The color can stay where the standard doesn\'t ask for anything: logos, illustrations, large areas with dark text on them. What has to change is text, icons that carry meaning, and the borders of fields.</p><p>A strong answer introduces a second, darker blue for text, from the same family, and has the brand team choose it. That way they\'ve extended their work, and nobody has overruled them. It asks for a ratio of at least 4.5 on white and on the light gray that\'s also in use.</p><p>It makes the change in one place. If the 14 products take their colors from a shared file, it\'s a day\'s work. If not, this is a good reason to build one (UXDES-105, lesson 3), beginning with the products that the public sector buys.</p><p>It has a date, as a contract may depend on it.</p><p><b>The usual miss:</b> making an exception for the brand. People who can\'t read the link don\'t know that it\'s an exception.</p>',C]]});
+exercises('x-4',{tactical:[
+ ['Apply','Choose a control for each question on a form for booking a hotel: (a) arrival and departure; (b) smoking or non-smoking; (c) extras: breakfast, parking, late check-out; (d) country of residence; (e) a message to the hotel.','(a) A calendar, because people think in weekdays and want to see the weekend, with room to type. (b) Two radio buttons, or nothing, if all the rooms are non-smoking. (c) Checkboxes, each with its price. (d) A field that suggests countries as you type. (e) A text field with several lines.'],
+ ['Apply','In an app for bus drivers, "Start route" and "Report breakdown" are two buttons, each 30 pixels high, 4 apart. Drivers wear gloves in winter. What do you change?','Make "Start route" as wide as the screen and at least 60 high. Put "Report breakdown" elsewhere, with plenty of space around it, and let it ask once more before it sends, since it sets off a rescue. Then try it with gloves on, as the studies were done with bare thumbs.'],
+ ['Analyze','A designer has built a beautiful round dial for choosing a time. In a test, everyone who uses a mouse manages it. What has the test not covered?','People who use the keyboard, a screen reader, or a thumb, and those whose hands shake. It also hasn\'t shown that the dial is better than typing 9:30, as nobody compared them. "They managed it" is a low bar for something that used to take four key presses.']],
+ strategic:[
+ ['Judge','Your team wants to replace the standard controls in your product with its own set, for a more modern look. It\'s estimated at five months for two developers. What would you want to know, and what\'s your decision?','<p>Ask what\'s wrong with the present ones, from a customer\'s view. "Not modern" is the team\'s view.</p><p>Then ask what the five months include. The standard controls already work with a keyboard, a screen reader, large text, a phone\'s number pad and the next version of the browser. Each of these has to be built again, tested, and looked after for as long as the product lives. That\'s usually the larger part, and it usually isn\'t in the estimate.</p><p>A strong answer gives the team most of the look for a small part of the cost: color, borders, spacing and type can be changed on standard controls. It allows one or two controls of its own, where customers have a need that nothing standard covers.</p><p>An established library that somebody else maintains is a good middle way. Test it with a screen reader before you choose it.</p><p><b>The usual miss:</b> comparing five months with zero. The comparison is with what else two developers would do in that time.</p>',C]]});
+exercises('x-r1',{tactical:[
+ ['Apply','At a self-service checkout in a supermarket, older customers often press "Cancel purchase" when they want to remove one item. The two buttons are next to each other, both red, both with an x. What would you change?','Separate them in place and looks. "Remove" belongs to the item, on its line. "Cancel the whole purchase" stands alone at the edge, without red, in words. And it asks first, with the number of items: "Cancel all 23 items?" (Lessons 1 and 4)'],
+ ['Apply','You\'re checking a parking app. The remaining time is shown in light gray, 12 pixels, above a photo of the street. Name two checks that you can do with a number.','The contrast of the text, measured at the brightest part of the photo, where it\'s lowest. And the size: 12 pixels for the one thing that people open the app to see. Put it on a plain background, large and dark. (Lessons 2 and 3)'],
+ ['Analyze','An online course shows a green dot for lessons that are finished and a red one for those that aren\'t. Most users understand it. Would you leave it?','No. About 8% of men with European ancestors have trouble telling the two apart, and for them it\'s a row of equal dots. A check mark for the finished ones costs nothing, and it also tells everybody else what the dots mean. (Lesson 3)']],
+ strategic:[
+ ['Judge','Your company\'s app gets a new design every two or three years, and each time customers complain for a month. The head of design wants to begin the next one now. The head of support wants to stop doing it at all. What would you propose?','<p>Each of them has a point. People have learned where things are, and a new design takes that away. But without any change, small faults pile up, and nobody repairs them because "the new design is coming".</p><p>A strong answer asks what the last redesign improved, in something that can be counted: mistakes, time, orders finished. If nobody knows, that should be settled first.</p><p>It proposes smaller steps. Change spacing, type and contrast now, as people hardly need to learn anything for that. Move things only where there\'s evidence that they\'re in the wrong place, one area at a time, and tell people before it happens.</p><p>A large redesign can be right, such as when the old design can\'t be made to work on phones. Then it needs a reason like that one.</p><p><b>The usual miss:</b> a compromise on the date, with no talk about what it\'s for.</p>',C]]});
+exercises('x-5',{tactical:[
+ ['Apply','A dentist\'s form for new patients asks for: name, date of birth, age, phone, home phone, fax, insurance, name of the family doctor, allergies, occupation, and how they found the practice. Go through it with the three questions from the lesson.','Age follows from the date of birth. Fax and home phone: who uses them? One number is enough. Occupation: ask the dentist. It may matter, if somebody works with acids, and then the form should say so. How they found the practice can be asked at the visit, or not at all. Allergies stay, and come early, because they matter most.'],
+ ['Analyze','A charity removed the question "Would you like to tell us why you\'re giving?" from its donation form. Donations rose by 2% in the following month. Somebody says that the question was costing them money. What would you ask before you agree?','What else happened in that month, and how much donations usually go up and down. 2% may be nothing. Also, what were the answers used for? If they led to thank-you letters that people answered with a second gift, the question may have earned more than it cost.'],
+ ['This week','Find a form that your team owns. Choose the three questions that you\'re least sure about, and find out who uses the answers.','<p>Done when: for each of the three you have a name and a use, or you have nobody.</p><ul><li>You asked the person who\'s supposed to use it when they last did.</li><li>At least one question can go, or has now got a line that explains it.</li><li><b>The usual miss:</b> accepting "we might need it". Ask what happened the last time it was missing.</li></ul>',GL]],
+ strategic:[
+ ['Judge','An insurance company\'s form for reporting a car accident has 62 questions. Customers give up, and then report by phone, at about $14 a call. Those who handle the claims say that they need every question, because a missing answer means a call back, at $11. How do you find the right number?','<p>Both are right about their part. Too many questions cost a call at the beginning, and too few cost one at the end. So add the two together.</p><p>A strong answer looks at 200 claims that are closed, and counts for each question how often the answer was used in the decision. Many will turn out to matter only in some kinds of accident: nobody needs the other driver\'s license when somebody has hit their own garage. So ask first what happened, and then only what belongs to that.</p><p>Then it puts the saving where it can be seen. Try the shorter form with a tenth of the customers for six weeks. Count calls at the beginning, calls back, and the days until a claim is paid, for both groups.</p><p>It also thinks of the moment. Somebody who\'s standing at the roadside can answer five questions and take three photos. The rest can wait until tomorrow.</p><p><b>The usual miss:</b> negotiating between 62 and some smaller number. The right number is different for each accident.</p>',C]]});
+exercises('x-6',{tactical:[
+ ['Apply','Rewrite three messages from a city\'s website for parking permits: (a) "Error 403: Forbidden." (b) "Oops! Something went wrong. Please try again later." (c) "Invalid license plate format."','(a) "You need to sign in to see this permit. Sign in." (b) "We couldn\'t save your application. Your answers are still here. Press Send again, or call 555 0100 if it fails twice." (c) "Enter the plate without spaces or dashes, for example 8ABC123." And for (c), better still, accept the dash and remove it yourself.'],
+ ['Analyze','A form for a job application checks the email address while people type. At the first letter it shows "Invalid email address", in red, and the message disappears only when the address is complete. What does this do to people, and when should it check?','It tells everybody that they\'re wrong, while they\'re doing it right. They learn to ignore red text, and will ignore the message that matters. Check when they leave the field. If there was a mistake, then from that point on check while they type, so that they can see it being solved.'],
+ ['Apply','The name field of an airline\'s booking form accepts only the letters A to Z, at least two of them. Name three people it will turn away, and say what you\'d do.','Somebody called O\'Brien, somebody called García, and somebody whose last name is E. The airline\'s system behind the form may really only take A to Z. Then accept the name as people write it, convert it, and show the result: "Your ticket will say GARCIA. That\'s fine at the airport."']],
+ strategic:[
+ ['Judge','A bank\'s transfer form shows a warning if the name and the account number of the recipient don\'t match. It\'s shown in 6% of transfers. In most of those it\'s harmless, such as "Bob" for "Robert". In about one of 200 it stops a fraud, with an average loss of $4,000. Customers complain about the warning, and the product team wants to remove it. The bank handles 100,000 transfers a month. What do you advise?','<p>Work it out. 6% of 100,000 is 6,000 warnings a month. One in 200 of those is 30 frauds, at $4,000 each: $120,000 a month that customers don\'t lose. So removing it would be expensive.</p><p>But 199 of 200 warnings are false alarms, and people will learn to press on, including the 30. So repair the alarm. Treat Bob and Robert as the same, and likewise a missing middle name. That might remove two thirds of the warnings without losing a fraud. Check it on last year\'s cases.</p><p>Then make what\'s left worth reading: "The account belongs to J. Marin, and you entered City Plumbing. Did somebody send you this number by email? Call them on a number you already have." It says what\'s odd, and what to do.</p><p>For a large sum to a new recipient, a pause of a few hours may be right.</p><p><b>The usual miss:</b> choosing between keeping the warning and removing it, when it can be made better.</p>',C]]});
+exercises('x-7',{tactical:[
+ ['Apply','Shorten this text, from a gym\'s app, for somebody who\'s standing at the door: "Dear member, we would like to inform you that, due to necessary maintenance works, the swimming pool area will unfortunately not be available to our guests on Thursday, May 6, between the hours of 8 a.m. and 2 p.m. We apologize for any inconvenience."','"Pool closed Thursday, May 6, 8 a.m. to 2 p.m." Perhaps with "The sauna is open." The word that matters is now first. The reason and the apology can go on a second line for those who want them.'],
+ ['Apply','A dialog in a photo app reads: "Delete 340 photos? This will also remove them from your other devices. Yes / No". Improve the buttons, and say why the text in the middle is worth its length.','"Delete everywhere" and "Keep the photos". Somebody who reads only the buttons will still know what they do. The middle sentence stays, because it\'s the thing that people don\'t expect: many believe that they\'re only clearing this phone.'],
+ ['Analyze','A product team replaces all technical terms in its tool for network engineers with everyday words. "Subnet" becomes "part of your network". The engineers are annoyed. Was the rule about plain words wrong?','It was applied to the wrong people. To engineers, "subnet" is the plain word. It\'s exact, and it\'s what they\'d say to each other. Use the words of the people who use the thing. If beginners use it too, keep the term and add a short explanation beside it.']],
+ strategic:[
+ ['Judge','In your company, developers write the texts in the product while they build it. There are about 4,000 of them, and the tone ranges from stiff to silly. You can hire one writer. What should that person do in the first year so that it lasts?','<p>One person can\'t rewrite 4,000 texts and also check each new one. If they try, every team will wait for them, and by the summer teams will have stopped asking.</p><p>A strong answer starts with the texts that cost something: the 50 that are seen most, and the error messages behind the most support requests. Improve those, and count the requests before and after. That earns the trust for the rest.</p><p>Then make the right text the easy one. A page with patterns for the ten most common cases: an error, a delete, an empty list, a button. A list of words that the product uses, one for each thing. An hour each week when anybody can come with a screen.</p><p>Tools that suggest wording are useful here, with the patterns as their instructions. Somebody still has to know whether what it says is true.</p><p><b>The usual miss:</b> a long guide to tone of voice. Developers need examples to copy.</p>',C]]});
+exercises('x-8',{tactical:[
+ ['Apply','You\'re designing a page for a school that shows a child\'s grades to the parents. Write down five hard cases that you\'d want to see before you call it finished.','For instance: a child with no grades yet; one with 14 subjects; one whose name has 40 characters; parents with three children at the school; a subject that was dropped halfway through the year; a page translated into a language that reads from right to left. Any five will do, if they\'re real and differ from each other.'],
+ ['Analyze','A table of flights has nine columns. For phones, a developer has made the text smaller until all nine fit. Everything is there. Why isn\'t that a solution, and what would you ask?','It fits, and nobody can read it or hit anything in it. Ask what a traveler at the airport needs: the gate, the time, and whether it\'s late. Show these three in large type for each flight, and the rest when it\'s pressed.'],
+ ['This week','Open a product of yours on a phone, with the system\'s text size set to the largest. Go through its main task.','<p>Done when: you\'ve finished the task, or can say exactly where it became impossible.</p><ul><li>You have pictures of at least two places where something was cut off or covered.</li><li>You used real data, and not the demo account.</li><li><b>The usual miss:</b> testing in a narrow browser window on your computer, with a mouse.</li></ul>',GL]],
+ strategic:[
+ ['Judge','Your company makes planning software for hospitals. It\'s used on large screens at a desk. A big customer wants "the whole thing on the phone" and is offering a contract worth $600,000 over three years. Your developers estimate 14 months for that. What do you offer?','<p>Find out who wants to do what, and where. It\'s unlikely that somebody wants to plan 300 shifts on a phone. More likely a nurse wants to see tomorrow\'s shift and to swap it, and a ward manager wants to find a replacement at six in the morning.</p><p>A strong answer offers these three things within a few months, and names them in the contract in place of "the whole thing". It says plainly what stays on the large screen, and why: comparing 30 people over four weeks doesn\'t fit in a hand.</p><p>It asks to spend two days with that hospital\'s nurses before the price is fixed.</p><p>It also looks beyond this customer. If others would use the same three, it\'s a product. If nobody would, it\'s custom work and should be priced as such.</p><p>Fourteen months for everything would be right only if desks are disappearing at your customers, which you could find out by asking five of them.</p><p><b>The usual miss:</b> making every screen narrower, and delivering a phone version that nobody opens.</p>',C]]});
+exercises('x-r2',{tactical:[
+ ['Apply','A customer at an ATM wants to take out $60. The machine asks for the language, the card number\'s last digits, the account, the amount, whether a receipt is wanted, and whether they\'d like to hear about a credit card. Which questions can go, and how?','The language is known from the card or from last time. The digits are known from the card. If there\'s one account, don\'t ask. The receipt can be a choice on the same screen as the amount. The credit card isn\'t the customer\'s question. Left: the amount. (Lesson 5)'],
+ ['Analyze','On a page for paying a fine, the amount is in the middle of a paragraph, and 12% of people call to ask how much they owe. The city adds a sentence in bold: "Please read the entire page carefully." What will happen?','Nothing, most likely. Now there are two bold things, and neither is the amount. People look for the piece that they need. Put "You owe $85 by June 3" at the top, in large type, with the button to pay below it. (Lessons 2 and 7)'],
+ ['Apply','Write the message that a library\'s website should show when somebody tries to reserve a book that they already have at home.','"You already have this one. It\'s due back on May 12. Renew it for three weeks?" It says what\'s the matter, without calling it an error, and offers what the person probably wants. (Lesson 6)'],
+ ['Analyze','A food delivery app puts "Order again" at the top, large, for everybody. New customers press it, and get an empty page. What two ideas from the course were missed?','What matters most isn\'t the same for everyone: for new customers, something else is the primary action. And nobody looked at the hard cases, of which a customer with no orders is the commonest. (Lessons 2 and 8)']],
+ strategic:[
+ ['Judge','A consultant tells your board about the $300 million button, and says that removing registration from your shop would raise sales by 45% too. Your shop sells specialist tools to 9,000 regular customers, and most of them order every week. The board is excited. What do you say?','<p>Say what the story is: one shop, told by the consultant who worked on it, without the name and without a comparison. And its cause was that people had forgotten their passwords, or were buying for the first time. Your customers order weekly, and may well be signed in for good.</p><p>A strong answer takes an hour to look at the records. How many orders are abandoned at the sign-in? How many passwords are reset? If it\'s 2%, there\'s nothing to gain. If it\'s 20%, the consultant has found something, whatever the reason.</p><p>It keeps the useful part of the story, which is the method: watch ten customers place an order and see where they swear. That costs the board a week, and would find your button, if there is one.</p><p>For first-time customers, buying without an account may be a good idea anyway, and it\'s cheap to try.</p><p><b>The usual miss:</b> arguing about 45%. The question is whether your customers have that problem.</p>',C],
+ ['Your system','Of all the screens that your customers or colleagues use, which one costs the most in mistakes and time over a year? How would you find out, and what would you do first?','<ul><li>You\'ve estimated it: how often it\'s used, how often it goes wrong, and what each mistake costs.</li><li>You\'ve watched somebody use it, or know whom you\'d ask.</li><li>Your first step removes something.</li><li>You can say which lesson of this course it mostly comes from, and what would show you that you\'re wrong.</li><li><b>The usual miss:</b> choosing the ugliest screen. The expensive one is often plain and used 400 times a day.</li></ul>',GL]]});
+const menu=outline([
+ {q:'What do they see?',lessons:[['Grouping','How do people know which things on a screen belong together?','Use space so that the eye makes the right groups.'],['What people see first','What does a customer take in at a glance?','Give a screen three levels and one primary action.'],['Type and color that can be read','How do you know that people can read the text?','Check contrast with a number, and never rely on color alone.']]},
+ {q:'Can they use it?',lessons:[['Controls people can use','Which control fits which question, and how large should it be?','Choose controls by the question, and size them for a thumb.']],after:[['review-1','Lessons 1 to 4, mixed.']]},
+ {q:'Do they get to the end?',lessons:[['Which questions to ask','Which questions does a form need?','Remove, work out, remember or postpone each question.'],['When something\'s wrong','What does a person need to know when they\'ve made a mistake?','Write messages that say what\'s wrong and what to do, at the right moment.'],['Words on the screen','Which words on a screen are worth their space?','Cut a screen\'s text to what people need, where they need it.'],['Every size, every case','What happens to a design when it meets real customers?','Decide what gives way, and test with the hard cases.']],after:[['review-2','Everything, mixed.'],['project','A form rebuilt and tried, and a rule for the forms to come.']]}]);
+sources([
+ ['Jonathan Wand, Kenneth Shotts, Jasjeet Sekhon, Walter Mebane, Michael Herron and Henry Brady, "The butterfly did it: the aberrant vote for Buchanan in Palm Beach County, Florida", American Political Science Review 95, 2001.','https://www.jsekhon.com/papers/butterfly.pdf','wand'],
+ ['Johan Wagemans and colleagues, "A century of Gestalt psychology in visual perception", 2012.','https://pmc.ncbi.nlm.nih.gov/articles/PMC3482144','gestalt'],
+ ['W3C, "Understanding success criterion 1.4.3: contrast (minimum)".','https://w3.org/WAI/WCAG22/Understanding/contrast-minimum.html','contrast'],
+ ['Jennifer Birch, "Worldwide prevalence of red-green color deficiency", 2012. Abstract only.','https://pesquisa.bvsalud.org/portal/resource/en/mdl-22472762','birch'],
+ ['Mary Dyson, "How physical text layout affects reading from screen", 2004.','https://gwern.net/doc/design/typography/2004-dyson.pdf','dyson'],
+ ['Pekka Parhi, Amy Karlson and Benjamin Bederson, "Target size study for one-handed thumb use on small touchscreen devices", 2006. Abstract only.','https://www.microsoft.com/en-us/research/?p=155150','parhi'],
+ ['W3C, "Understanding success criterion 2.5.8: target size (minimum)".','https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html','target'],
+ ['Jared Spool, "The $300 million button". The consultant\'s own account.','https://articles.centercentre.com/three_hund_million_button/','button'],
+ ['UK government, "Public design evidence review: case study bank". The appeals service of the courts.','https://www.gov.uk/government/publications/the-public-design-evidence-review/public-design-evidence-review-case-study-bank-html','uk'],
+ ['GOV.UK Design System, "Question pages".','https://design-system.service.gov.uk/patterns/question-pages','qp'],
+ ['Mirjam Seckler and colleagues, "Designing usable web forms: empirical evaluation of web form improvement guidelines", CHI 2014.','https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/42513.pdf','seckler'],
+ ['GOV.UK Design System, "Error message".','https://design-system.service.gov.uk/components/error-message','err'],
+ ['Luke Wroblewski, "Inline validation in web forms", A List Apart.','https://alistapart.com/article/inline-validation-in-web-forms/','inline'],
+ ['John Morkes and Jakob Nielsen, "Concise, scannable, and objective: how to write for the web", 1997.','https://www.nngroup.com/articles/concise-scannable-and-objective-how-to-write-for-the-web/?tp=1','concise']],
+ 'The company that sells work clothes, its form and its figures are invented, and so are the situations in the exercises. The drawing of the ballot is simplified. The blur test, the three levels and the order of steps in the examples are common practice, arranged by this course.');
+views([['start','Start'],['Lessons',menu],['Reviews',['review-1','review-2']],['project','Project'],['sources','Sources']]);
+}
+</script>
+</body>
+</html>
