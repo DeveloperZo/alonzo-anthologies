@@ -20,8 +20,10 @@ company is invented. These cases are real: a dairy's overtime dispute (lesson 1)
 Supreme Court case (lesson 2), Amazon's policy checker (lesson 4), an audit in Missouri (lesson 6)
 and a database fault found by a model checker (lesson 10).
 
-Symbols come in one at a time, each beside the sentence it stands for. Lessons 2 to 10 open with a
-closed list of the ones met so far.
+Symbols come in one at a time, each beside the sentence it stands for. Lessons 2 to 10 open with two
+closed lists: the rules settled so far, and the symbols met so far. The rules are the `RB` table in
+the script, with the lesson that settles each one and the lesson that replaces it. When a lesson
+changes a rule, change it there too, and check it against the others.
 
 - **Take it:** [the course](https://alonzo-anthologies.pages.dev/learning-series/LOGIC-101/)
 - **How it works:** [the course guide](../COURSE-GUIDE.md), shared by every course in the series
@@ -61,7 +63,7 @@ Compared on 2027-01-01 with the calendar of
 | Truth trees (tableaux) | Open Logic Text | Lesson 3, with why they can be trusted |
 | Consistency, entailment, models | MIT, forall x | Lesson 4, and lesson 10 for quantified sentences |
 | Predicates, domains, one and many quantifiers | All four | Lessons 5 and 6 |
-| Properties of relations | MIT, forall x | Lesson 6 |
+| Properties of relations | MIT, forall x | Lesson 6, with transitivity in a fold |
 | Identity and definite descriptions | MIT, forall x | Lesson 7 |
 | Proofs with quantifiers | MIT, forall x | Lesson 8 |
 | Induction | MIT, CS103, Open Logic Text | Lesson 9, with strong induction in a fold |

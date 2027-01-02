@@ -33,7 +33,7 @@ deeper", and nothing in the main text depends on a fold.
 | 4 | When the average isn't enough | See when a good average hides a loss you couldn't bear, and why two people can sensibly answer the same offer differently |
 | 5 | Whether to find out more first | Work out the most that a trial, a study or a short delay could be worth before you pay for it |
 | 6 | When nobody can give the odds | Choose between plans when nobody can say how likely each future is, and say what would change your mind |
-| 7 | Money already spent, and other pulls | Leave out money that's already gone, and tell a habit of mind from a good reason |
+| 7 | What belongs in the comparison | Leave out money that's already gone, keep in the costs that are still to come, and find out whether a strong feeling has a good reason behind it |
 |  | Review 1 | Lessons 1 to 7, mixed |
 | 8 | Trading one aim against another | Say how much of one aim you'd give up for another, and read what a scoring sheet is really saying |
 | 9 | When others are choosing too | Work out whether an agreement will hold, and change the terms when it won't |
@@ -70,9 +70,10 @@ a management course.
 | Outcome bias and keeping a record | | | Lesson 2 |
 
 **Left out, and why:** causal against evidential decision theory (a question about unusual cases,
-though lesson 1 shows why dominance fails when a choice moves the odds), proofs of the
+though a fold in lesson 3 shows why dominance fails when a choice moves the odds), proofs of the
 representation theorem and of Arrow's theorem (stated, with the reading), random choices in
-games and bargaining (a game theory course), simulation and optimization tools (software skills). Project risk
+games and bargaining (a game theory course), adjusting for money paid later (said on Start and in a fold
+in lesson 3, and left to finance), simulation and optimization tools (software skills). Project risk
 registers belong to another course. Architecture decision records are in [ARCH-100](../ARCH-100/).
 
 ## Files
@@ -88,3 +89,13 @@ view of the page, and each entry says what was read.
 
 The assumption in lesson 4, that each doubling of money is worth the same, was chosen to show the idea.
 The help desk figures, the gains in lesson 9 and the votes in lesson 10 are invented.
+
+## Figures that have to agree
+
+Change one of these and the others have to follow.
+
+- Renewing with repairs: $115,000 + 3 × $495,000 = $1.6 million, used in lessons 1, 3, 5, 8, 9 and 10.
+- The three contracts in lesson 6 follow from their terms: a discount for each branch ($4,000, $6,000 rising to $10,000, $12,000), a promise (8, 10, 20) and $15,000 for each branch short, at 8, 12 and 24 branches. Step-up's $72,000 comes back in lesson 10.
+- The repairs in lesson 9: $50,000 more than a patch, $150,000 of staff time saved, $165,000 taken off the price.
+- The 76% floor in the contract is today's figure from lesson 1. It comes back in lessons 7 (a fold), 8, 9 and 10.
+- The self-help site in lesson 7 saves the branches' time, and not desk costs, so a fixed price for the desk doesn't cancel it.
