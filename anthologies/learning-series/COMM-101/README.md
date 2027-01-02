@@ -14,7 +14,8 @@ and act on what you ask, when nobody in it can turn back a page?
 
 One situation runs through it. You lead the platform team at a company that sells supplies online. Nine of last
 quarter's 14 outages came from two faults, and you have ten minutes at the all-hands, in front of 40 engineers and
-managers, to ask for a three-week feature freeze. The lessons follow the eight days before the talk, and build its script.
+managers, to propose a three-week feature freeze. The head of engineering decides on the Friday after. The lessons follow
+the eight days before the talk and build its script, and the script page tells what happened on the day.
 
 ## Lessons
 
@@ -26,7 +27,7 @@ managers, to ask for a three-week feature freeze. The lessons follow the eight d
 | 2. How do you get it across? | 4 | Giving people something to picture | Tell a story that carries the claim from one that decorates |
 | | 5 | Using your voice to mark what matters | Mark a script for stress and pauses, and plan its length |
 | | 6 | Hands, eyes and where you stand | Choose gestures and looks that help the listener |
-| 3. How do you get ready for the day? | 7 | Answering questions from the room | Answer hard questions in a sentence, and handle the four kinds |
+| 3. How do you get ready for the day? | 7 | Objections, in private and in the room | Talk first with the people who stand to lose something, and answer hard questions in a sentence |
 | | 8 | Rehearsing, and planning for what might break | Set up runs that find different faults, and carry a four-minute version |
 | | 9 | Nerves | Prepare the last ten minutes, plan easier steps, and know when to get help |
 
@@ -60,11 +61,12 @@ or two listeners, because the reader works alone.
 Sources limits: these rest on an abstract or a secondary account, as their entries say: the reading and listening
 meta-analysis, note-taking, spoken headings, number of claims, story against statistic, seductive details, disfluency and memory, Mehrabian,
 the power-pose replication, Savitsky and Gilovich, the 2025 "I am excited" replication, the fear-of-death survey,
-stutter disclosure, and rehearsal before an audience. Advice on eye contact, pitch and hostile rooms is marked as practice.
+stutter disclosure, and rehearsal before an audience. Start says once that advice without a note number comes from practice.
 
 ## Files
 
 [index.html](index.html) is the whole course. Its shared blocks come from `../shared` through `node sync.mjs`.
 The script lives once, as `TALK` in the page's own code. Its word count and running time are computed from it,
-and so is the time of the four-minute version, `SHORT`, in lesson 8. If the script changes, check the minutes quoted in lessons 2 and 8 and the script view, and the lines quoted in every lesson.
+and so is the time of the four-minute version, `SHORT`, in lesson 8. The third item of a `TALK` row is its slide cue, which isn't counted.
+If the script changes, check the minutes quoted in lessons 2 and 8 and on the Part 2 page, and the lines quoted in every lesson.
 Each wide figure has a stacked version for phones, drawn by `tall` further down the same code. Change both.

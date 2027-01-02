@@ -124,7 +124,7 @@ What has to happen for one person to understand another? One request in a busy c
 
 ### [COMM-100: Getting one message across](/learning-series/COMM-100/)
 
-Write and say one message so that a busy reader takes from it what you meant. Seven lessons rebuild an update that got "Great progress" when it needed a decision.
+Write and say one message so that a busy reader takes from it what you meant. Eight lessons rebuild an update that got "Great progress" when it needed a decision.
 
 ### [COMM-101: Speaking to a room](/learning-series/COMM-101/)
 
@@ -140,7 +140,7 @@ What would it take for this person to change their mind, and is it fair to try? 
 
 ### [COMM-104: Explaining complex things](/learning-series/COMM-104/)
 
-Get people who don't know your subject to use what you know, correctly. Nine lessons prepare five minutes with a board: explanations, risk, uncertainty, charts and slides.
+Get people who don't know your subject to use what you know, correctly. Ten lessons prepare five minutes with a board, give it, and answer the questions that come back.
 
 ### [COMM-105: Groups and high stakes](/learning-series/COMM-105/)
 
