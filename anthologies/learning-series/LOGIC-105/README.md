@@ -30,12 +30,12 @@ deeper", and nothing in the main text depends on a fold.
 | 1 | Finding the real options | Turn a yes-or-no question into a list of things you could really do, and cross out the ones that another option beats |
 | 2 | Judging a decision fairly | Tell a poor decision from bad luck, and keep a short record so that other people can tell too |
 | 3 | Putting chances and costs together | Compare a sure cost with an uncertain one, and find how sure you'd need to be to change your choice |
-| 4 | When the average isn't enough | See when a good average hides a loss you couldn't bear, and why two people can sensibly answer the same offer differently |
+| 4 | When the average isn't enough | See when a good average hides a loss you couldn't bear, and explain why two people can sensibly answer the same offer differently |
 | 5 | Whether to find out more first | Work out the most that a trial, a study or a short delay could be worth before you pay for it |
 | 6 | When nobody can give the odds | Choose between plans when nobody can say how likely each future is, and say what would change your mind |
 | 7 | What belongs in the comparison | Leave out money that's already gone, keep in the costs that are still to come, and find out whether a strong feeling has a good reason behind it |
 |  | Review 1 | Lessons 1 to 7, mixed |
-| 8 | Trading one aim against another | Say how much of one aim you'd give up for another, and read what a scoring sheet is really saying |
+| 8 | Trading one aim against another | Say how much of one aim you'd give up for another, in units that people recognize, and read what a scoring sheet is really saying |
 | 9 | When others are choosing too | Work out whether an agreement will hold, and change the terms when it won't |
 | 10 | Deciding as a group | Choose a fair way to count a vote, and notice when the order of the questions decides the result |
 |  | Review 2 | The whole course, mostly lessons 8 to 10 |
