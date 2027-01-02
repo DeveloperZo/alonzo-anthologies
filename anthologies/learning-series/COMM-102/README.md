@@ -26,19 +26,21 @@ lessons 3 and 7, name the lesson to reread. The evidence in numbers, and the cas
 | | 2 | Hearing what somebody only hints at | The same half hour, and Wednesday | Separate what's reported, felt and wanted, and check a guess aloud |
 | 2. What do you ask? | 3 | Choosing what to ask | Thursday | Plan open, follow-up and closed questions, and avoid asking for a "no" |
 | 3. What do you say back? | 4 | Deciding, advising, or helping somebody think | Friday, and the Thursday after | Choose the kind of answer that fits whose decision it is |
-| | 5 | Giving feedback that helps | The engineer's plan, September 29 | Write feedback that stays on the work, and ask for advice on your own |
+| | 5 | Giving feedback that helps | The engineer's plan, September 29 | Write feedback that stays on the work |
 | | 6 | Holding a conversation you've been putting off | The senior reviewer, November | Open on what can be checked, handle anger, and know what goes to HR |
-| | 7 | Keeping people willing to tell you things | December, and the director | Follow through, and bring a problem to your own boss |
+| | 7 | Keeping people willing to tell you things | December, and the director | Follow through, ask for advice on your own part, and bring a problem to your own boss |
 
 The project is three real conversations, prepared and reviewed, and a three-month plan for one working relationship.
 
 **Facts of the case, to keep the same everywhere:** the on-call week of September 1 and again of October 27; nine calls in that first week,
 four from the export alert, against two or three in an ordinary week; reported in March; the alert rings at 3:00 and the old export ends
-about 3:30; finance starts at 6:00 on the first two working days of a month; a rerun of the old export takes six hours; section 4 of the
+about 3:30; from Thursday the reader knows that the engineer
+sits up an hour for each alert, that two others silence it, and that the engineer wonders about another team; finance starts at 6:00 on the first two working days of a month; a rerun of the old export takes six hours; section 4 of the
 plan lacks a way back; a new hotel chain joins January 12.
 
-**Interactives:** guess-first sliders on real data (lessons 1, 3 and 5), two branching conversations
-(lessons 3 and 6), and card sorts (lessons 1, 2, 4, 5 and 6). The replies in the branching
+**Interactives:** guess-first sliders on real data (lessons 1 and 3), two branching conversations
+(lessons 3 and 6) and one shown turn by turn (lesson 4), and card sorts (lessons 1, 2, 4, 5 and 6). In the conversations, and before
+most model scripts, the learner says a reply aloud and then presses a button to see the choices or the script. The replies in the branching
 conversations were written for the course and aren't data.
 
 ## Against college courses
